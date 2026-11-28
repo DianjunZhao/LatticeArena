@@ -1,0 +1,19 @@
+{
+  "README.md": "32182a3c0a1228994f9a1b209f45ee1b434b47b7df7838214fbe249d73ccf488",
+  "producer_reader_flow.png": "8b12474a875c20b5eac28c35586f29c54c5908a382fd8d0530f16042d0668d3a",
+  "producer_result.json": "db01445a3faf3daf59a4a82f38540254c7c7272d3c5a4338417214de328293ed",
+  "reader_result.json": "63f26a388492f7a48581afe7e29bef0f47442842a3e775ee89c7fd8562412d21",
+  "source_fixture/fit_result.json": "e3aaca6aa39ade47d409ab0112aa31678464b3fc22dde733e60733773bb97278",
+  "source_fixture/lane_contract.json": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+  "source_fixture/manifest.json": "fd0f48c9f54469d2ceb14c5d668f90471f81903ed5d9d4b1073128a4239bb13c",
+  "source_fixture/raw.npz": "c20451ae997a1c1a8bdb498c6ec8b15397878eb33fb783d0ab4b933f74290fa0",
+  "source_fixture/transfer_manifest.json": "e32feb612b398183ef6fdd364c0bff07535e1fd8b3c24bf1e8c7aa8b39a30af2",
+  "source_hashes.json": "2448b44836854148f1281519342f9db179ff25c32e9b5e6c29726138649f388a",
+  "source_snapshot/00_f_lane_two_sector_fit_candidate.py": "e2f51ce2a3546a1e69821a40187a23a094dec6c16a06c2b281f350fbd1a5030a",
+  "source_snapshot/01_f_lane_transfer_trace_reader.py": "45a51bee1f43f6d7535dec08c3568cc75a7e9a75d6b68e4956806da9b034aad6",
+  "source_snapshot/02_f_lane_producer_reader_integration_report.py": "9022496205d330729d75af6e388ff115a49da57953a6736ce9456ed4dae7e3c9",
+  "source_snapshot/03_test_wilson_f_lane_two_sector_fit_candidate.py": "8a349a59077d70f44b26f2fa67cd0ae5ca556f247749b6df198a7264b3398824",
+  "source_snapshot/04_lane_contract_v2.json": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+  "source_snapshot/05_source_integrity.py": "45a941a63937c56dc365049617e393f4f23209dc9a432e38e4f2937a22ec26a6",
+  "summary.json": "97f126b54f5cc374f4c5a8ba29f1e34e1a461710031ec57b9dd9f1a6e4955404"
+}

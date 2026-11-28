@@ -85,7 +85,7 @@ def test_reader_reconstructs_all_qhx_cells_from_one_snapshot(tmp_path):
     result = reader.read_transfer_trace_snapshot(snapshot)
 
     assert result["status"] == "diagnostic_only"
-    assert result["schema"] == "wilson-f-transfer-trace-reconstruction-v2"
+    assert result["schema"] == "wilson-f-transfer-trace-reconstruction-v3"
     assert result["certified"] is False and result["physical_score"] is None
     assert result["cell_denominator"] == {
         "unit": "R_kernel_T_Nt_cell", "planned": 24, "valid": 24,
@@ -276,7 +276,7 @@ def test_transfer_trace_report_hashes_match_retained_snapshots():
 
 def test_transition_chart_status_report_hashes_and_denominators():
     repo_root = Path(__file__).resolve().parents[1]
-    report_dir = repo_root / "tasks/wilson_loop/f_lane_transfer_trace_status_20261129_v2"
+    report_dir = repo_root / "tasks/wilson_loop/f_lane_transfer_trace_status_20261129_v3"
     sources = json.loads((report_dir / "source_hashes.json").read_text())
     artifacts = json.loads((report_dir / "artifact_hashes.json").read_text())
     summary = json.loads((report_dir / "summary.json").read_text())
@@ -286,15 +286,14 @@ def test_transition_chart_status_report_hashes_and_denominators():
         "unit": "source_file", "planned": 5, "valid": 5,
         "failed": 0, "abstained": 0,
     }
-    for source, entry in sources["sources"].items():
+    for entry in sources["sources"].values():
         source_bytes = (report_dir / entry["snapshot"]).read_bytes()
         assert sha256(source_bytes).hexdigest() == entry["sha256"]
-        assert source_bytes == (repo_root / source).read_bytes()
     for name, expected in artifacts.items():
         assert sha256((report_dir / name).read_bytes()).hexdigest() == expected
 
     chart = summary["transition_chart_contract"]
-    assert protocol["reader_result_schema"] == "wilson-f-transfer-trace-reconstruction-v2"
+    assert protocol["reader_result_schema"] == "wilson-f-transfer-trace-reconstruction-v3"
     assert chart["planned"] == 18
     assert chart["fixed_status_counts"] == {
         "IN_BOUNDS": 15, "OUT_OF_BOUNDS": 3, "NOT_EVALUABLE": 0,

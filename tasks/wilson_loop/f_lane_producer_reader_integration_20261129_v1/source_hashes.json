@@ -1,0 +1,35 @@
+{
+  "denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 6,
+    "unit": "source_file",
+    "valid": 6
+  },
+  "sources": {
+    "core/source_integrity.py": {
+      "sha256": "45a941a63937c56dc365049617e393f4f23209dc9a432e38e4f2937a22ec26a6",
+      "snapshot": "source_snapshot/05_source_integrity.py"
+    },
+    "tasks/wilson_loop/f_lane_producer_reader_integration_report.py": {
+      "sha256": "9022496205d330729d75af6e388ff115a49da57953a6736ce9456ed4dae7e3c9",
+      "snapshot": "source_snapshot/02_f_lane_producer_reader_integration_report.py"
+    },
+    "tasks/wilson_loop/f_lane_transfer_trace_reader.py": {
+      "sha256": "45a51bee1f43f6d7535dec08c3568cc75a7e9a75d6b68e4956806da9b034aad6",
+      "snapshot": "source_snapshot/01_f_lane_transfer_trace_reader.py"
+    },
+    "tasks/wilson_loop/f_lane_two_sector_fit_candidate.py": {
+      "sha256": "e2f51ce2a3546a1e69821a40187a23a094dec6c16a06c2b281f350fbd1a5030a",
+      "snapshot": "source_snapshot/00_f_lane_two_sector_fit_candidate.py"
+    },
+    "tasks/wilson_loop/lane_contract_v2.json": {
+      "sha256": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+      "snapshot": "source_snapshot/04_lane_contract_v2.json"
+    },
+    "tests/test_wilson_f_lane_two_sector_fit_candidate.py": {
+      "sha256": "8a349a59077d70f44b26f2fa67cd0ae5ca556f247749b6df198a7264b3398824",
+      "snapshot": "source_snapshot/03_test_wilson_f_lane_two_sector_fit_candidate.py"
+    }
+  }
+}

@@ -20,7 +20,8 @@ from core.source_integrity import SourceByteSnapshot
 
 MANIFEST_SCHEMA = "wilson-f-transfer-fit-manifest-v1"
 FIT_SCHEMA = "wilson-f-two-sector-spectrum-fit-v1"
-RESULT_SCHEMA = "wilson-f-transfer-trace-reconstruction-v2"
+FIT_RESULT_SCHEMA = "wilson-f-two-sector-fit-candidate-v1"
+RESULT_SCHEMA = "wilson-f-transfer-trace-reconstruction-v3"
 CHART_LOG_AMPLITUDE_BOUNDS = (-12.0, 4.0)
 CHART_RECTANGULAR_BOUNDS = (-5.0, 5.0)
 RADIUS_ORDER = (2, 3)
@@ -37,6 +38,14 @@ _FIT_KEYS = {
     "schema", "radius_order", "kernel_order", "vacuum_energies",
     "static_energies_by_R", "transition_overlaps_by_R",
 }
+_PRODUCER_STATUSES = {
+    "two_sector_fit_candidate", "fit_rank_deficient",
+    "fit_initialization_failed", "two_sector_fit_failed",
+}
+_QHX_FIELDS = (
+    "q", "h", "x", "delta_log", "full_to_ground_ratio",
+    "reconstructed_ratio", "decomposition_abs_error",
+)
 
 
 def _reject_duplicate_keys(pairs):
@@ -96,6 +105,280 @@ def _complex_overlap_array(value: object, shape: tuple[int, ...], label: str) ->
         raise ValueError(f"{label} must contain complex pairs with shape {shape + (2,)}")
     result = raw[..., 0] + 1j * raw[..., 1]
     return result
+
+
+def _denominator_counts(value: object, planned: int, label: str) -> dict[str, int]:
+    if not isinstance(value, dict) or set(value) != {"planned", "valid", "failed", "abstained"}:
+        raise ValueError(f"{label} must contain planned/valid/failed/abstained counts")
+    counts = {}
+    for key in ("planned", "valid", "failed", "abstained"):
+        item = value[key]
+        if isinstance(item, bool) or not isinstance(item, int) or item < 0:
+            raise ValueError(f"{label}.{key} must be a nonnegative integer")
+        counts[key] = item
+    if counts["planned"] != planned or sum(counts[key] for key in ("valid", "failed", "abstained")) != planned:
+        raise ValueError(f"{label} does not close its {planned}-item denominator")
+    return counts
+
+
+def _expected_producer_qhx_keys() -> set[tuple[int, int, int, int]]:
+    return {
+        (radius, operator, time_extent, temporal_extent)
+        for radius in RADIUS_ORDER
+        for operator in range(len(KERNEL_ORDER))
+        for time_extent in TIME_EXTENTS
+        for temporal_extent in TEMPORAL_EXTENTS
+    }
+
+
+def _validate_producer_qhx_rows(value: object, denominator: object) -> list[dict[str, Any]]:
+    counts = _denominator_counts(denominator, 24, "producer qhx_denominator")
+    if (isinstance(value, list) and not value
+            and counts == {"planned": 24, "valid": 0, "failed": 0, "abstained": 24}):
+        return []
+    if not isinstance(value, list) or len(value) != 24:
+        raise ValueError("producer qhx_rows must retain all 24 planned cells")
+    expected = _expected_producer_qhx_keys()
+    found: dict[tuple[int, int, int, int], dict[str, Any]] = {}
+    for row in value:
+        if not isinstance(row, dict):
+            raise ValueError("producer qhx_rows entries must be objects")
+        try:
+            key = (row["R"], row["operator_index"], row["T"], row["N_t"])
+        except KeyError as exc:
+            raise ValueError("producer qhx row lacks an axis key") from exc
+        if (any(isinstance(item, bool) or not isinstance(item, int) for item in key)
+                or key not in expected or key in found):
+            raise ValueError("producer qhx row has an invalid or duplicate R/operator/T/N_t key")
+        if row.get("status") not in {"valid", "failed"}:
+            raise ValueError("producer qhx row status must be valid or failed")
+        if row["status"] == "valid":
+            for field in _QHX_FIELDS:
+                item = row.get(field)
+                if isinstance(item, bool) or not isinstance(item, (int, float)) or not math.isfinite(item):
+                    raise ValueError(f"producer qhx valid row requires finite {field}")
+        elif not isinstance(row.get("reason"), str) or not row["reason"]:
+            raise ValueError("producer qhx failed row must preserve a reason")
+        found[key] = row
+    if set(found) != expected:
+        raise ValueError("producer qhx rows do not cover the frozen 24-cell plan")
+    row_counts = {
+        "valid": sum(row["status"] == "valid" for row in found.values()),
+        "failed": sum(row["status"] == "failed" for row in found.values()),
+    }
+    if row_counts != {key: counts[key] for key in ("valid", "failed")} or counts["abstained"]:
+        raise ValueError("producer qhx rows disagree with their denominator")
+    return [found[key] for key in sorted(expected)]
+
+
+def _normalize_fit_document(
+    fit: dict[str, Any],
+) -> tuple[dict[str, Any] | None, dict[str, Any]]:
+    """Normalize the reduced summary and the actual two-sector producer result.
+
+    A recognized producer failure is returned with no spectrum so the caller
+    can preserve all downstream cells as NOT_EVALUABLE. Unknown or malformed
+    documents remain hard errors.
+    """
+    if fit.get("schema") == FIT_SCHEMA:
+        if set(fit) != _FIT_KEYS:
+            raise ValueError("Wilson transfer fit keys or schema mismatch")
+        return fit, {
+            "format": "reduced_spectrum_summary",
+            "schema": FIT_SCHEMA,
+            "producer_status": None,
+            "producer_qhx_rows": None,
+            "producer_source_hashes": None,
+        }
+
+    if fit.get("schema") != FIT_RESULT_SCHEMA:
+        raise ValueError("Wilson transfer fit keys or schema mismatch")
+    status = fit.get("status")
+    if status not in _PRODUCER_STATUSES:
+        raise ValueError("Wilson two-sector producer result has an unknown status")
+    if fit.get("certified") is not False or fit.get("physical_score") is not None:
+        raise ValueError("Wilson producer result must remain uncertified with physical_score=null")
+
+    denominator = _denominator_counts(fit.get("denominator"), 1, "producer fit denominator")
+    qhx_rows = _validate_producer_qhx_rows(fit.get("qhx_rows"), fit.get("qhx_denominator"))
+    producer_hashes = fit.get("source_hashes")
+    if not isinstance(producer_hashes, dict) or not producer_hashes:
+        raise ValueError("Wilson producer result must retain its raw-input source hashes")
+
+    metadata = {
+        "format": "full_two_sector_candidate_result",
+        "schema": FIT_RESULT_SCHEMA,
+        "producer_status": status,
+        "producer_qhx_rows": qhx_rows,
+        # Embedded provenance hashes are retained for audit, but the reader has
+        # only captured the current fit-result bytes and cannot re-open them.
+        "producer_source_hashes": producer_hashes,
+    }
+    if status != "two_sector_fit_candidate":
+        return None, {**metadata, "producer_fit_denominator": denominator}
+
+    if (denominator != {"planned": 1, "valid": 1, "failed": 0, "abstained": 0}
+            or fit.get("fit_schema") != FIT_SCHEMA):
+        raise ValueError("producer candidate status conflicts with its fit denominator or fit schema")
+    fit_contract = fit.get("fit_contract")
+    if not isinstance(fit_contract, dict):
+        raise ValueError("producer candidate lacks fit_contract")
+    if (fit_contract.get("vacuum_state_count") != 2
+            or fit_contract.get("static_state_count") != 2
+            or fit_contract.get("radius_order") != list(RADIUS_ORDER)
+            or fit_contract.get("kernel_order") != list(KERNEL_ORDER)
+            or fit_contract.get("temporal_extents") != list(TEMPORAL_EXTENTS)
+            or fit_contract.get("time_slices") != [3, 4, 5, 6, 7]
+            or fit_contract.get("jacobian_rank") != fit_contract.get("parameter_count")):
+        raise ValueError("producer fit_contract state or operator axes do not match this reader")
+    spectrum = fit.get("spectrum_fit")
+    if not isinstance(spectrum, dict) or set(spectrum) != {
+        "vacuum_energies", "static_energies_by_R", "transition_overlaps_by_R",
+    }:
+        raise ValueError("producer candidate spectrum_fit keys mismatch")
+    normalized = {
+        "schema": FIT_SCHEMA,
+        "radius_order": list(RADIUS_ORDER),
+        "kernel_order": list(KERNEL_ORDER),
+        **spectrum,
+    }
+    return normalized, metadata
+
+
+def _producer_consistency(
+    producer_rows: list[dict[str, Any]] | None,
+    cells: list[dict[str, Any]],
+    failures: list[dict[str, Any]],
+) -> dict[str, Any]:
+    if producer_rows is None:
+        return {
+            "unit": "R_operator_T_N_t_cell",
+            "planned": 0, "valid": 0, "failed": 0, "abstained": 0,
+            "status": "NOT_APPLICABLE_REDUCED_SUMMARY_INPUT",
+        }
+    reader_rows: dict[tuple[int, int, int, int], tuple[str, dict[str, Any]]] = {}
+    for row in cells:
+        reader_rows[(row["R"], KERNEL_ORDER.index(row["kernel_id"]), row["T"], row["N_t"])] = (
+            "valid", row,
+        )
+    for row in failures:
+        reader_rows[(row["R"], KERNEL_ORDER.index(row["kernel_id"]), row["T"], row["N_t"])] = (
+            "failed", row,
+        )
+    matched = 0
+    max_delta = 0.0
+    for producer in producer_rows:
+        key = (producer["R"], producer["operator_index"], producer["T"], producer["N_t"])
+        reader_status, reader_row = reader_rows[key]
+        if reader_status != producer["status"]:
+            continue
+        if producer["status"] == "failed":
+            if producer.get("reason") != reader_row.get("reason"):
+                continue
+        else:
+            deltas = [abs(float(producer[field]) - float(reader_row[field])) for field in _QHX_FIELDS]
+            if not all(math.isfinite(value) for value in deltas):
+                continue
+            max_delta = max(max_delta, *deltas)
+            if max(deltas, default=0.0) > 1e-12:
+                continue
+        matched += 1
+    return {
+        "unit": "R_operator_T_N_t_cell",
+        "planned": 24, "valid": matched, "failed": 24 - matched, "abstained": 0,
+        "status": "MATCHED" if matched == 24 else "MISMATCH_OR_MISSING",
+        "compared_components": 72,
+        "maximum_absolute_delta": max_delta,
+        "tolerance": 1e-12,
+        "scope": "schema/axis/serialization consistency; producer and reader share the component formula helper",
+    }
+
+
+def _abstained_producer_result(
+    metadata: dict[str, Any],
+    *,
+    split_id: str,
+    chain_id: str,
+    source_hashes: dict[str, str],
+) -> dict[str, Any]:
+    reason = f"producer fit status {metadata['producer_status']} is not a full-rank candidate"
+    cells = [
+        {"R": radius, "kernel_id": kernel, "T": time_extent,
+         "N_t": temporal_extent, "status": "NOT_EVALUABLE", "reason": reason}
+        for radius in RADIUS_ORDER
+        for kernel in KERNEL_ORDER
+        for time_extent in TIME_EXTENTS
+        for temporal_extent in TEMPORAL_EXTENTS
+    ]
+    transitions = [{
+        "R": radius, "vacuum_state": vacuum_state, "static_state": static_state,
+        "operator_abs": [None] * len(KERNEL_ORDER),
+        "fixed_chart_status": "NOT_EVALUABLE",
+        "pivot_chart_status": "NOT_EVALUABLE",
+        "hybrid_chart_status": "NOT_EVALUABLE",
+        "hybrid_selected_pivot_operator": None,
+        "hybrid_selection_reason": "producer_fit_not_full_rank",
+    } for radius in RADIUS_ORDER for vacuum_state in range(2) for static_state in range(2)]
+    chart_counts = {"IN_BOUNDS": 0, "OUT_OF_BOUNDS": 0, "NOT_EVALUABLE": 8}
+    return {
+        "schema": RESULT_SCHEMA,
+        "status": "ABSTAIN_PRODUCER_FIT_NOT_FULL_RANK",
+        "certified": False, "physical_score": None,
+        "split_id": split_id, "chain_id": chain_id,
+        "fit_input": {key: value for key, value in metadata.items()
+                      if key != "producer_qhx_rows"},
+        "source_file_denominator": {
+            "unit": "captured_source_file", "planned": 3,
+            "valid": 3, "failed": 0, "abstained": 0,
+        },
+        "source_hashes": source_hashes,
+        "component_definition": {
+            "q": "m=0,n>0; excited static-source states with vacuum ground",
+            "h": "m>0,n=0; excited vacuum states with static-source ground",
+            "x": "m>0,n>0; both transfer sectors excited",
+            "normalization": "C_kk/C_kk^(0,0)=1+q+h+x; delta_log=log1p(q+h+x)",
+            "fit_input": "full two-sector producer result; noncandidate fits are retained as NOT_EVALUABLE",
+        },
+        "transition_chart_contract": {
+            "unit": "R_vacuum_state_static_state_transition_vector",
+            "planned": len(transitions),
+            "bounds": {
+                "log_pivot_amplitude": list(CHART_LOG_AMPLITUDE_BOUNDS),
+                "nonpivot_real_imag": list(CHART_RECTANGULAR_BOUNDS),
+            },
+            "scope": "no transition vector is available from a full-rank fit candidate",
+            "fixed_status_counts": dict(chart_counts),
+            "pivot_status_counts": dict(chart_counts),
+            "hybrid_status_counts": {
+                "OP0_IN_BOUNDS": 0, "ALTERNATE_PIVOT_IN_BOUNDS": 0,
+                "OUT_OF_BOUNDS": 0, "NOT_EVALUABLE": len(transitions),
+            },
+        },
+        "cell_denominator": {
+            "unit": "R_kernel_T_Nt_cell", "planned": len(cells),
+            "valid": 0, "failed": 0, "abstained": len(cells),
+        },
+        "producer_consistency": {
+            "unit": "R_operator_T_N_t_cell", "planned": 24,
+            "valid": 0, "failed": 0, "abstained": 24,
+            "status": "ABSTAINED_NO_FULL_RANK_FIT",
+        },
+        "physical_measurement_denominator": {
+            "unit": "authorized_production_measurement", "planned": 0,
+            "valid": 0, "failed": 0, "abstained": 0,
+        },
+        "certification_gate_denominator": {
+            "unit": "F_lane_certification_gate", "planned": 1,
+            "valid": 0, "failed": 0, "abstained": 1,
+        },
+        "transition_chart_status": transitions,
+        "cells": cells, "failure_reasons": [],
+        "open_gates": [
+            reason,
+            "no q/h/x components are promoted from a rank-deficient or failed producer fit",
+            "the result does not establish physical coverage, thermal/mixed contamination bounds, or force certification",
+        ],
+    }
 
 
 def _chart_coordinates(vector: np.ndarray, pivot_operator: int) -> tuple[float, ...] | None:
@@ -258,7 +541,7 @@ def read_transfer_trace_snapshot(
     fit_name: str = "transfer_fit",
     protocol_name: str = "lane_contract",
 ) -> dict[str, Any]:
-    """Read a captured two-sector fit summary and reconstruct the 24 q/h/x cells."""
+    """Read a captured spectrum summary or full candidate and reconstruct q/h/x."""
     if not isinstance(snapshot, SourceByteSnapshot):
         raise ValueError("snapshot must be a SourceByteSnapshot")
     manifest, _ = _strict_json(snapshot, manifest_name)
@@ -288,8 +571,18 @@ def read_transfer_trace_snapshot(
     fit_hash = sha256(fit_bytes).hexdigest()
     if fit_hash != manifest.get("fit_summary_sha256"):
         raise ValueError("Wilson transfer fit bytes do not match the manifest hash")
-    if set(fit) != _FIT_KEYS or fit.get("schema") != FIT_SCHEMA:
-        raise ValueError("Wilson transfer fit keys or schema mismatch")
+    fit, fit_metadata = _normalize_fit_document(fit)
+    if fit is None:
+        return _abstained_producer_result(
+            fit_metadata,
+            split_id=split_id,
+            chain_id=manifest["chain_id"],
+            source_hashes={
+                manifest_name: snapshot.expected_hashes[manifest_name],
+                fit_name: fit_hash,
+                protocol_name: protocol_hash,
+            },
+        )
     if fit.get("radius_order") != list(RADIUS_ORDER) or fit.get("kernel_order") != list(KERNEL_ORDER):
         raise ValueError("Wilson transfer fit semantic axis order mismatch")
     static_by_radius = fit.get("static_energies_by_R")
@@ -349,11 +642,16 @@ def read_transfer_trace_snapshot(
     )
     if len(transition_rows) != planned_transitions:
         raise ValueError("transition chart denominator is inconsistent with spectrum axes")
+    producer_check = _producer_consistency(
+        fit_metadata["producer_qhx_rows"], rows, failed,
+    )
     return {
         "schema": RESULT_SCHEMA,
         "status": "diagnostic_only" if valid == planned else "ABSTAIN_INVALID_TRANSFER_CELLS",
         "certified": False, "physical_score": None,
         "split_id": split_id, "chain_id": manifest["chain_id"],
+        "fit_input": {key: value for key, value in fit_metadata.items()
+                      if key != "producer_qhx_rows"},
         "source_file_denominator": {
             "unit": "captured_source_file", "planned": 3, "valid": 3,
             "failed": 0, "abstained": 0,
@@ -396,6 +694,7 @@ def read_transfer_trace_snapshot(
         },
         "cell_denominator": {"unit": "R_kernel_T_Nt_cell", "planned": planned,
                              "valid": valid, "failed": len(failed), "abstained": 0},
+        "producer_consistency": producer_check,
         "physical_measurement_denominator": {
             "unit": "authorized_production_measurement", "planned": 0,
             "valid": 0, "failed": 0, "abstained": 0,

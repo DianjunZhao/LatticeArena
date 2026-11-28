@@ -1,0 +1,19 @@
+R,vacuum_state,static_state,operator_abs,fixed_chart_status,pivot_chart_status,hybrid_chart_status,hybrid_selected_pivot_operator,hybrid_selection_reason
+2,0,0,"[0.2, 0.21000000000000002, 0.22]",IN_BOUNDS,IN_BOUNDS,OP0_IN_BOUNDS,0,operator0_meets_log_amplitude_lower_bound
+2,0,1,"[2.2603294069810542e-06, 0.1, 0.2]",OUT_OF_BOUNDS,IN_BOUNDS,ALTERNATE_PIVOT_IN_BOUNDS,2,largest_component_fallback
+2,0,2,"[1.8506011975819082e-06, 1.8506011975819082e-06, 1.8506011975819082e-06]",OUT_OF_BOUNDS,OUT_OF_BOUNDS,OUT_OF_BOUNDS,0,largest_component_fallback
+2,1,0,"[0.23021728866442678, 0.24083189157584592, 0.25179356624028343]",IN_BOUNDS,IN_BOUNDS,OP0_IN_BOUNDS,0,operator0_meets_log_amplitude_lower_bound
+2,1,1,"[0.25, 0.26, 0.27]",IN_BOUNDS,IN_BOUNDS,OP0_IN_BOUNDS,0,operator0_meets_log_amplitude_lower_bound
+2,1,2,"[0.27018512172212594, 0.28071337695236404, 0.29154759474226505]",IN_BOUNDS,IN_BOUNDS,OP0_IN_BOUNDS,0,operator0_meets_log_amplitude_lower_bound
+2,2,0,"[0.260768096208106, 0.27294688127912364, 0.2863564212655271]",IN_BOUNDS,IN_BOUNDS,OP0_IN_BOUNDS,0,operator0_meets_log_amplitude_lower_bound
+2,2,1,"[0.280178514522438, 0.2906888370749727, 0.3014962686336267]",IN_BOUNDS,IN_BOUNDS,OP0_IN_BOUNDS,0,operator0_meets_log_amplitude_lower_bound
+2,2,2,"[0.3, 0.31, 0.32]",IN_BOUNDS,IN_BOUNDS,OP0_IN_BOUNDS,0,operator0_meets_log_amplitude_lower_bound
+3,0,0,"[0.2, 0.21000000000000002, 0.22]",IN_BOUNDS,IN_BOUNDS,OP0_IN_BOUNDS,0,operator0_meets_log_amplitude_lower_bound
+3,0,1,"[0.2202271554554524, 0.2308679276123039, 0.24186773244895649]",IN_BOUNDS,IN_BOUNDS,OP0_IN_BOUNDS,0,operator0_meets_log_amplitude_lower_bound
+3,0,2,"[0.24083189157584592, 0.25317977802344327, 0.2668332812825267]",IN_BOUNDS,IN_BOUNDS,OP0_IN_BOUNDS,0,operator0_meets_log_amplitude_lower_bound
+3,1,0,"[0.23021728866442678, 0.24083189157584592, 0.25179356624028343]",IN_BOUNDS,IN_BOUNDS,OP0_IN_BOUNDS,0,operator0_meets_log_amplitude_lower_bound
+3,1,1,"[0.25, 6.0, 0.4]",OUT_OF_BOUNDS,IN_BOUNDS,OUT_OF_BOUNDS,0,operator0_meets_log_amplitude_lower_bound
+3,1,2,"[0.27018512172212594, 0.28071337695236404, 0.29154759474226505]",IN_BOUNDS,IN_BOUNDS,OP0_IN_BOUNDS,0,operator0_meets_log_amplitude_lower_bound
+3,2,0,"[0.260768096208106, 0.27294688127912364, 0.2863564212655271]",IN_BOUNDS,IN_BOUNDS,OP0_IN_BOUNDS,0,operator0_meets_log_amplitude_lower_bound
+3,2,1,"[0.280178514522438, 0.2906888370749727, 0.3014962686336267]",IN_BOUNDS,IN_BOUNDS,OP0_IN_BOUNDS,0,operator0_meets_log_amplitude_lower_bound
+3,2,2,"[0.3, 0.31, 0.32]",IN_BOUNDS,IN_BOUNDS,OP0_IN_BOUNDS,0,operator0_meets_log_amplitude_lower_bound

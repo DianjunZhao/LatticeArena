@@ -22,6 +22,7 @@ from core.npz_safety import validate_npz_payload
 from core.source_integrity import SourceByteSnapshot
 from . import f_lane_joint_spectral_gls_diagnostic as forward
 from .f_lane_transfer_trace_reader import (
+    KERNEL_ORDER,
     _component_values,
     _validate_contract,
 )
@@ -615,7 +616,9 @@ def fit_two_sector_snapshot(
         "fit_contract": {
             "vacuum_state_count": VACUUM_STATES,
             "static_state_count": STATIC_STATES,
-            "radius_order": list(R_VALUES), "temporal_extents": list(NT_VALUES),
+            "radius_order": list(R_VALUES),
+            "kernel_order": list(KERNEL_ORDER),
+            "temporal_extents": list(NT_VALUES),
             "time_slices": list(T_VALUES),
             "objective": ("diagonal inverse-SE weighted least squares over Hermitian 3x3 components"
                           if objective_mode == "diagonal" else

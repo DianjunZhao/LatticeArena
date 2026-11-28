@@ -1039,3 +1039,9 @@ D11 定向 audit、Chebyshev matrix-free/dense 对照和 candidate-contract 回�
 ### 2026-11-29 Wilson 主估计量交叉复核与报告闭包
 
 交叉审阅发现 Wilson 旧 gap/overlap 报告生成器将 `stout-minus-identity` ground-force difference 写成当前 F 主估计量；现行 `lane_contract_v2.json`、`force_budget.py` 与 `force_summary_reader.py` 实际一致地采用 **absolute stout ground-state discrete static force**，identity 只作 shared-spectrum consistency/comparison diagnostic。PR #6 已修正生成器、重出固定 toy fixture 的 scope-corrected 图文报告，并添加回归验证；旧 v1 保留为原样历史证据。图和完整分母见 [`../wilson_loop/f_lane_gap_overlap_force_screen_20261129_v2/README.md`](../wilson_loop/f_lane_gap_overlap_force_screen_20261129_v2/README.md)。这是跨任务合同一致性修复，不增加 Optimize D04 reference、D06 paired solver/risk/cost、D11 生产 SU(3) receipt 或授权；Optimize 的两个对照、bounded block-risk estimand、`NOT_READY/UNCERTIFIED` 与 sealed-data closed 均不变。
+
+### 2026-11-29 cross-task update after Wilson producer→reader integration
+
+Wilson 现将 full two-sector candidate result 实际送入 q/h/x transfer reader；图文、96-block synthetic input、source/artifact hashes 与 producer-consumer denominator 见 [`../wilson_loop/f_lane_producer_reader_integration_20261129_v1/README.md`](../wilson_loop/f_lane_producer_reader_integration_20261129_v1/README.md)。reader 重算 24/24 cells，比较 72 个 q/h/x 输出分量，最大差为 0；producer 和 reader 复用同一公式 helper，因此它只证明 schema / axis / byte-capture / serialization 闭环。Wilson 聚焦 tests 为 **24 passed**，全 PR #6 CPU suite **623 passed in 92.17 s**；没有 raw production、GPU/QUDA 或 sealed input。
+
+Optimize 无新物理证据，D04 candidate-blind E-reference、D06 bounded block-risk 校准与 trainable-W / same-budget SLSQP / degree-4 Chebyshev 的配对风险和成本收据、D11 生产 SU(3) operator provenance / RunSpec / reviewer 仍开放；两项比较和 accepted bounded block-risk estimand 保持不变。`NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。

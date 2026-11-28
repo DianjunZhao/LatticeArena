@@ -13,6 +13,7 @@ from core.npz_safety import validate_npz_payload
 from core.source_integrity import capture_source_snapshot
 from tasks.wilson_loop import f_lane_two_sector_fit_candidate as candidate
 from tasks.wilson_loop import f_lane_finite_nt_trace_diagnostic as toy
+from tasks.wilson_loop import f_lane_transfer_trace_reader as trace_reader
 from tasks.wilson_loop.f_lane_two_sector_fit_candidate import (
     RAW_MANIFEST_SCHEMA,
     RAW_SCHEMA,
@@ -91,6 +92,37 @@ def _make_snapshot(tmp_path: Path, *, split_id="F-synthetic-development",
     return snapshot, matrices
 
 
+def _make_transfer_snapshot(tmp_path: Path, result: dict[str, object]):
+    contract_bytes = trace_reader.CONTRACT_PATH.read_bytes()
+    fit_bytes = _json_bytes(result)
+    manifest = {
+        "schema": trace_reader.MANIFEST_SCHEMA,
+        "split_id": "F_open_synthetic_producer_consumer",
+        "chain_id": "synthetic-fixed-seed-chain-not-production",
+        "geometry": "S16T16",
+        "action": "wilson_gauge_beta6",
+        "radius_order": list(trace_reader.RADIUS_ORDER),
+        "kernel_order": list(trace_reader.KERNEL_ORDER),
+        "time_extents": list(trace_reader.TIME_EXTENTS),
+        "temporal_extents": list(trace_reader.TEMPORAL_EXTENTS),
+        "fit_summary_sha256": _digest(fit_bytes),
+        "source_protocol_sha256": _digest(contract_bytes),
+    }
+    manifest_bytes = _json_bytes(manifest)
+    (tmp_path / "transfer_manifest.json").write_bytes(manifest_bytes)
+    (tmp_path / "fit_result.json").write_bytes(fit_bytes)
+    names = {
+        "transfer_manifest": "transfer_manifest.json",
+        "transfer_fit": "fit_result.json",
+        "lane_contract": "lane_contract.json",
+    }
+    expected = {
+        alias: _digest((tmp_path / filename).read_bytes())
+        for alias, filename in names.items()
+    }
+    return capture_source_snapshot(tmp_path, expected, names)
+
+
 def test_two_sector_fit_recovers_full_rank_synthetic_candidate(tmp_path):
     snapshot, _ = _make_snapshot(tmp_path)
     (tmp_path / "raw.npz").write_bytes(b"replaced after capture")
@@ -104,6 +136,7 @@ def test_two_sector_fit_recovers_full_rank_synthetic_candidate(tmp_path):
     assert result["fit_contract"]["parameter_count"] == 45
     assert result["fit_contract"]["data_components"] == 180
     assert result["fit_contract"]["jacobian_rank"] == 45
+    assert result["fit_contract"]["kernel_order"] == list(trace_reader.KERNEL_ORDER)
     assert abs(result["spectrum_fit"]["vacuum_energies"][1]
                - toy.VACUUM_ENERGIES[1]) < 0.1
     for radius in R_VALUES:
@@ -126,6 +159,67 @@ def test_two_sector_fit_recovers_full_rank_synthetic_candidate(tmp_path):
     assert len(result["qhx_rows"]) == 24
     assert max(row["decomposition_abs_error"] for row in result["qhx_rows"]) < 1e-10
     assert any("independently reviewed" in gate for gate in result["open_gates"])
+
+
+def test_full_producer_result_flows_through_transfer_trace_reader(tmp_path):
+    producer_snapshot, _ = _make_snapshot(tmp_path)
+    producer = fit_two_sector_snapshot(producer_snapshot)
+    assert producer["status"] == "two_sector_fit_candidate"
+
+    transfer_snapshot = _make_transfer_snapshot(tmp_path, producer)
+    result = trace_reader.read_transfer_trace_snapshot(transfer_snapshot)
+
+    assert result["schema"] == trace_reader.RESULT_SCHEMA
+    assert result["fit_input"]["format"] == "full_two_sector_candidate_result"
+    assert result["fit_input"]["producer_status"] == "two_sector_fit_candidate"
+    assert result["cell_denominator"] == {
+        "unit": "R_kernel_T_Nt_cell", "planned": 24,
+        "valid": 24, "failed": 0, "abstained": 0,
+    }
+    assert result["transition_chart_contract"]["planned"] == 8
+    assert len(result["transition_chart_status"]) == 8
+    assert result["producer_consistency"] == {
+        "unit": "R_operator_T_N_t_cell", "planned": 24,
+        "valid": 24, "failed": 0, "abstained": 0,
+        "status": "MATCHED", "compared_components": 72,
+        "maximum_absolute_delta": 0.0, "tolerance": 1e-12,
+        "scope": "schema/axis/serialization consistency; producer and reader share the component formula helper",
+    }
+    assert result["certified"] is False and result["physical_score"] is None
+    assert result["physical_measurement_denominator"]["planned"] == 0
+    assert result["certification_gate_denominator"] == {
+        "unit": "F_lane_certification_gate", "planned": 1,
+        "valid": 0, "failed": 0, "abstained": 1,
+    }
+
+
+def test_failed_producer_fit_keeps_all_transfer_cells_abstained(tmp_path):
+    producer_snapshot, _ = _make_snapshot(tmp_path)
+    result = fit_two_sector_snapshot(producer_snapshot)
+    result.update({
+        "status": "two_sector_fit_failed",
+        "denominator": {"planned": 1, "valid": 0, "failed": 1, "abstained": 0},
+        "qhx_denominator": {"planned": 24, "valid": 0, "failed": 0, "abstained": 24},
+        "qhx_rows": [],
+        "fit": None,
+        "spectrum_fit": None,
+    })
+
+    transfer_snapshot = _make_transfer_snapshot(tmp_path, result)
+    diagnostic = trace_reader.read_transfer_trace_snapshot(transfer_snapshot)
+
+    assert diagnostic["status"] == "ABSTAIN_PRODUCER_FIT_NOT_FULL_RANK"
+    assert diagnostic["cell_denominator"] == {
+        "unit": "R_kernel_T_Nt_cell", "planned": 24,
+        "valid": 0, "failed": 0, "abstained": 24,
+    }
+    assert all(row["status"] == "NOT_EVALUABLE" for row in diagnostic["cells"])
+    assert diagnostic["transition_chart_contract"]["planned"] == 8
+    assert diagnostic["transition_chart_contract"]["fixed_status_counts"] == {
+        "IN_BOUNDS": 0, "OUT_OF_BOUNDS": 0, "NOT_EVALUABLE": 8,
+    }
+    assert diagnostic["producer_consistency"]["abstained"] == 24
+    assert diagnostic["certified"] is False and diagnostic["physical_score"] is None
 
 
 def test_two_sector_gls_reports_regularization_and_diagnostic_qhx_intervals(tmp_path):
@@ -248,3 +342,39 @@ def test_two_sector_reader_checks_npz_expansion_before_numpy_load(tmp_path, monk
     with pytest.raises(ValueError, match="uncompressed size limit"):
         _validate_raw_snapshot(snapshot, manifest_name="manifest",
                                matrix_name="raw_matrices", contract_name="lane_contract")
+
+
+def test_producer_reader_integration_report_hashes_and_counts():
+    repo_root = Path(__file__).resolve().parents[1]
+    report_dir = repo_root / "tasks/wilson_loop/f_lane_producer_reader_integration_20261129_v1"
+    sources = json.loads((report_dir / "source_hashes.json").read_text())
+    artifacts = json.loads((report_dir / "artifact_hashes.json").read_text())
+    summary = json.loads((report_dir / "summary.json").read_text())
+
+    assert sources["denominator"] == {
+        "unit": "source_file", "planned": 6, "valid": 6,
+        "failed": 0, "abstained": 0,
+    }
+    for source, entry in sources["sources"].items():
+        snapshot_bytes = (report_dir / entry["snapshot"]).read_bytes()
+        assert sha256(snapshot_bytes).hexdigest() == entry["sha256"]
+        assert snapshot_bytes == (repo_root / source).read_bytes()
+    for name, expected in artifacts.items():
+        assert sha256((report_dir / name).read_bytes()).hexdigest() == expected
+
+    assert summary["synthetic_raw_blocks"] == 96
+    assert summary["producer_fit"]["denominator"] == {
+        "planned": 1, "valid": 1, "failed": 0, "abstained": 0,
+    }
+    assert summary["producer_qhx"] == {
+        "planned": 24, "valid": 24, "failed": 0, "abstained": 0,
+    }
+    assert summary["reader_qhx"]["planned"] == 24
+    assert summary["transition_chart"]["planned"] == 8
+    assert summary["producer_consistency"]["valid"] == 24
+    assert summary["physical_measurement_denominator"]["planned"] == 0
+    assert summary["certification_gate"] == {
+        "unit": "F_lane_certification_gate", "planned": 1,
+        "valid": 0, "failed": 0, "abstained": 1,
+    }
+    assert summary["certified"] is False and summary["physical_score"] is None
