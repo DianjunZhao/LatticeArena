@@ -1,0 +1,137 @@
+{
+  "blocks_per_panel": 96,
+  "certified": false,
+  "charts": {
+    "adaptive_hybrid": "keep op0 when initialized log|Z0| >= -12; otherwise use the largest component; map is fixed during each fit",
+    "fixed_operator0": "operator 0 is the positive-real phase anchor for every transition",
+    "largest_component_pivot": "largest-magnitude operator is the positive-real phase anchor per transition"
+  },
+  "classification": "paired fresh synthetic CPU method feasibility screen; no coverage claim",
+  "complete_denominators": {
+    "charts_per_start": 3,
+    "planned_fits": 216,
+    "seeds_per_stratum": 4,
+    "starts_per_panel": 3,
+    "strata": 6
+  },
+  "fit_covariance": "existing regularized covariance of the block mean; same panel objective for all charts",
+  "hybrid_followup_gate": "in every stratum hybrid valid count >= global pivot, max_nfev failures <= global pivot, median solver evaluations <= 1.2x global pivot, and median absolute force point error <= global pivot; passing only advances to an independent open calibration design",
+  "independent_phase_anchors": "target transition operators 1 and 2 retain the original nonzero toy amplitudes",
+  "initializer": "matched Nt=32 per-R three-static-state GLS; reads only each captured panel",
+  "nominal_target_gap": 0.3500000000000001,
+  "not_claimed": [
+    "physical coverage",
+    "production estimator ranking",
+    "independent physical blocks",
+    "thermal/mixed contamination bounds",
+    "absolute force uncertainty",
+    "physical score"
+  ],
+  "panel_axes": {
+    "Nt": [
+      16,
+      32
+    ],
+    "R": [
+      2,
+      3
+    ],
+    "T": [
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "operators": 3
+  },
+  "physical_score": null,
+  "relative_noise_per_matrix": 0.003,
+  "schema": "wilson-f-nt32-hybrid-stratified-screen-v1",
+  "seed_ids": [
+    202611281701,
+    202611281702,
+    202611281703,
+    202611281704
+  ],
+  "seed_pairing": "same standardized innovations across overlap and spectrum strata for each seed",
+  "solver": "TRF analytic chart Jacobian, x_scale=jac, max_nfev=2000, ftol=xtol=gtol=1e-10",
+  "starts_epsilon_excited_scale": [
+    [
+      0.15,
+      0.2
+    ],
+    [
+      0.3,
+      0.35
+    ],
+    [
+      0.55,
+      0.5
+    ]
+  ],
+  "strata": [
+    {
+      "log10_target_overlap": null,
+      "overlap_key": "exact_zero",
+      "spectrum_key": "nominal_spacing",
+      "stratum": "exact_zero__nominal_spacing",
+      "target_excited_state_gap": 0.3500000000000001,
+      "target_log_amplitude": null,
+      "target_overlap_abs": 0.0
+    },
+    {
+      "log10_target_overlap": null,
+      "overlap_key": "exact_zero",
+      "spectrum_key": "compressed_spacing",
+      "stratum": "exact_zero__compressed_spacing",
+      "target_excited_state_gap": 0.12,
+      "target_log_amplitude": null,
+      "target_overlap_abs": 0.0
+    },
+    {
+      "log10_target_overlap": -5.645828264742273,
+      "overlap_key": "below_fixed_bound_e_minus_13",
+      "spectrum_key": "nominal_spacing",
+      "stratum": "below_fixed_bound_e_minus_13__nominal_spacing",
+      "target_excited_state_gap": 0.3500000000000001,
+      "target_log_amplitude": -13.0,
+      "target_overlap_abs": 2.2603294069810542e-06
+    },
+    {
+      "log10_target_overlap": -5.645828264742273,
+      "overlap_key": "below_fixed_bound_e_minus_13",
+      "spectrum_key": "compressed_spacing",
+      "stratum": "below_fixed_bound_e_minus_13__compressed_spacing",
+      "target_excited_state_gap": 0.12,
+      "target_log_amplitude": -13.0,
+      "target_overlap_abs": 2.2603294069810542e-06
+    },
+    {
+      "log10_target_overlap": -4.777239300935769,
+      "overlap_key": "above_fixed_bound_e_minus_11",
+      "spectrum_key": "nominal_spacing",
+      "stratum": "above_fixed_bound_e_minus_11__nominal_spacing",
+      "target_excited_state_gap": 0.3500000000000001,
+      "target_log_amplitude": -11.0,
+      "target_overlap_abs": 1.670170079024566e-05
+    },
+    {
+      "log10_target_overlap": -4.777239300935769,
+      "overlap_key": "above_fixed_bound_e_minus_11",
+      "spectrum_key": "compressed_spacing",
+      "stratum": "above_fixed_bound_e_minus_11__compressed_spacing",
+      "target_excited_state_gap": 0.12,
+      "target_log_amplitude": -11.0,
+      "target_overlap_abs": 1.670170079024566e-05
+    }
+  ],
+  "target_transition": {
+    "R": 2,
+    "operator_index": 0,
+    "static_state": 2,
+    "vacuum_state": 0
+  },
+  "validity": "optimizer success, finite coordinates/residual, numerical Jacobian rank 67/67",
+  "within_panel_ar1_rho": 0.5
+}

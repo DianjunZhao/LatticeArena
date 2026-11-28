@@ -1,0 +1,604 @@
+{
+  "panels": [
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "0cf06cd79bbbca8d9fa391419c881231ef5f135182facdae19b53f5f18fa077f",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281701,
+      "split_id": "F-synthetic-open-f-chart-screen-exact_zero-nominal_spacing-202611281701",
+      "stratum": "exact_zero__nominal_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.29
+      ],
+      "target_overlap_operator0_abs": 0.0,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "0a7939388c44e1e0d29f745416355f9aa3c4282785d77ca8a18238cf7be31c15",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281702,
+      "split_id": "F-synthetic-open-f-chart-screen-exact_zero-nominal_spacing-202611281702",
+      "stratum": "exact_zero__nominal_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.29
+      ],
+      "target_overlap_operator0_abs": 0.0,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "43f69b1a097bb03be5eeaed24f7da88d483d847b612f080fa0a612e4ec97ab44",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281703,
+      "split_id": "F-synthetic-open-f-chart-screen-exact_zero-nominal_spacing-202611281703",
+      "stratum": "exact_zero__nominal_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.29
+      ],
+      "target_overlap_operator0_abs": 0.0,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "4abbaa91aa4a78064bba9bb915a2be6670c3764be6fd3bd926e26d826d141c4a",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281704,
+      "split_id": "F-synthetic-open-f-chart-screen-exact_zero-nominal_spacing-202611281704",
+      "stratum": "exact_zero__nominal_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.29
+      ],
+      "target_overlap_operator0_abs": 0.0,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "4448bf9a229e0ecd59c6c0e6642644342a9199b84cfe154d5e024492d4ca93bb",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281701,
+      "split_id": "F-synthetic-open-f-chart-screen-exact_zero-compressed_spacing-202611281701",
+      "stratum": "exact_zero__compressed_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.06
+      ],
+      "target_overlap_operator0_abs": 0.0,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "8a7146409512ae632f678ee6aee0b6cc435704ef5b2febb8c931efab13c3f4ce",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281702,
+      "split_id": "F-synthetic-open-f-chart-screen-exact_zero-compressed_spacing-202611281702",
+      "stratum": "exact_zero__compressed_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.06
+      ],
+      "target_overlap_operator0_abs": 0.0,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "d36bd99f0319aca8e57c43ae6cd0321480e94ff5c8ee460c4c52570c8261c318",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281703,
+      "split_id": "F-synthetic-open-f-chart-screen-exact_zero-compressed_spacing-202611281703",
+      "stratum": "exact_zero__compressed_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.06
+      ],
+      "target_overlap_operator0_abs": 0.0,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "bd6ac9ed83fcf53af7eeaf613ce94a52019769de781fd5ee9a4c0d3879ac808f",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281704,
+      "split_id": "F-synthetic-open-f-chart-screen-exact_zero-compressed_spacing-202611281704",
+      "stratum": "exact_zero__compressed_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.06
+      ],
+      "target_overlap_operator0_abs": 0.0,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "4625b1569b2e6c6d10272dd78dfef5b4e74b95a2b270c1920e181a5417ef08ba",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281701,
+      "split_id": "F-synthetic-open-f-chart-screen-below_fixed_bound_e_minus_13-nominal_spacing-202611281701",
+      "stratum": "below_fixed_bound_e_minus_13__nominal_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.29
+      ],
+      "target_overlap_operator0_abs": 2.2603294069810542e-06,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "851b7aa7d451331d4a76a49786c33044562469b669bdee06693b905fc2e7041c",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281702,
+      "split_id": "F-synthetic-open-f-chart-screen-below_fixed_bound_e_minus_13-nominal_spacing-202611281702",
+      "stratum": "below_fixed_bound_e_minus_13__nominal_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.29
+      ],
+      "target_overlap_operator0_abs": 2.2603294069810542e-06,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "00ea749c8981c5399777d9bd9b269106f31962667bd37ee365fa247cc76d7a5c",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281703,
+      "split_id": "F-synthetic-open-f-chart-screen-below_fixed_bound_e_minus_13-nominal_spacing-202611281703",
+      "stratum": "below_fixed_bound_e_minus_13__nominal_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.29
+      ],
+      "target_overlap_operator0_abs": 2.2603294069810542e-06,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "1f146192772ad35200ff7f7768f0366459756dbb9f347814b47bb83c412d47e9",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281704,
+      "split_id": "F-synthetic-open-f-chart-screen-below_fixed_bound_e_minus_13-nominal_spacing-202611281704",
+      "stratum": "below_fixed_bound_e_minus_13__nominal_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.29
+      ],
+      "target_overlap_operator0_abs": 2.2603294069810542e-06,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "4632d31f4cab83cc16ba5f36dc7ab827c9f2b47ff4379c40486cbe4d328dc35b",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281701,
+      "split_id": "F-synthetic-open-f-chart-screen-below_fixed_bound_e_minus_13-compressed_spacing-202611281701",
+      "stratum": "below_fixed_bound_e_minus_13__compressed_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.06
+      ],
+      "target_overlap_operator0_abs": 2.2603294069810542e-06,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "55b8977bf324a24491de462cd5cd5e3af0e321248d32391915ac21ac5d1ed129",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281702,
+      "split_id": "F-synthetic-open-f-chart-screen-below_fixed_bound_e_minus_13-compressed_spacing-202611281702",
+      "stratum": "below_fixed_bound_e_minus_13__compressed_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.06
+      ],
+      "target_overlap_operator0_abs": 2.2603294069810542e-06,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "d240cebacefe28a3de3a45eaf8418d6a99167058fce8c649ae1323a17e34fc35",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281703,
+      "split_id": "F-synthetic-open-f-chart-screen-below_fixed_bound_e_minus_13-compressed_spacing-202611281703",
+      "stratum": "below_fixed_bound_e_minus_13__compressed_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.06
+      ],
+      "target_overlap_operator0_abs": 2.2603294069810542e-06,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "b97f90c3471a2724ce9b6d856b5b7ea2a2543de1bb0cf147e9889db8381d75c9",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281704,
+      "split_id": "F-synthetic-open-f-chart-screen-below_fixed_bound_e_minus_13-compressed_spacing-202611281704",
+      "stratum": "below_fixed_bound_e_minus_13__compressed_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.06
+      ],
+      "target_overlap_operator0_abs": 2.2603294069810542e-06,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "a087b2c6e1aaff3077a148f2f99d35aad8124dfe94a5eabdb26630d00882bcf9",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281701,
+      "split_id": "F-synthetic-open-f-chart-screen-above_fixed_bound_e_minus_11-nominal_spacing-202611281701",
+      "stratum": "above_fixed_bound_e_minus_11__nominal_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.29
+      ],
+      "target_overlap_operator0_abs": 1.670170079024566e-05,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "4aa42f3dc50ec6ee47d422bb0b578ba5d782c791067c618341fed8dc5384ce95",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281702,
+      "split_id": "F-synthetic-open-f-chart-screen-above_fixed_bound_e_minus_11-nominal_spacing-202611281702",
+      "stratum": "above_fixed_bound_e_minus_11__nominal_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.29
+      ],
+      "target_overlap_operator0_abs": 1.670170079024566e-05,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "1c99eb0acba89cc4087cefb15102e80d445b77d9f092b19f062d1bc80ba9f47a",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281703,
+      "split_id": "F-synthetic-open-f-chart-screen-above_fixed_bound_e_minus_11-nominal_spacing-202611281703",
+      "stratum": "above_fixed_bound_e_minus_11__nominal_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.29
+      ],
+      "target_overlap_operator0_abs": 1.670170079024566e-05,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "c8358d1a6f260dde1cc50f50ac41364382631059d540c1c8b85bf6d68afe8af3",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281704,
+      "split_id": "F-synthetic-open-f-chart-screen-above_fixed_bound_e_minus_11-nominal_spacing-202611281704",
+      "stratum": "above_fixed_bound_e_minus_11__nominal_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.29
+      ],
+      "target_overlap_operator0_abs": 1.670170079024566e-05,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "b32204c4ebf7759533b10b725e62e4d617e5b52e888c9554458a6b5fc122ca21",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281701,
+      "split_id": "F-synthetic-open-f-chart-screen-above_fixed_bound_e_minus_11-compressed_spacing-202611281701",
+      "stratum": "above_fixed_bound_e_minus_11__compressed_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.06
+      ],
+      "target_overlap_operator0_abs": 1.670170079024566e-05,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "c10d23b7f865d72a3d1e6f262134addf744bcade4a75b77a0fb7dbc59d33dac4",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281702,
+      "split_id": "F-synthetic-open-f-chart-screen-above_fixed_bound_e_minus_11-compressed_spacing-202611281702",
+      "stratum": "above_fixed_bound_e_minus_11__compressed_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.06
+      ],
+      "target_overlap_operator0_abs": 1.670170079024566e-05,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "72abeadb1151964042b26c14fce8e0f7c3dfeed4a5b913e3e7c694cb600ddcaa",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281703,
+      "split_id": "F-synthetic-open-f-chart-screen-above_fixed_bound_e_minus_11-compressed_spacing-202611281703",
+      "stratum": "above_fixed_bound_e_minus_11__compressed_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.06
+      ],
+      "target_overlap_operator0_abs": 1.670170079024566e-05,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    },
+    {
+      "ar1_rho": 0.5,
+      "blocks": 96,
+      "force_truth_lattice_units": 0.14999999999999997,
+      "phase_anchor_operator1_abs": 0.25317977802344327,
+      "phase_anchor_operator2_abs": 0.6280127387243033,
+      "raw_matrices_sha256": "d54b86e196a98ad834b31d6145eb0b25a07d67a6807e15dabe81238a0a8e78b1",
+      "relative_noise_per_matrix": 0.003,
+      "seed": 202611281704,
+      "split_id": "F-synthetic-open-f-chart-screen-above_fixed_bound_e_minus_11-compressed_spacing-202611281704",
+      "stratum": "above_fixed_bound_e_minus_11__compressed_spacing",
+      "target_R_static_energies": [
+        0.44,
+        0.94,
+        1.06
+      ],
+      "target_overlap_operator0_abs": 1.670170079024566e-05,
+      "target_transition": {
+        "R": 2,
+        "operator_index": 0,
+        "static_state": 2,
+        "vacuum_state": 0
+      },
+      "truth_used_for_initialization": false
+    }
+  ]
+}

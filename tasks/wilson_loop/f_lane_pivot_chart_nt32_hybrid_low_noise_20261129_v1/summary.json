@@ -1,0 +1,94 @@
+{
+  "activation_evaluable_starts": 63,
+  "activation_unevaluable_starts": 9,
+  "certified": false,
+  "conditional_fit_by_method": {
+    "adaptive_hybrid": {
+      "counts": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 0,
+        "valid": 0
+      },
+      "max_nfev_failures": 0,
+      "median_solver_evaluations_all_attempts": null,
+      "median_valid_force_point_error_lattice_units": null
+    },
+    "fixed_operator0": {
+      "counts": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 0,
+        "valid": 0
+      },
+      "max_nfev_failures": 0,
+      "median_solver_evaluations_all_attempts": null,
+      "median_valid_force_point_error_lattice_units": null
+    },
+    "largest_component_pivot": {
+      "counts": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 0,
+        "valid": 0
+      },
+      "max_nfev_failures": 0,
+      "median_solver_evaluations_all_attempts": null,
+      "median_valid_force_point_error_lattice_units": null
+    }
+  },
+  "conditional_fit_rows": 0,
+  "elapsed_seconds": null,
+  "fixed_oob_starts": 0,
+  "global_pivot_oob_starts": 0,
+  "hybrid_alternate_pivot_starts": 0,
+  "hybrid_oob_starts": 0,
+  "initializer_failed_fit_receipts": [
+    {
+      "R": 2,
+      "message": "The maximum number of function evaluations is exceeded.",
+      "nfev": 1000,
+      "panel_id": "exact_zero__compressed_spacing_seed_202611291703",
+      "parameter_count": 18,
+      "rank": 18,
+      "status": "FAILED",
+      "success": false
+    },
+    {
+      "R": 2,
+      "message": "The maximum number of function evaluations is exceeded.",
+      "nfev": 1000,
+      "panel_id": "below_fixed_bound_e_minus_13__compressed_spacing_seed_202611291703",
+      "parameter_count": 18,
+      "rank": 18,
+      "status": "FAILED",
+      "success": false
+    },
+    {
+      "R": 2,
+      "message": "The maximum number of function evaluations is exceeded.",
+      "nfev": 1000,
+      "panel_id": "above_fixed_bound_e_minus_11__compressed_spacing_seed_202611291703",
+      "parameter_count": 18,
+      "rank": 18,
+      "status": "FAILED",
+      "success": false
+    }
+  ],
+  "initializer_target_abs_max": 0.008147055921775581,
+  "initializer_target_abs_min": 0.0008659074642880641,
+  "initializer_to_bound_ratio_max": 1325.9723872275454,
+  "initializer_to_bound_ratio_min": 140.93058873836247,
+  "panels": {
+    "initializer_failed_or_abstained": 3,
+    "initializer_valid": 21,
+    "planned": 24
+  },
+  "physical_score": null,
+  "planned_activation_starts": 72,
+  "predeclared_followup_gate": {
+    "status": "NO_TRIGGER_STOP_CHART_BRANCH",
+    "trigger_rule": "run paired fits for every and only initialized starts whose fixed-op0 coordinate vector violates a shared bound"
+  },
+  "scope": "fresh low-noise synthetic initializer/conditional feasibility screen; not physical calibration"
+}

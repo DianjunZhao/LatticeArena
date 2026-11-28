@@ -1,0 +1,17 @@
+{
+  "actions": [
+    "make optional hybrid pivot counts null-safe for failed initializers",
+    "regenerate summary, figure and README from retained CSV/JSON",
+    "recompute and verify source/artifact hashes"
+  ],
+  "certified": false,
+  "conditional_fits_rerun": false,
+  "initial_finalization_error": null,
+  "panels_or_initializers_rerun": false,
+  "physical_score": null,
+  "retained_activation_starts": 72,
+  "retained_conditional_fit_rows": 0,
+  "retained_panels": 24,
+  "schema": "wilson-f-hybrid-low-noise-recovery-v1",
+  "status": "REPORT_FINALIZED_FROM_RETAINED_ROWS"
+}

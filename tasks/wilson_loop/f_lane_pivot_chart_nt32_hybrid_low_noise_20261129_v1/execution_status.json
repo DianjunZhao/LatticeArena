@@ -1,0 +1,12 @@
+{
+  "completed_activation_starts": 72,
+  "completed_conditional_fit_rows": 0,
+  "completed_panels": 24,
+  "elapsed_seconds": null,
+  "error": null,
+  "planned_activation_starts": 72,
+  "planned_conditional_fit_rows": 0,
+  "planned_panels": 24,
+  "schema": "wilson-f-hybrid-low-noise-execution-v1",
+  "status": "COMPLETED_WITH_REPORT_RECOVERY"
+}

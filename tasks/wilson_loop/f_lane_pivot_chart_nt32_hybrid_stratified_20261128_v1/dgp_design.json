@@ -1,0 +1,53 @@
+{
+  "certified": false,
+  "correlated_blocks": "stationary AR(1) recurrence with rho=0.5; does not imply independent block evidence",
+  "force_truth": "static ground-state E(R=3)-E(R=2); unchanged by excited-state spacing perturbation",
+  "physical_score": null,
+  "protocol_sha256": "e47435a7180fe4fe020907d8a99816576b3bf3c892d56699e896ffd7ba7bdbb3",
+  "schema": "wilson-f-chart-stratified-dgp-design-v1",
+  "standardized_innovations": "NumPy default_rng(seed), Hermitian complex matrix noise, paired by seed across strata",
+  "stratum_truths": [
+    {
+      "overlap_key": "exact_zero",
+      "spectrum_key": "nominal_spacing",
+      "stratum": "exact_zero__nominal_spacing",
+      "target_excited_state_gap": 0.3500000000000001,
+      "target_overlap_abs": 0.0
+    },
+    {
+      "overlap_key": "exact_zero",
+      "spectrum_key": "compressed_spacing",
+      "stratum": "exact_zero__compressed_spacing",
+      "target_excited_state_gap": 0.12,
+      "target_overlap_abs": 0.0
+    },
+    {
+      "overlap_key": "below_fixed_bound_e_minus_13",
+      "spectrum_key": "nominal_spacing",
+      "stratum": "below_fixed_bound_e_minus_13__nominal_spacing",
+      "target_excited_state_gap": 0.3500000000000001,
+      "target_overlap_abs": 2.2603294069810542e-06
+    },
+    {
+      "overlap_key": "below_fixed_bound_e_minus_13",
+      "spectrum_key": "compressed_spacing",
+      "stratum": "below_fixed_bound_e_minus_13__compressed_spacing",
+      "target_excited_state_gap": 0.12,
+      "target_overlap_abs": 2.2603294069810542e-06
+    },
+    {
+      "overlap_key": "above_fixed_bound_e_minus_11",
+      "spectrum_key": "nominal_spacing",
+      "stratum": "above_fixed_bound_e_minus_11__nominal_spacing",
+      "target_excited_state_gap": 0.3500000000000001,
+      "target_overlap_abs": 1.670170079024566e-05
+    },
+    {
+      "overlap_key": "above_fixed_bound_e_minus_11",
+      "spectrum_key": "compressed_spacing",
+      "stratum": "above_fixed_bound_e_minus_11__compressed_spacing",
+      "target_excited_state_gap": 0.12,
+      "target_overlap_abs": 1.670170079024566e-05
+    }
+  ]
+}

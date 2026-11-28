@@ -1322,3 +1322,45 @@ hybrid 在这个触发条件样本中比 global pivot 多 1 个有效全拟合�
 本轮 activation 定向测试 **3 passed**；最终完整 PR #6 CPU suite **613 passed in 82.89 s**。诊断全程为 synthetic CPU-only，没有生产或 sealed Wilson bytes、GPU 或 QUDA；C finite-`T` Creutz 与 F ground-state force 仍分轨，双 lane=`NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
 
 **下一个有信息量的 CPU 边界：**停止在同一 exact-zero panels 上继续挑起点或重跑拟合。若要决定 hybrid 是否值得保留为常用的 numerical chart，而不只是罕见的越界 fallback，应先冻结一套**新的** toy generator：在固定 `log|Z0|=-12` bound 两侧放置 exact-zero 与非零小 overlap，维持其他算符提供独立 phase anchor，并改变 eigenvalue gap 或噪声而不是只加 seeds。预先声明 fresh seed IDs、协方差、所有三个 chart 和 start、`nfev` budget、分母及 rank 条件；主要报告 valid/failed/abstained、max-nfev 率、solver evals、条件数与图文诊断，force point error 只列描述性结果。只有当同一条件下 hybrid 可重复减少 fixed abstention、又不出现 global pivot completion 损失及明显成本恶化时，才作为可选 fallback 保留；未达到则停掉 hybrid 扩展，不把它升级为物理估计器。生产 source/action convention、matched-`N_t=32` thermal/mixed q/h/x 独立上界、正 force reference、uncertainty budget、review 与 open-calibration 授权仍未由这些模拟给出。
+
+### 2026-11-29 fresh overlap-bound × excited-spacing paired screen
+
+为执行上节的下一条 CPU 边界，我冻结了三种 target overlap 真值与两个 excited-state spacing 的 full-fit 方案，再生成 **24 个新面板**：每个 overlap × spacing 格 4 个配对 seeds（`202611281701–202611281704`）；每 panel 96 个有序 blocks，AR(1) `rho=0.5`、relative matrix noise `0.003`。目标 transition 为 `R=2,m=0,n=2,operator=0`，真值分别为 `0`、`e^-13=2.2603e-6`（fixed chart 下界 `e^-12=6.1442e-6` 以下）和 `e^-11=1.6702e-5`（下界以上）；同一 transition 的 operator 1、2 overlap 保持非零，继续提供相位参照。静态激发态间隔为原 toy `E_2-E_1=0.35` 或压缩到 `0.12`；只改目标 R 的激发态，ground-state force truth 不变。每个 seed 的 standardized innovations 跨六格配对。协议、门限和逐 panel DGP receipts 在拟合前保存。
+
+文字流程：`预先冻结 overlap/spacing 网格和 advance gate -> 24 个 panel -> raw matrix/manifest/lane-contract capture -> matched-Nt32 per-R initializer -> 3 starts × fixed op0/global pivot/hybrid -> 216 个完整计划拟合 -> 汇总有效/失败/弃权、max-nfev、solver evals、condition 与描述性 force error -> 图文和逐文件 SHA-256`。图文报告、完整 CSV 和 raw panels 位于 [`f_lane_pivot_chart_nt32_hybrid_stratified_20261128_v1/README.md`](f_lane_pivot_chart_nt32_hybrid_stratified_20261128_v1/README.md)；[诊断图](f_lane_pivot_chart_nt32_hybrid_stratified_20261128_v1/hybrid_stratified_comparison.png)。Artifact **84/84**、source **12/12** hashes 匹配；24/24 initializer panels 有效，216/216 full-fit rows 写入。
+
+| overlap truth | spacing | fixed / hybrid valid (of 12 each) | global pivot valid (of 12) | median solver evals, fixed/hybrid vs pivot | median valid force-point error, fixed/hybrid vs pivot |
+|---|---|---:|---:|---:|---:|
+| `0` | nominal `0.35` | `9/12` | `12/12` | `265.5` vs `133` | `3.48593e-4` vs `5.13014e-4` |
+| `0` | compressed `0.12` | `9/12` | `9/12` | `520.5` vs `159.5` | `3.58833e-4` vs `3.58832e-4` |
+| `e^-13` | nominal `0.35` | `9/12` | `12/12` | `256.5` vs `135` | `3.48591e-4` vs `5.13013e-4` |
+| `e^-13` | compressed `0.12` | `9/12` | `9/12` | `540.5` vs `154` | `3.58823e-4` vs `3.58830e-4` |
+| `e^-11` | nominal `0.35` | `9/12` | `12/12` | `249.5` vs `132.5` | `3.48581e-4` vs `5.13008e-4` |
+| `e^-11` | compressed `0.12` | `9/12` | `9/12` | `548` vs `158` | `3.58817e-4` vs `3.58816e-4` |
+
+总计 fixed/hybrid 各 **54/72 valid、18 failed、0 abstained**；global pivot **63/72 valid、9 failed、0 abstained**。45/45 失败均达 `max_nfev=2000` 且 local Jacobian rank 为 `67/67`。所有 24 个 `N_t=32` target initializer 输出 `|Z_0|=0.02456–0.06394`，约为 fixed chart 下界的 **4.0×10^3–1.04×10^4** 倍；hybrid 在全部 **72/72** starts 都没有切换 alternate pivot，所以其 CSV 输出与 fixed chart 一样。也就是说，这批 DGP 的真值确实跨过 `e^-12`，但初始化器并未把参数送到边界附近，未形成 hybrid rescue 的实际压力测试。压缩激发态间隔时三 chart 的有效率均降为 `9/12`；nominal spacing 下 global pivot 为 `12/12`，而 fixed/hybrid 为 `9/12`。global pivot 的总体 median solver evaluations 为 `144.5`，fixed/hybrid 均为 `264.5`；其有效拟合 condition number median 为约 `1.10e5`，fixed/hybrid 约 `1.95e5`。point error 是小样本 toy 描述量：nominal 格中 pivot 的中位误差较大，压缩格中接近，不能据此作估计器优劣或 coverage 判定。
+
+事前 gate **未通过**：hybrid 未能在任一格降低 fixed abstention（本轮没有 fixed abstention），整体 completion 输给 global pivot，成本也超过其 1.2 倍界。决定是**不晋升 hybrid，不再扩相同噪声的 seeds**；保留它作为旧条件越界案例中的备用 chart。此 screen 的主要发现是“真实 overlap 位于界下”不足以触发 initializer-based chart rescue，以及谱隙压缩会在这套 toy / optimizer 下增加达到预算上限的失败；它不证明生产行为。下一条可行方法学边界若继续，应只在全新、预冻结的较低噪声 DGP 中检验 `e^-13` 非零真值能否使 initializer 实际越过 `e^-12`；仅对按事前规则触发的所有起点做条件配对 fit，并完整保留触发分母。若仍不触发，停止 chart 分支，转回 Wilson 两 lane 的误差预算与现有 source-bound 方案；不得再用同一 high-noise toy 追加 seed。报告为 synthetic CPU-only：production/sealed Wilson 未读取，GPU/QUDA 未运行，C finite-`T` Creutz 和 F ground-state force 保持分轨，双 lane=`NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
+
+### 2026-11-29 低噪声初始化器触发边界：恢复报告后的完整分母
+
+按上节继续做了一个新的低噪声 synthetic CPU 边界：relative matrix noise 从 `0.003` 降到 `0.0003`，使用新 seed `202611291701–202611291704`，其余六格 overlap × spacing、96 blocks、AR(1) `rho=0.5`、三组 starts、拟合协方差、固定 chart 下界 `e^-12` 和“只对全部 fixed-op0 越界起点做三 chart 配对拟合”的事前规则保持不变。生成 24 个 raw panel 并捕获输入；执行 48 个 matched-`N_t=32` per-R initializer fits，然后保留全部 72 个 planned starts。
+
+![低噪声初始化器、chart 触发与初始化完成情况](f_lane_pivot_chart_nt32_hybrid_low_noise_20261129_v1/low_noise_activation.png)
+
+文字流程：`预冻结 6 格 × 4 fresh seeds 和 trigger rule -> 24 个 raw panels + source/hash capture -> 48 个 per-R initializer fits -> 72 个 planned chart starts -> 63 个可评估起点检查 fixed/global-pivot/hybrid bounds，9 个因 initializer 失败标成 N/E -> fixed 越界触发计数为 0 -> 条件 full fit 按事前规则为 0 行 -> 由保留 rows 重建报告和图`。
+
+| Truth / spacing | 有效 initializer | 成功 `|Z0|` 范围 | Chart 可评估 starts | fixed OOB / conditional fit trigger |
+|---|---:|---:|---:|---:|
+| `0` / nominal `0.35` | `4/4` | `8.659e-4–4.025e-3` | `12/12` | `0/12` |
+| `0` / compressed `0.12` | `3/4` | `5.141e-3–8.132e-3` | `9/12` | `0/9` |
+| `e^-13` / nominal `0.35` | `4/4` | `8.682e-4–4.028e-3` | `12/12` | `0/12` |
+| `e^-13` / compressed `0.12` | `3/4` | `5.139e-3–8.134e-3` | `9/12` | `0/9` |
+| `e^-11` / nominal `0.35` | `4/4` | `8.824e-4–4.042e-3` | `12/12` | `0/12` |
+| `e^-11` / compressed `0.12` | `3/4` | `5.124e-3–8.147e-3` | `9/12` | `0/9` |
+
+总计 `21/24` panel initializer 有效、`3/24` 失败；因此 72 个 planned starts 中 **63 可评估、9 不可评估**。三个失败都在压缩谱隙 `E2-E1=0.12`、seed `202611291703` 的 `R=2` 拟合；均达到 initializer `nfev=1000` 上限，但 Jacobian rank 仍 `18/18`，同面板 `R=3` initializer 成功。failed starts 在 TODO、报告和图中分开标识，不计成“未越界”。在 21 个成功 panel 中，`|Z0|=8.659e-4–8.147e-3`，为 `e^-12=6.144e-6` 下界的 **141–1326 倍**；即使非零真值低于界 `e^-13`，此 toy initializer 仍把坐标放在界上方。固定 chart 越界 `0/63`、pivot 越界 `0/63`、hybrid 切换 `0/63`，故按 frozen trigger 没有条件 full fit。决策为 **NO_TRIGGER_STOP_CHART_BRANCH**：低噪声也未证明 hybrid 的常用价值，不再对同一 screen 追加 seeds 或拟合；这仍不排除生产样本触发，也不是覆盖率校准。
+
+执行已保存所有 raw panels、initializer/start CSV、DGP receipts 与恢复记录。第一次报告汇总因 failed initializer 的可选 pivot count 为 null 而中止；后续将布尔/计数缺失保留为 N/E，从保存行重画图、重写 README 与 summary，没有重跑任何 panel、initializer 或 full fit。报告 manifests 核对 **85/85 artifacts**、**15/15 source files**，`py_compile` 通过。完整报告见 [`f_lane_pivot_chart_nt32_hybrid_low_noise_20261129_v1/README.md`](f_lane_pivot_chart_nt32_hybrid_low_noise_20261129_v1/README.md)，输入和每项结果分别见 `panel_summary.csv`、`initializer_results.csv`、`start_activation.csv`；recover 过程在 `execution_recovery.json`。本 screen 不用生产或 sealed 数据，不运行 GPU/QUDA，Wilson C finite-`T` Creutz 与 F ground-state force 继续分轨且均为 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
+
+**下一步边界：**chart activation 这条 CPU toy 分支到此停止，别再把噪声或 seed 网格扩成无尽的模拟。可继续推进有实际价值的通用实现：让 initializer 失败和 chart 越界成为不同状态；在生产方案中输出 transition-level `valid / OOB / N/E` 账本及失败预算；再把 effort 转到两个 Wilson lane 共享的源约定、独立污染界、正 force reference 和误差预算合同。生产 chain/source 依赖、gamma-ps 与初始 TV 独立性、有限-T 热态/混态界、误差预算、独立 review 与授权仍是未决 gate；保持 sealed 输入关闭。

@@ -1,0 +1,10 @@
+{
+  "completed_fits": 216,
+  "completed_panels": 24,
+  "elapsed_seconds": 1598.3242578338832,
+  "error": null,
+  "planned_fits": 216,
+  "planned_panels": 24,
+  "schema": "wilson-f-chart-stratified-execution-v1",
+  "status": "COMPLETED"
+}
