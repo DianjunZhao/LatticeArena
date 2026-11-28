@@ -1,0 +1,144 @@
+{
+  "certified": false,
+  "classification": "fresh synthetic boundary/control chart feasibility screen",
+  "fit_denominators_by_method": {
+    "adaptive_hybrid": {
+      "abstained": 0,
+      "failed": 5,
+      "planned": 18,
+      "valid": 13
+    },
+    "fixed_operator0": {
+      "abstained": 0,
+      "failed": 5,
+      "planned": 18,
+      "valid": 13
+    },
+    "largest_component_pivot": {
+      "abstained": 0,
+      "failed": 7,
+      "planned": 18,
+      "valid": 11
+    }
+  },
+  "hybrid_activation_diagnostic": {
+    "alternate_pivot_count_total": 0,
+    "by_stratum": {
+      "exact_zero_boundary": {
+        "alternate_pivot_count_across_all_starts": 0,
+        "initializer_target_operator0_abs_max": 0.04076460911576678,
+        "initializer_target_operator0_abs_min": 0.012663283409779269,
+        "panel_count": 3,
+        "planned_hybrid_fits": 9
+      },
+      "safe_op0_control": {
+        "alternate_pivot_count_across_all_starts": 0,
+        "initializer_target_operator0_abs_max": 0.09489033122532033,
+        "initializer_target_operator0_abs_min": 0.051323308639556676,
+        "panel_count": 3,
+        "planned_hybrid_fits": 9
+      }
+    },
+    "fixed_chart_amplitude_floor": 6.14421235332821e-06,
+    "interpretation": "The exact-zero truth stratum did not produce out-of-domain Nt32 initializer starts; hybrid selected no alternate pivots and therefore was exactly the fixed-op0 parameterization in this fresh screen."
+  },
+  "initializer_denominator": {
+    "failed": 0,
+    "planned": 12,
+    "valid": 12
+  },
+  "panel_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 6,
+    "valid": 6
+  },
+  "physical_score": null,
+  "predeclared_advance_gate": {
+    "reasons": [
+      "exact_zero_boundary: hybrid median valid-fit force error not no-worse",
+      "safe_op0_control: hybrid median valid-fit force error not no-worse"
+    ],
+    "status": "FAIL_NO_PRIMARY_PROMOTION"
+  },
+  "schema": "wilson-f-nt32-hybrid-fresh-summary-v1",
+  "scope_limits": [
+    "three synthetic seeds per stratum; no calibrated estimator inference",
+    "fresh RNG seeds are independent simulation draws within the declared toy generator, not independent physical measurements",
+    "no profile coverage, production conventions, contamination bounds or physical score",
+    "no production/sealed data, GPU or QUDA"
+  ],
+  "source_capture_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 18,
+    "valid": 18
+  },
+  "status": "FRESH_SYNTHETIC_SCREEN_COMPLETE",
+  "stratum_results": {
+    "exact_zero_boundary": {
+      "adaptive_hybrid": {
+        "counts": {
+          "abstained": 0,
+          "failed": 3,
+          "planned": 9,
+          "valid": 6
+        },
+        "max_nfev_failure_count": 2,
+        "median_valid_force_error_lattice_units": 0.00023153036129366922
+      },
+      "fixed_operator0": {
+        "counts": {
+          "abstained": 0,
+          "failed": 3,
+          "planned": 9,
+          "valid": 6
+        },
+        "max_nfev_failure_count": 2,
+        "median_valid_force_error_lattice_units": 0.00023153036129366922
+      },
+      "largest_component_pivot": {
+        "counts": {
+          "abstained": 0,
+          "failed": 3,
+          "planned": 9,
+          "valid": 6
+        },
+        "max_nfev_failure_count": 3,
+        "median_valid_force_error_lattice_units": 0.00020293748192443117
+      }
+    },
+    "safe_op0_control": {
+      "adaptive_hybrid": {
+        "counts": {
+          "abstained": 0,
+          "failed": 2,
+          "planned": 9,
+          "valid": 7
+        },
+        "max_nfev_failure_count": 2,
+        "median_valid_force_error_lattice_units": 0.0002469687940260257
+      },
+      "fixed_operator0": {
+        "counts": {
+          "abstained": 0,
+          "failed": 2,
+          "planned": 9,
+          "valid": 7
+        },
+        "max_nfev_failure_count": 2,
+        "median_valid_force_error_lattice_units": 0.0002469687940260257
+      },
+      "largest_component_pivot": {
+        "counts": {
+          "abstained": 0,
+          "failed": 4,
+          "planned": 9,
+          "valid": 5
+        },
+        "max_nfev_failure_count": 4,
+        "median_valid_force_error_lattice_units": 0.00024027475592985903
+      }
+    }
+  }
+}

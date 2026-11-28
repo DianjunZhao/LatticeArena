@@ -1,0 +1,137 @@
+{
+  "panel_matrix_sha256": {
+    "exact_zero_boundary_seed_202611281501": "4fc159272c29d6ca02151a2ba5033a0f8894a45100989129494505d9e13201ba",
+    "exact_zero_boundary_seed_202611281502": "8ac96e6115ac64369ab4834b9916a8cb18faa48d3a6199fab8a7a86202291b26",
+    "exact_zero_boundary_seed_202611281503": "44a75cf7638d3b371e71c80d91c64ec3d29cea168753453e93c0b5434637c302",
+    "safe_op0_control_seed_202611281501": "544d428abc7792fb260c9972ec57b875d62036f7bc7ff0f37d6f70caee768ecf",
+    "safe_op0_control_seed_202611281502": "6f90e93078ef0c5f1a15465b99dbe29a5bb355134d1a5048b6dd182928fcdd5f",
+    "safe_op0_control_seed_202611281503": "dcbebb7f9cf73999f76e4a7eec6b961bc7ea317bfdd7b6110dd30f296fef6af0"
+  },
+  "seed_ids": [
+    202611281501,
+    202611281502,
+    202611281503
+  ],
+  "strata": {
+    "exact_zero_boundary": {
+      "panels": {
+        "exact_zero_boundary_seed_202611281501": {
+          "ar1_rho": 0.5,
+          "n_blocks": 96,
+          "raw_matrices_sha256": "4fc159272c29d6ca02151a2ba5033a0f8894a45100989129494505d9e13201ba",
+          "relative_noise": 0.003,
+          "seed": 202611281501,
+          "split_id": "F-synthetic-open-hybrid-fresh-exact_zero_boundary-202611281501",
+          "stratum": "exact_zero_boundary",
+          "target_operator0_overlap": 0.0,
+          "target_transition": {
+            "R": 2,
+            "operator_index": 0,
+            "static_state_n": 2,
+            "vacuum_state_m": 0
+          },
+          "truth_absolute_force_lattice_units": 0.14999999999999997,
+          "truth_used_for_fit_initialization": false
+        },
+        "exact_zero_boundary_seed_202611281502": {
+          "ar1_rho": 0.5,
+          "n_blocks": 96,
+          "raw_matrices_sha256": "8ac96e6115ac64369ab4834b9916a8cb18faa48d3a6199fab8a7a86202291b26",
+          "relative_noise": 0.003,
+          "seed": 202611281502,
+          "split_id": "F-synthetic-open-hybrid-fresh-exact_zero_boundary-202611281502",
+          "stratum": "exact_zero_boundary",
+          "target_operator0_overlap": 0.0,
+          "target_transition": {
+            "R": 2,
+            "operator_index": 0,
+            "static_state_n": 2,
+            "vacuum_state_m": 0
+          },
+          "truth_absolute_force_lattice_units": 0.14999999999999997,
+          "truth_used_for_fit_initialization": false
+        },
+        "exact_zero_boundary_seed_202611281503": {
+          "ar1_rho": 0.5,
+          "n_blocks": 96,
+          "raw_matrices_sha256": "44a75cf7638d3b371e71c80d91c64ec3d29cea168753453e93c0b5434637c302",
+          "relative_noise": 0.003,
+          "seed": 202611281503,
+          "split_id": "F-synthetic-open-hybrid-fresh-exact_zero_boundary-202611281503",
+          "stratum": "exact_zero_boundary",
+          "target_operator0_overlap": 0.0,
+          "target_transition": {
+            "R": 2,
+            "operator_index": 0,
+            "static_state_n": 2,
+            "vacuum_state_m": 0
+          },
+          "truth_absolute_force_lattice_units": 0.14999999999999997,
+          "truth_used_for_fit_initialization": false
+        }
+      },
+      "target_operator0_truth": 0.0
+    },
+    "safe_op0_control": {
+      "panels": {
+        "safe_op0_control_seed_202611281501": {
+          "ar1_rho": 0.5,
+          "n_blocks": 96,
+          "raw_matrices_sha256": "544d428abc7792fb260c9972ec57b875d62036f7bc7ff0f37d6f70caee768ecf",
+          "relative_noise": 0.003,
+          "seed": 202611281501,
+          "split_id": "F-synthetic-open-hybrid-fresh-safe_op0_control-202611281501",
+          "stratum": "safe_op0_control",
+          "target_operator0_overlap": 0.05,
+          "target_transition": {
+            "R": 2,
+            "operator_index": 0,
+            "static_state_n": 2,
+            "vacuum_state_m": 0
+          },
+          "truth_absolute_force_lattice_units": 0.14999999999999997,
+          "truth_used_for_fit_initialization": false
+        },
+        "safe_op0_control_seed_202611281502": {
+          "ar1_rho": 0.5,
+          "n_blocks": 96,
+          "raw_matrices_sha256": "6f90e93078ef0c5f1a15465b99dbe29a5bb355134d1a5048b6dd182928fcdd5f",
+          "relative_noise": 0.003,
+          "seed": 202611281502,
+          "split_id": "F-synthetic-open-hybrid-fresh-safe_op0_control-202611281502",
+          "stratum": "safe_op0_control",
+          "target_operator0_overlap": 0.05,
+          "target_transition": {
+            "R": 2,
+            "operator_index": 0,
+            "static_state_n": 2,
+            "vacuum_state_m": 0
+          },
+          "truth_absolute_force_lattice_units": 0.14999999999999997,
+          "truth_used_for_fit_initialization": false
+        },
+        "safe_op0_control_seed_202611281503": {
+          "ar1_rho": 0.5,
+          "n_blocks": 96,
+          "raw_matrices_sha256": "dcbebb7f9cf73999f76e4a7eec6b961bc7ea317bfdd7b6110dd30f296fef6af0",
+          "relative_noise": 0.003,
+          "seed": 202611281503,
+          "split_id": "F-synthetic-open-hybrid-fresh-safe_op0_control-202611281503",
+          "stratum": "safe_op0_control",
+          "target_operator0_overlap": 0.05,
+          "target_transition": {
+            "R": 2,
+            "operator_index": 0,
+            "static_state_n": 2,
+            "vacuum_state_m": 0
+          },
+          "truth_absolute_force_lattice_units": 0.14999999999999997,
+          "truth_used_for_fit_initialization": false
+        }
+      },
+      "target_operator0_truth": 0.05
+    }
+  },
+  "truth_used_for_force_error_only": true,
+  "truth_used_for_initialization": false
+}

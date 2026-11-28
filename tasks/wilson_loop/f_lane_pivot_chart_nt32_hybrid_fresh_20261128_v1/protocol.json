@@ -1,0 +1,67 @@
+{
+  "blocks_per_panel": 96,
+  "certified": false,
+  "charts": {
+    "adaptive_hybrid": "keep op0 when log|Z0| >= -12; otherwise choose the largest-magnitude component; pivot map held fixed during each fit",
+    "fixed_operator0": "op0 is positive real for every transition vector",
+    "largest_component_pivot": "largest-magnitude operator selected for every transition vector"
+  },
+  "classification": "fresh synthetic chart feasibility screen; not coverage calibration",
+  "initializer": "fit three static states at Nt=32 separately by R using only the panel block matrices",
+  "not_claimed": [
+    "finite-sample interval coverage",
+    "physical overlap identifiability",
+    "production initializer performance",
+    "global chart ranking",
+    "physical score"
+  ],
+  "paired_seed_rule": "same seed IDs across strata; each stratum uses a deterministic independent NumPy RNG stream initialized by the listed seed",
+  "panel_axes": {
+    "Nt": [
+      16,
+      32
+    ],
+    "R": [
+      2,
+      3
+    ],
+    "T": [
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "operator_count": 3
+  },
+  "physical_score": null,
+  "predeclared_advance_gate": "hybrid must be no worse than global pivot in full-fit valid count and median absolute force-point error among valid fits in each stratum; hybrid may not have a higher max-evaluation failure count in either stratum",
+  "relative_noise": 0.003,
+  "schema": "wilson-f-nt32-hybrid-fresh-boundary-control-v1",
+  "seeds_per_stratum": [
+    202611281501,
+    202611281502,
+    202611281503
+  ],
+  "solver": "TRF analytic chart Jacobian, x_scale=jac, max_nfev=2000, ftol=xtol=gtol=1e-10",
+  "starts_epsilon_excited_scale": [
+    [
+      0.15,
+      0.2
+    ],
+    [
+      0.3,
+      0.35
+    ],
+    [
+      0.55,
+      0.5
+    ]
+  ],
+  "strata_target_op0_truth": {
+    "exact_zero_boundary": 0.0,
+    "safe_op0_control": 0.05
+  },
+  "validity": "solver success, finite fit, local Jacobian rank 67/67; initial coordinates must satisfy the unchanged shared bounds",
+  "within_panel_ordered_block_rho": 0.5
+}
