@@ -859,3 +859,9 @@ separate stationary Markov chain (N=16,384) -> exact target grid + support-gap s
 ### 2026-11-29 PR #5 全套 CPU 回归复核
 
 对当前 PR #5 checkout 重新运行 `python -m pytest -q tests`：**349 passed in 5.45 s**。这次只复核现存实现，没有新增 Pion 方法或重跑 Monte Carlo 报告。上节的文件清单/数据流审计仍是当前边界：没有发现开放的 raw gauge / propagator / correlator 或 anchor/E-chain source receipt，因此不继续相同 synthetic coverage 扫描；下一步仍需获准的 open calibration snapshot、独立链依赖与初始 TV、anchor target/support、候选盲 E-reference bridge、`C/R` 界及独立审阅。Pion 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
+
+### 2026-11-29 项目明示原始数据路径可用性核验
+
+为排除“数据只是不在仓库树内”的可能，重新检查任务规格明确列出的 `/data/jinchen/ensembles/S16T16`；当前执行环境回报 `exists=false`、`is_dir=false`。规格所列的忽略目录 `.cache/pion_projection/propagators/` 在 PR #5 checkout 也不存在。没有打开任何数据文件或 sealed split；task spec 所称的 50 个配置因此当前不可读，不能拿归档 summary 反推逐配置 anchor scalar、独立链 gap/TV 或 `C` bridge。针对 `S16T16` / Wilson `β=6.0` / `κ=0.14` 的公开数据搜索未找到可用的同规格原始 package；不以其他系综或合成数组替代。
+
+文字结论：`任务规格指定的 S16T16 路径 -> 当前 host 不存在；propagator cache -> 不存在；归档图文 -> 只有历史诊断 -> 不运行真实 anchor/reference -> 保持 ABSTAIN/NOT_READY`。因此 blocker 是 source bytes 当前不在环境中，而非尚未选择公式；Pion 的 Markov anchor、`a_t m_pi`、`R=2.9`、clip、`delta_star` 与误差预算默认值已冻结。继续工作的最小外部变化是把明确开放的 S16T16 development/calibration package 挂载到可读路径，或提供另一份同规格、明确开放的 immutable snapshot；sealed E/gap/validation/holdout/confirmation 仍不可读。
