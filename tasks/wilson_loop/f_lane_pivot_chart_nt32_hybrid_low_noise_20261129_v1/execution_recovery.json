@@ -1,6 +1,7 @@
 {
   "actions": [
     "make optional hybrid pivot counts null-safe for failed initializers",
+    "write explicit VALID/OOB/NOT_EVALUABLE status fields for each planned start",
     "regenerate summary, figure and README from retained CSV/JSON",
     "recompute and verify source/artifact hashes"
   ],

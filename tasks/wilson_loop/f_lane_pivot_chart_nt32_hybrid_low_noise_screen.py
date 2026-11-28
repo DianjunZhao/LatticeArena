@@ -119,6 +119,32 @@ def _as_bool(value: Any) -> bool:
     return str(value).lower() == "true"
 
 
+def _activation_statuses(row: dict[str, Any]) -> dict[str, str]:
+    """Keep initializer failure, chart bounds and fit-trigger states distinct."""
+    if not _as_bool(row.get("initializer_all_radii_valid")):
+        status = "NOT_EVALUABLE"
+        return {
+            "fixed_chart_status": status,
+            "pivot_chart_status": status,
+            "hybrid_chart_status": status,
+            "conditional_fit_status": status,
+        }
+    fixed_oob = _as_bool(row.get("fixed_out_of_bounds"))
+    pivot_oob = _as_bool(row.get("pivot_out_of_bounds"))
+    hybrid_oob = _as_bool(row.get("hybrid_out_of_bounds"))
+    alternate_value = row.get("hybrid_alternate_pivot_count")
+    alternate = alternate_value not in (None, "", "None") and int(alternate_value) > 0
+    return {
+        "fixed_chart_status": "OUT_OF_BOUNDS" if fixed_oob else "IN_BOUNDS",
+        "pivot_chart_status": "OUT_OF_BOUNDS" if pivot_oob else "IN_BOUNDS",
+        "hybrid_chart_status": (
+            "OUT_OF_BOUNDS" if hybrid_oob else
+            "ALTERNATE_PIVOT_IN_BOUNDS" if alternate else "OP0_IN_BOUNDS"
+        ),
+        "conditional_fit_status": "TRIGGERED" if fixed_oob else "NOT_TRIGGERED",
+    }
+
+
 def _plot(path: Path, strata: list[dict[str, Any]], panel_rows: list[dict[str, Any]],
           start_rows: list[dict[str, Any]], fit_rows: list[dict[str, Any]]) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(16.5, 5.4),
@@ -245,6 +271,9 @@ def _summary(panel_rows: list[dict[str, Any]], start_rows: list[dict[str, Any]],
     initialized_abs = [float(row["initializer_target_operator0_abs"]) for row in panel_rows
                        if row.get("initializer_target_operator0_abs") not in (None, "", "None")]
     bound = math.exp(LOG_BOUND)
+    def status_counts(field: str, values: tuple[str, ...]) -> dict[str, int]:
+        return {value: sum(row.get(field) == value for row in start_rows) for value in values}
+
     return {
         "panels": {"planned": len(panel_rows),
                    "initializer_valid": sum(_as_bool(row.get("initializer_all_radii_valid")) for row in panel_rows),
@@ -252,6 +281,15 @@ def _summary(panel_rows: list[dict[str, Any]], start_rows: list[dict[str, Any]],
         "planned_activation_starts": total_starts,
         "activation_evaluable_starts": len(evaluable_starts),
         "activation_unevaluable_starts": unevaluable_starts,
+        "fixed_chart_status_counts": status_counts(
+            "fixed_chart_status", ("IN_BOUNDS", "OUT_OF_BOUNDS", "NOT_EVALUABLE")),
+        "pivot_chart_status_counts": status_counts(
+            "pivot_chart_status", ("IN_BOUNDS", "OUT_OF_BOUNDS", "NOT_EVALUABLE")),
+        "hybrid_chart_status_counts": status_counts(
+            "hybrid_chart_status", ("OP0_IN_BOUNDS", "ALTERNATE_PIVOT_IN_BOUNDS",
+                                    "OUT_OF_BOUNDS", "NOT_EVALUABLE")),
+        "conditional_fit_status_counts": status_counts(
+            "conditional_fit_status", ("TRIGGERED", "NOT_TRIGGERED", "NOT_EVALUABLE")),
         "fixed_oob_starts": fixed_oob,
         "global_pivot_oob_starts": sum(_as_bool(row.get("pivot_out_of_bounds")) for row in evaluable_starts),
         "hybrid_alternate_pivot_starts": alternate,
@@ -293,6 +331,15 @@ def _readme(path: Path, summary: dict[str, Any], protocol: dict[str, Any]) -> No
         "目标 overlap、spacing、三组 starts、协方差、TRF/Jacobian、`max_nfev=2000`、rank 67/67 validity 规则和 trigger rule 与 [`f_lane_pivot_chart_nt32_hybrid_stratified_20261128_v1`](../f_lane_pivot_chart_nt32_hybrid_stratified_20261128_v1/README.md) 相同；唯一 DGP 改动是 relative matrix noise 从 `0.003` 降为 `0.0003`，seed 换为 `202611291701–202611291704`。每个 seed 在六格复用标准化 innovations；panel 内 AR(1) `rho=0.5`。fixed chart 边界为 `|Z0|>=e^-12=%.6g`。" % math.exp(LOG_BOUND),
         "",
         f"初始化器分母 `{summary['panels']['initializer_valid']}/{summary['panels']['planned']}` 有效。72 个 planned starts 中 `{summary['activation_evaluable_starts']}` 个可评估，`{summary['activation_unevaluable_starts']}` 个因对应 panel 的 initializer 失败而不可评估；fixed-op0 越界 `{summary['fixed_oob_starts']}/{summary['activation_evaluable_starts']}` 个可评估起点、global pivot 越界 `{summary['global_pivot_oob_starts']}`、hybrid 替代 pivot `{summary['hybrid_alternate_pivot_starts']}`、hybrid 越界 `{summary['hybrid_oob_starts']}`。所有 planned/evaluable/unevaluable 状态保存在 `panel_summary.csv` 和 `start_activation.csv`。",
+        "",
+        "显式状态表（N/E = not evaluable）：",
+        "",
+        "| Decision | In-bounds / selected chart | Out-of-bounds | Not evaluable |",
+        "|---|---:|---:|---:|",
+        f"| fixed op0 | {summary['fixed_chart_status_counts']['IN_BOUNDS']} | {summary['fixed_chart_status_counts']['OUT_OF_BOUNDS']} | {summary['fixed_chart_status_counts']['NOT_EVALUABLE']} |",
+        f"| global pivot | {summary['pivot_chart_status_counts']['IN_BOUNDS']} | {summary['pivot_chart_status_counts']['OUT_OF_BOUNDS']} | {summary['pivot_chart_status_counts']['NOT_EVALUABLE']} |",
+        f"| hybrid: op0 / alternate pivot | {summary['hybrid_chart_status_counts']['OP0_IN_BOUNDS']} / {summary['hybrid_chart_status_counts']['ALTERNATE_PIVOT_IN_BOUNDS']} | {summary['hybrid_chart_status_counts']['OUT_OF_BOUNDS']} | {summary['hybrid_chart_status_counts']['NOT_EVALUABLE']} |",
+        f"| Conditional fit rule | not triggered `{summary['conditional_fit_status_counts']['NOT_TRIGGERED']}` | triggered `{summary['conditional_fit_status_counts']['TRIGGERED']}` | {summary['conditional_fit_status_counts']['NOT_EVALUABLE']} |",
         "",
         f"成功 initializer 的 target `|Z0|` 为 `{zmin:.6g}–{zmax:.6g}`，即 fixed chart 下界的 `{ratio_min:.3g}–{ratio_max:.3g}` 倍。即便真值设为界下的 `e^-13`，拟合坐标仍明显高于 `e^-12`；这说明本 DGP 的低噪声与当前 initializer 仍未触发 hybrid 分支，不说明生产数据不会触发。",
         "",
@@ -401,6 +448,7 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
                     "truth_target_abs": design["target_overlap_abs"],
                     "initializer_target_operator0_abs": init_abs,
                     "initializer_all_radii_valid": init_valid,
+                    "initializer_status": "VALID" if init_valid else "FAILED_OR_ABSTAINED",
                     "source_matrix_sha256": hashes["raw_matrices"],
                     "fixed_bound": math.exp(LOG_BOUND),
                 })
@@ -422,6 +470,7 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
                         "conditional_fit_trigger": False,
                     }
                     if not init_valid:
+                        activation.update(_activation_statuses(activation))
                         start_rows.append(activation)
                         continue
                     fixed = current._initial_parameters(static_guess, overlap_guess,
@@ -440,6 +489,7 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
                                        "hybrid_out_of_bounds": hybrid_oob,
                                        "hybrid_alternate_pivot_count": details["alternate_pivot_count"],
                                        "conditional_fit_trigger": fixed_oob})
+                    activation.update(_activation_statuses(activation))
                     start_rows.append(activation)
                     if fixed_oob:
                         initial_by_method = {
@@ -562,6 +612,7 @@ def refresh_existing_report(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
         row["seed"] = int(row["seed"])
         row["initializer_target_operator0_abs"] = number(row.get("initializer_target_operator0_abs"))
         row["initializer_all_radii_valid"] = _as_bool(row.get("initializer_all_radii_valid"))
+        row["initializer_status"] = "VALID" if row["initializer_all_radii_valid"] else "FAILED_OR_ABSTAINED"
     with (out / "start_activation.csv").open(newline="", encoding="utf-8") as stream:
         start_rows = list(csv.DictReader(stream))
     for row in start_rows:
@@ -574,6 +625,7 @@ def refresh_existing_report(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
             row[name] = _as_bool(row.get(name)) if row["initializer_all_radii_valid"] else None
         value = row.get("hybrid_alternate_pivot_count")
         row["hybrid_alternate_pivot_count"] = None if value in (None, "", "None") else int(value)
+        row.update(_activation_statuses(row))
     with (out / "conditional_fit_results.csv").open(newline="", encoding="utf-8") as stream:
         fit_rows = list(csv.DictReader(stream))
     for row in fit_rows:
@@ -595,6 +647,8 @@ def refresh_existing_report(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
             row[name] = None if value in (None, "", "None") else float(value)
     summary = _summary(panel_rows, start_rows, fit_rows, initializer_rows)
     summary["elapsed_seconds"] = prior_status.get("elapsed_seconds")
+    _write_csv(out / "panel_summary.csv", panel_rows)
+    _write_csv(out / "start_activation.csv", start_rows)
     protocol["observed_conditional_fit_rows"] = len(fit_rows)
     protocol["observed_trigger_count"] = summary["fixed_oob_starts"]
     _write_json(out / "protocol.json", protocol)
@@ -610,6 +664,7 @@ def refresh_existing_report(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
         "panels_or_initializers_rerun": False,
         "conditional_fits_rerun": False,
         "actions": ["make optional hybrid pivot counts null-safe for failed initializers",
+                    "write explicit VALID/OOB/NOT_EVALUABLE status fields for each planned start",
                     "regenerate summary, figure and README from retained CSV/JSON",
                     "recompute and verify source/artifact hashes"],
         "physical_score": None, "certified": False,

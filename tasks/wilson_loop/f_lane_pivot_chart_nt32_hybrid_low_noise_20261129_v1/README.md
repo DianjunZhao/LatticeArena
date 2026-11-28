@@ -10,6 +10,15 @@
 
 初始化器分母 `21/24` 有效。72 个 planned starts 中 `63` 个可评估，`9` 个因对应 panel 的 initializer 失败而不可评估；fixed-op0 越界 `0/63` 个可评估起点、global pivot 越界 `0`、hybrid 替代 pivot `0`、hybrid 越界 `0`。所有 planned/evaluable/unevaluable 状态保存在 `panel_summary.csv` 和 `start_activation.csv`。
 
+显式状态表（N/E = not evaluable）：
+
+| Decision | In-bounds / selected chart | Out-of-bounds | Not evaluable |
+|---|---:|---:|---:|
+| fixed op0 | 63 | 0 | 9 |
+| global pivot | 63 | 0 | 9 |
+| hybrid: op0 / alternate pivot | 63 / 0 | 0 | 9 |
+| Conditional fit rule | not triggered `63` | triggered `0` | 9 |
+
 成功 initializer 的 target `|Z0|` 为 `0.000865907–0.00814706`，即 fixed chart 下界的 `141–1.33e+03` 倍。即便真值设为界下的 `e^-13`，拟合坐标仍明显高于 `e^-12`；这说明本 DGP 的低噪声与当前 initializer 仍未触发 hybrid 分支，不说明生产数据不会触发。
 
 三项 initializer 失败都在压缩谱隙 `E2-E1=0.12` 和 seed `202611291703` 的 `R=2` 拟合；各自达到 initializer `nfev=1000` 上限，rank 仍为 `18/18`，同面板 `R=3` 拟合有效。它们造成 9 个 chart starts 不可评估，不能把这些行算成“未越界”。详细 optimizer message 保存在 `initializer_results.csv` 与 `summary.json`。

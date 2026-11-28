@@ -38,10 +38,26 @@
     }
   },
   "conditional_fit_rows": 0,
+  "conditional_fit_status_counts": {
+    "NOT_EVALUABLE": 9,
+    "NOT_TRIGGERED": 63,
+    "TRIGGERED": 0
+  },
   "elapsed_seconds": null,
+  "fixed_chart_status_counts": {
+    "IN_BOUNDS": 63,
+    "NOT_EVALUABLE": 9,
+    "OUT_OF_BOUNDS": 0
+  },
   "fixed_oob_starts": 0,
   "global_pivot_oob_starts": 0,
   "hybrid_alternate_pivot_starts": 0,
+  "hybrid_chart_status_counts": {
+    "ALTERNATE_PIVOT_IN_BOUNDS": 0,
+    "NOT_EVALUABLE": 9,
+    "OP0_IN_BOUNDS": 63,
+    "OUT_OF_BOUNDS": 0
+  },
   "hybrid_oob_starts": 0,
   "initializer_failed_fit_receipts": [
     {
@@ -85,6 +101,11 @@
     "planned": 24
   },
   "physical_score": null,
+  "pivot_chart_status_counts": {
+    "IN_BOUNDS": 63,
+    "NOT_EVALUABLE": 9,
+    "OUT_OF_BOUNDS": 0
+  },
   "planned_activation_starts": 72,
   "predeclared_followup_gate": {
     "status": "NO_TRIGGER_STOP_CHART_BRANCH",
