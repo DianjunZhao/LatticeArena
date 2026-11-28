@@ -1,0 +1,340 @@
+{
+  "active_panel_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 10,
+    "valid": 10
+  },
+  "active_start_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 30,
+    "valid": 30
+  },
+  "by_method": {
+    "adaptive_hybrid": {
+      "counts": {
+        "abstained": 0,
+        "failed": 3,
+        "planned": 30,
+        "valid": 27
+      },
+      "max_nfev_failure_count": 3,
+      "median_solver_evaluations": 119.0,
+      "median_valid_force_error_lattice_units": 8.709061856326805e-05
+    },
+    "fixed_operator0": {
+      "counts": {
+        "abstained": 30,
+        "failed": 0,
+        "planned": 30,
+        "valid": 0
+      },
+      "max_nfev_failure_count": 0,
+      "median_solver_evaluations": null,
+      "median_valid_force_error_lattice_units": null
+    },
+    "largest_component_pivot": {
+      "counts": {
+        "abstained": 0,
+        "failed": 4,
+        "planned": 30,
+        "valid": 26
+      },
+      "max_nfev_failure_count": 4,
+      "median_solver_evaluations": 95.5,
+      "median_valid_force_error_lattice_units": 8.709057668698783e-05
+    }
+  },
+  "by_panel": [
+    {
+      "abstained": 3,
+      "failed": 0,
+      "method": "fixed_operator0",
+      "panel_id": "noise_0.0003_seed_202611281600",
+      "planned": 3,
+      "valid": 0
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "method": "largest_component_pivot",
+      "panel_id": "noise_0.0003_seed_202611281600",
+      "planned": 3,
+      "valid": 3
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "method": "adaptive_hybrid",
+      "panel_id": "noise_0.0003_seed_202611281600",
+      "planned": 3,
+      "valid": 3
+    },
+    {
+      "abstained": 3,
+      "failed": 0,
+      "method": "fixed_operator0",
+      "panel_id": "noise_0.0003_seed_202611281605",
+      "planned": 3,
+      "valid": 0
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "method": "largest_component_pivot",
+      "panel_id": "noise_0.0003_seed_202611281605",
+      "planned": 3,
+      "valid": 3
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "method": "adaptive_hybrid",
+      "panel_id": "noise_0.0003_seed_202611281605",
+      "planned": 3,
+      "valid": 3
+    },
+    {
+      "abstained": 3,
+      "failed": 0,
+      "method": "fixed_operator0",
+      "panel_id": "noise_0.0003_seed_202611281607",
+      "planned": 3,
+      "valid": 0
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "method": "largest_component_pivot",
+      "panel_id": "noise_0.0003_seed_202611281607",
+      "planned": 3,
+      "valid": 3
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "method": "adaptive_hybrid",
+      "panel_id": "noise_0.0003_seed_202611281607",
+      "planned": 3,
+      "valid": 3
+    },
+    {
+      "abstained": 3,
+      "failed": 0,
+      "method": "fixed_operator0",
+      "panel_id": "noise_0.0003_seed_202611281608",
+      "planned": 3,
+      "valid": 0
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "method": "largest_component_pivot",
+      "panel_id": "noise_0.0003_seed_202611281608",
+      "planned": 3,
+      "valid": 3
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "method": "adaptive_hybrid",
+      "panel_id": "noise_0.0003_seed_202611281608",
+      "planned": 3,
+      "valid": 3
+    },
+    {
+      "abstained": 3,
+      "failed": 0,
+      "method": "fixed_operator0",
+      "panel_id": "noise_0.0003_seed_202611281610",
+      "planned": 3,
+      "valid": 0
+    },
+    {
+      "abstained": 0,
+      "failed": 1,
+      "method": "largest_component_pivot",
+      "panel_id": "noise_0.0003_seed_202611281610",
+      "planned": 3,
+      "valid": 2
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "method": "adaptive_hybrid",
+      "panel_id": "noise_0.0003_seed_202611281610",
+      "planned": 3,
+      "valid": 3
+    },
+    {
+      "abstained": 3,
+      "failed": 0,
+      "method": "fixed_operator0",
+      "panel_id": "noise_0.0003_seed_202611281611",
+      "planned": 3,
+      "valid": 0
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "method": "largest_component_pivot",
+      "panel_id": "noise_0.0003_seed_202611281611",
+      "planned": 3,
+      "valid": 3
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "method": "adaptive_hybrid",
+      "panel_id": "noise_0.0003_seed_202611281611",
+      "planned": 3,
+      "valid": 3
+    },
+    {
+      "abstained": 3,
+      "failed": 0,
+      "method": "fixed_operator0",
+      "panel_id": "noise_0.003_seed_202611281600",
+      "planned": 3,
+      "valid": 0
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "method": "largest_component_pivot",
+      "panel_id": "noise_0.003_seed_202611281600",
+      "planned": 3,
+      "valid": 3
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "method": "adaptive_hybrid",
+      "panel_id": "noise_0.003_seed_202611281600",
+      "planned": 3,
+      "valid": 3
+    },
+    {
+      "abstained": 3,
+      "failed": 0,
+      "method": "fixed_operator0",
+      "panel_id": "noise_0.003_seed_202611281603",
+      "planned": 3,
+      "valid": 0
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "method": "largest_component_pivot",
+      "panel_id": "noise_0.003_seed_202611281603",
+      "planned": 3,
+      "valid": 3
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "method": "adaptive_hybrid",
+      "panel_id": "noise_0.003_seed_202611281603",
+      "planned": 3,
+      "valid": 3
+    },
+    {
+      "abstained": 3,
+      "failed": 0,
+      "method": "fixed_operator0",
+      "panel_id": "noise_0.003_seed_202611281605",
+      "planned": 3,
+      "valid": 0
+    },
+    {
+      "abstained": 0,
+      "failed": 3,
+      "method": "largest_component_pivot",
+      "panel_id": "noise_0.003_seed_202611281605",
+      "planned": 3,
+      "valid": 0
+    },
+    {
+      "abstained": 0,
+      "failed": 3,
+      "method": "adaptive_hybrid",
+      "panel_id": "noise_0.003_seed_202611281605",
+      "planned": 3,
+      "valid": 0
+    },
+    {
+      "abstained": 3,
+      "failed": 0,
+      "method": "fixed_operator0",
+      "panel_id": "noise_0.003_seed_202611281607",
+      "planned": 3,
+      "valid": 0
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "method": "largest_component_pivot",
+      "panel_id": "noise_0.003_seed_202611281607",
+      "planned": 3,
+      "valid": 3
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "method": "adaptive_hybrid",
+      "panel_id": "noise_0.003_seed_202611281607",
+      "planned": 3,
+      "valid": 3
+    }
+  ],
+  "certified": false,
+  "chart_model_equivalence": {
+    "maximum_abs_difference": 1.1102230246251565e-16
+  },
+  "classification": "initializer-triggered conditional synthetic chart feasibility case series",
+  "fit_denominator": {
+    "abstained": 30,
+    "failed": 7,
+    "planned": 90,
+    "valid": 53
+  },
+  "initializer_denominator": {
+    "failed": 0,
+    "planned": 20,
+    "valid": 20
+  },
+  "initializer_reconstruction": {
+    "maximum_abs_difference": 0.0
+  },
+  "input_report_artifact_manifest_sha256": "25f992170c2c0c95ebec9f8708482dc3706892aa2041b1bcb002039508197002",
+  "paired_comparison": {
+    "hybrid_vs_global_pivot_absolute_force_error_difference": {
+      "median_absolute_difference_lattice_units": 2.4177790325374815e-10,
+      "planned_pairs": 30,
+      "valid_pairs": 26
+    }
+  },
+  "physical_score": null,
+  "predeclared_gate": {
+    "reasons": [
+      "hybrid median valid-fit toy-force error is not no-worse than global pivot"
+    ],
+    "status": "NO_PRIMARY_PROMOTION"
+  },
+  "schema": "wilson-f-nt32-hybrid-activation-conditional-fullfit-summary-v1",
+  "scope_limits": [
+    "30 starts selected by fixed-chart initializer trigger from the prior 24-panel report",
+    "same synthetic panel report; conditional sample, not independent confirmation",
+    "point-force errors are not uncertainty intervals or coverage",
+    "no production/sealed inputs, GPU or QUDA"
+  ],
+  "source_capture_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 30,
+    "valid": 30
+  },
+  "status": "CONDITIONAL_SYNTHETIC_FULLFIT_COMPLETE",
+  "truth_absolute_force_lattice_units": 0.14999999999999997
+}

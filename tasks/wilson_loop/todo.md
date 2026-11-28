@@ -2,7 +2,7 @@
 
 ### 当前 CPU 验证快照（2026-11-28）
 
-PR #6 当前 checkout 最新全仓 CPU suite 为 **610 passed in 86.07 s**，包含 Wilson 最大分量与 per-transition hybrid phase chart、exact-zero 真值/控制新种子屏查、固定 operator-0 零 pivot 的解析 Jacobian 等价回归、matched-`N_t=32` initializer 回归，以及此前的 C-lane capture/hash、D04 helper source-map、profile/continuation 回归。matched-`N_t=32` initializer 定向测试为 **3 passed in 0.97 s**；单 panel hybrid chart 测试 **2 passed**；fresh boundary/control generator tests **2 passed in 0.88 s**；exact-zero chart 定向测试为 **3 passed in 0.93 s**。这只是 CPU 软件/合成诊断证据，未读取 Wilson 生产测量或 sealed split，也没有 GPU/QUDA 执行。PR #5 Pion TODO 最近记录其全仓 suite **349 passed**；本轮未改或重跑 PR #5。物理状态仍为 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
+PR #6 当前 checkout 最新全仓 CPU suite 为 **613 passed in 82.91 s**，包含 Wilson 最大分量与 per-transition hybrid phase chart、exact-zero 真值/控制新种子屏查、initializer activation 与条件性全拟合诊断、固定 operator-0 零 pivot 的解析 Jacobian 等价回归、matched-`N_t=32` initializer 回归，以及此前的 C-lane capture/hash、D04 helper source-map、profile/continuation 回归。initializer activation 定向测试为 **3 passed**；matched-`N_t=32` initializer 定向测试为 **3 passed in 0.97 s**；单 panel hybrid chart 测试 **2 passed**；fresh boundary/control generator tests **2 passed in 0.88 s**；exact-zero chart 定向测试为 **3 passed in 0.93 s**。这只是 CPU 软件/合成诊断证据，未读取 Wilson 生产测量或 sealed split，也没有 GPU/QUDA 执行。PR #5 Pion TODO 最近记录其全仓 suite **349 passed**；本轮未改或重跑 PR #5。物理状态仍为 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
 
 ### 2026-11-26 历史附件链接审计
 
@@ -1288,4 +1288,37 @@ To check whether the hybrid rule activates naturally under a zero-overlap truth,
 
 The predeclared promotion gate **fails** because hybrid's median valid-fit force error is higher than global pivot in both truth strata (about 14% higher in boundary and 2.8% in control). Completion is equal to global pivot in the boundary stratum and higher in control, while max-evaluation failures are no more frequent. Across the 54 rows, fixed and hybrid each have `13/18` valid; global pivot has `11/18`. One fixed/hybrid boundary start stopped on `ftol` but had local rank `66/67`; all other failed rows reached the 2,000-evaluation cap with rank `67/67`. These three-seed summaries are exploratory toy point errors, not calibrated force uncertainty or estimator ranking.
 
-The [report](f_lane_pivot_chart_nt32_hybrid_fresh_20261128_v1/README.md) contains the graph, transition/fit-level activation receipts, all 54 planned fit outcomes, six raw-panel packages, and hash manifests: artifacts **29/29** and source files **13/13** match. The two generator-contract tests pass; full PR #6 suite is **610 passed in 86.07 s**. **Method decision:** do not promote hybrid as the primary chart, and do not spend further full-fit runs on the same DGP solely to collect force errors. A bounded next check, if the fallback remains useful, is initializer-only: predeclare new seeds at lower noise and report how often exact-zero truth actually drives the `N_t=32` target amplitude to the full-fit boundary. If that trigger remains rare or the start is still not out-of-domain, retire the fallback for this initializer path. This synthetic activation frequency cannot stand in for production overlap evidence, independent calibration, contamination bounds, or physical certification. No production/sealed data, GPU or QUDA was used; C finite-`T` Creutz and F ground-state static force remain separate, `NOT_READY/UNCERTIFIED`, F=`GROUND_STATE_FORCE_UNCERTIFIED`, `physical_score=null`.
+The [report](f_lane_pivot_chart_nt32_hybrid_fresh_20261128_v1/README.md) contains the graph, transition/fit-level activation receipts, all 54 planned fit outcomes, six raw-panel packages, and hash manifests: artifacts **29/29** and source files **13/13** match. The two generator-contract tests pass; full PR #6 suite at that point was **610 passed in 86.07 s**. **Method decision:** do not promote hybrid as the primary chart, and do not spend further full-fit runs on those six panels solely to collect force errors. The requested lower-noise initializer-only follow-up is complete in the next section; its activation trigger is frequent enough in this toy to justify a separate conditional feasibility screen, also recorded there. These synthetic activation results cannot stand in for production overlap evidence, independent calibration, contamination bounds, or physical certification. No production/sealed data, GPU or QUDA was used; C finite-`T` Creutz and F ground-state static force remain separate, `NOT_READY/UNCERTIFIED`, F=`GROUND_STATE_FORCE_UNCERTIFIED`, `physical_score=null`.
+
+## Exact-zero initializer activation and conditional rescue follow-up (2026-11-28)
+
+先前仅在三个 seed、单一噪声水平下观察到“零真值但 initializer 不贴边”，因此按既定 handoff 做了更低噪声的 initializer-only 检查。执行中 24 个 panel、48 个 per-R initializer fit 与 72 个 start rows 已完整落盘；首轮报告绘图因把不存在的 `target_operator0_abs` 当作 CSV 列名而终止。修正 CSV 字段读取与字符串数值转换后，直接复用保留行完成报告，**没有重跑 panel 或 initializer fit**。recover 记录、图、README 与 manifests 均写明这一过程。activation 报告为 artifact hashes **84/84**、source hashes **13/13**。
+
+![Exact-zero initializer activation audit](f_lane_pivot_chart_nt32_hybrid_activation_20261128_v1/hybrid_activation.png)
+
+文字流程：`24 个 exact-zero 配对噪声 panel -> hash capture 72/72 -> matched-Nt32 per-R initializer 48/48 -> fixed chart bound / hybrid trigger -> 三组起点越界统计 -> 汇总报告从保留 CSV 恢复`。
+
+| 相对矩阵噪声 | panel | 有效 initializer | 达到 Nt32 overlap floor | floor-hit 的 Wilson 95% 区间 | fixed 越界起点 | hybrid 换 pivot 起点 | hybrid 越界起点 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| `0.0003` | 12 | 12/12 | 5/12 | `[0.193, 0.680]` | 18/36 | 18/36 | 0/36 |
+| `0.003` | 12 | 12/12 | 4/12 | `[0.138, 0.609]` | 12/36 | 12/36 | 0/36 |
+
+模型坐标复编码的最大差为 `2.78e-17`。每组只有 12 个 panel，Wilson 区间很宽，故这不是真实链上的 trigger 概率；但在这个 synthetic initializer 下，trigger 已不是可忽略事件，也不能按原 handoff 将 hybrid 直接退休。需要区分“真实 overlap 为零”与“有限噪声 initializer 是否落到 fixed-chart `log|Z0|<-12` 越界区域”。
+
+按实际触发器从这 24 个 panel 中选出全部 **30 个越界起点 / 10 个 panel**，进行条件性 full-fit：重捕获原始 panel bytes，重跑 initializer 以核对起点，再对 fixed op0、global largest pivot 和 hybrid 使用相同矩阵、协方差、bounds、TRF、三个既定 start 和 `67/67` rank validity。固定 chart 起点越界时保留为 pre-optimizer abstention。该分析是看过 initializer 触发结果后定义的条件 case series，不是独立 holdout，也不估计无条件图表排名。
+
+![Conditional full-fit results on every triggered start](f_lane_pivot_chart_nt32_hybrid_activation_fullfit_20261128_v1/hybrid_activation_fullfit.png)
+
+文字流程：`核对 activation report 的所有 artifact hashes -> 选取全部 30 个 fixed 越界起点 -> recapture 30/30 source bytes -> initializer 重建与保存值差 0 -> 90 行配对 chart 结果（含 30 个 fixed abstentions） -> completion / solver-cap / point-error gate`。
+
+| Chart | planned | valid | failed | abstained | 有效拟合的 median `|F-F_truth|` | median solver evals（有效拟合） | max-nfev failures |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| fixed op0 | 30 | 0 | 0 | 30 | n/a | n/a | 0 |
+| global pivot | 30 | 26 | 4 | 0 | `8.7090577e-5` | 95.5 | 4 |
+| hybrid | 30 | 27 | 3 | 0 | `8.7090619e-5` | 119 | 3 |
+
+hybrid 在这个触发条件样本中比 global pivot 多 1 个有效全拟合，max-nfev 失败少 1 个；两者有 26 对共同有效拟合，其绝对 force-error 差的中位数为 `2.42e-10` lattice units。hybrid 的总体 median point error 高 `4.19e-11`，且 median solver evaluations 为 119 vs 95.5。事前写入的严格 gate 因 median error 略高而给出 **NO_PRIMARY_PROMOTION**。这个点误差差异不是经校准的不确定度或显著性检验；我们保留 gate 的原判，不事后放宽门槛。结论仅支持将 hybrid 保留为一个**条件性越界救援候选**，不能替代 global pivot 成为 primary chart。报告含全部 90 行、图、profile capture、20/20 initializer fits；artifact hashes **41/41**、source hashes **14/14**。
+
+本轮 activation 定向测试 **3 passed**；完整 PR #6 CPU suite **613 passed in 82.91 s**。诊断全程为 synthetic CPU-only，没有生产或 sealed Wilson bytes、GPU 或 QUDA；C finite-`T` Creutz 与 F ground-state force 仍分轨，双 lane=`NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
+
+**下一个有信息量的 CPU 边界：**停止在同一 exact-zero panels 上继续挑起点或重跑拟合。若要决定 hybrid 是否值得保留为常用的 numerical chart，而不只是罕见的越界 fallback，应先冻结一套**新的** toy generator：在固定 `log|Z0|=-12` bound 两侧放置 exact-zero 与非零小 overlap，维持其他算符提供独立 phase anchor，并改变 eigenvalue gap 或噪声而不是只加 seeds。预先声明 fresh seed IDs、协方差、所有三个 chart 和 start、`nfev` budget、分母及 rank 条件；主要报告 valid/failed/abstained、max-nfev 率、solver evals、条件数与图文诊断，force point error 只列描述性结果。只有当同一条件下 hybrid 可重复减少 fixed abstention、又不出现 global pivot completion 损失及明显成本恶化时，才作为可选 fallback 保留；未达到则停掉 hybrid 扩展，不把它升级为物理估计器。生产 source/action convention、matched-`N_t=32` thermal/mixed q/h/x 独立上界、正 force reference、uncertainty budget、review 与 open-calibration 授权仍未由这些模拟给出。

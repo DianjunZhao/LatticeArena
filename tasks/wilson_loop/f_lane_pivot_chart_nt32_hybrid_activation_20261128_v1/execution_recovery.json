@@ -1,0 +1,17 @@
+{
+  "certified": false,
+  "completed_initializer_fits": 48,
+  "completed_panels": 24,
+  "fit_or_panel_rerun": false,
+  "initial_render_error": "KeyError: 'target_operator0_abs' (field absent from panel_activation.csv)",
+  "physical_score": null,
+  "recovery_actions": [
+    "normalize CSV-serialized numeric fields in plot reader",
+    "regenerate plot and README from retained CSV/JSON rows",
+    "recompute source and artifact SHA-256 manifests"
+  ],
+  "retained_start_rows": 72,
+  "schema": "wilson-f-nt32-hybrid-activation-recovery-v1",
+  "status": "REPORT_FINALIZED_FROM_RETAINED_ROWS",
+  "valid_source_capture_rows": 72
+}

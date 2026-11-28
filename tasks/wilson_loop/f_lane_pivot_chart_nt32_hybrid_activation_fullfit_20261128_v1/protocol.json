@@ -1,0 +1,41 @@
+{
+  "certified": false,
+  "classification": "post-screen conditional synthetic chart feasibility case series; not independent confirmation",
+  "gate": "hybrid must have valid count >= global pivot, median valid-fit absolute toy-force error <= global pivot, and max-nfev failure count <= global pivot on this conditional set; passing retains only a rescue candidate",
+  "initializer": "rerun the captured matched-Nt32 per-R three-state GLS initializer; compare target amplitudes to retained activation CSV",
+  "input_artifact_manifest_sha256": "25f992170c2c0c95ebec9f8708482dc3706892aa2041b1bcb002039508197002",
+  "input_report": "f_lane_pivot_chart_nt32_hybrid_activation_20261128_v1",
+  "methods": {
+    "adaptive_hybrid": "keep op0 if log|Z0| >= -12, otherwise per-transition largest component; map held fixed",
+    "fixed_operator0": "same fixed-op0 start; out-of-bounds starts abstain before optimizer",
+    "largest_component_pivot": "global largest-magnitude component pivot"
+  },
+  "not_claimed": [
+    "independent replication",
+    "unconditional chart ranking",
+    "profile/interval coverage",
+    "physical overlap floor",
+    "production performance",
+    "physical force uncertainty"
+  ],
+  "physical_score": null,
+  "schema": "wilson-f-nt32-hybrid-activation-conditional-fullfit-v1",
+  "selected_panel_count": 10,
+  "selected_panel_ids": [
+    "noise_0.0003_seed_202611281600",
+    "noise_0.0003_seed_202611281605",
+    "noise_0.0003_seed_202611281607",
+    "noise_0.0003_seed_202611281608",
+    "noise_0.0003_seed_202611281610",
+    "noise_0.0003_seed_202611281611",
+    "noise_0.003_seed_202611281600",
+    "noise_0.003_seed_202611281603",
+    "noise_0.003_seed_202611281605",
+    "noise_0.003_seed_202611281607"
+  ],
+  "selected_start_count": 30,
+  "selection": "all and only start rows with fixed_out_of_bounds=True in the completed activation report; selection occurs before any full-fit outcome",
+  "shared_objective": "full finite-Nt two-vacuum x three-static GLS fit; identical panel mean/covariance, bounds and three starts",
+  "solver": "TRF, analytic chart-specific Jacobian, x_scale=jac, max_nfev=2000, ftol=xtol=gtol=1e-10",
+  "validity": "solver success, finite fit, numerical Jacobian rank 67/67; preserve failed and abstained rows"
+}

@@ -1,0 +1,10 @@
+{
+  "completed_initializer_fits": 48,
+  "completed_panels": 24,
+  "error": null,
+  "planned_initializer_fits": 48,
+  "planned_panels": 24,
+  "report_recovered_from_retained_rows": true,
+  "schema": "wilson-f-nt32-hybrid-activation-execution-v1",
+  "status": "COMPLETE_RECOVERED_REPORT_FINALIZATION"
+}

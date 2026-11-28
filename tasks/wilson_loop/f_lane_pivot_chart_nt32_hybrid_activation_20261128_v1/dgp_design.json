@@ -1,0 +1,88 @@
+{
+  "noise_levels": [
+    0.0003,
+    0.003
+  ],
+  "panel_raw_matrices_sha256": {
+    "noise_0.0003_seed_202611281600": "57b99966081d9561598791508bbde1b7ae68f2f6770fb18210644aca5d8d6e5a",
+    "noise_0.0003_seed_202611281601": "55062201bda88258b33b43f4c11c1c79d9c1b588f824041e803cafdf1064850c",
+    "noise_0.0003_seed_202611281602": "16f5be8c2e2e947249c09f7c91f698f005e0ec5b7040e83337597fd1ab7ba526",
+    "noise_0.0003_seed_202611281603": "200a35dd4c2e1f36d8cf8fa8168b75a02298e85c68ea7cf1e3d80bc6b81a5294",
+    "noise_0.0003_seed_202611281604": "311057bc5343594252f6b972ec3c4555960fbc8f93b612608c74f2585bff3791",
+    "noise_0.0003_seed_202611281605": "9e8b1e22a89b98fc448283764026eefa3c191395db17bf7b5a03a3fc80226714",
+    "noise_0.0003_seed_202611281606": "542fa4f1b0b191e83c87b5bbce83e02d1192fecfd7cf71d767fbed3a3216cfa5",
+    "noise_0.0003_seed_202611281607": "0eca64e09bc84d793a09c3b1ec1e8eabfb6d2a8ced22d57895bce2573da02397",
+    "noise_0.0003_seed_202611281608": "fe3ee5cfb291031730b4ca9a630595ba08aa3b40bc196de5a61570e2f1482dd2",
+    "noise_0.0003_seed_202611281609": "d7fa18b81b56239dd9f0fef388f1f96bb3dd63fe6bf40be861767df7b068af1e",
+    "noise_0.0003_seed_202611281610": "4ba31ef9493e43535572044cccd5ab8888b15953a61c7e56e361954081decfb7",
+    "noise_0.0003_seed_202611281611": "5d4d8775908275fed5541b609804f76bd6006294f94a87c0d05f2ece70d2ddb0",
+    "noise_0.003_seed_202611281600": "bc8d8a66e3c68eb33cf739540762928ef00d1c1e52c9989bf40195b5ec0e643b",
+    "noise_0.003_seed_202611281601": "d95de119a62c3d966f89ef2140a5a55a1937b6cb916cecc7c6167212e906ae01",
+    "noise_0.003_seed_202611281602": "766216d4823e31ffd6859000844c7bbad4410654bf0b94f17a122695980a99b3",
+    "noise_0.003_seed_202611281603": "f3598ba85aa5c7c01c771a10f335e16a5e00baae375ff77f907d9957d1d79be3",
+    "noise_0.003_seed_202611281604": "764cd05215c64122ed14f9adace66a4dff6b68b161093502a9eea3048a400ae3",
+    "noise_0.003_seed_202611281605": "f4d3e9f90cdd85fafee09021d19d38d11242ad55fef3778abc32247c63514ee7",
+    "noise_0.003_seed_202611281606": "0cbf6802108b79e0371fd1235cc827bac10042e2ce19b540f7b4a54e1d51c62f",
+    "noise_0.003_seed_202611281607": "a28ddb4bec64eec2f1dbb1d8a29163f1b8e4070cd694679a2dee12df45b0e29a",
+    "noise_0.003_seed_202611281608": "b94d15a233d4a3f5b416ceb435b22856b03af66aa18bd438c2215ec845e62a5a",
+    "noise_0.003_seed_202611281609": "bd4590dab58273c103913b34fe06dad75f7d2d94de36922ee62f0033b680e023",
+    "noise_0.003_seed_202611281610": "6277b9928a555590f7c45f59e3348003aaef8e875da21d6ec215c6bf714cd4cb",
+    "noise_0.003_seed_202611281611": "371d59ffde95660eeb7638fcba2e5a371c02765bd6be08776de97117a9b3847f"
+  },
+  "seed_ids": [
+    202611281600,
+    202611281601,
+    202611281602,
+    202611281603,
+    202611281604,
+    202611281605,
+    202611281606,
+    202611281607,
+    202611281608,
+    202611281609,
+    202611281610,
+    202611281611
+  ],
+  "truth": {
+    "ar1_rho": 0.5,
+    "exact_zero_transition": {
+      "R": 2,
+      "operator_0_overlap": [
+        0.0,
+        0.0
+      ],
+      "operator_1_overlap": [
+        0.25,
+        0.04
+      ],
+      "operator_2_overlap": [
+        0.62,
+        0.1
+      ],
+      "operator_index": 0,
+      "static_state_n": 2,
+      "vacuum_state_m": 0
+    },
+    "n_blocks": 96,
+    "relative_noise_per_matrix": 0.003,
+    "seed": 202611281600,
+    "truth_absolute_force_lattice_units": 0.14999999999999997,
+    "truth_static_energies_by_R": {
+      "2": [
+        0.44,
+        0.94,
+        1.29
+      ],
+      "3": [
+        0.59,
+        1.07,
+        1.41
+      ]
+    },
+    "truth_vacuum_energies_at": [
+      0.0,
+      0.42
+    ]
+  },
+  "truth_used_for_initialization": false
+}

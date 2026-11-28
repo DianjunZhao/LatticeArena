@@ -1,0 +1,58 @@
+{
+  "blocks_per_panel": 96,
+  "certified": false,
+  "classification": "fresh synthetic initializer/bounds activation audit; no full fit",
+  "fixed_chart_log_amplitude_lower_bound": -12.0,
+  "hybrid_selection_rule": "keep op0 when initializer log|Z0| >= -12; otherwise use largest-magnitude component; pivot map held fixed",
+  "initializer": "matched Nt=32 only, T=3..7, per-R three-static-state three-operator GLS fit",
+  "noise_levels": [
+    0.0003,
+    0.003
+  ],
+  "not_claimed": [
+    "optimizer completion",
+    "force coverage",
+    "physical overlap support",
+    "production behavior",
+    "physical score"
+  ],
+  "paired_noise_rule": "same exact-zero standardized AR(1) noise panel per seed, linearly scaled to 0.0003 and 0.003",
+  "physical_score": null,
+  "primary_outputs": [
+    "floor-hit panel frequency",
+    "fixed-coordinate out-of-bounds starts",
+    "hybrid alternate-pivot starts",
+    "initializer rank/condition and complete denominators"
+  ],
+  "schema": "wilson-f-nt32-hybrid-activation-audit-v1",
+  "seeds": [
+    202611281600,
+    202611281601,
+    202611281602,
+    202611281603,
+    202611281604,
+    202611281605,
+    202611281606,
+    202611281607,
+    202611281608,
+    202611281609,
+    202611281610,
+    202611281611
+  ],
+  "start_epsilon_and_excited_scales": [
+    [
+      0.15,
+      0.2
+    ],
+    [
+      0.3,
+      0.35
+    ],
+    [
+      0.55,
+      0.5
+    ]
+  ],
+  "truth": "exact Z0(R=2,m=0,n=2)=0; positive-spectrum finite-Nt 2-vacuum x 3-static toy",
+  "within_panel_ordered_block_rho": 0.5
+}

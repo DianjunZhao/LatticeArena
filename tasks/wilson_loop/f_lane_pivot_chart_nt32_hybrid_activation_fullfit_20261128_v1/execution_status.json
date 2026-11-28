@@ -1,0 +1,11 @@
+{
+  "completed_fits": 90,
+  "completed_initializer_fits": 20,
+  "completed_panels": 10,
+  "error": null,
+  "planned_fits": 90,
+  "planned_initializer_fits": 20,
+  "planned_panels": 10,
+  "schema": "wilson-f-nt32-hybrid-conditional-fit-execution-v1",
+  "status": "COMPLETE"
+}

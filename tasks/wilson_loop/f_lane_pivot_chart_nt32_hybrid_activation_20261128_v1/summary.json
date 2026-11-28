@@ -1,0 +1,74 @@
+{
+  "by_noise": {
+    "0.0003": {
+      "fixed_out_of_bounds": 18,
+      "fixed_out_of_bounds_planned": 36,
+      "floor_hit_fraction": 0.4166666666666667,
+      "floor_hit_fraction_wilson_95": [
+        0.19326031365875665,
+        0.6804886874504503
+      ],
+      "hybrid_alternate_pivot_planned": 36,
+      "hybrid_alternate_pivot_starts": 18,
+      "hybrid_out_of_bounds": 0,
+      "initializer_floor_hits": 5,
+      "initializer_planned": 24,
+      "initializer_valid": 24,
+      "maximum_hybrid_model_difference": 2.7755575615628914e-17,
+      "median_target_operator0_abs": 0.0012954824825878212,
+      "panel_count": 12
+    },
+    "0.003": {
+      "fixed_out_of_bounds": 12,
+      "fixed_out_of_bounds_planned": 36,
+      "floor_hit_fraction": 0.3333333333333333,
+      "floor_hit_fraction_wilson_95": [
+        0.13812009109121315,
+        0.6093779111272004
+      ],
+      "hybrid_alternate_pivot_planned": 36,
+      "hybrid_alternate_pivot_starts": 12,
+      "hybrid_out_of_bounds": 0,
+      "initializer_floor_hits": 4,
+      "initializer_planned": 24,
+      "initializer_valid": 24,
+      "maximum_hybrid_model_difference": 2.7755575615628914e-17,
+      "median_target_operator0_abs": 0.01544576615144053,
+      "panel_count": 12
+    }
+  },
+  "certified": false,
+  "classification": "fresh exact-zero synthetic initializer/bounds activation audit; no full optimizer fits",
+  "initializer_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 48,
+    "valid": 48
+  },
+  "panel_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 24,
+    "valid": 24
+  },
+  "physical_score": null,
+  "schema": "wilson-f-nt32-hybrid-activation-summary-v1",
+  "scope_limits": [
+    "12 seeds per noise level",
+    "Monte Carlo interval is descriptive and is not physical coverage",
+    "no full fits, profile intervals, force errors, production inputs, sealed data, GPU or QUDA"
+  ],
+  "source_capture_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 72,
+    "valid": 72
+  },
+  "start_denominator": {
+    "fixed_out_of_bounds": 30,
+    "hybrid_alternate_pivot": 30,
+    "hybrid_out_of_bounds": 0,
+    "planned": 72
+  },
+  "status": "ACTIVATION_AUDIT_COMPLETE"
+}
