@@ -21,6 +21,8 @@ from core.source_integrity import SourceByteSnapshot
 MANIFEST_SCHEMA = "wilson-f-transfer-fit-manifest-v1"
 FIT_SCHEMA = "wilson-f-two-sector-spectrum-fit-v1"
 RESULT_SCHEMA = "wilson-f-transfer-trace-reconstruction-v1"
+CHART_LOG_AMPLITUDE_BOUNDS = (-12.0, 4.0)
+CHART_RECTANGULAR_BOUNDS = (-5.0, 5.0)
 RADIUS_ORDER = (2, 3)
 KERNEL_ORDER = ("identity", "APE", "stout")
 TIME_EXTENTS = (5, 6)
@@ -90,12 +92,111 @@ def _validate_contract(document: dict[str, Any]) -> None:
 
 def _complex_overlap_array(value: object, shape: tuple[int, ...], label: str) -> np.ndarray:
     raw = np.asarray(value, dtype=np.float64)
-    if raw.shape != (*shape, 2) or not np.all(np.isfinite(raw)):
-        raise ValueError(f"{label} must be finite complex pairs with shape {shape + (2,)}")
+    if raw.shape != (*shape, 2):
+        raise ValueError(f"{label} must contain complex pairs with shape {shape + (2,)}")
     result = raw[..., 0] + 1j * raw[..., 1]
-    if not np.all(np.isfinite(result)):
-        raise ValueError(f"{label} contains a non-finite complex overlap")
     return result
+
+
+def _chart_coordinates(vector: np.ndarray, pivot_operator: int) -> tuple[float, ...] | None:
+    """Return one chart's real coordinates, or None if the transition is unusable."""
+    if vector.shape != (len(KERNEL_ORDER),) or not np.isfinite(vector).all():
+        return None
+    pivot_abs = float(abs(vector[pivot_operator]))
+    if not math.isfinite(pivot_abs) or pivot_abs <= 0.0:
+        return None
+    rotated = vector * np.exp(-1j * np.angle(vector[pivot_operator]))
+    coordinates = [math.log(pivot_abs)]
+    coordinates.extend(
+        component
+        for operator, value in enumerate(rotated)
+        if operator != pivot_operator
+        for component in (float(value.real), float(value.imag))
+    )
+    if not all(math.isfinite(value) for value in coordinates):
+        return None
+    return tuple(coordinates)
+
+
+def _coordinates_in_bounds(coordinates: tuple[float, ...] | None) -> bool:
+    if coordinates is None:
+        return False
+    log_lower, log_upper = CHART_LOG_AMPLITUDE_BOUNDS
+    cart_lower, cart_upper = CHART_RECTANGULAR_BOUNDS
+    return (log_lower <= coordinates[0] <= log_upper
+            and all(cart_lower <= value <= cart_upper for value in coordinates[1:]))
+
+
+def _transition_chart_status(vector: object) -> dict[str, Any]:
+    """Classify fixed, global-pivot and hybrid encodings for one fitted vector.
+
+    Bounds match the paired CPU chart comparison's amplitude coordinates. They
+    are optimizer-coordinate limits, not physical overlap bounds.
+    """
+    values = np.asarray(vector, dtype=np.complex128)
+    magnitudes = np.abs(values) if values.shape == (len(KERNEL_ORDER),) else np.array([])
+    if (values.shape != (len(KERNEL_ORDER),) or not np.isfinite(values).all()
+            or not np.isfinite(magnitudes).all()):
+        return {
+            "operator_abs": [None] * len(KERNEL_ORDER),
+            "fixed_chart_status": "NOT_EVALUABLE",
+            "pivot_chart_status": "NOT_EVALUABLE",
+            "hybrid_chart_status": "NOT_EVALUABLE",
+            "hybrid_selected_pivot_operator": None,
+            "hybrid_selection_reason": "transition_vector_nonfinite_or_malformed",
+        }
+
+    operator_abs = [float(abs(value)) for value in values]
+    fixed_coordinates = _chart_coordinates(values, 0)
+    largest_pivot = int(np.argmax(np.abs(values)))
+    pivot_coordinates = _chart_coordinates(values, largest_pivot)
+    fixed_status = (
+        "IN_BOUNDS" if _coordinates_in_bounds(fixed_coordinates)
+        else "OUT_OF_BOUNDS"
+    )
+    pivot_status = (
+        "IN_BOUNDS" if _coordinates_in_bounds(pivot_coordinates)
+        else "OUT_OF_BOUNDS"
+    )
+
+    op0_abs = operator_abs[0]
+    op0_log = math.log(op0_abs) if op0_abs > 0.0 else None
+    if op0_log is not None and op0_log >= CHART_LOG_AMPLITUDE_BOUNDS[0]:
+        hybrid_pivot = 0
+        hybrid_reason = "operator0_meets_log_amplitude_lower_bound"
+    else:
+        hybrid_pivot = largest_pivot if operator_abs[largest_pivot] > 0.0 else None
+        hybrid_reason = ("largest_component_fallback" if hybrid_pivot is not None
+                         else "all_zero_transition_no_phase_anchor")
+    hybrid_coordinates = (
+        _chart_coordinates(values, hybrid_pivot) if hybrid_pivot is not None else None
+    )
+    if not _coordinates_in_bounds(hybrid_coordinates):
+        hybrid_status = "OUT_OF_BOUNDS"
+    elif hybrid_pivot == 0:
+        hybrid_status = "OP0_IN_BOUNDS"
+    else:
+        hybrid_status = "ALTERNATE_PIVOT_IN_BOUNDS"
+
+    return {
+        "operator_abs": operator_abs,
+        "fixed_chart_status": fixed_status,
+        "pivot_chart_status": pivot_status,
+        "hybrid_chart_status": hybrid_status,
+        "hybrid_selected_pivot_operator": hybrid_pivot,
+        "hybrid_selection_reason": hybrid_reason,
+    }
+
+
+def _chart_status_counts(rows: list[dict[str, Any]], field: str,
+                         categories: tuple[str, ...]) -> dict[str, int]:
+    counts = {category: 0 for category in categories}
+    for row in rows:
+        status = row[field]
+        if status not in counts:
+            raise ValueError(f"unexpected {field} value: {status!r}")
+        counts[status] += 1
+    return counts
 
 
 def _component_values(
@@ -205,6 +306,7 @@ def read_transfer_trace_snapshot(
 
     rows = []
     failed = []
+    transition_rows = []
     for radius in RADIUS_ORDER:
         static = np.asarray(static_by_radius[str(radius)], dtype=np.float64)
         if (static.ndim != 1 or static.size < 2 or not np.all(np.isfinite(static))
@@ -214,6 +316,17 @@ def read_transfer_trace_snapshot(
             overlaps_by_radius[str(radius)],
             (eps.size, static.size, len(KERNEL_ORDER)), f"R={radius} transition overlaps",
         )
+        for vacuum_state in range(eps.size):
+            for static_state in range(static.size):
+                chart_status = _transition_chart_status(
+                    amplitudes[vacuum_state, static_state]
+                )
+                transition_rows.append({
+                    "R": radius,
+                    "vacuum_state": vacuum_state,
+                    "static_state": static_state,
+                    **chart_status,
+                })
         for kernel_index, kernel in enumerate(KERNEL_ORDER):
             for time_extent in TIME_EXTENTS:
                 for temporal_extent in TEMPORAL_EXTENTS:
@@ -230,6 +343,12 @@ def read_transfer_trace_snapshot(
                         rows.append({**planned_key, **components})
     planned = len(RADIUS_ORDER) * len(KERNEL_ORDER) * len(TIME_EXTENTS) * len(TEMPORAL_EXTENTS)
     valid = len(rows)
+    planned_transitions = sum(
+        eps.size * np.asarray(static_by_radius[str(radius)]).size
+        for radius in RADIUS_ORDER
+    )
+    if len(transition_rows) != planned_transitions:
+        raise ValueError("transition chart denominator is inconsistent with spectrum axes")
     return {
         "schema": RESULT_SCHEMA,
         "status": "diagnostic_only" if valid == planned else "ABSTAIN_INVALID_TRANSFER_CELLS",
@@ -250,6 +369,31 @@ def read_transfer_trace_snapshot(
             "normalization": "C_kk/C_kk^(0,0)=1+q+h+x; delta_log=log1p(q+h+x)",
             "fit_input": "caller-supplied fitted energies and transition overlaps; raw fits are not performed here",
         },
+        "transition_chart_contract": {
+            "unit": "R_vacuum_state_static_state_transition_vector",
+            "planned": planned_transitions,
+            "bounds": {
+                "log_pivot_amplitude": list(CHART_LOG_AMPLITUDE_BOUNDS),
+                "nonpivot_real_imag": list(CHART_RECTANGULAR_BOUNDS),
+            },
+            "scope": (
+                "fitted-point coordinate feasibility under the existing paired CPU chart bounds; "
+                "not a physical overlap floor, uncertainty bound, or contamination receipt"
+            ),
+            "fixed_status_counts": _chart_status_counts(
+                transition_rows, "fixed_chart_status",
+                ("IN_BOUNDS", "OUT_OF_BOUNDS", "NOT_EVALUABLE"),
+            ),
+            "pivot_status_counts": _chart_status_counts(
+                transition_rows, "pivot_chart_status",
+                ("IN_BOUNDS", "OUT_OF_BOUNDS", "NOT_EVALUABLE"),
+            ),
+            "hybrid_status_counts": _chart_status_counts(
+                transition_rows, "hybrid_chart_status",
+                ("OP0_IN_BOUNDS", "ALTERNATE_PIVOT_IN_BOUNDS",
+                 "OUT_OF_BOUNDS", "NOT_EVALUABLE"),
+            ),
+        },
         "cell_denominator": {"unit": "R_kernel_T_Nt_cell", "planned": planned,
                              "valid": valid, "failed": len(failed), "abstained": 0},
         "physical_measurement_denominator": {
@@ -260,6 +404,7 @@ def read_transfer_trace_snapshot(
             "unit": "F_lane_certification_gate", "planned": 1,
             "valid": 0, "failed": 0, "abstained": 1,
         },
+        "transition_chart_status": transition_rows,
         "cells": rows, "failure_reasons": failed,
         "open_gates": [
             "proposed endpoint factorization and source/sink timing still require independent review",

@@ -1366,3 +1366,21 @@ hybrid 在这个触发条件样本中比 global pivot 多 1 个有效全拟合�
 **状态账本边界已补齐：**现在每个 planned start 显式输出 fixed/pivot `IN_BOUNDS / OUT_OF_BOUNDS / NOT_EVALUABLE`、hybrid `OP0_IN_BOUNDS / ALTERNATE_PIVOT_IN_BOUNDS / OUT_OF_BOUNDS / NOT_EVALUABLE`，以及条件拟合规则 `TRIGGERED / NOT_TRIGGERED / NOT_EVALUABLE`；panel 表另记录 initializer `VALID / FAILED_OR_ABSTAINED`。汇总图文也分别给出 63 个可评估、9 个 N/E，避免把失败 initializer 误算作未越界。该 change 仅从已保留 CSV 派生状态列、重新生成 summary/README/图和 hashes，不重新生成数据或拟合。
 
 **下一步边界：**chart activation 这条 CPU toy 分支到此停止，别再把噪声或 seed 网格扩成无尽的模拟。下一项可做的是把同一显式状态合同接入 transition-level production summary，并将 failure budget、源/source convention、独立污染界、正 force reference 和误差预算一并冻结；真实 chain/source 依赖、`gamma_ps` 与初始 TV 独立性、有限-T 热态/混态界、独立 review 与授权仍是未决 gate，保持 sealed 输入关闭。报告的完整图文、CSV 和 hash closure 仍是 synthetic CPU-only，不改变 Wilson 两 lane 的 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED` 与 `physical_score=null`。
+
+### 2026-11-29 transition-level chart status handoff
+
+把显式 bounds 账本接到 [`f_lane_transfer_trace_reader.py`](f_lane_transfer_trace_reader.py)：读取同一 immutable snapshot 中拟合摘要给出的全部 overlap vectors 后，逐个 `(R,m,n)` 输出 fixed operator-0、global largest-pivot 和 hybrid 的 bounds 状态，并另保留原先 `R×kernel×T×N_t` 的 q/h/x 分母。`log|Z_pivot|` 使用 `[-12,4]`，其余复坐标的 real/imaginary 分量使用 `[-5,5]`，与既有 paired CPU chart 比较的 bounds 一致。非有限或不可解析的 transition vector 标为 `NOT_EVALUABLE`；可计算但超坐标界的标为 `OUT_OF_BOUNDS`；hybrid 仍按既有规则只在 operator-0 锚低于下界时切换最大分量。这里的状态仅是给定拟合点的数值参数化可行性，不定义任何物理 overlap floor。
+
+![Transition-level chart status on one explicit deterministic fit-summary fixture](f_lane_transfer_trace_status_20261129_v1/transition_chart_status.png)
+
+文字流程：`captured manifest + fit summary + selected lane contract -> strict hash/schema/split/axis checks -> 18 个 (R,m,n) overlap vectors -> fixed / global pivot / hybrid 状态账本 -> 独立保留 24 个 q/h/x cells -> diagnostic only`。图中红色格是 OOB，灰色格为 N/E；本次正向 fixture 无 N/E，因此灰色图例只对应负例测试。
+
+| Chart | IN bounds | OOB | N/E |
+|---|---:|---:|---:|
+| Fixed operator 0 | 15/18 | 3/18 | 0/18 |
+| Global largest pivot | 17/18 | 1/18 | 0/18 |
+| Hybrid | 16/18（op0 15 + alternate 1） | 2/18 | 0/18 |
+
+fixture 明确包含三个不同边界：一个 operator-0 低于 `e^-12`、但最大分量 chart 与 hybrid 都可表示；一个三分量都低于下界、三种 chart 均 OOB；一个非 pivot 复坐标大于 `5`，global pivot 可行而 hybrid 因其只触发低振幅 fallback 仍 OOB。这揭示 hybrid 当前只处理特定下界故障，不是通用坐标修复器；该单 fixture 不作 chart 性能比较。正例 q/h/x 为 `24/24`，负例将一个非有限 transition 标为 N/E，并让相关 q/h/x cells `20/24 valid、4 failed`；zero-ground-overlap 的原负例仍保留。新图、CSV、输入 bytes、源码快照及 manifests 在 [`f_lane_transfer_trace_status_20261129_v1/README.md`](f_lane_transfer_trace_status_20261129_v1/README.md)，源码 `5/5`、report artifacts 全量 hashes 由回归测试复核。transfer reader 定向测试 **14 passed**，覆盖 fixed/pivot/hybrid bounds、hybrid rescue、all-below-floor、非有限 transition 的 N/E/failed 分母及报告哈希。
+
+这关闭的是**fit-summary 消费端的 transition-level 状态输出**；还没有真实 producer/production fit 的 chart-coordinate 收据，也没有改变 q/h/x 的物理解释。仍不可从本地软件夹具推出的项是：真实 source/sink 与 insertion 时间约定、source/operator basis 顺序、链与 block 依赖或初始 TV、失败预算的生产阈值、有限-$T$ 热态和 mixed 污染独立界、正 force reference、统计与模型误差分配、独立 reviewer 及授权。下一步先基于可公开的 producer schema / exporter 代码逐字段对照本 reader 的 axes、complex-pair encoding、kernel map 和 bounds，将缺失字段写成 `NOT_EVALUABLE` 条件；拿到可授权的 open calibration receipt 后再做 source-to-summary 集成。没有这些 receipt 前不得读取 sealed bytes、不得填造生产分母或标成 PASS。C finite-$T$ Creutz 与 F ground-state force 仍分轨，双 lane `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。

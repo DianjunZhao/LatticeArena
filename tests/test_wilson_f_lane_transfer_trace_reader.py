@@ -41,7 +41,11 @@ def _transaction(tmp_path, *, split="F_open_calibration", mutate_fit=None,
     }
     if mutate_fit is not None:
         mutate_fit(fit)
-    fit_bytes = (json.dumps(fit, sort_keys=True, separators=(",", ":")) + "\n").encode()
+    fit_text = json.dumps(fit, sort_keys=True, separators=(",", ":"))
+    # Exercise strict JSON parsing of an exponent that overflows float64; this
+    # is valid JSON syntax and becomes a row-level NOT_EVALUABLE receipt.
+    fit_text = fit_text.replace("Infinity", "1e999")
+    fit_bytes = (fit_text + "\n").encode()
     protocol_hash = sha256(contract).hexdigest()
     manifest = {
         "schema": reader.MANIFEST_SCHEMA,
@@ -99,6 +103,18 @@ def test_reader_reconstructs_all_qhx_cells_from_one_snapshot(tmp_path):
         "failed": 0, "abstained": 1,
     }
     assert len(result["cells"]) == 24
+    assert result["transition_chart_contract"]["planned"] == 18
+    assert result["transition_chart_contract"]["fixed_status_counts"] == {
+        "IN_BOUNDS": 18, "OUT_OF_BOUNDS": 0, "NOT_EVALUABLE": 0,
+    }
+    assert result["transition_chart_contract"]["pivot_status_counts"] == {
+        "IN_BOUNDS": 18, "OUT_OF_BOUNDS": 0, "NOT_EVALUABLE": 0,
+    }
+    assert result["transition_chart_contract"]["hybrid_status_counts"] == {
+        "OP0_IN_BOUNDS": 18, "ALTERNATE_PIVOT_IN_BOUNDS": 0,
+        "OUT_OF_BOUNDS": 0, "NOT_EVALUABLE": 0,
+    }
+    assert len(result["transition_chart_status"]) == 18
     for row in result["cells"]:
         assert row["q"] >= 0 and row["h"] >= 0 and row["x"] >= 0
         assert row["decomposition_abs_error"] < 1e-12
@@ -125,6 +141,62 @@ def test_reader_keeps_zero_ground_overlap_cells_in_failed_denominator(tmp_path):
     assert len(result["failure_reasons"]) == 4
     assert {row["kernel_id"] for row in result["failure_reasons"]} == {"identity"}
     assert {row["R"] for row in result["failure_reasons"]} == {2}
+
+
+def test_reader_reports_transition_chart_oob_and_hybrid_rescue(tmp_path):
+    def set_chart_boundary_cases(fit):
+        values = np.asarray(fit["transition_overlaps_by_R"]["2"], dtype=np.float64)
+        values[0, 1, 0] = (np.exp(-13.0), 0.0)
+        values[0, 1, 1] = (0.1, 0.0)
+        values[0, 1, 2] = (0.2, 0.0)
+        values[0, 2, :] = (np.exp(-13.2), 0.0)
+        fit["transition_overlaps_by_R"]["2"] = values.tolist()
+
+    snapshot, _ = _transaction(tmp_path, mutate_fit=set_chart_boundary_cases)
+    result = reader.read_transfer_trace_snapshot(snapshot)
+    contract = result["transition_chart_contract"]
+    rows = result["transition_chart_status"]
+    rescued = next(row for row in rows if (row["R"], row["vacuum_state"],
+                                           row["static_state"]) == (2, 0, 1))
+    all_below = next(row for row in rows if (row["R"], row["vacuum_state"],
+                                             row["static_state"]) == (2, 0, 2))
+
+    assert contract["fixed_status_counts"] == {
+        "IN_BOUNDS": 16, "OUT_OF_BOUNDS": 2, "NOT_EVALUABLE": 0,
+    }
+    assert contract["pivot_status_counts"] == {
+        "IN_BOUNDS": 17, "OUT_OF_BOUNDS": 1, "NOT_EVALUABLE": 0,
+    }
+    assert contract["hybrid_status_counts"] == {
+        "OP0_IN_BOUNDS": 16, "ALTERNATE_PIVOT_IN_BOUNDS": 1,
+        "OUT_OF_BOUNDS": 1, "NOT_EVALUABLE": 0,
+    }
+    assert rescued["fixed_chart_status"] == "OUT_OF_BOUNDS"
+    assert rescued["pivot_chart_status"] == "IN_BOUNDS"
+    assert rescued["hybrid_chart_status"] == "ALTERNATE_PIVOT_IN_BOUNDS"
+    assert rescued["hybrid_selected_pivot_operator"] == 2
+    assert all_below["hybrid_chart_status"] == "OUT_OF_BOUNDS"
+
+
+def test_reader_keeps_nonfinite_transition_as_not_evaluable(tmp_path):
+    def set_nonfinite_excited_overlap(fit):
+        values = np.asarray(fit["transition_overlaps_by_R"]["3"], dtype=np.float64)
+        values[1, 1, 1, 0] = np.inf
+        fit["transition_overlaps_by_R"]["3"] = values.tolist()
+
+    snapshot, _ = _transaction(tmp_path, mutate_fit=set_nonfinite_excited_overlap)
+    result = reader.read_transfer_trace_snapshot(snapshot)
+    row = next(row for row in result["transition_chart_status"]
+               if (row["R"], row["vacuum_state"], row["static_state"]) == (3, 1, 1))
+
+    assert row["fixed_chart_status"] == "NOT_EVALUABLE"
+    assert row["pivot_chart_status"] == "NOT_EVALUABLE"
+    assert row["hybrid_chart_status"] == "NOT_EVALUABLE"
+    assert result["transition_chart_contract"]["hybrid_status_counts"]["NOT_EVALUABLE"] == 1
+    assert result["cell_denominator"] == {
+        "unit": "R_kernel_T_Nt_cell", "planned": 24, "valid": 20,
+        "failed": 4, "abstained": 0,
+    }
 
 
 def test_reader_rejects_closed_or_sealed_split(tmp_path):
@@ -199,3 +271,35 @@ def test_transfer_trace_report_hashes_match_retained_snapshots():
         assert sha256(snapshot_bytes).hexdigest() == entry["sha256"]
     for name, expected in artifacts.items():
         assert sha256((report_dir / name).read_bytes()).hexdigest() == expected
+
+
+def test_transition_chart_status_report_hashes_and_denominators():
+    repo_root = Path(__file__).resolve().parents[1]
+    report_dir = repo_root / "tasks/wilson_loop/f_lane_transfer_trace_status_20261129_v1"
+    sources = json.loads((report_dir / "source_hashes.json").read_text())
+    artifacts = json.loads((report_dir / "artifact_hashes.json").read_text())
+    summary = json.loads((report_dir / "summary.json").read_text())
+
+    assert sources["denominator"] == {
+        "unit": "source_file", "planned": 5, "valid": 5,
+        "failed": 0, "abstained": 0,
+    }
+    for source, entry in sources["sources"].items():
+        source_bytes = (report_dir / entry["snapshot"]).read_bytes()
+        assert sha256(source_bytes).hexdigest() == entry["sha256"]
+        assert source_bytes == (repo_root / source).read_bytes()
+    for name, expected in artifacts.items():
+        assert sha256((report_dir / name).read_bytes()).hexdigest() == expected
+
+    chart = summary["transition_chart_contract"]
+    assert chart["planned"] == 18
+    assert chart["fixed_status_counts"] == {
+        "IN_BOUNDS": 15, "OUT_OF_BOUNDS": 3, "NOT_EVALUABLE": 0,
+    }
+    assert chart["pivot_status_counts"] == {
+        "IN_BOUNDS": 17, "OUT_OF_BOUNDS": 1, "NOT_EVALUABLE": 0,
+    }
+    assert chart["hybrid_status_counts"] == {
+        "OP0_IN_BOUNDS": 15, "ALTERNATE_PIVOT_IN_BOUNDS": 1,
+        "OUT_OF_BOUNDS": 2, "NOT_EVALUABLE": 0,
+    }
