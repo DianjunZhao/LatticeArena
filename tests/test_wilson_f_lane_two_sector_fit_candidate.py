@@ -271,13 +271,44 @@ def test_full_producer_result_flows_through_transfer_trace_reader(tmp_path):
             assert delta <= 1e-12
     assert direct_max_delta <= 1e-12
 
-    corrupted = replace(
-        transfer_snapshot,
-        source_bytes={**transfer_snapshot.source_bytes,
-                      "producer_raw_matrices": b"changed producer NPZ bytes"},
-    )
-    with pytest.raises(ValueError, match="captured producer raw_matrices bytes"):
-        trace_reader.read_transfer_trace_snapshot(corrupted)
+    for alias, source_key in (
+        ("producer_manifest", "manifest"),
+        ("producer_raw_matrices", "raw_matrices"),
+        ("producer_lane_contract", "lane_contract"),
+    ):
+        corrupted = replace(
+            transfer_snapshot,
+            source_bytes={**transfer_snapshot.source_bytes,
+                          alias: f"changed {alias} bytes".encode()},
+        )
+        with pytest.raises(ValueError, match=f"captured producer {source_key} bytes"):
+            trace_reader.read_transfer_trace_snapshot(corrupted)
+
+
+@pytest.mark.parametrize(("field", "forged_value"), [
+    ("matrix_sha256", "0" * 64),
+    ("lane_contract_sha256", "f" * 64),
+    ("split_id", "F-forged-development"),
+])
+def test_full_candidate_reader_rejects_rehashed_producer_manifest_mismatch(
+    tmp_path, field, forged_value,
+):
+    producer_snapshot, _ = _make_snapshot(tmp_path)
+    producer = fit_two_sector_snapshot(producer_snapshot)
+    manifest = json.loads((tmp_path / "manifest.json").read_text(encoding="utf-8"))
+    manifest[field] = forged_value
+    manifest_bytes = _json_bytes(manifest)
+    (tmp_path / "manifest.json").write_bytes(manifest_bytes)
+    # Rebind the candidate to the changed manifest hash. This bypasses the
+    # outer hash mismatch so the semantic cross-link itself must reject it.
+    producer["source_hashes"]["manifest"] = _digest(manifest_bytes)
+
+    transfer_snapshot = _make_transfer_snapshot(tmp_path, producer)
+    with pytest.raises(
+        ValueError,
+        match="captured producer manifest does not close raw bytes, split or lane contract",
+    ):
+        trace_reader.read_transfer_trace_snapshot(transfer_snapshot)
 
 
 def test_failed_producer_fit_keeps_all_transfer_cells_abstained(tmp_path):
@@ -434,7 +465,7 @@ def test_two_sector_reader_checks_npz_expansion_before_numpy_load(tmp_path, monk
 
 def test_producer_reader_integration_report_hashes_and_counts():
     repo_root = Path(__file__).resolve().parents[1]
-    report_dir = repo_root / "tasks/wilson_loop/f_lane_producer_reader_integration_20261129_v4"
+    report_dir = repo_root / "tasks/wilson_loop/f_lane_producer_reader_integration_20261129_v5"
     sources = json.loads((report_dir / "source_hashes.json").read_text())
     artifacts = json.loads((report_dir / "artifact_hashes.json").read_text())
     summary = json.loads((report_dir / "summary.json").read_text())

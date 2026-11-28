@@ -23,7 +23,7 @@ from tasks.wilson_loop import f_lane_transfer_trace_reader as reader
 
 
 TASK_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = TASK_DIR / "f_lane_producer_reader_integration_20261129_v4"
+OUTPUT_DIR = TASK_DIR / "f_lane_producer_reader_integration_20261129_v5"
 TEST_HELPERS = REPO_ROOT / "tests/test_wilson_f_lane_two_sector_fit_candidate.py"
 
 

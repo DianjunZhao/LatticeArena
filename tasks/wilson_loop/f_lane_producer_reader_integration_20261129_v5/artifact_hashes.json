@@ -1,0 +1,20 @@
+{
+  "README.md": "90e1e0b5676a525a962b8e73c63ab7081dd2bbebb17677963586370a7bba988a",
+  "producer_reader_flow.png": "e343d4b1e6d0a2cd198d723561dd66371171dacc6ed8b2bf7b8255717860ee01",
+  "producer_result.json": "db01445a3faf3daf59a4a82f38540254c7c7272d3c5a4338417214de328293ed",
+  "reader_result.json": "b63eced15699be1e38ea7e1c23ac8853cbc78253af3d81d744c0146cc8f97dc8",
+  "source_fixture/fit_result.json": "e3aaca6aa39ade47d409ab0112aa31678464b3fc22dde733e60733773bb97278",
+  "source_fixture/lane_contract.json": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+  "source_fixture/manifest.json": "fd0f48c9f54469d2ceb14c5d668f90471f81903ed5d9d4b1073128a4239bb13c",
+  "source_fixture/producer_lane_contract.json": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+  "source_fixture/raw.npz": "c20451ae997a1c1a8bdb498c6ec8b15397878eb33fb783d0ab4b933f74290fa0",
+  "source_fixture/transfer_manifest.json": "f5cc32e632b33daeffe5ffcbf73025b0a7b88ca285a87d398d2d69235d3f133c",
+  "source_hashes.json": "4c081b609dc75c62efd9714b5adecf4d51ebd31aa4e9bb4008385cbe261b1cc8",
+  "source_snapshot/00_f_lane_two_sector_fit_candidate.py": "e2f51ce2a3546a1e69821a40187a23a094dec6c16a06c2b281f350fbd1a5030a",
+  "source_snapshot/01_f_lane_transfer_trace_reader.py": "cabd8fee1b306292907305d13f8bf613d8a6937c1dad0eba845d13073c0ccd17",
+  "source_snapshot/02_f_lane_producer_reader_integration_report.py": "353e03c5a5df0c66f006103523fd1650847448105ac75639c1f18e8cd6fab401",
+  "source_snapshot/03_test_wilson_f_lane_two_sector_fit_candidate.py": "9a3a7aea67d2a8ff5e06f55c24c52d25286404d16172ad8af67a36683cef82d6",
+  "source_snapshot/04_lane_contract_v2.json": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+  "source_snapshot/05_source_integrity.py": "45a941a63937c56dc365049617e393f4f23209dc9a432e38e4f2937a22ec26a6",
+  "summary.json": "3758235cbb3245033dd805d2e947859db770c5c97a832f44dc897ee02d92dd49"
+}

@@ -1432,3 +1432,11 @@ reader 与 producer 聚焦测试最终为 **24 passed**（包含 full raw-byte h
 更新报告 [`f_lane_producer_reader_integration_20261129_v4/README.md`](f_lane_producer_reader_integration_20261129_v4/README.md) 与图，完整保存六份输入文件、源快照和 artifact hashes；direct finite-`N_t` 公式复算仍为 `24/24` cells、168 分量、最大差 `2.22e-16`，producer/reader 72 分量共享 helper 比对为零差，certification gate 仍 `0/1 valid, 1 abstained`。测试另外断言两份 contract 是不同路径且字节相同。此修正只收紧文件计数表述与测试，不提供源身份认证、真实 production input 或物理证据。
 
 v4 对应的 Wilson 定向回归 **24 passed**；PR #6 最终全套 CPU 回归 **623 passed in 117.76 s**，报告哈希测试已核对 v4 当前源码快照和所有 artifacts。`py_compile`、`git diff --check` 均通过；未运行 GPU/QUDA，未读取生产或封存输入。
+
+### 2026-11-29 producer manifest 内部交叉链接负控
+
+再次逐条审查 v4 来源链后，给已实现的 manifest 矩阵 SHA、lane-contract SHA、split 一致性校验补上真正触达语义分支的负控：测试先篡改 manifest 内部字段，再同步重算 producer 候选引用的 manifest SHA 和 consumer fit/manifest SHA，使单纯的外层 byte-hash mismatch 无法替它通过；reader 必须因 `matrix_sha256`、`lane_contract_sha256` 或 `split_id` 与同快照证据不一致而拒绝。原有一个 NPZ 篡改例也扩为对 producer manifest、raw NPZ、producer lane contract 三个捕获角色逐一改字节并检查早期拒绝。
+
+这是完整链路 integrity 的 CPU regression，不增加新的数据生成或物理判断。新报告 v5 在 [`f_lane_producer_reader_integration_20261129_v5/README.md`](f_lane_producer_reader_integration_20261129_v5/README.md) 保存修改后的测试源码快照，并沿用相同的真实执行流程：6/6 distinct paths、24/24 cells、168 个直接公式比较、最大误差 `2.22e-16`、gate `0/1 valid`。下一步依旧是获准 open calibration source receipt、真实污染/力参考与独立 review；不得以更严的 synthetic integrity regression 升级 C/F 的 `NOT_READY/UNCERTIFIED`。
+
+新增的 producer-handoff 与 manifest cross-link 定向 tests **27 passed**；PR #6 全套 `python -m pytest -q tests` **626 passed in 99.40 s**，`py_compile` 和 `git diff --check` 通过。v5 的报告回归验证全部 6 条 distinct source paths、源快照和 artifacts；PR 未提供远程 CI checks 或独立 reviewer 记录。
