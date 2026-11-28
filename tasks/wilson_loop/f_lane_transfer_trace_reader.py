@@ -21,7 +21,7 @@ from core.source_integrity import SourceByteSnapshot
 MANIFEST_SCHEMA = "wilson-f-transfer-fit-manifest-v1"
 FIT_SCHEMA = "wilson-f-two-sector-spectrum-fit-v1"
 FIT_RESULT_SCHEMA = "wilson-f-two-sector-fit-candidate-v1"
-RESULT_SCHEMA = "wilson-f-transfer-trace-reconstruction-v3"
+RESULT_SCHEMA = "wilson-f-transfer-trace-reconstruction-v4"
 CHART_LOG_AMPLITUDE_BOUNDS = (-12.0, 4.0)
 CHART_RECTANGULAR_BOUNDS = (-5.0, 5.0)
 RADIUS_ORDER = (2, 3)
@@ -42,6 +42,7 @@ _PRODUCER_STATUSES = {
     "two_sector_fit_candidate", "fit_rank_deficient",
     "fit_initialization_failed", "two_sector_fit_failed",
 }
+_PRODUCER_SOURCE_HASH_KEYS = {"manifest", "raw_matrices", "lane_contract"}
 _QHX_FIELDS = (
     "q", "h", "x", "delta_log", "full_to_ground_ratio",
     "reconstructed_ratio", "decomposition_abs_error",
@@ -189,6 +190,7 @@ def _normalize_fit_document(
             "producer_status": None,
             "producer_qhx_rows": None,
             "producer_source_hashes": None,
+            "producer_split_id": None,
         }
 
     if fit.get("schema") != FIT_RESULT_SCHEMA:
@@ -210,9 +212,10 @@ def _normalize_fit_document(
         "schema": FIT_RESULT_SCHEMA,
         "producer_status": status,
         "producer_qhx_rows": qhx_rows,
-        # Embedded provenance hashes are retained for audit, but the reader has
-        # only captured the current fit-result bytes and cannot re-open them.
+        # The transfer reader binds these hashes to raw producer files captured
+        # in the same immutable snapshot before evaluating the spectrum.
         "producer_source_hashes": producer_hashes,
+        "producer_split_id": fit.get("split_id"),
     }
     if status != "two_sector_fit_candidate":
         return None, {**metadata, "producer_fit_denominator": denominator}
@@ -243,6 +246,49 @@ def _normalize_fit_document(
         **spectrum,
     }
     return normalized, metadata
+
+
+def _verify_producer_source_bytes(
+    snapshot: SourceByteSnapshot,
+    metadata: dict[str, Any],
+    *,
+    transfer_split_id: str,
+    protocol_hash: str,
+    producer_manifest_name: str,
+    producer_matrix_name: str,
+    producer_protocol_name: str,
+) -> dict[str, str]:
+    """Bind a full fit result to the captured raw files named by its receipt."""
+    if metadata["format"] != "full_two_sector_candidate_result":
+        return {}
+    source_hashes = metadata["producer_source_hashes"]
+    if not isinstance(source_hashes, dict) or set(source_hashes) != _PRODUCER_SOURCE_HASH_KEYS:
+        raise ValueError("producer source hashes must name manifest, raw_matrices and lane_contract")
+    source_names = {
+        "manifest": producer_manifest_name,
+        "raw_matrices": producer_matrix_name,
+        "lane_contract": producer_protocol_name,
+    }
+    captured: dict[str, str] = {}
+    for source_key, snapshot_name in source_names.items():
+        if snapshot_name not in snapshot.expected_hashes:
+            raise ValueError(f"captured producer source missing from snapshot: {source_key}")
+        payload = snapshot.read_bytes(snapshot_name)
+        digest = sha256(payload).hexdigest()
+        if (digest != snapshot.expected_hashes.get(snapshot_name)
+                or digest != source_hashes.get(source_key)):
+            raise ValueError(f"captured producer {source_key} bytes do not match candidate source hash")
+        captured[snapshot_name] = digest
+
+    producer_manifest, _ = _strict_json(snapshot, producer_manifest_name)
+    if (producer_manifest.get("schema") != "wilson-f-two-sector-raw-manifest-v1"
+            or producer_manifest.get("split_id") != metadata["producer_split_id"]
+            or producer_manifest.get("split_id") != transfer_split_id
+            or producer_manifest.get("matrix_sha256") != captured[producer_matrix_name]
+            or producer_manifest.get("lane_contract_sha256") != captured[producer_protocol_name]
+            or captured[producer_protocol_name] != protocol_hash):
+        raise ValueError("captured producer manifest does not close raw bytes, split or lane contract")
+    return captured
 
 
 def _producer_consistency(
@@ -328,8 +374,8 @@ def _abstained_producer_result(
         "fit_input": {key: value for key, value in metadata.items()
                       if key != "producer_qhx_rows"},
         "source_file_denominator": {
-            "unit": "captured_source_file", "planned": 3,
-            "valid": 3, "failed": 0, "abstained": 0,
+            "unit": "captured_source_file", "planned": len(source_hashes),
+            "valid": len(source_hashes), "failed": 0, "abstained": 0,
         },
         "source_hashes": source_hashes,
         "component_definition": {
@@ -540,6 +586,9 @@ def read_transfer_trace_snapshot(
     *, manifest_name: str = "transfer_manifest",
     fit_name: str = "transfer_fit",
     protocol_name: str = "lane_contract",
+    producer_manifest_name: str = "producer_manifest",
+    producer_matrix_name: str = "producer_raw_matrices",
+    producer_protocol_name: str = "producer_lane_contract",
 ) -> dict[str, Any]:
     """Read a captured spectrum summary or full candidate and reconstruct q/h/x."""
     if not isinstance(snapshot, SourceByteSnapshot):
@@ -572,16 +621,29 @@ def read_transfer_trace_snapshot(
     if fit_hash != manifest.get("fit_summary_sha256"):
         raise ValueError("Wilson transfer fit bytes do not match the manifest hash")
     fit, fit_metadata = _normalize_fit_document(fit)
+    producer_source_hashes = _verify_producer_source_bytes(
+        snapshot,
+        fit_metadata,
+        transfer_split_id=split_id,
+        protocol_hash=protocol_hash,
+        producer_manifest_name=producer_manifest_name,
+        producer_matrix_name=producer_matrix_name,
+        producer_protocol_name=producer_protocol_name,
+    )
+    fit_metadata["producer_source_bytes_verified"] = bool(producer_source_hashes)
+    fit_metadata["verified_producer_source_hashes"] = producer_source_hashes
+    captured_source_hashes = {
+        manifest_name: snapshot.expected_hashes[manifest_name],
+        fit_name: fit_hash,
+        protocol_name: protocol_hash,
+        **producer_source_hashes,
+    }
     if fit is None:
         return _abstained_producer_result(
             fit_metadata,
             split_id=split_id,
             chain_id=manifest["chain_id"],
-            source_hashes={
-                manifest_name: snapshot.expected_hashes[manifest_name],
-                fit_name: fit_hash,
-                protocol_name: protocol_hash,
-            },
+            source_hashes=captured_source_hashes,
         )
     if fit.get("radius_order") != list(RADIUS_ORDER) or fit.get("kernel_order") != list(KERNEL_ORDER):
         raise ValueError("Wilson transfer fit semantic axis order mismatch")
@@ -653,13 +715,10 @@ def read_transfer_trace_snapshot(
         "fit_input": {key: value for key, value in fit_metadata.items()
                       if key != "producer_qhx_rows"},
         "source_file_denominator": {
-            "unit": "captured_source_file", "planned": 3, "valid": 3,
-            "failed": 0, "abstained": 0,
+            "unit": "captured_source_file", "planned": len(captured_source_hashes),
+            "valid": len(captured_source_hashes), "failed": 0, "abstained": 0,
         },
-        "source_hashes": {
-            manifest_name: snapshot.expected_hashes[manifest_name],
-            fit_name: fit_hash, protocol_name: protocol_hash,
-        },
+        "source_hashes": captured_source_hashes,
         "component_definition": {
             "q": "m=0,n>0; excited static-source states with vacuum ground",
             "h": "m>0,n=0; excited vacuum states with static-source ground",

@@ -23,7 +23,7 @@ from tasks.wilson_loop import f_lane_transfer_trace_reader as reader
 
 
 TASK_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = TASK_DIR / "f_lane_producer_reader_integration_20261129_v1"
+OUTPUT_DIR = TASK_DIR / "f_lane_producer_reader_integration_20261129_v4"
 TEST_HELPERS = REPO_ROOT / "tests/test_wilson_f_lane_two_sector_fit_candidate.py"
 
 
@@ -51,9 +51,10 @@ def _load_fixture_helpers():
 
 def _pipeline_figure(path: Path, summary: dict[str, Any]) -> None:
     labels = ["Synthetic raw\nmatrices", "Two-sector\nproducer", "q/h/x\nreader",
-              "Producer-reader\ncomparison", "F certification\ngate"]
+              "Schema + direct\nequation checks", "F certification\ngate"]
     counts = [96, 1, summary["reader_qhx"]["valid"],
-              summary["producer_consistency"]["valid"],
+              min(summary["producer_consistency"]["valid"],
+                  summary["independent_formula_check"]["valid"]),
               summary["certification_gate"]["valid"]]
     totals = [96, 1, summary["reader_qhx"]["planned"],
               summary["producer_consistency"]["planned"],
@@ -76,7 +77,7 @@ def _pipeline_figure(path: Path, summary: dict[str, Any]) -> None:
     axis.set_title("Wilson F producer → reader: synthetic CPU interface closure",
                    fontsize=13, pad=12)
     fig.text(0.5, 0.07,
-             "96 deterministic toy blocks · 24/24 cells · 8 transitions · max |Δ(q,h,x,...)| = 0 · physical_score = null",
+             f"96 toy blocks · 6/6 source bytes · 24/24 cells · producer Δ=0 · direct equation Δ={summary['independent_formula_check']['maximum_absolute_delta']:.2g} · physical_score=null",
              ha="center", fontsize=9, color="#444444")
     fig.tight_layout(rect=(0, 0.12, 1, 0.96))
     fig.savefig(path, dpi=180, bbox_inches="tight")
@@ -93,6 +94,17 @@ def build(output_dir: Path = OUTPUT_DIR) -> dict[str, Any]:
     producer_result = producer.fit_two_sector_snapshot(raw_snapshot)
     reader_snapshot = helpers._make_transfer_snapshot(fixture_dir, producer_result)
     reader_result = reader.read_transfer_trace_snapshot(reader_snapshot)
+    formula_matches = []
+    formula_max_delta = 0.0
+    for cell in reader_result["cells"]:
+        direct = helpers._explicit_two_sector_qhx(
+            producer_result["spectrum_fit"], cell["R"],
+            reader.KERNEL_ORDER.index(cell["kernel_id"]), cell["T"], cell["N_t"],
+        )
+        deltas = [abs(float(cell[name]) - direct[name]) for name in direct]
+        formula_max_delta = max(formula_max_delta, *deltas)
+        formula_matches.append(max(deltas) <= 1e-12)
+    formula_valid = sum(formula_matches)
 
     summary = {
         "schema": "wilson-f-producer-reader-integration-summary-v1",
@@ -108,14 +120,24 @@ def build(output_dir: Path = OUTPUT_DIR) -> dict[str, Any]:
         },
         "producer_qhx": producer_result["qhx_denominator"],
         "reader_qhx": reader_result["cell_denominator"],
+        "source_file_denominator": reader_result["source_file_denominator"],
         "transition_chart": reader_result["transition_chart_contract"],
         "producer_consistency": reader_result["producer_consistency"],
+        "independent_formula_check": {
+            "unit": "R_kernel_T_Nt_cell", "planned": len(formula_matches),
+            "valid": formula_valid, "failed": len(formula_matches) - formula_valid,
+            "abstained": 0, "compared_components": 7 * len(formula_matches),
+            "maximum_absolute_delta": formula_max_delta, "tolerance": 1e-12,
+            "scope": "direct finite-Nt trace equations in a test helper, independent of reader component helper",
+        },
         "physical_measurement_denominator": reader_result["physical_measurement_denominator"],
         "certification_gate": reader_result["certification_gate_denominator"],
         "certified": reader_result["certified"],
         "physical_score": reader_result["physical_score"],
         "embedded_raw_input_hashes": producer_result["source_hashes"],
         "captured_transfer_hashes": reader_result["source_hashes"],
+        "verified_producer_source_hashes": reader_result["fit_input"][
+            "verified_producer_source_hashes"],
     }
     _write_json(output_dir / "summary.json", summary)
     _write_json(output_dir / "producer_result.json", producer_result)
@@ -131,11 +153,11 @@ def build(output_dir: Path = OUTPUT_DIR) -> dict[str, Any]:
         "",
         "## Text flow",
         "",
-        "`96 fixed-seed synthetic raw-matrix blocks -> captured raw manifest / NPZ / lane contract -> full two-sector candidate result -> captured transfer manifest / candidate bytes / lane contract -> strict reader schema, source-hash, split, state-axis and kernel-order checks -> 24 planned q/h/x cells + 8 transition vectors -> compare 72 q/h/x output components against the producer -> keep F certification gate abstained`.",
+        "`96 fixed-seed synthetic raw-matrix blocks -> captured producer manifest / NPZ / lane contract -> full two-sector candidate result -> immutable transfer snapshot with six distinct producer/consumer source paths (the two lane-contract files are byte-identical) -> verify producer-embedded raw-file hashes, manifest cross-hashes, split and lane contract -> strict state/kernel axes -> 24 planned q/h/x cells + 8 transition vectors -> compare 72 q/h/x output components -> keep F certification gate abstained`.",
         "",
-        f"The producer fit status is `{producer_result['status']}` with Jacobian rank {producer_result['fit_contract']['jacobian_rank']}/{producer_result['fit_contract']['parameter_count']}. Both producer and reader retain 24/24 q/h/x cells; the two-state spectrum supplies 8 transition vectors. Producer-reader comparison matched {reader_result['producer_consistency']['valid']}/24 planned cells, covering 72 components with maximum absolute delta {reader_result['producer_consistency']['maximum_absolute_delta']:.3g} at tolerance {reader_result['producer_consistency']['tolerance']:.1e}.",
+        f"The producer fit status is `{producer_result['status']}` with Jacobian rank {producer_result['fit_contract']['jacobian_rank']}/{producer_result['fit_contract']['parameter_count']}. Both producer and reader retain 24/24 q/h/x cells; the two-state spectrum supplies 8 transition vectors. Producer-reader comparison matched {reader_result['producer_consistency']['valid']}/24 cells across 72 shared-helper components (maximum delta {reader_result['producer_consistency']['maximum_absolute_delta']:.3g}); a separate direct equation evaluator matched {formula_valid}/24 cells across {7 * len(formula_matches)} quantities (maximum delta {formula_max_delta:.3g}).",
         "",
-        "The consistency check validates schema, axis mapping, byte capture and serialization. Producer and reader call the same `_component_values` helper, so the zero delta is not an independent derivation or algebraic cross-check. Embedded hashes for the raw producer inputs are retained, but the reader only captures the candidate-result bytes; those original raw inputs are not re-opened during the consumer step.",
+        "The reader captures six distinct source paths: the producer's original manifest, raw NPZ and lane contract, plus the transfer manifest, candidate result and consumer lane contract. The producer/consumer lane-contract files are separate captured files but contain identical bytes. It checks producer-embedded hashes and the raw manifest's matrix/contract hashes and split. A separate direct finite-`N_t` trace evaluator independently checks the q/h/x equations from the saved spectrum; the 72-field producer-reader comparison still uses the shared `_component_values` helper and only checks axes/serialization. Hashes establish byte consistency, not file authorship or physical exporter conventions.",
         "",
         "## Evidence boundary",
         "",

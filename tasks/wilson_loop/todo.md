@@ -1408,3 +1408,27 @@ fixture 明确包含三个不同边界：一个 operator-0 低于 `e^-12`、但�
 新增的聚焦 producer/consumer 与 reader 测试共 **24 passed**。全 PR #6 CPU suite **623 passed in 92.17 s**；没有 GPU/QUDA。测试覆盖有效候选的 24-cell/8-transition 连通、失败拟合全量弃权、既有精简输入、hash/split/schema 拒绝、图文报告 hash 与分母。失败合成例只改状态字段验证拒绝传播，不是额外的失败率实验。新的 transition-chart 报告 [`f_lane_transfer_trace_status_20261129_v3/README.md`](f_lane_transfer_trace_status_20261129_v3/README.md) 延续原 deterministic fixture；历史 v1/v2 报告留存不覆盖。
 
 该闭环仍是 96 个从 toy transfer model 加 Hermitian Gaussian noise 生成的合成 blocks，不是独立 gauge 配置；不证明有限样本覆盖、raw exporter source/sink 约定、物理 overlap 下界、独立热态/mixed 污染界、基态力不确定度或真实链 provenance。报告明确记录 `physical_measurement_denominator=0`、certification gate `0/1 valid, 1 abstained`、`certified=false`、`physical_score=null`。下一位 agent 的首项研究边界不再是重做 producer/reader schema 对接，而是取得可授权的 open calibration source receipt 后核验 exporter 时间/算符约定与真实依赖；再分别建立有限-$N_t=32$ thermal/mixed 污染界、正 force reference、统计/模型误差预算和 independent review。sealed inputs 继续关闭，C Creutz 与 F ground-state force 继续各自 `NOT_READY/UNCERTIFIED`。
+
+### 2026-11-29 同快照原始输入→拟合→q/h/x 字节闭环加固
+
+对上节集成路径复审发现，v3 reader 只捕获了 producer 候选 JSON；虽保存了其嵌入的原始输入 SHA-256，却没有验证同一 `SourceByteSnapshot` 中的 raw manifest / NPZ / lane-contract bytes。这不能证明 producer 声明引用的就是可复现的那组原始文件。现将三项 producer 原始文件与 transfer manifest、fit result、lane contract 一起捕获，要求 6 项 SHA 均闭合；并逐项核对 producer 结果内的 `manifest/raw_matrices/lane_contract` 哈希、producer manifest 的 matrix/contract 哈希和 split、transfer protocol hash。精简 fit-summary 路径仍保留三文件模式。reader 输出 schema 升为 `wilson-f-transfer-trace-reconstruction-v4`。
+
+集成报告 [`f_lane_producer_reader_integration_20261129_v2/README.md`](f_lane_producer_reader_integration_20261129_v2/README.md) 现在把 `manifest.json`、`raw.npz`、producer lane contract 与 consumer 三文件并排留存；图中的六文件 byte chain 仍沿用 96 个固定 seed toy blocks。producer 与 reader 重算 `24/24` cells、8 个 `(R,m,n)` transitions；72 个 q/h/x 分量最大差为 0。恶意替换 captured raw NPZ 的测试在任何 q/h/x 计算前拒绝。这里验证的是跨阶段字节一致和接口完整性，source hash 本身不认证 exporter 身份、物理约定或授权。
+
+reader 与 producer 聚焦测试最终为 **24 passed**（包含 full raw-byte handoff、破损来源拒绝和失败分母弃权）；报告 hash 回归覆盖六个当前源码文件与完整 raw/fit/input artifact。transition-chart fixture 的当前输出 schema 报告为 [`f_lane_transfer_trace_status_20261129_v4/README.md`](f_lane_transfer_trace_status_20261129_v4/README.md)；早期 v1–v3 收据原样保留。
+
+下一步只需在真正获准的 open calibration package 上复用这条同快照字节链，再审 source/sink/orientation、operator basis、chain/block dependence、matched-`N_t=32` thermal/mixed contamination、正 force reference 和预算。当前仓库没有因此获得生产测量；`physical_measurement_denominator=0`、certification `0/1 valid, 1 abstained`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、两 lane=`NOT_READY/UNCERTIFIED`、`physical_score=null` 继续有效。
+
+### 2026-11-29 独立有限-$N_t$ 公式复算与 raw-byte 报告更新
+
+继续复核上一节 byte-chain 后，注意 producer-reader 的 72 分量零差仍共用同一个 `_component_values` 实现，不能单独发现该共同 helper 内的公式错误。为补上这条软件验证，`tests/test_wilson_f_lane_two_sector_fit_candidate.py` 新增直接从保存的双扇区谱数据分别求和 `q/h/x`、有限-$N_t$ 配分函数、完整/基态迹比、`delta_log` 与重构误差的计算；该 helper 不调用 reader 的分量函数。合成报告 [`f_lane_producer_reader_integration_20261129_v3/README.md`](f_lane_producer_reader_integration_20261129_v3/README.md) 及图 [`producer_reader_flow.png`](f_lane_producer_reader_integration_20261129_v3/producer_reader_flow.png) 给出：producer/reader 的 24/24 cells 与 72 个共享 helper 分量一致，独立公式复算 24/24 cells、168 个分量，最大绝对差 `2.22e-16`（容差 `1e-12`）；六项来源字节哈希全部闭合，45/45 Jacobian rank，8 个 transition 向量保留。该图也标出认证 gate 为 `0/1 valid, 1 abstained`。
+
+新增报告保存 input/producer/reader bytes、公式计算源码 snapshot、artifact hashes，并采用独立 v3 目录，不覆盖 v1/v2 历史收据。reader/producer 聚焦测试 **24 passed**，全 PR #6 CPU suite **623 passed in 112.28 s**；`py_compile` 与 `git diff --check` 通过。此处的“独立”仅指不同的公式代码路径和逐项实现，并非独立物理数据、独立拟合或 coverage 校准；toy blocks 仍不代表 gauge configurations。没有 production measurements、GPU/QUDA、外部 source 身份审计或授权证明，所以 C finite-`T` Creutz 和 F absolute stout ground-state force 仍分别 `NOT_READY/UNCERTIFIED` 与 `GROUND_STATE_FORCE_UNCERTIFIED`；sealed inputs 继续关闭。
+
+### 2026-11-29 六条 distinct source path 口径复核
+
+对 v3 报告的来源分母再做路径级核对后发现，source snapshot 有六个名称，但 producer 和 consumer 的 lane-contract 名称当时映射到同一文件；故 v3 的 `6/6` 实际是六个来源角色/别名，并非六个 distinct paths。v3 作为原收据保留，不改写。现将合成 handoff 中 producer 原始 contract bytes 单独保存为 `producer_lane_contract.json`，consumer contract 仍保存为 `lane_contract.json`；两份文件字节相同但路径不同，合计六条 distinct captured source paths。reader 仍逐项核对 producer manifest、候选结果、split 和两份 contract 的 hashes。
+
+更新报告 [`f_lane_producer_reader_integration_20261129_v4/README.md`](f_lane_producer_reader_integration_20261129_v4/README.md) 与图，完整保存六份输入文件、源快照和 artifact hashes；direct finite-`N_t` 公式复算仍为 `24/24` cells、168 分量、最大差 `2.22e-16`，producer/reader 72 分量共享 helper 比对为零差，certification gate 仍 `0/1 valid, 1 abstained`。测试另外断言两份 contract 是不同路径且字节相同。此修正只收紧文件计数表述与测试，不提供源身份认证、真实 production input 或物理证据。
+
+v4 对应的 Wilson 定向回归 **24 passed**；PR #6 最终全套 CPU 回归 **623 passed in 117.76 s**，报告哈希测试已核对 v4 当前源码快照和所有 artifacts。`py_compile`、`git diff --check` 均通过；未运行 GPU/QUDA，未读取生产或封存输入。

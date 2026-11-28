@@ -1,0 +1,119 @@
+{
+  "captured_transfer_hashes": {
+    "lane_contract": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+    "producer_lane_contract": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+    "producer_manifest": "fd0f48c9f54469d2ceb14c5d668f90471f81903ed5d9d4b1073128a4239bb13c",
+    "producer_raw_matrices": "c20451ae997a1c1a8bdb498c6ec8b15397878eb33fb783d0ab4b933f74290fa0",
+    "transfer_fit": "e3aaca6aa39ade47d409ab0112aa31678464b3fc22dde733e60733773bb97278",
+    "transfer_manifest": "f5cc32e632b33daeffe5ffcbf73025b0a7b88ca285a87d398d2d69235d3f133c"
+  },
+  "certification_gate": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "unit": "F_lane_certification_gate",
+    "valid": 0
+  },
+  "certified": false,
+  "classification": "deterministic synthetic CPU interface diagnostic; not production evidence",
+  "embedded_raw_input_hashes": {
+    "lane_contract": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+    "manifest": "fd0f48c9f54469d2ceb14c5d668f90471f81903ed5d9d4b1073128a4239bb13c",
+    "raw_matrices": "c20451ae997a1c1a8bdb498c6ec8b15397878eb33fb783d0ab4b933f74290fa0"
+  },
+  "physical_measurement_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 0,
+    "unit": "authorized_production_measurement",
+    "valid": 0
+  },
+  "physical_score": null,
+  "producer_consistency": {
+    "abstained": 0,
+    "compared_components": 72,
+    "failed": 0,
+    "maximum_absolute_delta": 0.0,
+    "planned": 24,
+    "scope": "schema/axis/serialization consistency; producer and reader share the component formula helper",
+    "status": "MATCHED",
+    "tolerance": 1e-12,
+    "unit": "R_operator_T_N_t_cell",
+    "valid": 24
+  },
+  "producer_fit": {
+    "denominator": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 1,
+      "valid": 1
+    },
+    "jacobian_rank": 45,
+    "kernel_order": [
+      "identity",
+      "APE",
+      "stout"
+    ],
+    "parameter_count": 45,
+    "schema": "wilson-f-two-sector-fit-candidate-v1",
+    "status": "two_sector_fit_candidate"
+  },
+  "producer_qhx": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 24,
+    "valid": 24
+  },
+  "reader_qhx": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 24,
+    "unit": "R_kernel_T_Nt_cell",
+    "valid": 24
+  },
+  "schema": "wilson-f-producer-reader-integration-summary-v1",
+  "source_file_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 6,
+    "unit": "captured_source_file",
+    "valid": 6
+  },
+  "synthetic_raw_blocks": 96,
+  "transition_chart": {
+    "bounds": {
+      "log_pivot_amplitude": [
+        -12.0,
+        4.0
+      ],
+      "nonpivot_real_imag": [
+        -5.0,
+        5.0
+      ]
+    },
+    "fixed_status_counts": {
+      "IN_BOUNDS": 8,
+      "NOT_EVALUABLE": 0,
+      "OUT_OF_BOUNDS": 0
+    },
+    "hybrid_status_counts": {
+      "ALTERNATE_PIVOT_IN_BOUNDS": 0,
+      "NOT_EVALUABLE": 0,
+      "OP0_IN_BOUNDS": 8,
+      "OUT_OF_BOUNDS": 0
+    },
+    "pivot_status_counts": {
+      "IN_BOUNDS": 8,
+      "NOT_EVALUABLE": 0,
+      "OUT_OF_BOUNDS": 0
+    },
+    "planned": 8,
+    "scope": "fitted-point coordinate feasibility under the existing paired CPU chart bounds; not a physical overlap floor, uncertainty bound, or contamination receipt",
+    "unit": "R_vacuum_state_static_state_transition_vector"
+  },
+  "verified_producer_source_hashes": {
+    "producer_lane_contract": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+    "producer_manifest": "fd0f48c9f54469d2ceb14c5d668f90471f81903ed5d9d4b1073128a4239bb13c",
+    "producer_raw_matrices": "c20451ae997a1c1a8bdb498c6ec8b15397878eb33fb783d0ab4b933f74290fa0"
+  }
+}

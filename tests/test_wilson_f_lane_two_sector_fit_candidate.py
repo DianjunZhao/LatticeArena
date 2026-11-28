@@ -94,10 +94,13 @@ def _make_snapshot(tmp_path: Path, *, split_id="F-synthetic-development",
 
 def _make_transfer_snapshot(tmp_path: Path, result: dict[str, object]):
     contract_bytes = trace_reader.CONTRACT_PATH.read_bytes()
+    (tmp_path / "producer_lane_contract.json").write_bytes(
+        (tmp_path / "lane_contract.json").read_bytes()
+    )
     fit_bytes = _json_bytes(result)
     manifest = {
         "schema": trace_reader.MANIFEST_SCHEMA,
-        "split_id": "F_open_synthetic_producer_consumer",
+        "split_id": result["split_id"],
         "chain_id": "synthetic-fixed-seed-chain-not-production",
         "geometry": "S16T16",
         "action": "wilson_gauge_beta6",
@@ -115,12 +118,64 @@ def _make_transfer_snapshot(tmp_path: Path, result: dict[str, object]):
         "transfer_manifest": "transfer_manifest.json",
         "transfer_fit": "fit_result.json",
         "lane_contract": "lane_contract.json",
+        "producer_manifest": "manifest.json",
+        "producer_raw_matrices": "raw.npz",
+        "producer_lane_contract": "producer_lane_contract.json",
     }
     expected = {
         alias: _digest((tmp_path / filename).read_bytes())
         for alias, filename in names.items()
     }
     return capture_source_snapshot(tmp_path, expected, names)
+
+
+def _explicit_two_sector_qhx(spectrum: dict[str, object], radius: int,
+                             operator_index: int, time_extent: int,
+                             temporal_extent: int) -> dict[str, float]:
+    """Directly evaluate the finite-Nt trace equations without reader helpers."""
+    vacuum = np.asarray(spectrum["vacuum_energies"], dtype=float)
+    static = np.asarray(spectrum["static_energies_by_R"][str(radius)], dtype=float)
+    pairs = np.asarray(spectrum["transition_overlaps_by_R"][str(radius)], dtype=float)
+    amplitudes = pairs[..., 0] + 1j * pairs[..., 1]
+    ground_overlap = abs(amplitudes[0, 0, operator_index]) ** 2
+    e0 = static[0]
+    q = sum(
+        abs(amplitudes[0, n, operator_index]) ** 2 / ground_overlap
+        * np.exp(-(static[n] - e0) * time_extent)
+        for n in range(1, len(static))
+    )
+    h = sum(
+        abs(amplitudes[m, 0, operator_index]) ** 2 / ground_overlap
+        * np.exp(-vacuum[m] * (temporal_extent - time_extent))
+        for m in range(1, len(vacuum))
+    )
+    x = sum(
+        abs(amplitudes[m, n, operator_index]) ** 2 / ground_overlap
+        * np.exp(-vacuum[m] * (temporal_extent - time_extent)
+                 -(static[n] - e0) * time_extent)
+        for m in range(1, len(vacuum))
+        for n in range(1, len(static))
+    )
+    partition = np.sum(np.exp(-vacuum * temporal_extent))
+    full_trace = sum(
+        abs(amplitudes[m, n, operator_index]) ** 2
+        * np.exp(-vacuum[m] * (temporal_extent - time_extent)
+                 -static[n] * time_extent)
+        for m in range(len(vacuum)) for n in range(len(static))
+    ) / partition
+    ground_trace = (
+        ground_overlap * np.exp(-vacuum[0] * (temporal_extent - time_extent)
+                                -static[0] * time_extent) / partition
+    )
+    ratio = full_trace / ground_trace
+    reconstructed = 1.0 + q + h + x
+    return {
+        "q": float(q), "h": float(h), "x": float(x),
+        "delta_log": float(np.log1p(q + h + x)),
+        "full_to_ground_ratio": float(ratio),
+        "reconstructed_ratio": float(reconstructed),
+        "decomposition_abs_error": float(abs(ratio - reconstructed)),
+    }
 
 
 def test_two_sector_fit_recovers_full_rank_synthetic_candidate(tmp_path):
@@ -167,11 +222,22 @@ def test_full_producer_result_flows_through_transfer_trace_reader(tmp_path):
     assert producer["status"] == "two_sector_fit_candidate"
 
     transfer_snapshot = _make_transfer_snapshot(tmp_path, producer)
+    assert (tmp_path / "producer_lane_contract.json").resolve() != (
+        tmp_path / "lane_contract.json"
+    ).resolve()
+    assert (tmp_path / "producer_lane_contract.json").read_bytes() == (
+        tmp_path / "lane_contract.json"
+    ).read_bytes()
     result = trace_reader.read_transfer_trace_snapshot(transfer_snapshot)
 
     assert result["schema"] == trace_reader.RESULT_SCHEMA
     assert result["fit_input"]["format"] == "full_two_sector_candidate_result"
     assert result["fit_input"]["producer_status"] == "two_sector_fit_candidate"
+    assert result["fit_input"]["producer_source_bytes_verified"] is True
+    assert result["source_file_denominator"] == {
+        "unit": "captured_source_file", "planned": 6,
+        "valid": 6, "failed": 0, "abstained": 0,
+    }
     assert result["cell_denominator"] == {
         "unit": "R_kernel_T_Nt_cell", "planned": 24,
         "valid": 24, "failed": 0, "abstained": 0,
@@ -191,6 +257,27 @@ def test_full_producer_result_flows_through_transfer_trace_reader(tmp_path):
         "unit": "F_lane_certification_gate", "planned": 1,
         "valid": 0, "failed": 0, "abstained": 1,
     }
+
+    direct_max_delta = 0.0
+    for cell in result["cells"]:
+        direct = _explicit_two_sector_qhx(
+            producer["spectrum_fit"], cell["R"],
+            trace_reader.KERNEL_ORDER.index(cell["kernel_id"]),
+            cell["T"], cell["N_t"],
+        )
+        for field, expected in direct.items():
+            delta = abs(cell[field] - expected)
+            direct_max_delta = max(direct_max_delta, delta)
+            assert delta <= 1e-12
+    assert direct_max_delta <= 1e-12
+
+    corrupted = replace(
+        transfer_snapshot,
+        source_bytes={**transfer_snapshot.source_bytes,
+                      "producer_raw_matrices": b"changed producer NPZ bytes"},
+    )
+    with pytest.raises(ValueError, match="captured producer raw_matrices bytes"):
+        trace_reader.read_transfer_trace_snapshot(corrupted)
 
 
 def test_failed_producer_fit_keeps_all_transfer_cells_abstained(tmp_path):
@@ -219,6 +306,7 @@ def test_failed_producer_fit_keeps_all_transfer_cells_abstained(tmp_path):
         "IN_BOUNDS": 0, "OUT_OF_BOUNDS": 0, "NOT_EVALUABLE": 8,
     }
     assert diagnostic["producer_consistency"]["abstained"] == 24
+    assert diagnostic["fit_input"]["producer_source_bytes_verified"] is True
     assert diagnostic["certified"] is False and diagnostic["physical_score"] is None
 
 
@@ -346,7 +434,7 @@ def test_two_sector_reader_checks_npz_expansion_before_numpy_load(tmp_path, monk
 
 def test_producer_reader_integration_report_hashes_and_counts():
     repo_root = Path(__file__).resolve().parents[1]
-    report_dir = repo_root / "tasks/wilson_loop/f_lane_producer_reader_integration_20261129_v1"
+    report_dir = repo_root / "tasks/wilson_loop/f_lane_producer_reader_integration_20261129_v4"
     sources = json.loads((report_dir / "source_hashes.json").read_text())
     artifacts = json.loads((report_dir / "artifact_hashes.json").read_text())
     summary = json.loads((report_dir / "summary.json").read_text())
@@ -370,8 +458,22 @@ def test_producer_reader_integration_report_hashes_and_counts():
         "planned": 24, "valid": 24, "failed": 0, "abstained": 0,
     }
     assert summary["reader_qhx"]["planned"] == 24
+    assert summary["source_file_denominator"] == {
+        "unit": "captured_source_file", "planned": 6,
+        "valid": 6, "failed": 0, "abstained": 0,
+    }
+    assert set(summary["verified_producer_source_hashes"]) == {
+        "producer_manifest", "producer_raw_matrices", "producer_lane_contract",
+    }
     assert summary["transition_chart"]["planned"] == 8
     assert summary["producer_consistency"]["valid"] == 24
+    assert summary["independent_formula_check"] == {
+        "unit": "R_kernel_T_Nt_cell", "planned": 24,
+        "valid": 24, "failed": 0, "abstained": 0,
+        "compared_components": 168, "maximum_absolute_delta": pytest.approx(0.0),
+        "tolerance": 1e-12,
+        "scope": "direct finite-Nt trace equations in a test helper, independent of reader component helper",
+    }
     assert summary["physical_measurement_denominator"]["planned"] == 0
     assert summary["certification_gate"] == {
         "unit": "F_lane_certification_gate", "planned": 1,

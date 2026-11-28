@@ -25,7 +25,7 @@ from tasks.wilson_loop import f_lane_transfer_trace_reader as reader
 
 
 TASK_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = TASK_DIR / "f_lane_transfer_trace_status_20261129_v3"
+OUTPUT_DIR = TASK_DIR / "f_lane_transfer_trace_status_20261129_v4"
 
 
 def _sha_bytes(payload: bytes) -> str:
