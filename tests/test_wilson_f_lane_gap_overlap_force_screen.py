@@ -1,3 +1,6 @@
+import hashlib
+import json
+
 import numpy as np
 import pytest
 
@@ -10,6 +13,7 @@ from tasks.wilson_loop.f_lane_gap_overlap_force_screen import (
     TOY_GAP,
     TOY_OVERLAP_RATIO,
     _toy_effective_energies,
+    build_report,
     candidate_reference_effective_bias_bound,
     effective_energy_interval,
     excited_energy_correction_bound,
@@ -110,3 +114,20 @@ def test_gap_grid_is_a_sensitivity_axis_not_a_receipt():
     assert GAP_GRID[0] == pytest.approx(0.01)
     assert GAP_GRID[-1] == pytest.approx(1.0)
     assert len(GAP_GRID) == 61
+
+
+def test_report_keeps_absolute_force_primary_separate_from_kernel_contrast(tmp_path):
+    out = tmp_path / "f-lane-scope"
+    build_report(out)
+
+    protocol = json.loads((out / "protocol.json").read_text())
+    report = (out / "README.md").read_text()
+    artifacts = json.loads((out / "artifact_hashes.json").read_text())
+
+    assert protocol["primary_estimand"] == "absolute_stout_ground_state_discrete_static_force"
+    assert protocol["comparison_diagnostic"] == "stout_minus_identity_finite_time_effective_energy_contrast"
+    assert "current F-lane primary is the **absolute stout ground-state discrete static force**" in report
+    assert "does not replace the absolute-force primary q/h/x/model budget" in report
+    for relative, expected in artifacts.items():
+        payload = (out / relative).read_bytes()
+        assert hashlib.sha256(payload).hexdigest() == expected

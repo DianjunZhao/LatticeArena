@@ -19,7 +19,7 @@ import numpy as np
 
 TASK_DIR = Path(__file__).resolve().parent
 REPO_ROOT = TASK_DIR.parents[1]
-DEFAULT_OUT = TASK_DIR / "f_lane_gap_overlap_force_screen_20261128_v1"
+DEFAULT_OUT = TASK_DIR / "f_lane_gap_overlap_force_screen_20261129_v2"
 KERNELS = ("spatial_stout_rho0.10_n5", "identity")
 R_VALUES = (2, 3)
 TIME_STARTS = (3, 4, 5, 6)
@@ -31,7 +31,7 @@ RADIUS_STEP = 1.0
 # Positive one-excited-state fixture. The common E0(R) is shared by both
 # operators, as required by a common transfer matrix. The negative E0 offset
 # deliberately avoids relying on an unverified nonnegative static-energy
-# subtraction convention; only the force difference is used.
+# subtraction convention; only differences across R are used.
 TOY_E0 = np.asarray([-0.25, -0.05], dtype=float)
 TOY_OVERLAP_RATIO = np.asarray([[0.20, 0.10], [0.08, 0.16]], dtype=float)
 TOY_GAP = np.asarray([[0.35, 0.45], [0.25, 0.40]], dtype=float)
@@ -350,7 +350,14 @@ def build_report(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
 
     protocol = {
         "classification": "CONDITIONAL_POSITIVE_SPECTRUM_EFFECTIVE_ENERGY_SCREEN_NOT_PHYSICAL_RECEIPT",
-        "estimand_note": "The selected repository F lane is stout-minus-identity ground-state force difference; this fixture separately reports absolute force identifiability and the finite-time effective-energy contrast bias.",
+        "primary_estimand": "absolute_stout_ground_state_discrete_static_force",
+        "comparison_diagnostic": "stout_minus_identity_finite_time_effective_energy_contrast",
+        "estimand_note": (
+            "The current F-lane primary is the absolute stout ground-state force. "
+            "This deterministic screen also reports a stout-minus-identity finite-time "
+            "effective-energy contrast as a comparison diagnostic; the shared-spectrum "
+            "ground-state force difference itself is exactly zero."
+        ),
         "kernels_in_order": list(KERNELS),
         "radii": list(R_VALUES),
         "effective_energy_start_times": list(TIME_STARTS),
@@ -405,11 +412,11 @@ def build_report(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
         "",
         "**Classification:** `CONDITIONAL_POSITIVE_SPECTRUM_EFFECTIVE_ENERGY_SCREEN_NOT_PHYSICAL_RECEIPT`. The inputs are a deterministic positive one-excited-state toy. No Wilson measurement, sealed split, GPU, or QUDA data were read; `physical_score=null`.",
         "",
-        "## Scope correction for the preceding finite-time witness",
+        "## Relationship to the current F-lane primary",
         "",
-        "The repository's selected F-lane estimand is the stout-minus-identity difference in ground-state force. In a shared transfer matrix, the ground-state energy at each R is common to all interpolating operators, so that exact ground-state difference is identically zero. The preceding non-identifiability witness varies the **absolute** force between two spectra; within each spectrum its operator directions share the same energies, so the selected stout-minus-identity difference remains zero in both. That witness therefore establishes non-identifiability of the absolute force, but it does not by itself demonstrate non-identifiability of the selected kernel-difference estimand or calibrate its joint-fit truncation error.",
+        "The current F-lane primary is the **absolute stout ground-state discrete static force**. In a shared transfer matrix, the ground-state energy at each R is common to all interpolating operators, so the ground-state stout-minus-identity force difference is identically zero. This legacy positive-spectrum screen therefore treats the finite-time stout-minus-identity effective-energy contrast only as a comparison diagnostic. Its conditional absolute-force interval and the preceding witness about two spectra with different absolute forces are relevant mathematical illustrations, but they are not production receipts or calibration of the current multi-state joint-fit estimator.",
         "",
-        "This screen keeps those quantities separate: it gives a conditional interval for the absolute force, reports the exact shared-spectrum ground-force contrast as zero, and bounds the finite-time effective-energy contrast's excited-state bias. The last bound is **not** a validated bound for the repository's multi-state joint-fit estimator.",
+        "This screen keeps the quantities separate: it gives a conditional interval for the absolute force, reports the exact shared-spectrum ground-force contrast as zero, and bounds the finite-time effective-energy contrast's excited-state bias. The contrast bias bound is **not** a validated bound for the repository's multi-state joint-fit estimator and does not replace the absolute-force primary q/h/x/model budget.",
         "",
         "## Formula and conditions",
         "",
@@ -439,7 +446,7 @@ def build_report(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
         "",
         "This result connects the scalar `Q exp(-Delta_min T)` envelope in `ground_state_bound.py` to effective-energy intervals and to the sum of four kernel/radius proxy-bias terms. The `spectral_q_bound_reader.py` supplies a different, fit-receipt-dependent sum over statewise overlap-ratio and gap bounds; its successful parsing remains conditional, not proof that the bounds have coverage. Neither route validates the multi-state joint-fit estimator, finite-Nt thermal/mixed contributions, omitted-state coverage, or the selected physical force contrast.",
         "",
-        "For a production advance, the independent receipt must establish each kernel/radius `Q_max` and `Delta_min`, their simultaneous coverage, and the shared transfer-spectrum convention. Then an estimator-specific bridge must compare the actual joint-fit force contrast with this conservative effective-energy proxy on disjoint calibration inputs. Until then keep both Wilson lanes `NOT_READY/UNCERTIFIED`, F=`GROUND_STATE_FORCE_UNCERTIFIED`, and `physical_score=null`; sealed inputs remain closed.",
+        "For a production advance, the independent receipt must establish each stout/radius `Q_max` and `Delta_min`, their simultaneous coverage, the positive force-scale lower bound, and the shared transfer-spectrum convention needed by the absolute-force primary budget. Any stout-minus-identity effective-energy contrast remains a separate consistency diagnostic. An estimator-specific bridge must compare the actual joint-fit absolute force with this conservative proxy on disjoint calibration inputs. Until then keep both Wilson lanes `NOT_READY/UNCERTIFIED`, F=`GROUND_STATE_FORCE_UNCERTIFIED`, and `physical_score=null`; sealed inputs remain closed.",
         "",
         "## Reproduction",
         "",

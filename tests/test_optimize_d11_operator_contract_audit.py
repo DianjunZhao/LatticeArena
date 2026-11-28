@@ -30,3 +30,21 @@ def test_d11_audit_binds_and_retains_shared_numeric_validation(tmp_path):
     assert "snapshot_core_numerics.py" in artifacts
     for name, digest in artifacts.items():
         assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
+
+
+def test_d11_refreshed_report_matches_current_sources_and_artifacts():
+    repo_root = Path(__file__).resolve().parents[1]
+    report = repo_root / "results/optimize_gaussian/d11_operator_contract_audit_20261129_v1"
+    current = audit()
+    protocol = json.loads((report / "protocol.json").read_text())
+    artifacts = json.loads((report / "artifact_hashes.json").read_text())
+
+    assert protocol["schema"] == "optimize-d11-operator-audit-v1"
+    assert protocol["denominator"] == {
+        "planned": 9, "valid": 7, "failed": 0, "abstained": 2,
+        "unit": "one source/algebra contract obligation",
+    }
+    assert protocol["source_hashes"] == current["source_hashes"]
+    assert {row["status"] for row in protocol["checks"]} == {"valid", "abstained"}
+    for name, digest in artifacts.items():
+        assert hashlib.sha256((report / name).read_bytes()).hexdigest() == digest
