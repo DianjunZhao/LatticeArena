@@ -1,0 +1,58 @@
+{
+  "certification_gate_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "unit": "F_lane_certification_gate",
+    "valid": 0
+  },
+  "certified": false,
+  "classification": "deterministic software-interface fixture; not a production fit or physical result",
+  "physical_measurement_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 0,
+    "unit": "authorized_production_measurement",
+    "valid": 0
+  },
+  "physical_score": null,
+  "q_h_x_cell_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 24,
+    "unit": "R_kernel_T_Nt_cell",
+    "valid": 24
+  },
+  "schema": "wilson-f-transition-chart-status-report-summary-v1",
+  "transition_chart_contract": {
+    "bounds": {
+      "log_pivot_amplitude": [
+        -12.0,
+        4.0
+      ],
+      "nonpivot_real_imag": [
+        -5.0,
+        5.0
+      ]
+    },
+    "fixed_status_counts": {
+      "IN_BOUNDS": 15,
+      "NOT_EVALUABLE": 0,
+      "OUT_OF_BOUNDS": 3
+    },
+    "hybrid_status_counts": {
+      "ALTERNATE_PIVOT_IN_BOUNDS": 1,
+      "NOT_EVALUABLE": 0,
+      "OP0_IN_BOUNDS": 15,
+      "OUT_OF_BOUNDS": 2
+    },
+    "pivot_status_counts": {
+      "IN_BOUNDS": 17,
+      "NOT_EVALUABLE": 0,
+      "OUT_OF_BOUNDS": 1
+    },
+    "planned": 18,
+    "scope": "fitted-point coordinate feasibility under the existing paired CPU chart bounds; not a physical overlap floor, uncertainty bound, or contamination receipt",
+    "unit": "R_vacuum_state_static_state_transition_vector"
+  }
+}

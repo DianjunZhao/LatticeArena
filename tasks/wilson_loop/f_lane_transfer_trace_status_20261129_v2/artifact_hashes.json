@@ -1,0 +1,16 @@
+{
+  "README.md": "7cec65ef68c7afdfcca239da624793552839db85e1eba2c6b5c286830647bca4",
+  "protocol.json": "a0af1e8b84519f60f779daa722ce6a9b966e9194f6fb0505739151738cc5b243",
+  "source_fixture/fit_summary.json": "044f9106b62b8558f6764cc7e9526df9697cb9e11a09cb8f058639bd4fd98687",
+  "source_fixture/lane_contract.json": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+  "source_fixture/manifest.json": "995dc838421156c88b0af52281c0054a00d8e4d16841f87f7c230c159368383d",
+  "source_hashes.json": "616c6cea15bb304da4a97f99211f9b4321cd7cc9155c9689bb9f6cf80b8dc07c",
+  "source_snapshot/00_f_lane_transfer_trace_reader.py": "54320753ae1e5c81ec1bcd529dc50e2ecfaa0f91431f13196a8f54fe3da90c2e",
+  "source_snapshot/01_f_lane_transfer_trace_status_report.py": "e12b4f0184bf8b7c62d59bce9fee6676072674bac671f61582f8fb1169652f3a",
+  "source_snapshot/02_lane_contract_v2.json": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+  "source_snapshot/03_source_integrity.py": "45a941a63937c56dc365049617e393f4f23209dc9a432e38e4f2937a22ec26a6",
+  "source_snapshot/04_test_wilson_f_lane_transfer_trace_reader.py": "c90e7c38618e3bd0789f050d1eecc723b333ba150d1059c3e47b1cd17ba9fc6b",
+  "summary.json": "f414370033df5383e2a0f4094342b22e471e6f8abf6cd492c7a905e24418eda2",
+  "transition_chart_status.csv": "ce3385b8299df0be7501ec08d928c949e69ef1633fc2b67f2679919d611e13bb",
+  "transition_chart_status.png": "534cb3bf9f643ddc7f3ed22a322487f9e658231eb440fcec0d6db5e5be69a248"
+}

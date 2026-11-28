@@ -1,6 +1,6 @@
 # wilson_loop：CPU 验收结论与下一阶段
 
-### 当前 CPU 验证快照（2026-11-28）
+### 最近一次全仓 CPU 验证快照（2026-11-28）
 
 PR #6 当前 checkout 最新全仓 CPU suite 为 **613 passed in 82.89 s**，包含 Wilson 最大分量与 per-transition hybrid phase chart、exact-zero 真值/控制新种子屏查、initializer activation 与条件性全拟合诊断、固定 operator-0 零 pivot 的解析 Jacobian 等价回归、matched-`N_t=32` initializer 回归，以及此前的 C-lane capture/hash、D04 helper source-map、profile/continuation 回归。initializer activation 定向测试为 **3 passed**；matched-`N_t=32` initializer 定向测试为 **3 passed in 0.97 s**；单 panel hybrid chart 测试 **2 passed**；fresh boundary/control generator tests **2 passed in 0.88 s**；exact-zero chart 定向测试为 **3 passed in 0.93 s**。这只是 CPU 软件/合成诊断证据，未读取 Wilson 生产测量或 sealed split，也没有 GPU/QUDA 执行。PR #5 Pion TODO 最近记录其全仓 suite **349 passed**；本轮未改或重跑 PR #5。物理状态仍为 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
 
@@ -1384,3 +1384,7 @@ hybrid 在这个触发条件样本中比 global pivot 多 1 个有效全拟合�
 fixture 明确包含三个不同边界：一个 operator-0 低于 `e^-12`、但最大分量 chart 与 hybrid 都可表示；一个三分量都低于下界、三种 chart 均 OOB；一个非 pivot 复坐标大于 `5`，global pivot 可行而 hybrid 因其只触发低振幅 fallback 仍 OOB。这揭示 hybrid 当前只处理特定下界故障，不是通用坐标修复器；该单 fixture 不作 chart 性能比较。正例 q/h/x 为 `24/24`，负例将一个非有限 transition 标为 N/E，并让相关 q/h/x cells `20/24 valid、4 failed`；zero-ground-overlap 的原负例仍保留。新图、CSV、输入 bytes、源码快照及 manifests 在 [`f_lane_transfer_trace_status_20261129_v1/README.md`](f_lane_transfer_trace_status_20261129_v1/README.md)，源码 `5/5`、report artifacts 全量 hashes 由回归测试复核。transfer reader 定向测试 **14 passed**，覆盖 fixed/pivot/hybrid bounds、hybrid rescue、all-below-floor、非有限 transition 的 N/E/failed 分母及报告哈希。
 
 这关闭的是**fit-summary 消费端的 transition-level 状态输出**；还没有真实 producer/production fit 的 chart-coordinate 收据，也没有改变 q/h/x 的物理解释。仍不可从本地软件夹具推出的项是：真实 source/sink 与 insertion 时间约定、source/operator basis 顺序、链与 block 依赖或初始 TV、失败预算的生产阈值、有限-$T$ 热态和 mixed 污染独立界、正 force reference、统计与模型误差分配、独立 reviewer 及授权。下一步先基于可公开的 producer schema / exporter 代码逐字段对照本 reader 的 axes、complex-pair encoding、kernel map 和 bounds，将缺失字段写成 `NOT_EVALUABLE` 条件；拿到可授权的 open calibration receipt 后再做 source-to-summary 集成。没有这些 receipt 前不得读取 sealed bytes、不得填造生产分母或标成 PASS。C finite-$T$ Creutz 与 F ground-state force 仍分轨，双 lane `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
+
+### 2026-11-29 transition reader output schema v2
+
+因为结果新增 `transition_chart_contract` 和逐 transition rows，已将 consumer result schema 从 `wilson-f-transfer-trace-reconstruction-v1` 提升到 **v2**；输入 fit-summary schema 没变。保留前一份 v1 图文作为当时实现的历史快照，另生成 [`f_lane_transfer_trace_status_20261129_v2/README.md`](f_lane_transfer_trace_status_20261129_v2/README.md)，其 protocol 显式记录 reader result schema。v2 的 18-transition / 24 q/h/x fixture 数值与 v1 相同；变化是结果 schema 与源码快照，不是新数据或新拟合。report artifact/source hashes 在**14 项定向测试**中通过；py_compile 和 `git diff --check` 通过。本次没有跑全仓 suite。生产 / sealed denominator 仍 `0/0/0/0`，认证门 `1/0/0/1`；实际 producer schema 对照与生产 source-to-summary 收据仍未完成。

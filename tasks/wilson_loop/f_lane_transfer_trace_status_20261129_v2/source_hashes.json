@@ -1,0 +1,31 @@
+{
+  "denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 5,
+    "unit": "source_file",
+    "valid": 5
+  },
+  "sources": {
+    "core/source_integrity.py": {
+      "sha256": "45a941a63937c56dc365049617e393f4f23209dc9a432e38e4f2937a22ec26a6",
+      "snapshot": "source_snapshot/03_source_integrity.py"
+    },
+    "tasks/wilson_loop/f_lane_transfer_trace_reader.py": {
+      "sha256": "54320753ae1e5c81ec1bcd529dc50e2ecfaa0f91431f13196a8f54fe3da90c2e",
+      "snapshot": "source_snapshot/00_f_lane_transfer_trace_reader.py"
+    },
+    "tasks/wilson_loop/f_lane_transfer_trace_status_report.py": {
+      "sha256": "e12b4f0184bf8b7c62d59bce9fee6676072674bac671f61582f8fb1169652f3a",
+      "snapshot": "source_snapshot/01_f_lane_transfer_trace_status_report.py"
+    },
+    "tasks/wilson_loop/lane_contract_v2.json": {
+      "sha256": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+      "snapshot": "source_snapshot/02_lane_contract_v2.json"
+    },
+    "tests/test_wilson_f_lane_transfer_trace_reader.py": {
+      "sha256": "c90e7c38618e3bd0789f050d1eecc723b333ba150d1059c3e47b1cd17ba9fc6b",
+      "snapshot": "source_snapshot/04_test_wilson_f_lane_transfer_trace_reader.py"
+    }
+  }
+}

@@ -25,7 +25,7 @@ from tasks.wilson_loop import f_lane_transfer_trace_reader as reader
 
 
 TASK_DIR = Path(__file__).resolve().parent
-OUTPUT_DIR = TASK_DIR / "f_lane_transfer_trace_status_20261129_v1"
+OUTPUT_DIR = TASK_DIR / "f_lane_transfer_trace_status_20261129_v2"
 
 
 def _sha_bytes(payload: bytes) -> str:
@@ -173,6 +173,7 @@ def build(output_dir: Path = OUTPUT_DIR) -> dict[str, Any]:
     _status_figure(output_dir / "transition_chart_status.png", rows)
     _write_json(output_dir / "protocol.json", {
         "schema": "wilson-f-transition-chart-status-report-v1",
+        "reader_result_schema": result["schema"],
         "input": "one explicit deterministic fit-summary fixture; no raw correlators, fitting, or production data",
         "unit": "one (R,m,n) transition overlap vector across the ordered bare-operator basis",
         "charts": ["fixed operator-0", "global largest-component pivot", "hybrid op0-then-largest fallback"],

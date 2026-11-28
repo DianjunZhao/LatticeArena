@@ -20,7 +20,7 @@ from core.source_integrity import SourceByteSnapshot
 
 MANIFEST_SCHEMA = "wilson-f-transfer-fit-manifest-v1"
 FIT_SCHEMA = "wilson-f-two-sector-spectrum-fit-v1"
-RESULT_SCHEMA = "wilson-f-transfer-trace-reconstruction-v1"
+RESULT_SCHEMA = "wilson-f-transfer-trace-reconstruction-v2"
 CHART_LOG_AMPLITUDE_BOUNDS = (-12.0, 4.0)
 CHART_RECTANGULAR_BOUNDS = (-5.0, 5.0)
 RADIUS_ORDER = (2, 3)
