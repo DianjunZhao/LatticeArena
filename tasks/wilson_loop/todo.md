@@ -1553,6 +1553,6 @@ chi(mu) in chi(p) + CI(g·mu) - g·p
              + [-sum_(s_i=+) d_i, sum_(s_i=-) d_i].
 ```
 
-四个均值事件加一个投影事件共五个同时事件；stationary alpha 扣完共同路径 TV 后每项分 `(alpha_C−TV)/5`。再与现有单调 log-box 相交只能收紧区间。它要求 `L_i>0`、pilot 与评分 split 独立（或额外计入选点不确定性）、且投影方差/Markov covariance 上界受审；失败时回退到 log-box 或 ABSTAIN。诊断图在同一 split 上并列 `log-box`、投影+余项、交集与 MBB 区间，并逐一标明五个事件的 alpha 和全量 denominator；任何一条 route 都仍需独立 coverage receipt。
+四个均值事件加一个投影事件共五个 simultaneous two-sided intervals；stationary alpha 扣完共同路径 TV 后每个 interval 的**双侧总尾概率**分 `(alpha_C−TV)/5`，如需单尾输入再各分一半。再与现有单调 log-box 相交只能收紧区间。它要求 `L_i>0`、pilot 与评分 split 独立（或额外计入选点不确定性）、且投影方差/Markov covariance 上界受审；失败时回退到 log-box 或 ABSTAIN。诊断图在同一 split 上并列 `log-box`、投影+余项、交集与 MBB 区间，并逐一标明五个事件的 alpha 和全量 denominator；任何一条 route 都仍需独立 coverage receipt。
 
 **F：不必单独识别 `h` 和 `x` 才能保守过分量门。**在既定共同谱、共同 overlap、matched-`N_t`、可核验 `Z_32/Z_16` 和正 trace 条件下，若 `u_U<1` 且 `q≤q_U`，已有有限时比值关系给出同一 joint event 上 `0≤h+x≤S_U=(1+q_U)u_U/(1−u_U)`。仅用 `h,x≥0` 就推出各自 `h≤S_U`、`x≤S_U`；无需声称已经从数据中分别识别二者。若现有 consumer 仍要两个字段，可把同一个 `S_U` 复制到两字段作保守 gate，并把 `2S_U` 纳入线性总误差账本；若 `S_U≤min(1.5%,1.0%)`，两项分量门都可通过且总额仍显式核对。只有需要比该重复上界更紧、或 `S_U` 不能过门时，才必须开发 h/x 独立分解或联合预算的新 reader。此结论不取消 `q_U`、谱/overlap、Nt 配对/联合 law、参考力正下界与 source coverage。图文流：`matched Nt ratio -> u_U -> q_U conversion -> shared nonnegative rectangle h,x∈[0,S_U] -> separate gates + conservative sum -> four-corner force budget`，标明 joint alpha、`Nt=16/32` 配对分母和未识别状态。
