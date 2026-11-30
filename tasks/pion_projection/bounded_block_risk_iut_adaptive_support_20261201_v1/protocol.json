@@ -1,0 +1,118 @@
+{
+  "artifact_names": [
+    "README.md",
+    "summary.json",
+    "protocol.json",
+    "target_profile.csv",
+    "adaptive_vs_fixed_support.png"
+  ],
+  "certified": false,
+  "default_route_changed": false,
+  "evidence_adapter_changed": false,
+  "fixture": {
+    "candidate_values": [
+      1.55,
+      1.55,
+      1.55
+    ],
+    "domain": [
+      0.1,
+      3.0
+    ],
+    "failure_negative_control": {
+      "failed": 40,
+      "valid": 3960
+    },
+    "planned_blocks": 4000,
+    "reference_values": [
+      3.0,
+      3.0,
+      3.0
+    ],
+    "score_scale_R": 2.9,
+    "valid_failure_case": "all planned blocks valid"
+  },
+  "formula": {
+    "affine_rescaling": "z=(s+(1-M)/2)/lambda; lambda=(1+M)/2",
+    "concavity": "mean(s(t)) is affine; lambda(t) is convex; negative convex penalty gives a concave LCB whose interval minimum is at an endpoint",
+    "failed_planned_score": -1,
+    "inverse_lcb": "L_s=mean(s)-lambda*(radius+2*TV)-anchor_shift",
+    "raw_valid_score_support": "[-M(t), M(t)] with M(t)=max(t^2,(1-t)^2)"
+  },
+  "interpretation": [
+    "The path saturates the analytic valid-score ceiling at the midpoint and is intentionally favorable to the candidate route.",
+    "Even this best-case N=4000 midpoint LCB remains below the strict 0.05 threshold, consistent with the separate analytic support-feasibility screen.",
+    "The random target interval decision uses the concave endpoint minimum; the plotted pointwise curve is descriptive and is not a simultaneous confidence band.",
+    "The target-adaptive map is an opt-in CPU prototype only. It does not alter the fixed-support default or the evidence adapter."
+  ],
+  "interval_case": {
+    "decision_denominators": {
+      "abstained": 0,
+      "evaluated_comparisons": 3,
+      "not_exceeded": 3,
+      "planned_comparisons": 3,
+      "threshold_exceeded": 0
+    },
+    "endpoint_minima": [
+      -0.032100006050312324,
+      -0.032100006050312324,
+      -0.032100006050312324
+    ],
+    "fixed_support_endpoint_minima": [
+      -0.14098861194304121,
+      -0.14098861194304121,
+      -0.14098861194304121
+    ],
+    "status": "CONDITIONAL_TARGET_ADAPTIVE_IUT_JOINT_ABSTAIN",
+    "target_interval": [
+      1.35,
+      1.75
+    ]
+  },
+  "midpoint_best_case": {
+    "M": 0.25,
+    "adaptive_lcb": 0.04873556581146138,
+    "adaptive_pass": false,
+    "lambda": 0.625,
+    "legacy_fixed_support_lcb": -0.07202309470166182,
+    "raw_sample_mean": 0.24999999999999997,
+    "strict_threshold": 0.05,
+    "target": 1.55
+  },
+  "one_percent_failure_negative_control": {
+    "adaptive_lcb": 0.03623556581146137,
+    "block_denominators": {
+      "failed_blocks": 40,
+      "planned_blocks": 4000,
+      "valid_blocks": 3960
+    },
+    "raw_sample_mean": 0.23749999999999996,
+    "status": "CONDITIONAL_TARGET_ADAPTIVE_IUT_JOINT_ABSTAIN"
+  },
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "reason": "synthetic predictions and hash-shaped receipts only; no chain, anchor, reference, or coverage bytes",
+    "valid": 0
+  },
+  "physical_score": null,
+  "pion_status": "NOT_READY/UNCERTIFIED",
+  "schema": "pion-target-adaptive-iut-diagnostic-v1",
+  "sealed_inputs_opened": false,
+  "source_hashes": {
+    "adaptive_iut": "6b7b446e48e84ae945ae20cdad4907a391c11396d2c4869d8eb0dcfe20e1ac0f",
+    "diagnostic": "cbb49ec327138863a7196375408d58f939697c2256d2fb37fc60343b2c13292b",
+    "fixed_iut": "7a347529aa8b8f617752060825ca5e8f9902cee624272a21010f774313e1f5c6",
+    "markov_route": "b73e183fbbda4d954c4f9d0e9885fb66023b75b04178897f7d5959c52aee6e6b",
+    "tests": "d5d2140c0ea9353f04bef2c396263fa3f597955b0b06feb5f0d52a75627a36e5"
+  },
+  "status": "SYNTHETIC_METHOD_DIAGNOSTIC_ONLY",
+  "synthetic_scenarios": {
+    "abstained": 0,
+    "failed": 0,
+    "meaning": "one interval, one midpoint, and one failure-control formula case; no random samples",
+    "planned": 3,
+    "valid": 3
+  }
+}

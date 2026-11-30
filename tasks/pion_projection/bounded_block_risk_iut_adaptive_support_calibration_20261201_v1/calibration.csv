@@ -1,0 +1,13 @@
+scenario,route,measure,joint_release_count,joint_release_rate,wilson95,target_coverage,target_set_miss_count,interpretation
+one fixed true null; two positive components,adaptive,false_release,0,0.0,"[0.0, 0.00038399837067659573]",1.0,0,synthetic IID score blocks; not a physical-chain calibration
+one fixed true null; two positive components,fixed_support,false_release,0,0.0,"[0.0, 0.00038399837067659573]",1.0,0,synthetic IID score blocks; not a physical-chain calibration
+three fixed true nulls,adaptive,false_release,0,0.0,"[0.0, 0.00038399837067659573]",1.0,0,synthetic IID score blocks; not a physical-chain calibration
+three fixed true nulls,fixed_support,false_release,0,0.0,"[0.0, 0.00038399837067659573]",1.0,0,synthetic IID score blocks; not a physical-chain calibration
+single null; score-dependent target interval with full coverage,adaptive,false_release,0,0.0,"[0.0, 0.00038399837067659573]",1.0,0,synthetic IID score blocks; not a physical-chain calibration
+single null; score-dependent target interval with full coverage,fixed_support,false_release,0,0.0,"[0.0, 0.00038399837067659573]",1.0,0,synthetic IID score blocks; not a physical-chain calibration
+single null; score-dependent target interval with 0.9% miss,adaptive,false_release,83,0.0083,"[0.006700968940935741, 0.010276655056787622]",0.9917,83,off-coverage diagnostic; release is allowed under the alpha_anchor union-bound part
+single null; score-dependent target interval with 0.9% miss,fixed_support,false_release,83,0.0083,"[0.006700968940935741, 0.010276655056787622]",0.9917,83,off-coverage diagnostic; release is allowed under the alpha_anchor union-bound part
+near alternative mean 0.09,adaptive,joint_power,1032,0.1032,"[0.09738896767995, 0.10931577342701893]",1.0,0,synthetic IID score blocks; not a physical-chain calibration
+near alternative mean 0.09,fixed_support,joint_power,0,0.0,"[0.0, 0.00038399837067659573]",1.0,0,synthetic IID score blocks; not a physical-chain calibration
+moderate alternative mean 0.12,adaptive,joint_power,10000,1.0,"[0.9996160016293234, 1.0]",1.0,0,synthetic IID score blocks; not a physical-chain calibration
+moderate alternative mean 0.12,fixed_support,joint_power,9852,0.9852,"[0.9826401257885482, 0.9873872421925471]",1.0,0,synthetic IID score blocks; not a physical-chain calibration

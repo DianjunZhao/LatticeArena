@@ -1,0 +1,361 @@
+{
+  "artifact_names": [
+    "README.md",
+    "summary.json",
+    "protocol.json",
+    "calibration.csv",
+    "synthetic_null_power.png"
+  ],
+  "certified": false,
+  "denominator_per_replication": {
+    "abstained_blocks": 0,
+    "failed_blocks": 0,
+    "planned_blocks": 10000,
+    "valid_blocks": 10000
+  },
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "reason": "IID synthetic score blocks only; no production chain, anchor, E-reference, or coverage receipt",
+    "valid": 0
+  },
+  "physical_score": null,
+  "pion_status": "NOT_READY/UNCERTIFIED",
+  "scenarios": [
+    {
+      "block_denominator_per_rep": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 10000,
+        "valid": 10000
+      },
+      "expected_score_means_at_fixed_m_star": [
+        0.05,
+        0.2,
+        0.2
+      ],
+      "null_comparator_indices": [
+        0
+      ],
+      "planned_blocks_per_replicate": 10000,
+      "route_results": {
+        "adaptive": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.00038399837067659573
+          ]
+        },
+        "fixed_support": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.00038399837067659573
+          ]
+        }
+      },
+      "scenario": "one fixed true null; two positive components",
+      "seed": 20261201137,
+      "simulation_replicates": 10000,
+      "target_miss_probability_design": 0.0,
+      "target_mode": "fixed",
+      "target_set_coverage_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 10000,
+        "valid_covered": 10000
+      },
+      "target_set_coverage_empirical": 1.0,
+      "target_set_miss_count": 0
+    },
+    {
+      "block_denominator_per_rep": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 10000,
+        "valid": 10000
+      },
+      "expected_score_means_at_fixed_m_star": [
+        0.05,
+        0.05,
+        0.05
+      ],
+      "null_comparator_indices": [
+        0,
+        1,
+        2
+      ],
+      "planned_blocks_per_replicate": 10000,
+      "route_results": {
+        "adaptive": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.00038399837067659573
+          ]
+        },
+        "fixed_support": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.00038399837067659573
+          ]
+        }
+      },
+      "scenario": "three fixed true nulls",
+      "seed": 20261201137,
+      "simulation_replicates": 10000,
+      "target_miss_probability_design": 0.0,
+      "target_mode": "fixed",
+      "target_set_coverage_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 10000,
+        "valid_covered": 10000
+      },
+      "target_set_coverage_empirical": 1.0,
+      "target_set_miss_count": 0
+    },
+    {
+      "block_denominator_per_rep": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 10000,
+        "valid": 10000
+      },
+      "expected_score_means_at_fixed_m_star": [
+        0.05,
+        0.2,
+        0.2
+      ],
+      "null_comparator_indices": [
+        0
+      ],
+      "planned_blocks_per_replicate": 10000,
+      "route_results": {
+        "adaptive": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.00038399837067659573
+          ]
+        },
+        "fixed_support": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.00038399837067659573
+          ]
+        }
+      },
+      "scenario": "single null; score-dependent target interval with full coverage",
+      "seed": 20261201137,
+      "simulation_replicates": 10000,
+      "target_miss_probability_design": 0.0,
+      "target_mode": "data_dependent",
+      "target_set_coverage_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 10000,
+        "valid_covered": 10000
+      },
+      "target_set_coverage_empirical": 1.0,
+      "target_set_miss_count": 0
+    },
+    {
+      "block_denominator_per_rep": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 10000,
+        "valid": 10000
+      },
+      "expected_score_means_at_fixed_m_star": [
+        0.05,
+        0.2,
+        0.2
+      ],
+      "null_comparator_indices": [
+        0
+      ],
+      "planned_blocks_per_replicate": 10000,
+      "route_results": {
+        "adaptive": {
+          "joint_release_count": 83,
+          "joint_release_rate": 0.0083,
+          "wilson95": [
+            0.006700968940935741,
+            0.010276655056787622
+          ]
+        },
+        "fixed_support": {
+          "joint_release_count": 83,
+          "joint_release_rate": 0.0083,
+          "wilson95": [
+            0.006700968940935741,
+            0.010276655056787622
+          ]
+        }
+      },
+      "scenario": "single null; score-dependent target interval with 0.9% miss",
+      "seed": 20261201137,
+      "simulation_replicates": 10000,
+      "target_miss_probability_design": 0.009,
+      "target_mode": "data_dependent",
+      "target_set_coverage_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 10000,
+        "valid_covered": 9917
+      },
+      "target_set_coverage_empirical": 0.9917,
+      "target_set_miss_count": 83
+    },
+    {
+      "block_denominator_per_rep": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 10000,
+        "valid": 10000
+      },
+      "expected_score_means_at_fixed_m_star": [
+        0.09,
+        0.09,
+        0.09
+      ],
+      "null_comparator_indices": [],
+      "planned_blocks_per_replicate": 10000,
+      "route_results": {
+        "adaptive": {
+          "joint_release_count": 1032,
+          "joint_release_rate": 0.1032,
+          "wilson95": [
+            0.09738896767995,
+            0.10931577342701893
+          ]
+        },
+        "fixed_support": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.00038399837067659573
+          ]
+        }
+      },
+      "scenario": "near alternative mean 0.09",
+      "seed": 20261201137,
+      "simulation_replicates": 10000,
+      "target_miss_probability_design": 0.0,
+      "target_mode": "fixed",
+      "target_set_coverage_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 10000,
+        "valid_covered": 10000
+      },
+      "target_set_coverage_empirical": 1.0,
+      "target_set_miss_count": 0
+    },
+    {
+      "block_denominator_per_rep": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 10000,
+        "valid": 10000
+      },
+      "expected_score_means_at_fixed_m_star": [
+        0.12,
+        0.12,
+        0.12
+      ],
+      "null_comparator_indices": [],
+      "planned_blocks_per_replicate": 10000,
+      "route_results": {
+        "adaptive": {
+          "joint_release_count": 10000,
+          "joint_release_rate": 1.0,
+          "wilson95": [
+            0.9996160016293234,
+            1.0
+          ]
+        },
+        "fixed_support": {
+          "joint_release_count": 9852,
+          "joint_release_rate": 0.9852,
+          "wilson95": [
+            0.9826401257885482,
+            0.9873872421925471
+          ]
+        }
+      },
+      "scenario": "moderate alternative mean 0.12",
+      "seed": 20261201137,
+      "simulation_replicates": 10000,
+      "target_miss_probability_design": 0.0,
+      "target_mode": "fixed",
+      "target_set_coverage_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 10000,
+        "valid_covered": 10000
+      },
+      "target_set_coverage_empirical": 1.0,
+      "target_set_miss_count": 0
+    }
+  ],
+  "schema": "pion-adaptive-iut-iid-calibration-v1",
+  "score_design": {
+    "iid_block_scores": true,
+    "negative_pair": {
+      "candidate": 3.0,
+      "reference": 1.55,
+      "score_at_m_star": -0.25
+    },
+    "positive_pair": {
+      "candidate": 1.55,
+      "reference": 3.0,
+      "score_at_m_star": 0.25
+    },
+    "probability_for_mean_mu": "p=2*mu+0.5",
+    "same_chain_dependency_simulated": false
+  },
+  "sealed_inputs_opened": false,
+  "settings": {
+    "alpha_anchor": 0.01,
+    "alpha_score": 0.04,
+    "alpha_total": 0.05,
+    "gamma_ps_lower": 1.0,
+    "m_star": 1.55,
+    "planned_blocks_per_replicate": 10000,
+    "replicates_per_scenario": 10000,
+    "score_scale_R": 2.9,
+    "seed": 20261201137,
+    "strict_threshold": 0.05,
+    "target_domain": [
+      0.1,
+      3.0
+    ],
+    "target_miss_probability_negative_control": 0.009
+  },
+  "source_hashes": {
+    "adaptive_iut": "6b7b446e48e84ae945ae20cdad4907a391c11396d2c4869d8eb0dcfe20e1ac0f",
+    "diagnostic": "91f5e3697695cc4c970447f8d8a0e600afa292c209ff2187553244dd43aa11c2",
+    "markov_route": "b73e183fbbda4d954c4f9d0e9885fb66023b75b04178897f7d5959c52aee6e6b",
+    "tests": "fc87f25b9c58f68f129e7c07d1d687901a4f9b83dbc5229b349377e8bd0345f7"
+  },
+  "statistical_interpretation": [
+    "For covered target intervals, a fixed true null comparator's pointwise test bounds joint release by alpha_score; target-set miss is added separately by the IUT union bound.",
+    "The score-dependent target intervals in the full-coverage case always contain the fixed m_star and are selected from the score path; this tests the dependence allowance in the synthetic setup.",
+    "The 0.9% miss scenario is an intentionally under-covering negative control, not a recipe; any release there is charged to alpha_anchor and does not invalidate the union bound when coverage miss is <= alpha_anchor.",
+    "Monte Carlo Wilson intervals describe only the stated IID synthetic generators, not the physical Markov chain or any learned score procedure.",
+    "The reducer's conditional theorem and these simulations do not validate gamma, schedule receipts, E-reference, anchor bias, or production source identity."
+  ],
+  "status": "SYNTHETIC_IID_CALIBRATION_ONLY"
+}

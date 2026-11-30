@@ -1129,3 +1129,29 @@ Pion frozen contract -> 16^3x16 / Wilson valence kappa=0.14 / named S16T16 files
 定向 `tests/test_pion_iut_support_bound.py` **4 passed**；`py_compile`、`git diff --check` 通过，source hashes **4/4**、artifact hashes **7/7** 匹配。图左比较旧/新 ceiling 随 `t` 的变化，图右标出中点处 `N=4000/4035/4036/7997` 的严格门线；报告完全解析生成，没有 Monte Carlo samples，物理 score planned/valid/failed/abstained=`0/0/0/0`。它没有实现 target-dependent score schedule、没有接 evidence adapter，也没有认证真实 gap/TV、anchor coverage、target/reference bridge 或共同偏差 `C`。Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 
 **下一 Pion 实施项：**若要把此数学候选接入 IUT，新增显式 opt-in route，按每个端点 `M(t)` 仿射重标分数、随之缩放 radius/TV，并在 receipts 中绑定 target-dependent schedule/source map；证明实际 endpoint LCB 是“仿射经验均值减去凸 `lambda(t)` 项”，故为凹函数、随机 `A*` 的最小值仍取端点。保留当前固定半径 route 和六端点全域区间 route；增加 `t=0,.5,1`、失败比例、非零 `C`、目标集含/不含中点、端点/稠密网格对照与 hash/denominator 图文诊断。只有独立 reviewer 核准新 score map 与目标集覆盖后才可写入 evidence adapter；不得把 `N=4036` 的必要条件说成实际功效、coverage 或物理 pass。
+
+### 2026-12-01 target-adaptive support IUT 的 opt-in CPU reducer
+
+按上一项把候选实现为独立 [`bounded_block_risk_iut_adaptive_support.py`](bounded_block_risk_iut_adaptive_support.py)，原 [`bounded_block_risk_iut.py`](bounded_block_risk_iut.py) fixed-support 默认、全域 endpoint route 和 evidence adapter 均未改动。调用者必须另给 `adaptive_score_map_receipt_sha256`；它只做 SHA-256 语法检查，不认证 receipt bytes。对 `t=(m-L)/(U-L)`、`M=max(t²,(1−t)²)`，valid score 满足 `[-M,M]`，planned failure 仍为 `−1`。令 `lambda=(1+M)/2`、`z=(s+(1−M)/2)/lambda`，则完整计划支持 `[-1,M]` 映入 `[-1,1]`。把 Eq. (3.26) 的 `z`-LCB 逆变换回原 score 单位后，得到
+
+```text
+L_s(t) = mean_planned[s(t)] - lambda(t) * (radius + 2*TV) - anchor_shift
+```
+
+`anchor_shift` 保持原 score 单位，不随 `lambda` 缩小。固定比较的计划均值对 `t` 仿射，`lambda(t)` 是凸函数，`radius+2TV >= 0`，因此 `L_s(t)` 凹；对整个 target interval 的决策只需端点最小值。这个论证给随机 `A*` 的 IUT joint pass/abstain 逻辑提供点位子集关系，但不会给整域同时置信带。
+
+图文包 [`bounded_block_risk_iut_adaptive_support_20261201_v1/README.md`](bounded_block_risk_iut_adaptive_support_20261201_v1/README.md) 用 `N=4000` 的极理想饱和支持路径作 target-grid：三项全部设置 `candidate=1.55, reference=3.0`，在中点 `M=.25, lambda=.625`，valid 每块都达到 `.25`。即便如此，中点 adaptive LCB 仍为 `0.0487355658<.05`；fixed-support 为 `−0.0720231`。40/4000 个失败块记 `−1` 后，adaptive 中点降至 `0.0362356`。在 target interval `[1.35,1.75]` 上端点最小 adaptive LCB 为 `−0.0321000`；旧路线为 `−0.1409886`，两者都 abstain。图中全域 curve 是 pointwise 描述，interval decision 仍只由端点规则给出，不冒充 simultaneous band。
+
+定向 `tests/test_pion_iut_adaptive_support.py` **5 passed**：核验 score affine map、失败块进入 planned 分母、映回的 radius/TV 与 anchor 单位、部分越界目标集弃权、无 valid block 弃权，并以 31 个 interval 内点逐一验证曲线在 endpoint chord 上方、最小值不低于端点最小值。诊断生成的 source hashes **5/5**、artifact hashes **5/5** 经测试匹配；图、`target_profile.csv`、协议和分母说明均在版本化目录。该实现只是数学/数值原型，不是 coverage calibration、功效证明或生产路由；支持界已表明固定 `N=4000` 的中点即使最理想也不够，故目前不应接入物理 evidence adapter。
+
+下一步 CPU 工作：在事前冻结的 synthetic null grid 中，以固定真实 `m*` 分别构造“单一 comparator 恰为 `.05` null”“多个 null”“m* 靠近 strict gate”，并对含真值/越界的随机 `A*` 比较 target-adaptive 与 fixed-support 的 false-release rate、功效和弃权分母；同时复核 score-map schedule receipt 的 source/config/block-ID binding。现有 alpha 账仍应为 pointwise `.04` 加 target-set miss `.01`，不得因三个 comparator 或端点而随意改乘数；没有独立标定前只能写 conditional prototype。若模拟支持有效性，再由实际来源、anchor/reference bridge、gamma/TV 与 common-bias receipts 决定是否另立生产 adapter；缺任何项继续 `ABSTAIN`，Pion=`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-01 target-adaptive IUT 的 IID null/power 校准屏幕
+
+按上一项新增 [`iut_adaptive_support_calibration_diagnostic.py`](iut_adaptive_support_calibration_diagnostic.py) 与[双 panel 图文包](bounded_block_risk_iut_adaptive_support_calibration_20261201_v1/README.md)。每个 replicate 有 `N=10,000` 个 IID bounded block；真值固定 `m*=1.55`，每块在 `+0.25/-0.25` 之间取值，使指定的 null 均值恰为 `.05`。alpha 账为 pointwise `.04`、anchor miss `.01`、总 `.05`；10000 replicates/情景，seed `20261201137`，并以 Wilson 95% 区间量化模拟误差。情景覆盖单一 null、三项 null、完全依赖 score path 但仍 100% 包含真值的随机 `A*`、设计 miss `.009` 的 undercoverage 负控，以及均值 `.09/.12` 的 alternatives。
+
+三个覆盖真值的 null 情景中，fixed 和 adaptive 均为 `0/10000` joint false release，Wilson 上界 `.000384`。当 `A*` 依赖第一条 score block、但构造上总含固定 `m*` 时，经验 coverage 为 `10000/10000`，joint false release 仍 `0/10000`。故意以 `.009` 概率把 `A*` 移到 `[.1,.2]` 的负控中，实际 coverage `9917/10000=.9917`，两条路线均 false-release `83/10000=.0083`（95% Wilson `.00670–.01028`）；这展示 target-set miss 单独耗用 anchor alpha，不能拿已观测的 endpoint LCB 替代覆盖门。
+
+在固定 midpoint、均值 `.09` 的窄 alternative 上，adaptive joint power `1032/10000=.1032`、fixed 为 `0/10000`；均值 `.12` 时分别为 `1.0000` 与 `.9852`。这表明该特定 IID 两点分布下支持缩放减少半径，并有有限的 near-gate 功效收益；不是一般 power guarantee。图左展示覆盖情景的 false-release rate/置信区间与 `.04/.05` 线，图右展示两种 alternative power。模拟使用 `gamma_ps=1` 的 IID 假设，不包含 Markov 自相关、非平稳初态、实际 gap/TV、score learning/adaptation、anchor `C/R` 或候选盲 reference。
+
+`tests/test_pion_iut_adaptive_support_calibration.py` **1 passed**；加入 reducer、profile 和 calibration 后相关 PR #5 定向测试 **10 passed**（adaptive reducer 5、IID screen 1、support bound 4），`py_compile`、source hashes **4/4**、artifact hashes **5/5**、`git diff --check` 均通过。每 replicate 的 blocks P/V/F/A=`10000/10000/0/0`；真实物理证据 denominator 仍 `1/0/0/1`。route 仍未接 evidence adapter；下一步不是重复 IID grid，而是用已冻结 score schedule 构造依赖 Markov toy、验证 gap/TV receipt 如何进入 family-one pointwise alpha 与有限计划 mean correction，再对 source/config/block IDs 做 schema binding。除非实际 anchor、target coverage、E-reference 与 common-bias receipts 逐一闭合，不得升级；Pion=`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
