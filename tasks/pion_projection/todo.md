@@ -1113,3 +1113,9 @@ Pion frozen contract -> 16^3x16 / Wilson valence kappa=0.14 / named S16T16 files
 ```
 
 因此其他 agent 只把 OSU-Q60a 留在 Wilson F 的来源追踪表；Pion 继续沿原有 `S16T16` immutable source、独立 candidate-blind E-reference、anchor 支持/覆盖与 `C/R` bridge 门推进，不从 F-lane 的候选数或论文结果导入任何 Pion 观测量。
+
+### 2026-12-01 跨任务来源排除：Bali–Schilling 16⁴ 静态势不是 Pion anchor/E-reference
+
+[Bali & Schilling, Phys. Rev. D 46, 2636 (1992)](https://doi.org/10.1103/PhysRevD.46.2636) 的 β=6、16⁴ 纯规范 Wilson 研究公布的是 Wilson-loop 静态势与 overlap 汇总；其表 IV 可用于 Wilson F 的文献量级对照，但未做本任务要求的 Wilson valence `κ=0.14` pion solves，也没有 configuration-level `PP-even/A4P-odd` correlator arrays、candidate-blind E-chain、anchor `C2…C6`、配置 IDs/checksums 或依赖/TV receipts。几何和 gauge-action metadata 相符不等于 valence observable 或数据快照相同；该论文的 `aV(R)` 也不能换算成 pion ground-mass reference。
+
+文字流程：`pure-gauge 16^4 beta6 Wilson loops -> static V(2),V(3) summary -> no valence kappa / PP-A4P / anchor features -> exclude from Pion score and E-reference -> physical denominator stays 0/0/0/0, NOT_READY/UNCERTIFIED`。不下载配置、不增加物理分母、不修改 anchor 或目标合同；Pion 继续 `physical_score=null`、sealed inputs closed。
