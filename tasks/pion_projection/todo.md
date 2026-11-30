@@ -1193,3 +1193,20 @@ L_s(t) = mean_planned[s(t)] - lambda(t) * (radius + 2*TV) - anchor_shift
 **证据边界：**这是绑定一致性 preflight，不是 source parser，也不证明 arrays 实际从该 snapshot 派生；真正的 reader 必须只消费所绑定的 `SourceByteSnapshot`，并将 reader/scorer/reducer 精确源码 bytes 一并纳入快照，独立核验者还须审计该数据流。哈希本身不认证签发者或 scientific claim。此 wrapper 仍未进入 Pion `evidence_adapter` 的 production statistical gate，也未生成真实 block/anchor/reference/`C/R` receipt。当前 `tasks/pion_projection`/`results/pion_projection` 的文件盘点只找到 synthetic 输入与 coverage/Monte-Carlo `.npz`，没有此任务可用的 raw gauge、propagator 或 configuration-level correlator package；搜索范围和扩展名有限，不能推断外部没有数据。Pion 继续 `NOT_READY/UNCERTIFIED`、物理 denominator `0/0/0/0`、`physical_score=null`、sealed inputs closed。
 
 **下一步：**接入 source-specific immutable reader 前，先冻结其 snapshot 文件角色映射及 parser/scorer 源码集合；在 reader 内用同一 captured bytes 导出 arrays 和 IDs，再调用本 wrapper，并保留所有 failed/abstained planned IDs。随后增加 reader-to-wrapper 集成负控（文件 hash、parser bytes、数组顺序、score-map、failed mask 分别改动），最后再考虑把 adaptive decision 作为 opt-in 送入 evidence adapter。若任何一个 source、reader hash 或 target/anchor/reference/`C/R` receipt 缺失，就返回 abstain，不升级物理状态。
+
+### 2026-12-01 synthetic snapshot-reader → IUT wrapper 集成屏幕
+
+新增 [`test_pion_iut_snapshot_reader_integration.py`](../../tests/test_pion_iut_snapshot_reader_integration.py)，只作为 reader 数据流合成夹具，不假设生产数据格式。测试把 fixture JSON 与 parser 源码都纳入 `SourceByteSnapshot`；执行的是快照中的 parser bytes，parser 再从同一 snapshot 读 score bytes、导出 arrays/config IDs/ordered block IDs/valid mask/schedule/decision contract，最后将这些对象和同一个 snapshot 交给 receipt builder 与 adaptive IUT wrapper。
+
+负控在 capture 后改写磁盘上的 JSON 与 parser 文件；reader 仍读到捕获的原始 bytes，receipt 记录两个 source file 的 SHA-256 与 byte count。输入有 64 个 planned block，其中一个 `valid=false`，因此 block denominator=`64/63/1/0`；对 receipt 使用反序 block IDs 会得到 `ABSTAIN_ADAPTIVE_RECEIPT_BINDING` 且 comparisons 为空。文本诊断流：
+
+```text
+explicit source-role map + expected SHA -> capture input and parser bytes once
+  -> execute captured fixture parser -> derive arrays and ordered IDs from captured input
+  -> bind arrays/mask/schedule/decision and full denominator -> wrapper recomputes bindings
+  -> exact match: opt-in reducer; any changed order: ABSTAIN with no comparisons
+```
+
+`python -m pytest -q tests/test_pion_iut_adaptive_support_receipt.py tests/test_pion_iut_snapshot_reader_integration.py` **13 passed**。该夹具验证“同一批被捕获 bytes 被 reader 消费并被 wrapper 绑定”的软件路径；其 `reader_derivation_authenticated=false` 字段仍为 false，因为 hash/自包含测试不能认证文件来源、生产 parser 的审阅状态或科学解释。production Pion source package 当前仍未找到，真实文件角色映射、parser/scorer closure、anchor/reference/`C/R` receipts 与 evidence-adapter 接入都未完成；该屏幕没有增加任何物理 denominator，仍 `0/0/0/0`、`physical_score=null`、`NOT_READY/UNCERTIFIED`、sealed inputs closed。
+
+**下一步：**不再对同一 JSON fixture 扩网格。若出现获准且带 manifest/checksum 的原始 source package，为真实格式冻结文件角色表与 reader/scorer 精确源码集合，再让 production reader 只从对应 snapshot 导出 block data；覆盖缺文件、多余/重排 config 与 block ID、解析失败、无效 mask 和 partial abstention 的闭合 denominator 负控。只有依赖、anchor target coverage、E-reference bridge、common-bias `C/R` 都有独立 receipts 后，才考虑接入 evidence adapter；缺项继续 abstain。
