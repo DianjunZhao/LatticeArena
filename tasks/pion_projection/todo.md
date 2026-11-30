@@ -972,7 +972,7 @@ Next execution package: if a raw release becomes available through an already au
 
 **目标：**固定 anchor 与 bounded-score 可接受的依赖条件；**输入：**当前 `kappa=0.14`、`t_boundary=-1`、`D=[0.1,3.0]`、`R=2.9`、`F=3` 及既定 `alpha_score=0.04, alpha_anchor=0.01`；**交付：**可执行的 target-set 联合界和一个排除全 Haar support uniform-resolvent 路线的反例；**完成判据：**新数据仅在 target support/coverage、逐分数有界性和实际链依赖收据齐备后才可进入门控。
 
-**依赖决定。**固定域端点法可作为 bounded block-score 的后续主实现：真实 `m*` 须有独立证据落在 `D`；预测值、候选选择规则和计划失败掩码在代入 `m` 时固定；六个端点 LCB 对整个 `D` 同时有效；随机 target set `A` 须有 `P(m*∈A)≥0.99` 的边际覆盖。满足这些条件时，`A` 可以依赖 score 样本，score 端和 target-set 端只用 union bound 合并为至少 `0.95` 的覆盖。这里的概率结论不取消 candidate-blind E-reference 的来源/选择规则，也不允许同链自适应训练未经条件化或增广链证明。若 `A` 已直接覆盖物理 `m*`，不另付同一桥的 `C`；若它只覆盖 surrogate `mu`，必须把经证明的 `|mu-m*|≤C` 传播进 `A⊕[-C,C]`，并把随机 `C` 的覆盖事件纳入 anchor 的 `0.01`，或对每个分数下界一次性扣除最坏位移 `2C/R`。当前 helper 的 `6F*TV` 和 `2*TV` 保守记账仍是现状；未经新版本 joint-path 定理和 reader 改动，不换成单次 TV 支付。
+**依赖决定。**固定域端点法可作为 bounded block-score 的后续主实现：预测值、候选选择规则和计划失败掩码在代入 `m` 时固定；六个端点 LCB 对整个 `D` 同时有效；随机 target set `A` 须有 `P(m*∈A)≥0.99` 的边际覆盖。若**完整未裁切的** `A` 每次都满足 `A⊆D`，则覆盖事件 `m*∈A` 已同时推出 `m*∈D`，不再需要单独的 `m*∈D` 支持收据；若 `A` 越出 `D`，整项 `ABSTAIN_TARGET_SET_NOT_CONTAINED_IN_DOMAIN`，不得只取交集以掩盖覆盖缺口。满足前述条件时，`A` 可以依赖 score 样本，score 端和 target-set 端只用 union bound 合并为至少 `0.95` 的覆盖。这里的概率结论不取消 candidate-blind E-reference 的来源/选择规则，也不允许同链自适应训练未经条件化或增广链证明。若 `A` 已直接覆盖物理 `m*`，不另付同一桥的 `C`；若它只覆盖 surrogate `mu`，必须把经证明的 `|mu-m*|≤C` 传播进 `A⊕[-C,C]`，并把随机 `C` 的覆盖事件纳入 anchor 的 `0.01`，或对每个分数下界一次性扣除最坏位移 `2C/R`。当前 helper 的端点 family 是 `2F`，所以当前保守概率成本是 `2F×TV=6×TV`（`F=3`），另扣有限计划均值偏移 `2×TV`；不是 `6F×TV`。同一完整评分路径若有路径级 TV 收据，可将**联合端点失败事件**的概率转移只付一次 `TV`，但若目标是非平稳有限计划均值仍统一扣 `2×TV`。未经新版本 joint-path 证明和 reader 改动，维持现有保守记账。
 
 **全支持反例。**标准四维 Wilson Dirac 算符在当前 `kappa=0.14`、时间反周期边界下没有正的全规范场 Haar-support 奇异值下界。取空间常量 links
 `U_x=diag(exp(i theta sigma_1),1)`、`U_y=diag(exp(i theta sigma_2),1)`、`U_z=I`，时间 link `U_t=diag(exp(-i p_t) I_2, exp(2 i p_t))`，其中 `cos(theta)=11/14`、`p_t=pi/16`。这些是 `SU(3)` links；反周期最低时间模由 `U_t` 抵消。在零空间动量和前两颜色子空间，Wilson 矩阵的标量项为 `1-2*kappa*(2+2*cos(theta))=0`，其余项正比于 `gamma_x⊗sigma_1 + gamma_y⊗sigma_2`。两项是可交换的 Hermitian involutions，两个相反本征值扇区非空，故和有零模，`sigma_min(D_W)=0`。有限 `beta` 的 Wilson gauge 密度在这个有限格点配置的任意开邻域为正，连续性因此给出 `ess inf sigma_min=0`。这排除了依靠全 support `||D_W^{-1}||` 上界证明 propagator feature 有界的方案；它本身不证明当前 `PP/A4P` score 发散，因为 source 对近零模的耦合及归一化还要单独审计。
@@ -980,3 +980,25 @@ Next execution package: if a raw release becomes available through an already au
 **剩余可行路径。**针对实际 score 证明 feature-specific 的确定性 support 或可积尾界；或者保持预先冻结的 score clipping 与失败块 `-1` 规则，同时用独立证据界定 clipping/solver-failure 对目标的偏差。没有这些界时，对近奇异/失败配置保留计划分母并 `ABSTAIN`，不得把 finite-sample 成功反推为全支持有界。可接受的链证明包括经审计的 `m`-step `L2(pi)` contraction 加真实初态 warm-start，或更强但可直验的全状态 minorization `P^m(x,.)≥epsilon*pi(.)`；后者给出 `||P^m-Pi||_2≤1-epsilon` 和最差初态 TV 衰减 `(1-epsilon)^floor(n/m)`。二者都必须来自真实 updater/保存节奏，不能由配置间距、ESS 或合成 gap 填值。
 
 文字诊断：`open immutable PP/A4P + anchor bytes -> 固定 candidate-blind map/support -> 对 D 两端生成 2F 个 LCB -> 边际覆盖的 A (允许依赖 score) -> 物理 target 或 surrogate+C bridge -> A∩D 的最小下界 -> P/V/F/A 与 source hashes；任一 support、coverage 或链证明缺失则 ABSTAIN`。建议的图同时画三条 `L_j(m)`、`A⊕[-C,C]`、`0.05` 门和近零奇异值/失败率尾部；图中的后者只描述实测 snapshot，不替代全支持定理。当前没有可读的 S16T16 bytes：本地 `/data/jinchen/ensembles/S16T16` 缺失，`curl -I https://qcd.nersc.gov` 在本 host 因 DNS `Could not resolve host` 失败；公开 MILC slide 将 Gauge Connection 描述为 “moribund” ([slide](https://indico.hiskp.uni-bonn.de/event/40/contributions/857/attachments/331/562/MILC_Configurations_Gottlieb.pdf), lines 11–13)。这只说明本轮旧入口不可用，不证明其他 archive 全不存在。Pion 的物理分母仍 `0/0/0/0`，保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-11-30 理论依赖补充：目标集合包含域门与正谱 overlap-floor 桥
+
+这两条替代只放宽定理输入形式，不改变物理状态，也不伪造链或参考收据。
+
+**目标支持由覆盖集合推出。**新 reader 版本可直接要求输入的完整 anchor/bridge 集合 `A*=[a*,b*]` 满足 `[a*,b*]⊆D=[0.1,3.0]`；若不满足就弃权。若独立审阅的 anchor 事件给出 `P(m*∈A*)≥0.99`，则同一事件立即推出 `m*∈D`，省去额外 deterministic support 收据及 alpha；`A*` 可以依赖 score path，因为 score 的六端点事件已对固定 `D` 同时成立。`A*` 必须已包含所有 anchor 与 common-bias `C` 不确定度，不能在 helper 内截断。诊断图分画“全含域→继续、部分越界→弃权、完全脱域→弃权”，并列覆盖收据、三条端点下界和完整失败分母。
+
+**以 ground-overlap 下限和二阶谱矩代替高激发能量硬上界。**对正周期 PP 谱 `C(t)=Σ_n a_n cosh(E_n(8−t))`，令 `X_n=cosh(E_n)`，以 `t=4` 的正谱权重归一化；若总 ground-state weight `p_0≥η>0`，则 `r=E[X]`、`v=E[X²]` 满足 `|X_0−r|≤sqrt((1−η)/η · (v−r²))`，同时 `1≤X_0≤r`。可由同时 PP mean box `C2…C6` 保守传播：
+
+```text
+r = (C3+C5)/(2 C4)
+v = (C2+2 C4+C6)/(4 C4)
+r_L = (C3_L+C5_L)/(2 C4_U)       r_U = (C3_U+C5_U)/(2 C4_L)
+v_U = (C2_U+2 C4_U+C6_U)/(4 C4_L)
+s_U = sqrt((1-eta)/eta * max(0, v_U-r_L^2))
+cosh(E0) in [max(1, r_L-s_U), r_U]
+E0 in [acosh(max(1,r_L-s_U)), acosh(r_U)]
+```
+
+要求所有 `C4` 下界严格正、`r_L≥1`、moment box 与正谱可行；空可行集只触发 abstain，只有覆盖、模型和优化都能证明时才可作 GOF rejection。这里 `eta` 是**同一 t=4 正谱归一化下**可审计的 ground-weight floor，不是拟合振幅点估计。它可替代“全激发态质量上界/逐态最小 gap”这一类依赖，但仍要有同时 feature mean box 的支持或尾界、真实链覆盖与 overlap 收据；所得区间仅识别同一 anchor ensemble 的 PP ground mass，到独立 E-chain PP/A4P `m*` 的 bridge 仍须另审。若无法给 `eta`，回退到现有 `[0, acosh(r_U)]` 宽集合，不硬收窄。图画 `r_L/r_U`、`v_U`、`eta` 和 ground-mass identified interval，旁边标记 `C/R=0.01` 与目标区间宽度。
+
+**无确定性 feature support 时的尾矩备选。**若原 feature `Y` 不能证明有界，预先固定 `C_tau(Y)=clip(Y,−tau,tau)` 并有独立可审的 `E|Y|^p≤M_p`（`p>1`），则 `|E Y−E C_tau(Y)|≤M_p tau^(1−p)(p−1)^(p−1)/p^p`。可对有界截断 feature 建 Markov confidence box，再按该 bias 展宽后进入正谱识别集；`M_p`、`p`、`tau` 必须事前冻结，不能由样本最大值推断。文字/图诊断为 `tau -> bounded-chain radius + tail-bias -> C2…C6 moment box -> overlap-floor spectrum interval -> independent E-reference bridge`；没有尾矩收据则拒绝该路线。
