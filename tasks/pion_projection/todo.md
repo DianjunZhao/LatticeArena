@@ -1095,3 +1095,21 @@ E|Y|^p <= A^p * [s0^(-q) + K*nu/(nu-q)*s0^(nu-q)].
 补充核对 [Yamamoto, Suganuma, Iida, arXiv:0806.3554](https://arxiv.org/abs/0806.3554)：文章报告 quenched standard plaquette `beta=6.0`、periodic `16^4`，但 fermion action 为 O(a)-improved Wilson，实际 `kappa={0.1200,0.1300,0.1340,0.1380}`，并未包含当前 frozen `kappa=0.14`；公开页面也没有逐配置 gauge/correlator bytes、config/trajectory IDs 或 checksums。该文献补强的是几何/纯规范 action 的 metadata 线索，不能提供本任务的 candidate-blind PP-even/A4P-odd E-reference、anchor `C2...C6`、独立 anchor chain、overlap `eta` 或 `C/R` bridge。
 
 文字诊断：`公开元数据 lead -> 16^4/quenched/beta=6.0 命中 -> valence kappa/action protocol 不符且 raw bytes/IDs/hashes 未找到 -> S16T16 kappa=0.14 source gate=1/0/0/1 -> 不读、不代填、ABSTAIN`。它更新已列 literature leads 的元数据范围，不改变物理分母 `0/0/0/0` 或 Pion `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-01 跨任务来源排除：OSU-Q60a 的 Nt32 不能代替 S16T16
+
+本轮在 Wilson F-lane 追到的 `OSU-Q60a` 只是可供继续找 Wilson loop 的 `N_t=32` 历史 gauge-source 线索：[Chiu & Hsieh](https://arxiv.org/abs/hep-lat/0305016) 给出 Wilson gauge、`β=6.0`、`16^3×32`，其后续 valence 计算使用精确手征 overlap/domain-wall 系列，而不是本任务固定的 Wilson valence `κ=0.14`。生产组原论文 [Kilcup et al.](https://arxiv.org/abs/hep-lat/9609006) Table 2 另列 `β=6.00,16^3×32,N_config=221` 的 quenched 条目，分析的是 staggered valence `m_q=0.01..0.04`；它未给 OSU-Q60a archive label、per-config IDs 或 gauge action，所以与 archive 的字节关系仍未知。
+
+这不能替换本任务 [固定数据合同](../../doc/pion_projection.md)：Pion 明确要求原始 `S16T16` gauge 几何 `16^3×16`、quenched Wilson gauge、Wilson valence `κ=0.14`、给定 `wilson_b6.0`…`wilson_b6.49` 配置序列、局域源和反周期时间边界的 fermion solves。OSU 的 `N_t=32` 与目标 `N_t=16` 不同；论文中的 staggered/overlap valence summary 也没有任务需要的同快照 Wilson `PP-even/A4P-odd` configuration-level correlators、独立 anchor chain、trajectory IDs、checksums 或 dependence/TV receipts。即使今后取得 OSU raw gauge bytes，也只能另立几何/valence 变更后的探索性研究，不能混入当前 anchor/E-reference 或扩大当前 Pion 物理分母。
+
+文本诊断：
+
+```text
+Pion frozen contract -> 16^3x16 / Wilson valence kappa=0.14 / named S16T16 files
+  -> OSU-Q60a metadata -> 16^3x32 / beta=6 / quenched gauge candidate
+  -> Nt mismatch + no task-matched Wilson PP/A4P snapshot or anchor receipts
+  -> no cross-task substitution; physical denominator remains 0/0/0/0
+  -> NOT_READY/UNCERTIFIED, physical_score=null, sealed inputs closed
+```
+
+因此其他 agent 只把 OSU-Q60a 留在 Wilson F 的来源追踪表；Pion 继续沿原有 `S16T16` immutable source、独立 candidate-blind E-reference、anchor 支持/覆盖与 `C/R` bridge 门推进，不从 F-lane 的候选数或论文结果导入任何 Pion 观测量。
