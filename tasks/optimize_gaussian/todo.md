@@ -1283,3 +1283,11 @@ LCB_exact >= LCB_observed - (1+r_star) epsilon_num - epsilon_float64.
 公开目录查询曾对精确 QCDml `size=16/16/16/16` 返回空列表；本轮补查到一篇论文报告 quenched standard isotropic plaquette、`beta=6.0`、periodic `16^4`，gauge-field 保存间隔 500 sweeps，并测了 O(a)-improved valence `kappa={0.1200,0.1300,0.1340,0.1380}` ([arXiv:0806.3554](https://arxiv.org/abs/0806.3554), Table 2 and §II.2)。这是 ensemble metadata 线索，不能填入本合同的 `kappa=0.14` candidate-blind E-chain：搜索到的论文页没有逐配置 gauge/correlator bytes、IDs、hashes，也没有合同所需的 PP-even/A4P-odd 同快照输入或 E-chain dependence receipt。JLDG 当前列出的七个数据集也没有显示匹配的 quenched `16^4, beta=6.0` raw package ([JLDG catalog](https://www.jldg.org/ildg-data/index.html))。
 
 文字流：`三类公开 lead（JLDG catalog / DESY shared-data 页面 / arXiv metadata）-> 一个同几何纯规范文献候选，但价夸克 kappa 不符 -> raw per-config package/ID/hash 未找到 -> D04 source gate=1/0/0/1 -> 不消费物理 bytes，不生成 reference`。这是有限范围的公开页面筛查，不宣称全球无该 ensemble。Optimize D04/D06/D11 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-01 D04 跨任务候选排除：OSU-Q60a 不是 S16T16 E-reference
+
+本轮 Wilson F-lane 找到的 `OSU-Q60a` 只增加一个 `N_t=32` 的 gauge-ensemble metadata lead：[Chiu & Hsieh](https://arxiv.org/abs/hep-lat/0305016) §2 给出 quenched Wilson gauge、`β=6.0`、`16^3×32`，并说明从旧 Gauge Connection 读取首批 100 个；Kilcup 等原论文 [hep-lat/9609006](https://arxiv.org/abs/hep-lat/9609006) 列出 quenched `β=6.00,16^3×32,221` 配置的 producer metadata，但并未写 `OSU-Q60a` 标签或 Wilson gauge action，也没有逐配置 ID/hash 证明与后来存档逐字节一致。
+
+Optimize D04 的 frozen reference 仍要求与 Pion 共用目标几何/valence 契约的 `S16T16` (`16^3×16`)、Wilson valence `κ=0.14`、同一 immutable candidate-blind E snapshot 上的 PP-even 与 local A4P-odd configuration-level correlators及独立依赖 receipts。`16^3×32` 既不是该 target geometry；OSU 文献提供的 `B_K`/overlap-domain-wall/staggered summary 也不是所需的 Wilson `κ=0.14` PP/A4P arrays。它不能充当 D04 reference，也不改变 D06 三臂 paired results 或 D11 SU(3) link provenance 的独立数据门；任何将 Nt32 改作 target 都必须重新定义任务估计量，不得在现合同里悄然代入。
+
+文字诊断：`Wilson F metadata lead (OSU-Q60a, 16^3x32) -> compare with D04 contract (S16T16, 16^3x16, Wilson kappa=0.14 PP/A4P E-chain) -> geometry/observable/source-byte mismatch -> do not reuse -> D04 source gate=1/0/0/1; D04/D06/D11 stay NOT_READY/UNCERTIFIED`。后续仍只接受 immutable source bytes、per-config IDs/checksums、实际目标 correlators、candidate-blind split 与独立 gap/TV/coverage receipts；没有这些证据前不产生 E-reference、不读 sealed split，`physical_score=null`。
