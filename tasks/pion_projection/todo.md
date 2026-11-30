@@ -879,3 +879,13 @@ separate stationary Markov chain (N=16,384) -> exact target grid + support-gap s
 **common-bias `C` 的条件性谱桥。**若 ensemble-mean PP correlator 有正周期谱 `C(t)=sum_n A_n cosh[m_n(8-t)]`，则 `r4=(C(3)+C(5))/(2C(4))=sum_n w_n cosh(m_n)`，其中 `w_n=A_n cosh(4m_n)/sum_j A_j cosh(4m_j)`，且 `m_eff(4)=acosh(r4)>=m_0`。若另有独立证明的全谱上界 `m_n<=M`，`M>m_0+delta`，以及 ground mass `m_0` 到目标的桥，则 excited fraction `f4=sum_(n>0)w_n` 满足 `f4<=[cosh(m_0+delta)-cosh(m_0)]/[cosh(M)-cosh(m_0)]` 时足以推出 `m_eff(4)-m_0<=delta`。这个式子只是 ensemble effective-mass 的条件界；拟合搜索区间 `[0.1,3]` 不是物理全谱上界，不能据此设 `M=3`。现有两组严格正谱在四时间特征上的差仅 `1.78e-15`、ground mass 却相差 `0.30`，已排除当前宽谱类下的普适小 `C`。此外，ensemble correlator 的非线性有效质量通常不等于逐配置 scalar 的均值；ensemble 正谱不自动给出每配置有界 map。因此 `C/R<=0.01` 仍须受限谱类包络或同快照 candidate-blind E-reference/anchor bridge，不能从 clipping、正谱性或 Markov 定理本身填数。
 
 **接手规则。**理论方案现在已冻结为“路径块提升”可用于现有依赖收据的推导、“正谱+全谱上界”可作条件性 anchor-bias 桥；真实输入依赖仍未闭合。先用获准 open snapshot 生成分开的 score/anchor chain receipts，再检查能否证明全谱 `M` 与 target correspondence；否则保持 `C` 未知并 `ABSTAIN`。planned/valid/failed/abstained 物理分母仍 `0/0/0/0`；Pion 维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
+
+### 2026-11-30 路径块证明的有限状态实现审计与数据源复核
+
+把上一节的非重叠路径块定理交叉落实为有限状态矩阵屏查，代码与图文报告在 [PR #6 的共享实现](../../tasks/path_block_markov_operator_screen.py) 与[报告](../../tasks/path_block_markov_operator_20261130_v1/README.md)：两个非可逆和一个非均匀可逆三态核、`L=1,2,3`、`k=1..4`；36/36 个算子范数比较最大差 `1.11e-16`，9/9 个 burn-in TV 恒等式最大差 `2.08e-17`，9/9 个由 source-side `m` 步 contraction 推出的下界不超过所选 `k` 的直接贡献。`L=1` 的块核与原转移矩阵逐项相等有专门负控。图中左/右两面板显示范数与 TV 恒等式落在对角线，中心面板并列展示 `m` 步下界、所选 `k` 贡献和 `k=1..4` 最大项。此结果仅审计有限状态代数和代码索引；没有给 score-chain 或 anchor-chain 的 production receipt，物理依赖分母继续 `0/0/0/0`。
+
+再次确认本 host 没有 `/data/jinchen/ensembles/S16T16`、`.cache/pion_projection/propagators` 或 `/data` 根目录。公开目录交叉检查只覆盖所查目录：DESY 列出的 quenched `beta=6` 例子几何是 `16×39`、`24×39`、`16^3×24` 或 `16^3×32`，不是任务指定 `16^4`；JLDG 的 CP-PACS 条目是 two-flavor、RG-improved gauge action 与 clover fermion 系综，参数和作用量也不同（[DESY Shared Lattices](https://www.desy.de/user/projects/Lattice/SharedData.html)、[JLDG CP-PACS](https://www.jldg.org/ildg-data/CPPACSconfig.html)、[JLDG catalog access](https://www.jldg.org/ildg-data/index.html)）。因此只是“本 host 和已检查目录未找到精确匹配的开放包”，不声称全球不存在，也不下载或代换系综。
+
+下一步仍是收到明确 open/calibration、同一 immutable snapshot 后，分别做 score/anchor updater、固定映射、stationarity/contraction/初律 TV、anchor scalar/support/coverage、候选盲 E-reference target bridge 与 `C/R` common-bias 包络，并保留图或完整文字依赖流和 planned/valid/failed/abstained 分母。路径块屏查和目录检索都不能代替这些 receipt；Pion 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
+
+本轮 PR #5 checkout 的全套 CPU tests 复跑为 **349 passed in 5.97 s**；只更新本 TODO，无 Pion 源代码或测量输入改动。Pion 数据/物理依赖门仍未通过。
