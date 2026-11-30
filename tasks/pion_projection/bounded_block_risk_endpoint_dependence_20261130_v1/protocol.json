@@ -1,0 +1,54 @@
+{
+  "alpha_anchor": 0.01,
+  "alpha_score": 0.04,
+  "alpha_total": 0.05,
+  "blocks_per_chain": 16384,
+  "comparison_centers": [
+    0.5,
+    1.0,
+    1.55
+  ],
+  "construction": "Each score block is U~Uniform(0,1); comparison j uses reference 3 if U<q_j, else 0.1, and candidate center c_j. The dependent interval miss draw uses a conditional rate keyed to the first score block, preserving exact marginal 1% miss.",
+  "data_access": "synthetic categorical counts only",
+  "family_size": 6,
+  "gamma_ps": 1.0,
+  "independent_control": "Same marginal interval rule with an independent Bernoulli(0.01) miss flag.",
+  "initial_law": "exact stationary IID Uniform(0,1)",
+  "physical_status": "NOT_READY/UNCERTIFIED; physical_score=null",
+  "prediction_domain": [
+    0.1,
+    3.0
+  ],
+  "replicates": 10000,
+  "schema": "pion-endpoint-dependent-target-set-protocol-v1",
+  "score_scale_R": 2.9,
+  "sealed_inputs_accessed": false,
+  "seed": 20261130,
+  "source_hashes": {
+    "core/numerics.py": "27631552db9e2fb0879e6dc1c91bfce553f516386bb3a26b405921f33824fe47",
+    "tasks/pion_projection/bounded_block_risk_endpoint_dependence_screen.py": "745ab94c12eba8e62ef1a10dab4f59eb925b7cd3a8846b4e829fdb2c1f4686c1",
+    "tasks/pion_projection/bounded_block_risk_endpoint_markov.py": "8d753c7a0eb92074215e86389eea74ecd0636263160820a9b31a170b0ebe6d95",
+    "tasks/pion_projection/bounded_block_risk_markov_varying.py": "95d29ca1d4b6e34854ae6c4b1c7384cf7674aa975f54317a8a814e2c766720f3",
+    "tasks/pion_projection/bounded_block_risk_setwise.py": "5c0298fff1cf6a37bb34489911ec7e29324ae471f6d969688f69140847a1aada"
+  },
+  "target_at_null": 0.1,
+  "target_interval": {
+    "covers": [
+      0.1,
+      0.11
+    ],
+    "independent_control_miss_probability": 0.01,
+    "marginal_miss_probability": 0.01,
+    "miss_probability_given_first_score_high": 0.02,
+    "miss_probability_given_first_score_low": 0.005714285714285715,
+    "misses": [
+      1.8,
+      1.9
+    ]
+  },
+  "true_risk_at_target_by_comparison": [
+    0.05,
+    0.05,
+    0.05
+  ]
+}

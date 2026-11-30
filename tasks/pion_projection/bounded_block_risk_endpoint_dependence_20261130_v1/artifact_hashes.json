@@ -1,0 +1,15 @@
+{
+  "payloads": {
+    "README.md": "59b67986d7b64eb3541eeb87a4fbe840aa869a57c14a88bacfeba924d9add8d7",
+    "coverage_and_dependence.png": "1c315d09b9c7d309d1e23b2983a97be668c173439cb1ff93b97a1bef44a13fc9",
+    "protocol.json": "a276520884e31700f50c584d4250998801fc98664e144ca2afe069976c1dd6b4",
+    "replicate_results.csv": "26d5616e7eb329788c044fa16fe15ee215e18883fa31518bb0b80d790099693b",
+    "source_snapshot/core/numerics.py": "27631552db9e2fb0879e6dc1c91bfce553f516386bb3a26b405921f33824fe47",
+    "source_snapshot/tasks/pion_projection/bounded_block_risk_endpoint_dependence_screen.py": "745ab94c12eba8e62ef1a10dab4f59eb925b7cd3a8846b4e829fdb2c1f4686c1",
+    "source_snapshot/tasks/pion_projection/bounded_block_risk_endpoint_markov.py": "8d753c7a0eb92074215e86389eea74ecd0636263160820a9b31a170b0ebe6d95",
+    "source_snapshot/tasks/pion_projection/bounded_block_risk_markov_varying.py": "95d29ca1d4b6e34854ae6c4b1c7384cf7674aa975f54317a8a814e2c766720f3",
+    "source_snapshot/tasks/pion_projection/bounded_block_risk_setwise.py": "5c0298fff1cf6a37bb34489911ec7e29324ae471f6d969688f69140847a1aada",
+    "summary.json": "974178df399c1f4f3f434db9e5cc74b38ead4490cf15fb130f394aabf9dfb7f7"
+  },
+  "schema": "pion-endpoint-dependent-target-set-artifact-hashes-v1"
+}

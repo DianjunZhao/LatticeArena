@@ -1,0 +1,202 @@
+{
+  "alpha_anchor": 0.01,
+  "alpha_score": 0.04,
+  "alpha_total": 0.05,
+  "artifact_hashes": {
+    "README.md": "59b67986d7b64eb3541eeb87a4fbe840aa869a57c14a88bacfeba924d9add8d7",
+    "coverage_and_dependence.png": "1c315d09b9c7d309d1e23b2983a97be668c173439cb1ff93b97a1bef44a13fc9",
+    "protocol.json": "a276520884e31700f50c584d4250998801fc98664e144ca2afe069976c1dd6b4",
+    "replicate_results.csv": "26d5616e7eb329788c044fa16fe15ee215e18883fa31518bb0b80d790099693b",
+    "source_snapshot/core/numerics.py": "27631552db9e2fb0879e6dc1c91bfce553f516386bb3a26b405921f33824fe47",
+    "source_snapshot/tasks/pion_projection/bounded_block_risk_endpoint_dependence_screen.py": "745ab94c12eba8e62ef1a10dab4f59eb925b7cd3a8846b4e829fdb2c1f4686c1",
+    "source_snapshot/tasks/pion_projection/bounded_block_risk_endpoint_markov.py": "8d753c7a0eb92074215e86389eea74ecd0636263160820a9b31a170b0ebe6d95",
+    "source_snapshot/tasks/pion_projection/bounded_block_risk_markov_varying.py": "95d29ca1d4b6e34854ae6c4b1c7384cf7674aa975f54317a8a814e2c766720f3",
+    "source_snapshot/tasks/pion_projection/bounded_block_risk_setwise.py": "5c0298fff1cf6a37bb34489911ec7e29324ae471f6d969688f69140847a1aada"
+  },
+  "blocks_per_chain": 16384,
+  "certified": false,
+  "comparator_centers": [
+    0.5,
+    1.0,
+    1.55
+  ],
+  "comparison_count": 3,
+  "confidence_coverage": null,
+  "coverage": {
+    "dependent_false_release_at_true_boundary": {
+      "estimate": 0.0117,
+      "successes": 117,
+      "trials": 10000,
+      "wilson_95": [
+        0.00977199841537232,
+        0.014003014393430442
+      ]
+    },
+    "dependent_joint": {
+      "estimate": 0.9883,
+      "successes": 9883,
+      "trials": 10000,
+      "wilson_95": [
+        0.9859969856065695,
+        0.9902280015846275
+      ]
+    },
+    "dependent_target_set": {
+      "estimate": 0.9883,
+      "successes": 9883,
+      "trials": 10000,
+      "wilson_95": [
+        0.9859969856065695,
+        0.9902280015846275
+      ]
+    },
+    "independent_false_release_at_true_boundary": {
+      "estimate": 0.0106,
+      "successes": 106,
+      "trials": 10000,
+      "wilson_95": [
+        0.008772350992874956,
+        0.012803506612343295
+      ]
+    },
+    "independent_joint": {
+      "estimate": 0.9894,
+      "successes": 9894,
+      "trials": 10000,
+      "wilson_95": [
+        0.9871964933876566,
+        0.9912276490071249
+      ]
+    },
+    "independent_target_set": {
+      "estimate": 0.9894,
+      "successes": 9894,
+      "trials": 10000,
+      "wilson_95": [
+        0.9871964933876566,
+        0.9912276490071249
+      ]
+    },
+    "score_family": {
+      "estimate": 1.0,
+      "successes": 10000,
+      "trials": 10000,
+      "wilson_95": [
+        0.9996160016293234,
+        1.0
+      ]
+    }
+  },
+  "data_access": "synthetic categorical counts only; no physical or sealed inputs",
+  "denominators": {
+    "abstained_chain_states": 0,
+    "abstained_comparison_scores": 0,
+    "abstained_replicates": 0,
+    "failed_chain_states": 0,
+    "failed_comparison_scores": 0,
+    "failed_replicates": 0,
+    "physical_score_blocks": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 0,
+      "valid": 0
+    },
+    "planned_chain_states": 163840000,
+    "planned_comparison_scores": 491520000,
+    "planned_replicates": 10000,
+    "valid_chain_states": 163840000,
+    "valid_comparison_scores": 491520000,
+    "valid_replicates": 10000
+  },
+  "dependence_diagnostic": {
+    "dependent_target_miss_correlation_with_first_score_state": 0.07377733271154623,
+    "first_score_high_empirical": 0.3036,
+    "first_score_high_probability_exact": 0.3,
+    "target_miss_given_first_score_high_empirical": 0.023715415019762844,
+    "target_miss_given_first_score_high_exact": 0.02,
+    "target_miss_given_first_score_low_empirical": 0.0064618035611717405,
+    "target_miss_given_first_score_low_exact": 0.005714285714285715
+  },
+  "elapsed_seconds": 0.47514774929732084,
+  "endpoint_family_size": 6,
+  "gamma_ps_exact": 1.0,
+  "gpu_quda": false,
+  "high_state_probabilities": [
+    0.06902497027348395,
+    0.1463139120095125,
+    0.3
+  ],
+  "physical_score": null,
+  "plot_endpoint_lower_median": [
+    -0.010187728665703923,
+    -0.010145127432982466,
+    -0.010205727142219977
+  ],
+  "plot_endpoint_upper_median": [
+    0.1276128168623132,
+    0.3178199183644313,
+    0.38981868692028004
+  ],
+  "prediction_domain": [
+    0.1,
+    3.0
+  ],
+  "production_helper_parity": {
+    "maximum_sample_mean_or_lcb_difference": 5.551115123125783e-17,
+    "passed": true,
+    "planned_blocks_per_check": 2048,
+    "replicates_checked": 3,
+    "tolerance": 2e-14
+  },
+  "radius": 0.06019352011096998,
+  "replicates": 10000,
+  "runtime": {
+    "matplotlib": "3.11.1",
+    "numpy": "2.5.1",
+    "python": "3.13.12"
+  },
+  "schema": "pion-endpoint-dependent-target-set-screen-v1",
+  "score_chain": "IID Uniform(0,1) blocks, hence exact stationary gamma_ps=1",
+  "score_event_misses": 0,
+  "score_scale_R": 2.9,
+  "sealed_inputs_accessed": false,
+  "seed": 20261130,
+  "source_hashes": {
+    "core/numerics.py": "27631552db9e2fb0879e6dc1c91bfce553f516386bb3a26b405921f33824fe47",
+    "tasks/pion_projection/bounded_block_risk_endpoint_dependence_screen.py": "745ab94c12eba8e62ef1a10dab4f59eb925b7cd3a8846b4e829fdb2c1f4686c1",
+    "tasks/pion_projection/bounded_block_risk_endpoint_markov.py": "8d753c7a0eb92074215e86389eea74ecd0636263160820a9b31a170b0ebe6d95",
+    "tasks/pion_projection/bounded_block_risk_markov_varying.py": "95d29ca1d4b6e34854ae6c4b1c7384cf7674aa975f54317a8a814e2c766720f3",
+    "tasks/pion_projection/bounded_block_risk_setwise.py": "5c0298fff1cf6a37bb34489911ec7e29324ae471f6d969688f69140847a1aada"
+  },
+  "status": "SYNTHETIC_DEPENDENCE_SCREEN_ONLY",
+  "target": 0.1,
+  "target_interval_policy": {
+    "coverage_is_analytic_generator_property_not_anchor_estimator_evidence": true,
+    "covered_interval": [
+      0.1,
+      0.11
+    ],
+    "dependent_marginal_miss_probability_exact": 0.01,
+    "dependent_miss_probability_if_first_score_high": 0.02,
+    "dependent_miss_probability_if_first_score_low": 0.005714285714285715,
+    "independent_miss_probability": 0.01,
+    "missed_interval": [
+      1.8,
+      1.9
+    ]
+  },
+  "threshold": 0.05,
+  "true_endpoint_means": {
+    "lower": [
+      0.05,
+      0.05,
+      0.04999999999999999
+    ],
+    "upper": [
+      0.18781212841854925,
+      0.37806183115338876,
+      0.45
+    ]
+  },
+  "union_bound_joint_coverage_lower": 0.95
+}
