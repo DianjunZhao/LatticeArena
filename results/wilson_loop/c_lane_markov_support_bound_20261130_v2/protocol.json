@@ -1,0 +1,80 @@
+{
+  "abstention_reason_counts": {
+    "conditional support and pseudo-gap assumptions meet precision": 7,
+    "simultaneous interval misses the 0.02 precision target": 53,
+    "support interval reaches zero; logarithm is not bounded": 36
+  },
+  "alpha_lane": 0.025,
+  "best_possible_gap_and_mean_floor_required_n": 279574,
+  "bound": "Paulin corrected arXiv v5 Theorem 3.11 / Eq. (3.25), fixed-score Bernstein with V_f<=1 and C=2",
+  "bound_url": "https://arxiv.org/html/1212.2015v5",
+  "certified": false,
+  "denominators": {
+    "abstained": 89,
+    "failed": 0,
+    "planned": 96,
+    "unit": "conditional analytic planning scenario; no datasets are generated",
+    "valid": 7
+  },
+  "estimand": "finite-T Creutz chi_stout(R=2,T=5), separate from ground-state force",
+  "family": 4,
+  "gamma_ps_grid": [
+    1.0,
+    0.5,
+    0.1,
+    0.01
+  ],
+  "gap_grid_is_hypothetical": true,
+  "gpu_quda": false,
+  "halfwidth_target": 0.02,
+  "initial_law": "stationary, the optimistic case; burn-in TV correction would further widen intervals and spend alpha",
+  "initial_law_tv_bound_assumed": 0.0,
+  "initial_law_tv_grid": [
+    0.0,
+    0.001,
+    0.005,
+    0.01,
+    0.02,
+    0.025
+  ],
+  "initial_law_tv_sensitivity_denominators": {
+    "abstained": 3,
+    "failed": 0,
+    "planned": 18,
+    "valid": 15
+  },
+  "loop_order": [
+    "W(3,6)",
+    "W(2,5)",
+    "W(3,5)",
+    "W(2,6)"
+  ],
+  "mean_floor_grid": [
+    0.1,
+    0.25,
+    0.5,
+    1.0
+  ],
+  "mean_floor_grid_is_hypothetical": true,
+  "multiple_testing": "Bonferroni across four two-sided marginal mean intervals; interval alpha=0.025",
+  "n_grid": [
+    100,
+    1000,
+    10000,
+    100000,
+    1000000,
+    10000000
+  ],
+  "nonstationary_path_rule": "for the joint event covering all four loop means from the same saved-configuration path, pay the first-saved-state TV bound once and use alpha_stationary=alpha_lane-TV; requires a receipt for the exact post-burn-in saved-state law",
+  "normalization_is_a_production_receipt": false,
+  "physical_data_access": "none",
+  "physical_score": null,
+  "sample_chain": "saved-configuration chain; gamma_ps receipt must apply to this exact transition, not inferred from trajectory spacing",
+  "sealed_inputs_accessed": false,
+  "source_hashes": {
+    "c_lane_markov_support_bound.py": "9123e256e4fe479ff1a43f4c3680c79f33dfd8ea237fe84d5b0cf1511524cad7",
+    "lane_contract_v2.json": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca"
+  },
+  "status": "CONDITIONAL_ANALYTIC_SENSITIVITY_ONLY",
+  "support_assumption": "each saved-configuration observable is ReTr(U_loop)/3 in the sharp SU(3) range [-1/2,1]"
+}

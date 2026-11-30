@@ -1,0 +1,9 @@
+{
+  "README.md": "7065dfe77541b4ae23e2cf9ca449c3ab1fd3a78508faa3d004c10d4793fb99a8",
+  "initial_law_tv_sensitivity.csv": "0ab2bd1b2a2d20f23e5244ebd5e8297ce44f4e6b300d71cbb2a59313c830e9bf",
+  "markov_bound_sensitivity.png": "9a37f2e99a2fd6daf2f32f3bce092f2437c46038d8825bf900ead66a11c5aea2",
+  "protocol.json": "9906162460a4e368431c87a712bf7c72906cf78f7a01d11acbc42691e79ec92b",
+  "required_sample_size.csv": "f0f53d85baabbd12a78461beb625189c9425b6c7fba554f1b40caf47024d9123",
+  "sensitivity_grid.csv": "4e68ddcd92665eaf006b05ca868e56a1d0cdb694746f0ab541cb6aeca0b9ad73",
+  "source_snapshot.py": "9123e256e4fe479ff1a43f4c3680c79f33dfd8ea237fe84d5b0cf1511524cad7"
+}

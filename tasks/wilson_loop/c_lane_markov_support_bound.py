@@ -21,7 +21,7 @@ import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUT = ROOT / "results/wilson_loop/c_lane_markov_support_bound_20261130_v1"
+DEFAULT_OUT = ROOT / "results/wilson_loop/c_lane_markov_support_bound_20261130_v2"
 # For U in SU(3), Re Tr(U)/3 has the sharp range [-1/2, 1].
 LOOP_LOWER = -1.0 / 2.0
 LOOP_UPPER = 1.0
@@ -31,6 +31,7 @@ HALFWIDTH_TARGET = 0.02
 N_GRID = (100, 1_000, 10_000, 100_000, 1_000_000, 10_000_000)
 GAP_GRID = (1.0, 0.5, 0.1, 0.01)
 MEAN_FLOOR_GRID = (0.1, 0.25, 0.5, 1.0)
+TV_GRID = (0.0, 0.001, 0.005, 0.01, 0.02, LANE_ALPHA)
 
 
 def _finite_real(value: object) -> bool:
@@ -40,13 +41,18 @@ def _finite_real(value: object) -> bool:
 
 def markov_support_radius(*, blocks: int, gamma_ps_lower: float,
                           family: int = FAMILY,
-                          alpha: float = LANE_ALPHA) -> dict[str, float]:
+                          alpha: float = LANE_ALPHA,
+                          initial_law_tv_bound: float = 0.0) -> dict[str, float | str]:
     """Two-sided simultaneous radius for fixed scores in [-1, 1].
 
     Inverts Paulin's corrected arXiv v5 Theorem 3.11, Eq. (3.25), with
     ``Var_pi(f) <= 1`` and ``|f-E_pi f| <= 2``. ``blocks`` is the number of
     states in the saved-configuration chain; ``gamma_ps_lower`` must be an
-    externally justified lower bound for that exact chain.
+    externally justified lower bound for that exact chain. ``alpha`` is the
+    requested failure budget for the joint event over all ``family`` scores.
+    A nonstationary first saved state is handled by a single full-path TV
+    payment for this joint event; ``initial_law_tv_bound`` must therefore
+    bound the TV distance of that first saved-state law from stationarity.
     """
     if isinstance(blocks, bool) or not isinstance(blocks, int) or blocks < 1:
         raise ValueError("blocks must be a positive integer")
@@ -56,9 +62,18 @@ def markov_support_radius(*, blocks: int, gamma_ps_lower: float,
         raise ValueError("gamma_ps_lower must be finite and in (0, 1]")
     if not _finite_real(alpha) or not 0 < alpha < 1:
         raise ValueError("alpha must be finite and in (0, 1)")
+    if (not _finite_real(initial_law_tv_bound)
+            or not 0 <= initial_law_tv_bound <= 1):
+        raise ValueError("initial_law_tv_bound must be finite and in [0, 1]")
+    joint_path_tv_cost = float(initial_law_tv_bound)
+    stationary_alpha = float(alpha) - joint_path_tv_cost
+    if stationary_alpha <= 0:
+        raise ValueError(
+            "initial_law_tv_bound must be smaller than the requested alpha"
+        )
 
     gamma = float(gamma_ps_lower)
-    log_tail = math.log(2.0 * family / float(alpha))
+    log_tail = math.log(2.0 * family / stationary_alpha)
     centered_bound = 2.0
     variance_bound = 1.0
     linear = 20.0 * centered_bound * log_tail
@@ -75,6 +90,9 @@ def markov_support_radius(*, blocks: int, gamma_ps_lower: float,
         "gamma_ps_lower": gamma,
         "family": family,
         "alpha_family": float(alpha),
+        "familywise_tv_cost": joint_path_tv_cost,
+        "stationary_familywise_alpha": stationary_alpha,
+        "tv_payment_scope": "one full-path TV payment for the joint family event",
         "variance_bound": variance_bound,
         "centered_abs_bound": centered_bound,
     }
@@ -147,7 +165,8 @@ def worst_case_halfwidth(mean_floor: float, score_radius: float) -> float | None
 
 
 def required_blocks(*, gamma_ps_lower: float, mean_floor: float,
-                    halfwidth_target: float = HALFWIDTH_TARGET) -> int:
+                    halfwidth_target: float = HALFWIDTH_TARGET,
+                    initial_law_tv_bound: float = 0.0) -> int:
     """Smallest N whose support-only interval meets the requested width."""
     if not _finite_real(halfwidth_target) or halfwidth_target <= 0:
         raise ValueError("halfwidth_target must be finite and positive")
@@ -155,6 +174,7 @@ def required_blocks(*, gamma_ps_lower: float, mean_floor: float,
     def passes(n: int) -> bool:
         radius = markov_support_radius(
             blocks=n, gamma_ps_lower=gamma_ps_lower,
+            initial_law_tv_bound=initial_law_tv_bound,
         )["radius_normalized_score"]
         half = worst_case_halfwidth(mean_floor, radius)
         return half is not None and half <= halfwidth_target
@@ -190,8 +210,9 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _make_plot(rows: list[dict], required: list[dict], output: Path) -> None:
-    figure, axes = plt.subplots(1, 2, figsize=(12.4, 5.2), constrained_layout=True)
+def _make_plot(rows: list[dict], required: list[dict], tv_rows: list[dict],
+               output: Path) -> None:
+    figure, axes = plt.subplots(1, 3, figsize=(16.2, 5.2), constrained_layout=True)
     means = list(MEAN_FLOOR_GRID)
     gaps = list(GAP_GRID)
     values = np.asarray([
@@ -239,7 +260,26 @@ def _make_plot(rows: list[dict], required: list[dict], output: Path) -> None:
     axes[1].set_title("Assumed minimum sample loop mean = 0.5")
     axes[1].grid(True, which="both", alpha=0.25)
     axes[1].legend(fontsize=8)
-    figure.suptitle("Conditional Markov support bound: four bounded loop means")
+
+    for gap in (1.0, 0.1, 0.01):
+        stratum = [row for row in tv_rows
+                   if row["gamma_ps_lower"] == gap
+                   and row["status"] == "CONDITIONAL_PLAN"]
+        axes[2].plot(
+            [row["initial_law_tv_bound"] for row in stratum],
+            [row["required_blocks"] for row in stratum],
+            marker="o", label=rf"$\gamma_{{ps}}\geq {gap:g}$",
+        )
+    axes[2].axvline(LANE_ALPHA, color="#bd3b32", linestyle="--",
+                    label=r"$\delta_0=\alpha_C$: no stationary alpha left")
+    axes[2].set_yscale("log")
+    axes[2].set_xlim(left=0, right=LANE_ALPHA * 1.08)
+    axes[2].set_xlabel(r"first saved-state TV bound $\delta_0$")
+    axes[2].set_ylabel("required saved configurations")
+    axes[2].set_title("TV paid once for the joint four-loop event")
+    axes[2].grid(True, which="both", alpha=0.25)
+    axes[2].legend(fontsize=8)
+    figure.suptitle("Conditional Markov support bound: finite-T Creutz lane")
     figure.savefig(output, dpi=170)
     plt.close(figure)
 
@@ -284,6 +324,48 @@ def run(output: Path) -> dict:
                 ),
             })
 
+    tv_rows = []
+    for gap in (1.0, 0.1, 0.01):
+        for initial_tv in TV_GRID:
+            if initial_tv >= LANE_ALPHA:
+                tv_rows.append({
+                    "gamma_ps_lower": gap,
+                    "mean_floor": 0.5,
+                    "initial_law_tv_bound": initial_tv,
+                    "alpha_lane": LANE_ALPHA,
+                    "stationary_familywise_alpha": 0.0,
+                    "required_blocks": "",
+                    "status": "ABSTAIN_ALPHA_BUDGET",
+                })
+                continue
+            count = required_blocks(
+                gamma_ps_lower=gap,
+                mean_floor=0.5,
+                initial_law_tv_bound=initial_tv,
+            )
+            details = markov_support_radius(
+                blocks=count,
+                gamma_ps_lower=gap,
+                initial_law_tv_bound=initial_tv,
+            )
+            tv_rows.append({
+                "gamma_ps_lower": gap,
+                "mean_floor": 0.5,
+                "initial_law_tv_bound": initial_tv,
+                "alpha_lane": LANE_ALPHA,
+                "stationary_familywise_alpha": details[
+                    "stationary_familywise_alpha"
+                ],
+                "required_blocks": count,
+                "status": "CONDITIONAL_PLAN",
+            })
+    tv_denominators = {
+        "planned": len(tv_rows),
+        "valid": sum(row["status"] == "CONDITIONAL_PLAN" for row in tv_rows),
+        "failed": 0,
+        "abstained": sum(row["status"] == "ABSTAIN_ALPHA_BUDGET" for row in tv_rows),
+    }
+
     denominators = {
         "unit": "conditional analytic planning scenario; no datasets are generated",
         "planned": len(rows),
@@ -315,6 +397,14 @@ def run(output: Path) -> dict:
         "mean_floor_grid": list(MEAN_FLOOR_GRID),
         "halfwidth_target": HALFWIDTH_TARGET,
         "initial_law": "stationary, the optimistic case; burn-in TV correction would further widen intervals and spend alpha",
+        "initial_law_tv_bound_assumed": 0.0,
+        "nonstationary_path_rule": (
+            "for the joint event covering all four loop means from the same saved-configuration path, "
+            "pay the first-saved-state TV bound once and use alpha_stationary=alpha_lane-TV; "
+            "requires a receipt for the exact post-burn-in saved-state law"
+        ),
+        "initial_law_tv_grid": list(TV_GRID),
+        "initial_law_tv_sensitivity_denominators": tv_denominators,
         "denominators": denominators,
         "abstention_reason_counts": reason_counts,
         "best_possible_gap_and_mean_floor_required_n": best_case_n,
@@ -329,7 +419,8 @@ def run(output: Path) -> dict:
     (output / "protocol.json").write_text(json.dumps(protocol, indent=2, sort_keys=True) + "\n")
     _write_csv(output / "sensitivity_grid.csv", rows)
     _write_csv(output / "required_sample_size.csv", required)
-    _make_plot(rows, required, output / "markov_bound_sensitivity.png")
+    _write_csv(output / "initial_law_tv_sensitivity.csv", tv_rows)
+    _make_plot(rows, required, tv_rows, output / "markov_bound_sensitivity.png")
     readme = f"""# Wilson C-lane conditional Markov support-bound sensitivity
 
 **Method-only result.** No Wilson measurements, development split, sealed input, GPU or QUDA data were read. `physical_score=null`; the result is not a production interval or coverage certificate.
@@ -345,19 +436,22 @@ chi = log W(3,5) + log W(2,6) - log W(3,6) - log W(2,5).
 For a fundamental SU(3) holonomy with eigenvalues `exp(i a), exp(i b), exp(-i(a+b))`, the normalized real trace is `W=ReTr(U)/3=[cos(a)+cos(b)+cos(a+b)]/3` and its sharp range is `[-1/2,1]`. The lower endpoint is attained by either nontrivial center element `U=exp(±2πi/3) I`; spatial/origin averaging preserves this interval. Map it to `f=(W-1/4)/(3/4) in [-1,1]`. For the fixed-score saved-configuration chain, Paulin's corrected arXiv v5 Theorem 3.11, Eq. (3.25), with `Var_pi(f)<=1`, centered bound `C=2`, family `F=4`, and lane alpha `0.025`, gives
 
 ```text
-L = log(2 F / alpha)
+alpha_stationary = alpha_C - delta_0
+L = log(2 F / alpha_stationary)
 r_N = [40 L + sqrt((40 L)^2 + 32 gamma_ps L (N + 1/gamma_ps))]
       / (2 gamma_ps N)
 delta_W = (3/4) r_N
 ```
 
-Four simultaneous two-sided mean intervals receive Bonferroni coverage `1-alpha`. Their rectangular box is mapped to a Creutz interval by monotonicity. Any nonpositive loop-mean lower endpoint produces `ABSTAIN`; no log is evaluated outside the positive domain. The rectangle is conservative because it ignores cross-loop covariance. The theorem is conditional on a valid fixed, homogeneous Markov chain and a justified lower bound for the pseudo-spectral gap of the *saved-configuration chain*. Trajectory spacing, an empirical autocorrelation time, or bootstrap draws do not supply that bound. The table uses stationary initialization, the most favorable case; a burn-in/TV correction would consume alpha and widen the interval.
+For a nonstationary saved-configuration chain, let `delta_0` be a reviewed upper bound on the TV distance between the law of the first saved configuration (after the declared burn-in) and the stationary law. Since all four loop means are computed from the same saved-configuration path, first form the *joint* event that all four confidence intervals cover. The path law differs by at most `delta_0` in TV, so charge this once and use `alpha_stationary = alpha_C - delta_0` in `L = log(2 F / alpha_stationary)`. Require `delta_0 < alpha_C`; otherwise abstain. This is a probability-law transfer for the joint event, not an extra `2 delta_0` shift of the stationary mean. If loops use different chains or different saved IDs, the single-payment contract does not apply; bound the joint path TV or add the chain-specific costs.
+
+Four simultaneous two-sided mean intervals receive Bonferroni coverage `1-alpha_stationary` under stationarity. After the one joint-path TV payment, the requested lane event has failure bound at most `alpha_stationary + delta_0 = alpha_C`. Their rectangular box is mapped to a Creutz interval by monotonicity. Any nonpositive loop-mean lower endpoint produces `ABSTAIN`; no log is evaluated outside the positive domain. The rectangle is conservative because it ignores cross-loop covariance. The theorem is conditional on a valid fixed, homogeneous Markov chain and a justified lower bound for the pseudo-spectral gap of the *saved-configuration chain*. Trajectory spacing, an empirical autocorrelation time, or bootstrap draws do not supply that bound. The 96-row planning grid uses stationary initialization (`delta_0=0`); the third plot panel and TV CSV vary `delta_0` for three assumed gaps at mean floor 0.5.
 
 Primary source: [Paulin, corrected arXiv v5](https://arxiv.org/html/1212.2015v5). The paper explicitly says the proof in earlier versions, including its published version, was incomplete and gives the correction in v5.
 
 ## Numerical sensitivity, not data
 
-The 96 planned scenarios cross `N={list(N_GRID)}`, hypothetical `gamma_ps` lower bounds `{list(GAP_GRID)}`, and assumed *observed sample-mean floors* `{list(MEAN_FLOOR_GRID)}`. The denominators are planned/valid/failed/abstained=`{denominators['planned']}/{denominators['valid']}/{denominators['failed']}/{denominators['abstained']}`. Here `valid` means only that a hypothetical support interval remains positive and meets the 0.02 half-width target. It is not an observed sample or certificate. Abstention counts by reason: `{reason_counts}`.
+The 96 planned scenarios cross `N={list(N_GRID)}`, hypothetical `gamma_ps` lower bounds `{list(GAP_GRID)}`, and assumed *observed sample-mean floors* `{list(MEAN_FLOOR_GRID)}`. The denominators are planned/valid/failed/abstained=`{denominators['planned']}/{denominators['valid']}/{denominators['failed']}/{denominators['abstained']}`. Here `valid` means only that a hypothetical support interval remains positive and meets the 0.02 half-width target. The separate TV planning table has planned/valid/failed/abstained=`{tv_denominators['planned']}/{tv_denominators['valid']}/{tv_denominators['failed']}/{tv_denominators['abstained']}`; `delta_0=alpha_C` is rejected because it leaves no stationary alpha. These are analytic planning scenarios, not observed samples or certificates. Abstention counts for the stationary grid: `{reason_counts}`.
 
 ![Conditional pseudo-gap interval sensitivity](markov_bound_sensitivity.png)
 

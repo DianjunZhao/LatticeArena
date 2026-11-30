@@ -26,6 +26,41 @@ def test_radius_uses_two_sided_familywise_alpha():
     assert details["family"] == FAMILY == 4
     assert details["alpha_family"] == LANE_ALPHA == 0.025
     assert details["log_tail"] == pytest.approx(math.log(2 * FAMILY / LANE_ALPHA))
+    assert details["familywise_tv_cost"] == 0.0
+    assert details["stationary_familywise_alpha"] == LANE_ALPHA
+
+
+def test_nonstationary_path_uses_one_tv_payment_for_joint_four_loop_event():
+    tv = 0.002
+    details = markov_support_radius(
+        blocks=100, gamma_ps_lower=0.5, initial_law_tv_bound=tv,
+    )
+    stationary = markov_support_radius(
+        blocks=100, gamma_ps_lower=0.5, alpha=LANE_ALPHA - tv,
+    )
+    assert details["family"] == 4
+    assert details["familywise_tv_cost"] == pytest.approx(tv)
+    assert details["stationary_familywise_alpha"] == pytest.approx(LANE_ALPHA - tv)
+    assert details["log_tail"] == pytest.approx(
+        math.log(2 * FAMILY / (LANE_ALPHA - tv)),
+    )
+    assert details["radius_normalized_score"] == pytest.approx(
+        stationary["radius_normalized_score"],
+    )
+    assert details["radius_normalized_score"] > markov_support_radius(
+        blocks=100, gamma_ps_lower=0.5,
+    )["radius_normalized_score"]
+    assert details["tv_payment_scope"] == (
+        "one full-path TV payment for the joint family event"
+    )
+
+
+def test_nonstationary_path_increases_required_sample_size():
+    stationary_n = required_blocks(gamma_ps_lower=0.5, mean_floor=0.5)
+    nonstationary_n = required_blocks(
+        gamma_ps_lower=0.5, mean_floor=0.5, initial_law_tv_bound=0.001,
+    )
+    assert nonstationary_n > stationary_n
 
 
 def test_support_map_and_monotone_creutz_interval_enclose_point():
@@ -58,3 +93,13 @@ def test_required_sample_size_respects_gap_and_mean_floor_ordering():
 def test_invalid_gap_values_fail_closed(bad):
     with pytest.raises(ValueError):
         markov_support_radius(blocks=100, gamma_ps_lower=bad)
+
+
+@pytest.mark.parametrize(
+    "bad", [True, -0.1, LANE_ALPHA, float("nan"), float("inf")],
+)
+def test_invalid_initial_law_tv_fails_closed(bad):
+    with pytest.raises(ValueError):
+        markov_support_radius(
+            blocks=100, gamma_ps_lower=0.5, initial_law_tv_bound=bad,
+        )
