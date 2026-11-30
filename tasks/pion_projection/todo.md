@@ -1088,3 +1088,10 @@ E|Y|^p <= A^p * [s0^(-q) + K*nu/(nu-q)*s0^(nu-q)].
 尾矩式将 `sigma>s0` 的部分界为 `s0^(−q)`；小特征值部分的 layer-cake 有边界项 `K s0^(nu−q)`，加积分项 `K q/(nu−q) s0^(nu−q)` 后正好得到 `K nu/(nu−q) s0^(nu−q)`。当 `nu↓q` 时该项按 `1/(nu−q)` 发散；`nu≤q` 时此 envelope 不给有限 `p` 阶矩。对 winsorization，`|Y−clip_tau(Y)|=(|Y|−tau)_+`，而 `sup_{z≥1}(z−1)/z^p=(p−1)^(p−1)/p^p`，所以 clipping bias 系数方向和幂次均正确。
 
 新增独立公式回归 [`test_pion_anchor_overlap_tail_theory_audit.py`](../../tests/test_pion_anchor_overlap_tail_theory_audit.py) 用直接两态谱重新构造 `C2...C6`，固定核对 `.70/.75` 两个下界；并用闭式值复核 `nu=2.01` 的 `M2=3.01`、`tau=10` clipping bias `.07525`、全 `C/R=.01` 分配时 `tau=25.9483`，以及 `nu=2.0001` 的快速发散。此处文字流为：`正谱 t=4 权重 -> r/v 是 X/X² 矩 -> eta premise -> 方差分解 envelope -> 检查 known truth 是否被假 floor 排除；sigma_min tail -> 完整 layer-cake 边界项 -> nu>kp -> clipping sup 常数 -> common-bias budget`。该复核确认的是代数与既有 toy reader 一致；新增审计测试纳入 PR #5 全量 CPU suite 后 **376 passed in 6.79 s**，`py_compile` 与 `git diff --check` 通过。不认证真实 `eta`、`A/k/p/K/nu/s0`、Markov coverage 或 E-reference bridge；Pion 仍 `NOT_READY/UNCERTIFIED`、physical denominator `0/0/0/0`、`physical_score=null`、sealed inputs closed。
+
+
+### 2026-11-30 新增 `16^4, beta=6.0` 线索不匹配 `kappa=0.14` Pion reference
+
+补充核对 [Yamamoto, Suganuma, Iida, arXiv:0806.3554](https://arxiv.org/abs/0806.3554)：文章报告 quenched standard plaquette `beta=6.0`、periodic `16^4`，但 fermion action 为 O(a)-improved Wilson，实际 `kappa={0.1200,0.1300,0.1340,0.1380}`，并未包含当前 frozen `kappa=0.14`；公开页面也没有逐配置 gauge/correlator bytes、config/trajectory IDs 或 checksums。该文献补强的是几何/纯规范 action 的 metadata 线索，不能提供本任务的 candidate-blind PP-even/A4P-odd E-reference、anchor `C2...C6`、独立 anchor chain、overlap `eta` 或 `C/R` bridge。
+
+文字诊断：`公开元数据 lead -> 16^4/quenched/beta=6.0 命中 -> valence kappa/action protocol 不符且 raw bytes/IDs/hashes 未找到 -> S16T16 kappa=0.14 source gate=1/0/0/1 -> 不读、不代填、ABSTAIN`。它更新已列 literature leads 的元数据范围，不改变物理分母 `0/0/0/0` 或 Pion `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
