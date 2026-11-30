@@ -3,6 +3,8 @@ import pytest
 from scipy.stats import f
 
 from tasks.optimize_gaussian.d04_matrix_normal_hotelling import (
+    hotelling_candidate_decision_interval,
+    hotelling_cutoff_interval,
     hotelling_statistic_interval,
     fit_known_row_covariance,
     profile_candidate_grid,
@@ -88,6 +90,43 @@ def test_hotelling_quadratic_interval_proves_stored_cutoff_margin_and_restores_p
     assert rejected["inside_stored_cutoff"] is False
 
 
+def test_hotelling_cutoff_is_interval_certified_and_candidate_uses_exact_threshold():
+    from mpmath import iv
+
+    rng = np.random.default_rng(444)
+    observations = rng.normal(size=(64, 27))
+    region = fit_known_row_covariance(observations, np.eye(64), alpha=0.05)
+    certificate = hotelling_cutoff_interval(region, precision_dps=80)
+
+    assert certificate["status"] == "INTERVAL_ROOT_ENCLOSED"
+    assert certificate["degrees_of_freedom"] == [27, 37]
+    assert certificate["cutoff_width_upper"] < 1e-45
+    assert certificate["correctly_rounded_binary64"] == region.quadratic_cutoff
+    assert certificate["matches_stored_binary64_cutoff"] is True
+    assert certificate["f_quantile_correctly_rounded_binary64"] is not None
+    assert certificate["f_quantile_correctly_rounded_binary64"] == region.f_quantile
+
+    candidate = []
+    for value in region.mean:
+        numerator, denominator = float(value).as_integer_ratio()
+        candidate.append(iv.mpf(numerator) / denominator)
+    accepted = hotelling_candidate_decision_interval(region, candidate)
+    assert accepted["decision"] == "CERTIFIED_COMPATIBLE_WITH_EXACT_CUTOFF"
+    assert accepted["exact_cutoff_minus_quadratic_lower"] > 0.0
+
+    rejected_candidate = list(candidate)
+    rejected_candidate[0] = rejected_candidate[0] + 1_000_000
+    rejected = hotelling_candidate_decision_interval(region, rejected_candidate)
+    assert rejected["decision"] == "CERTIFIED_REJECTED_BY_EXACT_CUTOFF"
+
+
+def test_hotelling_exact_cutoff_rejects_unimplemented_even_degrees():
+    region = fit_known_row_covariance(np.random.default_rng(445).normal(size=(30, 2)),
+                                     np.eye(30))
+    with pytest.raises(ValueError, match="odd feature and residual"):
+        hotelling_cutoff_interval(region)
+
+
 @pytest.mark.parametrize("alpha", [0.0, 1.0, np.nan, True])
 def test_hotelling_rejects_invalid_alpha(alpha):
     with pytest.raises(ValueError):
@@ -141,5 +180,6 @@ def test_d04_synthetic_zero_mass_witness_is_explicit_and_replayed():
     assert witness["interval_q_certificate"]["inside_stored_cutoff"] is True
     assert witness["interval_q_certificate"]["quadratic_width_upper"] < 1e-30
     assert witness["interval_q_certificate"]["cutoff_minus_quadratic_lower"] > 50.0
-    assert "relative to the stored cutoff" in summary["lower_mass_projection_from_witness"]
-    assert "F-quantile rounding" in witness["arithmetic_scope"]
+    assert witness["interval_q_certificate"]["exact_cutoff_minus_q_lower"] > 50.0
+    assert "relative to the exact Hotelling cutoff" in summary["lower_mass_projection_from_witness"]
+    assert "matrix-normal assumptions are not certified" in witness["arithmetic_scope"]

@@ -1308,6 +1308,14 @@ Optimize D04 的 frozen reference 仍要求与 Pion 共用目标几何/valence �
 
 专项 `tests/test_optimize_d04_hotelling.py` **11 passed**；诊断源 hashes **5/5**、报告 artifact hashes **7/7** 均匹配，`py_compile` 与 `git diff --check` 通过。coverage/profile 的数据仍是同一 synthetic 生成器；没有打开生产/封存输入，也没有产生 E-reference。D04/D06/D11 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed；下一步如继续做 CPU 方法工作，应先给出 exact F-quantile 的有界算法，再评估连续 profile 的全局上端点证书，不能把此次点证书扩大解释。
 
+### 2026-12-01 D04 odd-df exact F-cutoff interval 与双侧判定
+
+补齐上节明确留下的 F-quantile 舍入边界。对于 odd `d` 与 odd `nu=n-d`，令 `x=d F/(d F+nu)`，则 `F` CDF 为 `I_x(d/2,nu/2)`，Hotelling cutoff 可化为 `(n-1)x/(1-x)`。当前 D04 toy 是 `d=27, nu=37`；置 `x=sin²(theta)` 后，beta integrand 变成 `2 sin(theta)^26 cos(theta)^36`，可用 exact-rational finite Fourier series 积分；再以 mpmath interval `atan2/sqrt/sin/pi` 和单调区间二分包住 CDF 根。程序仅在区间整体落入同一 binary64 rounding cell 时报告 correctly-rounded 值；对非 odd 自由度输入明确不声称此证书。
+
+新的图文包为 [`d04_hotelling_known_r_20261201_v7/README.md`](d04_hotelling_known_r_20261201_v7/README.md) 与[诊断图](d04_hotelling_known_r_20261201_v7/hotelling_coverage_and_mass_profile.png)。在确切存储的 binary64 `alpha=0.05` 下，F quantile 包络约为 `[1.7894217289605220189461, 1.7894217289605220189462]`，correctly-rounded binary64 为 `1.789421728960522`；Hotelling cutoff 的区间宽上界 `2.19e-52`，correctly-rounded 值 `82.26503678275265`。旧 v6 的普通 SciPy `ppf` 路径把 cutoff 存成 `82.26503678275263`；当前 odd-df helper 改为储存区间证书确定的 binary64 cutoff。toy `m0=0` 见证的 `Q` outward upper 为 `31.372395210372577`，它低于精确 cutoff enclosure，双侧规则判为 `CERTIFIED_COMPATIBLE_WITH_EXACT_CUTOFF`；`cutoff-Q` outward lower 为 `50.892641572380064`。图右将 exact-cutoff decision、Q 和余量标在有限 mass profile 上；该点仍只证明 synthetic toy 的下投影包含零质量。
+
+`tests/test_optimize_d04_hotelling.py` **13 passed**，另 `py_compile`、`git diff --check` 通过；报告 source hashes **5/5**、artifact hashes **7/7** 均匹配。这里是 exact-alpha 的数值 cutoff 和固定候选兼容性证书，前提仍是已知 `R`、matrix-normal、固定特征支持及未正则化满秩散布；没有确认这些条件适用于实际 E-chain，也没有生成连续质量上端点/全接受集证明、candidate-blind E-reference 或 reference pass。Optimize D04/D06/D11 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。下一项 CPU 边界应针对连续 mass/nuisance profile 做区间分盒残差下界，并在近简并时 fail-closed；不要重复本 cutoff/seed 计算或把有限网格 hull 当全局范围。
+
 ### 2026-12-01 D06 decision-only IUT 接入 immutable snapshot reader
 
 此前 IUT reducer 与 synthetic 校准已实现，但 IUT 尚未进入 D06 实际的 immutable-snapshot reader/evidence-adapter 路径。本轮将其作为显式独立模式 `decision_mode="iut"` 接入 [`source_reader.py`](source_reader.py) 与 [`evidence_adapter.py`](evidence_adapter.py)，默认仍是三事件 simultaneous route；两者不互相覆盖，也不合并 estimand。IUT 只给出“bounded trainable-W risk 为正且相对 same-budget SLSQP 与 degree-4 Chebyshev 两项都超过 `r_star=10/9`”的 joint pass/abstain，不生成风险区间或比值区间。

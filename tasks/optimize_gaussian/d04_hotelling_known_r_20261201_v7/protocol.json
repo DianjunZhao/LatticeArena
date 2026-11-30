@@ -1,0 +1,44 @@
+{
+  "coverage": {
+    "alpha": 0.05,
+    "feature_covariance": "diagonal scales [0.7,1.0,1.25] times Toeplitz correlation 0.35^|i-j|",
+    "feature_dimension": 3,
+    "n_rows": 24,
+    "negative_controls": [
+      "wrong R=I",
+      "same-panel estimated rho plug-in",
+      "elementwise t5 and t3 innovations"
+    ],
+    "replicates_per_scenario": 2500,
+    "seed": 20261130117,
+    "true_AR1_rho_for_dependent_scenarios": 0.65,
+    "uncertainty": "Wilson 95% Monte Carlo interval for each empirical coverage"
+  },
+  "hotelling_cutoff": "d*(n-1)/(n-d)*F_{d,n-d}(1-alpha); exact beta-CDF interval root for the 27/37 toy",
+  "interval_arithmetic": {
+    "input_rule": "binary64 model parameters and stored region values interpreted as exact dyadic rationals",
+    "library": "mpmath.iv",
+    "precision_dps": 80,
+    "scope": "Q arithmetic and mathematical cutoff rounding for odd feature/residual degrees of freedom; not a statistical-assumption certificate",
+    "version": "1.4.1"
+  },
+  "mass_profile": {
+    "amplitude_profile": "unconstrained weighted least squares",
+    "claim_boundary": "finite grid hull only; interval-enclosed m0=0 point resolves the lower projection relative to the exact cutoff, but not the continuous upper endpoint or full accepted-set certificate",
+    "feature_dimension": 27,
+    "grid": "161 ground masses in [0.001,0.80]; 55 ordered excited masses per ground mass",
+    "model": "current reader's periodic two-state PP-even plus A4P-odd design; t=2..8",
+    "n_rows": 64,
+    "row_covariance": "known stationary AR(1), rho=0.4",
+    "seed": 20261130118,
+    "true_ordered_masses": [
+      0.31,
+      0.95
+    ],
+    "zero_mass_witness": "80-dps interval arithmetic encloses the D04 exponential model mean and Q, then compares them with an interval-enclosed mathematical F cutoff"
+  },
+  "no_regularization": true,
+  "purpose": "conditional CPU method screen; no physical E-chain gate",
+  "schema": "d04-known-r-hotelling-synthetic-diagnostic-v4",
+  "sealed_or_production_data_opened": false
+}

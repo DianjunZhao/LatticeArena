@@ -1771,3 +1771,26 @@ Bali–Schilling 16^4, beta=6, Wilson pure gauge
 ```
 
 该发现不替代 C 的同配置四 loop means、dependence-aware coverage，也不替代 F 的同快照 `3×3` raw matrices、共同正谱、`q_U/u_U`、matched-`N_t=32` 与 force-level simultaneous receipts。文献 source bytes 未取得，当前生产分母仍为 `1/0/0/1`，不触发拟合或 score；`physical_score=null`、sealed inputs closed。本轮仅据论文表格做代数复算，未下载配置或测量数据。
+
+### 2026-12-01 F-lane 三时刻正谱矩 force 交叉界（合成 CPU）
+
+新增 [`f_lane_three_time_moment_force.py`](f_lane_three_time_moment_force.py) 作为现有非线性 joint-fit 的**独立、条件式 cross-check**，不替换 F 的 ground-state static-force estimand，也不影响 C 的 finite-T Creutz primary。假设同一 estimator 已得到正向且完成匹配有限 `N_t` 修正的 `C^f(T)`，并满足正谱表示 `C^f(T)=Σ_n A_n exp(−U_n T)`、`A_n>0,U_n≥0`。取 `T=5,6,7` 并按 `T=5` 权重定义 `x_n=exp(−U_n)`，则
+
+```text
+r = C6f/C5f = E_w[x]
+v = C7f/C5f = E_w[x^2]
+eta >= 1/(1+q_U),   q_U = excited/ground forward contribution at T=5
+max(r, v/r) <= x0 <= r + sqrt((1-eta)/eta * (v-r^2))
+U0 = -log(x0)
+F0(Rmid=2.5) = U0(R=3)-U0(R=2)
+```
+
+`r<=x0` 来自 ground node 是最大 `x`；`v<=x0*r` 给出更强的下节点界 `x0>=v/r`。上界由正谱方差分解 `Var_w(x)>=w0/(1-w0)*(x0-r)^2` 及 `w0>=eta` 得出。代码逐半径传播输入 `r/v` 矩区间和 `q_U`，对不可能的 moment box 或不含正 ground node 的结果 fail-closed 为 `ABSTAIN`，然后用能量区间得到力区间。
+
+[`f_lane_three_time_moment_force_20261201_v1/README.md`](f_lane_three_time_moment_force_20261201_v1/README.md) 和图展示一个显式 two-state 解析构造：`U0(R=2,3)=(0.35,0.46)`、`q_true(T=5)=0.05`，两种半径的 `r/v` 仅加减 `1e−7` 作为**确定性算术框**。将候选 `q_U=0.05,0.10,0.25,1,4,20` 扫描后，force interval 宽度依次为 `0.02445, 0.04513, 0.08555, 0.19154, 0.38801, 0.77874`；真值 `0.11` 落在所有合成区间内。松的 `q_U=20` 已给出约 `[-0.3066,0.4722]` 的无信息宽界，体现 overlap receipt 对功效的约束。两项负控为不一致的一、二阶矩以及错 radius stencil；合成场景 P/V/F/A=`8/6/0/2`。定向 `tests/test_wilson_f_lane_three_time_moment_force.py` 为 **7 passed**，`py_compile` 和 `git diff --check` 通过；诊断 source hashes **3/3**、artifact hashes **5/5** 匹配。图文明确标出它们不是统计 CI 或 coverage 校准。
+
+![F-lane 三时刻矩给出的 conditional force interval](f_lane_three_time_moment_force_20261201_v1/force_interval_vs_q_upper.png)
+
+数值实现以 binary64 `nextafter` 外扩，但 Python/libm 的 `log/sqrt` 不保证跨平台正确舍入，故本 helper 和图**不是**任意精度实数区间证明；输入端点也必须已分别包住真实比值。图上 toy 的 truth containment 仅验证这个 two-state 解析 fixture 和代码路径。物理生产分母仍 `1/0/0/1`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、Wilson C/F=`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+**下一步**：如有经授权且可校验的 source package，绑定每个 `R=2,3` 的正 forward `C5,C6,C7` 原始数组、配置/链 IDs 与 estimator；只按同 estimator 的 matched `N_t=16/32` receipt 修正后构造四个 ratio 的联合区间，并在既定 F-family alpha ledger 内同时认证 `r/v` 与 `q_U(T=5)`。随后并列报告本 cross-check 区间、primary nonlinear joint-fit 区间、precision/error-budget 剩余量和完整 P/V/F/A；独立 reviewer 核对同路径及正谱 premise。任一 source、coverage、Nt correction 或谱 premise 缺失即弃权，不以合成矩框或文献静态力替代。

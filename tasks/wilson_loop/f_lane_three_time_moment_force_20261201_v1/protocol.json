@@ -1,0 +1,229 @@
+{
+  "data_access": "No Wilson files, sealed inputs, GPU, or QUDA were read.",
+  "floating_point_note": "The helper pads binary64 operations with nextafter; Python/libm elementary-function rounding is platform-dependent, so this artifact is a numerical cross-check and not a formal real-arithmetic interval certificate.",
+  "formula": {
+    "energy": "U0=-log(x0); force interval is [L_U3-U2, U_U3-L_U2] for radii (2,3)",
+    "ground_weight": "eta >= 1/(1+q_U)",
+    "moments": "r=C6f/C5f=E_w[x], v=C7f/C5f=E_w[x^2], x=exp(-U_n), w_n proportional to A_n exp(-5 U_n)",
+    "node_bounds": "max(r, v/r) <= x0 <= r + sqrt((1-eta)/eta * (v-r^2))"
+  },
+  "lane_status": "GROUND_STATE_FORCE_UNCERTIFIED",
+  "negative_controls": [
+    {
+      "denominator": "1/0/0/1",
+      "scenario": "first_second_moment_inconsistent",
+      "status": "ABSTAIN_INCONSISTENT_FIRST_SECOND_MOMENT_BOX"
+    },
+    {
+      "denominator": "1/0/0/1",
+      "scenario": "wrong_radius_stencil",
+      "status": "ABSTAIN_WRONG_STENCIL_RADII"
+    }
+  ],
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "reason": "no raw positive Wilson trace, matched Nt correction, simultaneous r/v coverage, q_U receipt, or independent review",
+    "valid": 0
+  },
+  "physical_score": null,
+  "q_upper_scan": [
+    {
+      "contains_two_state_truth": true,
+      "ground_force_lower": 0.09772738052471817,
+      "ground_force_upper": 0.12217464574438332,
+      "ground_node_intervals": [
+        [
+          0.6960930551079282,
+          0.7046885412819975
+        ],
+        [
+          0.6236449861639229,
+          0.6312840822027446
+        ]
+      ],
+      "interval_width": 0.024447265219665143,
+      "q_upper": 0.05,
+      "status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL"
+    },
+    {
+      "contains_two_state_truth": true,
+      "ground_force_lower": 0.086924047573526,
+      "ground_force_upper": 0.1320554504017646,
+      "ground_node_intervals": [
+        [
+          0.6960930551079282,
+          0.7116859441583789
+        ],
+        [
+          0.6236449861639229,
+          0.6381410265655454
+        ]
+      ],
+      "interval_width": 0.04513140282823862,
+      "q_upper": 0.1,
+      "status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL"
+    },
+    {
+      "contains_two_state_truth": true,
+      "ground_force_lower": 0.06582826730046275,
+      "ground_force_upper": 0.15137588691612355,
+      "ground_node_intervals": [
+        [
+          0.6960930551079282,
+          0.7255697156491693
+        ],
+        [
+          0.6236449861639229,
+          0.6517461098142923
+        ]
+      ],
+      "interval_width": 0.0855476196156608,
+      "q_upper": 0.25,
+      "status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL"
+    },
+    {
+      "contains_two_state_truth": true,
+      "ground_force_lower": 0.010587182603801369,
+      "ground_force_upper": 0.20212765812209796,
+      "ground_node_intervals": [
+        [
+          0.6960930551079282,
+          0.7633441149418897
+        ],
+        [
+          0.6236449861639229,
+          0.6887622655029516
+        ]
+      ],
+      "interval_width": 0.1915404755182966,
+      "q_upper": 1.0,
+      "status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL"
+    },
+    {
+      "contains_two_state_truth": true,
+      "ground_force_lower": -0.09150541294489657,
+      "ground_force_upper": 0.2965017884412399,
+      "ground_node_intervals": [
+        [
+          0.6960930551079282,
+          0.8388929135273305
+        ],
+        [
+          0.6236449861639229,
+          0.7627945768802703
+        ]
+      ],
+      "interval_width": 0.3880072013861365,
+      "q_upper": 4.0,
+      "status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL"
+    },
+    {
+      "contains_two_state_truth": true,
+      "ground_force_lower": -0.3065610117476508,
+      "ground_force_upper": 0.47217400494578593,
+      "ground_node_intervals": [
+        [
+          0.6960930551079282,
+          1.0
+        ],
+        [
+          0.6236449861639229,
+          0.9458125156678642
+        ]
+      ],
+      "interval_width": 0.7787350166934368,
+      "q_upper": 20.0,
+      "status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL"
+    }
+  ],
+  "scenario_denominator": {
+    "abstained": 2,
+    "failed": 0,
+    "meaning": "deterministic spectrum/metadata controls only",
+    "planned": 8,
+    "valid": 6
+  },
+  "schema": "wilson-f-three-time-moment-force-diagnostic-v1",
+  "source_hashes": {
+    "tasks/wilson_loop/f_lane_three_time_moment_force.py": "5f22bd04fa797ad746efc61e6c3180f92bae57a3b2c7ff857c476d5b7f5beef5",
+    "tasks/wilson_loop/f_lane_three_time_moment_force_diagnostic.py": "c2d53d6b530367cc71aa146b51f43efa5b227f1e4b575f22385d798040918e3e",
+    "tests/test_wilson_f_lane_three_time_moment_force.py": "f294774eb4507f30605601e4457645d1c2bb47b28e51e4cb252a6a40af8b8412"
+  },
+  "status": "SYNTHETIC_METHOD_DIAGNOSTIC_ONLY",
+  "synthetic_fixture": {
+    "ground_energies_R2_R3": [
+      0.35,
+      0.46
+    ],
+    "interpretation": "The ratio boxes are deterministic +/- epsilon arithmetic fixtures; they are not confidence intervals or finite-Nt-corrected measurements.",
+    "q_true_at_T5": 0.05,
+    "radius_fixtures": [
+      {
+        "C5_C6_C7": [
+          0.1824626406229674,
+          0.12549693138424284,
+          0.08735757332128939
+        ],
+        "amplitudes": [
+          1.0,
+          1.6557725979346156
+        ],
+        "excited_energy": 1.0499999999999998,
+        "excited_to_ground_forward_ratio_at_T5": 0.05,
+        "ground_energy": 0.35,
+        "r_C6_over_C5": 0.6877952163564488,
+        "radius": 2,
+        "v_C7_over_C5": 0.47876964305148445
+      },
+      {
+        "C5_C6_C7": [
+          0.1052717859089439,
+          0.06471370959534993,
+          0.04035839761760888
+        ],
+        "amplitudes": [
+          1.0,
+          2.729907501657212
+        ],
+        "excited_energy": 1.26,
+        "excited_to_ground_forward_ratio_at_T5": 0.05,
+        "ground_energy": 0.46,
+        "r_C6_over_C5": 0.6147298541256329,
+        "radius": 3,
+        "v_C7_over_C5": 0.3833733537352293
+      }
+    ],
+    "ratio_box_half_width": 1e-07,
+    "ratio_boxes": {
+      "r_C6_over_C5": [
+        [
+          0.6877951163564489,
+          0.6877953163564487
+        ],
+        [
+          0.6147297541256329,
+          0.6147299541256328
+        ]
+      ],
+      "v_C7_over_C5": [
+        [
+          0.47876954305148445,
+          0.47876974305148445
+        ],
+        [
+          0.3833732537352293,
+          0.3833734537352293
+        ]
+      ]
+    },
+    "true_ground_force": 0.11000000000000004
+  },
+  "what_this_does_not_establish": [
+    "positive transfer-matrix spectral representation or nonnegative energies for the requested production observable",
+    "same-estimator matched Nt=16/32 thermal correction or q_U coverage",
+    "joint coverage of all four moments at R=2,3 or independent coverage calibration",
+    "force precision, reference-force positivity, GPU/QUDA production, or a physical score"
+  ]
+}
