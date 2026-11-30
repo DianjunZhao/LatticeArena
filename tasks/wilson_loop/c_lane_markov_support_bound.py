@@ -21,8 +21,9 @@ import numpy as np
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUT = ROOT / "results/wilson_loop/c_lane_markov_support_bound_20261125_v1"
-LOOP_LOWER = -1.0 / 3.0
+DEFAULT_OUT = ROOT / "results/wilson_loop/c_lane_markov_support_bound_20261130_v1"
+# For U in SU(3), Re Tr(U)/3 has the sharp range [-1/2, 1].
+LOOP_LOWER = -1.0 / 2.0
 LOOP_UPPER = 1.0
 LANE_ALPHA = 0.025
 FAMILY = 4
@@ -80,7 +81,7 @@ def markov_support_radius(*, blocks: int, gamma_ps_lower: float,
 
 
 def loop_mean_interval(sample_mean: float, score_radius: float) -> tuple[float, float]:
-    """Map the normalized-score radius to the real normalized-trace support."""
+    """Map an [-1, 1] score radius to the sharp SU(3) trace support."""
     if not _finite_real(sample_mean) or not LOOP_LOWER <= sample_mean <= LOOP_UPPER:
         raise ValueError("sample_mean must lie in the normalized SU(3) trace support")
     if not _finite_real(score_radius) or score_radius < 0:
@@ -299,7 +300,7 @@ def run(output: Path) -> dict:
         "status": "CONDITIONAL_ANALYTIC_SENSITIVITY_ONLY",
         "estimand": "finite-T Creutz chi_stout(R=2,T=5), separate from ground-state force",
         "loop_order": ["W(3,6)", "W(2,5)", "W(3,5)", "W(2,6)"],
-        "support_assumption": "each saved-configuration observable is ReTr(U_loop)/3 in [-1/3,1]",
+        "support_assumption": "each saved-configuration observable is ReTr(U_loop)/3 in the sharp SU(3) range [-1/2,1]",
         "normalization_is_a_production_receipt": False,
         "bound": "Paulin corrected arXiv v5 Theorem 3.11 / Eq. (3.25), fixed-score Bernstein with V_f<=1 and C=2",
         "bound_url": "https://arxiv.org/html/1212.2015v5",
@@ -341,13 +342,13 @@ For the selected finite-$T$ Creutz value, ordered loop means are `W(3,6), W(2,5)
 chi = log W(3,5) + log W(2,6) - log W(3,6) - log W(2,5).
 ```
 
-Conditional on each per-configuration measurement being the real normalized SU(3) trace `ReTr(U_loop)/3`, each loop value is in `[-1/3,1]`. Map it to `f=(W-1/3)/(2/3) in [-1,1]`. For the fixed-score saved-configuration chain, Paulin's corrected arXiv v5 Theorem 3.11, Eq. (3.25), with `Var_pi(f)<=1`, centered bound `C=2`, family `F=4`, and lane alpha `0.025`, gives
+For a fundamental SU(3) holonomy with eigenvalues `exp(i a), exp(i b), exp(-i(a+b))`, the normalized real trace is `W=ReTr(U)/3=[cos(a)+cos(b)+cos(a+b)]/3` and its sharp range is `[-1/2,1]`. The lower endpoint is attained by either nontrivial center element `U=exp(±2πi/3) I`; spatial/origin averaging preserves this interval. Map it to `f=(W-1/4)/(3/4) in [-1,1]`. For the fixed-score saved-configuration chain, Paulin's corrected arXiv v5 Theorem 3.11, Eq. (3.25), with `Var_pi(f)<=1`, centered bound `C=2`, family `F=4`, and lane alpha `0.025`, gives
 
 ```text
 L = log(2 F / alpha)
 r_N = [40 L + sqrt((40 L)^2 + 32 gamma_ps L (N + 1/gamma_ps))]
       / (2 gamma_ps N)
-delta_W = (2/3) r_N
+delta_W = (3/4) r_N
 ```
 
 Four simultaneous two-sided mean intervals receive Bonferroni coverage `1-alpha`. Their rectangular box is mapped to a Creutz interval by monotonicity. Any nonpositive loop-mean lower endpoint produces `ABSTAIN`; no log is evaluated outside the positive domain. The rectangle is conservative because it ignores cross-loop covariance. The theorem is conditional on a valid fixed, homogeneous Markov chain and a justified lower bound for the pseudo-spectral gap of the *saved-configuration chain*. Trajectory spacing, an empirical autocorrelation time, or bootstrap draws do not supply that bound. The table uses stationary initialization, the most favorable case; a burn-in/TV correction would consume alpha and widen the interval.
@@ -360,7 +361,9 @@ The 96 planned scenarios cross `N={list(N_GRID)}`, hypothetical `gamma_ps` lower
 
 ![Conditional pseudo-gap interval sensitivity](markov_bound_sensitivity.png)
 
-Even with the largest possible gap lower bound `gamma_ps=1` and the mathematically best possible observed mean floor `1`, the support-only route needs **{best_case_n:,} saved configurations** to meet half-width 0.02. For smaller means, weaker gaps, or nonstationary initialization it needs more. Thus this method is a robust conditional reference and a useful stopping rule, but it does not make the current 100-configuration development preflight confirmatory and is unlikely to replace a calibrated, dependence-aware interval at practical sizes without tighter reviewed variance bounds.
+Even with the largest possible gap lower bound `gamma_ps=1` and the mathematically best possible observed mean floor `1`, the corrected support-only route needs **{best_case_n:,} saved configurations** to meet half-width 0.02. For smaller means, weaker gaps, or nonstationary initialization it needs more. Thus this method is a robust conditional reference and a useful stopping rule, but it does not make the current 100-configuration development preflight confirmatory and is unlikely to replace a calibrated, dependence-aware interval at practical sizes without tighter reviewed variance bounds.
+
+This corrected report supersedes the v1 support interpretation: `[-1/3,1]` is not the sharp SU(3) range. The earlier radius was too small by a factor `9/8`; its inputs and sample-size planning remain only historical artifacts and are not the active Wilson support bound.
 
 Text flow: `saved configuration -> four normalized real loop traces -> four simultaneous Markov mean boxes -> positive-endpoint check -> monotone log propagation -> precision gate or ABSTAIN`. The current schema still lacks the production normalization receipt, saved-chain pseudo-gap receipt, stationary/burn-in receipt, and independent reviewer sign-off; lane status remains `NOT_READY`.
 """

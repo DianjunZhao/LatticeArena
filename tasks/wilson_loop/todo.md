@@ -1440,3 +1440,23 @@ v4 对应的 Wilson 定向回归 **24 passed**；PR #6 最终全套 CPU 回归 *
 这是完整链路 integrity 的 CPU regression，不增加新的数据生成或物理判断。新报告 v5 在 [`f_lane_producer_reader_integration_20261129_v5/README.md`](f_lane_producer_reader_integration_20261129_v5/README.md) 保存修改后的测试源码快照，并沿用相同的真实执行流程：6/6 distinct paths、24/24 cells、168 个直接公式比较、最大误差 `2.22e-16`、gate `0/1 valid`。下一步依旧是获准 open calibration source receipt、真实污染/力参考与独立 review；不得以更严的 synthetic integrity regression 升级 C/F 的 `NOT_READY/UNCERTIFIED`。
 
 新增的 producer-handoff 与 manifest cross-link 定向 tests **27 passed**；PR #6 全套 `python -m pytest -q tests` **626 passed in 99.40 s**，`py_compile` 和 `git diff --check` 通过。v5 的报告回归验证全部 6 条 distinct source paths、源快照和 artifacts；PR 未提供远程 CI checks 或独立 reviewer 记录。
+
+### 2026-11-30 理论依赖复核：SU(3) sharp support、路径块 gap 与 F 污染界
+
+本轮接受用户“自行补全理论规则”的授权，修正 C-lane 一项会使真实有限样本界不保守的支持错误，并给 C/F 记录可选解析依赖和污染桥。没有读取生产或 sealed loops、没有运行 GPU/QUDA。
+
+**C-lane SU(3) 支持域更正。**规范化 fundamental trace `W=ReTr(U)/3` 的精确支持为 `[-1/2,1]`，不是 `[-1/3,1]`。若本征值为 `e^(ia),e^(ib),e^(-i(a+b))`，则 `3W=cos(a)+cos(b)+cos(a+b)`；令 `u=(a+b)/2,v=(a-b)/2`，其未归一化实迹为 `2 cos(u)cos(v)+cos(2u)`，对 v 取最小值后为 `2|cos(u)|^2-2|cos(u)|-1>=-3/2`。上界 3 在 `U=I` 达到，下界 `-3/2` 在 `U=e^(±2pi i/3)I` 达到。线性空间/原点平均保持这个闭区间。对实际空间 stout 的 `(R,T)=(2,5)` 观测，取每个空间 link 为 `D=diag(1,z,z^2)`、时间 link 为循环置换 `S`、`z=e^(2pi i/3)` 且 `DS=zSD`：空间 plaquette 为 I，所以空间 stout 不改 D；矩形 holonomy 给 `W(R,T)=Re(z^(RT))`，于是 `(2,5)` 平均值可在每个方向和起点都等于 `-1/2`。Wilson 有限 beta 的 Haar 密度在此配置邻域为正，因此 `-1/3` 也不是几乎处处有效的界。
+
+已修正 [`c_lane_markov_support_bound.py`](c_lane_markov_support_bound.py) 使用映射 `f=(W-1/4)/(3/4)`，将单一 loop 均值半径从 `(2/3)r_N` 改为 `(3/4)r_N`；旧区间低估 `12.5%`。新解析图文见 [`c_lane_markov_support_bound_20261130_v1/README.md`](../../results/wilson_loop/c_lane_markov_support_bound_20261130_v1/README.md)，planned/valid/failed/abstained=`96/7/0/89`，全为假设敏感度格而非测量；最乐观 `gamma_ps=1`、loop mean floor=1 时，为达到 Creutz half-width `.02` 仍需 `279,574` 个 saved states。报告中的旧 v1-v3 样本量和图保留为历史，不再用作真实 SU(3) support 结论。
+
+finite-dependence/colored empirical-Bernstein scripts 的 `[-1/3,1]` 是生成 Beta-copula 合成样本时**主动截窄的 toy support**，其 `4/3` width 只对该 toy DGP 有效；旧报告把它称为测量的 sharp SU(3) support 不正确。该生成器的 coverage 数仍只能解释为此窄 toy law 的条件结果，不能推广到物理 Wilson observables。后续若用浓缩不等式覆盖任意规范场 loop，须使用真实 width `3/2` 和正确的 affine map，或明确另行证明一个更窄的配置子集/分布支持 receipt。
+
+**共用 path-block gap 替代证明。**对实际 saved-state kernel `P`、平稳律 `pi` 和固定的 nonoverlap path blocks `B_j=(X_(jL+1),...,X_((j+1)L))`，诱导块链 `K_L` 满足 `||K_L^k-Pi_B||_2=||P^((k-1)L+1)-Pi||_2`，所以 `gamma_ps(K_L)=sup_k[1-||P^((k-1)L+1)-Pi||_2^2]/k`。若经审核 `||P^m-Pi||_2<=beta<1`，取 `k=1+ceil((m-1)/L)` 得 `gamma_ps(K_L)>=(1-beta^2)/k`。从初态 `nu_b` 生成一整块的 TV 与 `||nu_b-pi||_TV` 相同；有 L2 warm-start `M` 时烧掉 `b` 块可用 `TV<=M/2*beta^floor(bL/m)`。这能为 C dependence receipt 或 F block-chain dependence receipt提供更短的证明路径，仍须真实 updater、stationarity、保存节奏、初态及固定观测 map；C 的 bootstrap coverage calibration receipt与此 Markov gap是两件事。确定性 cold start 无 warm-start 证明时仍 abstain。同链训练、路径间自适应或跨块随机状态须纳入条件初态/增广 kernel。
+
+数据流图（文字）：`实际链 P/pi 与保存 cadence -> m-step contraction receipt -> 固定路径块 L -> 推导 block gamma_ps 和初态 TV -> C fixed-loop mean / F paired spectral-fit bounds -> 各自 calibration & review gates`。不得把这个定理当作从现有 HMC 配置数、ESS 或 synthetic AR(1) 推得的 gap。
+
+**F-lane 可收紧的代数界（条件候选）。**有限-$N_t$ 正 transfer trace 令每个角点的 log correction `d_j=log(1+q_j+h_j+x_j)`，若 `0<=d_j<=b_j`，Creutz 符号向量按 `(W36,W35,W26,W25)` 为 `c=(-,+,+,-)`，则 `sum c_j d_j` 的矩形最紧界是 `[-(b36+b25), b35+b26]`。若四角都有同一上限 `b`，绝对界为 `2b`，而全角三角不等式用 `4b`；单角 `b_j` 可取 `log(1+q_U+h_U+x_U)`，按 q/h/x 分配时仍保留逐项非负上界。此改进须经 force stencil reviewer 和代码合同复核，当前 force reducer 保持更保守的可审查界，不据此把原有 `1.5/1.5/1.0%` gates 自动放宽。
+
+仅对正前向谱，若总 overlap ratio `Q=sum r_n` 且 gap `Delta_n>=Delta_min`，则 effective-energy 的 forward contamination 满足 `deltaE_q(T)<=log(1+Q*max_(Delta>=Delta_min){exp(-T Delta)(1-exp(-Delta))})`，最大点在 `max(Delta_min,log(1+1/T))`。matched `N_t=16,32` 另有条件式：若乘回 partition function 后 `D_N=Z_N C_N`、`q` 不随 `N_t` 变、热加混合项为正、两批数据有配对共同谱/overlap 且共同真空 gap `epsilon_g>0`，令 `r=exp(-16 epsilon_g)`、`u=(1-D32/D16)/(1-r)`；必须从同源配对比值构造同时上界 `0<=u_U<1`，才可推出 thermal+mixed log increment `<=-log(1-u_U)`。它不拆出 h 与 x，也不控制未建模谱态。以上界仅作用于明确声明的有限时谱 proxy；项目主 estimand 是 **absolute stout ground-state discrete force**，直接 joint-fit estimator 的偏差不能由 Creutz proxy 上界自动认证。需要 estimator-matched simultaneous intervals、遗漏态 bound、正参考力下界和独立审阅后，才能进既定 force 预算。
+
+**后续任务边界。**先修正并审阅 C support 文本及生成器，再对真实 C calibration 必需的 gap/TV 与 MBB coverage 分别收据化；不要重跑相同 toy grid。F 可提交上述 sign-aware envelope 作为新版本纯代数对照，图示四角符号与原/新半宽；必须同时展示其条件假设、planned/valid/failed/abstained 与是否有 production inputs。没有获准 open snapshot、真实 updater/谱和独立 reviewer 前，C 与 F 仍为 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。

@@ -1,0 +1,8 @@
+{
+  "README.md": "39de177d0778f6a80dfd14af0c876e3dd5fa7c9201288b4dcf841d3205bfa074",
+  "markov_bound_sensitivity.png": "b73183db20a31048fcac095ed989a82be4b9e99d9e7a4ef4b53caef376aa688d",
+  "protocol.json": "e8bc13d1cd1a661a9e5db16a24f6c94ee96faeea5df0c2b1650b56fb34ef2312",
+  "required_sample_size.csv": "f0f53d85baabbd12a78461beb625189c9425b6c7fba554f1b40caf47024d9123",
+  "sensitivity_grid.csv": "4e68ddcd92665eaf006b05ca868e56a1d0cdb694746f0ab541cb6aeca0b9ad73",
+  "source_snapshot.py": "edcdde995e7c48fa9dbfa41f2499455b8594a10e512d9c1eab44d4cdd65f6160"
+}

@@ -34,6 +34,8 @@ INVALID_DRAW_LIMIT = 0.01
 HALFWIDTH_TARGET = 0.02
 LOOP_MEANS = np.asarray([0.020, 0.060, 0.035, 0.040], dtype=np.float64)
 LOOP_ORDER = ("W(3,6)", "W(2,5)", "W(3,5)", "W(2,6)")
+# Deliberately narrower synthetic Beta-copula support; the sharp SU(3)
+# support of a physical normalized real trace is [-1/2, 1].
 LOOP_SUPPORT_LOWER = -1.0 / 3.0
 LOOP_SUPPORT_UPPER = 1.0
 LOOP_SUPPORT_WIDTH = LOOP_SUPPORT_UPPER - LOOP_SUPPORT_LOWER
@@ -409,7 +411,7 @@ def run(output: Path) -> None:
         "true_loop_means": LOOP_MEANS.tolist(),
         "true_chi": true_chi,
         "observation_support": {"lower": LOOP_SUPPORT_LOWER, "upper": LOOP_SUPPORT_UPPER,
-                                "basis": "real normalized SU(3) trace lies in [-1/3,1]; the three-direction average preserves this support"},
+                                "basis": "synthetic Beta-copula DGP support, deliberately narrower than the sharp physical SU(3) trace support [-1/2,1]; not a production support receipt"},
         "marginal_family": "affinely transformed Beta(mean=mu_j, concentration=kappa)",
         "concentrations": BETA_CONCENTRATIONS,
         "temporal_process": "stationary moving-average of m+1 iid Gaussian vectors, followed by coordinatewise Gaussian-copula Beta transform; exact m-dependence",
@@ -430,7 +432,7 @@ def run(output: Path) -> None:
         "sample_size_planning": "population-centered optimistic radius calculation; not an achieved-coverage or physical N recommendation",
         "observable_source": {"git_revision": "54f0e97ba85b7f8f724c31d9f9d3512f040583a9",
                                "measure_py_sha256": "5fdee931db8a0b9bc74debb6f8c53e659ec6ccef7a42b0443788db4593e84ef6",
-                               "normalization": "sum ReTr(W) over 3 spatial orientations and volume, divided by 9*volume"},
+                               "normalization": "sum ReTr(W) over 3 spatial orientations and volume, divided by 9*volume; the physical sharp trace support is [-1/2,1], while this synthetic DGP truncates it to [-1/3,1]"},
         "seed_rule": "20261125 + 10000000*kappa_index + 1000000*cross_corr_index + 10000*m_index + replicate; bootstrap adds 50000000 and block length",
         "planned_data_sets": len(BETA_CONCENTRATIONS) * len(LATENT_CROSS_CORRELATIONS) * len(DEPENDENCE_RANGES) * N_REPLICATES,
         "interpretation_limit": "Synthetic coverage is conditional on the exact finite-m dependence graph and declared Beta-copula DGP; it does not estimate physical HMC dependence or authorize production data.",
@@ -460,7 +462,7 @@ def run(output: Path) -> None:
 
 ## Design
 
-The target is the absolute finite-T Creutz quantity with ordered loop means `{list(LOOP_ORDER)}` and synthetic truth `{true_chi:.8f}`. The measured observable averages real traces over three spatial orientations and volume, with division by `9*volume`; each normalized real SU(3) trace lies in `[-1/3,1]`, so the average has the same support. This normalization is verified in `measure.py` at Git revision `54f0e97` (SHA-256 `{protocol['observable_source']['measure_py_sha256']}`). Marginals are affinely transformed Beta distributions with means `{LOOP_MEANS.tolist()}` and concentrations `{list(BETA_CONCENTRATIONS)}`. Four-dimensional Gaussian innovations have latent equicorrelation `{list(LATENT_CROSS_CORRELATIONS)}`. A moving sum of `m+1` innovation vectors, followed by the coordinatewise Gaussian-copula transform, produces a stationary process with exact temporal dependence range `m={list(DEPENDENCE_RANGES)}`. The crossed grid has {len(BETA_CONCENTRATIONS)*len(LATENT_CROSS_CORRELATIONS)*len(DEPENDENCE_RANGES)} cells and {N_REPLICATES} independent datasets per cell (`{protocol['planned_data_sets']}` planned datasets total).
+The target is the absolute finite-T Creutz quantity with ordered loop means `{list(LOOP_ORDER)}` and synthetic truth `{true_chi:.8f}`. The historical measurement map averages real traces over three spatial orientations and volume, with division by `9*volume`; that normalization does **not** imply a `-1/3` lower support. The exact group-theoretic support of each normalized real SU(3) trace, and hence of its average, is `[-1/2,1]`. This synthetic Beta-copula DGP deliberately assigns the narrower interval `[-1/3,1]`; its concentration bounds are conditional on that generator support only and are not a physical Wilson-loop support receipt. The normalization-source identity is recorded in `measure.py` at Git revision `54f0e97` (SHA-256 `{protocol['observable_source']['measure_py_sha256']}`). Marginals are affinely transformed Beta distributions with means `{LOOP_MEANS.tolist()}` and concentrations `{list(BETA_CONCENTRATIONS)}`. Four-dimensional Gaussian innovations have latent equicorrelation `{list(LATENT_CROSS_CORRELATIONS)}`. A moving sum of `m+1` innovation vectors, followed by the coordinatewise Gaussian-copula transform, produces a stationary process with exact temporal dependence range `m={list(DEPENDENCE_RANGES)}`. The crossed grid has {len(BETA_CONCENTRATIONS)*len(LATENT_CROSS_CORRELATIONS)*len(DEPENDENCE_RANGES)} cells and {N_REPLICATES} independent datasets per cell (`{protocol['planned_data_sets']}` planned datasets total).
 
 The selected-proposal block-bootstrap method is the hull of circular moving-block percentile intervals at lengths `{list(BOOTSTRAP_BLOCK_LENGTHS)}`, with {N_BOOTSTRAP} draws per length. The comparison bound uses the known synthetic dependency graph, `chi=m+1`, a distribution-free graph-color Hoeffding radius for each loop mean with support width `4/3`, Bonferroni alpha `{event_alpha:.6f}` per one-sided loop event, and monotone interval propagation through the four logarithms. Under the declared m-dependence and `[-1/3,1]` support, this is a conditional finite-sample coverage route; it is not deployable unless an external source establishes the dependence range.
 

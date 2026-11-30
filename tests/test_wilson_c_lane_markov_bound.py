@@ -49,7 +49,7 @@ def test_required_sample_size_respects_gap_and_mean_floor_ordering():
     best = required_blocks(gamma_ps_lower=1.0, mean_floor=1.0)
     weaker_gap = required_blocks(gamma_ps_lower=0.1, mean_floor=1.0)
     smaller_mean = required_blocks(gamma_ps_lower=1.0, mean_floor=0.5)
-    assert best == 222_616
+    assert best == 279_574
     assert weaker_gap > best
     assert smaller_mean > best
 

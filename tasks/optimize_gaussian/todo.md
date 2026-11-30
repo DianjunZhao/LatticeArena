@@ -1051,3 +1051,17 @@ Optimize 无新物理证据，D04 candidate-blind E-reference、D06 bounded bloc
 Wilson 接着把 producer 自己记录的 raw `manifest / NPZ / lane-contract` 哈希与 consumer 所见的同一 immutable snapshot 逐项相连：现捕获 6 个独立来源路径（producer 与 consumer lane-contract 是分开捕获、内容相同的两个文件），校验 producer manifest 的矩阵/contract hash 和 split，再交给 q/h/x reader。报告 [`../wilson_loop/f_lane_producer_reader_integration_20261129_v5/README.md`](../wilson_loop/f_lane_producer_reader_integration_20261129_v5/README.md) 保存完整 byte flow 与 `24/24` cell、`8` transitions、72 个共享 helper 一致性量，以及独立有限 `N_t` 公式直接复算的 `24/24` cells、`168` 个分量量；raw-byte 篡改在计算前被拒。manifest 三种内部交叉字段即使重新绑定外层 hash 也都被负控拒绝；Wilson 定向 tests 为 **27 passed**，当前 PR #6 全套 CPU suite **626 passed in 99.40 s**。该软件闭环不认证文件作者、exporter 物理约定或物理覆盖率，也没有 production Wilson 输入。
 
 Optimize 的输入合同和两项 comparisons 没改变。D04 candidate-blind E-reference、D06 三臂真实 paired bounded-risk / 依赖校准 / 全成本 receipt、D11 生产 SU(3) operator bytes / RunSpec / independent review 仍未完成；保持 `NOT_READY/UNCERTIFIED`、`physical_score=null` 与 sealed inputs closed。Wilson v4 distinct-source-path diagnostic 后重跑 PR #6 全套 CPU suite 为 **623 passed in 117.76 s**，Wilson 定向测试 **24 passed**；这是 software regression，不提供 Optimize D04/D06/D11 证据，也未触及 GPU/QUDA、生产或 sealed inputs。
+
+### 2026-11-30 理论约束补充：D04 保守拟合检验与 D06 有界配对判别
+
+这轮把能由模型结构确定的统计路线写成可复核的条件结论，不添加 E-chain 或 solver 观测，也不改用户已选的两项比较、`r_star=10/9`、bounded block-risk estimand 或 D11 四阶 Chebyshev 合同。
+
+**可共享的路径块依赖推导。**若实际 Markov sampler `P` 有平稳分布 `pi`，以固定 nonoverlap 路径长度 `L` 构造 macroblock 链 `K_L`，则 `||K_L^k-Pi_B||_2=||P^((k-1)L+1)-Pi||_2`，从而 `gamma_ps(K_L)=sup_k[1-||P^((k-1)L+1)-Pi||_2^2]/k`。有来源审查的 `m`-step contraction `||P^m-Pi||_2<=beta<1` 允许取 `k=1+ceil((m-1)/L)` 得到 `gamma_ps(K_L)>=(1-beta^2)/k`。因此 D06 的五配置 macroblock `gamma_ps` receipt 可由实际 updater contraction、固定 config→macroblock 映射及附带证明导出；不能由间距、ESS、toy AR(1) 或已有 bootstrap 来填。burn-in 初律若有 L2 warm-start `M`，`b` 个 macroblock 后 `TV<=M/2*beta^floor(bL/m)`；确定性冷起点另需证明。训练先于独立 evaluation 冻结；同链选择须作条件初律或增广链证明。这个替代证明能省去单独拟合 macroblock 转移矩阵，但不创造 updater、`pi`、收缩率或初始 TV 收据。
+
+图文流程：`真实 updater 与平稳律 -> m-step operator-norm receipt -> 固定 5 配置 macroblock -> 推导 gap 与 burn-in TV -> 现有 D06 三臂同块 bounded-risk/cost reducers`。实际 D06 仍需两项 comparator 共用的 configuration/block IDs、冻结候选与 RNG、失败全计入、独立审阅 hash。
+
+**D04 GOF 的纯理论保守备选。**给定主窗选出的 `d` 维观测向量、真正已知的协方差 `Sigma`、高斯噪声和模型包含真实均值时，全球最小化 GLS 残差 `Q_min=min_theta (y-m(theta))^T Sigma^-1 (y-m(theta))` 满足 `Q_min<=Z^T Z~chi2_d`；因此 `p_conservative=P(chi2_d>=Q_min)` 是超均匀的有限样本检验。使用完整数据维数 `d`，不扣拟合参数数，通常比常规 `d-p` GOF 更保守。只有认证到全局最小值或其有效下界时该 `p` 才保守；当前三起点局部 least-squares 不能自动提供此保证。现 reader 的 covariance 来自有限相关配置样本再 shrink/floor，也不满足“已知 Sigma + Gaussian”的前提；这个结论不能替当前 `gof_p_approx` 取得 reference pass。它只能作为未来经审阅的已知协方差/全局优化方案或独立 calibration 对照；否则继续使用预冻结 nested/block calibration，保留所有 refit 失败分母。
+
+**D06 风险阈值的等价有界 contrast。**若每个 paired block 的冻结 loss `X_b,c, X_b,W` 均在 `[0,1]`，定义 `D_b,c=X_b,c-(10/9)X_b,W`，则 `D_b,c` 落在 `[-10/9,1]`，且在 `R_W=E[X_W]>0` 时，`R_c/R_W>10/9` 等价于 `E[D_c]>0`。这给 Markov path-block Bernstein 一个不除以随机小分母的判别式：对两 comparator 做总 alpha 分配、同时给 `E[D_c]` 正 LCB，并给 `R_W` 正 LCB。它保持同一个最小改善门，但推断统计量不同于合同目前的跨 block-length ratio-hull；在修改合同版本并完成覆盖校准、失败/零风险处理审阅前，只列为候选敏感度路线，不能替代现行判定。
+
+**下一位实施者与状态。**先取得 open、候选盲 E-chain snapshot，核对 source/sink 与 PP/A4P fold，再选择已知协方差是否真可提供；否则对估计 covariance 的 GOF 做独立校准。D06 先接实际三臂 paired producer 和 full cost ledger；若想用 `D_c` 直接界而非 ratio hull，单独建预注册版本和图文覆盖诊断。D11 的 `H` 谱界和 Bernstein 四阶正性已由源码审计给出条件证明，SU(3) provenance、RunSpec 与成本仍属经验收据。当前所有这些替代理论都不生成物理数据或授权；D04/D06/D11 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
