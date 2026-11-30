@@ -1075,3 +1075,11 @@ Optimize 的输入合同和两项 comparisons 没改变。D04 candidate-blind E-
 这只核验有限状态矩阵代数和当前实现的路径索引；不估计 HMC/Optimize chain 的 `pi`、contraction `beta`、初始律或 burn-in。D06 仍须获准同快照、固定五配置 macroblock 映射、真实 updater/stationarity/contraction 与初始 TV receipts，再接入三臂 trainable-W / same-budget SLSQP / degree-4 Chebyshev 风险及完整成本账本。D04 candidate-blind E-reference/独立 GOF calibration、D11 生产 SU(3) provenance/RunSpec/review 仍缺；两个比较、bounded block-risk estimand 与 `r_star=10/9` 不变。Optimize 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
 
 完成本轮改动后 PR #6 工作树全套 `PYTHONDONTWRITEBYTECODE=1 python -B -m pytest -q -p no:cacheprovider tests` 为 **639 passed in 101.52 s**；path-block 与 Wilson envelope 定向用例 **13 passed**，两个新报告 artifact hashes 分别 **9/9** 匹配，`py_compile` 与 `git diff --check` 通过。全套回归只证明 CPU 软件兼容性，不关闭 D04/D06/D11。
+
+### 2026-11-30 ILDG/JLDG exact-geometry catalog check
+
+扩展 Pion 来源审计时查询了 JLDG/ILDG 公布的 QCDml facet catalog：用目录的 `size=16/16/16/16` 格式调用 ensemble 查询 API，结果是空数组；catalog 当前列出的 size facet 也不含该几何。查询只读取 ensemble metadata，没有拉取配置文件。可从[JLDG 数据目录](https://www.jldg.org/ildg-data/index.html)进入[facet catalog](https://www.jldg.org/facetnavi/)复核。这是对该目录的可重复覆盖证据，不是“全球无此 ensemble”的证明。
+
+对 Optimize 的影响是缩小了找到兼容 S16T16 source 的已审目录范围，但 D04 还需要同快照 `kappa=0.14` 的 PP/A4P correlators 与 candidate-blind E-reference；D06 要配对三臂与实际 chain/block receipts；D11 要 production SU(3) links/operator provenance。仅凭 catalog metadata 或另一个几何/作用量都不能填这些 receipt。文字诊断：`catalog query (one exact geometry) -> 0 candidate records -> source gate 1/0/0/1 -> no raw bytes consumed -> D04/D06/D11 remain NOT_READY/UNCERTIFIED`。没有访问 sealed split 或改变两项比较、bounded block-risk estimand、`r_star=10/9`、`physical_score=null`。
+
+同一轮只读扫描 canonical project checkout 的 `.cache` 目录结构：扫描到的唯一任务缓存目录是 `.cache/pion_projection/propagators/`，该目录在四层文件清单中无文件；没有 `.cache/optimize_gaussian/`。因此 Optimize 当前 host 未发现缓存的 correlator/reference/solver bytes，计划 source gate 仍为 `1/0/0/1`。这是本地路径盘点，不证明其他挂载点或公开 archive 均不存在，也没有尝试读取 sealed bytes、生成 synthetic replacement 或启动训练；D04/D06/D11 与两项 comparison 维持原合同及 `NOT_READY/UNCERTIFIED`。
