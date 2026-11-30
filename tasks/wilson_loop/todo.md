@@ -1712,7 +1712,7 @@ C lane 新增 moment 一致性守门：若输入违反 `mean(f²)>=mean(f)^2`，
 
 与上一节的 Kogut/149-config 条目相比，这是**第二个历史来源线索**，不能先验合并为同一 ensemble 或独立 ensemble。`OSU-Q60a` 的 80/100-config 论文可能描述同一存档数据集的不同读取子集，但现无逐配置 ID、trajectory/update 数、archive manifest 或 checksum，故连首批 80 是否逐字节包含于首批 100 也没有在本任务中验证。不能从名称、样本数或论文重复引用推断逐配置配对。
 
-历史 archive endpoint 是论文里的 `http://qcd.nersc.gov/`；本机当前无法解析该旧主机，且本轮没有获得公开 mirror、raw file URL、checksum 或边界条件 receipt。因此候选清单更新为：`geometry-compatible Nt32 metadata leads=2 (Kogut/149, OSU-Q60a/first-100; relation unresolved); geometry-confounded Nt32=1 (32^4); exact JLDG Nt32 records=61, all action/flavor-incompatible; current-host verified raw packages=0; periodic-boundary receipts=0`。这是文献/目录线索数，不是生产样本数；不得把两个候选的配置数相加作 `N_cfg`。
+历史 archive endpoint 是论文里的 `http://qcd.nersc.gov/`；本机当前无法解析该旧主机，且本轮没有获得公开 mirror、raw file URL、checksum 或边界条件 receipt。因此候选清单更新为：`geometry-compatible Nt32 bibliographic records=3 (Kogut/149; OSU-Q60a/80-or-100; Kilcup et al./221; cross-record identity unresolved); geometry-confounded Nt32=1 (32^4); exact JLDG Nt32 records=61, all action/flavor-incompatible; current-host verified raw packages=0; per-file periodic-boundary receipts=0`。这些是文献/目录记录，不是独立 ensemble 数或生产样本数；不得把不同论文的 80/100/149/221 相加作 `N_cfg`。
 
 文本诊断：
 
@@ -1728,3 +1728,24 @@ hep-lat/0305016 §2 + [18]
 ```
 
 **下一执行者：**先用只读、公开渠道追踪 `OSU-Q60a` 的 exact archive label、原始生成论文和可能的公开 mirror；明确记录每个 URL 的可访问状态及是否有 manifest / IDs / checksums / BC。再追踪同 `N_s=16,β=6.0`、Wilson plaquette 的 `N_t=16` quenched package，并核对 periodic BC 和 action normalization。若 OSU-Q60a 与 Kogut/149 有共同 config IDs，按可证 identity 设计跨来源去重与 paired bootstrap；否则依 source metadata 冻结 independent-stream covariance；若身份关系仍未知，报告两套来源敏感性结果或弃权，不做隐式配对。任何 bytes 获得前继续不启动 C/F measurement；拿到 bytes 后先独立校验 reader、hash 和时间/方向 convention，再导出四角 `3x3 C_ij`、共同正谱、`q_U`、含 thermal+mixed 的 `u_U=H/D` 同时界、正 reference-force 下界和 lane-specific error budget。所有图或文本流程须同时列 planned/valid/failed/abstained 与 source receipts；raw source gate 未通过时分母仍为 `1/0/0/1`，C/F 不升级。
+
+### 2026-12-01 OSU-Q60a 生成论文给出 quenched β=6.00 配置数
+
+追到候选生产组的原始公开论文：[Kilcup, Pekurovsky & Venkataraman, arXiv:hep-lat/9609006](https://arxiv.org/abs/hep-lat/9609006)。其 §2 表 2 将 continuum-extrapolation 的 quenched `β=6.00` 行列为 `16^3×32`、`N_config=221`、staggered valence `m_q=0.01..0.04`；§2 另说明该研究的 correlator 计算使用空间和时间周期边界，并在时间方向复制格点。它支持一个与 F 所需空间几何、时间长度、β 和 quenched flavor 相符的 Kilcup-group **producer metadata** 候选，也补齐了 OSU-Q60a 文献取回 80/100 子集之外的 published count。该论文没有写明此行的 gauge action；Wilson gauge-action 元数据来自后来明确标注 `OSU-Q60a` 的 Chiu–Hsieh 论文，二者之间仍无 per-config ID / checksum 可作 byte-level 等同证明。
+
+这条记录不证明该 221-config ensemble 就是后续论文从 Gauge Connection 读取的 `OSU-Q60a`：原论文没有使用该 archive label，也未列出逐配置 ID、trajectory/update 序号、文件校验和；时间复制是该项 correlator 分析步骤，论文级周期边界说明也不能代替原始 gauge-file header 的 BC receipt。并且该论文分析的是 `B_K` staggered matrix elements，不是当前 F estimator 所需 Wilson-loop basis 的 `3×3 C_ij`、stout kernel、共同正谱或 static-force 数据。故只能形成“Kilcup β6 / 16³×32 / 221”第三条书目记录，与 OSU-Q60a 80/100 及 Kogut/149 的 identity 关系均保持 unresolved。
+
+新增文本诊断：
+
+```text
+hep-lat/9609006 Table 2 -> quenched beta=6.00 / 16^3x32 / 221 metadata
+  -> same producer group as the later OSU-Q60a archive citation
+  -> Wilson gauge action is supported by the later OSU-Q60a paper, not this table
+  -> archive-label / config-ID / checksum equivalence not shown
+  -> periodic BC appears as analysis setup, not a captured per-file receipt
+  -> 221 is not additive to the later 80/100 reads
+  -> no Wilson-loop 3x3 C_ij or F spectrum/contamination arrays
+  -> F raw-source gate remains P/V/F/A=1/0/0/1; no fit; UNCERTIFIED
+```
+
+接手时应将原论文的 `N_config=221` 作为待核对的 ensemble 总数候选，而不是声称 archive 当前包含 221 个可下载文件。若以后可在已有授权通道取得 manifest，先用 configuration sequence IDs 与 80/100 引用作集合关系核验，并检查是否确为同一生成算法、边界和更新间隔；身份未闭合前仍按不同来源情景做敏感性或 abstain。历史 NERSC 文档还说明当时 Gauge Connection 可按 ensemble file catalog 批量下载，但其流程使用登录 token/注册账号；当前 `qcd.nersc.gov` 对网页工具不可访问，本机 DNS 也失败。本任务没有注册账户、使用凭据或发信；不得把历史 API 说明当作现今服务可用性或数据授权证明。
