@@ -1258,6 +1258,16 @@ LCB_exact >= LCB_observed - (1+r_star) epsilon_num - epsilon_float64.
 
 这修复的是有界分数数值误差进入 IUT 下界的确定性传播；不构造 `epsilon_num` receipt、不提供 coverage、也不认证实际 score arithmetic。实际误差若是 per-arm 异质上界，应按 `epsilon_c + r_star*epsilon_W` 替换共同上界公式；验证源仍须绑定 raw q、loss map、排序后的三臂 macroblock IDs、失败标记与完整拟合/恢复分母。D06 两个用户指定基线、`r_star=10/9`、bounded estimand、原始风险比 estimand 和其 coverage gate 均保持独立；物理状态仍 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
 
+### 2026-11-30 D04 known-R matrix-normal / Hotelling-F CPU follow-up
+
+实现了条件方法 helper [`d04_matrix_normal_hotelling.py`](d04_matrix_normal_hotelling.py)、可复现模拟 [`d04_hotelling_known_r_diagnostic.py`](d04_hotelling_known_r_diagnostic.py) 和[图文报告](d04_hotelling_known_r_20261130_v4/README.md)。helper 对 `X∈R^(n×d)` 与事前固定 `R` 计算 GLS 均值和未正则化 `S`，仅在 `n>d`、`R`/`S` 严格正定时返回 `d(n−1)/(n−d) F_{d,n−d}(1−alpha)` cutoff；不会将估计的 `R`、shrinkage 或伪逆静默当成 exact 路径。主 D04 PP/A4P reader 和当前主拟合器未替换。
+
+**图 1 左：条件覆盖模拟。** 每个情景计划/有效/失败/弃权为 `2500/2500/0/0`，`n=24,d=3,alpha=.05`；点为经验覆盖，横线为 Wilson 95% Monte Carlo 区间，红虚线为名义 95%。`R=I` 正确已知时为 `2373/2500=94.92% [93.99%,95.71%]`；真实 AR(1) `rho=.65` 且正确已知 `R` 时为 `2395/2500=95.80% [94.94%,96.52%]`。错把同一 AR(1) 当 `R=I` 时只有 `851/2500=34.04% [32.21%,35.92%]`；用同面板估计 `rho` 后仍套 exact cutoff 为 `2073/2500=82.92% [81.39%,84.34%]`。经同一 AR(1) 行变换的标准化 elementwise t5/t3 创新分别为 `95.68% [94.81%,96.41%]` 与 `95.20% [94.29%,95.97%]`：这两个特定负控没有表现欠覆盖，不支持把“重尾一定欠覆盖”写成普遍结论，也不证明其他重尾/依赖情形有效。每个 MC 区间只量化有限模拟误差，不覆盖方法误设偏差。
+
+**图 1 右：两态质量投影示例。** 使用当前 reader 的 27 维 periodic PP-even/A4P-odd 两态设计，在人工 `n=64`、已知 AR(1) `rho=.4` 样本上对 `m0∈[.001,.8]` 共 161 点扫描，每个 `m0` 再 profile 55 个有序 `m1` 网格点和无约束线性振幅。真实 `m0=.31` 落在 accepted 网格中；Hotelling cutoff 为 `82.2650`，accepted ground-mass grid hull 是 `[.001,.4005]`，最低端 `.001` 仍被接受；另有一个独立 profile 的 `m0=0` 候选其 quadratic form 在椭球内，直接构成该 toy 的零质量可行 witness，因此**没有正下界**。这是有限 nuisance-grid hull 与数值可行 witness，不是连续参数域的全局证明；不得把 `.001` 当物理置信下限。source SHA-256 为 **4/4**、artifact SHA-256 为 **7/7** 匹配；新回归 **9 passed**，脚本 `py_compile` 通过。
+
+文字流程：`candidate-blind E-chain -> independently establish fixed known R + matrix-normal/separable Sigma + fixed support -> unregularized Hotelling-F mean ellipsoid -> ordered PP/A4P model profile -> continuous global mass envelope -> independent review`。本轮只完成公式 reducer、有限样本网格负控和图文传播；未完成的是连续域全局 profile 证书、E-chain 中矩阵正态/`R` 假设的独立 receipt，以及现有 shrinkage/local-fit 流程与 exact ellipsoid 的一致性验证。若任何 exact 条件无独立证据，退回 nested calibration，不授予 D04 reference pass。Optimize 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
+
 ### 2026-11-30 PR #6 回归收口
 
 本轮 D06 数值误差修正与 Wilson C moment 一致性/同路径 U2、F 覆盖账本修改后，D06/C/F 定向 CPU suite **32 passed**，PR #6 全仓 `tests` **728 passed in 101.50 s**；相关诊断包的源哈希和 artifact 哈希均逐项匹配，`py_compile` 与 `git diff --check` 通过。D06 boundary-null 仍由 v2 文本表记录；C 新增 `ABSTAIN_PROJECTED_MOMENT_INCONSISTENT` 与完整六事件 `6/0/0/6` 弃权行，见 Wilson TODO 和 C v3 报告。以上是 CPU/source 算术校验，不是 D04/D06 物理证据、数值误差 receipt 或真实链 coverage。Optimize 两个对比（trainable-W vs same-budget SLSQP 与 degree-4 Chebyshev）、bounded block-risk estimand 及 `physical_score=null` 状态不变；下一步等待 candidate-blind E-reference、逐臂 numerical-error receipt、paired macroblock/gap/TV 与真实 cost 数据，再作独立 review，sealed data closed。
