@@ -1705,3 +1705,26 @@ C lane 新增 moment 一致性守门：若输入违反 `mean(f²)>=mean(f)^2`，
 文字诊断：`DESY historical entry + hep-lat/9703010 -> 16^3x32 / beta6 / nf0 / Wilson-action metadata hit -> compatible F geometry candidate -> no per-config IDs, trajectory/update spacing, checksums, raw URL, boundary receipt or C_ij bytes -> raw F-source gate P/V/F/A=1/0/0/1 -> no fit/bootstrap -> F=GROUND_STATE_FORCE_UNCERTIFIED`。候选库存可读作：`metadata-compatible Nt32=1; geometry-confounded Nt32=1 (32^4); current JLDG exact Nt32=61 but 61/61 action/flavor-incompatible; verified raw byte package=0`。这些是目录/论文条目计数，不是物理测量样本数；production denominator 不增加。
 
 **下一执行者：**优先只读追踪 hep-lat/9703010 脚注 [10] / DESY 的 149-config Kogut package 是否有公开、可下载且带文件清单的副本；如果线索只能依赖旧页面中的联系人，不发信，也不把“历史共享”当当前下载授权。并行核对 `N_t=16` 来源的同 action/β/`N_s=16`、周期边界与 raw-byte identity。找到 bytes 后先锁定两个 ensemble 的实际重叠/独立关系和 source SHA-256，再按已冻结方案导出四个 stout corners 的完整 `3x3 C_ij(R,T)`、`R=2,3,T=3..7`；严格按适用的 paired 或 independent-stream resampling/协方差路径分析，不以相同 `N_cfg` 假设配对。仍须单独生成共同正谱、`q_U`、combined `H/D` 的同时污染界、正 reference-force 下界及统计/模型预算 receipts。若 package 不可公开取得或任一 source/BC 字段无法核验，停止数据门并保留 `P/V/F/A=1/0/0/1`；不重跑合成扫描，不改 `N_t=16/32` 几何要求，C/F 仍 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-01 F-lane 识别到 OSU-Q60a 历史 archive ID
+
+又找到一个 `N_s=16,N_t=32,β=6.0` 的 quenched Wilson 元数据候选：[Chiu & Hsieh, hep-lat/0305016](https://arxiv.org/abs/hep-lat/0305016) §2 写明其从旧 Gauge Connection 仓库取回 `OSU-Q60a` 的前 100 个 gauge configurations；该文摘要与 §2 均说明 Wilson gauge action、`β=6.0`、`16^3×32`。文中脚注将 ensemble 的产生归于 G. Kilcup、D. Pekurovsky、L. Venkataraman。另一篇独立论文 [Becirevic et al., Phys. Lett. B 611 (2005)](https://doi.org/10.1016/j.physletb.2004.07.053) 报告从 Gauge Connection 使用同一 `OSU Q60a` 标签下的前 80 个配置，给出 `β=6.0`、`V=16^3×32`。这些相互吻合的引用增强了“确有该 named ensemble”的元数据可信度，但不是原始文件清单或 bytes 的核验。
+
+与上一节的 Kogut/149-config 条目相比，这是**第二个历史来源线索**，不能先验合并为同一 ensemble 或独立 ensemble。`OSU-Q60a` 的 80/100-config 论文可能描述同一存档数据集的不同读取子集，但现无逐配置 ID、trajectory/update 数、archive manifest 或 checksum，故连首批 80 是否逐字节包含于首批 100 也没有在本任务中验证。不能从名称、样本数或论文重复引用推断逐配置配对。
+
+历史 archive endpoint 是论文里的 `http://qcd.nersc.gov/`；本机当前无法解析该旧主机，且本轮没有获得公开 mirror、raw file URL、checksum 或边界条件 receipt。因此候选清单更新为：`geometry-compatible Nt32 metadata leads=2 (Kogut/149, OSU-Q60a/first-100; relation unresolved); geometry-confounded Nt32=1 (32^4); exact JLDG Nt32 records=61, all action/flavor-incompatible; current-host verified raw packages=0; periodic-boundary receipts=0`。这是文献/目录线索数，不是生产样本数；不得把两个候选的配置数相加作 `N_cfg`。
+
+文本诊断：
+
+```text
+hep-lat/0305016 §2 + [18]
+  -> archive name OSU-Q60a / first 100 / producers identified
+  -> quenched Wilson, beta=6.0, 16^3x32 metadata pass
+  -> independent paper mentions first 80; overlap with 100 unverified
+  -> no current raw URL, manifest, per-config IDs, checksums, or BC receipt
+  -> compare with Kogut/149 lead, but do not merge or pair from counts
+  -> raw F-source gate P/V/F/A=1/0/0/1
+  -> no 3x3 matrix read, no fit, F=GROUND_STATE_FORCE_UNCERTIFIED
+```
+
+**下一执行者：**先用只读、公开渠道追踪 `OSU-Q60a` 的 exact archive label、原始生成论文和可能的公开 mirror；明确记录每个 URL 的可访问状态及是否有 manifest / IDs / checksums / BC。再追踪同 `N_s=16,β=6.0`、Wilson plaquette 的 `N_t=16` quenched package，并核对 periodic BC 和 action normalization。若 OSU-Q60a 与 Kogut/149 有共同 config IDs，按可证 identity 设计跨来源去重与 paired bootstrap；否则依 source metadata 冻结 independent-stream covariance；若身份关系仍未知，报告两套来源敏感性结果或弃权，不做隐式配对。任何 bytes 获得前继续不启动 C/F measurement；拿到 bytes 后先独立校验 reader、hash 和时间/方向 convention，再导出四角 `3x3 C_ij`、共同正谱、`q_U`、含 thermal+mixed 的 `u_U=H/D` 同时界、正 reference-force 下界和 lane-specific error budget。所有图或文本流程须同时列 planned/valid/failed/abstained 与 source receipts；raw source gate 未通过时分母仍为 `1/0/0/1`，C/F 不升级。
