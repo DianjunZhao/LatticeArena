@@ -6,6 +6,9 @@ from tasks.optimize_gaussian.d04_matrix_normal_hotelling import (
     fit_known_row_covariance,
     profile_candidate_grid,
 )
+from tasks.optimize_gaussian.d04_hotelling_known_r_diagnostic import (
+    _profile_mass_diagnostic,
+)
 
 
 def test_known_r_hotelling_uses_gls_center_scatter_and_f_cutoff():
@@ -86,3 +89,19 @@ def test_profile_grid_rejects_invalid_mass_order_and_shape():
         profile_candidate_grid(region, [0.2, 0.1], means)
     with pytest.raises(ValueError, match="candidate mean grid"):
         profile_candidate_grid(region, [0.1, 0.2], np.zeros((2, 1, 3)))
+
+
+def test_d04_synthetic_zero_mass_witness_is_explicit_and_replayed():
+    summary, _, _ = _profile_mass_diagnostic()
+    witness = summary["zero_mass_feasible_witness"]
+
+    assert witness["ground_mass"] == 0.0
+    assert witness["inside_ellipsoid"] is True
+    assert witness["quadratic_form"] == pytest.approx(
+        summary["zero_mass_feasible_grid_witness_q"], rel=1e-12, abs=1e-10,
+    )
+    assert witness["quadratic_form"] < witness["quadratic_cutoff"]
+    assert len(witness["linear_amplitudes"]) == 8
+    assert np.isfinite(witness["linear_amplitudes"]).all()
+    assert "exactly zero" in summary["lower_mass_projection_from_witness"]
+    assert "no directed-rounding certificate" in witness["arithmetic_scope"]

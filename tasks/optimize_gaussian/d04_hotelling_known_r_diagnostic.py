@@ -23,7 +23,7 @@ from tasks.optimize_gaussian.d04_matrix_normal_hotelling import (
 
 TASK_DIR = Path(__file__).resolve().parent
 ROOT = TASK_DIR.parents[1]
-DEFAULT_OUT = TASK_DIR / "d04_hotelling_known_r_20261130_v4"
+DEFAULT_OUT = TASK_DIR / "d04_hotelling_known_r_20261130_v5"
 N_REPLICATES = 2500
 N_ROWS = 24
 N_FEATURES = 3
@@ -233,8 +233,10 @@ def _profile_mass_diagnostic() -> tuple[dict[str, object], list[dict[str, object
 
     # A single feasible boundary witness is sufficient to prove that this
     # synthetic ellipsoid has no strictly positive lower-mass projection.
+    zero_excited_grid = np.linspace(0.08, 1.8, nuisance_count)
     zero_candidates = np.empty((1, nuisance_count, d), dtype=float)
-    for excited_index, excited_mass in enumerate(np.linspace(0.08, 1.8, nuisance_count)):
+    zero_amplitudes = np.empty((nuisance_count, amplitudes.size), dtype=float)
+    for excited_index, excited_mass in enumerate(zero_excited_grid):
         model_design, model_labels = reader._design(
             np.array([0.0, excited_mass]), nstates=2, tmin=2,
         )
@@ -244,9 +246,18 @@ def _profile_mass_diagnostic() -> tuple[dict[str, object], list[dict[str, object
         profiled_amplitudes, *_ = np.linalg.lstsq(
             whitened_design, whitened_center, rcond=None,
         )
+        zero_amplitudes[excited_index] = profiled_amplitudes
         zero_candidates[0, excited_index] = model_design @ profiled_amplitudes
     zero_profile = profile_candidate_grid(region, [0.0], zero_candidates)
     zero_mass_q = float(zero_profile["profile_quadratic"][0])
+    witness_index = int(np.argmin([
+        region.statistic(candidate) for candidate in zero_candidates[0]
+    ]))
+    witness_mean = zero_candidates[0, witness_index]
+    witness_q = region.statistic(witness_mean)
+    witness_inside = bool(witness_q <= region.quadratic_cutoff)
+    if not np.isclose(witness_q, zero_mass_q, rtol=1e-12, atol=1e-10):
+        raise ArithmeticError("explicit zero-mass witness does not reproduce profiled Q")
 
     profile = profile_candidate_grid(region, mass_grid, candidate_means)
     interval = profile["grid_interval"]
@@ -267,6 +278,20 @@ def _profile_mass_diagnostic() -> tuple[dict[str, object], list[dict[str, object
         "zero_mass_feasible_grid_witness_q": zero_mass_q,
         "zero_mass_feasible_grid_witness_inside_ellipsoid": bool(
             zero_mass_q <= region.quadratic_cutoff
+        ),
+        "zero_mass_feasible_witness": {
+            "ground_mass": 0.0,
+            "excited_mass": float(zero_excited_grid[witness_index]),
+            "linear_amplitudes": zero_amplitudes[witness_index].tolist(),
+            "quadratic_form": witness_q,
+            "quadratic_cutoff": float(region.quadratic_cutoff),
+            "inside_ellipsoid": witness_inside,
+            "replay": "fixed candidate mean evaluated by HotellingRegion.statistic; no local mass optimizer is used for this witness",
+            "arithmetic_scope": "binary64 numerical feasibility witness with a large cutoff margin; no directed-rounding certificate",
+        },
+        "lower_mass_projection_from_witness": (
+            "exactly zero for this toy's m0>=0 parameter domain if the displayed candidate satisfies Q<=cutoff"
+            if witness_inside else "not established"
         ),
         "positive_lower_mass_bound_identified_by_grid": bool(
             np.any(profile["accepted"]) and not profile["accepted"][0]
@@ -338,7 +363,7 @@ def build(output: str | Path = DEFAULT_OUT) -> Path:
         raise FileExistsError(f"refusing to overwrite existing D04 report: {out}")
     out.mkdir(parents=True)
     protocol = {
-        "schema": "d04-known-r-hotelling-synthetic-diagnostic-v1",
+        "schema": "d04-known-r-hotelling-synthetic-diagnostic-v2",
         "purpose": "conditional CPU method screen; no physical E-chain gate",
         "coverage": {
             "replicates_per_scenario": N_REPLICATES,
@@ -361,7 +386,7 @@ def build(output: str | Path = DEFAULT_OUT) -> Path:
             "row_covariance": "known stationary AR(1), rho=0.4",
             "grid": "161 ground masses in [0.001,0.80]; 55 ordered excited masses per ground mass",
             "amplitude_profile": "unconstrained weighted least squares",
-            "claim_boundary": "finite grid hull only; no continuous global optimizer/certificate",
+            "claim_boundary": "finite grid hull only; explicit feasible m0=0 point resolves the lower projection for this toy, but no continuous upper endpoint or full accepted-set certificate",
         },
         "hotelling_cutoff": "d*(n-1)/(n-d)*F_{d,n-d}(1-alpha)",
         "no_regularization": True,
@@ -387,9 +412,11 @@ def build(output: str | Path = DEFAULT_OUT) -> Path:
         "three assumption-failure controls. Bars show Wilson 95% Monte Carlo intervals and the horizontal axis " \
         "includes the nominal 95% line. The right panel profiles the current two-state periodic PP-even/A4P-odd " \
         "mean model over a finite ordered-mass grid and unconstrained amplitudes; the shaded hull is discrete and " \
-        "is not a continuous global certificate. The lowest-mass grid point is accepted, and a separately profiled " \
-        "m0=0 candidate lies inside the ellipsoid, so the toy has a feasible zero-mass boundary witness and no " \
-        "positive lower bound.\n\n" \
+        "is not a continuous global certificate. The package also records the explicit excited mass, unconstrained " \
+        "linear amplitudes, and quadratic form of one m0=0 candidate. Re-evaluating that fixed candidate inside " \
+        "the ellipsoid is enough to establish that this toy has no positive lower mass bound on its m0>=0 domain; " \
+        "it does not certify the upper endpoint or the full accepted set. This witness uses binary64 evaluation, " \
+        "not directed-rounding arithmetic, and is reported as a numerical method diagnostic.\n\n" \
         "The exact claim requires a fixed known positive-definite row covariance R, matrix-normal rows, unknown " \
         "positive-definite feature covariance, n>d, fixed support, and unregularized full-rank scatter. Same-panel " \
         "rho fitting, wrong R, and t5/t3 innovations are negative controls. The simulation does not establish that " \

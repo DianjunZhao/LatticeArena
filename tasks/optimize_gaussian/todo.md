@@ -1271,3 +1271,9 @@ LCB_exact >= LCB_observed - (1+r_star) epsilon_num - epsilon_float64.
 ### 2026-11-30 PR #6 回归收口
 
 本轮 D06 数值误差修正与 Wilson C moment 一致性/同路径 U2、F 覆盖账本修改后，D06/C/F 定向 CPU suite **32 passed**，PR #6 全仓 `tests` **728 passed in 101.50 s**；相关诊断包的源哈希和 artifact 哈希均逐项匹配，`py_compile` 与 `git diff --check` 通过。D06 boundary-null 仍由 v2 文本表记录；C 新增 `ABSTAIN_PROJECTED_MOMENT_INCONSISTENT` 与完整六事件 `6/0/0/6` 弃权行，见 Wilson TODO 和 C v3 报告。以上是 CPU/source 算术校验，不是 D04/D06 物理证据、数值误差 receipt 或真实链 coverage。Optimize 两个对比（trainable-W vs same-budget SLSQP 与 degree-4 Chebyshev）、bounded block-risk estimand 及 `physical_score=null` 状态不变；下一步等待 candidate-blind E-reference、逐臂 numerical-error receipt、paired macroblock/gap/TV 与真实 cost 数据，再作独立 review，sealed data closed。
+
+### 2026-11-30 D04 零质量可行见证复核
+
+在不替换 D04 reference fitter 或扩大 synthetic scan 的前提下，`d04_hotelling_known_r_diagnostic.py` 现把一个 `m0=0` 边界候选显式保存为 excited mass、8 个线性振幅和直接重算的 `HotellingRegion.statistic`，并与原 profiled `Q` 交叉核对。新图文包 [`d04_hotelling_known_r_20261130_v5/README.md`](d04_hotelling_known_r_20261130_v5/README.md) 与图 [`hotelling_coverage_and_mass_profile.png`](d04_hotelling_known_r_20261130_v5/hotelling_coverage_and_mass_profile.png) 显示：该 toy 的 `m1=0.302962963`、`Q=31.37239521`，低于 `82.26503678` cutoff；因此只要该显式数值点确实在 ellipsoid 内，且参数域约束为 `m0>=0`，其质量投影下界就是 `0`，无需全域搜索即可排除任何正下界。
+
+这并没有完成连续置信集：见证是 binary64 复算而非 directed-rounding 证书，完整 `m0/m1` 接受集合和上端点仍未认证。它只收束这个 synthetic toy 的下端点，不能替物理 E-chain 的 `R/Matrix-Normal` 收据或 candidate-blind reference pass。新定向回归 **10 passed in 1.46 s**；source hashes **4/4**、artifact hashes **7/7** 复核相符，`py_compile` 与 `git diff --check` 通过。文字流：`固定候选 (m0=0,m1,beta) -> 直接重算 Q -> Q<=cutoff? -> toy 的下界=0；否则保留未识别 -> 上端点/全局集合另行认证`。物理数据分母不变，D04/D06/D11 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
