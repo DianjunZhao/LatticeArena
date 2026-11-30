@@ -1,0 +1,133 @@
+{
+  "alpha": {
+    "anchor": 0.01,
+    "score": 0.04,
+    "total": 0.05
+  },
+  "certified": false,
+  "data_access": "synthetic iid Bernoulli score states only",
+  "decision_semantics": {
+    "familywise": "six endpoint bounds simultaneous over the fixed prediction domain",
+    "iut": "joint pass/abstain; family size one at each fixed comparator/target point; no domain-wide confidence band",
+    "iut_theory_bound": "alpha_score + alpha_anchor = 0.05 for a false joint release under a composite null"
+  },
+  "denominators": {
+    "abstained_replicates": 0,
+    "failed_replicates": 0,
+    "physical_measurements": 0,
+    "planned_scenario_replicates": 20000,
+    "valid_replicates": 20000
+  },
+  "initial_tv": 0.001,
+  "interpretation": [
+    "A boundary-null false release is the Type-I stress case; it is one synthetic DGP, not a general coverage proof.",
+    "The target-set miss probability is exactly 0.01 by construction and is dependent on the first score state.",
+    "The familywise route retains its stronger whole-domain confidence-band semantics; its larger radius is not a defect when such bands are needed.",
+    "The IUT releases only the predeclared joint decision and cannot report per-comparison simultaneous domain coverage."
+  ],
+  "physical_score": null,
+  "planned_blocks_per_replicate": 16384,
+  "planned_replicates_per_scenario": 10000,
+  "prediction_domain": [
+    0.1,
+    3.0
+  ],
+  "production_route_checks": {
+    "family_status_matches_direct_oracle": true,
+    "familywise_endpoint_family_size": 6,
+    "familywise_radius": 0.06115809646913654,
+    "familywise_release": false,
+    "iut_component_family_size": 1,
+    "iut_radius": 0.04891562537107541,
+    "iut_release": true,
+    "iut_status_matches_direct_oracle": true
+  },
+  "radii": {
+    "iut_family_1": 0.04891562537107541,
+    "six_endpoint_family_6": 0.06115809646913654
+  },
+  "runtime": {
+    "numpy": "2.5.1",
+    "python": "3.13.12"
+  },
+  "scenarios": {
+    "boundary_null": {
+      "anchor_coverage": 0.9908,
+      "anchor_covered_replicates": 9908,
+      "familywise_joint_release": {
+        "rate": 0.0,
+        "releases": 0,
+        "wilson_95": [
+          0.0,
+          0.00038399837067659573
+        ]
+      },
+      "iut_joint_release": {
+        "rate": 0.0,
+        "releases": 0,
+        "wilson_95": [
+          0.0,
+          0.00038399837067659573
+        ]
+      },
+      "planned_replicates": 10000,
+      "true_pointwise_score_means_at_m_star": [
+        0.04999999999999999,
+        0.2,
+        0.22499999999999998
+      ]
+    },
+    "joint_alternative": {
+      "anchor_coverage": 0.9895,
+      "anchor_covered_replicates": 9895,
+      "familywise_joint_release": {
+        "rate": 0.0131,
+        "releases": 131,
+        "wilson_95": [
+          0.011051026492993674,
+          0.015522911120371194
+        ]
+      },
+      "iut_joint_release": {
+        "rate": 0.9895,
+        "releases": 9895,
+        "wilson_95": [
+          0.9873057978310227,
+          0.991318267764085
+        ]
+      },
+      "planned_replicates": 10000,
+      "true_pointwise_score_means_at_m_star": [
+        0.10999999999999999,
+        0.2,
+        0.22499999999999998
+      ]
+    }
+  },
+  "schema": "pion-bounded-block-risk-iut-diagnostic-v1",
+  "score_chain": "iid, exact gamma_ps=1",
+  "score_scale_R": 2.9,
+  "seed": 20261130,
+  "source_hashes": {
+    "tasks/pion_projection/bounded_block_risk_endpoint_markov.py": "0f606dabea689697a2d4f2901660836d22beb92c6ed91b062531f0a2a7bef515",
+    "tasks/pion_projection/bounded_block_risk_iut.py": "7a347529aa8b8f617752060825ca5e8f9902cee624272a21010f774313e1f5c6",
+    "tasks/pion_projection/bounded_block_risk_iut_diagnostic.py": "4c311ec5538f50f1a3043fb662e1280f57b92b26160af6b456830519db1ab756",
+    "tasks/pion_projection/bounded_block_risk_markov_varying.py": "b73e183fbbda4d954c4f9d0e9885fb66023b75b04178897f7d5959c52aee6e6b"
+  },
+  "status": "SYNTHETIC_METHOD_DIAGNOSTIC_ONLY",
+  "target_set": {
+    "conditional_miss_probability_when_first_score_high": 0.005,
+    "coverage_interval": [
+      1.545,
+      1.555
+    ],
+    "depends_on_first_score_state": true,
+    "marginal_miss_probability": 0.01,
+    "miss_interval": [
+      1.8,
+      1.9
+    ]
+  },
+  "threshold": 0.05,
+  "true_m_star": 1.55
+}
