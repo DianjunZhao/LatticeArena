@@ -1065,3 +1065,13 @@ Optimize 的输入合同和两项 comparisons 没改变。D04 candidate-blind E-
 **D06 风险阈值的等价有界 contrast。**若每个 paired block 的冻结 loss `X_b,c, X_b,W` 均在 `[0,1]`，定义 `D_b,c=X_b,c-(10/9)X_b,W`，则 `D_b,c` 落在 `[-10/9,1]`，且在 `R_W=E[X_W]>0` 时，`R_c/R_W>10/9` 等价于 `E[D_c]>0`。这给 Markov path-block Bernstein 一个不除以随机小分母的判别式：对两 comparator 做总 alpha 分配、同时给 `E[D_c]` 正 LCB，并给 `R_W` 正 LCB。它保持同一个最小改善门，但推断统计量不同于合同目前的跨 block-length ratio-hull；在修改合同版本并完成覆盖校准、失败/零风险处理审阅前，只列为候选敏感度路线，不能替代现行判定。
 
 **下一位实施者与状态。**先取得 open、候选盲 E-chain snapshot，核对 source/sink 与 PP/A4P fold，再选择已知协方差是否真可提供；否则对估计 covariance 的 GOF 做独立校准。D06 先接实际三臂 paired producer 和 full cost ledger；若想用 `D_c` 直接界而非 ratio hull，单独建预注册版本和图文覆盖诊断。D11 的 `H` 谱界和 Bernstein 四阶正性已由源码审计给出条件证明，SU(3) provenance、RunSpec 与成本仍属经验收据。当前所有这些替代理论都不生成物理数据或授权；D04/D06/D11 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
+
+### 2026-11-30 路径块依赖恒等式的有限状态矩阵审计
+
+把前述路径块提升推导落实为独立 CPU 屏查：[`path_block_markov_operator_screen.py`](../path_block_markov_operator_screen.py) 枚举两个非可逆与一个非均匀可逆的正三态转移核，长度 `L=1,2,3` 的不重叠路径块及 `k=1,2,3,4`。修正后的块核包含连接相邻块的 `P(x_L,y_1)` 转移；`L=1` 另有直接回归要求块核逐项等于原 `P`。
+
+图文、逐项 CSV、转移矩阵、协议和 SHA-256 清单见[报告](../path_block_markov_operator_20261130_v1/README.md)。36/36 个算子范数比较最大绝对差 `1.11e-16`；9/9 个选定 `k=1+ceil((m-1)/L)` 的直接 pseudo-gap 贡献均不小于 `m` 步下界；9/9 个首状态与整路径块初始 TV 比较最大差 `2.08e-17`。生产依赖收据为 planned/valid/failed/abstained=`1/0/0/1`。新增路径块测试 **3 passed**；与 Wilson F 代数屏查一起聚焦回归 **13 passed**，编译检查通过。
+
+这只核验有限状态矩阵代数和当前实现的路径索引；不估计 HMC/Optimize chain 的 `pi`、contraction `beta`、初始律或 burn-in。D06 仍须获准同快照、固定五配置 macroblock 映射、真实 updater/stationarity/contraction 与初始 TV receipts，再接入三臂 trainable-W / same-budget SLSQP / degree-4 Chebyshev 风险及完整成本账本。D04 candidate-blind E-reference/独立 GOF calibration、D11 生产 SU(3) provenance/RunSpec/review 仍缺；两个比较、bounded block-risk estimand 与 `r_star=10/9` 不变。Optimize 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
+
+完成本轮改动后 PR #6 工作树全套 `PYTHONDONTWRITEBYTECODE=1 python -B -m pytest -q -p no:cacheprovider tests` 为 **639 passed in 101.52 s**；path-block 与 Wilson envelope 定向用例 **13 passed**，两个新报告 artifact hashes 分别 **9/9** 匹配，`py_compile` 与 `git diff --check` 通过。全套回归只证明 CPU 软件兼容性，不关闭 D04/D06/D11。

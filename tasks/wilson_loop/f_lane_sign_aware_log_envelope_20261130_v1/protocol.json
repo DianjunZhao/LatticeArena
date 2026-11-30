@@ -1,0 +1,146 @@
+{
+  "assumptions": [
+    "all q/h/x corner bounds are finite and nonnegative",
+    "the signed stencil is fixed as (-,+,+,-) in W36,W35,W26,W25 order",
+    "the correction is the stated log(1+q+h+x) term at each matched corner",
+    "the positive force scale lower bound and all component bounds are simultaneous and source-audited",
+    "finite-Nt correction bounds apply to the absolute stout ground-state estimator"
+  ],
+  "contract_cap_case": {
+    "assumed_positive_force_lower": 1.0,
+    "candidate_component_relative_absolute_radii": {
+      "h": 0.029777224987501308,
+      "q": 0.029777224987501308,
+      "x": 0.019900661706336167
+    },
+    "candidate_gate_pass": false,
+    "candidate_total_relative_bound": 0.1384414263065626,
+    "component_limits": {
+      "h": 0.015,
+      "q": 0.015,
+      "x": 0.01
+    },
+    "equal_corner_component_caps": {
+      "h": {
+        "legacy_four_corner_cap": 0.00375704004730843,
+        "sign_aware_balanced_cap": 0.007528195444533939
+      },
+      "q": {
+        "legacy_four_corner_cap": 0.00375704004730843,
+        "sign_aware_balanced_cap": 0.007528195444533939
+      },
+      "x": {
+        "legacy_four_corner_cap": 0.002503127605795085,
+        "sign_aware_balanced_cap": 0.005012520859401064
+      }
+    },
+    "legacy_component_relative_bounds": {
+      "h": 0.059554449975002616,
+      "model_truncation": 0.01,
+      "q": 0.059554449975002616,
+      "statistical": 0.05,
+      "x": 0.03980132341267233
+    },
+    "legacy_gate_pass": false,
+    "legacy_total_relative_bound": 0.21891022336267757,
+    "raw_component_caps": {
+      "h": [
+        0.015,
+        0.015,
+        0.015,
+        0.015
+      ],
+      "q": [
+        0.015,
+        0.015,
+        0.015,
+        0.015
+      ],
+      "x": [
+        0.01,
+        0.01,
+        0.01,
+        0.01
+      ]
+    },
+    "total_limit": 0.1
+  },
+  "corner_order": [
+    "W36",
+    "W35",
+    "W26",
+    "W25"
+  ],
+  "corner_signs": [
+    -1,
+    1,
+    1,
+    -1
+  ],
+  "estimand": "absolute stout ground-state discrete static force at midpoint R=2.5",
+  "grid": {
+    "abstained": 0,
+    "failed": 0,
+    "pattern_count": 5,
+    "patterns": {
+      "alternating": [
+        1.0,
+        0.25,
+        0.75,
+        0.5
+      ],
+      "negative_heavy": [
+        1.0,
+        0.5,
+        0.5,
+        1.0
+      ],
+      "one_negative_corner": [
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "positive_heavy": [
+        0.5,
+        1.0,
+        1.0,
+        0.5
+      ],
+      "uniform": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ]
+    },
+    "planned": 20,
+    "scale_count": 4,
+    "scales_of_contract_caps": [
+      0.25,
+      0.5,
+      1.0,
+      2.0
+    ],
+    "valid": 20
+  },
+  "production_evidence": {
+    "certification_status": "NOT_CERTIFIED_REQUIRES_ESTIMATOR_MATCHED_RECEIPTS_REVIEW_AND_CALIBRATION",
+    "physical_measurement_denominator": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    },
+    "physical_score": null,
+    "production_inputs_read": false
+  },
+  "purpose": "compare the legacy four-corner triangle bound with a conditional sign-aware rectangle",
+  "schema": "wilson-f-lane-sign-aware-log-envelope-screen-v1",
+  "source_hashes": {
+    "lane_contract": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+    "legacy_force_budget": "7e058c72a2411dcebec2dff946712240544f3908dbf57048afbd34a905ad4a07",
+    "screen_source": "3e40a71897138f33f41045a6b6b87a12b9f4708ed6f07a9ad9ced1653b3881dc",
+    "sign_aware_helper": "49d3474abaf2528bb3eb87d60ef6d584b8e5488f12052ba606e736aaa61ec6bf"
+  }
+}

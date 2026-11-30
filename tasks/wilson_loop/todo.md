@@ -1441,6 +1441,16 @@ v4 对应的 Wilson 定向回归 **24 passed**；PR #6 最终全套 CPU 回归 *
 
 新增的 producer-handoff 与 manifest cross-link 定向 tests **27 passed**；PR #6 全套 `python -m pytest -q tests` **626 passed in 99.40 s**，`py_compile` 和 `git diff --check` 通过。v5 的报告回归验证全部 6 条 distinct source paths、源快照和 artifacts；PR 未提供远程 CI checks 或独立 reviewer 记录。
 
+### 2026-11-30 F-lane signed rectangle contamination envelope
+
+按前一节要求，把 Creutz 四角的符号结构做成独立的代数比较器与图文报告：[`f_lane_sign_aware_envelope.py`](f_lane_sign_aware_envelope.py)、[`f_lane_sign_aware_envelope_screen.py`](f_lane_sign_aware_envelope_screen.py)，完整报告见 [`f_lane_sign_aware_log_envelope_20261130_v1/README.md`](f_lane_sign_aware_log_envelope_20261130_v1/README.md)。固定顺序 `(W36,W35,W26,W25)` 的系数为 `(-,+,+,-)`；在每角 correction `0<=d_j<=b_j` 时，signed rectangle 是 `[-(b36+b25), b35+b26]`，相同上界 `b` 的绝对半宽为 `2b`，而旧逐角三角界为 `4b`。
+
+屏查覆盖 5 类四角上界图样 × 4 个比例，共 **20/20** 个确定性代数情景；报告图同时画出四角符号、旧/新分量界和总预算。仅把当前合同 cap 当假设输入 `q=.015,h=.015,x=.01,f_L=1` 时，旧总界 `0.2189102234`、signed 候选界 `0.1384414263`，均超过总 10% gate，component gate 也未全过；production gate planned/valid/failed/abstained=`1/0/0/1`。新增 Wilson 定向测试 **10 passed**。这证明 rectangle interval 计算和边界检查，不放宽生产 reducer/gates，也不认证 joint-fit absolute stout ground-state force 的误差。
+
+共用的路径块代数另由[有限状态审计报告](../path_block_markov_operator_20261130_v1/README.md)检查：36/36 个算子范数比较的最大差为 `1.11e-16`，9/9 个所选 pseudo-gap 下界通过直接贡献比较，9/9 个初始 TV 恒等式的最大差为 `2.08e-17`；它只是 updater-to-block 的条件推导屏查。C 仍需真实 SU(3) `[-1/2,1]` 支持下的 dependence/MBB coverage 收据；F 仍需 estimator-matched source/reference、谱/热污染和正参考力下界、真实 force budget 与独立 reviewer。C/F 均 `NOT_READY/UNCERTIFIED`，`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
+
+PR #6 全套 CPU 回归 **639 passed in 101.52 s**；Wilson signed-envelope 聚焦测试 **10 passed**，与路径块测试合计 13 项；本节 Wilson 报告与共享路径块报告的 artifact hashes 各 **9/9** 匹配。该结果不替代生产数据/误差预算门。
+
 ### 2026-11-30 理论依赖复核：SU(3) sharp support、路径块 gap 与 F 污染界
 
 本轮接受用户“自行补全理论规则”的授权，修正 C-lane 一项会使真实有限样本界不保守的支持错误，并给 C/F 记录可选解析依赖和污染桥。没有读取生产或 sealed loops、没有运行 GPU/QUDA。
@@ -1459,4 +1469,4 @@ finite-dependence/colored empirical-Bernstein scripts 的 `[-1/3,1]` 是生成 B
 
 仅对正前向谱，若总 overlap ratio `Q=sum r_n` 且 gap `Delta_n>=Delta_min`，则 effective-energy 的 forward contamination 满足 `deltaE_q(T)<=log(1+Q*max_(Delta>=Delta_min){exp(-T Delta)(1-exp(-Delta))})`，最大点在 `max(Delta_min,log(1+1/T))`。matched `N_t=16,32` 另有条件式：若乘回 partition function 后 `D_N=Z_N C_N`、`q` 不随 `N_t` 变、热加混合项为正、两批数据有配对共同谱/overlap 且共同真空 gap `epsilon_g>0`，令 `r=exp(-16 epsilon_g)`、`u=(1-D32/D16)/(1-r)`；必须从同源配对比值构造同时上界 `0<=u_U<1`，才可推出 thermal+mixed log increment `<=-log(1-u_U)`。它不拆出 h 与 x，也不控制未建模谱态。以上界仅作用于明确声明的有限时谱 proxy；项目主 estimand 是 **absolute stout ground-state discrete force**，直接 joint-fit estimator 的偏差不能由 Creutz proxy 上界自动认证。需要 estimator-matched simultaneous intervals、遗漏态 bound、正参考力下界和独立审阅后，才能进既定 force 预算。
 
-**后续任务边界。**先修正并审阅 C support 文本及生成器，再对真实 C calibration 必需的 gap/TV 与 MBB coverage 分别收据化；不要重跑相同 toy grid。F 可提交上述 sign-aware envelope 作为新版本纯代数对照，图示四角符号与原/新半宽；必须同时展示其条件假设、planned/valid/failed/abstained 与是否有 production inputs。没有获准 open snapshot、真实 updater/谱和独立 reviewer 前，C 与 F 仍为 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
+**后续任务边界。**C support 文本及生成器的 `[-1/2,1]` 修正已完成；接下来对真实 C calibration 必需的 gap/TV 与 MBB coverage 分别收据化，不重跑相同 toy grid。F 的 sign-aware envelope 纯代数对照已在本 TODO 后续 `2026-11-30 F-lane signed rectangle contamination envelope` 节完成，包含图、条件、完整分母和 production gate 状态。下一步应给出真实 source/reference、updater/谱、estimator-matched contamination 与独立 reviewer；未收到这些材料前 C 与 F 仍为 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。

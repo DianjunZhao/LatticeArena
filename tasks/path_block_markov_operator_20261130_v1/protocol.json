@@ -1,0 +1,43 @@
+{
+  "burn_in_blocks": 2,
+  "denominators": {
+    "gap_contraction": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 9,
+      "valid": 9
+    },
+    "initial_tv": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 9,
+      "valid": 9
+    },
+    "operator_norm": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 36,
+      "valid": 36
+    },
+    "production_receipts": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    }
+  },
+  "kernel_names": [
+    "nonreversible_A",
+    "nonreversible_B",
+    "reversible_nonuniform"
+  ],
+  "m_step": 3,
+  "max_block_length": 3,
+  "max_block_power": 4,
+  "method": "deterministic enumeration of finite positive Markov kernels and all path blocks",
+  "physical_interpretation": "algebra check only; no physical dependence or authorization receipt",
+  "physical_score": null,
+  "production_data_read": false,
+  "schema": "path-block-markov-operator-screen-v1",
+  "source_sha256": "2dce3570cdfeb120f8a4475ab2cfa36f745fad99282620c3d0c44ce1e17c8614"
+}

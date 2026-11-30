@@ -1,0 +1,11 @@
+{
+  "README.md": "45fe51e981549c657dbd0ce96bea80204eda895d65a34c688758c4e9baa18e73",
+  "protocol.json": "7a287c5a28c8d19e5299a7d6ad40215dc4c48fd89de8ee4e87be4e48cfe8d54c",
+  "sensitivity.csv": "db13c373c9ea0f12b045a644565fb3bc7a93e271212bda1e4121c014fecc9550",
+  "sign_aware_envelope.png": "bc88074f73e9ccfb19b73ea1d6f403b5932a6d634e49aa205eaa6b8b1ae6e02f",
+  "source_hashes.json": "25d65dd47550132be2d5446b3029accc37fa9b5db816a7a072647394b9e880e3",
+  "source_snapshot/lane_contract_lane_contract_v2.json": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+  "source_snapshot/legacy_force_budget_force_budget.py": "7e058c72a2411dcebec2dff946712240544f3908dbf57048afbd34a905ad4a07",
+  "source_snapshot/screen_source_f_lane_sign_aware_envelope_screen.py": "3e40a71897138f33f41045a6b6b87a12b9f4708ed6f07a9ad9ced1653b3881dc",
+  "source_snapshot/sign_aware_helper_f_lane_sign_aware_envelope.py": "49d3474abaf2528bb3eb87d60ef6d584b8e5488f12052ba606e736aaa61ec6bf"
+}

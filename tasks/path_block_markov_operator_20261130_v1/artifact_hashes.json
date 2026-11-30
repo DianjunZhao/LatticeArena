@@ -1,0 +1,11 @@
+{
+  "README.md": "4cd1c61e842d20f588429b6f0807b693cd2f807940a183ca6d75305fea608bf8",
+  "gap_bound_checks.csv": "80cd26ca86f1799fc964e5206b52b237c679df18158171ed9dc82826b5b517be",
+  "initial_tv_checks.csv": "dc5298dac4a43bb23c028c599c643697545ed09c6f70ba6d677406e41bb91a56",
+  "nonreversible_A_transition.npy": "6545c5e33e1d5f7caba36d6b9d1deda9f263e6bd922402f269d6f6acb13236e4",
+  "nonreversible_B_transition.npy": "602621ee22124f0c5eb10e578eeaeba6b9203be6d0f55aff443b72c28e3b8fec",
+  "operator_norm_checks.csv": "bdcd74c1d386653f488518efe0b7df13ebc7d48ae9ef96f339cd81e34f85567c",
+  "path_block_identities.png": "ed157a24ab6ced5a292dd3d50a91f9d8188df06f2c30edbcca9a00f58478c034",
+  "protocol.json": "b39d494458b79065a70338a6463b0d8f62788d09b642a7649f10ea8f7ffb4970",
+  "reversible_nonuniform_transition.npy": "ed79abbbba16ba987e6a3458b3cd620e1d87062cce5a4669a12e0bfcfd0c6bc9"
+}
