@@ -1300,6 +1300,14 @@ Optimize D04 的 frozen reference 仍要求与 Pion 共用目标几何/valence �
 
 文字流：`Bali–Schilling β6/16⁴ table -> Δ(aV)=0.1016 -> covariance 未知，仅能条件性 plug-in screen -> 无原始 IDs/bytes 与 certified variance bound -> 可列作 F literature comparator，不是 D04 E-reference -> D04/D06/D11 仍 NOT_READY/UNCERTIFIED`。
 
+### 2026-12-01 D04 synthetic `m0=0` witness 的 interval-Q 算术界
+
+继续收紧前一版 Known-R toy 的数值边界：新增 [`hotelling_statistic_interval`](d04_matrix_normal_hotelling.py)，把 `HotellingRegion` 中保存的 binary64 `mean`、`feature_scatter`、`gls_information` 与 cutoff 逐项视作精确 dyadic rationals，以局部 80 dps `mpmath.iv` 区间矩阵求逆和二次型；当前两态 PP-even/A4P-odd 模型的 `m0=0` 候选均值也用局部 80 dps interval exponential 直接构造，振幅和 `m1` 按其记录的 binary64 参数值解释。新版本图文包 [`d04_hotelling_known_r_20261201_v6/README.md`](d04_hotelling_known_r_20261201_v6/README.md) 及[图](d04_hotelling_known_r_20261201_v6/hotelling_coverage_and_mass_profile.png)在原有限网格 profile 上标出 `Q` 区间和到**存储 cutoff**的正余量；全精度报告见下方文字流与 summary artifact，toy 在 `m0≥0` 域相对已存 cutoff 确有零质量候选。
+
+文字流程：`记录的 m1/β binary64 -> 精确 dyadic 参数 + interval exponentials -> interval model mean -> interval inverse(S) 与 Q -> cutoff−Q 下界 > 0 -> toy lower projection includes m0=0`。全程 80 dps 后得到 `Q∈[31.37239521037257655,31.37239521037257656]`（interval width upper `8.2e−77`）、cutoff-minus-Q 下界 `50.89264157238005`。该证书解决的是固定候选对当前存储二次型/cutoff 的舍入判定；它没有认证 SciPy 的连续 F-quantile 误差、已知 `R`/matrix-normal 假设、整个接受集或连续 `m0` 上端点。因此不构成 D04 的 reference pass，仍不能代替独立 E-chain 或全局质量投影。项目依赖新增 pin `mpmath==1.4.1`；官方文档把 `iv` 定义为闭区间并说明区间矩阵线性代数支持 rigorous error tracking，同时也明确 interval 支持仍属 experimental，所以合同把本方法用途限制在已测试的单点 Q 计算，未外推成一般优化证书。
+
+专项 `tests/test_optimize_d04_hotelling.py` **11 passed**；诊断源 hashes **5/5**、报告 artifact hashes **7/7** 均匹配，`py_compile` 与 `git diff --check` 通过。coverage/profile 的数据仍是同一 synthetic 生成器；没有打开生产/封存输入，也没有产生 E-reference。D04/D06/D11 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed；下一步如继续做 CPU 方法工作，应先给出 exact F-quantile 的有界算法，再评估连续 profile 的全局上端点证书，不能把此次点证书扩大解释。
+
 ### 2026-12-01 D06 decision-only IUT 接入 immutable snapshot reader
 
 此前 IUT reducer 与 synthetic 校准已实现，但 IUT 尚未进入 D06 实际的 immutable-snapshot reader/evidence-adapter 路径。本轮将其作为显式独立模式 `decision_mode="iut"` 接入 [`source_reader.py`](source_reader.py) 与 [`evidence_adapter.py`](evidence_adapter.py)，默认仍是三事件 simultaneous route；两者不互相覆盖，也不合并 estimand。IUT 只给出“bounded trainable-W risk 为正且相对 same-budget SLSQP 与 degree-4 Chebyshev 两项都超过 `r_star=10/9`”的 joint pass/abstain，不生成风险区间或比值区间。

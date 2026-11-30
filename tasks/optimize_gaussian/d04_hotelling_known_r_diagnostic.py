@@ -16,6 +16,7 @@ from scipy.stats import f as f_distribution
 
 from tasks.optimize_gaussian import d04_raw_reference as reader
 from tasks.optimize_gaussian.d04_matrix_normal_hotelling import (
+    hotelling_statistic_interval,
     fit_known_row_covariance,
     profile_candidate_grid,
 )
@@ -23,7 +24,7 @@ from tasks.optimize_gaussian.d04_matrix_normal_hotelling import (
 
 TASK_DIR = Path(__file__).resolve().parent
 ROOT = TASK_DIR.parents[1]
-DEFAULT_OUT = TASK_DIR / "d04_hotelling_known_r_20261130_v5"
+DEFAULT_OUT = TASK_DIR / "d04_hotelling_known_r_20261201_v6"
 N_REPLICATES = 2500
 N_ROWS = 24
 N_FEATURES = 3
@@ -36,6 +37,7 @@ _SOURCES = {
     "hotelling_helper": TASK_DIR / "d04_matrix_normal_hotelling.py",
     "d04_model": TASK_DIR / "d04_raw_reference.py",
     "tests": ROOT / "tests/test_optimize_d04_hotelling.py",
+    "requirements": ROOT / "requirements.txt",
 }
 
 
@@ -258,6 +260,14 @@ def _profile_mass_diagnostic() -> tuple[dict[str, object], list[dict[str, object
     witness_inside = bool(witness_q <= region.quadratic_cutoff)
     if not np.isclose(witness_q, zero_mass_q, rtol=1e-12, atol=1e-10):
         raise ArithmeticError("explicit zero-mass witness does not reproduce profiled Q")
+    interval_mean = _zero_mass_model_mean_interval(
+        float(zero_excited_grid[witness_index]), zero_amplitudes[witness_index],
+    )
+    interval_q = hotelling_statistic_interval(
+        region, interval_mean, precision_dps=80,
+    )
+    if not interval_q["inside_stored_cutoff"]:
+        raise ArithmeticError("interval arithmetic did not prove the zero-mass candidate below the stored cutoff")
 
     profile = profile_candidate_grid(region, mass_grid, candidate_means)
     interval = profile["grid_interval"]
@@ -287,11 +297,12 @@ def _profile_mass_diagnostic() -> tuple[dict[str, object], list[dict[str, object
             "quadratic_cutoff": float(region.quadratic_cutoff),
             "inside_ellipsoid": witness_inside,
             "replay": "fixed candidate mean evaluated by HotellingRegion.statistic; no local mass optimizer is used for this witness",
-            "arithmetic_scope": "binary64 numerical feasibility witness with a large cutoff margin; no directed-rounding certificate",
+            "arithmetic_scope": "80-dps interval enclosure of the exact exponential model mean and Hotelling Q against the stored binary64 cutoff; exact F-quantile rounding and model assumptions are not certified",
+            "interval_q_certificate": interval_q,
         },
         "lower_mass_projection_from_witness": (
-            "exactly zero for this toy's m0>=0 parameter domain if the displayed candidate satisfies Q<=cutoff"
-            if witness_inside else "not established"
+            "zero for this toy's m0>=0 domain relative to the stored cutoff: an interval-enclosed m0=0 candidate lies inside"
+            if interval_q["inside_stored_cutoff"] else "not established"
         ),
         "positive_lower_mass_bound_identified_by_grid": bool(
             np.any(profile["accepted"]) and not profile["accepted"][0]
@@ -310,8 +321,58 @@ def _profile_mass_diagnostic() -> tuple[dict[str, object], list[dict[str, object
     return summary, rows, profile["profile_quadratic"]
 
 
+def _zero_mass_model_mean_interval(
+    excited_mass: float, amplitudes: np.ndarray, *, precision_dps: int = 80,
+) -> list[object]:
+    """Evaluate the D04 periodic two-state mean map with interval exponentials."""
+    from mpmath.ctx_iv import MPIntervalContext
+
+    interval_context = MPIntervalContext()
+    interval_context.dps = precision_dps
+
+    def exact_float(value: float):
+        numeric = float(value)
+        if not np.isfinite(numeric):
+            raise ValueError("interval model parameters must be finite binary64 values")
+        numerator, denominator = numeric.as_integer_ratio()
+        return interval_context.mpf(numerator) / denominator
+
+    if amplitudes.shape != (8,) or not np.isfinite(amplitudes).all():
+        raise ValueError("two-state D04 interval model requires eight finite linear amplitudes")
+    if (isinstance(precision_dps, bool) or not isinstance(precision_dps, int)
+            or precision_dps < 30):
+        raise ValueError("precision_dps must be an integer of at least 30")
+    masses = (interval_context.mpf(0), exact_float(excited_mass))
+    beta = [exact_float(value) for value in amplitudes]
+    pp_basis = []
+    for time in range(2, 9):
+        pp_basis.append([
+            interval_context.exp(-mass * time) + interval_context.exp(-mass * (16 - time))
+            for mass in masses
+        ])
+    a4p_basis = []
+    for time in range(2, 8):
+        a4p_basis.append([
+            interval_context.exp(-mass * time) - interval_context.exp(-mass * (16 - time))
+            for mass in masses
+        ])
+    prediction = []
+    for channel in range(3):
+        for basis in pp_basis:
+            prediction.append(sum(
+                basis[state] * beta[channel * 2 + state]
+                for state in range(2)
+            ))
+    for basis in a4p_basis:
+        prediction.append(sum(
+            basis[state] * beta[6 + state] for state in range(2)
+        ))
+    return prediction
+
+
 def _plot(path: Path, coverage_rows: list[dict[str, object]], profile_rows: list[dict[str, object]],
-          cutoff: float, zero_mass_q: float) -> None:
+          cutoff: float, zero_mass_q: float,
+          interval_q: dict[str, object]) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(13.5, 5.2), constrained_layout=True)
     ax = axes[0]
     y = np.arange(len(coverage_rows))
@@ -339,7 +400,13 @@ def _plot(path: Path, coverage_rows: list[dict[str, object]], profile_rows: list
     ax.axhline(cutoff, color="#b43c39", linestyle="--", label="Hotelling-F cutoff")
     ax.axvline(0.31, color="#41835b", linestyle=":", label="synthetic truth")
     ax.scatter([0.0], [zero_mass_q], marker="*", s=100, color="#8d3d8f",
-               label="m0=0 feasible witness")
+               label="m0=0 interval-enclosed witness")
+    ax.annotate(
+        f"interval Q upper={float(interval_q['quadratic_upper']):.8f}\n"
+        f"cutoff−Q lower={float(interval_q['cutoff_minus_quadratic_lower']):.5f}",
+        xy=(0.0, zero_mass_q), xytext=(0.055, cutoff * 0.52),
+        arrowprops={"arrowstyle": "->", "color": "#8d3d8f"}, fontsize=8,
+    )
     if np.any(accepted):
         ax.axvspan(masses[accepted][0], masses[accepted][-1], color="#70b87a", alpha=0.18,
                    label="accepted grid hull")
@@ -363,7 +430,7 @@ def build(output: str | Path = DEFAULT_OUT) -> Path:
         raise FileExistsError(f"refusing to overwrite existing D04 report: {out}")
     out.mkdir(parents=True)
     protocol = {
-        "schema": "d04-known-r-hotelling-synthetic-diagnostic-v2",
+        "schema": "d04-known-r-hotelling-synthetic-diagnostic-v3",
         "purpose": "conditional CPU method screen; no physical E-chain gate",
         "coverage": {
             "replicates_per_scenario": N_REPLICATES,
@@ -386,7 +453,15 @@ def build(output: str | Path = DEFAULT_OUT) -> Path:
             "row_covariance": "known stationary AR(1), rho=0.4",
             "grid": "161 ground masses in [0.001,0.80]; 55 ordered excited masses per ground mass",
             "amplitude_profile": "unconstrained weighted least squares",
-            "claim_boundary": "finite grid hull only; explicit feasible m0=0 point resolves the lower projection for this toy, but no continuous upper endpoint or full accepted-set certificate",
+            "zero_mass_witness": "80-dps interval arithmetic encloses the D04 exponential model mean and Q relative to the stored binary64 cutoff",
+            "claim_boundary": "finite grid hull only; interval-enclosed m0=0 point resolves the lower projection relative to the stored cutoff, but not the exact F-quantile rounding, continuous upper endpoint, or full accepted-set certificate",
+        },
+        "interval_arithmetic": {
+            "library": "mpmath.iv",
+            "version": "1.4.1",
+            "precision_dps": 80,
+            "input_rule": "binary64 model parameters and stored region values interpreted as exact dyadic rationals",
+            "scope": "Q arithmetic and margin to the stored cutoff; not a statistical-assumption or F-quantile certificate",
         },
         "hotelling_cutoff": "d*(n-1)/(n-d)*F_{d,n-d}(1-alpha)",
         "no_regularization": True,
@@ -404,7 +479,8 @@ def build(output: str | Path = DEFAULT_OUT) -> Path:
     })
     _plot(out / "hotelling_coverage_and_mass_profile.png", coverage_rows, profile_rows,
           float(profile_summary["quadratic_cutoff"]),
-          float(profile_summary["zero_mass_feasible_grid_witness_q"]))
+          float(profile_summary["zero_mass_feasible_grid_witness_q"]),
+          profile_summary["zero_mass_feasible_witness"]["interval_q_certificate"])
     _json(out / "source_hashes.json", _source_hashes())
     readme = """# D04 known-R Hotelling CPU diagnostic\n\n""" \
         "This package checks a conditional matrix-normal/Hotelling-F candidate with deterministic synthetic inputs. " \
@@ -413,10 +489,11 @@ def build(output: str | Path = DEFAULT_OUT) -> Path:
         "includes the nominal 95% line. The right panel profiles the current two-state periodic PP-even/A4P-odd " \
         "mean model over a finite ordered-mass grid and unconstrained amplitudes; the shaded hull is discrete and " \
         "is not a continuous global certificate. The package also records the explicit excited mass, unconstrained " \
-        "linear amplitudes, and quadratic form of one m0=0 candidate. Re-evaluating that fixed candidate inside " \
-        "the ellipsoid is enough to establish that this toy has no positive lower mass bound on its m0>=0 domain; " \
-        "it does not certify the upper endpoint or the full accepted set. This witness uses binary64 evaluation, " \
-        "not directed-rounding arithmetic, and is reported as a numerical method diagnostic.\n\n" \
+        "linear amplitudes, and quadratic form of one m0=0 candidate. An 80-dps mpmath interval calculation " \
+        "encloses the exact exponential-model mean and the Hotelling quadratic form relative to the stored " \
+        "binary64 cutoff; the toy therefore has no positive lower mass bound relative to that stored cutoff. " \
+        "The interval does not certify the SciPy F-quantile rounding, the statistical assumptions, the upper " \
+        "endpoint, or the full accepted set, and is reported only as a numerical method diagnostic.\n\n" \
         "The exact claim requires a fixed known positive-definite row covariance R, matrix-normal rows, unknown " \
         "positive-definite feature covariance, n>d, fixed support, and unregularized full-rank scatter. Same-panel " \
         "rho fitting, wrong R, and t5/t3 innovations are negative controls. The simulation does not establish that " \

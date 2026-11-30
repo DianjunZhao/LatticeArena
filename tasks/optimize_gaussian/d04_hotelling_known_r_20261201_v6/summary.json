@@ -1,0 +1,271 @@
+{
+  "coverage": [
+    {
+      "abstained_replicates": 0,
+      "analysis_R": "I",
+      "coverage": 0.9492,
+      "covered": 2373,
+      "failed_replicates": 0,
+      "feature_dimension": 3,
+      "nominal": 0.95,
+      "planned_replicates": 2500,
+      "row_count": 24,
+      "scenario": "R=I; correct known",
+      "true_row_rho": 0.0,
+      "valid_replicates": 2500,
+      "wilson95_high": 0.9571395196489524,
+      "wilson95_low": 0.9398821316571423
+    },
+    {
+      "abstained_replicates": 0,
+      "analysis_R": "known AR1",
+      "coverage": 0.958,
+      "covered": 2395,
+      "failed_replicates": 0,
+      "feature_dimension": 3,
+      "nominal": 0.95,
+      "planned_replicates": 2500,
+      "row_count": 24,
+      "scenario": "AR(1); correct known R",
+      "true_row_rho": 0.65,
+      "valid_replicates": 2500,
+      "wilson95_high": 0.9651855988460504,
+      "wilson95_low": 0.9494090500813569
+    },
+    {
+      "abstained_replicates": 0,
+      "analysis_R": "I",
+      "coverage": 0.3404,
+      "covered": 851,
+      "failed_replicates": 0,
+      "feature_dimension": 3,
+      "nominal": 0.95,
+      "planned_replicates": 2500,
+      "row_count": 24,
+      "scenario": "AR(1); wrong R=I",
+      "true_row_rho": 0.65,
+      "valid_replicates": 2500,
+      "wilson95_high": 0.35920655478801816,
+      "wilson95_low": 0.32208317017090277
+    },
+    {
+      "abstained_replicates": 0,
+      "analysis_R": "same-panel fitted AR1",
+      "coverage": 0.8292,
+      "covered": 2073,
+      "failed_replicates": 0,
+      "feature_dimension": 3,
+      "nominal": 0.95,
+      "planned_replicates": 2500,
+      "row_count": 24,
+      "scenario": "AR(1); same-panel rho plug-in",
+      "true_row_rho": 0.65,
+      "valid_replicates": 2500,
+      "wilson95_high": 0.8434442880094094,
+      "wilson95_low": 0.8139455775515131
+    },
+    {
+      "abstained_replicates": 0,
+      "analysis_R": "known AR1",
+      "coverage": 0.9568,
+      "covered": 2392,
+      "failed_replicates": 0,
+      "feature_dimension": 3,
+      "nominal": 0.95,
+      "planned_replicates": 2500,
+      "row_count": 24,
+      "scenario": "AR(1); elementwise t5 control",
+      "true_row_rho": 0.65,
+      "valid_replicates": 2500,
+      "wilson95_high": 0.9640933196972906,
+      "wilson95_low": 0.9481050113726649
+    },
+    {
+      "abstained_replicates": 0,
+      "analysis_R": "known AR1",
+      "coverage": 0.952,
+      "covered": 2380,
+      "failed_replicates": 0,
+      "feature_dimension": 3,
+      "nominal": 0.95,
+      "planned_replicates": 2500,
+      "row_count": 24,
+      "scenario": "AR(1); elementwise t3 stress",
+      "true_row_rho": 0.65,
+      "valid_replicates": 2500,
+      "wilson95_high": 0.9597082495850782,
+      "wilson95_low": 0.9429048100550703
+    }
+  ],
+  "mass_profile": {
+    "accepted_ground_mass_grid_count": 81,
+    "alpha": 0.05,
+    "amplitude_profile": "unconstrained weighted least squares, matching the current reader convention",
+    "discrete_accepted_ground_mass_hull": [
+      0.001,
+      0.40049999999999997
+    ],
+    "excited_mass_grid_count_per_ground_mass": 55,
+    "feature_count": 27,
+    "feature_order": [
+      [
+        "PP0",
+        2
+      ],
+      [
+        "PP0",
+        3
+      ],
+      [
+        "PP0",
+        4
+      ],
+      [
+        "PP0",
+        5
+      ],
+      [
+        "PP0",
+        6
+      ],
+      [
+        "PP0",
+        7
+      ],
+      [
+        "PP0",
+        8
+      ],
+      [
+        "PP1",
+        2
+      ],
+      [
+        "PP1",
+        3
+      ],
+      [
+        "PP1",
+        4
+      ],
+      [
+        "PP1",
+        5
+      ],
+      [
+        "PP1",
+        6
+      ],
+      [
+        "PP1",
+        7
+      ],
+      [
+        "PP1",
+        8
+      ],
+      [
+        "PP2",
+        2
+      ],
+      [
+        "PP2",
+        3
+      ],
+      [
+        "PP2",
+        4
+      ],
+      [
+        "PP2",
+        5
+      ],
+      [
+        "PP2",
+        6
+      ],
+      [
+        "PP2",
+        7
+      ],
+      [
+        "PP2",
+        8
+      ],
+      [
+        "A4P",
+        2
+      ],
+      [
+        "A4P",
+        3
+      ],
+      [
+        "A4P",
+        4
+      ],
+      [
+        "A4P",
+        5
+      ],
+      [
+        "A4P",
+        6
+      ],
+      [
+        "A4P",
+        7
+      ]
+    ],
+    "known_row_covariance": "stationary AR(1), rho=0.4",
+    "lower_mass_grid_endpoint_accepted": true,
+    "lower_mass_projection_from_witness": "zero for this toy's m0>=0 domain relative to the stored cutoff: an interval-enclosed m0=0 candidate lies inside",
+    "mass_grid_count": 161,
+    "positive_lower_mass_bound_identified_by_grid": false,
+    "profile_status": "FINITE_GRID_HULL_ONLY_NOT_A_CONTINUOUS_GLOBAL_CERTIFICATE",
+    "quadratic_cutoff": 82.26503678275263,
+    "row_count": 64,
+    "true_ordered_masses": [
+      0.31,
+      0.95
+    ],
+    "upper_mass_grid_endpoint_accepted": false,
+    "zero_mass_feasible_grid_witness_inside_ellipsoid": true,
+    "zero_mass_feasible_grid_witness_q": 31.372395210372616,
+    "zero_mass_feasible_witness": {
+      "arithmetic_scope": "80-dps interval enclosure of the exact exponential model mean and Hotelling Q against the stored binary64 cutoff; exact F-quantile rounding and model assumptions are not certified",
+      "excited_mass": 0.302962962962963,
+      "ground_mass": 0.0,
+      "inside_ellipsoid": true,
+      "interval_q_certificate": {
+        "cutoff_minus_quadratic_interval": "[50.89264157238005442894686174047931915595909164526395208443423114755052004269291595514, 50.89264157238005442894686174047931915595909164526395208443423114755052004269299766139]",
+        "cutoff_minus_quadratic_lower": 50.89264157238005,
+        "input_interpretation": "region binary64 values are exact dyadic rationals; candidate mean is interval-valued",
+        "inside_stored_cutoff": true,
+        "precision_dps": 80,
+        "quadratic_interval": "[31.37239521037257655490353310080424064323524429223604791556576885244947995730700233861, 31.37239521037257655490353310080424064323524429223604791556576885244947995730708404486]",
+        "quadratic_lower": 31.372395210372574,
+        "quadratic_upper": 31.372395210372574,
+        "quadratic_width_upper": 8.170625093921385e-77,
+        "scope": "Q arithmetic and comparison with stored binary64 cutoff only; no F-quantile or model-assumption certificate",
+        "status": "INTERVAL_Q_BELOW_STORED_CUTOFF",
+        "stored_cutoff": 82.26503678275263,
+        "stored_cutoff_interval": "[82.2650367827526309838503948412835597991943359375, 82.2650367827526309838503948412835597991943359375]"
+      },
+      "linear_amplitudes": [
+        -0.006475569377272028,
+        0.829513193417566,
+        -0.0065159690204556284,
+        1.018727978368925,
+        -0.008448467092489496,
+        0.6410320626972235,
+        0.0,
+        0.3898453185758234
+      ],
+      "quadratic_cutoff": 82.26503678275263,
+      "quadratic_form": 31.372395210372616,
+      "replay": "fixed candidate mean evaluated by HotellingRegion.statistic; no local mass optimizer is used for this witness"
+    }
+  },
+  "overall_status": "SYNTHETIC_CONDITIONAL_ONLY_D04_NOT_READY_UNCERTIFIED"
+}

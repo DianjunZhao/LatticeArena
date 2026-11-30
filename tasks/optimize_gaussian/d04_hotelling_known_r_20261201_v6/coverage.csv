@@ -1,0 +1,7 @@
+scenario,planned_replicates,valid_replicates,failed_replicates,abstained_replicates,covered,coverage,wilson95_low,wilson95_high,nominal,true_row_rho,analysis_R,feature_dimension,row_count
+R=I; correct known,2500,2500,0,0,2373,0.9492,0.9398821316571423,0.9571395196489524,0.95,0.0,I,3,24
+AR(1); correct known R,2500,2500,0,0,2395,0.958,0.9494090500813569,0.9651855988460504,0.95,0.65,known AR1,3,24
+AR(1); wrong R=I,2500,2500,0,0,851,0.3404,0.32208317017090277,0.35920655478801816,0.95,0.65,I,3,24
+AR(1); same-panel rho plug-in,2500,2500,0,0,2073,0.8292,0.8139455775515131,0.8434442880094094,0.95,0.65,same-panel fitted AR1,3,24
+AR(1); elementwise t5 control,2500,2500,0,0,2392,0.9568,0.9481050113726649,0.9640933196972906,0.95,0.65,known AR1,3,24
+AR(1); elementwise t3 stress,2500,2500,0,0,2380,0.952,0.9429048100550703,0.9597082495850782,0.95,0.65,known AR1,3,24

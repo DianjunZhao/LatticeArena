@@ -3,6 +3,7 @@ import pytest
 from scipy.stats import f
 
 from tasks.optimize_gaussian.d04_matrix_normal_hotelling import (
+    hotelling_statistic_interval,
     fit_known_row_covariance,
     profile_candidate_grid,
 )
@@ -51,6 +52,40 @@ def test_profile_candidate_grid_reports_discrete_hull_only():
     assert result["profile_quadratic"].shape == masses.shape
     assert result["accepted"].dtype == np.bool_
     assert result["grid_interval"].shape in {(0,), (2,)}
+
+
+def test_hotelling_quadratic_interval_proves_stored_cutoff_margin_and_restores_precision():
+    from mpmath import iv
+
+    rng = np.random.default_rng(443)
+    observations = rng.normal(size=(18, 3))
+    region = fit_known_row_covariance(observations, np.eye(18), alpha=0.05)
+    candidate = region.mean + np.array([0.01, -0.02, 0.015])
+    old_dps = iv.dps
+    iv.dps = 40
+    candidate_interval = []
+    for value in candidate:
+        numerator, denominator = float(value).as_integer_ratio()
+        candidate_interval.append(iv.mpf(numerator) / denominator)
+    certificate = hotelling_statistic_interval(
+        region, candidate_interval, precision_dps=80,
+    )
+    assert iv.dps == 40
+    iv.dps = old_dps
+
+    reference = region.statistic(candidate)
+    assert certificate["inside_stored_cutoff"] is True
+    assert certificate["quadratic_lower"] == pytest.approx(reference, abs=1e-12)
+    assert certificate["quadratic_upper"] == pytest.approx(reference, abs=1e-12)
+    assert certificate["cutoff_minus_quadratic_lower"] > 0.0
+
+    far_candidate = candidate + np.array([100.0, -80.0, 50.0])
+    far_intervals = []
+    for value in far_candidate:
+        numerator, denominator = float(value).as_integer_ratio()
+        far_intervals.append(iv.mpf(numerator) / denominator)
+    rejected = hotelling_statistic_interval(region, far_intervals, precision_dps=60)
+    assert rejected["inside_stored_cutoff"] is False
 
 
 @pytest.mark.parametrize("alpha", [0.0, 1.0, np.nan, True])
@@ -103,5 +138,8 @@ def test_d04_synthetic_zero_mass_witness_is_explicit_and_replayed():
     assert witness["quadratic_form"] < witness["quadratic_cutoff"]
     assert len(witness["linear_amplitudes"]) == 8
     assert np.isfinite(witness["linear_amplitudes"]).all()
-    assert "exactly zero" in summary["lower_mass_projection_from_witness"]
-    assert "no directed-rounding certificate" in witness["arithmetic_scope"]
+    assert witness["interval_q_certificate"]["inside_stored_cutoff"] is True
+    assert witness["interval_q_certificate"]["quadratic_width_upper"] < 1e-30
+    assert witness["interval_q_certificate"]["cutoff_minus_quadratic_lower"] > 50.0
+    assert "relative to the stored cutoff" in summary["lower_mass_projection_from_witness"]
+    assert "F-quantile rounding" in witness["arithmetic_scope"]

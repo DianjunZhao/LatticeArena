@@ -9,6 +9,7 @@ for any physical E-chain.
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import Any
 
 import numpy as np
 from scipy.stats import f as f_distribution
@@ -143,3 +144,91 @@ def profile_candidate_grid(
                                     dtype=np.float64)
                           if np.any(accepted) else np.empty(0, dtype=np.float64)),
     }
+
+
+def hotelling_statistic_interval(
+    region: HotellingRegion,
+    candidate_mean_interval: object,
+    *,
+    precision_dps: int = 80,
+) -> dict[str, Any]:
+    """Enclose one candidate's Hotelling quadratic form with interval arithmetic.
+
+    Stored binary64 entries in ``region`` are interpreted as exact dyadic
+    rationals. ``candidate_mean_interval`` must be a length-d vector of mpmath
+    ``iv`` intervals that encloses the model mean. This encloses the arithmetic
+    for ``K (y-mu)' S^-1 (y-mu)`` and its margin to the *stored binary64 cutoff*;
+    it does not certify the cutoff's F-quantile rounding or the statistical
+    assumptions behind the region.
+    """
+    from mpmath.ctx_iv import MPIntervalContext
+
+    if not isinstance(region, HotellingRegion):
+        raise TypeError("region must be a HotellingRegion")
+    if (isinstance(precision_dps, bool) or not isinstance(precision_dps, int)
+            or precision_dps < 30):
+        raise ValueError("precision_dps must be an integer of at least 30")
+    candidates = np.asarray(candidate_mean_interval, dtype=object)
+    if candidates.shape != (region.n_features,):
+        raise ValueError("candidate_mean_interval must be a length-d interval vector")
+    for index, value in enumerate(candidates):
+        if not hasattr(value, "a") or not hasattr(value, "b"):
+            raise ValueError(f"candidate mean component {index} must be an mpmath interval")
+        try:
+            lower, upper = float(value.a), float(value.b)
+        except (OverflowError, TypeError, ValueError) as exc:
+            raise ValueError(f"candidate mean component {index} must be finite") from exc
+        if not np.isfinite(lower) or not np.isfinite(upper) or lower > upper:
+            raise ValueError(f"candidate mean component {index} must be finite and ordered")
+
+    interval_context = MPIntervalContext()
+    interval_context.dps = precision_dps
+
+    def exact_binary64(value: float):
+        numeric = float(value)
+        if not np.isfinite(numeric):
+            raise ValueError("stored Hotelling region contains a non-finite value")
+        numerator, denominator = numeric.as_integer_ratio()
+        return interval_context.mpf(numerator) / denominator
+
+    try:
+        scatter = interval_context.matrix([
+            [exact_binary64(region.feature_scatter[row, col])
+             for col in range(region.n_features)]
+            for row in range(region.n_features)
+        ])
+        precision = scatter ** -1
+        delta = interval_context.matrix([
+            exact_binary64(region.mean[index]) - candidates[index]
+            for index in range(region.n_features)
+        ])
+        quadratic = exact_binary64(region.gls_information) * (delta.T * precision * delta)[0]
+        cutoff = exact_binary64(region.quadratic_cutoff)
+        margin = cutoff - quadratic
+        try:
+            below_cutoff = bool(margin.a >= 0)
+        except (TypeError, ValueError):
+            below_cutoff = False
+        result = {
+            "status": ("INTERVAL_Q_BELOW_STORED_CUTOFF" if below_cutoff
+                       else "INTERVAL_Q_NOT_PROVEN_BELOW_STORED_CUTOFF"),
+            "quadratic_interval": str(quadratic),
+            "quadratic_lower": float(quadratic.a),
+            "quadratic_upper": float(quadratic.b),
+            "quadratic_width_upper": float(quadratic.b - quadratic.a),
+            "stored_cutoff_interval": str(cutoff),
+            "stored_cutoff": float(region.quadratic_cutoff),
+            "cutoff_minus_quadratic_interval": str(margin),
+            "cutoff_minus_quadratic_lower": float(margin.a),
+            "inside_stored_cutoff": below_cutoff,
+            "precision_dps": precision_dps,
+            "input_interpretation": "region binary64 values are exact dyadic rationals; candidate mean is interval-valued",
+            "scope": "Q arithmetic and comparison with stored binary64 cutoff only; no F-quantile or model-assumption certificate",
+        }
+    except (ArithmeticError, ValueError, ZeroDivisionError) as exc:
+        raise ValueError("could not enclose the Hotelling quadratic form") from exc
+    if not np.isfinite(result["quadratic_lower"]) or not np.isfinite(result["quadratic_upper"]):
+        raise ValueError("Hotelling quadratic interval is non-finite")
+    if result["quadratic_lower"] > result["quadratic_upper"]:
+        raise ValueError("Hotelling quadratic interval endpoints are reversed")
+    return result
