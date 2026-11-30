@@ -897,3 +897,13 @@ separate stationary Markov chain (N=16,384) -> exact target grid + support-gap s
 因此更准确结论是：本 host 和已检查的公开目录仍没有可直接读取、身份可验的任务 snapshot；文献中存在相同几何/耦合的研究，但没有找到可直接复用的 raw package。也没有找到与当前 valence `kappa=0.14` 同链结果、anchor scalar、candidate-blind E-reference 或依赖/初态 TV receipts 的关联证据。不得因几何和 `beta` 相同而擅自接入论文样本；若将来取得可下载 archive，仍先验 Wilson gauge action、生成谱系、BC、字节哈希、配置 ID 与 valence source/sink 约定，并仅在明确 open/calibration split 上做 immutable capture。
 
 随后检查到 Adelaide 的论文库还保存一篇 thesis，记载 quenched standard-Wilson pure-gauge 的 `S-4: beta=6.0, 16^4, 40 configs`；它确实补充了一个参数相符的出版记录，但配置数为 40，材料是学位论文 PDF，本次没有找到原始字节/manifest 可下载项，因此不能与指定的 50-config `S16T16` 认作同一 source（[thesis table and sample-generation description](https://digital.library.adelaide.edu.au/server/api/core/bitstreams/e73bc260-37b8-4dcb-8609-bed97717072a/content)）。[ILGTI 配置页](https://theory.tifr.res.in/~sgupta/ilgti/physics/configs.php)说明有些配置可按请求提供，但其公开列表所列的是有限温 `N_f=2` staggered 系综；它没有列出当前 quenched `16^4, beta=6.0` 目标。JLDG 当前目录列出的七组数据为 dynamical full-QCD ensembles，也没有该目标纯规范集合（[JLDG catalogue](https://www.jldg.org/ildg-data/)）。这些页面扩展了来源搜索面，但未提供可直接消费的 target bytes；没有向任何数据所有者发送请求。
+
+### 2026-11-30 ILDG/JLDG facet catalog 的精确几何元数据查询
+
+为避免只依赖 JLDG landing page 当前展示的七组数据，再查询其链接的公开 QCDml facet catalog：页面公开 `size` 等筛选项，向 `getensemble.php` 按该目录实际采用的维度格式提交 `size=16/16/16/16`，响应为 `[]`；默认 facet 响应的尺寸枚举也未包含 `16/16/16/16`。查询只取 ensemble 元数据，没有请求 XML 配置载荷或 gauge binaries。入口见[JLDG/ILDG catalog](https://www.jldg.org/ildg-data/index.html)与[QCDml Faceted Navigation](https://www.jldg.org/facetnavi/)；landing page 本身列出的当前七组 JLDG 数据也都是 dynamical full-QCD ensembles。
+
+可复核的数据流：`公开 facet size values -> exact 16/16/16/16 query -> [] -> no catalog candidate -> 不读取/下载配置 -> source gate planned/valid/failed/abstained=1/0/0/1`。这收紧了“已检查的目录未找到目标几何”这一局部结论，但不能证明所有 ILDG、组内共享目录或论文作者存档都不存在同规格数据。即使后续发现几何与 `beta` 匹配的纯规范 ensemble，也不能替代任务所需同一 S16T16 snapshot、`kappa=0.14` correlators、anchor scalar、E-reference 或链依赖/初始 TV receipts。Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed；下一步只在明确开放且身份可验的同快照原始材料出现时复用 immutable reader 与图文诊断流程。
+
+### 2026-11-30 canonical checkout 的 Pion cache 路径复核
+
+只检查目录结构与文件名后，发现 canonical project checkout 中 `.cache/pion_projection/propagators/` 目录本身存在，但截至本次扫描的四层范围内没有任何文件；PR #5 checkout 里的同名路径不存在。此前“路径不存在”指 PR 工作树，现明确区分工作树与 canonical checkout。没有读取缓存内容。输入盘点流：`canonical .cache -> propagators directory exists -> 0 file entries in inspected tree -> raw-input source gate 1/0/0/1`。这不改变任务规格路径 `/data/jinchen/ensembles/S16T16` 的缺失结论，也不把空目录当作授权数据；下一位实施者仍需同快照的开放 gauge/propagator/correlator、anchor/E-reference 和 dependency receipts。Pion 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
