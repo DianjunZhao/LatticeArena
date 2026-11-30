@@ -38,6 +38,11 @@ def test_projector_gap_mode_rejects_unknown_route():
         continuous_profile_box_lower_bound(
             region, (0.5995, 0.6005, 0.8995, 0.9005), projector_gap_mode="guess",
         )
+    with pytest.raises(ValueError, match="unsupported column_scale_mode"):
+        continuous_profile_box_lower_bound(
+            region, (0.5995, 0.6005, 0.8995, 0.9005),
+            column_scale_mode="guess",
+        )
 
 
 def test_taylor_tangent_bound_excludes_box_left_unresolved_by_wedin_mode():
@@ -59,6 +64,13 @@ def test_taylor_tangent_bound_excludes_box_left_unresolved_by_wedin_mode():
     assert taylor["delta_projected_taylor_frobenius_upper"] < (
         taylor["delta_design_taylor_frobenius_upper"]
     )
+    assert taylor["residual_lower_fixed_center_complement"] is not None
+    assert taylor["residual_lower_combined"] >= taylor["residual_lower_projector_rotation"]
+    assert taylor["residual_lower_combined"] >= taylor["residual_lower_fixed_center_complement"]
+    if taylor["residual_lower_coefficient_stability"] is not None:
+        assert taylor["residual_lower_combined"] >= (
+            taylor["residual_lower_coefficient_stability"]
+        )
 
     # Check the certified lower bound against independent direct profile values
     # at the center and all four corners of this synthetic box.
@@ -73,6 +85,39 @@ def test_taylor_tangent_bound_excludes_box_left_unresolved_by_wedin_mode():
             )
             q_value = region.statistic(design @ amplitudes)
             assert taylor["quadratic_lower"] <= q_value
+
+
+def test_center_unit_column_scaling_tightens_local_certificate_without_changing_profile():
+    region, _ = synthetic_profile_region()
+    box = (0.4, 0.401, 1.7, 1.701)
+    identity = continuous_profile_box_lower_bound(
+        region, box, precision_dps=50,
+        projector_gap_mode="taylor_tangent_wedin_1x",
+    )
+    scaled = continuous_profile_box_lower_bound(
+        region, box, precision_dps=50,
+        projector_gap_mode="taylor_tangent_wedin_1x",
+        column_scale_mode="center_unit_norm",
+    )
+    assert scaled["status"] == "BOX_CERTIFIED_OUTSIDE_STORED_HOTELLING_ELLIPSOID"
+    assert scaled["quadratic_lower"] > identity["quadratic_lower"]
+    assert scaled["projector_difference_upper"] < identity["projector_difference_upper"]
+    assert scaled["delta_design_frobenius_upper"] < identity["delta_design_frobenius_upper"]
+    assert scaled["column_scale_mode"] == "center_unit_norm"
+    assert all(value > 0.0 for value in scaled["column_scales"])
+
+    # Right column scaling must leave the mathematical profile unchanged.
+    lower = np.linalg.cholesky(region.feature_scatter)
+    whitened_mean = np.linalg.solve(lower, region.mean)
+    for m0 in (box[0], 0.4005, box[1]):
+        for m1 in (box[2], 1.7005, box[3]):
+            design, _ = reader._design(np.array([m0, m1]), 2, 2)
+            whitened_design = np.linalg.solve(lower, design)
+            amplitudes, *_ = np.linalg.lstsq(
+                whitened_design, whitened_mean, rcond=None,
+            )
+            q_value = region.statistic(design @ amplitudes)
+            assert scaled["quadratic_lower"] <= q_value
 
 
 def test_tighter_gap_report_hashes_and_retains_global_abstention(tmp_path):

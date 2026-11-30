@@ -145,6 +145,7 @@ def continuous_profile_box_lower_bound(
     *,
     precision_dps: int = 60,
     projector_gap_mode: str = "legacy_symmetric_2x",
+    column_scale_mode: str = "identity",
 ) -> dict[str, Any]:
     """Bound the profiled Hotelling Q below for every mass pair in one box.
 
@@ -156,6 +157,10 @@ def continuous_profile_box_lower_bound(
     feasible box to make a global claim. ``legacy_symmetric_2x`` preserves
     the original conservative perturbation factor. ``equal_rank_wedin_1x``
     uses the equal-column-rank projector-gap inequality below.
+    ``column_scale_mode="center_unit_norm"`` applies a fixed positive
+    diagonal rescaling based on center column norms. It preserves the exact
+    column space, and the scaling factors are treated as exact dyadic inputs
+    by interval arithmetic.
     """
     from mpmath.ctx_iv import MPIntervalContext
 
@@ -175,6 +180,8 @@ def continuous_profile_box_lower_bound(
     }
     if projector_gap_mode not in supported_gap_modes:
         raise ValueError("unsupported projector_gap_mode")
+    if column_scale_mode not in {"identity", "center_unit_norm"}:
+        raise ValueError("unsupported column_scale_mode")
 
     ctx = MPIntervalContext()
     ctx.dps = precision_dps
@@ -210,7 +217,17 @@ def continuous_profile_box_lower_bound(
                        ]
     if labels != expected_labels:
         raise ValueError("D04 profile feature order changed")
-    center_whitened = transform @ center_design
+    center_whitened_unscaled = transform @ center_design
+    if column_scale_mode == "center_unit_norm":
+        column_scales = 1.0 / np.linalg.norm(center_whitened_unscaled, axis=0)
+    else:
+        column_scales = np.ones(center_whitened_unscaled.shape[1], dtype=float)
+    scale_iv = ctx.matrix([
+        [_exact_binary64(ctx, column_scales[row]) if row == column else ctx.mpf(0)
+         for column in range(len(column_scales))]
+        for row in range(len(column_scales))
+    ])
+    center_whitened = center_whitened_unscaled * column_scales
     center_iv = ctx.matrix([[_exact_binary64(ctx, value) for value in row]
                             for row in center_whitened])
     gram_iv = center_iv.T * center_iv
@@ -250,7 +267,7 @@ def continuous_profile_box_lower_bound(
     center_norm_upper = ctx.sqrt(center_norm_upper_sq).b
 
     design_box = _design_interval(ctx, (m0_lo, m0_hi, m1_lo, m1_hi))
-    whitened_box = b_iv * design_box
+    whitened_box = (b_iv * design_box) * scale_iv
     delta_frobenius_sq = ctx.mpf(0)
     for row in range(region.n_features):
         for column in range(8):
@@ -272,6 +289,7 @@ def continuous_profile_box_lower_bound(
         center_model_interval = b_iv * _design_interval(
             ctx, (m0_center, m0_center, m1_center, m1_center),
         )
+        center_model_interval = center_model_interval * scale_iv
         center_mismatch_upper = _frobenius_upper(
             ctx, center_model_interval - center_iv,
         )
@@ -297,8 +315,8 @@ def continuous_profile_box_lower_bound(
             first_design, second_design = _mass_derivative_intervals(
                 ctx, mass_centers[state], mass_intervals[state], state,
             )
-            first_whitened = b_iv * first_design
-            second_whitened = b_iv * second_design
+            first_whitened = (b_iv * first_design) * scale_iv
+            second_whitened = (b_iv * second_design) * scale_iv
             first_norm = _frobenius_upper(ctx, first_whitened)
             projected_first_norm = _frobenius_upper(
                 ctx, projector_center * first_whitened,
@@ -353,9 +371,79 @@ def continuous_profile_box_lower_bound(
                                  else ratio_upper)
         full_rank_certified = True
 
-    residual_after_projection_lower = (
+    residual_after_rotation_lower = (
         residual_lower - projector_error_upper * center_norm_upper
     ).a
+    residual_after_complement_lower = None
+    coefficient_norm_upper = None
+    residual_after_coefficient_stability_lower = None
+    coefficient_stability_radius_upper = None
+    normal_equation_contraction_upper = None
+    if (projector_gap_mode == "taylor_tangent_wedin_1x"
+            and full_rank_certified):
+        # For the boxwise least-squares coefficient c=A^+y,
+        # ||c|| <= ||A^T y|| / sigma_min(A)^2. Also
+        # ||A^T y|| <= ||A0^T y|| + ||E|| ||y||. Projecting the residual
+        # onto the fixed complement of A0 removes A0(c-c0) exactly:
+        # (I-P0)(y-Ac) = r0 - (I-P0)E c. This gives a second valid
+        # residual lower bound which may be sharper than projector rotation.
+        center_transpose_mean = center_iv.T * center_vector
+        center_transpose_mean_norm_upper = _frobenius_upper(
+            ctx, center_transpose_mean,
+        )
+        sigma_gap_lower = sigma_min_lower - delta_upper
+        coefficient_norm_upper = (
+            center_transpose_mean_norm_upper
+            + delta_upper * center_norm_upper
+        ) / (sigma_gap_lower * sigma_gap_lower)
+        coefficient_norm_upper = coefficient_norm_upper.b
+        residual_after_complement_lower = (
+            residual_lower - tangent_delta_upper * coefficient_norm_upper
+        ).a
+        # A second coefficient enclosure uses the perturbation equation for
+        # normal equations. With G=A^T A, b=A^T y and center solution c0,
+        # c-c0=G0^-1[(b-b0)-(G-G0)c]. If ||G0^-1|| ||G-G0||<1, this is a
+        # contraction ball around c0 and gives a direct residual enclosure.
+        gram_box = whitened_box.T * whitened_box
+        gram_variation_upper = _frobenius_upper(ctx, gram_box - gram_iv)
+        box_transpose_mean = whitened_box.T * center_vector
+        transpose_mean_variation_upper = _frobenius_upper(
+            ctx, box_transpose_mean - center_transpose_mean,
+        )
+        center_coefficient = gram_inverse * center_transpose_mean
+        center_coefficient_norm_upper = _frobenius_upper(
+            ctx, center_coefficient,
+        )
+        normal_equation_contraction_upper = (
+            inverse_frobenius_upper * gram_variation_upper
+        ).b
+        if bool(normal_equation_contraction_upper < 1):
+            contraction_margin_lower = (
+                ctx.mpf(1) - normal_equation_contraction_upper
+            ).a
+            coefficient_stability_radius_upper = (
+                inverse_frobenius_upper
+                * (transpose_mean_variation_upper
+                   + gram_variation_upper * center_coefficient_norm_upper)
+                / contraction_margin_lower
+            ).b
+            center_design_norm_upper = _frobenius_upper(ctx, center_iv)
+            coefficient_stability_error_upper = (
+                delta_upper * center_coefficient_norm_upper
+                + (center_design_norm_upper + delta_upper)
+                * coefficient_stability_radius_upper
+            )
+            residual_after_coefficient_stability_lower = (
+                residual_lower - coefficient_stability_error_upper
+            ).a
+        residual_bounds = [
+            residual_after_rotation_lower, residual_after_complement_lower,
+        ]
+        if residual_after_coefficient_stability_lower is not None:
+            residual_bounds.append(residual_after_coefficient_stability_lower)
+        residual_after_projection_lower = max(residual_bounds)
+    else:
+        residual_after_projection_lower = residual_after_rotation_lower
     if not bool(residual_after_projection_lower > 0):
         residual_after_projection_lower = ctx.mpf(0)
     q_lower_interval = (
@@ -388,9 +476,40 @@ def continuous_profile_box_lower_bound(
         "projector_difference_upper": _upper_float(projector_error_upper),
         "center_residual_norm_lower": _lower_float(residual_lower),
         "center_vector_norm_upper": _upper_float(center_norm_upper),
+        "residual_lower_projector_rotation": _lower_float(
+            max(ctx.mpf(0), residual_after_rotation_lower),
+        ),
+        "residual_lower_fixed_center_complement": (
+            None if residual_after_complement_lower is None else _lower_float(
+                max(ctx.mpf(0), residual_after_complement_lower),
+            )
+        ),
+        "residual_lower_coefficient_stability": (
+            None if residual_after_coefficient_stability_lower is None else _lower_float(
+                max(ctx.mpf(0), residual_after_coefficient_stability_lower),
+            )
+        ),
+        "residual_lower_combined": _lower_float(residual_after_projection_lower),
+        "coefficient_norm_upper_from_normal_equations": (
+            None if coefficient_norm_upper is None else _upper_float(
+                coefficient_norm_upper,
+            )
+        ),
+        "coefficient_stability_radius_upper": (
+            None if coefficient_stability_radius_upper is None else _upper_float(
+                coefficient_stability_radius_upper,
+            )
+        ),
+        "normal_equation_contraction_upper": (
+            None if normal_equation_contraction_upper is None else _upper_float(
+                normal_equation_contraction_upper,
+            )
+        ),
         "metric_relative_error_frobenius_upper": _upper_float(metric_error_upper),
         "full_rank_certified_for_box": full_rank_certified,
         "projector_gap_mode": projector_gap_mode,
+        "column_scale_mode": column_scale_mode,
+        "column_scales": [float(value) for value in column_scales],
         "precision_dps": precision_dps,
         "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
     }

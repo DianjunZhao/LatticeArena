@@ -142,11 +142,17 @@ def _split(box: tuple[float, float, float, float]):
     ]
 
 
-def _evaluate(region: Any, box: tuple[float, float, float, float], precision_dps: int):
+def _evaluate(
+    region: Any,
+    box: tuple[float, float, float, float],
+    precision_dps: int,
+    column_scale_mode: str,
+):
     try:
         result = continuous_profile_box_lower_bound(
             region, box, precision_dps=precision_dps,
             projector_gap_mode="taylor_tangent_wedin_1x",
+            column_scale_mode=column_scale_mode,
         )
         return {
             "status": result["status"],
@@ -159,6 +165,19 @@ def _evaluate(region: Any, box: tuple[float, float, float, float], precision_dps
                 "delta_design_taylor_frobenius_upper"),
             "delta_projected_taylor_frobenius_upper": result.get(
                 "delta_projected_taylor_frobenius_upper"),
+            "residual_lower_projector_rotation": result.get(
+                "residual_lower_projector_rotation"),
+            "residual_lower_fixed_center_complement": result.get(
+                "residual_lower_fixed_center_complement"),
+            "residual_lower_coefficient_stability": result.get(
+                "residual_lower_coefficient_stability"),
+            "residual_lower_combined": result.get("residual_lower_combined"),
+            "coefficient_norm_upper_from_normal_equations": result.get(
+                "coefficient_norm_upper_from_normal_equations"),
+            "coefficient_stability_radius_upper": result.get(
+                "coefficient_stability_radius_upper"),
+            "normal_equation_contraction_upper": result.get(
+                "normal_equation_contraction_upper"),
             "precision_dps": precision_dps,
             "error": None,
         }
@@ -198,12 +217,15 @@ def build(
     initial_m0_bins: int = 8,
     initial_m1_bins: int = 12,
     precision_dps: int = 45,
+    column_scale_mode: str = "identity",
 ) -> Path:
     """Create a no-clobber, budgeted cover; unresolved nodes remain in the cover."""
     if isinstance(node_budget, bool) or not isinstance(node_budget, int) or node_budget < 1:
         raise ValueError("node_budget must be a positive integer")
     if min(initial_m0_bins, initial_m1_bins) < 1:
         raise ValueError("initial grid dimensions must be positive")
+    if column_scale_mode not in {"identity", "center_unit_norm"}:
+        raise ValueError("unsupported column_scale_mode")
     out = Path(output)
     if out.exists():
         raise FileExistsError(f"refusing to overwrite D04 Taylor report: {out}")
@@ -236,7 +258,7 @@ def build(
         nonlocal next_id
         node_id = next_id
         next_id += 1
-        result = _evaluate(region, box, precision_dps)
+        result = _evaluate(region, box, precision_dps, column_scale_mode)
         record = {
             "node_id": node_id,
             "parent_id": parent_id,
@@ -325,6 +347,7 @@ def build(
             ),
             "split": "bisect the side with the larger width normalized by its full-domain span",
             "precision_dps": precision_dps,
+            "column_scale_mode": column_scale_mode,
             "node_budget": node_budget,
             "initial_root_grid": [initial_m0_bins, initial_m1_bins],
             "empty_or_zero_area_root_cells": empty_intersections,
@@ -384,6 +407,10 @@ def build(
         "quadratic_lower", "cutoff_upper",
         "projector_difference_upper", "delta_design_interval_frobenius_upper",
         "delta_design_taylor_frobenius_upper", "delta_projected_taylor_frobenius_upper",
+        "residual_lower_projector_rotation", "residual_lower_fixed_center_complement",
+        "residual_lower_coefficient_stability", "residual_lower_combined",
+        "coefficient_norm_upper_from_normal_equations", "coefficient_stability_radius_upper",
+        "normal_equation_contraction_upper",
         "precision_dps", "error",
     ]
     with (out / "nodes.csv").open("w", newline="", encoding="utf-8") as stream:
@@ -454,7 +481,10 @@ def build(
     axes[1].set_title("Projection coverage by mass strip")
     axes[1].grid(axis="y", alpha=0.2)
     axes[1].legend(fontsize=8)
-    fig.suptitle("D04 Taylor-tangent interval B&B (synthetic, conditional)", fontsize=12)
+    fig.suptitle(
+        f"D04 Taylor-tangent interval B&B ({column_scale_mode}, synthetic, conditional)",
+        fontsize=12,
+    )
     fig.savefig(out / "taylor_bnb_coverage.png", dpi=180)
     plt.close(fig)
 
@@ -465,7 +495,13 @@ def build(
         "node_budget": node_budget,
         "initial_root_grid": [initial_m0_bins, initial_m1_bins],
         "precision_dps": precision_dps,
-        "bound": "center Taylor expansion; exact-dyadic binary64 parameters; interval first/second derivatives; tangent-projected first derivative; Weyl sigma lower bound; equal-rank projector gap; exact-F cutoff upper bound",
+        "column_scale_mode": column_scale_mode,
+        "column_scaling": (
+            "per-box fixed diagonal D_j=1/||A0[:,j]||2, applied to each design column; "
+            "exact column span is invariant and binary64 scales are interval inputs"
+            if column_scale_mode == "center_unit_norm" else "identity diagonal"
+        ),
+        "bound": "center Taylor expansion; exact-dyadic binary64 parameters; interval first/second derivatives; tangent-projected first derivative; Weyl sigma lower bound; equal-rank projector gap; fixed-center-complement residual bound; contractive normal-equation coefficient perturbation ball when ||G0^-1|| ||G-G0||<1; maximum of valid residual lower bounds; exact-F cutoff upper bound",
         "split_priority": summary["method"]["priority"],
         "boundary_rule": "closed child boxes overlap on split faces; zero-area diagonal cells are omitted only when an adjacent closed feasible box covers their boundary points",
         "claim_boundary": "area partition and interval exclusion are conditional on the stored synthetic known-R Hotelling region; unresolved leaves are not accepted points; no physical reference conclusion",
@@ -481,9 +517,9 @@ def build(
 
 ![Adaptive D04 mass-domain interval cover](taylor_bnb_coverage.png)
 
-The input is the existing fixed-seed synthetic known-row-covariance Hotelling region. The covered parameter domain is `m0 in [0,0.8]`, `m1 in [0,1.8]`, with `m1 >= m0 + 0.08`; the exact feasible area is `{domain_area:.12g}`. This work changes only the continuous arithmetic envelope. It does not use production or sealed inputs.
+The input is the existing fixed-seed synthetic known-row-covariance Hotelling region. The covered parameter domain is `m0 in [0,0.8]`, `m1 in [0,1.8]`, with `m1 >= m0 + 0.08`; the exact feasible area is `{domain_area:.12g}`. Column scaling mode is `{column_scale_mode}`: when enabled, each column is multiplied by the inverse center 2-norm for that box. This right diagonal scaling preserves the exact column space, and the binary64 scales are included as exact interval inputs. This work changes only the continuous arithmetic envelope. It does not use production or sealed inputs.
 
-For each closed mass box, the code bounds the full design perturbation with the smaller of the interval-entry and center-Taylor Frobenius bounds. The Taylor remainder uses interval bounds on second derivatives. For the column-space projector, the first derivative is projected onto the center design's orthogonal complement; Weyl's inequality bounds the smallest singular value of every design in the box. The equal-rank projector gap then controls the profile residual uniformly over all amplitudes. Directed interval arithmetic finally compares a lower bound on profiled `Q` with an upper bound on the stored exact-F Hotelling cutoff. A box is colored green only when the lower bound exceeds the cutoff; amber means unresolved and is retained as potentially compatible, not accepted.
+For each closed mass box, the code bounds the full design perturbation with the smaller of the interval-entry and center-Taylor Frobenius bounds. The Taylor remainder uses interval bounds on second derivatives. For the column-space projector, the first derivative is projected onto the center design's orthogonal complement; Weyl's inequality bounds the smallest singular value of every design in the box. Residual lower bounds include projector rotation, a fixed-center-complement coefficient-norm bound, and a normal-equation coefficient perturbation ball when the interval contraction factor is below one. The largest valid lower bound is retained. The coefficient-stability route solves the perturbation equation for `c-c0` using the center inverse bound and `||G-G0||`/`||b-b0||` intervals, then bounds the resulting residual change. Directed interval arithmetic finally compares the resulting lower bound on profiled `Q` with an upper bound on the stored exact-F Hotelling cutoff. A box is colored green only when the lower bound exceeds the cutoff; amber means unresolved and is retained as potentially compatible, not accepted.
 
 The run evaluated `{len(nodes)}` nodes from `{len(root_boxes)}` root rectangles, leaving `{len(leaf_rows)}` leaves: `{len(excluded)}` excluded and `{len(unresolved)}` unresolved. Feasible-area partition error is `{area_error:.3g}`. The algorithm prioritizes high-`m0` leaves, then higher direct profile `Q` at each feasible-polygon centroid, then larger area; that pointwise value only schedules work and is never used to certify a box. It bisects the dimension with the larger domain-normalized width. Node P/V/F/A=`{node_budget}/{len(nodes) - len(evaluation_errors)}/{len(evaluation_errors)}/0`; unused budget is `{node_budget - len(nodes)}`. Full node history and the final leaf partition are in `nodes.csv` and `leaf_boxes.csv`.
 
@@ -508,8 +544,11 @@ if __name__ == "__main__":
     parser.add_argument("--initial-m0-bins", type=int, default=8)
     parser.add_argument("--initial-m1-bins", type=int, default=12)
     parser.add_argument("--precision-dps", type=int, default=45)
+    parser.add_argument("--column-scale-mode", choices=("identity", "center_unit_norm"),
+                        default="identity")
     args = parser.parse_args()
     print(build(args.output, node_budget=args.node_budget,
                 initial_m0_bins=args.initial_m0_bins,
                 initial_m1_bins=args.initial_m1_bins,
-                precision_dps=args.precision_dps))
+                precision_dps=args.precision_dps,
+                column_scale_mode=args.column_scale_mode))

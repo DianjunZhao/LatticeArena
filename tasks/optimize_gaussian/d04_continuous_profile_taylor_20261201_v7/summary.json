@@ -1,0 +1,80 @@
+{
+  "denominators": {
+    "global_projection_certificate": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    },
+    "leaf_boxes": {
+      "excluded": 393,
+      "planned": 471,
+      "unresolved_or_abstained": 78
+    },
+    "node_evaluations": {
+      "abstained": 0,
+      "failed": 0,
+      "planned_maximum": 900,
+      "unused_budget": 0,
+      "valid": 900
+    },
+    "physical_reference": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 0,
+      "valid": 0
+    }
+  },
+  "feasible_area_disposition": {
+    "domain_area": 1.056,
+    "excluded_area": 0.08962499999999979,
+    "excluded_fraction": 0.08487215909090888,
+    "partition_area_absolute_error": 0.0,
+    "unresolved_area": 0.9663750000000002,
+    "unresolved_fraction": 0.915127840909091
+  },
+  "global_profile_status": "CONTINUOUS_DOMAIN_COVERED_WITH_UNRESOLVED_BOXES",
+  "mass_domain": {
+    "constraint": "m1 >= m0 + 0.08",
+    "feasible_area": 1.056,
+    "m0": [
+      0.0,
+      0.8
+    ],
+    "m1": [
+      0.0,
+      1.8
+    ]
+  },
+  "method": {
+    "bound_mode": "taylor_tangent_wedin_1x",
+    "column_scale_mode": "center_unit_norm",
+    "empty_or_zero_area_root_cells": 19,
+    "initial_root_grid": [
+      8,
+      12
+    ],
+    "node_budget": 900,
+    "precision_dps": 45,
+    "priority": "largest m0 upper endpoint first, then largest direct profile Q at the feasible-polygon centroid, then largest feasible area; point Q affects scheduling only",
+    "split": "bisect the side with the larger width normalized by its full-domain span"
+  },
+  "nodes": {
+    "evaluated": 900,
+    "evaluation_errors": 0,
+    "excluded": 393,
+    "leaves": 471,
+    "root_boxes": 77,
+    "stop_reason": "NODE_BUDGET_REACHED",
+    "subdivisions": 429,
+    "unresolved": 78
+  },
+  "schema": "d04-continuous-profile-taylor-bnb-v1",
+  "scope": "conditional directed-interval exclusion diagnostics for one fixed synthetic known-R Hotelling region; unresolved leaves are not accepted points, and this is not a physical D04 reference",
+  "synthetic_region": {
+    "alpha": 0.05,
+    "n_features": 27,
+    "n_rows": 64,
+    "stored_hotelling_cutoff": 82.26503678275265
+  }
+}

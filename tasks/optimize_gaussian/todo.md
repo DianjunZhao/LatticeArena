@@ -1356,7 +1356,7 @@ CPU snapshot-reader integration test 使用 2,000 个 paired blocks、一个显�
 
 **下一步执行规则：**先优化盒内 `delta` 与 residual 下界，再在全有序质量域执行节点预算明确的 adaptive branch-and-bound；优先切分导致 `Q_lower=0` 的最大扰动维度。每个节点须落盘 parent/children、区间界、disposition 和哈希；到预算上限时完整列 unresolved 盒数与面积，不得把它们记作 excluded/accepted。粗网格已显示直接 `0.1` cover 没有分辨力，不要重复该网格。任何有限子域结果仍为 conditional development; D04/D06/D11=`NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
 
-### 2026-12-01 D04 Taylor-tangent 包络与全域预算 B&B
+### 2026-12-01 D04 Taylor-tangent 包络、预条件与全域预算 B&B
 
 在旧默认和已存诊断之外，`d04_continuous_profile_interval.py` 新增 opt-in `taylor_tangent_wedin_1x`：中心质量处的一阶设计导数用 interval-matrix Frobenius 范数包住，盒内二阶导数给 Taylor remainder；全设计扰动用 `min(interval-entry bound, Taylor bound)` 控制 Weyl 分母，中心投影正交补中的一阶导数控制 projector numerator。半宽向外扩一个 binary64 ULP，中心 real-exponential 与 binary64 design 的差单独计入。旧 `legacy_symmetric_2x` 默认未改。
 
@@ -1370,4 +1370,32 @@ v2 只调整排程：先取最大 `m0` 上端，再按可行多边形质心处�
 
 全域质量上端点依旧未认证：`m0=.8` 边缘仍有 unresolved 可行盒，全局 profile gate P/V/F/A=`1/0/0/1`；`m0=0` 的旧 interval witness 继续说明此 toy 没有正下界。D04 known-`R`/matrix-normal premise、独立 E-chain `R` 与覆盖校准未变，故 D04/D06/D11 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 
-**下一步 CPU 研究：**先保留当前 v2 作为有限预算部分覆盖基线；分析 `leaf_boxes.csv` 中高 `m0` unresolved 的 `delta_projected_taylor`、`sigma_min` 与 profile `Q`，改进证书界或选择按 expected bound gain 分配的 refinement policy，并在不打开生产/盲测输入的前提下做预算对照。每次改进要报告 excluded/unresolved 面积、最右 unresolved `m0` 与 parent/child 分母；若仍有任意 unresolved 盒触及更高 `m0`，就不声明全局 upper endpoint。真实 candidate-blind E-reference、依赖结构与有限样本 coverage 独立审阅仍是物理 reference gate，CPU synthetic B&B 不能代替。
+v3/v4 检验了两个残差下界备选项。固定中心正交补的粗系数界用 `||c||≤||Aᵀy||/σmin(A)^2`，在 v3 的 188 个终端叶盒中没有一次超过 projector-rotation 下界；v3 的覆盖完全与 v2 相同。随后 v4 对法方程 `G=AᵀA,b=Aᵀy` 使用扰动方程
+
+```text
+c-c0 = G0^-1 [(b-b0) - (G-G0)c]
+q = ||G0^-1|| ||G-G0|| < 1
+```
+
+若 `q<1`，可得中心系数球半径，再直接包住 `y-Ac`。同预算 v4 覆盖也未变：299 nodes、80 excluded、excluded area `0.8878%`、108 unresolved；106 个通过全秩门的节点中 `q=30.94–90.96`，**0/106 收缩**，其余 193 个节点未能先证全秩。两个备选都保留为可复核负结果，但当前不构成 tightening；证书瓶颈在 Weyl 全秩扰动/条件数。
+
+从该诊断转向 per-box center-unit column balancing。令 `D_j=1/||A0[:,j]||₂`，对每盒的全设计、导数与 remainder 都右乘固定正对角 `D`；精确模型满足 `col(A D)=col(A)`，所以 profile 不变，`D` 的 binary64 值被作为精确 dyadic interval 输入，缩放造成的中心浮点错配也纳入中心 mismatch。局部 `0.001×0.001` 盒 `(0.4,0.401)×(1.7,1.701)` 的诊断 `Q_lower` 从 `749.54` 增至 `2009.76`，projector-gap 上界从 `0.06502` 降至 `0.003656`；同一盒 3×3 直接 profile 网格都高于两种认证下界。此局部比较见 runner / regression test，不代表全域或物理结论。
+
+相同 8×12 根网格、45 dps、center-unit scaling 与高 `m0`/point-`Q` 排程的预算曲线如下；`point Q` 只影响排程，排除只由 interval bound 判定。每版报告都保存 protocol、逐节点/叶盒 CSV、图、source snapshot/hash、artifact hash。
+
+| 节点评估上限 | 实际评估 | 排除面积占可行域 | 未决面积占可行域 | 最大未决盒 `m0_hi` | 图文与原始叶盒 |
+|---:|---:|---:|---:|---:|---|
+| 300 | 299 | 2.0508% | 97.9492% | 0.7875 | [v5](d04_continuous_profile_taylor_20261201_v5/README.md) |
+| 600 | 599 | 4.8295% | 95.1705% | 0.75 | [v6](d04_continuous_profile_taylor_20261201_v6/README.md) |
+| 900 | 900 | 8.4872% | 91.5128% | 0.725 | [v7](d04_continuous_profile_taylor_20261201_v7/README.md) |
+| 1200 | 1200 | 11.1165% | 88.8835% | 0.7000000000000001 | [v8](d04_continuous_profile_taylor_20261201_v8/README.md) |
+| 1500 | 1499 | 14.0782% | 85.9218% | 0.6625000000000001 | [v9](d04_continuous_profile_taylor_20261201_v9/README.md) |
+| 1800 | 1799 | 18.5162% | 81.4838% | 0.6250000000000001 | [v10](d04_continuous_profile_taylor_20261201_v10/README.md) |
+
+v8、v9、v10 的 terminal leaf P/V/F/A 分别为 `617/522/0/95`、`760/683/0/77`、`905/836/0/69`；节点分母分别 `1200/1200/0/0`、`1500/1499/0/0`、`1800/1799/0/0`，可行面积 `1.056` 的分区误差均为 0。v9 相比 v8 多排除 `2.9617` 个百分点，最高未决 `m0_hi` 从 `.7000` 降至 `.6625`；v10 相比 v9 多排除 `4.4380` 个百分点，最高未决 `m0_hi` 再降至 `.6250`。两档单次运行在本机均约 9 分钟。所有 v3–v10 的 source snapshot hashes 均 `6/6`、artifact hashes 均 `13/13` 匹配；生成图经目视确认，高质量外侧的绿色排除区随预算推进，黄色 unresolved 区完整保留。
+
+因此，在**这个固定 synthetic Hotelling 区域及给定参数域**上，当前已得单侧连续投影外包 `0≤m0≤0.6250000000000001`；仍有 69 个 feasible leaf 未决，所以不能把 `.625` 称为精确 profile endpoint。`m0=0` 由此前 directed-interval witness 支持。最新覆盖图见[1800-node 图](d04_continuous_profile_taylor_20261201_v10/taylor_bnb_coverage.png)。
+
+全域 exact-profile 分类 gate 仍为 P/V/F/A=`1/0/0/1`，因为仍有 69 个未决盒；上面只报告由完整覆盖推得的单侧 outer bound。该 toy 结果仍条件于 known-`R`、matrix-normal、固定存储 ellipsoid 与两态模型/支持域；没有 E-chain reference、独立依赖审查或物理 coverage receipt。因此 D04/D06/D11 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+**下一步 CPU 研究：**继续以列平衡、高 `m0` 优先排程和相同 interval 证书作预算 `2100/2400` 对照，并记录每档 wall time、排除/未决面积与最高未决 `m0_hi`。停止规则预先固定为：连续两档每增加 300 节点评估时，若排除面积增益都 `<1.0` 个百分点且最高未决 `m0_hi` 的下降都 `<0.01`，就停止扩容并保留完整 unresolved area。当前 v9→v10 的两项增益为 `4.4380` 个百分点与 `.0375`，尚未触发停止条件。真实 candidate-blind E-reference、`R`/依赖结构及有限样本 coverage 独立审阅仍是物理 reference gate，CPU synthetic B&B 不能代替。
