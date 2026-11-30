@@ -1,0 +1,6 @@
+{
+  "core/numerics.py": "27631552db9e2fb0879e6dc1c91bfce553f516386bb3a26b405921f33824fe47",
+  "tasks/optimize_gaussian/bounded_block_risk.py": "604f88194a8639878205b48467e94f44b6cbb3344a1d4c7d25010eb475e40959",
+  "tasks/optimize_gaussian/bounded_block_risk_markov.py": "a6818f7965bff1ddc34a7b9a03f3e0c54467bf5509541aa6f545c461da54c00b",
+  "tasks/optimize_gaussian/d06_markov_tv_calibration.py": "003db037b6e8a89e79e8a1f14fb442ee51e6f705caad31475e9b7e692d3e38b9"
+}

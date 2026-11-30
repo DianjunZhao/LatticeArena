@@ -1,0 +1,103 @@
+{
+  "aggregate_denominators": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 4000,
+    "valid": 4000
+  },
+  "alpha_per_event": 0.013333333333333334,
+  "alpha_stationary": 0.04,
+  "alpha_total": 0.05,
+  "certified": false,
+  "chain": {
+    "first_saved_state_law": [
+      0.3433333333333333,
+      0.3233333333333333,
+      0.3333333333333333
+    ],
+    "first_saved_state_tv_exact": 0.010000000000000009,
+    "gamma_ps": 0.6900000000000002,
+    "gamma_ps_argument": "P is normal circulant; the nontrivial eigenvalues have squared modulus 0.31, so gamma_ps=sup_k(1-0.31^k)/k=0.69 at k=1",
+    "gamma_ps_lower_used": 0.69,
+    "gamma_ps_supremum_at_k": 1,
+    "initial_law_tv_bound_used": 0.01,
+    "macroblock_interpretation": "one Markov state is one nonoverlapping five-configuration scored block",
+    "nontrivial_squared_singular_value": 0.3099999999999999,
+    "reversible": false,
+    "stationary_distribution": [
+      0.3333333333333333,
+      0.3333333333333333,
+      0.3333333333333333
+    ],
+    "transition_matrix": [
+      [
+        0.1,
+        0.7,
+        0.2
+      ],
+      [
+        0.2,
+        0.1,
+        0.7
+      ],
+      [
+        0.7,
+        0.2,
+        0.1
+      ]
+    ]
+  },
+  "comparison_order": [
+    "trainable_w",
+    "same_budget_slsqp",
+    "degree4_chebyshev"
+  ],
+  "data_access": "none; deterministic synthetic finite-state Markov paths only",
+  "estimand": "bounded paired-macroblock block-risk with r_star=10/9",
+  "family_event_count": 3,
+  "gpu_quda": false,
+  "n_blocks_per_path": 5000,
+  "n_paths": 2000,
+  "physical_score": null,
+  "random_seed": 20261130,
+  "schema": "optimize-d06-markov-tv-calibration-screen-v1",
+  "score_maps_by_state": {
+    "strong_effect": [
+      [
+        0.2,
+        0.65,
+        0.7
+      ],
+      [
+        0.3,
+        0.65,
+        0.7
+      ],
+      [
+        0.4,
+        0.65,
+        0.7
+      ]
+    ],
+    "threshold_boundary": [
+      [
+        0.2,
+        0.22222222222222224,
+        0.22222222222222224
+      ],
+      [
+        0.3,
+        0.3333333333333333,
+        0.3333333333333333
+      ],
+      [
+        0.4,
+        0.4444444444444445,
+        0.4444444444444445
+      ]
+    ]
+  },
+  "sealed_inputs_accessed": false,
+  "status": "SYNTHETIC_MARKOV_CALIBRATION_SCREEN_ONLY",
+  "tv_payment": "one full-path TV cost for the joint three-event family"
+}
