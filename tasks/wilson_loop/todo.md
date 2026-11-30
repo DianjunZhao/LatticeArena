@@ -1812,3 +1812,9 @@ F0(Rmid=2.5) = U0(R=3)-U0(R=2)
 工作树文件名盘点中出现的 `raw_matrices.npz` / `raw.npz` 都在既有 synthetic panel 或 `source_fixture` 诊断目录；它们不能作为物理 Wilson loops。新一轮搜索没有增加 verified raw package、manifest、per-config IDs、周期边界或 matched `N_t=16/32` identity。source catalog gate 仍 P/V/F/A=`1/0/0/1`；C 的 finite-`T` Creutz 与 F 的 ground-state force 不启动 fit，也不改变 estimand。
 
 文字流：`DESY 历史共享清单 + 论文的 Gauge Connection 取回叙述 -> 只有 metadata / 历史访问证据 -> 现有公开入口无法在本检索通道读取且未找到 raw manifest -> 不把论文引用或 synthetic NPZ 当 bytes -> raw-source receipt 缺失 -> C/F abstain`。后续只查可公开验证、带 checksum/ID 清单的镜像；若没有这类 artifact，则停止重复同一公开检索，不把 `149/100` 论文数相加为配置数，也不据此假定独立或配对。Wilson 两 lane 仍 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-01 NERSC 当前 HPSS 与旧 Gauge Connection 的接续边界
+
+补查 NERSC 当前一手文档后，source 路径从“旧站无法直接浏览”细化为**可验证的授权路径候选**：[当前 HPSS 文档](https://docs.nersc.gov/filesystems/archive/)说明 HPSS 仍提供长期归档，`hsi`/`htar` 需 NERSC 用户 token，站外可走 Globus；[Science Gateway 文档](https://docs.nersc.gov/services/science-gateways/)说明只有数据所有者把 HPSS home/project 下的 `www` 目录设为 world-readable，才能通过 `portal.nersc.gov/archive/...` 无认证公开读取。该机制使“旧数据一定已消失”不成立，但**没有证明** `qcd.nersc.gov` 的历史 Gauge Connection catalog 已迁移到 HPSS，也没有给出 OSU-Q60a 的 HPSS path、项目所有者、manifest 或 raw file URL。针对 `site:portal.nersc.gov/archive OSU-Q60a` 等查询没有发现索引结果；搜索引擎无结果不是全站目录不存在的证明。
+
+文字流程：`旧论文 archive label -> NERSC 当前 HPSS / Globus / owner-published portal 是三条可能接续方式 -> 当前公开检索未找到 exact path/manifest -> 不假设历史 catalog 映射，不抓取凭据或联系他人 -> source gate 仍 P/V/F/A=1/0/0/1`。后续只在获准 NERSC 身份或可审的公开 project URL 已存在时，按 `OSU-Q60a`/Kilcup producer 线索查 catalog；先导出 ensemble metadata、ordered config IDs、文件 checksum、header geometry/BC/action 与授权范围，再决定是否下载。若只有论文计数或无身份的 `www` 目录，仍不能当作数据 receipt。C 的 finite-`T` Creutz 和 F 的 ground-state force 均不拟合；两 lane 继续 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
