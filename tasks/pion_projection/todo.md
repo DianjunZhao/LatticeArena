@@ -1079,3 +1079,12 @@ E|Y|^p <= A^p * [s0^(-q) + K*nu/(nu-q)*s0^(nu-q)].
 新诊断测试 **1 passed**，PR #5 全量 CPU tests **374 passed in 6.19 s**；报告 source/artifact hashes 后验复核匹配。文字流程：`同 snapshot C2...C6 -> r/v box -> 独立 eta 或 sigma_min-tail receipt -> ground-mass set / clipping bias -> candidate-blind E-reference bridge -> common-bias ledger -> 否则 ABSTAIN`。这次完成的是可复现的边界敏感度和错误 overlap 假设负控；没有改变任何物理合同输入、anchor coverage、target bridge 或授权状态。Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 
 **下一位 Pion agent：**复核图中 `eta=.75` 负控及 `nu→kp` 发散公式，然后等待真实 open anchor snapshot 的正谱 `C2...C6` 同时箱、独立 `eta` receipt 或 score-feature-specific `sigma_min` tail receipt、`gamma/TV`、candidate-blind E-reference 与总 `C/R` bridge。输入到位时把真实 bytes 绑定 exporter、feature map、config IDs 和 hashes 后运行 reader；任一 receipt 缺失就保留 `ABSTAIN/NOT_READY`。不得用这份 exact toy 的 `eta` 或 tail envelope 填入物理合同，也不重复同一 sensitivity grid。
+
+
+### 2026-11-30 overlap / tail-bound 独立公式复核
+
+按现有 `C2...C6` 归一化重算了两条边界。正谱 `C(t)=Σ a_n cosh(E_n(8−t))` 下，`w_n∝a_n cosh(4E_n)` 使 `(C3+C5)/(2C4)=E_w[cosh E]`、`(C2+2C4+C6)/(4C4)=E_w[cosh² E]`；分组方差恒等式给 `Var_w(X)≥w0/(1−w0)(r−X0)²`，因此 floor `w0≥eta` 传播的方向为 `X0≥r−sqrt((1−eta)/eta*(v−r²))`。在精确 toy `w0=.70` 中，`eta=.70` 的下界恢复 `m0=.15`，而 `.75` 不是保守性强弱的问题，是违反前提；reader 返回的 `.228474` 下端排除已知真值，应该弃权。
+
+尾矩式将 `sigma>s0` 的部分界为 `s0^(−q)`；小特征值部分的 layer-cake 有边界项 `K s0^(nu−q)`，加积分项 `K q/(nu−q) s0^(nu−q)` 后正好得到 `K nu/(nu−q) s0^(nu−q)`。当 `nu↓q` 时该项按 `1/(nu−q)` 发散；`nu≤q` 时此 envelope 不给有限 `p` 阶矩。对 winsorization，`|Y−clip_tau(Y)|=(|Y|−tau)_+`，而 `sup_{z≥1}(z−1)/z^p=(p−1)^(p−1)/p^p`，所以 clipping bias 系数方向和幂次均正确。
+
+新增独立公式回归 [`test_pion_anchor_overlap_tail_theory_audit.py`](../../tests/test_pion_anchor_overlap_tail_theory_audit.py) 用直接两态谱重新构造 `C2...C6`，固定核对 `.70/.75` 两个下界；并用闭式值复核 `nu=2.01` 的 `M2=3.01`、`tau=10` clipping bias `.07525`、全 `C/R=.01` 分配时 `tau=25.9483`，以及 `nu=2.0001` 的快速发散。此处文字流为：`正谱 t=4 权重 -> r/v 是 X/X² 矩 -> eta premise -> 方差分解 envelope -> 检查 known truth 是否被假 floor 排除；sigma_min tail -> 完整 layer-cake 边界项 -> nu>kp -> clipping sup 常数 -> common-bias budget`。该复核确认的是代数与既有 toy reader 一致；新增审计测试纳入 PR #5 全量 CPU suite 后 **376 passed in 6.79 s**，`py_compile` 与 `git diff --check` 通过。不认证真实 `eta`、`A/k/p/K/nu/s0`、Markov coverage 或 E-reference bridge；Pion 仍 `NOT_READY/UNCERTIFIED`、physical denominator `0/0/0/0`、`physical_score=null`、sealed inputs closed。
