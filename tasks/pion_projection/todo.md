@@ -907,3 +907,22 @@ separate stationary Markov chain (N=16,384) -> exact target grid + support-gap s
 ### 2026-11-30 canonical checkout 的 Pion cache 路径复核
 
 只检查目录结构与文件名后，发现 canonical project checkout 中 `.cache/pion_projection/propagators/` 目录本身存在，但截至本次扫描的四层范围内没有任何文件；PR #5 checkout 里的同名路径不存在。此前“路径不存在”指 PR 工作树，现明确区分工作树与 canonical checkout。没有读取缓存内容。输入盘点流：`canonical .cache -> propagators directory exists -> 0 file entries in inspected tree -> raw-input source gate 1/0/0/1`。这不改变任务规格路径 `/data/jinchen/ensembles/S16T16` 的缺失结论，也不把空目录当作授权数据；下一位实施者仍需同快照的开放 gauge/propagator/correlator、anchor/E-reference 和 dependency receipts。Pion 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
+
+
+### 2026-11-30 固定域端点同时下界：随机 target set 的可选精确传播
+
+本节给出下一版可实现的主方法候选；它不替代当前网格 helper，也不升级物理状态。令事前固定预测域 D=[a,b]=[0.1,3.0]、R=b-a=2.9。使用它的先决条件是：有独立理论或 candidate-blind reference 证据证明真实目标 m*∈D；每个有效计划块的 reference/candidate 预测均在 D；预测值、有效/失败掩码和候选选择规则不随待评估的 m 改变。拟合搜索窗不能充当 m* 的支持证明。
+
+对比较 j 和计划块 i，分数可写成
+
+$$
+s_{ij}(m)=\frac{(y_{ref,ij}-y_{cand,ij})(y_{ref,ij}+y_{cand,ij}-2m)}{R^2}.
+$$
+
+当 y_ref、y_cand、m 都在 D 时，两平方损失各在 [0,R²]，所以 s 在 [-1,1]，既有 clipping 在全 D 上恒等；失败计划块继续固定记为 -1，始终留在分母。于是每个比较的总体均值 theta_j(m) 是 m 的仿射函数。
+
+先在两个固定端点 a、b 对 F=3 个比较同时建立六个单侧 Markov LCB，使用既定 alpha_score=0.04。若端点下界分别为 L_j(a), L_j(b)，对 lambda=(m-a)/(b-a) 定义 L_j(m)=(1-lambda)L_j(a)+lambda L_j(b)；六个端点事件同时成立时，这个插值对整个固定域 D 同时有效。若随机 target interval A 的边际覆盖满足 P(m*∈A)≥0.99，最终报告 min_{m∈A∩D} L_j(m)。评分事件与 target-set 覆盖事件不要求统计独立：union bound 给联合覆盖至少 1-0.04-0.01=0.95。空交集直接 abstain；若 A 是区间，线性下界的最小值只需检查 A∩D 的端点。
+
+Paulin 的 Theorem 3.11, Eq. (3.26)（[原文 v5](https://arxiv.org/pdf/1212.2015v5)）对应的现有 helper 可作为保守起点：把事件家族设为 2F=6，alpha_score 仍为 0.04；当前实现因此从该项扣除 6*TV，并另扣既有的 2*TV 均值偏移。只有新版本明确证明六个 endpoint event 共用一个完整路径耦合事件、并在代码和 receipt 中实现该 joint bound 后，才允许将这项概率 TV 成本计一次。alpha_anchor=0.01 必须覆盖 target-set 的实际边际覆盖及任何 anchor-to-target 残余桥；端点插值不取消 candidate-blind E-reference 来源门，也不补齐 target correspondence、依赖、训练独立或授权。
+
+文字/图诊断固定为：冻结 D 与失败口径 -> 六个固定端点 LCB -> 对全域线性插值 -> 叠加带覆盖保证的随机 A -> 取 A∩D 中最小下界 -> 三项均超过 0.05 才报告条件性排序。图应显示三条 L_j(m)、A 的覆盖区间、最小点和 0.05 门，并标出 P/V/F/A block 分母、source hash、TV 假设和 alpha 分账。下一步可新增版本化 endpoint helper，验证 affine endpoint 与 dense-grid 一致、失败块常数 -1、六事件 alpha/TV 分配、相关 target-set 与 score 样本下的 union-bound 覆盖。物理分母当前仍为 0/0/0/0；没有独立支持域和可信 target-set receipt 时维持 ABSTAIN、NOT_READY/UNCERTIFIED、physical_score=null，sealed inputs closed。
