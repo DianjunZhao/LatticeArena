@@ -89,6 +89,7 @@ def continuous_profile_box_lower_bound(
     box: tuple[float, float, float, float],
     *,
     precision_dps: int = 60,
+    projector_gap_mode: str = "legacy_symmetric_2x",
 ) -> dict[str, Any]:
     """Bound the profiled Hotelling Q below for every mass pair in one box.
 
@@ -97,7 +98,9 @@ def continuous_profile_box_lower_bound(
     singular-value perturbation bound for the design column space, and the
     interval inverse of the center Gram matrix. Binary64 outputs are expanded
     by one ulp. A result only excludes this one box; callers must cover every
-    feasible box to make a global claim.
+    feasible box to make a global claim. ``legacy_symmetric_2x`` preserves
+    the original conservative perturbation factor. ``equal_rank_wedin_1x``
+    uses the equal-column-rank projector-gap inequality below.
     """
     from mpmath.ctx_iv import MPIntervalContext
 
@@ -111,6 +114,8 @@ def continuous_profile_box_lower_bound(
         raise ValueError("box must intersect the ordered nonnegative mass domain")
     if isinstance(precision_dps, bool) or not isinstance(precision_dps, int) or precision_dps < 40:
         raise ValueError("precision_dps must be an integer of at least 40")
+    if projector_gap_mode not in {"legacy_symmetric_2x", "equal_rank_wedin_1x"}:
+        raise ValueError("unsupported projector_gap_mode")
 
     ctx = MPIntervalContext()
     ctx.dps = precision_dps
@@ -199,7 +204,14 @@ def continuous_profile_box_lower_bound(
         projector_error_upper = ctx.mpf(1)
         full_rank_certified = False
     else:
-        ratio_upper = (2 * delta_upper / (sigma_min_lower - delta_upper)).b
+        # Let A0 be the center design and A=A0+E any design in the box.
+        # Weyl gives sigma_min(A) >= sigma_min(A0)-||E||2. For equal column
+        # ranks, ||P_A-P_A0||2 is the largest sine of a principal angle, and
+        # ||(I-P_A0)P_A||2 <= ||E||2/sigma_min(A). Since ||E||2 <= ||E||F,
+        # delta/(sigma0-delta) is an outward upper bound. The legacy route
+        # keeps its previous factor-two envelope for artifact reproducibility.
+        factor = 1 if projector_gap_mode == "equal_rank_wedin_1x" else 2
+        ratio_upper = (factor * delta_upper / (sigma_min_lower - delta_upper)).b
         projector_error_upper = (ctx.mpf(1) if not bool(ratio_upper < 1)
                                  else ratio_upper)
         full_rank_certified = True
@@ -233,6 +245,7 @@ def continuous_profile_box_lower_bound(
         "center_vector_norm_upper": _upper_float(center_norm_upper),
         "metric_relative_error_frobenius_upper": _upper_float(metric_error_upper),
         "full_rank_certified_for_box": full_rank_certified,
+        "projector_gap_mode": projector_gap_mode,
         "precision_dps": precision_dps,
         "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
     }

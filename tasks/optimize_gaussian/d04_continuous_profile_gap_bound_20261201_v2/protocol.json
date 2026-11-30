@@ -1,0 +1,46 @@
+{
+  "box_center": [
+    0.6,
+    0.9
+  ],
+  "claim_boundary": "six local rectangles only; no global continuous mass projection or physical reference",
+  "coarse_tail_grid_edges": {
+    "m0": [
+      0.4005,
+      0.5,
+      0.6,
+      0.7,
+      0.8
+    ],
+    "m1": [
+      0.4805,
+      0.5805,
+      0.6805,
+      0.7805,
+      0.8805000000000001,
+      0.9804999999999999,
+      1.0805,
+      1.1805,
+      1.2805,
+      1.3805,
+      1.4805,
+      1.5805,
+      1.6805,
+      1.8
+    ]
+  },
+  "modes": {
+    "equal_rank_wedin_1x": "equal-column-rank orthoprojector gap <= delta/(sigma0-delta), with delta >= ||E||2 and Weyl lower sigma0-delta",
+    "legacy_symmetric_2x": "historical upper bound min(1, 2 delta/(sigma0-delta)); preserved for prior artifact reproduction"
+  },
+  "schema": "d04-continuous-profile-projector-gap-v1",
+  "square_box_widths": [
+    0.003,
+    0.0025,
+    0.002,
+    0.0015,
+    0.00125,
+    0.001
+  ],
+  "synthetic_source": "same fixed seed/model as d04_hotelling_known_r_diagnostic._profile_mass_diagnostic"
+}

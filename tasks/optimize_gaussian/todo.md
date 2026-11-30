@@ -1335,3 +1335,23 @@ CPU snapshot-reader integration test 使用 2,000 个 paired blocks、一个显�
 文字流：`连续 (m0,m1) 矩形 -> interval exp 设计 -> fixed-transform metric/projector 扰动界 -> profile Q 下界 -> exact-cutoff 上界 -> 一个小盒排除；较大盒保留 unresolved`。这不是全局 mass upper endpoint：这里只排除了 `m0≈.60,m1≈.90` 的局部矩形，没有覆盖所有 `m1∈[m0+.08,1.8]`，也没有穷尽整个 `m0∈[0,.8]` 三角可行域。图右把 `.001–.4005` 的旧 finite-grid hull 与该单个局部排除格分开展示，不能把红色窄片外推成整个高质量尾部均不可行；`m0=0` 的旧 interval witness 仍让本 toy 的下投影恰为零。报告将 global mass-domain boxes 记为 planned 未完成、abstained=1，profile 状态保持 `LOCAL_CELL_EXCLUSION_ONLY_CONTINUOUS_UPPER_ENDPOINT_UNRESOLVED`。
 
 `tests/test_optimize_d04_continuous_profile_boxes.py` **2 passed in 1.82 s**，检查局部 `Q_lower` 不超过中心直接 profile statistic、窄盒被排除而较宽盒 fail-closed、source/artifact hashes；`py_compile`、`git diff --check` 通过，source hashes **5/5**、artifact hashes **6/6** 匹配。该 arithmetic pilot 只依赖 interval library 对闭区间运算的语义；已知 `R`、matrix-normal、固定支持和模型假设仍是条件前提。没有 E-chain reference、candidate-blind 数据或物理置信区间。下一 CPU 步是改善包络紧度后对完整有序质量三角域做带节点预算的 branch-and-bound，并逐盒记录 excluded/retained/unresolved 与完整 denominator；若到上限仍有一个可行 unresolved box，就不得报告全局上端点。D04/D06/D11 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-01 D04 equal-rank projector gap 收紧与高质量尾域粗覆盖止损
+
+在不改变旧默认值和历史 v1 产物的前提下，给 [`d04_continuous_profile_interval.py`](d04_continuous_profile_interval.py) 增加显式 opt-in `projector_gap_mode="equal_rank_wedin_1x"`。若中心 whitened design 是 `A0`，盒内 design `A=A0+E`，已认证 `||E||₂≤||E||F≤δ` 与 `σmin(A0)≥σ0`，则 Weyl 给出 `σmin(A)≥σ0−δ`。因此
+
+```text
+||(I-P0) P_A||2 <= ||(I-P0) A||2 / sigma_min(A)
+                <= ||E||2 / (sigma0-delta)
+                <= delta / (sigma0-delta).
+```
+
+`A` 和 `A0` 均为 8 列满秩设计；同维子空间的两个正交投影差的谱范数等于最大主角正弦，所以该 directed-gap 界可直接控制 `||P_A-P0||₂`。旧的 `2δ/(σ0−δ)` 模式仍为默认，保持之前结果可复现。
+
+同一 `(m0,m1)=(.60,.90)` 合成区域的六宽度比较见[图文与逐盒 CSV](d04_continuous_profile_gap_bound_20261201_v2/README.md)。旧模式只排除宽度 `.001` 盒，`Q_lower=106.020794403`；新界把局部可排除宽度推到 `.0015`，`Q_lower=660.230388924 > cutoff_upper=82.265036783`。新旧界在 `.003`、`.0025`、`.002` 均不能排除；不能把局部盒的功效外推至别处。
+
+另对旧有限网格尾部外侧 `[m0=.4005,.8] × [m1=.4805,1.8]` 做 `0.1` 粗分盒，完全落在次序边界 `m1<m0+.08` 以下的盒才跳过；实际生成 **49 个** interval rectangles 并逐一保存于 `coarse_tail_boxes.csv` 与[粗网格图](d04_continuous_profile_gap_bound_20261201_v2/coarse_tail_grid.png)。结果是 `49/49` 都 unresolved、`0` excluded，所有新界 `Q_lower=0`；因此粗网格 P/V/F/A=`49/0/0/49`，不是 49 个接受点，而是 49 个尚不能判定的盒。局部新旧模式调用为 `12/12/0/0`。全局连续覆盖分母仍 `1/0/0/1`，continuous upper endpoint unresolved。
+
+定向 [`tests/test_optimize_d04_continuous_profile_gap_bound.py`](../../tests/test_optimize_d04_continuous_profile_gap_bound.py) **3 passed**，与旧盒测试合计 **5 passed**；另 `py_compile`、source hashes **5/5**、artifact hashes **8/8**、`git diff --check` 通过。此结果改进的是同一 synthetic known-`R` Hotelling 区域上的算术下界，仍依赖 matrix-normal、known-`R`、模型与支持域假设；不产生 E-reference 或物理置信区间。
+
+**下一步执行规则：**先优化盒内 `delta` 与 residual 下界，再在全有序质量域执行节点预算明确的 adaptive branch-and-bound；优先切分导致 `Q_lower=0` 的最大扰动维度。每个节点须落盘 parent/children、区间界、disposition 和哈希；到预算上限时完整列 unresolved 盒数与面积，不得把它们记作 excluded/accepted。粗网格已显示直接 `0.1` cover 没有分辨力，不要重复该网格。任何有限子域结果仍为 conditional development; D04/D06/D11=`NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。

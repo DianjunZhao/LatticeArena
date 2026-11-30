@@ -1,0 +1,1383 @@
+{
+  "box_widths": [
+    0.003,
+    0.0025,
+    0.002,
+    0.0015,
+    0.00125,
+    0.001
+  ],
+  "coarse_tail_grid": {
+    "box_count": 49,
+    "boxes": [
+      {
+        "box": [
+          0.4005,
+          0.5,
+          0.4805,
+          0.5805
+        ],
+        "center_design_sigma_min_lower": 1.3546764018377586,
+        "center_residual_norm_lower": 2.998370524720609,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 42.684823216650024,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.4005,
+          0.5,
+          0.5805,
+          0.6805
+        ],
+        "center_design_sigma_min_lower": 2.212867032738498,
+        "center_residual_norm_lower": 4.365167133227818,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 38.54549696010685,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.4005,
+          0.5,
+          0.6805,
+          0.7805
+        ],
+        "center_design_sigma_min_lower": 2.4653325968237643,
+        "center_residual_norm_lower": 5.767561472595609,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 37.12367685992082,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.4005,
+          0.5,
+          0.7805,
+          0.8805000000000001
+        ],
+        "center_design_sigma_min_lower": 2.4024966475214167,
+        "center_residual_norm_lower": 7.119646567764086,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 36.598348050570756,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.4005,
+          0.5,
+          0.8805000000000001,
+          0.9804999999999999
+        ],
+        "center_design_sigma_min_lower": 2.199815942094224,
+        "center_residual_norm_lower": 8.363592091647524,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 36.385204504867005,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.4005,
+          0.5,
+          0.9804999999999999,
+          1.0805
+        ],
+        "center_design_sigma_min_lower": 1.948688929994835,
+        "center_residual_norm_lower": 9.467628438422599,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 36.29068520068405,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.4005,
+          0.5,
+          1.0805,
+          1.1805
+        ],
+        "center_design_sigma_min_lower": 1.6932186664579119,
+        "center_residual_norm_lower": 10.421891284181557,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 36.24537002490215,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.4005,
+          0.5,
+          1.1805,
+          1.2805
+        ],
+        "center_design_sigma_min_lower": 1.4533293824652906,
+        "center_residual_norm_lower": 11.231821097089645,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 36.22211408907104,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.4005,
+          0.5,
+          1.2805,
+          1.3805
+        ],
+        "center_design_sigma_min_lower": 1.2370216540311965,
+        "center_residual_norm_lower": 11.911467310570785,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 36.2095755701444,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.4005,
+          0.5,
+          1.3805,
+          1.4805
+        ],
+        "center_design_sigma_min_lower": 1.0464969021990251,
+        "center_residual_norm_lower": 12.478321511645355,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 36.202550211613236,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.4005,
+          0.5,
+          1.4805,
+          1.5805
+        ],
+        "center_design_sigma_min_lower": 0.8811768974701102,
+        "center_residual_norm_lower": 12.950057778990113,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 36.19848498703228,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.4005,
+          0.5,
+          1.5805,
+          1.6805
+        ],
+        "center_design_sigma_min_lower": 0.7392059060340817,
+        "center_residual_norm_lower": 13.342834204462948,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 36.19607127586374,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.4005,
+          0.5,
+          1.6805,
+          1.8
+        ],
+        "center_design_sigma_min_lower": 0.6074440278360317,
+        "center_residual_norm_lower": 13.699561938776707,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 36.195561412232045,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.5,
+          0.6,
+          0.4805,
+          0.5805
+        ],
+        "center_design_sigma_min_lower": 0.2588365003277558,
+        "center_residual_norm_lower": 5.19560717865744,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 30.393777082876657,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.5,
+          0.6,
+          0.5805,
+          0.6805
+        ],
+        "center_design_sigma_min_lower": 0.8113461741495758,
+        "center_residual_norm_lower": 7.761942532284404,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 24.23928398753849,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.5,
+          0.6,
+          0.6805,
+          0.7805
+        ],
+        "center_design_sigma_min_lower": 1.3510651972375505,
+        "center_residual_norm_lower": 10.296462414141045,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 21.90787383400667,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.5,
+          0.6,
+          0.7805,
+          0.8805000000000001
+        ],
+        "center_design_sigma_min_lower": 1.5510004952728442,
+        "center_residual_norm_lower": 12.640428174310756,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 21.005395315433834,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.5,
+          0.6,
+          0.8805000000000001,
+          0.9804999999999999
+        ],
+        "center_design_sigma_min_lower": 1.5577345075721971,
+        "center_residual_norm_lower": 14.698431901173985,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 20.631787590703997,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.5,
+          0.6,
+          0.9804999999999999,
+          1.0805
+        ],
+        "center_design_sigma_min_lower": 1.4644847891547383,
+        "center_residual_norm_lower": 16.437007015736494,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 20.464637418290163,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.5,
+          0.6,
+          1.0805,
+          1.1805
+        ],
+        "center_design_sigma_min_lower": 1.3257926005135716,
+        "center_residual_norm_lower": 17.868028694788695,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 20.384170342915816,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.5,
+          0.6,
+          1.1805,
+          1.2805
+        ],
+        "center_design_sigma_min_lower": 1.1721071316755522,
+        "center_residual_norm_lower": 19.02785064090919,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 20.342789912119038,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.5,
+          0.6,
+          1.2805,
+          1.3805
+        ],
+        "center_design_sigma_min_lower": 1.0198140021763344,
+        "center_residual_norm_lower": 19.96094545035658,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 20.320455587829017,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.5,
+          0.6,
+          1.3805,
+          1.4805
+        ],
+        "center_design_sigma_min_lower": 0.8772813420574086,
+        "center_residual_norm_lower": 20.71033875104095,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 20.307934265978673,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.5,
+          0.6,
+          1.4805,
+          1.5805
+        ],
+        "center_design_sigma_min_lower": 0.7483310814235246,
+        "center_residual_norm_lower": 21.31339643837074,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 20.30068638453721,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.5,
+          0.6,
+          1.5805,
+          1.6805
+        ],
+        "center_design_sigma_min_lower": 0.6342189763447899,
+        "center_residual_norm_lower": 21.800771839303103,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 20.296382143976818,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.5,
+          0.6,
+          1.6805,
+          1.8
+        ],
+        "center_design_sigma_min_lower": 0.5258366027528941,
+        "center_residual_norm_lower": 22.231338101514925,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 20.295472851687762,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.6,
+          0.7,
+          0.5805,
+          0.6805
+        ],
+        "center_design_sigma_min_lower": 0.1530126919945598,
+        "center_residual_norm_lower": 11.253175725851824,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 17.910260839606018,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.6,
+          0.7,
+          0.6805,
+          0.7805
+        ],
+        "center_design_sigma_min_lower": 0.48698378823868227,
+        "center_residual_norm_lower": 14.761471587770659,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 14.601009932225207,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.6,
+          0.7,
+          0.7805,
+          0.8805000000000001
+        ],
+        "center_design_sigma_min_lower": 0.8348764395275985,
+        "center_residual_norm_lower": 17.832937522098216,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 13.208375656068943,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.6,
+          0.7,
+          0.8805000000000001,
+          0.9804999999999999
+        ],
+        "center_design_sigma_min_lower": 0.9889976808089702,
+        "center_residual_norm_lower": 20.371982579326094,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 12.605761155206476,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.6,
+          0.7,
+          0.9804999999999999,
+          1.0805
+        ],
+        "center_design_sigma_min_lower": 1.0218082088473885,
+        "center_residual_norm_lower": 22.39181470588479,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 12.330285470185474,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.6,
+          0.7,
+          1.0805,
+          1.1805
+        ],
+        "center_design_sigma_min_lower": 0.9832969378377683,
+        "center_residual_norm_lower": 23.963788557966502,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 12.196268104760316,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.6,
+          0.7,
+          1.1805,
+          1.2805
+        ],
+        "center_design_sigma_min_lower": 0.9066087260336639,
+        "center_residual_norm_lower": 25.175666069063293,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 12.12698051960162,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.6,
+          0.7,
+          1.2805,
+          1.3805
+        ],
+        "center_design_sigma_min_lower": 0.8128456746626352,
+        "center_residual_norm_lower": 26.108911281592928,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 12.089477673213041,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.6,
+          0.7,
+          1.3805,
+          1.4805
+        ],
+        "center_design_sigma_min_lower": 0.7148528581048722,
+        "center_residual_norm_lower": 26.830506266747665,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 12.06841950155429,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.6,
+          0.7,
+          1.4805,
+          1.5805
+        ],
+        "center_design_sigma_min_lower": 0.6200284706784835,
+        "center_residual_norm_lower": 27.39233207922841,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 12.05621925802279,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.6,
+          0.7,
+          1.5805,
+          1.6805
+        ],
+        "center_design_sigma_min_lower": 0.532295332187863,
+        "center_residual_norm_lower": 27.833426184263008,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 12.048970215272595,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.6,
+          0.7,
+          1.6805,
+          1.8
+        ],
+        "center_design_sigma_min_lower": 0.4462356942356349,
+        "center_residual_norm_lower": 28.21282857116146,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 12.047438457521999,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.7,
+          0.8,
+          0.6805,
+          0.7805
+        ],
+        "center_design_sigma_min_lower": 0.09347437679674493,
+        "center_residual_norm_lower": 18.72926695409315,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 11.217937368811402,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.7,
+          0.8,
+          0.7805,
+          0.8805000000000001
+        ],
+        "center_design_sigma_min_lower": 0.3056478726282359,
+        "center_residual_norm_lower": 22.181015763205696,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 9.333478196335534,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.7,
+          0.8,
+          0.8805000000000001,
+          0.9804999999999999
+        ],
+        "center_design_sigma_min_lower": 0.5389468485377935,
+        "center_residual_norm_lower": 24.857905257302892,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 8.45918684459379,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.7,
+          0.8,
+          0.9804999999999999,
+          1.0805
+        ],
+        "center_design_sigma_min_lower": 0.6542625688116115,
+        "center_residual_norm_lower": 26.86573117960398,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 8.04292033691141,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.7,
+          0.8,
+          1.0805,
+          1.1805
+        ],
+        "center_design_sigma_min_lower": 0.689457437693435,
+        "center_residual_norm_lower": 28.350596552147973,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 7.835916248456839,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.7,
+          0.8,
+          1.1805,
+          1.2805
+        ],
+        "center_design_sigma_min_lower": 0.6737718152551994,
+        "center_residual_norm_lower": 29.447259496521973,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 7.727631221301472,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.7,
+          0.8,
+          1.2805,
+          1.3805
+        ],
+        "center_design_sigma_min_lower": 0.6286472816918128,
+        "center_residual_norm_lower": 30.26228843741781,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 7.668643829305983,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.7,
+          0.8,
+          1.3805,
+          1.4805
+        ],
+        "center_design_sigma_min_lower": 0.5688431277154755,
+        "center_residual_norm_lower": 30.874238180977372,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 7.635402873138522,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.7,
+          0.8,
+          1.4805,
+          1.5805
+        ],
+        "center_design_sigma_min_lower": 0.5038993966663873,
+        "center_residual_norm_lower": 31.33924756233418,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 7.616104684624266,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.7,
+          0.8,
+          1.5805,
+          1.6805
+        ],
+        "center_design_sigma_min_lower": 0.43960100209619163,
+        "center_residual_norm_lower": 31.697025494935758,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 7.6046243180161275,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      },
+      {
+        "box": [
+          0.7,
+          0.8,
+          1.6805,
+          1.8
+        ],
+        "center_design_sigma_min_lower": 0.3735840527453686,
+        "center_residual_norm_lower": 31.99942696609475,
+        "center_vector_norm_upper": 53.747219297355855,
+        "cutoff_upper": 82.26503678275266,
+        "delta_design_frobenius_upper": 7.602197126976922,
+        "full_rank_certified_for_box": false,
+        "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+        "precision_dps": 50,
+        "projector_difference_upper": 1.0000000000000002,
+        "projector_gap_mode": "equal_rank_wedin_1x",
+        "quadratic_lower": 0.0,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+        "status": "UNRESOLVED_BOX_NOT_EXCLUDED"
+      }
+    ],
+    "domain": [
+      0.4005,
+      0.8,
+      0.4805,
+      1.8
+    ],
+    "excluded_count": 0,
+    "unresolved_count": 49
+  },
+  "comparison": {
+    "equal_rank_wedin_exclusion_widths": [
+      0.0015,
+      0.00125,
+      0.001
+    ],
+    "largest_newly_excluded_width": 0.0015,
+    "legacy_exclusion_widths": [
+      0.001
+    ]
+  },
+  "denominators": {
+    "coarse_tail_box_disposition": {
+      "abstained": 49,
+      "failed": 0,
+      "planned": 49,
+      "valid": 0
+    },
+    "global_mass_domain_coverage": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    },
+    "local_box_mode_evaluations": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 12,
+      "valid": 12
+    },
+    "physical_reference": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 0,
+      "valid": 0
+    }
+  },
+  "global_profile_status": "LOCAL_BOX_BOUND_TIGHTENED_CONTINUOUS_UPPER_ENDPOINT_UNRESOLVED",
+  "local_box_center": [
+    0.6,
+    0.9
+  ],
+  "projector_modes": [
+    "legacy_symmetric_2x",
+    "equal_rank_wedin_1x"
+  ],
+  "rows": [
+    {
+      "box": [
+        0.5985,
+        0.6014999999999999,
+        0.8985000000000001,
+        0.9015
+      ],
+      "center_design_sigma_min_lower": 1.2473276178401094,
+      "center_residual_norm_lower": 16.994467628705383,
+      "center_vector_norm_upper": 53.747219297355855,
+      "cutoff_upper": 82.26503678275266,
+      "delta_design_frobenius_upper": 0.45985532680488156,
+      "full_rank_certified_for_box": true,
+      "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+      "mode": "legacy_symmetric_2x",
+      "precision_dps": 60,
+      "projector_difference_upper": 1.0000000000000002,
+      "projector_gap_mode": "legacy_symmetric_2x",
+      "quadratic_lower": 0.0,
+      "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+      "status": "UNRESOLVED_BOX_NOT_EXCLUDED",
+      "width": 0.003
+    },
+    {
+      "box": [
+        0.5985,
+        0.6014999999999999,
+        0.8985000000000001,
+        0.9015
+      ],
+      "center_design_sigma_min_lower": 1.2473276178401094,
+      "center_residual_norm_lower": 16.994467628705383,
+      "center_vector_norm_upper": 53.747219297355855,
+      "cutoff_upper": 82.26503678275266,
+      "delta_design_frobenius_upper": 0.45985532680488156,
+      "full_rank_certified_for_box": true,
+      "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+      "mode": "equal_rank_wedin_1x",
+      "precision_dps": 60,
+      "projector_difference_upper": 0.5839638194765505,
+      "projector_gap_mode": "equal_rank_wedin_1x",
+      "quadratic_lower": 0.0,
+      "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+      "status": "UNRESOLVED_BOX_NOT_EXCLUDED",
+      "width": 0.003
+    },
+    {
+      "box": [
+        0.59875,
+        0.60125,
+        0.89875,
+        0.90125
+      ],
+      "center_design_sigma_min_lower": 1.2473276178401094,
+      "center_residual_norm_lower": 16.994467628705383,
+      "center_vector_norm_upper": 53.747219297355855,
+      "cutoff_upper": 82.26503678275266,
+      "delta_design_frobenius_upper": 0.3831435224832243,
+      "full_rank_certified_for_box": true,
+      "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+      "mode": "legacy_symmetric_2x",
+      "precision_dps": 60,
+      "projector_difference_upper": 0.8867173662227515,
+      "projector_gap_mode": "legacy_symmetric_2x",
+      "quadratic_lower": 0.0,
+      "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+      "status": "UNRESOLVED_BOX_NOT_EXCLUDED",
+      "width": 0.0025
+    },
+    {
+      "box": [
+        0.59875,
+        0.60125,
+        0.89875,
+        0.90125
+      ],
+      "center_design_sigma_min_lower": 1.2473276178401094,
+      "center_residual_norm_lower": 16.994467628705383,
+      "center_vector_norm_upper": 53.747219297355855,
+      "cutoff_upper": 82.26503678275266,
+      "delta_design_frobenius_upper": 0.3831435224832243,
+      "full_rank_certified_for_box": true,
+      "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+      "mode": "equal_rank_wedin_1x",
+      "precision_dps": 60,
+      "projector_difference_upper": 0.4433586831113758,
+      "projector_gap_mode": "equal_rank_wedin_1x",
+      "quadratic_lower": 0.0,
+      "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+      "status": "UNRESOLVED_BOX_NOT_EXCLUDED",
+      "width": 0.0025
+    },
+    {
+      "box": [
+        0.599,
+        0.601,
+        0.899,
+        0.901
+      ],
+      "center_design_sigma_min_lower": 1.2473276178401094,
+      "center_residual_norm_lower": 16.994467628705383,
+      "center_vector_norm_upper": 53.747219297355855,
+      "cutoff_upper": 82.26503678275266,
+      "delta_design_frobenius_upper": 0.3064596176065507,
+      "full_rank_certified_for_box": true,
+      "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+      "mode": "legacy_symmetric_2x",
+      "precision_dps": 60,
+      "projector_difference_upper": 0.6514401967767548,
+      "projector_gap_mode": "legacy_symmetric_2x",
+      "quadratic_lower": 0.0,
+      "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+      "status": "UNRESOLVED_BOX_NOT_EXCLUDED",
+      "width": 0.002
+    },
+    {
+      "box": [
+        0.599,
+        0.601,
+        0.899,
+        0.901
+      ],
+      "center_design_sigma_min_lower": 1.2473276178401094,
+      "center_residual_norm_lower": 16.994467628705383,
+      "center_vector_norm_upper": 53.747219297355855,
+      "cutoff_upper": 82.26503678275266,
+      "delta_design_frobenius_upper": 0.3064596176065507,
+      "full_rank_certified_for_box": true,
+      "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+      "mode": "equal_rank_wedin_1x",
+      "precision_dps": 60,
+      "projector_difference_upper": 0.3257200983883774,
+      "projector_gap_mode": "equal_rank_wedin_1x",
+      "quadratic_lower": 0.0,
+      "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+      "status": "UNRESOLVED_BOX_NOT_EXCLUDED",
+      "width": 0.002
+    },
+    {
+      "box": [
+        0.59925,
+        0.60075,
+        0.89925,
+        0.90075
+      ],
+      "center_design_sigma_min_lower": 1.2473276178401094,
+      "center_residual_norm_lower": 16.994467628705383,
+      "center_vector_norm_upper": 53.747219297355855,
+      "cutoff_upper": 82.26503678275266,
+      "delta_design_frobenius_upper": 0.22980346251688746,
+      "full_rank_certified_for_box": true,
+      "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+      "mode": "legacy_symmetric_2x",
+      "precision_dps": 60,
+      "projector_difference_upper": 0.4516914145274303,
+      "projector_gap_mode": "legacy_symmetric_2x",
+      "quadratic_lower": 0.0,
+      "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+      "status": "UNRESOLVED_BOX_NOT_EXCLUDED",
+      "width": 0.0015
+    },
+    {
+      "box": [
+        0.59925,
+        0.60075,
+        0.89925,
+        0.90075
+      ],
+      "center_design_sigma_min_lower": 1.2473276178401094,
+      "center_residual_norm_lower": 16.994467628705383,
+      "center_vector_norm_upper": 53.747219297355855,
+      "cutoff_upper": 82.26503678275266,
+      "delta_design_frobenius_upper": 0.22980346251688746,
+      "full_rank_certified_for_box": true,
+      "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+      "mode": "equal_rank_wedin_1x",
+      "precision_dps": 60,
+      "projector_difference_upper": 0.22584570726371514,
+      "projector_gap_mode": "equal_rank_wedin_1x",
+      "quadratic_lower": 660.2303889237095,
+      "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+      "status": "BOX_CERTIFIED_OUTSIDE_STORED_HOTELLING_ELLIPSOID",
+      "width": 0.0015
+    },
+    {
+      "box": [
+        0.599375,
+        0.600625,
+        0.899375,
+        0.900625
+      ],
+      "center_design_sigma_min_lower": 1.2473276178401094,
+      "center_residual_norm_lower": 16.994467628705383,
+      "center_vector_norm_upper": 53.747219297355855,
+      "cutoff_upper": 82.26503678275266,
+      "delta_design_frobenius_upper": 0.19148574438524762,
+      "full_rank_certified_for_box": true,
+      "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+      "mode": "legacy_symmetric_2x",
+      "precision_dps": 60,
+      "projector_difference_upper": 0.3627167082485174,
+      "projector_gap_mode": "legacy_symmetric_2x",
+      "quadratic_lower": 0.0,
+      "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+      "status": "UNRESOLVED_BOX_NOT_EXCLUDED",
+      "width": 0.00125
+    },
+    {
+      "box": [
+        0.599375,
+        0.600625,
+        0.899375,
+        0.900625
+      ],
+      "center_design_sigma_min_lower": 1.2473276178401094,
+      "center_residual_norm_lower": 16.994467628705383,
+      "center_vector_norm_upper": 53.747219297355855,
+      "cutoff_upper": 82.26503678275266,
+      "delta_design_frobenius_upper": 0.19148574438524762,
+      "full_rank_certified_for_box": true,
+      "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+      "mode": "equal_rank_wedin_1x",
+      "precision_dps": 60,
+      "projector_difference_upper": 0.1813583541242587,
+      "projector_gap_mode": "equal_rank_wedin_1x",
+      "quadratic_lower": 1470.5161803586363,
+      "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+      "status": "BOX_CERTIFIED_OUTSIDE_STORED_HOTELLING_ELLIPSOID",
+      "width": 0.00125
+    },
+    {
+      "box": [
+        0.5995,
+        0.6004999999999999,
+        0.8995000000000001,
+        0.9005
+      ],
+      "center_design_sigma_min_lower": 1.2473276178401094,
+      "center_residual_norm_lower": 16.994467628705383,
+      "center_vector_norm_upper": 53.747219297355855,
+      "cutoff_upper": 82.26503678275266,
+      "delta_design_frobenius_upper": 0.15317490759711602,
+      "full_rank_certified_for_box": true,
+      "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+      "mode": "legacy_symmetric_2x",
+      "precision_dps": 60,
+      "projector_difference_upper": 0.2799881701396112,
+      "projector_gap_mode": "legacy_symmetric_2x",
+      "quadratic_lower": 106.02079440296598,
+      "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+      "status": "BOX_CERTIFIED_OUTSIDE_STORED_HOTELLING_ELLIPSOID",
+      "width": 0.001
+    },
+    {
+      "box": [
+        0.5995,
+        0.6004999999999999,
+        0.8995000000000001,
+        0.9005
+      ],
+      "center_design_sigma_min_lower": 1.2473276178401094,
+      "center_residual_norm_lower": 16.994467628705383,
+      "center_vector_norm_upper": 53.747219297355855,
+      "cutoff_upper": 82.26503678275266,
+      "delta_design_frobenius_upper": 0.15317490759711602,
+      "full_rank_certified_for_box": true,
+      "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+      "mode": "equal_rank_wedin_1x",
+      "precision_dps": 60,
+      "projector_difference_upper": 0.1399940850698056,
+      "projector_gap_mode": "equal_rank_wedin_1x",
+      "quadratic_lower": 2511.157921010812,
+      "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+      "status": "BOX_CERTIFIED_OUTSIDE_STORED_HOTELLING_ELLIPSOID",
+      "width": 0.001
+    }
+  ],
+  "scope": "outward arithmetic comparison of two projector perturbation bounds on six local synthetic boxes; known-R matrix-normal and model assumptions remain conditional",
+  "synthetic_region": {
+    "alpha": 0.05,
+    "n_features": 27,
+    "n_rows": 64,
+    "stored_hotelling_cutoff": 82.26503678275265
+  }
+}
