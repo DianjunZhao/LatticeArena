@@ -1,0 +1,34 @@
+{
+  "mutation_check": "changing source SHA, scenario/config IDs, ordered block-ID hash, seed, or score schedule changes receipt SHA",
+  "payload": {
+    "ordered_block_ids_sha256": "71ef2792c2e44c5fcdeb513882ec516e88d622ab43af2ed00bc04af625fd2484",
+    "planned_block_count": 20000,
+    "planned_replicate_count_per_config": 2500,
+    "schema": "synthetic-pion-iut-score-map-binding-v1",
+    "scope": "synthetic binding-schema demonstration; caller hashes are not authenticated and this is not a production receipt",
+    "score_schedule": {
+      "affine_map": "z=(s+(1-M)/2)/lambda, lambda=(1+M)/2",
+      "failure_score": -1.0,
+      "iut_threshold": 0.05,
+      "prediction_domain": [
+        0.1,
+        3.0
+      ],
+      "score_scale_R": 2.9,
+      "target_interval_rule": "endpoints depend only on first state of comparison 1, unless the designed miss control is selected",
+      "target_specific_support": "M(t)=max(t^2,(1-t)^2)"
+    },
+    "score_schedule_sha256": "8017a7c4573683a5434e42413a49f8adc75f1222098041e91acc96f9dbf12252",
+    "seed": 20261202137,
+    "source_sha256": "95e9f766bbeb06dbed7802bfa39378f3e6fef23e051e64736c66b46a5c41563c",
+    "synthetic_config_ids": [
+      "markov-two-state-scenario-00",
+      "markov-two-state-scenario-01",
+      "markov-two-state-scenario-02",
+      "markov-two-state-scenario-03",
+      "markov-two-state-scenario-04",
+      "markov-two-state-scenario-05"
+    ]
+  },
+  "receipt_sha256": "bfe5592056b4144b3214c772e2ee7e442248ae1829b59d603700afd712d4d96f"
+}

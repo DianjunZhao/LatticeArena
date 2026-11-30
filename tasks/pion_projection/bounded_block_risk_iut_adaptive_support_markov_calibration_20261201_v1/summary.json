@@ -1,0 +1,449 @@
+{
+  "global_denominators": {
+    "physical_score": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 0,
+      "valid": 0
+    },
+    "scenario_cells": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 6,
+      "valid": 6
+    },
+    "scenario_replicates": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 15000,
+      "valid": 15000
+    }
+  },
+  "interpretation": "synthetic two-state Markov calibration only; empirical rates do not certify theorem assumptions or physical coverage",
+  "protocol": {
+    "adaptive_score_map": "M(t)=max(t^2,(1-t)^2), lambda=(1+M)/2, z=(s+(1-M)/2)/lambda; failed blocks remain -1",
+    "alpha": {
+      "anchor": 0.01,
+      "score": 0.04,
+      "total": 0.05
+    },
+    "anchor_shift": 0.002,
+    "binding_manifest": "binding_manifest.json",
+    "chain": "reversible two-state Bernoulli chain with transition eigenvalue rho; exact gamma_ps=1-rho^2 for rho in [0,1)",
+    "fixed_target": 1.55,
+    "initial_law": "shift stationary Bernoulli probability by delta0=0.02, run B=2 transitions with rho=.5, and start scored chain at exact post-burn-in TV delta=.005; stationary controls use delta=0",
+    "lcb": "adaptive mean(s)-lambda*(radius+2*TV)-anchor_shift; fixed mean(s)-radius-2*TV-anchor_shift",
+    "planned_blocks_per_replicate": 20000,
+    "planned_replicates_per_scenario": 2500,
+    "route": "gap-only Eq. (3.26), family=1 at each fixed target, stationary alpha=alpha_score-TV; this is a synthetic method screen, not a calibrated physics route",
+    "schema": "pion-adaptive-support-markov-calibration-v1",
+    "scope": "IID-vs-Markov null/power, one/three null components, data-dependent target set, target-coverage miss control, TV shift arithmetic; no gauge or production inputs",
+    "score_pair_at_target": "(reference,candidate)=(3.0,1.55) gives +0.25; reverse gives -0.25",
+    "seed": 20261202137,
+    "source_config_block_binding": "canonical receipt binds source SHA, synthetic scenario/config IDs, ordered block-ID hash, plan counts, RNG seed, and score-map schedule hash; this is a schema demonstration only",
+    "source_hashes_file": "source_hashes.json",
+    "target_domain": [
+      0.1,
+      3.0
+    ],
+    "target_set": "A* endpoints depend on first state of comparison 1; covered intervals contain m*=1.55; negative control moves A* to [0.1,0.2] with probability .009"
+  },
+  "scenarios": [
+    {
+      "anchor_common_bias_shift_original_units": 0.002,
+      "block_denominator_per_replicate": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 20000,
+        "valid": 20000
+      },
+      "burn_in_blocks": 2,
+      "comparison_denominator_per_replicate": {
+        "abstained": 0,
+        "evaluated": 3,
+        "failed": 0,
+        "planned": 3
+      },
+      "exact_finite_plan_tv_shift_normalized_at_m_star": 4.0000000000000003e-07,
+      "exact_finite_plan_tv_shift_raw_at_m_star": 2.5000000000000004e-07,
+      "expected_stationary_score_means_at_m_star": [
+        0.05,
+        0.2,
+        0.2
+      ],
+      "fixed_support_tv_mean_penalty": 0.01,
+      "gamma_ps_exact": 0.75,
+      "gap_radius_unit_support": 0.05215765785320999,
+      "kind": "false_release",
+      "midpoint_adaptive_radius": 0.032598536158256246,
+      "midpoint_adaptive_tv_mean_penalty": 0.00625,
+      "midpoint_lambda": 0.625,
+      "midpoint_support_M": 0.25,
+      "miss_probability_design": 0.0,
+      "planned_blocks_per_replicate": 20000,
+      "post_burn_in_tv_bound": 0.005,
+      "pre_burn_in_tv": 0.02,
+      "replicates": 2500,
+      "rho_transition_eigenvalue": 0.5,
+      "route_results": {
+        "adaptive": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.001534226061782461
+          ]
+        },
+        "fixed_support": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.001534226061782461
+          ]
+        }
+      },
+      "scenario": "one null; gamma_ps=.75; full-coverage data-dependent A*",
+      "stationary_alpha_after_tv": 0.035,
+      "target_coverage": 1.0,
+      "target_coverage_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 2500,
+        "valid_covered": 2500
+      },
+      "target_miss_count": 0,
+      "worst_case_finite_plan_tv_penalty_raw_at_m_star": 0.00625
+    },
+    {
+      "anchor_common_bias_shift_original_units": 0.002,
+      "block_denominator_per_replicate": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 20000,
+        "valid": 20000
+      },
+      "burn_in_blocks": 2,
+      "comparison_denominator_per_replicate": {
+        "abstained": 0,
+        "evaluated": 3,
+        "failed": 0,
+        "planned": 3
+      },
+      "exact_finite_plan_tv_shift_normalized_at_m_star": 4.0000000000000003e-07,
+      "exact_finite_plan_tv_shift_raw_at_m_star": 2.5000000000000004e-07,
+      "expected_stationary_score_means_at_m_star": [
+        0.05,
+        0.05,
+        0.05
+      ],
+      "fixed_support_tv_mean_penalty": 0.01,
+      "gamma_ps_exact": 0.75,
+      "gap_radius_unit_support": 0.05215765785320999,
+      "kind": "false_release",
+      "midpoint_adaptive_radius": 0.032598536158256246,
+      "midpoint_adaptive_tv_mean_penalty": 0.00625,
+      "midpoint_lambda": 0.625,
+      "midpoint_support_M": 0.25,
+      "miss_probability_design": 0.0,
+      "planned_blocks_per_replicate": 20000,
+      "post_burn_in_tv_bound": 0.005,
+      "pre_burn_in_tv": 0.02,
+      "replicates": 2500,
+      "rho_transition_eigenvalue": 0.5,
+      "route_results": {
+        "adaptive": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.001534226061782461
+          ]
+        },
+        "fixed_support": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.001534226061782461
+          ]
+        }
+      },
+      "scenario": "three nulls; gamma_ps=.75; full-coverage data-dependent A*",
+      "stationary_alpha_after_tv": 0.035,
+      "target_coverage": 1.0,
+      "target_coverage_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 2500,
+        "valid_covered": 2500
+      },
+      "target_miss_count": 0,
+      "worst_case_finite_plan_tv_penalty_raw_at_m_star": 0.00625
+    },
+    {
+      "anchor_common_bias_shift_original_units": 0.002,
+      "block_denominator_per_replicate": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 20000,
+        "valid": 20000
+      },
+      "burn_in_blocks": 2,
+      "comparison_denominator_per_replicate": {
+        "abstained": 0,
+        "evaluated": 3,
+        "failed": 0,
+        "planned": 3
+      },
+      "exact_finite_plan_tv_shift_normalized_at_m_star": 4.0000000000000003e-07,
+      "exact_finite_plan_tv_shift_raw_at_m_star": 2.5000000000000004e-07,
+      "expected_stationary_score_means_at_m_star": [
+        0.05,
+        0.2,
+        0.2
+      ],
+      "fixed_support_tv_mean_penalty": 0.01,
+      "gamma_ps_exact": 0.75,
+      "gap_radius_unit_support": 0.05215765785320999,
+      "kind": "false_release",
+      "midpoint_adaptive_radius": 0.032598536158256246,
+      "midpoint_adaptive_tv_mean_penalty": 0.00625,
+      "midpoint_lambda": 0.625,
+      "midpoint_support_M": 0.25,
+      "miss_probability_design": 0.009,
+      "planned_blocks_per_replicate": 20000,
+      "post_burn_in_tv_bound": 0.005,
+      "pre_burn_in_tv": 0.02,
+      "replicates": 2500,
+      "rho_transition_eigenvalue": 0.5,
+      "route_results": {
+        "adaptive": {
+          "joint_release_count": 25,
+          "joint_release_rate": 0.01,
+          "wilson95": [
+            0.006782640222825534,
+            0.014720901317721276
+          ]
+        },
+        "fixed_support": {
+          "joint_release_count": 25,
+          "joint_release_rate": 0.01,
+          "wilson95": [
+            0.006782640222825534,
+            0.014720901317721276
+          ]
+        }
+      },
+      "scenario": "one null; gamma_ps=.75; designed .9% A* miss",
+      "stationary_alpha_after_tv": 0.035,
+      "target_coverage": 0.99,
+      "target_coverage_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 2500,
+        "valid_covered": 2475
+      },
+      "target_miss_count": 25,
+      "worst_case_finite_plan_tv_penalty_raw_at_m_star": 0.00625
+    },
+    {
+      "anchor_common_bias_shift_original_units": 0.002,
+      "block_denominator_per_replicate": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 20000,
+        "valid": 20000
+      },
+      "burn_in_blocks": 2,
+      "comparison_denominator_per_replicate": {
+        "abstained": 0,
+        "evaluated": 3,
+        "failed": 0,
+        "planned": 3
+      },
+      "exact_finite_plan_tv_shift_normalized_at_m_star": 4.0000000000000003e-07,
+      "exact_finite_plan_tv_shift_raw_at_m_star": 2.5000000000000004e-07,
+      "expected_stationary_score_means_at_m_star": [
+        0.09,
+        0.09,
+        0.09
+      ],
+      "fixed_support_tv_mean_penalty": 0.01,
+      "gamma_ps_exact": 0.75,
+      "gap_radius_unit_support": 0.05215765785320999,
+      "kind": "power",
+      "midpoint_adaptive_radius": 0.032598536158256246,
+      "midpoint_adaptive_tv_mean_penalty": 0.00625,
+      "midpoint_lambda": 0.625,
+      "midpoint_support_M": 0.25,
+      "miss_probability_design": 0.0,
+      "planned_blocks_per_replicate": 20000,
+      "post_burn_in_tv_bound": 0.005,
+      "pre_burn_in_tv": 0.02,
+      "replicates": 2500,
+      "rho_transition_eigenvalue": 0.5,
+      "route_results": {
+        "adaptive": {
+          "joint_release_count": 114,
+          "joint_release_rate": 0.0456,
+          "wilson95": [
+            0.03809614497738621,
+            0.05449815966756169
+          ]
+        },
+        "fixed_support": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.001534226061782461
+          ]
+        }
+      },
+      "scenario": "near alternative .09; gamma_ps=.75",
+      "stationary_alpha_after_tv": 0.035,
+      "target_coverage": 1.0,
+      "target_coverage_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 2500,
+        "valid_covered": 2500
+      },
+      "target_miss_count": 0,
+      "worst_case_finite_plan_tv_penalty_raw_at_m_star": 0.00625
+    },
+    {
+      "anchor_common_bias_shift_original_units": 0.002,
+      "block_denominator_per_replicate": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 20000,
+        "valid": 20000
+      },
+      "burn_in_blocks": 0,
+      "comparison_denominator_per_replicate": {
+        "abstained": 0,
+        "evaluated": 3,
+        "failed": 0,
+        "planned": 3
+      },
+      "exact_finite_plan_tv_shift_normalized_at_m_star": 0.0,
+      "exact_finite_plan_tv_shift_raw_at_m_star": 0.0,
+      "expected_stationary_score_means_at_m_star": [
+        0.05,
+        0.2,
+        0.2
+      ],
+      "fixed_support_tv_mean_penalty": 0.0,
+      "gamma_ps_exact": 1.0,
+      "gap_radius_unit_support": 0.043662659807450044,
+      "kind": "false_release",
+      "midpoint_adaptive_radius": 0.027289162379656277,
+      "midpoint_adaptive_tv_mean_penalty": 0.0,
+      "midpoint_lambda": 0.625,
+      "midpoint_support_M": 0.25,
+      "miss_probability_design": 0.0,
+      "planned_blocks_per_replicate": 20000,
+      "post_burn_in_tv_bound": 0.0,
+      "pre_burn_in_tv": 0.0,
+      "replicates": 2500,
+      "rho_transition_eigenvalue": 0.0,
+      "route_results": {
+        "adaptive": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.001534226061782461
+          ]
+        },
+        "fixed_support": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.001534226061782461
+          ]
+        }
+      },
+      "scenario": "one null; gamma_ps=1; stationary control",
+      "stationary_alpha_after_tv": 0.04,
+      "target_coverage": 1.0,
+      "target_coverage_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 2500,
+        "valid_covered": 2500
+      },
+      "target_miss_count": 0,
+      "worst_case_finite_plan_tv_penalty_raw_at_m_star": 0.0
+    },
+    {
+      "anchor_common_bias_shift_original_units": 0.002,
+      "block_denominator_per_replicate": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 20000,
+        "valid": 20000
+      },
+      "burn_in_blocks": 0,
+      "comparison_denominator_per_replicate": {
+        "abstained": 0,
+        "evaluated": 3,
+        "failed": 0,
+        "planned": 3
+      },
+      "exact_finite_plan_tv_shift_normalized_at_m_star": 0.0,
+      "exact_finite_plan_tv_shift_raw_at_m_star": 0.0,
+      "expected_stationary_score_means_at_m_star": [
+        0.09,
+        0.09,
+        0.09
+      ],
+      "fixed_support_tv_mean_penalty": 0.0,
+      "gamma_ps_exact": 1.0,
+      "gap_radius_unit_support": 0.043662659807450044,
+      "kind": "power",
+      "midpoint_adaptive_radius": 0.027289162379656277,
+      "midpoint_adaptive_tv_mean_penalty": 0.0,
+      "midpoint_lambda": 0.625,
+      "midpoint_support_M": 0.25,
+      "miss_probability_design": 0.0,
+      "planned_blocks_per_replicate": 20000,
+      "post_burn_in_tv_bound": 0.0,
+      "pre_burn_in_tv": 0.0,
+      "replicates": 2500,
+      "rho_transition_eigenvalue": 0.0,
+      "route_results": {
+        "adaptive": {
+          "joint_release_count": 2500,
+          "joint_release_rate": 1.0,
+          "wilson95": [
+            0.9984657739382173,
+            0.9999999999999999
+          ]
+        },
+        "fixed_support": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.001534226061782461
+          ]
+        }
+      },
+      "scenario": "near alternative .09; gamma_ps=1; stationary control",
+      "stationary_alpha_after_tv": 0.04,
+      "target_coverage": 1.0,
+      "target_coverage_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 2500,
+        "valid_covered": 2500
+      },
+      "target_miss_count": 0,
+      "worst_case_finite_plan_tv_penalty_raw_at_m_star": 0.0
+    }
+  ]
+}

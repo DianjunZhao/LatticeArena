@@ -1,0 +1,18 @@
+{
+  "adaptive_iut": {
+    "path": "tasks/pion_projection/bounded_block_risk_iut_adaptive_support.py",
+    "sha256": "6b7b446e48e84ae945ae20cdad4907a391c11396d2c4869d8eb0dcfe20e1ac0f"
+  },
+  "diagnostic": {
+    "path": "tasks/pion_projection/iut_adaptive_support_markov_calibration_diagnostic.py",
+    "sha256": "95e9f766bbeb06dbed7802bfa39378f3e6fef23e051e64736c66b46a5c41563c"
+  },
+  "markov_bound": {
+    "path": "tasks/pion_projection/bounded_block_risk_markov_varying.py",
+    "sha256": "b73e183fbbda4d954c4f9d0e9885fb66023b75b04178897f7d5959c52aee6e6b"
+  },
+  "tests": {
+    "path": "tests/test_pion_iut_adaptive_support_markov_calibration.py",
+    "sha256": "49de354a30dbe839c24afce0a5e67b14683a38fabe98a7987e40cfb1c816a606"
+  }
+}
