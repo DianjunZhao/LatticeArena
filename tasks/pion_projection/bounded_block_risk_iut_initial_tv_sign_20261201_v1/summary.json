@@ -1,0 +1,156 @@
+{
+  "alpha_allocation": {
+    "anchor": 0.01,
+    "score": 0.04,
+    "stationary_alpha_after_tv": 0.035,
+    "total": 0.05
+  },
+  "exact_gamma_ps": 0.75,
+  "global_denominators": {
+    "physical_score": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 0,
+      "valid": 0
+    },
+    "replicates": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 5000,
+      "valid": 5000
+    },
+    "sign_cells": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 2,
+      "valid": 2
+    }
+  },
+  "interpretation": "both signs use the same absolute TV probability and mean penalties; this finite toy is not a physical calibration",
+  "planned_blocks_per_replicate": 20000,
+  "planned_replicates_per_sign": 2500,
+  "rows": [
+    {
+      "adaptive_raw_tv_mean_penalty": 0.00625,
+      "anchor_shift_original_units": 0.002,
+      "block_denominator_per_replicate": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 20000,
+        "valid": 20000
+      },
+      "comparison_denominator_per_replicate": {
+        "abstained": 0,
+        "evaluated": 3,
+        "failed": 0,
+        "planned": 3
+      },
+      "empirical_mc95": [
+        0.04987508410634824,
+        0.05010985589365175
+      ],
+      "empirical_mcse": 5.989076206722032e-05,
+      "empirical_raw_mean": 0.04999247,
+      "exact_finite_plan_raw_mean_shift_at_m_star": 2.5e-07,
+      "expected_finite_plan_null_mean": 0.05000025,
+      "fixed_support_raw_tv_mean_penalty": 0.01,
+      "gamma_ps_exact": 0.75,
+      "initial_shift_sign": 1,
+      "midpoint_lambda": 0.625,
+      "post_burn_in_tv_bound": 0.005,
+      "route_results": {
+        "adaptive": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.001534226061782461
+          ]
+        },
+        "fixed_support": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.001534226061782461
+          ]
+        }
+      },
+      "stationary_alpha_after_tv": 0.035,
+      "target_coverage": 1.0,
+      "target_coverage_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 2500,
+        "valid_covered": 2500
+      },
+      "unit_support_markov_radius": 0.05215765785320999
+    },
+    {
+      "adaptive_raw_tv_mean_penalty": 0.00625,
+      "anchor_shift_original_units": 0.002,
+      "block_denominator_per_replicate": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 20000,
+        "valid": 20000
+      },
+      "comparison_denominator_per_replicate": {
+        "abstained": 0,
+        "evaluated": 3,
+        "failed": 0,
+        "planned": 3
+      },
+      "empirical_mc95": [
+        0.04988712807923279,
+        0.05012195192076721
+      ],
+      "empirical_mcse": 5.990404120776167e-05,
+      "empirical_raw_mean": 0.05000454,
+      "exact_finite_plan_raw_mean_shift_at_m_star": -2.5e-07,
+      "expected_finite_plan_null_mean": 0.04999975,
+      "fixed_support_raw_tv_mean_penalty": 0.01,
+      "gamma_ps_exact": 0.75,
+      "initial_shift_sign": -1,
+      "midpoint_lambda": 0.625,
+      "post_burn_in_tv_bound": 0.005,
+      "route_results": {
+        "adaptive": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.001534226061782461
+          ]
+        },
+        "fixed_support": {
+          "joint_release_count": 0,
+          "joint_release_rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.001534226061782461
+          ]
+        }
+      },
+      "stationary_alpha_after_tv": 0.035,
+      "target_coverage": 1.0,
+      "target_coverage_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 2500,
+        "valid_covered": 2500
+      },
+      "unit_support_markov_radius": 0.05215765785320999
+    }
+  ],
+  "schema": "pion-adaptive-iut-initial-tv-sign-screen-v1",
+  "seed": 20261202138,
+  "stationary_means": [
+    0.05,
+    0.2,
+    0.2
+  ],
+  "status": "SYNTHETIC_MARKOV_STRESS_ONLY",
+  "transition_eigenvalue": 0.5,
+  "tv_bound": 0.005
+}

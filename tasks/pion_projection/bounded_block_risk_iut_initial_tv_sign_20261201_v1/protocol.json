@@ -1,0 +1,28 @@
+{
+  "protocol": {
+    "exact_finite_plan_shift": "sign * 0.5*delta*(1-rho^N)/(N*(1-rho)) for +/-0.25 raw score at m*",
+    "random_target_set": "endpoint interval depends on first block and always contains m*=1.55",
+    "schema": "pion-adaptive-iut-initial-tv-sign-protocol-v1",
+    "scope": "synthetic two-state chain and bounded score only; does not certify receipts or physical coverage",
+    "signed_initial_shift": "scored chain starts from p_stationary +/- delta; transition matrix contracts the displacement by rho per block",
+    "theorem_penalty": "alpha_stationary=alpha_score-TV; raw-score mean shift bound=2*lambda*TV, independent of sign"
+  },
+  "source_hashes": {
+    "adaptive_markov_screen": {
+      "path": "tasks/pion_projection/iut_adaptive_support_markov_calibration_diagnostic.py",
+      "sha256": "95e9f766bbeb06dbed7802bfa39378f3e6fef23e051e64736c66b46a5c41563c"
+    },
+    "adaptive_reducer": {
+      "path": "tasks/pion_projection/bounded_block_risk_iut_adaptive_support.py",
+      "sha256": "6b7b446e48e84ae945ae20cdad4907a391c11396d2c4869d8eb0dcfe20e1ac0f"
+    },
+    "diagnostic": {
+      "path": "tasks/pion_projection/iut_adaptive_support_initial_tv_sign_diagnostic.py",
+      "sha256": "680bfcf168990f05b2f726f450e3f8df4aaf1a606d1aa9a47053dd3790eee78b"
+    },
+    "tests": {
+      "path": "tests/test_pion_iut_adaptive_support_initial_tv_sign.py",
+      "sha256": "2840b26eac72c30e5536cbaf33e897f92a4be485bc75569d9d8b22655a77b77a"
+    }
+  }
+}

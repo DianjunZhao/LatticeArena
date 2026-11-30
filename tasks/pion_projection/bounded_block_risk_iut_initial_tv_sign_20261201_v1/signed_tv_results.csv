@@ -1,0 +1,3 @@
+initial_shift_sign,gamma_ps_exact,stationary_alpha_after_tv,unit_support_markov_radius,adaptive_raw_tv_mean_penalty,exact_finite_plan_raw_mean_shift_at_m_star,expected_finite_plan_null_mean,empirical_raw_mean,empirical_mcse,target_coverage,adaptive_false_release_rate,adaptive_wilson95_low,adaptive_wilson95_high,fixed_false_release_rate,fixed_wilson95_low,fixed_wilson95_high,replicates,blocks_per_replicate
+1,0.75,0.035,0.05215765785320999,0.00625,2.5e-07,0.05000025,0.04999247,5.989076206722032e-05,1.0,0.0,0.0,0.001534226061782461,0.0,0.0,0.001534226061782461,2500,20000
+-1,0.75,0.035,0.05215765785320999,0.00625,-2.5e-07,0.04999975,0.05000454,5.990404120776167e-05,1.0,0.0,0.0,0.001534226061782461,0.0,0.0,0.001534226061782461,2500,20000
