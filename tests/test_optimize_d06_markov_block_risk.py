@@ -70,12 +70,16 @@ def test_design_preflight_reports_exact_support_only_release_margin():
         1.0 - result["radius_contrast"]
         - result["r_star"] * max(result["radius_w"], 0.01),
     )
+    assert result["optimistic_zero_failure_margin"] == pytest.approx(
+        1.0 - result["radius_contrast"] - result["r_star"] * result["radius_w"],
+    )
     assert result["necessary_release_margin"] > 0.0
     assert result["design_scenario_denominators"] == {
         "planned": 1, "valid": 1, "failed": 0, "abstained": 0,
     }
     assert result["confirmatory_run_started"] is False
     assert result["certified"] is False and result["physical_score"] is None
+    assert result["decision_scope"] == "configured_failure_fraction_stress_scenario"
 
 
 def test_design_preflight_rules_out_weak_or_failure_heavy_designs():
@@ -90,9 +94,14 @@ def test_design_preflight_rules_out_weak_or_failure_heavy_designs():
         trainable_failure_fraction_design_upper=0.95,
     )
     assert weak["status"] == "DESIGN_UNINFORMATIVE"
-    assert failure_heavy["status"] == "DESIGN_UNINFORMATIVE"
+    assert failure_heavy["status"] == "STRESS_SCENARIO_UNINFORMATIVE"
     assert weak["design_scenario_denominators"]["abstained"] == 1
+    assert failure_heavy["design_scenario_denominators"]["abstained"] == 1
+    assert weak["global_support_only_no_go"] is True
+    assert failure_heavy["global_support_only_no_go"] is False
+    assert failure_heavy["optimistic_zero_failure_margin"] > 0.0
     assert failure_heavy["maximum_failure_fraction_before_uninformative"] < 0.95
+    assert failure_heavy["decision_scope"] == "configured_failure_fraction_stress_scenario_only"
 
 
 def test_design_preflight_fails_closed_without_gap_or_with_exhausted_tv():

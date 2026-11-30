@@ -35,6 +35,25 @@ def test_d04_reducer_matches_hand_calculated_mean_variance_and_bias():
     assert result["certified"] is False
 
 
+def test_d04_ddof1_risk_decomposes_into_raw_bounded_tail_and_finite_draw_correction():
+    q = np.array([
+        [0.0, 0.5, 1.0, 2.0],
+        [1.0, 0.75, 1.25, 1.5],
+        [2.0, 1.5, 0.75, 0.0],
+        [1.5, 1.0, 1.5, 3.0],
+    ])
+    result = d04_bootstrap_risk(q, planned_draws=len(q))
+    delta2 = np.square(q - 1.0)
+    bounded = np.minimum(delta2, 1.0).mean()
+    tail_excess = np.maximum(delta2 - 1.0, 0.0).mean()
+    finite_draw_correction = np.var(q, axis=0, ddof=1).mean() / len(q)
+
+    assert result["risk"] == pytest.approx(
+        bounded + tail_excess + finite_draw_correction,
+    )
+    assert finite_draw_correction > 0.0
+
+
 def test_d04_preserves_failed_draws_and_abstains_instead_of_dropping_them():
     q = np.array([
         [1.0, 1.0, 1.0, 1.0],

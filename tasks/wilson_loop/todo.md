@@ -1555,7 +1555,7 @@ chi(mu) in chi(p) + CI(g·mu) - g·p
 
 四个均值事件加一个投影事件共五个 simultaneous two-sided intervals；stationary alpha 扣完共同路径 TV 后每个 interval 的**双侧总尾概率**分 `(alpha_C−TV)/5`，如需单尾输入再各分一半。再与现有单调 log-box 相交只能收紧区间。它要求 `L_i>0`、pilot 与评分 split 独立（或额外计入选点不确定性）、且投影方差/Markov covariance 上界受审；失败时回退到 log-box 或 ABSTAIN。诊断图在同一 split 上并列 `log-box`、投影+余项、交集与 MBB 区间，并逐一标明五个事件的 alpha 和全量 denominator；任何一条 route 都仍需独立 coverage receipt。
 
-**F：不必单独识别 `h` 和 `x` 才能保守过分量门。**在既定共同谱、共同 overlap、matched-`N_t`、可核验 `Z_32/Z_16` 和正 trace 条件下，若 `u_U<1` 且 `q≤q_U`，已有有限时比值关系给出同一 joint event 上 `0≤h+x≤S_U=(1+q_U)u_U/(1−u_U)`。仅用 `h,x≥0` 就推出各自 `h≤S_U`、`x≤S_U`；无需声称已经从数据中分别识别二者。若现有 consumer 仍要两个字段，可把同一个 `S_U` 复制到两字段作保守 gate，并把 `2S_U` 纳入线性总误差账本；若 `S_U≤min(1.5%,1.0%)`，两项分量门都可通过且总额仍显式核对。只有需要比该重复上界更紧、或 `S_U` 不能过门时，才必须开发 h/x 独立分解或联合预算的新 reader。此结论不取消 `q_U`、谱/overlap、Nt 配对/联合 law、参考力正下界与 source coverage。图文流：`matched Nt ratio -> u_U -> q_U conversion -> shared nonnegative rectangle h,x∈[0,S_U] -> separate gates + conservative sum -> four-corner force budget`，标明 joint alpha、`Nt=16/32` 配对分母和未识别状态。
+**F：不必单独识别 `h` 和 `x` 才能保守过分量门。**在既定共同谱、共同 overlap、matched-`N_t`、可核验 `Z_32/Z_16` 和正 trace 条件下，若 `u_U<1` 且 `q≤q_U`，已有有限时比值关系给出同一 joint event 上 `0≤h+x≤S_U=(1+q_U)u_U/(1−u_U)`。仅用 `h,x≥0` 就推出各自 `h≤S_U`、`x≤S_U`；无需声称已经从数据中分别识别二者。`S_U` 是 loop-level 无量纲界，不能直接与 force-level 百分比门比较。先经四角和已审 signed/absolute stencil 传播成 `B_hx` 力单位上界；若 `B_hx/f_L≤1.0%`，则同一非负 joint bound 同时压住原 `h≤1.5%`、`x≤1.0%` 两个分量门。总 systematic 只加一次 `B_hx`，因为可直接界定联合 `h+x` 影响；不能再把同一上界复制后加成 `2B_hx`，也不能用 C lane 的有限时 Creutz proxy 区间认证 F 的 joint-fit bias。此结论不取消 `q_U`、谱/overlap、Nt 配对/联合 law、参考力正下界与 source coverage。图文流：`matched Nt ratio -> u_U -> q_U conversion -> four-corner S_U -> B_hx/f_L force-level gate -> joint total budget counted once -> estimator-matched F bridge`，标明 joint alpha、`Nt=16/32` 配对分母和未识别状态。
 
 ### 2026-11-30 C invalid bootstrap draw 的最坏补齐 reader 与量化屏查
 
@@ -1574,3 +1574,23 @@ chi(mu) in chi(p) + CI(g·mu) - g·p
 ### 2026-11-30 PR #6 final CPU regression after C/F/Optimize helpers
 
 The three new helper families were run together in **49 focused tests passed**; the final complete PR #6 `python -m pytest -q tests` run passed **678 tests in 98.09 s**. `py_compile` on Optimize preflight, C invalid-draw helper/diagnostic, and F combined-hx helper passed; `git diff --check` passed. This regression confirms CPU import/integration and stated negative controls only. The helper reports still have no physical C/F measurements, calibration coverage, source receipts, or independent review; both Wilson lanes remain `NOT_READY/UNCERTIFIED`, F=`GROUND_STATE_FORCE_UNCERTIFIED`, `physical_score=null`, and sealed inputs closed.
+
+
+### 2026-11-30 F-lane joint `h+x` force propagation: preserve both component gates
+
+The previous `combined_hx_upper_from_nt_ratio(...)` converter produces a conditional loop-level bound `S_U >= h+x`, but its compatibility output duplicated `S_U` into two legacy fields. A new CPU reducer, `propagate_absolute_force_budget_with_combined_hx(...)`, now consumes four stout-corner `q_U` values and four same-event `S_U` bounds directly. With nonnegative `h,x`, each of `h` and `x` is individually bounded by `S_U`; the force-unit envelope
+
+```text
+B_hx = sum_i log1p(S_U,i)
+B_q  = sum_i log1p(q_U,i)
+B_joint,i = log1p(q_U,i + S_U,i)
+B_joint = sum_i B_joint,i <= B_q + B_hx
+```
+
+therefore checks the original `h` and `x` component limits separately using the same conservative `B_hx` bound. Since `x` has the tighter original 1% allowance, `B_hx/f_L <= 1%` suffices for both component gates. The total contamination ledger counts the joint `h+x` bound once (`B_q + B_hx`), then adds model and statistical terms. This avoids treating one joint receipt as two independent measured sectors while preserving the existing component budgets.
+
+Synthetic text diagnostic (all values are assumptions, not Wilson data): take a positive force scale `f_L=0.73`, equal-corner `q_U=expm1(0.015*f_L/4)=0.00274125`, and `S_U=expm1(0.01*f_L/4)=0.00182667`. The reducer gives `B_q/f_L=1.50%`, `B_hx/f_L=1.00%` for each h/x gate, direct joint corner sum `B_joint/f_L≈2.4973%` (factorized envelope `2.50%`), model `1%`, statistical half-width `5%`, and total linear bound `8.5%`. Thus every numeric assumption gate passes in this one toy cell; the result still has `physical_score=null` and `NOT_CERTIFIED_REQUIRES_INDEPENDENT_RECEIPTS_AND_REVIEW`. The diagnostic flow is `q_U,S_U at four stout corners -> positive f_L -> B_q/B_hx/B_joint -> original h and x gates -> total budget counted once -> external coverage and source review`.
+
+Tests cover direct-vs-factorized log bounds, four-corner shape, invalid finite/nonnegative inputs, rejection of legacy component-key substitution, and an extreme finite input where `q_U+S_U` overflows but `log1p(q_U+S_U)` remains finite. The helper is not yet wired into the frozen `force_summary_reader` schema-v3/evidence adapter; raw `N_t=16/32` matrices, matched joint coverage, `q_U`, `u_U`, ratio coverage, positive reference-force evidence, and estimator-matched ground-force bridge remain required. Do not use the synthetic cell as a measurement or close F/C lanes.
+
+本轮 Wilson/Optimize 定向 CPU 回归 **75 passed**，PR #6 完整 CPU suite **688 passed in 100.77 s**；`git diff --check` 在最终 diff 核对中复跑。结果只支持这段 helper 的数值传播和负控，不能声称 source、覆盖或基态污染收据已经齐备。

@@ -1157,7 +1157,7 @@ Next executor: search only for a public/authorized byte-level release or a saved
 r_D + r_star * max(r_W, f_W) < 1.
 ```
 
-理由是 `mean(X_W)≥max(r_W,f_W)`，而 `mean(X_c−r_star X_W)≤1−r_star mean(X_W)`；违反该式时即便 comparator loss 全为最大值，也不可能让当前 support-only bounds 放行，应标 `DESIGN_UNINFORMATIVE` 并停止确认性计算。相同 `N, gamma_ps, per-event alpha` 的 Bernstein 路径下半径按 support width 线性缩放，`r_D=(1+r_star)r_W`；若另加非同比例 shift penalty，就直接使用上面的实算 `r_D`，不要套线性等式。无失败的最乐观必要条件化为 `r_W<1/(1+2r_star)=9/29`。图画 `1−r_D−r_star max(r_W,f_W)` 对 `N/gamma_ps` 与 `f_W` 的可行边界；这是避免低功效无效生产的预检，不是观察到真实效应。
+理由是若所选场景的实际失败比例为 `f_W`，则 `mean(X_W)≥max(r_W,f_W)`，而 `mean(X_c−r_star X_W)≤1−r_star mean(X_W)`。因此该场景违反上式时，即便 comparator loss 全为最大值，当前 support-only bounds 也不可能放行。`f_W^upper` 若只是失败率上界，只能解释为“把上界当作压力测试的实现值”；这不能推出更低真实失败率场景也不可放行。要证明全失败率范围的 no-go，必须用最乐观 `f_W=0`（或有证据支持的失败率下界）仍得到非正 margin。相同 `N, gamma_ps, per-event alpha` 的 Bernstein 路径下半径按 support width 线性缩放，`r_D=(1+r_star)r_W`；若另加非同比例 shift penalty，就直接使用上面的实算 `r_D`，不要套线性等式。无失败的最乐观必要条件化为 `r_W<1/(1+2r_star)=9/29`。图画最乐观边界与 `f_W^upper` 压力场景边界两条线，显示只有前者可给全局 no-go。
 
 **D11 近似酉 links 的可验证 Bernstein controls 备选。**若每条空间 link 均有可审的 `||U†U−I||_2≤epsilon`，令 `s=sqrt(1+epsilon)`、`d=(s−1)/2`，则 `spec(y)⊆[−d,1+d]`。对 `0≤b0≤…≤b4=1`，Bernstein 导数满足 `|P_4'(y)|≤4(1−b0)(1+2d)^3` 于此扩大区间；记 `c=4d(1+2d)^3`，若事前约束 `b0≥c/(1+c)`，则 `P_4(y)≥0`，且 `P_4(y)≤1+c(1−b0)`。由于 `G=0.4I+1.2y`，可用 `||G||≤1.6+1.2d` 得 `||G²P_4(H)G²||≤(1.6+1.2d)^4[1+c(1−b0)]`。此约束是新的 D11 operator variant；只有在 objective 仍有可行控制点、同 budget paired comparison 保持公平时才能启用，不得改写现有 exact-unitary baseline 的历史结果。需要记录 worst-link epsilon、算符级误差/Clenshaw roundoff、控制点可行率和全部成本。图须叠加 `[−d,1+d]` 响应下界、`b0` floor 与原 `[0,1]` response，并列 dense/matrix-free 误差及 full cost ledger；没有逐 link residual receipt 时不启用。
 
@@ -1169,6 +1169,25 @@ r_D + r_star * max(r_W, f_W) < 1.
 margin = 1 - r_D - r_star * max(r_W, f_W_upper)
 ```
 
-当 `margin` 非正或不超过保守 float64 roundoff guard 时，既有 support-only LCB 不可能同时满足正 denominator 和两条正 contrast，结果为 `DESIGN_UNINFORMATIVE` 并建议停止该设计的确认性计算；正 margin 只表示“此必要条件没有排除”，不代表足够功效、coverage 或方法通过。输出附三事件 alpha、两半径、最坏失败比例门和文本流程；缺 gap、TV 用尽 alpha、非法失败率均 fail-closed。定向回归 **27 passed**，覆盖单位宽线性缩放、必要 margin、弱 gap/高失败率 no-go、缺 gap/TV exhaust 与非法情景；PR #6 最终全套 CPU 回归 **678 passed**，`git diff --check` 通过。
+若配置的 `f_W^upper` 压力场景 margin 非正，但 `f_W=0` 的乐观 margin 仍为正，状态是 `STRESS_SCENARIO_UNINFORMATIVE`，只说明该高失败压力场景无法放行；只有连 `f_W=0` 的 margin 也非正，才标 `DESIGN_UNINFORMATIVE` 并排除整个失败率范围。正 margin 只表示“此必要条件没有排除”，不代表足够功效、coverage 或方法通过。输出同时附两种 margin、三事件 alpha、两半径和决策适用范围；缺 gap、TV 用尽 alpha、非法失败率均 fail-closed。第一版 preflight 定向回归为 **27 passed**；本轮扩展后的真实测试数见下方 2026-11-30 回归记录。
 
-文字诊断：`事前 N/gamma/TV/alpha + f_W 情景 -> 3 个同时界 -> r_W/r_D -> margin 条件 -> DESIGN_UNINFORMATIVE 或 NOT_RULED_OUT -> 再决定是否进入独立 calibration/paired runs`。这项只是解析低功效筛除器，不是对真实 optimizer failure 的预测；下一步如需设计图，只用公开声明的 `N × gamma_ps × f_W^upper` 网格生成情景曲线，并展示临界面 `margin=0`。生产 D06 仍缺同源三臂结果、实际失败分母、macroblock chain gap/TV、bounded-risk coverage 与完整 setup/training/solve/recovery 成本；trainable-W 对 same-budget SLSQP 和 degree-4 Chebyshev 两个对比均保持原约定，bounded block-risk 与 raw-risk estimand 仍分开，D04/D06/D11=`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+文字诊断：`事前 N/gamma/TV/alpha -> r_W/r_D -> f_W=0 optimistic margin + f_W^upper stress margin -> global DESIGN_UNINFORMATIVE / scenario-only STRESS_SCENARIO_UNINFORMATIVE / NOT_RULED_OUT -> 独立 calibration/paired runs`。这项只是解析低功效筛除器，不是对真实 optimizer failure 的预测；下一步如需设计图，只用公开声明的 `N × gamma_ps × f_W^upper` 网格生成情景曲线，并同时画 `f_W=0` 基线与 `margin=0` 临界线。生产 D06 仍缺同源三臂结果、实际失败分母、macroblock chain gap/TV、bounded-risk coverage 与完整 setup/training/solve/recovery 成本；trainable-W 对 same-budget SLSQP 和 degree-4 Chebyshev 两个对比均保持原约定，bounded block-risk 与 raw-risk estimand 仍分开，D04/D06/D11=`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-11-30 D06 raw-to-bounded 风险桥的有限样本修正
+
+`d04_bootstrap_risk` 在同一组 `B` 个 draws 上使用 `ddof=1` 样本方差，所以其样本风险与经验 population raw risk 的关系包含有限 `B` 修正：
+
+```text
+R_ddof1 = mean_b,t (q_bt - 1)^2 + mean_t(s_t^2 / B)
+        = mean_b,t min((q_bt - 1)^2, 1)
+          + mean_b,t ((q_bt - 1)^2 - 1)_+
+          + mean_t(s_t^2 / B).
+```
+
+这里 `s_t^2` 是该 draw set 上 `ddof=1` 的方差；若目标定义为 bootstrap draws 的经验 population risk/`ddof=0`，最后项为零。任何 raw-tail bridge 还要求两边是同一 `q`、同一 draw/重采样权重、同一失败规则和同一抽样层。当前 D04 bootstrap q draws 与 D06 五配置 macroblock q 默认属于不同数据层，不能只凭 tail bound 跨层相减。图文诊断应在一个人工固定矩阵上并排画 raw empirical、bounded、tail excess 与 `s²/B`，并显示若更换抽样层桥接门即转 `ABSTAIN`；它只验证代数，不校准真实 tails。新增固定矩阵测试验证 `ddof=1` 的有限 draw 修正，属于恒等式测试。
+
+本次 D06 preflight 更正增加 optimistic-zero-failure 与 configured-stress 两个 margin，区分全局 no-go 与仅压力场景失败。继续保留 bounded block-risk 为单独 estimand；不以该修正替代真实失败分母、三臂 paired IDs、gap/TV 和成本 receipts。Optimize 总状态维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-11-30 D06 scenario-scope / D04 risk-identity regression
+
+本次目标回归覆盖新的双 margin 与 status scope、`f_W^upper=0.95` 仅触发 `STRESS_SCENARIO_UNINFORMATIVE` 的压力场景状态，而 `f_W=0` 仍给出正 margin；弱 gap 的零失败乐观 margin 才触发全局 `DESIGN_UNINFORMATIVE`。同一轮增加 D04 `ddof=1` 分解回归。PR #6 本轮定向集 **75 passed**，完整 CPU suite **688 passed in 100.77 s**。这些结果只验证 reducer/恒等式/输入拒绝；source、三臂 paired outcomes、链 gap/TV 与 full-cost receipts 仍缺。

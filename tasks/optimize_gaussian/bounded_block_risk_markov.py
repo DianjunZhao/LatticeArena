@@ -120,6 +120,9 @@ def bounded_block_risk_markov_design_preflight(
         "trainable_failure_fraction_design_upper": float(
             trainable_failure_fraction_design_upper
         ),
+        "failure_fraction_interpretation": (
+            "configured upper bound evaluated as an exact stress-scenario value; not observed or a lower bound"
+        ),
         "confirmatory_run_started": False,
         "certified": False,
         "physical_score": None,
@@ -127,7 +130,9 @@ def bounded_block_risk_markov_design_preflight(
             "freeze planned N, paired-block gap, alpha/TV budget, and a conservative trainable-W failure-fraction scenario",
             "split alpha after one path-level TV payment across the shared denominator and two paired contrasts",
             "compute support-only radii r_W on [0,1] and r_D on [-r_star,1]",
-            "evaluate margin 1-r_D-r_star*max(r_W,f_W); margin within a conservative float64 guard means DESIGN_UNINFORMATIVE",
+            "evaluate both the optimistic zero-failure margin and configured stress-scenario margin",
+            "only a failed zero-failure margin is a global support-only DESIGN_UNINFORMATIVE result",
+            "a failed configured upper-failure scenario alone means STRESS_SCENARIO_UNINFORMATIVE",
             "only a positive margin permits the separate power/calibration and paired solver-cost review",
         ],
     }
@@ -139,6 +144,7 @@ def bounded_block_risk_markov_design_preflight(
             "radius_w": None,
             "radius_contrast": None,
             "necessary_release_margin": None,
+            "optimistic_zero_failure_margin": None,
             "maximum_failure_fraction_before_uninformative": None,
             "design_scenario_denominators": {
                 "planned": 1, "valid": 0, "failed": 0, "abstained": 1,
@@ -156,6 +162,7 @@ def bounded_block_risk_markov_design_preflight(
             "radius_w": None,
             "radius_contrast": None,
             "necessary_release_margin": None,
+            "optimistic_zero_failure_margin": None,
             "maximum_failure_fraction_before_uninformative": None,
             "design_scenario_denominators": {
                 "planned": 1, "valid": 0, "failed": 0, "abstained": 1,
@@ -179,15 +186,22 @@ def bounded_block_risk_markov_design_preflight(
     failure_upper = float(trainable_failure_fraction_design_upper)
     denominator_floor = max(radius_w, failure_upper)
     margin = 1.0 - radius_contrast - R_STAR * denominator_floor
+    optimistic_margin = 1.0 - radius_contrast - R_STAR * radius_w
     numeric_guard = 64.0 * np.finfo(float).eps * max(
         1.0, abs(radius_contrast), abs(R_STAR * denominator_floor),
     )
-    informative = margin > numeric_guard
+    informative = bool(margin > numeric_guard)
+    globally_uninformative = bool(optimistic_margin <= numeric_guard)
     max_failure = (1.0 - radius_contrast) / R_STAR
-    status = (
-        "NOT_RULED_OUT_BY_SUPPORT_PRECHECK"
-        if informative else "DESIGN_UNINFORMATIVE"
-    )
+    if globally_uninformative:
+        status = "DESIGN_UNINFORMATIVE"
+        decision_scope = "all_failure_fractions_including_optimistic_zero_failure"
+    elif informative:
+        status = "NOT_RULED_OUT_BY_SUPPORT_PRECHECK"
+        decision_scope = "configured_failure_fraction_stress_scenario"
+    else:
+        status = "STRESS_SCENARIO_UNINFORMATIVE"
+        decision_scope = "configured_failure_fraction_stress_scenario_only"
     return {
         **common,
         "status": status,
@@ -197,6 +211,9 @@ def bounded_block_risk_markov_design_preflight(
         "unit_width_radius_identity_error": radius_contrast - (1.0 + R_STAR) * radius_w,
         "denominator_floor_from_radius_or_failures": denominator_floor,
         "necessary_release_margin": margin,
+        "optimistic_zero_failure_margin": optimistic_margin,
+        "global_support_only_no_go": globally_uninformative,
+        "decision_scope": decision_scope,
         "margin_roundoff_guard": numeric_guard,
         "maximum_failure_fraction_before_uninformative": max_failure,
         "design_scenario_denominators": {

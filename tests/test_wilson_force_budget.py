@@ -10,6 +10,7 @@ from tasks.wilson_loop.force_budget import (
     ABSOLUTE_FORCE_CORNER_COUNT,
     FORCE_CORNER_COUNT,
     propagate_absolute_force_budget,
+    propagate_absolute_force_budget_with_combined_hx,
     propagate_force_budget,
     uniform_absolute_loop_cap,
     uniform_loop_cap,
@@ -80,6 +81,71 @@ def test_absolute_stout_budget_uses_only_four_primary_corners():
         assert result["component_relative_bounds"][name] == pytest.approx(budget)
     assert result["assumption_only_numeric_gate_pass"]
     assert result["physical_score"] is None
+
+
+def test_joint_hx_force_budget_uses_direct_bound_and_marks_candidate_estimand():
+    reference = 0.73
+    q = uniform_absolute_loop_cap(0.015, reference)
+    hx = uniform_absolute_loop_cap(COMPONENT_FRACTIONS["x"], reference)
+    result = propagate_absolute_force_budget_with_combined_hx(
+        [q] * 4, [hx] * 4, reference,
+        model_truncation_bound=0.01 * reference,
+        statistical_halfwidth=0.05 * reference,
+    )
+    assert result["force_estimand"] == "absolute_stout_ground_state_discrete_static_force"
+    assert result["force_corner_count"] == ABSOLUTE_FORCE_CORNER_COUNT == 4
+    assert result["component_relative_bounds"]["q"] == pytest.approx(0.015)
+    assert result["component_relative_bounds"]["h"] == pytest.approx(0.01)
+    assert result["component_relative_bounds"]["x"] == pytest.approx(0.01)
+    assert result["combined_log_corner_bound"] <= result["factorized_q_hx_bound"]
+    assert result["assumption_only_numeric_gate_pass"]
+    assert result["budget_variant"] == (
+        "joint_h_plus_x_bound_with_existing_separate_component_limits"
+    )
+    assert result["component_gate_scope"] == (
+        "shared_hx_upper_bounds_each_original_h_and_x_gate"
+    )
+    assert result["physical_score"] is None
+    assert result["certification_status"].startswith("NOT_CERTIFIED")
+
+
+def test_joint_hx_force_budget_keeps_log_correction_finite_for_large_finite_bounds():
+    result = propagate_absolute_force_budget_with_combined_hx(
+        [1e308] * 4, [1e308] * 4, 1.0,
+    )
+    assert math.isfinite(result["combined_log_corner_bound"])
+    assert result["combined_log_corner_bound"] == pytest.approx(
+        4.0 * math.log(2.0e308) if math.isfinite(2.0e308)
+        else 4.0 * (math.log(1e308) + math.log(2.0))
+    )
+    assert result["combined_log_corner_bound"] <= result["factorized_q_hx_bound"]
+    assert result["physical_score"] is None
+
+
+@pytest.mark.parametrize(
+    "q_values,hx_values",
+    [
+        ([0.0] * 3, [0.0] * 4),
+        ([0.0] * 4, [0.0] * 5),
+        ([True] * 4, [0.0] * 4),
+        ([-0.1] * 4, [0.0] * 4),
+        ([0.0] * 4, [math.inf] * 4),
+        ([0.0] * 4, ["0.1"] * 4),
+    ],
+)
+def test_joint_hx_force_budget_rejects_invalid_corner_bounds(q_values, hx_values):
+    with pytest.raises(ValueError):
+        propagate_absolute_force_budget_with_combined_hx(
+            q_values, hx_values, 1.0,
+        )
+
+
+def test_joint_hx_force_budget_rejects_separate_or_unknown_component_keys():
+    with pytest.raises(ValueError, match="exactly q, h, and x"):
+        propagate_absolute_force_budget_with_combined_hx(
+            [0.0] * 4, [0.0] * 4, 1.0,
+            component_fractions={"q": 0.015, "hx_combined": 0.01},
+        )
 
 
 def test_absolute_force_budget_rejects_identity_row_or_wrong_corner_count():

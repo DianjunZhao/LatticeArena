@@ -68,6 +68,20 @@ def uniform_absolute_loop_cap(force_fraction: float,
     return math.expm1(fraction * reference / ABSOLUTE_FORCE_CORNER_COUNT)
 
 
+def _log1p_nonnegative_sum(left: float, right: float) -> float:
+    """Compute log(1+left+right) without overflowing an intermediate sum."""
+    total = left + right
+    if math.isfinite(total):
+        return math.log1p(total)
+    log_left = math.log1p(left)
+    log_right = math.log1p(right)
+    largest = max(log_left, log_right)
+    log_one_plus_sum = largest + math.log1p(
+        math.exp(min(log_left, log_right) - largest)
+    )
+    return log_one_plus_sum + math.log1p(-math.exp(-log_one_plus_sum))
+
+
 def propagate_absolute_force_budget(
     qhx_bounds: Mapping[str, Sequence[float]],
     positive_force_scale_lower: float,
@@ -151,6 +165,116 @@ def propagate_absolute_force_budget(
             component_pass and model_pass and statistical_pass and total_pass
         ),
         "certification_status": "NOT_CERTIFIED_REQUIRES_INDEPENDENT_RECEIPTS_AND_REVIEW",
+    }
+
+
+def propagate_absolute_force_budget_with_combined_hx(
+    q_bounds: Sequence[float],
+    h_plus_x_bounds: Sequence[float],
+    positive_force_scale_lower: float,
+    *,
+    model_truncation_bound: float = 0.0,
+    statistical_halfwidth: float = 0.0,
+    component_fractions: Mapping[str, float] | None = None,
+    model_fraction: float = 0.01,
+    statistical_fraction: float = 0.05,
+    total_fraction: float = 0.10,
+) -> dict:
+    """Propagate a joint ``h+x`` envelope through absolute stout force.
+
+    This route consumes four stout-corner ``q_U`` values and four simultaneous
+    ``S_U >= h+x`` values. Because ``h,x >= 0``, the same force-unit envelope
+    for ``S_U`` bounds each component individually. It is compared against
+    both original component limits, so the tighter limit controls. The joint
+    ``h+x`` envelope is counted once in the total systematic bound, since the
+    input bounds their sum rather than two unrelated effects.
+    """
+    reference = _positive(
+        positive_force_scale_lower, "positive_force_scale_lower",
+    )
+    q_values = _flatten_absolute_corner_bounds(q_bounds, "q")
+    hx_values = _flatten_absolute_corner_bounds(h_plus_x_bounds, "h_plus_x")
+    fractions = dict(COMPONENT_FRACTIONS if component_fractions is None
+                     else component_fractions)
+    if set(fractions) != {"q", "h", "x"}:
+        raise ValueError("component_fractions must specify exactly q, h, and x")
+    fractions = {
+        name: _positive(value, f"{name}_fraction", allow_zero=True)
+        for name, value in fractions.items()
+    }
+    model_fraction = _positive(model_fraction, "model_fraction", allow_zero=True)
+    statistical_fraction = _positive(
+        statistical_fraction, "statistical_fraction", allow_zero=True,
+    )
+    total_fraction = _positive(total_fraction, "total_fraction", allow_zero=True)
+    model = _positive(model_truncation_bound, "model_truncation_bound", allow_zero=True)
+    statistical = _positive(statistical_halfwidth, "statistical_halfwidth", allow_zero=True)
+
+    q_force_bound = math.fsum(math.log1p(value) for value in q_values)
+    hx_force_bound = math.fsum(math.log1p(value) for value in hx_values)
+    component_bounds = {
+        "q": q_force_bound,
+        # Since h,x are nonnegative and h+x <= S, this same S envelope
+        # conservatively bounds either component; it is not added twice.
+        "h": hx_force_bound,
+        "x": hx_force_bound,
+    }
+    combined_corner_bound = math.fsum(
+        _log1p_nonnegative_sum(q, hx)
+        for q, hx in zip(q_values, hx_values)
+    )
+    component_sum = math.fsum((q_force_bound, hx_force_bound))
+    relative = {
+        name: bound / reference for name, bound in component_bounds.items()
+    }
+    relative["model_truncation"] = model / reference
+    relative["statistical"] = statistical / reference
+    systematic_relative = (component_sum + model) / reference
+    total_relative = (component_sum + model + statistical) / reference
+    component_pass = all(
+        relative[name] <= fractions[name] + 1e-14
+        for name in ("q", "h", "x")
+    )
+    model_pass = relative["model_truncation"] <= model_fraction + 1e-14
+    statistical_pass = relative["statistical"] <= statistical_fraction + 1e-14
+    total_pass = total_relative <= total_fraction + 1e-14
+    return {
+        "physical_score": None,
+        "force_estimand": "absolute_stout_ground_state_discrete_static_force",
+        "force_corner_count": ABSOLUTE_FORCE_CORNER_COUNT,
+        "positive_force_scale_lower": reference,
+        "contamination_route": "joint_nonnegative_h_plus_x_upper",
+        "budget_variant": "joint_h_plus_x_bound_with_existing_separate_component_limits",
+        "component_gate_scope": "shared_hx_upper_bounds_each_original_h_and_x_gate",
+        "component_force_bounds": component_bounds,
+        "joint_hx_force_bound": hx_force_bound,
+        "combined_log_corner_bound": combined_corner_bound,
+        "factorized_q_hx_bound": component_sum,
+        "component_relative_bounds": relative,
+        "systematic_relative_bound": systematic_relative,
+        "total_relative_bound": total_relative,
+        "limits": {
+            "component_fractions": fractions,
+            "model_fraction": model_fraction,
+            "statistical_fraction": statistical_fraction,
+            "total_fraction": total_fraction,
+        },
+        "component_gates_pass": component_pass,
+        "model_gate_pass": model_pass,
+        "statistical_gate_pass": statistical_pass,
+        "total_gate_pass": total_pass,
+        "assumption_only_numeric_gate_pass": (
+            component_pass and model_pass and statistical_pass and total_pass
+        ),
+        "certification_status": "NOT_CERTIFIED_REQUIRES_INDEPENDENT_RECEIPTS_AND_REVIEW",
+        "text_flow": [
+            "four stout corners receive simultaneous q_U and combined S_U >= h+x bounds",
+            "compute direct log1p(q_U+S_U) correction and a shared h+x force-unit envelope",
+            "apply that envelope to both original h and x gates; the tighter x limit controls",
+            "count the joint h+x envelope once in the total bound, then add q, model, and statistics",
+            "retain the same force-unit and positive-reference requirements",
+            "coverage, matched-Nt source identity, and reviewer receipts remain external gates",
+        ],
     }
 
 
