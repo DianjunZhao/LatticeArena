@@ -1233,3 +1233,31 @@ G_alpha = I + alpha*(H+6I) = (1-6*alpha)I + 12*alpha*y
 ### 2026-11-30 D11 sub-ulp follow-up regression
 
 为保留先前 source snapshot，新增 [`d11_operator_contract_audit_20261130_v2`](../../results/optimize_gaussian/d11_operator_contract_audit_20261130_v2/README.md)，协议分母仍 `10/8/0/2`，source hashes **8/8** 与 artifact hashes **5/5** 匹配；`v1` 报告和其历史输入不覆盖。D11 定向测试 **37 passed**，D11 + Wilson evidence/force targeted set **86 passed**，全仓 PR #6 CPU suite **696 passed in 102.52 s**，`git diff --check` 通过。新增回归专门验证 `epsilon=1e-20` 不再被当作精确酉情形。CPU/source audit 不证明 directed-rounding residual receipt、SU(3) 生产来源、D04/D06 数据或物理比较；D04/D06/D11 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-11-30 D06 bounded block-risk decision-only IUT
+
+将 gpt-6.2-sol 的联合决策候选实现为 [`bounded_block_risk_iut.py`](bounded_block_risk_iut.py) 和[七情景诊断](d06_bounded_block_risk_iut_20261130_v1/README.md)。它保留本 task 已冻结的 bounded block-risk estimand 与 `r_star=10/9` 两个对比，且不替换 raw-risk 主 estimand或三事件数值区间路径。由于 `X_W∈[0,1]`，若平稳 `E[X_W]=0` 则 `X_W=0` a.s.；在独立可审的绝对分数舍入误差上界 `epsilon_num=1e-12` 下，计划块出现 `X_W>epsilon_num` 可作正分母 witness。两个固定 contrast 各使用 `alpha_stationary=0.05-TV=0.049`，不在 SLSQP/Chebyshev 间再除以 2；任一复合 null 分量成立时 joint release 蕴含该固定点误拒，加入完整 scored-path `TV=0.001` 后界为 `0.05`。该接口只回报 pass/abstain，不产生风险置信区间或 ratio interval。
+
+七个确定性构造格覆盖 joint pass、零风险、数值未分辨 near-zero 风险、SLSQP 单独失败、degree-4 Chebyshev 单独失败、trainable-W 算法失败并以 `X_W=1` 留在宏块分母、arm IDs 错配弃权。joint-pass fixture 的两个 contrast LCB 分别为 `0.338934` 与 `0.438934`；失败臂 fixture 的 W 风险 witness 仍在 planned block `0`，ID 错配则 paired macroblock planned/valid/failed/abstained=`16,384/0/0/16,384`。整体情景调用分母 `7/7/0/0`，物理测量分母 `0`。文字流：`同宏块 IDs -> 失败臂损失 1 -> X_W>epsilon_num? -> 两个各用 .049 的 Markov pointwise LCB -> 两项全正才联合放行`。定向 bounded-risk/Markov regressions **57 passed**。
+
+**仍未认证：**`epsilon_num` receipt、真实 paired IDs/solver losses、实际 macroblock `gamma_ps`、初律 TV、candidate-blind reference 和授权 bytes 都不存在；hash 字符串只校验格式。该 IUT 不能给风险比数值或替代现有三事件 simultaneous bounds，也未接入 production evaluator。Optimize D04/D06/D11 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。后续只需 reviewer 复核零分母 witness 与 full-path TV 事件包含；遇到真实、获准同源 paired bytes 后再决定是否提供可选 decision-only 入口。
+
+### 2026-11-30 D06 IUT 数值误差传播修正
+
+子 agent 的理论压力例发现，v1 把 `epsilon_num` 用于 `X_W>epsilon_num` 的正分母 witness，却没有传播到 comparator contrast。若每臂保存分数满足 `|X_tilde-X|<=epsilon_num`，则
+
+```text
+| (X_tilde_c - r_star X_tilde_W) - (X_c-r_star X_W) |
+    <= (1+r_star) epsilon_num,
+LCB_exact >= LCB_observed - (1+r_star) epsilon_num - epsilon_float64.
+```
+
+现已在 [`bounded_block_risk_iut.py`](bounded_block_risk_iut.py) 对每个 IUT contrast 下界扣除此项，并另外扣 binary64 contrast/reduction margin；该 margin 仅是 IEEE-754 假设下的 CPU 工程包络，**不是可移植 directed-rounding 证书**，生产仍需 numerical-error receipt。分母 witness 仍用 `observed X_W>epsilon_num`，因为每臂绝对误差收据使真实分数严格为正。
+
+**边界反例：**真实常数三臂 `(0.45,0.50,0.50)` 的两个 true contrasts 恰为零；若各臂误差可达 `.10`，观测 `(0.35,0.60,0.60)` 的 nominal Markov LCB 为 `.161306614`，旧 reader 会错误放行。新 reader 扣每项 `(1+10/9)*.10=.211111111` 后两项 LCB 都为 `−.049804497`，弃权。v2 八情景报告 [`d06_bounded_block_risk_iut_20261130_v2/README.md`](d06_bounded_block_risk_iut_20261130_v2/README.md) 以文本表展示这一行及其余零风险、单对照失败、最大失败惩罚、错配 ID 情景；源与 artifact hashes 随报告保存。定向 Optimize+Wilson CPU 测试 **31 passed**，包括该 boundary-null numeric negative control。
+
+这修复的是有界分数数值误差进入 IUT 下界的确定性传播；不构造 `epsilon_num` receipt、不提供 coverage、也不认证实际 score arithmetic。实际误差若是 per-arm 异质上界，应按 `epsilon_c + r_star*epsilon_W` 替换共同上界公式；验证源仍须绑定 raw q、loss map、排序后的三臂 macroblock IDs、失败标记与完整拟合/恢复分母。D06 两个用户指定基线、`r_star=10/9`、bounded estimand、原始风险比 estimand 和其 coverage gate 均保持独立；物理状态仍 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
+
+### 2026-11-30 PR #6 回归收口
+
+本轮 D06 数值误差修正与 Wilson C moment 一致性/同路径 U2、F 覆盖账本修改后，D06/C/F 定向 CPU suite **32 passed**，PR #6 全仓 `tests` **728 passed in 101.50 s**；相关诊断包的源哈希和 artifact 哈希均逐项匹配，`py_compile` 与 `git diff --check` 通过。D06 boundary-null 仍由 v2 文本表记录；C 新增 `ABSTAIN_PROJECTED_MOMENT_INCONSISTENT` 与完整六事件 `6/0/0/6` 弃权行，见 Wilson TODO 和 C v3 报告。以上是 CPU/source 算术校验，不是 D04/D06 物理证据、数值误差 receipt 或真实链 coverage。Optimize 两个对比（trainable-W vs same-budget SLSQP 与 degree-4 Chebyshev）、bounded block-risk estimand 及 `physical_score=null` 状态不变；下一步等待 candidate-blind E-reference、逐臂 numerical-error receipt、paired macroblock/gap/TV 与真实 cost 数据，再作独立 review，sealed data closed。

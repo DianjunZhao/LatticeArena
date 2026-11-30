@@ -1624,3 +1624,45 @@ Tests cover direct-vs-factorized log bounds, four-corner shape, invalid finite/n
 ### 2026-11-30 PR #6 最终 CPU 回归汇总（含 D11 sub-ulp 负控）
 
 本轮纳入 D11 sub-ulp 回归后，Wilson evidence/force + D11 定向集 **86 passed**，D11 两测试文件 **37 passed**，PR #6 全仓 CPU suite **696 passed in 102.52 s**，`git diff --check` 通过；完整来源和具体新增 case 见 Optimize TODO 的同日汇总与 D11 audit v2。本验证只覆盖软件/CPU 数值边界；C 仍缺真实四角 loop 与 MBB coverage，F 仍缺 matched-`N_t=16/32` 谱/污染及正参考力 receipt。Wilson 的 `physical_measurement_denominator` 未增加，C/F 维持 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
+
+### 2026-11-30 C 同路径 U2 事件包含与 pilot 数值范围修正
+
+理论复核补上同一路径随机 `U2` 可用于投影半径的依据。对独立冻结的 `p_i>0`、`g_i=s_i/p_i`、固定 (f=gcdot W)，stationary variance (V_fle E_pi f^2)。若同路径第六事件给出 (E_pi f^2le U_2)，而 corrected Paulin Bernstein 反演半径 (b(V)) 对方差上界单调，则
+
+```text
+{|f_bar-E f| > b(U2), V_f<=U2}
+    subset {|f_bar-E f| > b(V_f)}.
+```
+
+因此不要求投影均值与 `U2` 独立；要求它们来自同一 immutable saved path、同一固定 pilot 与相同 block IDs，并把 `U2` 自身覆盖作为独立 family event 计入。四个 loop mean、投影均值、`U2` 六事件共享路径后只扣一次完整路径 `TV`，各用 `(alpha_C-TV)/6` 双侧总尾概率。`U2` 事件可用固定 `f^2` support 的 corrected Eq. (3.25) 上界构造；当前实现由 [`c_lane_projection_taylor.py`](c_lane_projection_taylor.py) 的 `markov_projection_summary_from_moments(...)` 计算 `f` support、`U2` 半径/上界和以 `U2` 替代方差的投影区间。这里用的是已知方差上界的普通 Bernstein 不等式加事件包含，不声称是 self-normalized inequality。来源：[Paulin 修订版 arXiv v5，Theorem 3.11 Eq. (3.25)、Proposition 3.15 Eq. (3.29)](https://arxiv.org/html/1212.2015v5)。
+
+**数值 fail-closed 修复。**旧 helper 在合法但 subnormal 的正 pilot `p=[5e-324]*4` 上使 `g=s/p` 溢出，仍返回 `CONDITIONAL_PROJECTION_LOGBOX_INTERSECTION`，投影区间为 `[NaN,NaN]`。现把 `g·p=Σs_i=0` 按代数恒等式置零，并在 `g`、Taylor 余项或导出 interval 非有限时返回 `ABSTAIN_PILOT_NUMERIC_RANGE`。若 moment route 的输入违反有限样本必需条件 `mean(f²) >= mean(f)²`（容许约 `16 eps` 的舍入 slack），则返回 `ABSTAIN_PROJECTED_MOMENT_INCONSISTENT`；若 sample moment 超出由 `f` support 导出的范围则独立弃权。不设任意物理 pilot 下限：普通浮点无法表示有效投影时才弃权，合理有限 pilot 继续由 support/区间宽度反映保守性。
+
+v3 图文/文本报告 [`c_lane_projection_taylor_20261130_v3/README.md`](c_lane_projection_taylor_20261130_v3/README.md) 并列 `log-box`、projection+Taylor、交集、同路径 U2 route 以及 pilot/path/正均值/moment 一致性负控。假设 `n=1,000,000`、`gamma_ps=1`、每事件双侧 alpha `.004` 的构造 moment cell 得 `E[f²]` 上界 `1.1403125`、投影半径 `.00998524`，但这只是固定支持下的 CPU 算术演示。八个情景 P/V/F/A=`8/3/0/5`；真实 C source denominator=`1/0/0/1`。定向 Optimize+Wilson CPU 测试 **32 passed**（含 subnormal pilot、same-path U2 事件及不可能二阶矩拒绝）。
+
+边界：helper 只从 caller summaries 推半径，hash-shaped path labels 不认证数组/ID；真实 `gamma_ps`、初态 TV、loop support、pilot 来源、同路径 block 对齐、U2 source/coverage、独立 reviewer 和 MBB `L={2,5,10}` coverage calibration 仍需分别收据化。`(R,T)=(2,5)` finite-T Creutz primary、`.02` precision gate、`physical_score=null` 和 sealed-data 状态不变。
+
+### 2026-11-30 F ground-force cross-check 的 joint-fit 对照与覆盖预算
+
+F cross-check 明确将 `u_U` 定义为 matched 正 trace relation 下**合并 thermal/mixed remainder `H/D`** 的上界，而不是只限某个 thermal 子项。由 `D_N=G_0(1+q)+H_N` 且 `u=H/D`，有
+
+```text
+D/G_0 = (1+q)/(1-u),
+0 <= log(D/G_0) <= log(1+q_U)-log(1-u_U) = b.
+```
+
+在同 kernel、同 `ReTr(U)/3` 归一化、同 saved path、同 estimator、四角顺序 `(W25,W26,W35,W36)` 与 matched `N_t=(16,32)` 下，有限-T stencil `(-,+,+,-)` 的污染矩形是 `[-b25-b36, b26+b35]`；finite-T interval `[L,U]` 扩成 ground-force cross-check `[L-b26-b35, U+b25+b36]`。要覆盖 ground-force，保守失败预算为 `alpha_finiteT + alpha_contamination`；这两个 receipt 即使共享路径也不可假设独立。与 joint-fit 区间的重叠当前只是描述性检查；若未来把两个区间求交作为确认性声明，还须计 `alpha_joint_fit`，并在既定 F 家族 `.025` 内事前分配，不得借用 C 的 `.025`。
+
+[`f_lane_ground_force_crosscheck_20261130_v2/README.md`](f_lane_ground_force_crosscheck_20261130_v2/README.md) 现在表列 finite-T point、signed contamination rectangle、扩展区间及单独声明的 toy joint-fit interval `[.128,.132]`。正谱 toy interval `[.124384,.135615]` 与 joint-fit toy interval 重叠；改变一个 ground-state `A_0(R,T)` 的负控给 `[.148803,.150803]`，不再重叠；错 stencil、混 kernel、非正 corner、subnormal corner 配上不含 point 的有限-T interval 均弃权。budget 数字仍是示例假设：`f_L=.73`、10% total、5% statistical、1% model、1% other，signed rectangle 留余量 `.0170848`。诊断不含拟合器输出或实际 alpha，不能认证任一生产门。
+
+文字数据流：`同源正 trace Nt16/32 + q_U + combined H/D u_U -> finite-T interval + contamination event -> signed rectangle -> cross-check interval -> 与独立 joint-fit interval 仅作描述性比对 -> alpha ledger / force budget / source review`。六个构造情景 P/V/F/A=`6/2/0/4`；真实 F denominator=`1/0/0/1`。定向 Optimize+Wilson CPU 测试 **31 passed**，此处没有提高 source coverage。
+
+下一执行者：若获准且身份可验的 raw snapshot 出现，先生成同 estimator 的四角 loop path、matched-`N_t=16/32` paired/independent-chain schema、`q_U` 与 combined `H/D` simultaneous intervals 和正 force lower bound；之后只按事前 alpha/error ledger 派生 cross-check，并同时附原始 nonlinear joint-fit interval、统计/污染预算余量及完整 P/V/F/A。之前的 toy joint-fit interval不可复用为测量。C/F 保持 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
+
+### 2026-11-30 PR #6 C/F 修正与整库回归收口
+
+C lane 新增 moment 一致性守门：若输入违反 `mean(f²)>=mean(f)^2`，返回 `ABSTAIN_PROJECTED_MOMENT_INCONSISTENT`，并将六个摘要事件记为 P/V/F/A=`6/0/0/6`；v3 表同时保留 subnormal pilot 负控、same-path U2 事件包含路线和所有 source/artifact hashes。F lane 的 `u_U` 明确为 combined `H/D`，joint-fit 对照仍是描述性重叠；若把区间交集升级为确认性检验，须额外计入 `alpha_joint_fit`。D06 numerical-error per-arm contrast margin 更新和边界 null 见 Optimize TODO。
+
+验证：D06/C/F 定向 CPU tests **32 passed**；PR #6 全仓 **728 passed in 101.50 s**；三份当前诊断（D06 v2、C v3、F v2）分别 source hashes `4/4,3/3,3/3`、artifact hashes 均 `4/4`；`py_compile` 与 `git diff --check` 通过。文字数据流仍为 `same saved path + independently receipted gap/TV -> fixed six-event Markov family -> C interval / finite-T-to-ground contamination interval -> independent coverage and source review -> otherwise ABSTAIN`。仅 CPU 方法和失败路径得到验证：C/F 物理 denominator 未增加，C/F=`NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
+
+**下一位 Wilson agent：**不要重复本轮 toy。待获准 raw snapshot 出现后，为 C 核对同路径四角 loop support、normalized trace、independent pilot、`gamma_ps`/initial TV 与 MBB `L={2,5,10}` coverage；为 F 核对 matched `N_t=16/32` estimator、共同正谱、`q_U` 和包含 thermal/mixed 的 `u_U=H/D` 同时界、正 force 下界及分 lane alpha/error budget。每个来源须绑定 config IDs、source bytes 与 reader hashes；缺项按物理分母弃权。不要把 C 的 alpha 借给 F，不把两个 estimand 合并，也不读取 sealed inputs 或启动未授权 GPU/QUDA。

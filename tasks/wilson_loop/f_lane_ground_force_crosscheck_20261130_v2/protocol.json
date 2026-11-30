@@ -1,0 +1,129 @@
+{
+  "cases": [
+    {
+      "correction_rectangle": [
+        -0.004815171468611536,
+        0.0044160104914196885
+      ],
+      "crosscheck_overlaps_joint_fit": true,
+      "finite_t_chi": 0.12980020997761377,
+      "ground_force_interval": [
+        0.12438419948619406,
+        0.13561538144622534
+      ],
+      "illustrative_joint_fit_interval": [
+        0.128,
+        0.132
+      ],
+      "physical_case_denominator": "1/1/0/0",
+      "scenario": "positive_matched_spectrum",
+      "status": "CONDITIONAL_GROUND_FORCE_CROSSCHECK"
+    },
+    {
+      "bias_from_true_force": 0.019802627296179875,
+      "crosscheck_excludes_true_force": true,
+      "crosscheck_overlaps_joint_fit": false,
+      "finite_t_chi": 0.14980262729617988,
+      "ground_force_interval": [
+        0.14880262729617985,
+        0.1508026272961799
+      ],
+      "illustrative_joint_fit_interval": [
+        0.128,
+        0.132
+      ],
+      "physical_case_denominator": "1/1/0/0",
+      "scenario": "time_dependent_A0_negative_control",
+      "status": "MODEL_ASSUMPTION_VIOLATION_EXPOSED"
+    },
+    {
+      "physical_case_denominator": "1/0/0/1",
+      "scenario": "wrong_stencil_negative_control",
+      "status": "ABSTAIN_WRONG_STENCIL_ORDER"
+    },
+    {
+      "physical_case_denominator": "1/0/0/1",
+      "scenario": "mixed_kernel_negative_control",
+      "status": "ABSTAIN_ESTIMATOR_OR_PATH_MISMATCH"
+    },
+    {
+      "physical_case_denominator": "1/0/0/1",
+      "scenario": "nonpositive_corner_negative_control",
+      "status": "ABSTAIN_NONPOSITIVE_TRACE_CORNER"
+    },
+    {
+      "finite_t_point": 743.6087583015944,
+      "physical_case_denominator": "1/0/0/1",
+      "scenario": "subnormal_corner_interval_consistency_negative_control",
+      "status": "ABSTAIN_FINITET_INTERVAL_EXCLUDES_POINT",
+      "supplied_finite_t_interval": [
+        0.0,
+        0.01
+      ]
+    }
+  ],
+  "corner_order": [
+    "W25",
+    "W26",
+    "W35",
+    "W36"
+  ],
+  "coverage_budget_contract": {
+    "alpha_values_supplied": false,
+    "ground_crosscheck_failure_probability": "at most alpha_finite_t_interval + alpha_contamination_event",
+    "joint_fit_overlap": "descriptive only; using an intersection as confirmatory must also include alpha_joint_fit and preserve the preallocated F familywise budget",
+    "statistical_independence_assumed": false
+  },
+  "formula": {
+    "b_i": "log(1+q_U,i)-log(1-u_U,i), where u_U bounds combined thermal/mixed H/D",
+    "finite_t_minus_ground_force": "[-b25-b36, b26+b35]",
+    "ground_force_interval": "[chi_L-(b26+b35), chi_U+(b25+b36)]"
+  },
+  "illustrative_budget_only": {
+    "force_reference_lower": 0.73,
+    "max_signed_rectangle_shift": 0.004815171468611536,
+    "model_fraction": 0.01,
+    "other_contamination_fraction": 0.01,
+    "passes": true,
+    "remaining_slack": 0.01708482853138846,
+    "statistical_fraction": 0.05,
+    "total_tolerance_fraction": 0.1
+  },
+  "interpretation": [
+    "The synthetic positive case verifies the signed rectangle by construction, not a spectral contamination receipt.",
+    "A time-dependent ground-state amplitude violates exact cancellation and the resulting interval excludes the known toy truth.",
+    "Kernel, corner order, trace normalization, saved path, estimator, or Nt mismatch must abstain.",
+    "A subnormal positive corner with a finite-T interval that excludes its computed point must abstain; no arbitrary positive cutoff is introduced.",
+    "The budget slack uses declared illustrative fractions and is not an accepted production tolerance decision."
+  ],
+  "lane_status": "GROUND_STATE_FORCE_UNCERTIFIED",
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "reason": "no matched Nt matrices, contamination coverage, positive force receipt, or independent review",
+    "valid": 0
+  },
+  "physical_score": null,
+  "scenario_denominator": {
+    "abstained": 4,
+    "failed": 0,
+    "meaning": "deterministic constructed formula/control cases",
+    "planned": 6,
+    "valid": 2
+  },
+  "schema": "wilson-f-ground-force-crosscheck-diagnostic-v2",
+  "signs": [
+    -1,
+    1,
+    1,
+    -1
+  ],
+  "source_hashes": {
+    "tasks/wilson_loop/f_lane_ground_force_crosscheck.py": "19a392eca3075f677052e1cb4fb256e4325b6b5127edabb588b5c911523b6290",
+    "tasks/wilson_loop/f_lane_ground_force_crosscheck_diagnostic.py": "c80ee63dd4e107483620a4279fd3c9c72166a9300367a60c7d35ee9f196399de",
+    "tasks/wilson_loop/ground_state_bound.py": "6ed1830184cd30fd9d2ed7c16bfc0b21c5047c4285c6e4ccd2c8e086647028ca"
+  },
+  "status": "SYNTHETIC_METHOD_DIAGNOSTIC_ONLY",
+  "true_ground_force": 0.13
+}

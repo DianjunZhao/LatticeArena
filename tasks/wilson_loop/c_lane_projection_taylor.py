@@ -1,0 +1,501 @@
+"""Algebraic propagation for a paired Creutz log-projection candidate.
+
+The caller supplies six already constructed event summaries: four positive
+loop-mean boxes, one interval for the signed linear projection, and one upper
+bound on the projection second moment. This module checks and propagates those
+objects; it does not establish their statistical coverage.
+"""
+from __future__ import annotations
+
+import math
+import re
+from typing import Any
+
+import numpy as np
+
+
+CORNER_ORDER = ("W25", "W26", "W35", "W36")
+SIGNS = np.asarray([-1.0, 1.0, 1.0, -1.0])
+LOOP_SUPPORT = (-0.5, 1.0)
+_SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def _sha(value: object, name: str) -> str:
+    if not isinstance(value, str) or not _SHA256_RE.fullmatch(value):
+        raise ValueError(f"{name} must be a lowercase SHA-256")
+    return value
+
+
+def _finite_array(value: object, shape: tuple[int, ...], name: str) -> np.ndarray:
+    raw = np.asarray(value)
+    if raw.shape != shape or raw.dtype.kind == "b" or not np.isrealobj(raw):
+        raise ValueError(f"{name} must be real-valued with shape {shape}")
+    array = np.asarray(raw, dtype=float)
+    if not np.isfinite(array).all():
+        raise ValueError(f"{name} must be finite")
+    return array
+
+
+def _x_minus_log1p(x: float) -> float:
+    """Stable nonnegative evaluation of x-log(1+x), for x > -1."""
+    if x <= -1.0:
+        raise ValueError("Taylor remainder argument must be greater than -1")
+    if abs(x) < 1.0e-4:
+        # Alternating series through x^8; the next term is negligible here.
+        value = math.fsum((x*x/2.0, -x**3/3.0, x**4/4.0, -x**5/5.0,
+                           x**6/6.0, -x**7/7.0, x**8/8.0))
+    else:
+        value = x - math.log1p(x)
+    return float(np.nextafter(max(0.0, value), math.inf))
+
+
+def _markov_radius_with_bounds(*, blocks: int, gamma_ps_lower: float,
+                               alpha: float, variance_upper: float,
+                               centered_abs_bound: float) -> float:
+    """Invert corrected Paulin Eq. (3.25) with supplied variance and C bounds."""
+    log_tail = math.log(2.0 / alpha)
+    linear = 20.0 * centered_abs_bound * log_tail
+    variance_term = 8.0 * log_tail * (blocks + 1.0 / gamma_ps_lower) * variance_upper
+    radius = (
+        linear + math.sqrt(linear * linear + 4.0 * gamma_ps_lower * variance_term)
+    ) / (2.0 * gamma_ps_lower * blocks)
+    if not math.isfinite(radius):
+        return math.inf
+    return float(np.nextafter(radius, math.inf))
+
+
+def markov_projection_summary_from_moments(
+    *,
+    pilot: object,
+    projected_sample_mean: float,
+    projected_second_moment_sample_mean: float,
+    blocks: int,
+    gamma_ps_lower: float,
+    alpha_stationary_per_event: float,
+) -> dict[str, Any]:
+    """Build a projection CI and ``E_pi[f**2]`` upper event from one path.
+
+    For fixed ``f=g dot W``, the SU(3) trace support bounds ``|f-Ef|`` and
+    ``f**2``. The second-moment upper event uses a support-only Paulin bound;
+    on that event, ``Var_pi(f) <= E_pi[f**2] <= U2``. The inverted Eq. (3.25)
+    radius is monotone in its variance argument, so plugging U2 into the
+    projection radius is valid even when both summaries use the same path.
+    This returns conditional bounds only; chain-gap and same-path source
+    receipts remain external inputs.
+    """
+    p = _finite_array(pilot, (4,), "pilot")
+    if np.any(p <= 0.0) or np.any(p > LOOP_SUPPORT[1]):
+        raise ValueError("pilot values must be positive and no larger than 1")
+    if isinstance(blocks, bool) or not isinstance(blocks, int) or blocks < 1:
+        raise ValueError("blocks must be a positive integer")
+    if (isinstance(gamma_ps_lower, (bool, np.bool_))
+            or not isinstance(gamma_ps_lower, (int, float, np.number))
+            or not np.isfinite(gamma_ps_lower)
+            or not 0.0 < float(gamma_ps_lower) <= 1.0):
+        raise ValueError("gamma_ps_lower must be finite and in (0, 1]")
+    if (isinstance(alpha_stationary_per_event, (bool, np.bool_))
+            or not isinstance(alpha_stationary_per_event, (int, float, np.number))
+            or not np.isfinite(alpha_stationary_per_event)
+            or not 0.0 < float(alpha_stationary_per_event) < 1.0):
+        raise ValueError("alpha_stationary_per_event must be finite and in (0, 1)")
+    for value, name in ((projected_sample_mean, "projected_sample_mean"),
+                        (projected_second_moment_sample_mean,
+                         "projected_second_moment_sample_mean")):
+        if (isinstance(value, (bool, np.bool_))
+                or not isinstance(value, (int, float, np.number))
+                or not np.isrealobj(value)):
+            raise ValueError(f"{name} must be a real scalar")
+    sample_mean = float(projected_sample_mean)
+    sample_second = float(projected_second_moment_sample_mean)
+    if not math.isfinite(sample_mean) or not math.isfinite(sample_second) or sample_second < 0.0:
+        raise ValueError("projected sample moments must be finite and second moment nonnegative")
+    moment_slack = 16.0 * np.finfo(float).eps * max(1.0, sample_mean * sample_mean)
+    if sample_second + moment_slack < sample_mean * sample_mean:
+        return {
+            "status": "ABSTAIN_PROJECTED_MOMENT_INCONSISTENT",
+            "g_projection": None,
+            "projected_mean_interval": None,
+            "projected_second_moment_upper": None,
+        }
+    with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
+        g = SIGNS / p
+    if not np.isfinite(g).all():
+        return {
+            "status": "ABSTAIN_PILOT_NUMERIC_RANGE",
+            "g_projection": None,
+            "projected_mean_interval": None,
+            "projected_second_moment_upper": None,
+        }
+    with np.errstate(over="ignore", invalid="ignore"):
+        lower_terms = np.where(g >= 0.0, g * LOOP_SUPPORT[0], g * LOOP_SUPPORT[1])
+        upper_terms = np.where(g >= 0.0, g * LOOP_SUPPORT[1], g * LOOP_SUPPORT[0])
+    try:
+        f_lower, f_upper = float(math.fsum(lower_terms)), float(math.fsum(upper_terms))
+    except OverflowError:
+        f_lower = f_upper = math.inf
+    width = f_upper - f_lower
+    max_abs = max(abs(f_lower), abs(f_upper))
+    with np.errstate(over="ignore", invalid="ignore"):
+        max_second = float(max_abs * max_abs)
+    if not all(math.isfinite(x) for x in (f_lower, f_upper, width, max_second)):
+        return {
+            "status": "ABSTAIN_PILOT_NUMERIC_RANGE",
+            "g_projection": g.tolist(),
+            "projected_mean_interval": None,
+            "projected_second_moment_upper": None,
+        }
+    support_slack = 16.0 * np.finfo(float).eps * max(1.0, max_second)
+    if (sample_mean < f_lower - support_slack or sample_mean > f_upper + support_slack
+            or sample_second > max_second + support_slack):
+        return {
+            "status": "ABSTAIN_PROJECTED_MOMENT_OUTSIDE_SUPPORT",
+            "g_projection": g.tolist(),
+            "projected_mean_interval": None,
+            "projected_second_moment_upper": None,
+        }
+    gamma = float(gamma_ps_lower)
+    alpha = float(alpha_stationary_per_event)
+    u2_radius = _markov_radius_with_bounds(
+        blocks=blocks,
+        gamma_ps_lower=gamma,
+        alpha=alpha,
+        variance_upper=max_second * max_second / 4.0,
+        centered_abs_bound=max_second,
+    )
+    if not math.isfinite(u2_radius):
+        return {
+            "status": "ABSTAIN_PILOT_NUMERIC_RANGE",
+            "g_projection": g.tolist(),
+            "projected_mean_interval": None,
+            "projected_second_moment_upper": None,
+        }
+    u2_upper = min(max_second, float(np.nextafter(sample_second + u2_radius, math.inf)))
+    projection_radius = _markov_radius_with_bounds(
+        blocks=blocks,
+        gamma_ps_lower=gamma,
+        alpha=alpha,
+        variance_upper=u2_upper,
+        centered_abs_bound=width,
+    )
+    if not math.isfinite(projection_radius):
+        return {
+            "status": "ABSTAIN_PILOT_NUMERIC_RANGE",
+            "g_projection": g.tolist(),
+            "projected_mean_interval": None,
+            "projected_second_moment_upper": u2_upper,
+        }
+    interval = [
+        float(np.nextafter(sample_mean - projection_radius, -math.inf)),
+        float(np.nextafter(sample_mean + projection_radius, math.inf)),
+    ]
+    if not all(math.isfinite(x) for x in interval):
+        return {
+            "status": "ABSTAIN_PILOT_NUMERIC_RANGE",
+            "g_projection": g.tolist(),
+            "projected_mean_interval": None,
+            "projected_second_moment_upper": u2_upper,
+        }
+    return {
+        "status": "CONDITIONAL_MARKOV_PROJECTION_SUMMARY",
+        "g_projection": g.tolist(),
+        "projected_support": [f_lower, f_upper],
+        "projected_centered_abs_bound": width,
+        "projected_sample_mean": sample_mean,
+        "projected_mean_radius": projection_radius,
+        "projected_mean_interval": interval,
+        "second_moment_sample_mean": sample_second,
+        "second_moment_support": [0.0, max_second],
+        "second_moment_radius": u2_radius,
+        "projected_second_moment_upper": u2_upper,
+        "blocks": blocks,
+        "gamma_ps_lower_assumed": gamma,
+        "alpha_per_two_sided_event": alpha,
+        "event_logic": "same-path U2 event plus monotone fixed-variance Bernstein radius; no independence between the two events is assumed",
+        "coverage_verified": False,
+    }
+
+
+def creutz_projection_taylor_interval(
+    *,
+    pilot: object,
+    loop_mean_bounds: object,
+    projected_mean_interval: object,
+    projected_second_moment_upper: float,
+    mean_path_sha256: str,
+    projection_path_sha256: str,
+    second_moment_path_sha256: str,
+    second_moment_receipt_sha256: str,
+    pilot_independent_from_scored_path: bool,
+    alpha_lane: float = 0.025,
+    initial_law_tv_bound: float = 0.0,
+    projected_sample_mean: float | None = None,
+    projected_second_moment_sample_mean: float | None = None,
+    projected_blocks: int | None = None,
+    gamma_ps_lower: float | None = None,
+) -> dict[str, Any]:
+    """Map supplied pointwise summaries to a Creutz interval.
+
+    For ordered corners ``(W25,W26,W35,W36)`` and signs ``(-,+,+,-)``, let
+    ``g_i=s_i/p_i`` with a fixed positive independent pilot ``p``. For each
+    mean ``mu_i``,
+
+    ``log(mu_i)=log(p_i)+(mu_i-p_i)/p_i-r_i``
+
+    where ``0 <= r_i <= d_i`` over its supplied positive mean box. The
+    projected interval for ``g dot mu`` plus the signed remainder rectangle
+    gives a second interval for ``chi``; the helper intersects it with the
+    ordinary monotone log-box interval.
+
+    The equal six-event ledger is reported as metadata. The supplied chain
+    receipts and statistical coverage are not verified here. In moment mode,
+    U2 has its own support-based Markov event; on that event
+    ``Var_pi(f)<=E_pi(f**2)<=U2``, so the projection radius may use U2 by
+    monotonicity without assuming independence between the mean and U2 events.
+    """
+    p = _finite_array(pilot, (4,), "pilot")
+    boxes = _finite_array(loop_mean_bounds, (4, 2), "loop_mean_bounds")
+    projected = (None if projected_mean_interval is None else
+                 _finite_array(projected_mean_interval, (2,), "projected_mean_interval"))
+    if np.any(p <= 0.0) or np.any(p > LOOP_SUPPORT[1]):
+        raise ValueError("pilot values must be positive and no larger than 1")
+    if np.any(boxes[:, 1] < boxes[:, 0]):
+        raise ValueError("loop mean upper bounds must be >= lower bounds")
+    if np.any(boxes < LOOP_SUPPORT[0]) or np.any(boxes > LOOP_SUPPORT[1]):
+        raise ValueError("loop mean boxes must lie inside the SU(3) trace support")
+    if projected is not None and projected[1] < projected[0]:
+        raise ValueError("projected_mean_interval upper must be >= lower")
+    u2 = None
+    if projected_second_moment_upper is not None:
+        if isinstance(projected_second_moment_upper, (bool, np.bool_)):
+            raise ValueError("projected_second_moment_upper must be a real scalar")
+        u2 = float(projected_second_moment_upper)
+        if not math.isfinite(u2) or u2 < 0.0:
+            raise ValueError("projected_second_moment_upper must be finite and nonnegative")
+    moment_values = (projected_sample_mean, projected_second_moment_sample_mean,
+                     projected_blocks, gamma_ps_lower)
+    sample_mode = any(value is not None for value in moment_values)
+    if sample_mode and any(value is None for value in moment_values):
+        raise ValueError("all raw projected-moment inputs must be supplied together")
+    if sample_mode and (projected is not None or u2 is not None):
+        raise ValueError("supply raw projected moments or precomputed interval/U2, not both")
+    if not sample_mode and (projected is None or u2 is None):
+        raise ValueError("precomputed projection interval and second-moment upper are required")
+    if (isinstance(alpha_lane, (bool, np.bool_))
+            or not isinstance(alpha_lane, (int, float, np.number))
+            or not np.isrealobj(alpha_lane)):
+        raise ValueError("alpha_lane must be a real scalar")
+    if (isinstance(initial_law_tv_bound, (bool, np.bool_))
+            or not isinstance(initial_law_tv_bound, (int, float, np.number))
+            or not np.isrealobj(initial_law_tv_bound)):
+        raise ValueError("initial_law_tv_bound must be a real scalar")
+    alpha = float(alpha_lane)
+    tv = float(initial_law_tv_bound)
+    if not math.isfinite(alpha) or not 0.0 < alpha < 1.0:
+        raise ValueError("alpha_lane must be finite and in (0, 1)")
+    if not math.isfinite(tv) or not 0.0 <= tv < alpha:
+        raise ValueError("initial_law_tv_bound must be finite and smaller than alpha_lane")
+    mean_path = _sha(mean_path_sha256, "mean_path_sha256")
+    projection_path = _sha(projection_path_sha256, "projection_path_sha256")
+    second_path = _sha(second_moment_path_sha256, "second_moment_path_sha256")
+    u2_receipt = _sha(second_moment_receipt_sha256, "second_moment_receipt_sha256")
+    path_match = mean_path == projection_path == second_path
+    event_denominator = {"planned": 6, "valid": 6 if path_match else 0,
+                         "failed": 0, "abstained": 0 if path_match else 6}
+    with np.errstate(over="ignore", divide="ignore", invalid="ignore"):
+        g = SIGNS / p
+    g_finite = bool(np.isfinite(g).all())
+    base = {
+        "schema": "wilson-c-creutz-projection-taylor-v1",
+        "corner_order": list(CORNER_ORDER),
+        "signs": SIGNS.astype(int).tolist(),
+        "pilot": p.tolist(),
+        "g_projection": g.tolist() if g_finite else None,
+        "g_dot_p": 0.0,
+        "projected_mean_interval": None if projected is None else projected.tolist(),
+        "projected_second_moment_upper": u2,
+        "second_moment_receipt_sha256": u2_receipt,
+        "same_scored_path_hashes": {
+            "mean": mean_path, "projection": projection_path,
+            "second_moment": second_path,
+        },
+        "six_event_alpha_ledger": {
+            "lane_alpha": alpha,
+            "initial_path_tv_cost_once": tv,
+            "stationary_family_alpha": alpha - tv,
+            "events": 6,
+            "two_sided_total_alpha_per_event": (alpha - tv) / 6.0,
+            "one_tail_alpha_if_needed": (alpha - tv) / 12.0,
+            "coverage_verified": False,
+        },
+        "summary_event_input_denominator": event_denominator,
+        "confidence_coverage": None,
+        "certified": False,
+        "physical_score": None,
+        "data_access": "caller-supplied intervals and hashes only; no loop files read",
+    }
+    if not path_match:
+        return {
+            **base,
+            "status": "ABSTAIN_PATH_ID_MISMATCH",
+            "log_box_interval": None,
+            "projection_taylor_interval": None,
+            "intersection_interval": None,
+            "physical_evidence_denominator": {
+                "planned": 1, "valid": 0, "failed": 0, "abstained": 1,
+            },
+        }
+    if not isinstance(pilot_independent_from_scored_path, bool):
+        raise ValueError("pilot_independent_from_scored_path must be boolean")
+    if not pilot_independent_from_scored_path:
+        return {
+            **base,
+            "status": "ABSTAIN_PILOT_NOT_INDEPENDENT",
+            "log_box_interval": None,
+            "projection_taylor_interval": None,
+            "intersection_interval": None,
+            "physical_evidence_denominator": {
+                "planned": 1, "valid": 0, "failed": 0, "abstained": 1,
+            },
+        }
+    if not g_finite:
+        return {
+            **base,
+            "status": "ABSTAIN_PILOT_NUMERIC_RANGE",
+            "log_box_interval": None,
+            "projection_taylor_interval": None,
+            "intersection_interval": None,
+            "physical_evidence_denominator": {
+                "planned": 1, "valid": 0, "failed": 0, "abstained": 1,
+            },
+        }
+    moment_summary = None
+    if sample_mode:
+        moment_summary = markov_projection_summary_from_moments(
+            pilot=p,
+            projected_sample_mean=projected_sample_mean,
+            projected_second_moment_sample_mean=projected_second_moment_sample_mean,
+            blocks=projected_blocks,
+            gamma_ps_lower=gamma_ps_lower,
+            alpha_stationary_per_event=(alpha - tv) / 6.0,
+        )
+        if moment_summary["status"] != "CONDITIONAL_MARKOV_PROJECTION_SUMMARY":
+            invalid_moment_denominator = {
+                "planned": 6, "valid": 0, "failed": 0, "abstained": 6,
+            }
+            return {
+                **base,
+                "status": moment_summary["status"],
+                "summary_event_input_denominator": invalid_moment_denominator,
+                "projection_moment_summary": moment_summary,
+                "log_box_interval": None,
+                "projection_taylor_interval": None,
+                "intersection_interval": None,
+                "physical_evidence_denominator": {
+                    "planned": 1, "valid": 0, "failed": 0, "abstained": 1,
+                },
+            }
+        projected = np.asarray(moment_summary["projected_mean_interval"], dtype=float)
+        u2 = float(moment_summary["projected_second_moment_upper"])
+        base.update({
+            "projected_mean_interval": projected.tolist(),
+            "projected_second_moment_upper": u2,
+            "projection_moment_summary": moment_summary,
+        })
+    else:
+        base["projection_interval_source"] = "caller-supplied interval; statistical construction not checked"
+    if np.any(boxes[:, 0] <= 0.0):
+        return {
+            **base,
+            "status": "ABSTAIN_NONPOSITIVE_LOOP_LCB",
+            "loop_mean_bounds": boxes.tolist(),
+            "log_box_interval": None,
+            "projection_taylor_interval": None,
+            "intersection_interval": None,
+            "physical_evidence_denominator": {
+                "planned": 1, "valid": 0, "failed": 0, "abstained": 1,
+            },
+        }
+
+    log_box_lower = float(np.nextafter(
+        np.dot(np.maximum(SIGNS, 0.0), np.log(boxes[:, 0]))
+        + np.dot(np.minimum(SIGNS, 0.0), np.log(boxes[:, 1])), -math.inf,
+    ))
+    log_box_upper = float(np.nextafter(
+        np.dot(np.maximum(SIGNS, 0.0), np.log(boxes[:, 1]))
+        + np.dot(np.minimum(SIGNS, 0.0), np.log(boxes[:, 0])), math.inf,
+    ))
+    remainders = []
+    for index, pilot_value in enumerate(p):
+        endpoint_values = []
+        for endpoint in boxes[index]:
+            relative = float((endpoint - pilot_value) / pilot_value)
+            if not math.isfinite(relative):
+                return {
+                    **base,
+                    "status": "ABSTAIN_PILOT_NUMERIC_RANGE",
+                    "log_box_interval": None,
+                    "projection_taylor_interval": None,
+                    "intersection_interval": None,
+                    "physical_evidence_denominator": {
+                        "planned": 1, "valid": 0, "failed": 0, "abstained": 1,
+                    },
+                }
+            endpoint_values.append(_x_minus_log1p(relative))
+        remainders.append(max(endpoint_values))
+    remainder_lower = -math.fsum(
+        remainders[index] for index in range(4) if SIGNS[index] > 0.0
+    )
+    remainder_upper = math.fsum(
+        remainders[index] for index in range(4) if SIGNS[index] < 0.0
+    )
+    center = float(np.dot(SIGNS, np.log(p)))
+    projection_lower = float(np.nextafter(
+        center + projected[0] + remainder_lower,
+        -math.inf,
+    ))
+    projection_upper = float(np.nextafter(
+        center + projected[1] + remainder_upper,
+        math.inf,
+    ))
+    if not all(math.isfinite(value) for value in (
+        log_box_lower, log_box_upper, projection_lower, projection_upper,
+    )):
+        return {
+            **base,
+            "status": "ABSTAIN_PILOT_NUMERIC_RANGE",
+            "loop_mean_bounds": boxes.tolist(),
+            "log_box_interval": None,
+            "projection_taylor_interval": None,
+            "intersection_interval": None,
+            "physical_evidence_denominator": {
+                "planned": 1, "valid": 0, "failed": 0, "abstained": 1,
+            },
+        }
+    intersection = [max(log_box_lower, float(projection_lower)),
+                    min(log_box_upper, float(projection_upper))]
+    if intersection[0] > intersection[1]:
+        status = "ABSTAIN_DISJOINT_INTERVALS"
+        intersection_payload = None
+        evidence_denominator = {"planned": 1, "valid": 0, "failed": 0, "abstained": 1}
+    else:
+        status = "CONDITIONAL_PROJECTION_LOGBOX_INTERSECTION"
+        intersection_payload = intersection
+        evidence_denominator = {"planned": 1, "valid": 1, "failed": 0, "abstained": 0}
+    return {
+        **base,
+        "status": status,
+        "loop_mean_bounds": boxes.tolist(),
+        "taylor_remainder_upper_by_corner": remainders,
+        "remainder_interval": [remainder_lower, remainder_upper],
+        "log_box_interval": [log_box_lower, log_box_upper],
+        "projection_taylor_interval": [float(projection_lower), float(projection_upper)],
+        "intersection_interval": intersection_payload,
+        "physical_evidence_denominator": evidence_denominator,
+        "assumptions": [
+            "the four loop mean boxes are simultaneous and strictly positive",
+            "the projection interval and U2 event are valid for the same immutable scored path",
+            "when raw projected moments are provided, the fixed-variance radius uses Var_pi(f)<=E_pi(f^2)<=U2 and spends a separate U2 event",
+            "the pilot was frozen independently of that scored path",
+            "the Markov-chain gap, initial TV, and any adaptive variance calibration are independently justified",
+        ],
+    }

@@ -1,0 +1,322 @@
+{
+  "alpha_lane": 0.025,
+  "cases": [
+    {
+      "alpha_per_event": 0.004,
+      "intersection_interval": [
+        0.02434245949068511,
+        0.02950728105296191
+      ],
+      "log_box_interval": [
+        -0.0528709965291685,
+        0.10689779497671249
+      ],
+      "physical_evidence_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 1,
+        "valid": 1
+      },
+      "projected_second_moment_upper": 0.018,
+      "projection_moment_summary": null,
+      "projection_taylor_interval": [
+        0.02434245949068511,
+        0.02950728105296191
+      ],
+      "remainder_interval": [
+        -0.00140581513418811,
+        0.0007590064280886788
+      ],
+      "scenario": "positive_mean_box_same_path",
+      "status": "CONDITIONAL_PROJECTION_LOGBOX_INTERSECTION",
+      "summary_event_input_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 6,
+        "valid": 6
+      }
+    },
+    {
+      "alpha_per_event": 0.004,
+      "intersection_interval": [
+        -0.36831914095941026,
+        -0.32215451400160594
+      ],
+      "log_box_interval": [
+        -0.4290232314303611,
+        -0.2609644237777892
+      ],
+      "physical_evidence_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 1,
+        "valid": 1
+      },
+      "projected_second_moment_upper": 0.018,
+      "projection_moment_summary": null,
+      "projection_taylor_interval": [
+        -0.36831914095941026,
+        -0.32215451400160594
+      ],
+      "remainder_interval": [
+        -0.022038077533273862,
+        0.021126549424530367
+      ],
+      "scenario": "common_mode_amplitude_shift",
+      "status": "CONDITIONAL_PROJECTION_LOGBOX_INTERSECTION",
+      "summary_event_input_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 6,
+        "valid": 6
+      }
+    },
+    {
+      "alpha_per_event": 0.004,
+      "intersection_interval": null,
+      "log_box_interval": null,
+      "physical_evidence_denominator": {
+        "abstained": 1,
+        "failed": 0,
+        "planned": 1,
+        "valid": 0
+      },
+      "projected_second_moment_upper": 0.018,
+      "projection_moment_summary": null,
+      "projection_taylor_interval": null,
+      "remainder_interval": null,
+      "scenario": "pilot_selected_on_score_path",
+      "status": "ABSTAIN_PILOT_NOT_INDEPENDENT",
+      "summary_event_input_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 6,
+        "valid": 6
+      }
+    },
+    {
+      "alpha_per_event": 0.004,
+      "intersection_interval": null,
+      "log_box_interval": null,
+      "physical_evidence_denominator": {
+        "abstained": 1,
+        "failed": 0,
+        "planned": 1,
+        "valid": 0
+      },
+      "projected_second_moment_upper": 0.018,
+      "projection_moment_summary": null,
+      "projection_taylor_interval": null,
+      "remainder_interval": null,
+      "scenario": "projection_uses_different_saved_ids",
+      "status": "ABSTAIN_PATH_ID_MISMATCH",
+      "summary_event_input_denominator": {
+        "abstained": 6,
+        "failed": 0,
+        "planned": 6,
+        "valid": 0
+      }
+    },
+    {
+      "alpha_per_event": 0.004,
+      "intersection_interval": null,
+      "log_box_interval": null,
+      "physical_evidence_denominator": {
+        "abstained": 1,
+        "failed": 0,
+        "planned": 1,
+        "valid": 0
+      },
+      "projected_second_moment_upper": 0.018,
+      "projection_moment_summary": null,
+      "projection_taylor_interval": null,
+      "remainder_interval": null,
+      "scenario": "nonpositive_loop_mean_lower_bound",
+      "status": "ABSTAIN_NONPOSITIVE_LOOP_LCB",
+      "summary_event_input_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 6,
+        "valid": 6
+      }
+    },
+    {
+      "alpha_per_event": 0.004,
+      "intersection_interval": null,
+      "log_box_interval": null,
+      "physical_evidence_denominator": {
+        "abstained": 1,
+        "failed": 0,
+        "planned": 1,
+        "valid": 0
+      },
+      "projected_second_moment_upper": 0.018,
+      "projection_moment_summary": null,
+      "projection_taylor_interval": null,
+      "remainder_interval": null,
+      "scenario": "subnormal_pilot_numeric_range",
+      "status": "ABSTAIN_PILOT_NUMERIC_RANGE",
+      "summary_event_input_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 6,
+        "valid": 6
+      }
+    },
+    {
+      "alpha_per_event": 0.004,
+      "intersection_interval": [
+        -0.3692833920169325,
+        -0.3212725567704887
+      ],
+      "log_box_interval": [
+        -0.4290232314303611,
+        -0.2609644237777892
+      ],
+      "physical_evidence_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 1,
+        "valid": 1
+      },
+      "projected_second_moment_upper": 1.1403125162560566,
+      "projection_moment_summary": {
+        "alpha_per_two_sided_event": 0.004,
+        "blocks": 1000000,
+        "coverage_verified": false,
+        "event_logic": "same-path U2 event plus monotone fixed-variance Bernstein radius; no independence between the two events is assumed",
+        "g_projection": [
+          -5.0,
+          6.666666666666667,
+          5.88235294117647,
+          -5.555555555555555
+        ],
+        "gamma_ps_lower_assumed": 1.0,
+        "projected_centered_abs_bound": 34.65686274509804,
+        "projected_mean_interval": [
+          -0.009985239117016117,
+          0.009985239117016117
+        ],
+        "projected_mean_radius": 0.009985239117016115,
+        "projected_sample_mean": 0.0,
+        "projected_second_moment_upper": 1.1403125162560566,
+        "projected_support": [
+          -16.830065359477125,
+          17.826797385620914
+        ],
+        "second_moment_radius": 1.1403125162560563,
+        "second_moment_sample_mean": 0.0,
+        "second_moment_support": [
+          0.0,
+          317.7947050279806
+        ],
+        "status": "CONDITIONAL_MARKOV_PROJECTION_SUMMARY"
+      },
+      "projection_taylor_interval": [
+        -0.3692833920169325,
+        -0.3212725567704887
+      ],
+      "remainder_interval": [
+        -0.014457666608186747,
+        0.013582690404224692
+      ],
+      "scenario": "same_path_u2_variance_event",
+      "status": "CONDITIONAL_PROJECTION_LOGBOX_INTERSECTION",
+      "summary_event_input_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 6,
+        "valid": 6
+      }
+    },
+    {
+      "alpha_per_event": 0.004,
+      "intersection_interval": null,
+      "log_box_interval": null,
+      "physical_evidence_denominator": {
+        "abstained": 1,
+        "failed": 0,
+        "planned": 1,
+        "valid": 0
+      },
+      "projected_second_moment_upper": null,
+      "projection_moment_summary": {
+        "g_projection": null,
+        "projected_mean_interval": null,
+        "projected_second_moment_upper": null,
+        "status": "ABSTAIN_PROJECTED_MOMENT_INCONSISTENT"
+      },
+      "projection_taylor_interval": null,
+      "remainder_interval": null,
+      "scenario": "inconsistent_projected_moments",
+      "status": "ABSTAIN_PROJECTED_MOMENT_INCONSISTENT",
+      "summary_event_input_denominator": {
+        "abstained": 6,
+        "failed": 0,
+        "planned": 6,
+        "valid": 0
+      }
+    }
+  ],
+  "corner_order": [
+    "W25",
+    "W26",
+    "W35",
+    "W36"
+  ],
+  "initial_path_tv_assumption": 0.001,
+  "lane_status": "NOT_READY_UNCERTIFIED",
+  "method_boundary": [
+    "Legacy fixtures propagate supplied mean and projection intervals; the same-path moment fixture derives the projection interval from sample moments and the corrected Bernstein inequality.",
+    "On a separate sixth event, Var_pi(f)<=E_pi(f^2)<=U2; monotonicity of the Bernstein radius allows plugging U2 into the projection radius without independence between these events.",
+    "The U2 event uses support bounds and an assumed pseudo-gap; this synthetic report does not establish real-chain coverage or source authenticity.",
+    "The existing finite-T Creutz primary, L={2,5,10} MBB coverage calibration, and .02 precision gate remain unchanged."
+  ],
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "reason": "no raw C-loop path, validated projection/U2 coverage, or independent reviewer",
+    "valid": 0
+  },
+  "physical_score": null,
+  "pilot": [
+    0.24,
+    0.19,
+    0.21,
+    0.17
+  ],
+  "scenario_denominator": {
+    "abstained": 5,
+    "failed": 0,
+    "meaning": "constructed interval propagation/control fixtures, not independent measurements",
+    "planned": 8,
+    "valid": 3
+  },
+  "schema": "wilson-c-creutz-projection-taylor-diagnostic-v3",
+  "signs": [
+    -1,
+    1,
+    1,
+    -1
+  ],
+  "six_event_alpha_ledger": {
+    "coverage_verified": false,
+    "events": [
+      "W25 mean",
+      "W26 mean",
+      "W35 mean",
+      "W36 mean",
+      "signed projection mean",
+      "projection second moment upper"
+    ],
+    "one_tail_if_needed": 0.002,
+    "per_event_two_sided_total_alpha": 0.004
+  },
+  "source_hashes": {
+    "tasks/wilson_loop/c_lane_markov_support_bound.py": "9123e256e4fe479ff1a43f4c3680c79f33dfd8ea237fe84d5b0cf1511524cad7",
+    "tasks/wilson_loop/c_lane_projection_taylor.py": "63e0f32d7d08c910fcebc2c07049876a8cc9f0add58fe1fa132307f8fd626d34",
+    "tasks/wilson_loop/c_lane_projection_taylor_diagnostic.py": "835f9c7e96877a0f9809ae7b54600aee7d3e355926b2efb28428215824ee96f9"
+  },
+  "status": "SYNTHETIC_INTERVAL_AND_MARKOV_RADIUS_DIAGNOSTIC_ONLY"
+}

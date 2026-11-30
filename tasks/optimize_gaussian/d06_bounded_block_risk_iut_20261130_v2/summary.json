@@ -1,0 +1,304 @@
+{
+  "alpha_stationary_per_fixed_null_component": 0.049,
+  "alpha_total": 0.05,
+  "cases": [
+    {
+      "algorithm_failure_counts": {
+        "degree4_chebyshev": 0,
+        "same_budget_slsqp": 0,
+        "trainable_w": 0
+      },
+      "alpha_stationary_per_true_null_component": 0.049,
+      "chebyshev_contrast_lcb": 0.43893378653135884,
+      "chebyshev_nominal_lcb_before_error_margin": 0.43893378653731424,
+      "chebyshev_pass": true,
+      "epsilon_num": 1e-12,
+      "false_joint_release_bound": 0.05,
+      "observed_scores": [
+        0.1,
+        0.5,
+        0.6
+      ],
+      "paired_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 16384,
+        "valid": 16384
+      },
+      "positive_denominator_witness": true,
+      "ratio_interval": null,
+      "scenario": "joint_pass",
+      "score_evaluation_error_margin": 2.111111111111111e-12,
+      "slsqp_contrast_lcb": 0.33893378653135897,
+      "slsqp_nominal_lcb_before_error_margin": 0.3389337865373144,
+      "slsqp_pass": true,
+      "status": "CONDITIONAL_IUT_JOINT_PASS",
+      "true_scores_for_constructed_error_control": null,
+      "tv_bound_after_burn_in": 0.001
+    },
+    {
+      "algorithm_failure_counts": {
+        "degree4_chebyshev": 0,
+        "same_budget_slsqp": 0,
+        "trainable_w": 0
+      },
+      "alpha_stationary_per_true_null_component": 0.049,
+      "chebyshev_contrast_lcb": 0.5500448976424698,
+      "chebyshev_nominal_lcb_before_error_margin": 0.5500448976484252,
+      "chebyshev_pass": true,
+      "epsilon_num": 1e-12,
+      "false_joint_release_bound": 0.05,
+      "observed_scores": [
+        0.0,
+        0.5,
+        0.6
+      ],
+      "paired_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 16384,
+        "valid": 16384
+      },
+      "positive_denominator_witness": false,
+      "ratio_interval": null,
+      "scenario": "zero_trainable_risk",
+      "score_evaluation_error_margin": 2.111111111111111e-12,
+      "slsqp_contrast_lcb": 0.45004489764246997,
+      "slsqp_nominal_lcb_before_error_margin": 0.45004489764842537,
+      "slsqp_pass": true,
+      "status": "CONDITIONAL_IUT_JOINT_ABSTAIN",
+      "true_scores_for_constructed_error_control": null,
+      "tv_bound_after_burn_in": 0.001
+    },
+    {
+      "algorithm_failure_counts": {
+        "degree4_chebyshev": 0,
+        "same_budget_slsqp": 0,
+        "trainable_w": 0
+      },
+      "alpha_stationary_per_true_null_component": 0.049,
+      "chebyshev_contrast_lcb": 0.5500448976419142,
+      "chebyshev_nominal_lcb_before_error_margin": 0.5500448976478697,
+      "chebyshev_pass": true,
+      "epsilon_num": 1e-12,
+      "false_joint_release_bound": 0.05,
+      "observed_scores": [
+        5e-13,
+        0.5,
+        0.6
+      ],
+      "paired_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 16384,
+        "valid": 16384
+      },
+      "positive_denominator_witness": false,
+      "ratio_interval": null,
+      "scenario": "numerically_unresolved_risk",
+      "score_evaluation_error_margin": 2.111111111111111e-12,
+      "slsqp_contrast_lcb": 0.4500448976419142,
+      "slsqp_nominal_lcb_before_error_margin": 0.4500448976478696,
+      "slsqp_pass": true,
+      "status": "CONDITIONAL_IUT_JOINT_ABSTAIN",
+      "true_scores_for_constructed_error_control": null,
+      "tv_bound_after_burn_in": 0.001
+    },
+    {
+      "algorithm_failure_counts": {
+        "degree4_chebyshev": 0,
+        "same_budget_slsqp": 0,
+        "trainable_w": 0
+      },
+      "alpha_stationary_per_true_null_component": 0.049,
+      "chebyshev_contrast_lcb": 0.43893378653135884,
+      "chebyshev_nominal_lcb_before_error_margin": 0.43893378653731424,
+      "chebyshev_pass": true,
+      "epsilon_num": 1e-12,
+      "false_joint_release_bound": 0.05,
+      "observed_scores": [
+        0.1,
+        0.0,
+        0.6
+      ],
+      "paired_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 16384,
+        "valid": 16384
+      },
+      "positive_denominator_witness": true,
+      "ratio_interval": null,
+      "scenario": "slsqp_contrast_null",
+      "score_evaluation_error_margin": 2.111111111111111e-12,
+      "slsqp_contrast_lcb": -0.1610662134686412,
+      "slsqp_nominal_lcb_before_error_margin": -0.16106621346268576,
+      "slsqp_pass": false,
+      "status": "CONDITIONAL_IUT_JOINT_ABSTAIN",
+      "true_scores_for_constructed_error_control": null,
+      "tv_bound_after_burn_in": 0.001
+    },
+    {
+      "algorithm_failure_counts": {
+        "degree4_chebyshev": 0,
+        "same_budget_slsqp": 0,
+        "trainable_w": 0
+      },
+      "alpha_stationary_per_true_null_component": 0.049,
+      "chebyshev_contrast_lcb": -0.1610662134686412,
+      "chebyshev_nominal_lcb_before_error_margin": -0.16106621346268576,
+      "chebyshev_pass": false,
+      "epsilon_num": 1e-12,
+      "false_joint_release_bound": 0.05,
+      "observed_scores": [
+        0.1,
+        0.5,
+        0.0
+      ],
+      "paired_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 16384,
+        "valid": 16384
+      },
+      "positive_denominator_witness": true,
+      "ratio_interval": null,
+      "scenario": "chebyshev_contrast_null",
+      "score_evaluation_error_margin": 2.111111111111111e-12,
+      "slsqp_contrast_lcb": 0.33893378653135897,
+      "slsqp_nominal_lcb_before_error_margin": 0.3389337865373144,
+      "slsqp_pass": true,
+      "status": "CONDITIONAL_IUT_JOINT_ABSTAIN",
+      "true_scores_for_constructed_error_control": null,
+      "tv_bound_after_burn_in": 0.001
+    },
+    {
+      "algorithm_failure_counts": {
+        "degree4_chebyshev": 0,
+        "same_budget_slsqp": 0,
+        "trainable_w": 1
+      },
+      "alpha_stationary_per_true_null_component": 0.049,
+      "chebyshev_contrast_lcb": 0.43887275137510884,
+      "chebyshev_nominal_lcb_before_error_margin": 0.43887275138106424,
+      "chebyshev_pass": true,
+      "epsilon_num": 1e-12,
+      "false_joint_release_bound": 0.05,
+      "observed_scores": [
+        0.1,
+        0.5,
+        0.6
+      ],
+      "paired_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 16384,
+        "valid": 16384
+      },
+      "positive_denominator_witness": true,
+      "ratio_interval": null,
+      "scenario": "trainable_failure_penalty",
+      "score_evaluation_error_margin": 2.111111111111111e-12,
+      "slsqp_contrast_lcb": 0.3388727513751089,
+      "slsqp_nominal_lcb_before_error_margin": 0.3388727513810643,
+      "slsqp_pass": true,
+      "status": "CONDITIONAL_IUT_JOINT_PASS",
+      "true_scores_for_constructed_error_control": null,
+      "tv_bound_after_burn_in": 0.001
+    },
+    {
+      "algorithm_failure_counts": {
+        "degree4_chebyshev": 0,
+        "same_budget_slsqp": 0,
+        "trainable_w": 0
+      },
+      "alpha_stationary_per_true_null_component": null,
+      "chebyshev_contrast_lcb": null,
+      "chebyshev_nominal_lcb_before_error_margin": null,
+      "chebyshev_pass": null,
+      "epsilon_num": 1e-12,
+      "false_joint_release_bound": null,
+      "observed_scores": [
+        0.1,
+        0.5,
+        0.6
+      ],
+      "paired_denominator": {
+        "abstained": 16384,
+        "failed": 0,
+        "planned": 16384,
+        "valid": 0
+      },
+      "positive_denominator_witness": null,
+      "ratio_interval": null,
+      "scenario": "mismatched_block_ids",
+      "score_evaluation_error_margin": null,
+      "slsqp_contrast_lcb": null,
+      "slsqp_nominal_lcb_before_error_margin": null,
+      "slsqp_pass": null,
+      "status": "ABSTAIN_PAIRED_BLOCK_ID_MISMATCH",
+      "true_scores_for_constructed_error_control": null,
+      "tv_bound_after_burn_in": 0.001
+    },
+    {
+      "algorithm_failure_counts": {
+        "degree4_chebyshev": 0,
+        "same_budget_slsqp": 0,
+        "trainable_w": 0
+      },
+      "alpha_stationary_per_true_null_component": 0.05,
+      "chebyshev_contrast_lcb": -0.04980449708559113,
+      "chebyshev_nominal_lcb_before_error_margin": 0.1613066140293643,
+      "chebyshev_pass": false,
+      "epsilon_num": 0.1,
+      "false_joint_release_bound": 0.05,
+      "observed_scores": [
+        0.35,
+        0.6,
+        0.6
+      ],
+      "paired_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 16384,
+        "valid": 16384
+      },
+      "positive_denominator_witness": true,
+      "ratio_interval": null,
+      "scenario": "per_arm_numerical_error_boundary_null",
+      "score_evaluation_error_margin": 0.21111111111111114,
+      "slsqp_contrast_lcb": -0.04980449708559113,
+      "slsqp_nominal_lcb_before_error_margin": 0.1613066140293643,
+      "slsqp_pass": false,
+      "status": "CONDITIONAL_IUT_JOINT_ABSTAIN",
+      "true_scores_for_constructed_error_control": [
+        0.45,
+        0.5,
+        0.5
+      ],
+      "tv_bound_after_burn_in": 0.0
+    }
+  ],
+  "certified": false,
+  "denominators": {
+    "abstained_case_calls": 0,
+    "failed_case_calls": 0,
+    "physical_measurements": 0,
+    "planned_case_calls": 8,
+    "valid_case_calls": 8
+  },
+  "epsilon_num_default": 1e-12,
+  "event_logic": {
+    "contrasts": "each fixed contrast gets alpha_total-TV; subtract (1+r_star)*epsilon_num plus a separate float64 margin; IUT does not divide across the two alternatives",
+    "denominator": "any planned observed X_W > epsilon_num witnesses positive exact risk under a per-arm absolute numerical-error bound; stationary zero-risk null gives X_W=0 almost surely",
+    "joint_bound": "alpha_total under each fixed null component after adding the one full-path TV cost",
+    "scope": "joint pass/abstain only; no risk interval and no ratio interval"
+  },
+  "numerical_error_receipt_sha256": "40557f194271fb7208f8bb24e03270bb253fd61b4d257d411d06aa1310278046",
+  "physical_score": null,
+  "planned_scored_blocks_per_case": 16384,
+  "schema": "optimize-d06-bounded-risk-iut-diagnostic-v2",
+  "status": "SYNTHETIC_DETERMINISTIC_METHOD_DIAGNOSTIC_ONLY",
+  "synthetic_cases": 8,
+  "tv_assumption": 0.001
+}
