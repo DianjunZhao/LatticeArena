@@ -1534,3 +1534,25 @@ This is source-method context only. In particular, the paper's reported Wilson-l
 Text flow: `published exact-geometry lead -> no retrievable raw bytes / saved IDs in searched pages -> no per-block C loops or matched-Nt 3x3 stout matrices -> source gate 1/0/0/1 -> C/F remain abstained`.
 
 Next implementer: do not repeat the synthetic chart/profile scans recorded above. If an authorized raw package is located, first capture gauge and exporter bytes plus trajectory IDs, then rebuild C's four loop series `(W25,W26,W35,W36)` on the identical saved path and send them through the corrected `[-1/2,1]` support, initial-TV and dependence-aware coverage readers. For F, require the same immutable estimator-matched `N_t=16/32` 3×3 bare-operator matrices, source/sink convention review, positive reference-force lower bound, omission/thermal/mixed contamination intervals, and full force-budget waterfall. Every diagnostic must include a graph or the above text-flow, exact P/V/F/A denominators, source hashes and the abstention reason. Do not contact data owners or infer raw bytes from paper summaries without user authorization. C and F remain `NOT_READY/UNCERTIFIED`, F=`GROUND_STATE_FORCE_UNCERTIFIED`, `physical_score=null`, sealed inputs closed.
+
+### 2026-11-30 理论依赖补充：C 无效 bootstrap completion 与 F combined thermal/mixed bound
+
+**C：对无效 draws 作最坏补齐，避免条件删失。**当前 `analyze()` 对 `valid` draws 做 NumPy 线性分位数，因此 `invalid_fraction≤1%` 只是数值门，不能消除“条件于有效 draw”的偏差。可新建版本把 10,000 个 planned draw 的区间改为经验逆 CDF 的 order-statistic quantiles，并把每个 invalid draw 对下界按 `−∞`、对上界按 `+∞` 补齐。设 `B=10,000`、`m` invalid、`v=B−m` 有序有效统计量 `x_(1:v)`、`alpha_C=.025`，冻结秩 `k_L=ceil(B alpha_C/2)=125`、`k_U=ceil(B(1−alpha_C/2))=9875`：
+
+```text
+L = x_(k_L−m)  if k_L>m, else −∞
+U = x_(k_U)    if k_U≤v, else +∞
+```
+
+该区间包络任意有限值补齐后的对应 empirical order-statistic quantile；当 `m≤100` 两端秩仍可有限。若端点是无定义而非可用有限值的数值缺失，则只能记录弃权，不能宣称该补齐自动恢复统计 coverage。新版须把 `planned/valid/invalid/abstained` 全列出、保持 `invalid≤1%` 与半宽门、对新 order-statistic 约定重新校准；它只修复有限 bootstrap 分位数的删失问题，不修复 MBB 对 Markov 依赖、近零 log 曲率或 block-length hull 的 coverage 失配。图并列当前 valid-only 线性 quantile 与最坏补齐上下界，并标 invalid draw 的位置/数量及 coverage 仍未校准。
+
+**C：可选的 paired log 投影界。**在独立 pilot 预先冻结严格正的四角中心 `p_i` 和符号 `s=(-,+,+,-)`，定义 `g_i=s_i/p_i`。若同一路径同时给四个 `mu_i` 均值盒 `[L_i,U_i]` 与投影 `g·mu` 的置信区间，则对 `d_i=max_{x∈{L_i,U_i}}[(x−p_i)/p_i−log(x/p_i)]`，Taylor 余项给
+
+```text
+chi(mu) in chi(p) + CI(g·mu) - g·p
+             + [-sum_(s_i=+) d_i, sum_(s_i=-) d_i].
+```
+
+四个均值事件加一个投影事件共五个同时事件；stationary alpha 扣完共同路径 TV 后每项分 `(alpha_C−TV)/5`。再与现有单调 log-box 相交只能收紧区间。它要求 `L_i>0`、pilot 与评分 split 独立（或额外计入选点不确定性）、且投影方差/Markov covariance 上界受审；失败时回退到 log-box 或 ABSTAIN。诊断图在同一 split 上并列 `log-box`、投影+余项、交集与 MBB 区间，并逐一标明五个事件的 alpha 和全量 denominator；任何一条 route 都仍需独立 coverage receipt。
+
+**F：不必单独识别 `h` 和 `x` 才能保守过分量门。**在既定共同谱、共同 overlap、matched-`N_t`、可核验 `Z_32/Z_16` 和正 trace 条件下，若 `u_U<1` 且 `q≤q_U`，已有有限时比值关系给出同一 joint event 上 `0≤h+x≤S_U=(1+q_U)u_U/(1−u_U)`。仅用 `h,x≥0` 就推出各自 `h≤S_U`、`x≤S_U`；无需声称已经从数据中分别识别二者。若现有 consumer 仍要两个字段，可把同一个 `S_U` 复制到两字段作保守 gate，并把 `2S_U` 纳入线性总误差账本；若 `S_U≤min(1.5%,1.0%)`，两项分量门都可通过且总额仍显式核对。只有需要比该重复上界更紧、或 `S_U` 不能过门时，才必须开发 h/x 独立分解或联合预算的新 reader。此结论不取消 `q_U`、谱/overlap、Nt 配对/联合 law、参考力正下界与 source coverage。图文流：`matched Nt ratio -> u_U -> q_U conversion -> shared nonnegative rectangle h,x∈[0,S_U] -> separate gates + conservative sum -> four-corner force budget`，标明 joint alpha、`Nt=16/32` 配对分母和未识别状态。
