@@ -1,9 +1,14 @@
 import hashlib
 import json
 
+import numpy as np
 import pytest
 
+from tasks.optimize_gaussian import d04_raw_reference as reader
 from tasks.optimize_gaussian.d04_continuous_profile_gap_bound_diagnostic import build
+from tasks.optimize_gaussian.d04_continuous_profile_taylor_diagnostic import (
+    build as build_taylor_bnb,
+)
 from tasks.optimize_gaussian.d04_continuous_profile_interval import (
     continuous_profile_box_lower_bound,
     synthetic_profile_region,
@@ -35,6 +40,41 @@ def test_projector_gap_mode_rejects_unknown_route():
         )
 
 
+def test_taylor_tangent_bound_excludes_box_left_unresolved_by_wedin_mode():
+    region, _ = synthetic_profile_region()
+    box = (0.4, 0.401, 1.7, 1.701)
+    wedin = continuous_profile_box_lower_bound(
+        region, box, precision_dps=50, projector_gap_mode="equal_rank_wedin_1x",
+    )
+    taylor = continuous_profile_box_lower_bound(
+        region, box, precision_dps=50,
+        projector_gap_mode="taylor_tangent_wedin_1x",
+    )
+    assert wedin["status"] == "UNRESOLVED_BOX_NOT_EXCLUDED"
+    assert taylor["status"] == "BOX_CERTIFIED_OUTSIDE_STORED_HOTELLING_ELLIPSOID"
+    assert taylor["quadratic_lower"] > taylor["cutoff_upper"]
+    assert taylor["delta_design_taylor_frobenius_upper"] < (
+        taylor["delta_design_interval_frobenius_upper"]
+    )
+    assert taylor["delta_projected_taylor_frobenius_upper"] < (
+        taylor["delta_design_taylor_frobenius_upper"]
+    )
+
+    # Check the certified lower bound against independent direct profile values
+    # at the center and all four corners of this synthetic box.
+    lower = np.linalg.cholesky(region.feature_scatter)
+    whitened_mean = np.linalg.solve(lower, region.mean)
+    for m0 in (box[0], 0.4005, box[1]):
+        for m1 in (box[2], 1.7005, box[3]):
+            design, _ = reader._design(np.array([m0, m1]), 2, 2)
+            whitened_design = np.linalg.solve(lower, design)
+            amplitudes, *_ = np.linalg.lstsq(
+                whitened_design, whitened_mean, rcond=None,
+            )
+            q_value = region.statistic(design @ amplitudes)
+            assert taylor["quadratic_lower"] <= q_value
+
+
 def test_tighter_gap_report_hashes_and_retains_global_abstention(tmp_path):
     output = build(tmp_path / "d04-gap-report")
     source_hashes = json.loads((output / "source_hashes.json").read_text())
@@ -60,3 +100,30 @@ def test_tighter_gap_report_hashes_and_retains_global_abstention(tmp_path):
     assert (output / "coarse_tail_grid.png").is_file()
     assert len((output / "coarse_tail_boxes.csv").read_text().splitlines()) == 50
     assert "equal-rank subspace-gap bound" in (output / "README.md").read_text()
+
+
+def test_taylor_branch_and_bound_preserves_full_domain_as_unresolved(tmp_path):
+    output = build_taylor_bnb(
+        tmp_path / "d04-taylor-bnb",
+        node_budget=1,
+        initial_m0_bins=1,
+        initial_m1_bins=1,
+        precision_dps=45,
+    )
+    summary = json.loads((output / "summary.json").read_text())
+    assert summary["nodes"]["evaluated"] == 1
+    assert summary["nodes"]["leaves"] == 1
+    assert summary["feasible_area_disposition"]["partition_area_absolute_error"] < 1e-10
+    assert summary["denominators"]["global_projection_certificate"] == {
+        "planned": 1, "valid": 0, "failed": 0, "abstained": 1,
+    }
+    assert summary["global_profile_status"] == "CONTINUOUS_DOMAIN_COVERED_WITH_UNRESOLVED_BOXES"
+    assert (output / "taylor_bnb_coverage.png").is_file()
+    assert (output / "leaf_boxes.csv").is_file()
+    source_hashes = json.loads((output / "source_hashes.json").read_text())
+    for source in source_hashes.values():
+        path = ROOT / source["path"]
+        assert hashlib.sha256(path.read_bytes()).hexdigest() == source["sha256"]
+    artifacts = json.loads((output / "artifact_hashes.json").read_text())
+    for name, expected in artifacts.items():
+        assert hashlib.sha256((output / name).read_bytes()).hexdigest() == expected

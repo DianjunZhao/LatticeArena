@@ -1355,3 +1355,19 @@ CPU snapshot-reader integration test 使用 2,000 个 paired blocks、一个显�
 定向 [`tests/test_optimize_d04_continuous_profile_gap_bound.py`](../../tests/test_optimize_d04_continuous_profile_gap_bound.py) **3 passed**，与旧盒测试合计 **5 passed**；另 `py_compile`、source hashes **5/5**、artifact hashes **8/8**、`git diff --check` 通过。此结果改进的是同一 synthetic known-`R` Hotelling 区域上的算术下界，仍依赖 matrix-normal、known-`R`、模型与支持域假设；不产生 E-reference 或物理置信区间。
 
 **下一步执行规则：**先优化盒内 `delta` 与 residual 下界，再在全有序质量域执行节点预算明确的 adaptive branch-and-bound；优先切分导致 `Q_lower=0` 的最大扰动维度。每个节点须落盘 parent/children、区间界、disposition 和哈希；到预算上限时完整列 unresolved 盒数与面积，不得把它们记作 excluded/accepted。粗网格已显示直接 `0.1` cover 没有分辨力，不要重复该网格。任何有限子域结果仍为 conditional development; D04/D06/D11=`NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
+
+### 2026-12-01 D04 Taylor-tangent 包络与全域预算 B&B
+
+在旧默认和已存诊断之外，`d04_continuous_profile_interval.py` 新增 opt-in `taylor_tangent_wedin_1x`：中心质量处的一阶设计导数用 interval-matrix Frobenius 范数包住，盒内二阶导数给 Taylor remainder；全设计扰动用 `min(interval-entry bound, Taylor bound)` 控制 Weyl 分母，中心投影正交补中的一阶导数控制 projector numerator。半宽向外扩一个 binary64 ULP，中心 real-exponential 与 binary64 design 的差单独计入。旧 `legacy_symmetric_2x` 默认未改。
+
+新 runner [`d04_continuous_profile_taylor_diagnostic.py`](d04_continuous_profile_taylor_diagnostic.py) 覆盖完整闭三角域 `m0∈[0,.8]`, `m1∈[0,1.8]`, `m1≥m0+.08`；每个盒都用 directed interval 下界与存储 exact-F cutoff 上界比较。封闭子盒在分割面重叠；零面积对角盒只有在相邻闭可行盒承接公共边界时才跳过。v1 预算 240 的节点树完整覆盖可行面积 `1.056`（分区误差 `2.22e-16`），但 240/240 个盒的 `Q_lower=0`，158 个叶盒全 unresolved；该版本作为阴性诊断保留，表明单靠按 `m0`/面积优先的遍历没有产生有效排除。
+
+v2 只调整排程：先取最大 `m0` 上端，再按可行多边形质心处的直接 profile `Q`、最后按面积排序；点 `Q` **仅决定计算顺序，不参与 interval disposition**。在 300-node cap 下因二叉切分必须同时评估两个子盒，实际执行 299 个节点：80 盒排除、108 个未决叶盒、0 计算错误；节点 P/V/F/A=`300/299/0/0`，预算余 1。排除面积 `0.009375`（总可行域 **0.8878%**），未决面积 `1.046625`（**99.1122%**），面积分割误差为 0。图文与逐节点/叶盒 CSV 见[报告](d04_continuous_profile_taylor_20261201_v2/README.md)、[覆盖图](d04_continuous_profile_taylor_20261201_v2/taylor_bnb_coverage.png)；v1 与 v2 都保存 protocol、完整 source snapshot、source hashes 和 artifact hashes。
+
+![D04 全域预算 B&B：绿色为 interval 证书排除，黄色仍未决](d04_continuous_profile_taylor_20261201_v2/taylor_bnb_coverage.png)
+
+文字流：`闭三角域 -> 根矩形分割 -> Taylor/full-perturbation + tangent-projector interval bound -> Q_lower > cutoff_upper? 是则排除；否则按排程细分 -> 预算用尽后所有 unresolved leaves 仍覆盖余域`。右图按 `m0` 分条汇总：仅最高质量条带出现非零排除面积，低质量域以及最高质量条带的大部分面积仍黄色；绿色盒表示相对当前 synthetic Hotelling ellipsoid 的条件排除，**不是**物理数据置信区间或参考通过。
+
+全域质量上端点依旧未认证：`m0=.8` 边缘仍有 unresolved 可行盒，全局 profile gate P/V/F/A=`1/0/0/1`；`m0=0` 的旧 interval witness 继续说明此 toy 没有正下界。D04 known-`R`/matrix-normal premise、独立 E-chain `R` 与覆盖校准未变，故 D04/D06/D11 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+**下一步 CPU 研究：**先保留当前 v2 作为有限预算部分覆盖基线；分析 `leaf_boxes.csv` 中高 `m0` unresolved 的 `delta_projected_taylor`、`sigma_min` 与 profile `Q`，改进证书界或选择按 expected bound gain 分配的 refinement policy，并在不打开生产/盲测输入的前提下做预算对照。每次改进要报告 excluded/unresolved 面积、最右 unresolved `m0` 与 parent/child 分母；若仍有任意 unresolved 盒触及更高 `m0`，就不声明全局 upper endpoint。真实 candidate-blind E-reference、依赖结构与有限样本 coverage 独立审阅仍是物理 reference gate，CPU synthetic B&B 不能代替。

@@ -84,6 +84,61 @@ def _design_interval(ctx: Any, box: tuple[float, float, float, float]) -> Any:
     return ctx.matrix(result)
 
 
+def _mass_derivative_intervals(
+    ctx: Any,
+    mass_center: float,
+    mass_interval: tuple[float, float],
+    state: int,
+) -> tuple[Any, Any]:
+    """Return one center first derivative and box-wide second derivative.
+
+    The 27-by-8 layout mirrors ``reader._design(..., nstates=2, tmin=2)``.
+    Each column depends on only one mass, so there are no mixed-mass terms.
+    """
+    if state not in (0, 1):
+        raise ValueError("state must be 0 or 1")
+    mass = _exact_binary64(ctx, mass_center)
+    mass_box = ctx.mpf([mass_interval[0], mass_interval[1]])
+    first = ctx.matrix([[ctx.mpf(0) for _ in range(8)] for _ in range(27)])
+    second = ctx.matrix([[ctx.mpf(0) for _ in range(8)] for _ in range(27)])
+    row = 0
+    for channel in range(3):
+        column = 2 * channel + state
+        for time in range(2, 9):
+            forward = ctx.exp(-mass * time)
+            backward = ctx.exp(-mass * (16 - time))
+            first[row, column] = -time * forward - (16 - time) * backward
+            forward_box = ctx.exp(-mass_box * time)
+            backward_box = ctx.exp(-mass_box * (16 - time))
+            second[row, column] = (
+                time * time * forward_box
+                + (16 - time) * (16 - time) * backward_box
+            )
+            row += 1
+    column = 6 + state
+    for time in range(2, 8):
+        forward = ctx.exp(-mass * time)
+        backward = ctx.exp(-mass * (16 - time))
+        first[row, column] = -time * forward + (16 - time) * backward
+        forward_box = ctx.exp(-mass_box * time)
+        backward_box = ctx.exp(-mass_box * (16 - time))
+        second[row, column] = (
+            time * time * forward_box
+            - (16 - time) * (16 - time) * backward_box
+        )
+        row += 1
+    return first, second
+
+
+def _frobenius_upper(ctx: Any, matrix: Any) -> Any:
+    squared = ctx.mpf(0)
+    for row in range(matrix.rows):
+        for column in range(matrix.cols):
+            magnitude = ctx.fabs(matrix[row, column]).b
+            squared += magnitude * magnitude
+    return ctx.sqrt(squared).b
+
+
 def continuous_profile_box_lower_bound(
     region: Any,
     box: tuple[float, float, float, float],
@@ -114,7 +169,11 @@ def continuous_profile_box_lower_bound(
         raise ValueError("box must intersect the ordered nonnegative mass domain")
     if isinstance(precision_dps, bool) or not isinstance(precision_dps, int) or precision_dps < 40:
         raise ValueError("precision_dps must be an integer of at least 40")
-    if projector_gap_mode not in {"legacy_symmetric_2x", "equal_rank_wedin_1x"}:
+    supported_gap_modes = {
+        "legacy_symmetric_2x", "equal_rank_wedin_1x",
+        "taylor_tangent_wedin_1x",
+    }
+    if projector_gap_mode not in supported_gap_modes:
         raise ValueError("unsupported projector_gap_mode")
 
     ctx = MPIntervalContext()
@@ -198,7 +257,78 @@ def continuous_profile_box_lower_bound(
             difference = whitened_box[row, column] - center_iv[row, column]
             delta_upper = ctx.fabs(difference).b
             delta_frobenius_sq += delta_upper * delta_upper
-    delta_upper = ctx.sqrt(delta_frobenius_sq).b
+    delta_interval_upper = ctx.sqrt(delta_frobenius_sq).b
+
+    taylor_delta_upper = None
+    tangent_delta_upper = None
+    derivative_norms = None
+    second_derivative_norms = None
+    if projector_gap_mode == "taylor_tangent_wedin_1x":
+        # Bound A(m)-A0 with a center Taylor expansion. This avoids the large
+        # dependency overestimate from independently ranging every exponential
+        # entry. The point mismatch between the binary64 center design and the
+        # interval-evaluated real design is included explicitly.
+        m0_center, m1_center = map(float, center_masses)
+        center_model_interval = b_iv * _design_interval(
+            ctx, (m0_center, m0_center, m1_center, m1_center),
+        )
+        center_mismatch_upper = _frobenius_upper(
+            ctx, center_model_interval - center_iv,
+        )
+        projector_center = ctx.eye(region.n_features) - (
+            center_iv * gram_inverse * center_iv.T
+        )
+        half_widths = tuple(
+            float(np.nextafter(max(center - lower, upper - center), math.inf))
+            for center, lower, upper in (
+                (m0_center, m0_lo, m0_hi),
+                (m1_center, m1_lo, m1_hi),
+            )
+        )
+        mass_centers = (center_masses[0], center_masses[1])
+        mass_intervals = ((m0_lo, m0_hi), (m1_lo, m1_hi))
+        full_terms = []
+        projected_terms = []
+        second_terms = []
+        derivative_norms = []
+        projected_derivative_norms = []
+        second_derivative_norms = []
+        for state in (0, 1):
+            first_design, second_design = _mass_derivative_intervals(
+                ctx, mass_centers[state], mass_intervals[state], state,
+            )
+            first_whitened = b_iv * first_design
+            second_whitened = b_iv * second_design
+            first_norm = _frobenius_upper(ctx, first_whitened)
+            projected_first_norm = _frobenius_upper(
+                ctx, projector_center * first_whitened,
+            )
+            second_norm = _frobenius_upper(ctx, second_whitened)
+            half_width = _exact_binary64(ctx, half_widths[state])
+            remainder = half_width * half_width * second_norm / 2
+            full_terms.append(half_width * first_norm + remainder)
+            projected_terms.append(half_width * projected_first_norm + remainder)
+            second_terms.append(remainder)
+            derivative_norms.append(_upper_float(first_norm))
+            projected_derivative_norms.append(_upper_float(projected_first_norm))
+            second_derivative_norms.append(_upper_float(second_norm))
+        taylor_delta_upper = center_mismatch_upper + sum(full_terms, ctx.mpf(0))
+        tangent_delta_upper = center_mismatch_upper + sum(
+            projected_terms, ctx.mpf(0),
+        )
+        derivative_norms = {
+            "full_first_derivative_frobenius_upper": derivative_norms,
+            "projected_first_derivative_frobenius_upper": projected_derivative_norms,
+            "second_derivative_frobenius_upper": second_derivative_norms,
+            "center_model_mismatch_frobenius_upper": _upper_float(
+                center_mismatch_upper,
+            ),
+        }
+        # Both are valid upper bounds for ||A(m)-A0||F. Their minimum remains
+        # an upper bound and is used in Weyl's denominator.
+        delta_upper = min(delta_interval_upper, taylor_delta_upper)
+    else:
+        delta_upper = delta_interval_upper
 
     if not bool(delta_upper < sigma_min_lower):
         projector_error_upper = ctx.mpf(1)
@@ -210,8 +340,15 @@ def continuous_profile_box_lower_bound(
         # ||(I-P_A0)P_A||2 <= ||E||2/sigma_min(A). Since ||E||2 <= ||E||F,
         # delta/(sigma0-delta) is an outward upper bound. The legacy route
         # keeps its previous factor-two envelope for artifact reproducibility.
-        factor = 1 if projector_gap_mode == "equal_rank_wedin_1x" else 2
-        ratio_upper = (factor * delta_upper / (sigma_min_lower - delta_upper)).b
+        if projector_gap_mode == "taylor_tangent_wedin_1x":
+            # Taylor's projected perturbation bounds ||(I-P0)E||F, while the
+            # full perturbation controls sigma_min(A) by Weyl.
+            ratio_upper = (
+                tangent_delta_upper / (sigma_min_lower - delta_upper)
+            ).b
+        else:
+            factor = 1 if projector_gap_mode == "equal_rank_wedin_1x" else 2
+            ratio_upper = (factor * delta_upper / (sigma_min_lower - delta_upper)).b
         projector_error_upper = (ctx.mpf(1) if not bool(ratio_upper < 1)
                                  else ratio_upper)
         full_rank_certified = True
@@ -239,6 +376,14 @@ def continuous_profile_box_lower_bound(
         "quadratic_lower": q_lower,
         "cutoff_upper": cutoff_upper,
         "delta_design_frobenius_upper": _upper_float(delta_upper),
+        "delta_design_interval_frobenius_upper": _upper_float(delta_interval_upper),
+        "delta_design_taylor_frobenius_upper": (
+            None if taylor_delta_upper is None else _upper_float(taylor_delta_upper)
+        ),
+        "delta_projected_taylor_frobenius_upper": (
+            None if tangent_delta_upper is None else _upper_float(tangent_delta_upper)
+        ),
+        "taylor_derivative_norms": derivative_norms,
         "center_design_sigma_min_lower": _lower_float(sigma_min_lower),
         "projector_difference_upper": _upper_float(projector_error_upper),
         "center_residual_norm_lower": _lower_float(residual_lower),
