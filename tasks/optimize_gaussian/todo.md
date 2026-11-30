@@ -1160,3 +1160,15 @@ r_D + r_star * max(r_W, f_W) < 1.
 理由是 `mean(X_W)≥max(r_W,f_W)`，而 `mean(X_c−r_star X_W)≤1−r_star mean(X_W)`；违反该式时即便 comparator loss 全为最大值，也不可能让当前 support-only bounds 放行，应标 `DESIGN_UNINFORMATIVE` 并停止确认性计算。相同 `N, gamma_ps, per-event alpha` 的 Bernstein 路径下半径按 support width 线性缩放，`r_D=(1+r_star)r_W`；若另加非同比例 shift penalty，就直接使用上面的实算 `r_D`，不要套线性等式。无失败的最乐观必要条件化为 `r_W<1/(1+2r_star)=9/29`。图画 `1−r_D−r_star max(r_W,f_W)` 对 `N/gamma_ps` 与 `f_W` 的可行边界；这是避免低功效无效生产的预检，不是观察到真实效应。
 
 **D11 近似酉 links 的可验证 Bernstein controls 备选。**若每条空间 link 均有可审的 `||U†U−I||_2≤epsilon`，令 `s=sqrt(1+epsilon)`、`d=(s−1)/2`，则 `spec(y)⊆[−d,1+d]`。对 `0≤b0≤…≤b4=1`，Bernstein 导数满足 `|P_4'(y)|≤4(1−b0)(1+2d)^3` 于此扩大区间；记 `c=4d(1+2d)^3`，若事前约束 `b0≥c/(1+c)`，则 `P_4(y)≥0`，且 `P_4(y)≤1+c(1−b0)`。由于 `G=0.4I+1.2y`，可用 `||G||≤1.6+1.2d` 得 `||G²P_4(H)G²||≤(1.6+1.2d)^4[1+c(1−b0)]`。此约束是新的 D11 operator variant；只有在 objective 仍有可行控制点、同 budget paired comparison 保持公平时才能启用，不得改写现有 exact-unitary baseline 的历史结果。需要记录 worst-link epsilon、算符级误差/Clenshaw roundoff、控制点可行率和全部成本。图须叠加 `[−d,1+d]` 响应下界、`b0` floor 与原 `[0,1]` response，并列 dense/matrix-free 误差及 full cost ledger；没有逐 link residual receipt 时不启用。
+
+### 2026-11-30 D06 bounded-risk support-only design preflight 实现
+
+将上节必要条件落为 `bounded_block_risk_markov_design_preflight(...)`。输入是冻结的计划 block 数 `N`、实际 paired-macroblock chain 的**假设/待审** `gamma_ps`、TV/alpha 以及事前设计情景 `f_W^upper`；函数明确不读 confirmation bytes，不把情景失败率伪装成观测结果，也不启动求解器。先按三个共同 Markov events 分配 `(alpha_total-TV)/3`，计算 `r_W` 的 `[0,1]` Bernstein radius 与 `r_D` 的 `[-r_star,1]` contrast radius，再返回
+
+```text
+margin = 1 - r_D - r_star * max(r_W, f_W_upper)
+```
+
+当 `margin` 非正或不超过保守 float64 roundoff guard 时，既有 support-only LCB 不可能同时满足正 denominator 和两条正 contrast，结果为 `DESIGN_UNINFORMATIVE` 并建议停止该设计的确认性计算；正 margin 只表示“此必要条件没有排除”，不代表足够功效、coverage 或方法通过。输出附三事件 alpha、两半径、最坏失败比例门和文本流程；缺 gap、TV 用尽 alpha、非法失败率均 fail-closed。定向回归 **27 passed**，覆盖单位宽线性缩放、必要 margin、弱 gap/高失败率 no-go、缺 gap/TV exhaust 与非法情景；PR #6 最终全套 CPU 回归 **678 passed**，`git diff --check` 通过。
+
+文字诊断：`事前 N/gamma/TV/alpha + f_W 情景 -> 3 个同时界 -> r_W/r_D -> margin 条件 -> DESIGN_UNINFORMATIVE 或 NOT_RULED_OUT -> 再决定是否进入独立 calibration/paired runs`。这项只是解析低功效筛除器，不是对真实 optimizer failure 的预测；下一步如需设计图，只用公开声明的 `N × gamma_ps × f_W^upper` 网格生成情景曲线，并展示临界面 `margin=0`。生产 D06 仍缺同源三臂结果、实际失败分母、macroblock chain gap/TV、bounded-risk coverage 与完整 setup/training/solve/recovery 成本；trainable-W 对 same-budget SLSQP 和 degree-4 Chebyshev 两个对比均保持原约定，bounded block-risk 与 raw-risk estimand 仍分开，D04/D06/D11=`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。

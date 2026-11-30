@@ -1,0 +1,18 @@
+{
+  "alpha": 0.025,
+  "candidate_method": "planned-count empirical inverse-CDF ranks with lower invalid=-infinity and upper invalid=+infinity",
+  "halfwidth_gate": 0.02,
+  "interpretation": "finite-draw censoring illustration only; dependence-aware moving-block bootstrap coverage is not calibrated",
+  "invalid_counts": [
+    0,
+    50,
+    100,
+    125
+  ],
+  "invalid_fraction_gate": 0.01,
+  "planned_draws_per_scenario": 10000,
+  "schema": "wilson-c-lane-invalid-draw-completion-screen-v1",
+  "seed": 20261130,
+  "toy_estimates": "one shared seeded iid Normal(0, 0.008^2) vector; nested random invalid masks",
+  "valid_only_method": "NumPy linear quantile among finite draws"
+}

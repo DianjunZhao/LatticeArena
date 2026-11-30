@@ -77,6 +77,137 @@ def markov_bernstein_radius(
     return radius
 
 
+def bounded_block_risk_markov_design_preflight(
+    *,
+    blocks: int,
+    gamma_ps_lower: float | None,
+    trainable_failure_fraction_design_upper: float,
+    tv_bound_after_burn_in: float = 0.0,
+    alpha_total: float = ALPHA_TOTAL,
+) -> dict[str, Any]:
+    """Rule out support-only D06 designs that cannot possibly release.
+
+    The failure fraction is an explicit design scenario/upper bound, not an
+    estimate read from confirmation data. Under the fixed three-event Markov
+    Bernstein family, ``r_W`` is the unit-width risk radius and ``r_D`` the
+    radius for ``X_c-r_star*X_W``. A release requires ``LCB(R_W)>0`` and both
+    contrast LCBs positive. Since ``sample_mean(X_W) >= max(r_W, f_W)`` and
+    ``sample_mean(X_c-r_star*X_W) <= 1-r_star*sample_mean(X_W)``,
+    ``r_D + r_star*max(r_W,f_W) < 1`` is necessary. Passing this preflight only
+    says the design is not ruled out by this support-only bound; it does not
+    predict power or certify any solver/physics result.
+    """
+    if isinstance(blocks, bool) or not isinstance(blocks, int) or blocks < 1:
+        raise ValueError("blocks must be a positive integer")
+    if (not _finite_real(trainable_failure_fraction_design_upper)
+            or not 0.0 <= float(trainable_failure_fraction_design_upper) <= 1.0):
+        raise ValueError("trainable_failure_fraction_design_upper must be in [0, 1]")
+    if not _finite_real(alpha_total) or not 0.0 < float(alpha_total) < 1.0:
+        raise ValueError("alpha_total must be finite and in (0, 1)")
+    if (not _finite_real(tv_bound_after_burn_in)
+            or not 0.0 <= float(tv_bound_after_burn_in) <= 1.0):
+        raise ValueError("tv_bound_after_burn_in must be finite and in [0, 1]")
+
+    common: dict[str, Any] = {
+        "schema": "optimize-bounded-block-risk-markov-preflight-v1",
+        "estimand": "bounded block-risk with both fixed D06 contrasts",
+        "r_star": R_STAR,
+        "blocks": blocks,
+        "gamma_ps_lower_assumed": gamma_ps_lower,
+        "alpha_total": float(alpha_total),
+        "family_event_count": BOUND_EVENTS,
+        "tv_bound_after_burn_in": float(tv_bound_after_burn_in),
+        "trainable_failure_fraction_design_upper": float(
+            trainable_failure_fraction_design_upper
+        ),
+        "confirmatory_run_started": False,
+        "certified": False,
+        "physical_score": None,
+        "text_flow": [
+            "freeze planned N, paired-block gap, alpha/TV budget, and a conservative trainable-W failure-fraction scenario",
+            "split alpha after one path-level TV payment across the shared denominator and two paired contrasts",
+            "compute support-only radii r_W on [0,1] and r_D on [-r_star,1]",
+            "evaluate margin 1-r_D-r_star*max(r_W,f_W); margin within a conservative float64 guard means DESIGN_UNINFORMATIVE",
+            "only a positive margin permits the separate power/calibration and paired solver-cost review",
+        ],
+    }
+    if gamma_ps_lower is None:
+        return {
+            **common,
+            "status": "ABSTAIN_MISSING_BLOCK_CHAIN_GAP_RECEIPT",
+            "alpha_per_event_after_tv": None,
+            "radius_w": None,
+            "radius_contrast": None,
+            "necessary_release_margin": None,
+            "maximum_failure_fraction_before_uninformative": None,
+            "design_scenario_denominators": {
+                "planned": 1, "valid": 0, "failed": 0, "abstained": 1,
+            },
+        }
+    if not _finite_real(gamma_ps_lower) or not 0.0 < float(gamma_ps_lower) <= 1.0:
+        raise ValueError("gamma_ps_lower must be finite and in (0, 1]")
+
+    stationary_alpha = float(alpha_total) - float(tv_bound_after_burn_in)
+    if stationary_alpha <= 0.0:
+        return {
+            **common,
+            "status": "ABSTAIN_TV_BUDGET_EXHAUSTS_ALPHA",
+            "alpha_per_event_after_tv": None,
+            "radius_w": None,
+            "radius_contrast": None,
+            "necessary_release_margin": None,
+            "maximum_failure_fraction_before_uninformative": None,
+            "design_scenario_denominators": {
+                "planned": 1, "valid": 0, "failed": 0, "abstained": 1,
+            },
+        }
+    alpha_per_event = stationary_alpha / BOUND_EVENTS
+    radius_w = markov_bernstein_radius(
+        blocks=blocks,
+        gamma_ps_lower=float(gamma_ps_lower),
+        alpha=alpha_per_event,
+        lower=0.0,
+        upper=1.0,
+    )
+    radius_contrast = markov_bernstein_radius(
+        blocks=blocks,
+        gamma_ps_lower=float(gamma_ps_lower),
+        alpha=alpha_per_event,
+        lower=-R_STAR,
+        upper=1.0,
+    )
+    failure_upper = float(trainable_failure_fraction_design_upper)
+    denominator_floor = max(radius_w, failure_upper)
+    margin = 1.0 - radius_contrast - R_STAR * denominator_floor
+    numeric_guard = 64.0 * np.finfo(float).eps * max(
+        1.0, abs(radius_contrast), abs(R_STAR * denominator_floor),
+    )
+    informative = margin > numeric_guard
+    max_failure = (1.0 - radius_contrast) / R_STAR
+    status = (
+        "NOT_RULED_OUT_BY_SUPPORT_PRECHECK"
+        if informative else "DESIGN_UNINFORMATIVE"
+    )
+    return {
+        **common,
+        "status": status,
+        "alpha_per_event_after_tv": alpha_per_event,
+        "radius_w": radius_w,
+        "radius_contrast": radius_contrast,
+        "unit_width_radius_identity_error": radius_contrast - (1.0 + R_STAR) * radius_w,
+        "denominator_floor_from_radius_or_failures": denominator_floor,
+        "necessary_release_margin": margin,
+        "margin_roundoff_guard": numeric_guard,
+        "maximum_failure_fraction_before_uninformative": max_failure,
+        "design_scenario_denominators": {
+            "planned": 1,
+            "valid": int(informative),
+            "failed": 0,
+            "abstained": int(not informative),
+        },
+    }
+
+
 def bounded_block_risk_markov_decision(
     block_scores: object,
     *,

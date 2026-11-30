@@ -4,6 +4,7 @@ import numpy as np
 import pytest
 
 from tasks.optimize_gaussian.bounded_block_risk_markov import (
+    bounded_block_risk_markov_design_preflight,
     bounded_block_risk_markov_decision,
     markov_bernstein_radius,
 )
@@ -53,6 +54,71 @@ def test_radius_scales_linearly_with_support_width():
         lower=-10.0 / 9.0, upper=1.0,
     )
     assert contrast == pytest.approx(unit * width, rel=1e-14)
+
+
+def test_design_preflight_reports_exact_support_only_release_margin():
+    result = bounded_block_risk_markov_design_preflight(
+        blocks=100_000,
+        gamma_ps_lower=1.0,
+        trainable_failure_fraction_design_upper=0.01,
+    )
+    assert result["status"] == "NOT_RULED_OUT_BY_SUPPORT_PRECHECK"
+    assert result["radius_contrast"] == pytest.approx(
+        (1.0 + result["r_star"]) * result["radius_w"], rel=1e-14,
+    )
+    assert result["necessary_release_margin"] == pytest.approx(
+        1.0 - result["radius_contrast"]
+        - result["r_star"] * max(result["radius_w"], 0.01),
+    )
+    assert result["necessary_release_margin"] > 0.0
+    assert result["design_scenario_denominators"] == {
+        "planned": 1, "valid": 1, "failed": 0, "abstained": 0,
+    }
+    assert result["confirmatory_run_started"] is False
+    assert result["certified"] is False and result["physical_score"] is None
+
+
+def test_design_preflight_rules_out_weak_or_failure_heavy_designs():
+    weak = bounded_block_risk_markov_design_preflight(
+        blocks=100,
+        gamma_ps_lower=0.01,
+        trainable_failure_fraction_design_upper=0.0,
+    )
+    failure_heavy = bounded_block_risk_markov_design_preflight(
+        blocks=100_000,
+        gamma_ps_lower=1.0,
+        trainable_failure_fraction_design_upper=0.95,
+    )
+    assert weak["status"] == "DESIGN_UNINFORMATIVE"
+    assert failure_heavy["status"] == "DESIGN_UNINFORMATIVE"
+    assert weak["design_scenario_denominators"]["abstained"] == 1
+    assert failure_heavy["maximum_failure_fraction_before_uninformative"] < 0.95
+
+
+def test_design_preflight_fails_closed_without_gap_or_with_exhausted_tv():
+    missing_gap = bounded_block_risk_markov_design_preflight(
+        blocks=1000,
+        gamma_ps_lower=None,
+        trainable_failure_fraction_design_upper=0.0,
+    )
+    exhausted_tv = bounded_block_risk_markov_design_preflight(
+        blocks=1000,
+        gamma_ps_lower=0.5,
+        trainable_failure_fraction_design_upper=0.0,
+        tv_bound_after_burn_in=0.05,
+    )
+    assert missing_gap["status"] == "ABSTAIN_MISSING_BLOCK_CHAIN_GAP_RECEIPT"
+    assert exhausted_tv["status"] == "ABSTAIN_TV_BUDGET_EXHAUSTS_ALPHA"
+
+
+@pytest.mark.parametrize("failure_upper", [-0.01, 1.01, float("nan")])
+def test_design_preflight_rejects_invalid_failure_scenario(failure_upper):
+    with pytest.raises(ValueError, match="failure_fraction"):
+        bounded_block_risk_markov_design_preflight(
+            blocks=1000,
+            gamma_ps_lower=0.5,
+            trainable_failure_fraction_design_upper=failure_upper,
+        )
 
 
 def test_missing_gap_receipt_abstains_and_keeps_scored_denominator():
