@@ -1,0 +1,34 @@
+{
+  "claim_boundary": "At a target with ceiling <= threshold, no observed path can pass under these assumptions. A ceiling > threshold is only necessary, not sufficient; no coverage or physical chain is certified.",
+  "estimand": "optimistic pointwise LCB ceiling under bounded block scores",
+  "midpoint": {
+    "M": 0.25,
+    "adaptive_best_case_lcb_ceiling": 0.04873556581146138,
+    "adaptive_minimum_blocks_to_exceed_threshold": 4036,
+    "adaptive_rescale": 0.625,
+    "base_markov_radius_at_4000": 0.3200230947016618,
+    "base_radius_plus_2TV": 0.3220230947016618,
+    "legacy_best_case_lcb_ceiling": -0.0720230947016618,
+    "legacy_minimum_blocks_to_exceed_threshold": 7997,
+    "normalized_t": 0.5,
+    "physical_target_mass": 1.55
+  },
+  "physical_measurements": 0,
+  "physical_score": null,
+  "sealed_inputs_opened": false,
+  "settings": {
+    "alpha_anchor": 0.01,
+    "alpha_score": 0.04,
+    "anchor_score_shift_bound": 0.0,
+    "gamma_ps_lower_planning_value": 0.2,
+    "initial_law_tv_planning_value": 0.001,
+    "planned_failures": 0,
+    "planned_score_blocks": 4000,
+    "prediction_domain": [
+      0.1,
+      3.0
+    ],
+    "score_scale_R": 2.9,
+    "target_threshold": 0.05
+  }
+}

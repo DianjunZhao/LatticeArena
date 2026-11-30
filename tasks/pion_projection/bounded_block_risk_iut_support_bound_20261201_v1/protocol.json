@@ -1,0 +1,40 @@
+{
+  "bounds": {
+    "adaptive": "mean_ceiling - lambda(t)*(radius+2*TV) - anchor_shift",
+    "gate": "strict LCB > 0.05",
+    "legacy": "mean_ceiling - radius - 2*TV - anchor_shift",
+    "radius_method": "existing Eq.(3.26) support-gap implementation, family=1, alpha_stationary=alpha_score-TV"
+  },
+  "inputs": {
+    "alpha_anchor": 0.01,
+    "alpha_score": 0.04,
+    "anchor_score_shift_bound": 0.0,
+    "gamma_ps_lower_planning_value": 0.2,
+    "initial_law_tv_planning_value": 0.001,
+    "planned_failures": 0,
+    "planned_score_blocks": 4000,
+    "prediction_domain": [
+      0.1,
+      3.0
+    ],
+    "score_scale_R": 2.9,
+    "target_threshold": 0.05
+  },
+  "planned_valid_failed_abstained_physical_blocks": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "purpose": "deterministic formula screen; no synthetic paths or physical measurements",
+  "random_seed": null,
+  "schema": "pion-iut-target-support-feasibility-v1",
+  "score_support": {
+    "adaptive_affine_scale": "lambda(t)=(1+M(t))/2",
+    "best_case_planned_mean_with_failure_fraction_f": "(1-f)M(t)-f",
+    "coordinate": "t=(m-L)/(U-L)",
+    "valid_and_failed_planned_support": "valid [-M,M], failed=-1",
+    "valid_score_abs_bound": "M(t)=max(t^2,(1-t)^2)"
+  },
+  "sealed_inputs_opened": false
+}
