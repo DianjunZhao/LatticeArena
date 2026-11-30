@@ -11,13 +11,15 @@ import json
 from hashlib import sha256
 from io import BytesIO
 from collections.abc import Mapping
+from pathlib import Path
 from typing import Any
 
 import numpy as np
 
-from core.source_integrity import SourceByteSnapshot
+from core.source_integrity import SourceByteSnapshot, verify_source_snapshot
 from core.npz_safety import validate_npz_payload
 from .bounded_block_risk import ARMS, TIMES, bounded_block_scores
+from .bounded_block_risk_iut import bounded_block_risk_iut_decision
 from .bounded_block_risk_markov import bounded_block_risk_markov_decision
 
 
@@ -32,6 +34,12 @@ _CLOSED_SPLIT_MARKERS = (
 _BLOCK_CHAIN_RECEIPT_SCHEMA = "optimize-paired-macroblock-chain-receipt-v1"
 _GAP_RECEIPT_SCHEMA = "optimize-markov-gap-receipt-v1"
 _TV_RECEIPT_SCHEMA = "optimize-initial-law-tv-receipt-v1"
+_IUT_NUMERICAL_ERROR_SCHEMA = "optimize-bounded-risk-numerical-error-receipt-v1"
+_IUT_NUMERICAL_ERROR_KEYS = frozenset({
+    "schema", "score_matrix_sha256", "score_map_sha256_by_route",
+    "absolute_error_scope", "epsilon_num", "score_reader_sha256",
+    "score_function_sha256", "iut_reducer_sha256", "review_receipt_sha256",
+})
 
 
 def _reject_duplicate_json_keys(pairs):
@@ -71,6 +79,65 @@ def read_json_object_snapshot(snapshot: SourceByteSnapshot, *, source_name: str)
     if not isinstance(document, dict):
         raise ValueError(f"JSON snapshot source root must be an object: {source_name}")
     return document
+
+
+def _read_iut_numerical_error_receipt(
+    snapshot: SourceByteSnapshot | None,
+    *,
+    expected_receipt_sha256: str,
+    score_matrix_sha256: str,
+    score_map_sha256_by_route: dict[str, str],
+    review_receipt_sha256: str,
+) -> dict[str, Any]:
+    """Validate a separately captured score-roundoff receipt for the D06 IUT.
+
+    This checks byte identity and declared bindings. It does not prove that
+    ``epsilon_num`` is a valid bound; that claim still needs independent review.
+    """
+    if not isinstance(snapshot, SourceByteSnapshot):
+        raise ValueError("D06 IUT requires a captured numerical-error receipt")
+    verification = verify_source_snapshot(
+        snapshot, {"numerical_error_receipt": expected_receipt_sha256},
+    )
+    if verification.get("status") != "verified":
+        raise ValueError("D06 IUT numerical-error receipt bytes are missing or hash-mismatched")
+    receipt = read_json_object_snapshot(
+        snapshot, source_name="numerical_error_receipt",
+    )
+    if set(receipt) != _IUT_NUMERICAL_ERROR_KEYS:
+        raise ValueError("D06 IUT numerical-error receipt has an unexpected field set")
+    if receipt.get("schema") != _IUT_NUMERICAL_ERROR_SCHEMA:
+        raise ValueError("D06 IUT numerical-error receipt schema is unsupported")
+    if receipt.get("score_matrix_sha256") != score_matrix_sha256:
+        raise ValueError("D06 IUT numerical-error receipt is not bound to the captured score matrix")
+    if receipt.get("score_map_sha256_by_route") != score_map_sha256_by_route:
+        raise ValueError("D06 IUT numerical-error receipt is not bound to all three frozen score maps")
+    if receipt.get("absolute_error_scope") != "each_arm_each_paired_macroblock_score":
+        raise ValueError("D06 IUT numerical-error receipt must bound every arm score in every block")
+    epsilon_num = receipt.get("epsilon_num")
+    if (not isinstance(epsilon_num, (int, float)) or isinstance(epsilon_num, bool)
+            or not np.isfinite(epsilon_num) or epsilon_num < 0):
+        raise ValueError("D06 IUT epsilon_num must be finite and nonnegative")
+    current_reader_sha = sha256(Path(__file__).read_bytes()).hexdigest()
+    current_score_function_sha = sha256(
+        Path(__file__).with_name("bounded_block_risk.py").read_bytes()
+    ).hexdigest()
+    if receipt.get("score_reader_sha256") != current_reader_sha:
+        raise ValueError("D06 IUT numerical-error receipt names a different score reader")
+    if receipt.get("score_function_sha256") != current_score_function_sha:
+        raise ValueError("D06 IUT numerical-error receipt names a different score function")
+    current_iut_reducer_sha = sha256(
+        Path(__file__).with_name("bounded_block_risk_iut.py").read_bytes()
+    ).hexdigest()
+    if receipt.get("iut_reducer_sha256") != current_iut_reducer_sha:
+        raise ValueError("D06 IUT numerical-error receipt names a different IUT reducer")
+    if receipt.get("review_receipt_sha256") != review_receipt_sha256:
+        raise ValueError("D06 IUT numerical-error receipt is not bound to the paired-path review")
+    return {
+        "sha256": expected_receipt_sha256,
+        "epsilon_num": float(epsilon_num),
+        "source_verification": verification,
+    }
 
 
 def _abstention(status: str, reason: str, split_id: object, *,
@@ -295,6 +362,7 @@ def read_bounded_block_risk_snapshot(
         "times": list(TIMES),
         "block_ids": block_ids.astype(int).tolist(),
         "block_scores": scores.tolist(),
+        "arm_failure_mask": failures.tolist(),
         "block_scores_sha256": score_matrix_sha256,
         "arm_failure_counts": failure_counts,
         "source_denominator": {
@@ -538,6 +606,7 @@ def apply_bounded_block_risk_snapshot_gate(
     required_source_hashes_by_envelope: object,
     source_snapshots_by_envelope: object,
     method: str = "corrected_markov_pseudo_gap_bernstein",
+    decision_mode: str = "simultaneous",
 ) -> dict[str, Any]:
     """Read paired q arrays, reconcile denominators, then call the D06 gate.
 
@@ -545,10 +614,13 @@ def apply_bounded_block_risk_snapshot_gate(
     identical block IDs/scores. The receipt macroblock and assigned-arm counts
     must equal the parser's observed counts. The downstream adapter still
     checks the independent evidence/source bytes and can advance only to
-    ``draft``; it does not certify the bound or its assumptions.
+    ``draft``; it does not certify the bound or its assumptions. ``decision_mode``
+    may select the separate decision-only IUT. Its numerical-error receipt is
+    part of every route's captured source snapshot and evidence hash.
     """
     from .evidence_adapter import (
-        _D06_ROUTES, _D06_SOURCE_KEYS, apply_optimize_bounded_block_risk_gate,
+        _D06_IUT_SOURCE_KEYS, _D06_ROUTES, _D06_SOURCE_KEYS,
+        apply_optimize_bounded_block_risk_gate,
     )
 
     stage = "statistical"
@@ -567,12 +639,19 @@ def apply_bounded_block_risk_snapshot_gate(
         run_state.abstain(stage, reason)
         result = {
             "status": "ABSTAIN_OPTIMIZE_D06_SNAPSHOT_READER",
+            "decision_mode": decision_mode,
             "reasons": [reason], "run_state": run_state.summary(),
             "certified": False, "physical_score": None,
         }
         if route_denominator is not None:
             result["reader_route_denominator"] = route_denominator
         return result
+
+    if decision_mode not in ("simultaneous", "iut"):
+        return abstain("D06 decision_mode must be 'simultaneous' or 'iut'")
+    required_source_keys = (
+        _D06_IUT_SOURCE_KEYS if decision_mode == "iut" else _D06_SOURCE_KEYS
+    )
 
     def reader_denominator(parsed: dict[str, dict[str, Any]]) -> dict[str, Any]:
         return {
@@ -598,7 +677,7 @@ def apply_bounded_block_risk_snapshot_gate(
     expected_shared_hashes = {}
     for route in _D06_ROUTES:
         hashes = required_source_hashes_by_envelope[route]
-        if not isinstance(hashes, dict) or set(hashes) != _D06_SOURCE_KEYS:
+        if not isinstance(hashes, dict) or set(hashes) != required_source_keys:
             return abstain(f"{route}: D06 source-hash map is incomplete or contains unexpected names")
     for name in ("manifest", "score_matrix", "block_chain_receipt",
                  "gamma_ps_receipt", "initial_law_tv_receipt", "budget_receipt"):
@@ -610,6 +689,14 @@ def apply_bounded_block_risk_snapshot_gate(
         if len(values) != 1:
             return abstain(f"D06 {name} source hash must be shared across all paired routes")
         expected_shared_hashes[name] = next(iter(values))
+    if decision_mode == "iut":
+        values = {
+            required_source_hashes_by_envelope[route].get("numerical_error_receipt")
+            for route in _D06_ROUTES
+        }
+        if len(values) != 1:
+            return abstain("D06 IUT numerical-error receipt hash must be shared across all paired routes")
+        expected_shared_hashes["numerical_error_receipt"] = next(iter(values))
 
     dependence_records = {}
     for route in _D06_ROUTES:
@@ -705,7 +792,76 @@ def apply_bounded_block_risk_snapshot_gate(
         return abstain("D06 receipt denominators do not match the parsed paired matrix and arm failures")
 
     decision = reference["decision"]
-    if decision.get("status") != "CONDITIONAL_MARKOV_PASS_BOTH_COMPARISONS":
+    iut_decision = None
+    numerical_error_receipt = None
+    if decision_mode == "iut":
+        common_review_hashes = {
+            required_source_hashes_by_envelope[route]["review_receipt"]
+            for route in _D06_ROUTES
+        }
+        if len(common_review_hashes) != 1:
+            return abstain("D06 IUT requires one shared review receipt for its numerical-error bound")
+        score_map_hashes = {
+            route: required_source_hashes_by_envelope[route]["score_map"]
+            for route in _D06_ROUTES
+        }
+        try:
+            numerical_error_receipt = _read_iut_numerical_error_receipt(
+                source_snapshots_by_envelope[_D06_ROUTES[0]],
+                expected_receipt_sha256=expected_shared_hashes["numerical_error_receipt"],
+                score_matrix_sha256=reference["source_sha256"],
+                score_map_sha256_by_route=score_map_hashes,
+                review_receipt_sha256=next(iter(common_review_hashes)),
+            )
+            block_ids_by_arm = np.repeat(
+                np.asarray(reference["block_ids"], dtype=np.int64)[:, None],
+                len(ARMS), axis=1,
+            )
+            iut_decision = bounded_block_risk_iut_decision(
+                reference["block_scores"],
+                block_ids_by_arm=block_ids_by_arm,
+                gamma_ps_lower=receipt_params["gamma_ps_lower"],
+                tv_bound_after_burn_in=receipt_params["tv_bound_after_burn_in"],
+                burn_in_blocks=receipt_params["burn_in_blocks"],
+                epsilon_num=numerical_error_receipt["epsilon_num"],
+                numerical_error_receipt_sha256=numerical_error_receipt["sha256"],
+                arm_failure_mask=reference["arm_failure_mask"],
+            )
+        except (TypeError, ValueError, OverflowError, FloatingPointError) as exc:
+            result = abstain(
+                f"D06 IUT numerical-error receipt or reducer rejected input: {type(exc).__name__}: {exc}",
+                route_denominator=reader_denominator(parsed),
+            )
+            result["numerical_error_receipt_denominator"] = {
+                "planned": 1, "valid": 0, "failed": 1, "abstained": 0,
+            }
+            return result
+        if numerical_error_receipt["source_verification"].get("status") != "verified":
+            result = abstain("D06 IUT numerical-error receipt byte verification failed")
+            result["numerical_error_receipt_denominator"] = {
+                "planned": 1, "valid": 0, "failed": 1, "abstained": 0,
+            }
+            return result
+        if iut_decision.get("status") != "CONDITIONAL_IUT_JOINT_PASS":
+            result = abstain(
+                "D06 IUT did not pass the positive-denominator witness and both fixed contrasts",
+                route_denominator=reader_denominator(parsed),
+            )
+            result["reader_decision"] = iut_decision
+            result["reader_simultaneous_decision"] = decision
+            result["reader_summary"] = _reader_summary(parsed)
+            result["markov_receipt_denominator"] = markov_receipt_denominator
+            result["numerical_error_receipt"] = {
+                "sha256": numerical_error_receipt["sha256"],
+                "epsilon_num": numerical_error_receipt["epsilon_num"],
+                "source_verification": numerical_error_receipt["source_verification"],
+                "scientific_validity": "requires independent review; hash binding alone is not a numerical proof",
+            }
+            result["numerical_error_receipt_denominator"] = {
+                "planned": 1, "valid": 1, "failed": 0, "abstained": 0,
+            }
+            return result
+    elif decision.get("status") != "CONDITIONAL_MARKOV_PASS_BOTH_COMPARISONS":
         result = abstain(
             "D06 bounded-risk reader did not pass both selected effect thresholds and the positive denominator gate",
             route_denominator=reader_denominator(parsed),
@@ -720,8 +876,22 @@ def apply_bounded_block_risk_snapshot_gate(
         required_source_hashes_by_envelope=required_source_hashes_by_envelope,
         source_snapshots_by_envelope=source_snapshots_by_envelope,
         require_source_bytes=True,
+        decision_mode=decision_mode,
+        iut_decision=iut_decision,
     )
-    result["reader_decision"] = decision
+    result["reader_decision"] = iut_decision if iut_decision is not None else decision
+    if iut_decision is not None:
+        result["reader_simultaneous_decision"] = decision
+        result["numerical_error_receipt"] = {
+            "sha256": numerical_error_receipt["sha256"],
+            "epsilon_num": numerical_error_receipt["epsilon_num"],
+            "source_verification": numerical_error_receipt["source_verification"],
+            "scientific_validity": "requires independent review; hash binding alone is not a numerical proof",
+        }
+        result["numerical_error_receipt_denominator"] = {
+            "planned": 1, "valid": 1, "failed": 0, "abstained": 0,
+        }
     result["reader_summary"] = _reader_summary(parsed)
     result["markov_receipt_denominator"] = markov_receipt_denominator
+    result["decision_mode"] = decision_mode
     return result
