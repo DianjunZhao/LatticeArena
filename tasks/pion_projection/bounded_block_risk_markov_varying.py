@@ -177,6 +177,8 @@ def _markov_time_varying_score_lcb_core(
     initial_law_mode: str,
     burn_in_blocks: int,
     initial_law_tv_bound: float,
+    initial_law_tv_scope: str,
+    whole_path_tv_receipt_sha256: str | None,
     anchor_score_shift_bound: float,
     initial_law_receipt_sha256: str,
     anchor_shift_receipt_sha256: str,
@@ -220,6 +222,25 @@ def _markov_time_varying_score_lcb_core(
     if (not isinstance(initial_law_mode, str)
             or initial_law_mode not in {"stationary", "post_burn_in_tv"}):
         raise ValueError("initial_law_mode must be stationary or post_burn_in_tv")
+    if (not isinstance(initial_law_tv_scope, str)
+            or initial_law_tv_scope not in {"per_endpoint", "shared_full_path"}):
+        raise ValueError(
+            "initial_law_tv_scope must be per_endpoint or shared_full_path"
+        )
+    if whole_path_tv_receipt_sha256 is not None and (
+            not isinstance(whole_path_tv_receipt_sha256, str)
+            or len(whole_path_tv_receipt_sha256) != 64
+            or any(char not in "0123456789abcdef"
+                   for char in whole_path_tv_receipt_sha256)):
+        raise ValueError("whole_path_tv_receipt_sha256 must be SHA-256 hex")
+    if initial_law_tv_scope == "shared_full_path" and (
+            not isinstance(whole_path_tv_receipt_sha256, str)
+            or len(whole_path_tv_receipt_sha256) != 64
+            or any(char not in "0123456789abcdef"
+                   for char in whole_path_tv_receipt_sha256)):
+        raise ValueError(
+            "shared_full_path TV scope requires a SHA-256 whole-path receipt"
+        )
     burn_in_blocks = (burn_in_blocks if isinstance(burn_in_blocks, int)
                       and not isinstance(burn_in_blocks, bool) else -1)
     if burn_in_blocks < 0:
@@ -232,16 +253,21 @@ def _markov_time_varying_score_lcb_core(
 
     planned = int(values.size)
     family = _positive_integer(family, "family")
+    tv_event_multiplier = 1 if initial_law_tv_scope == "shared_full_path" else family
     try:
         family_tv_cost = (0.0 if initial_law_tv_bound == 0
-                          else family * float(initial_law_tv_bound))
+                          else tv_event_multiplier * float(initial_law_tv_bound))
     except OverflowError:
         family_tv_cost = math.inf
+    tv_cost_label = (
+        "family * initial_law_tv_bound"
+        if initial_law_tv_scope == "per_endpoint" else "TV probability cost"
+    )
     if not math.isfinite(family_tv_cost) or family_tv_cost >= float(alpha_score):
-        raise ValueError("family * initial_law_tv_bound must be smaller than alpha_score")
+        raise ValueError(f"{tv_cost_label} must be smaller than alpha_score")
     stationary_alpha = float(alpha_score) - family_tv_cost
     if not math.isfinite(stationary_alpha) or stationary_alpha <= 0:
-        raise ValueError("family * initial_law_tv_bound must be smaller than alpha_score")
+        raise ValueError(f"{tv_cost_label} must be smaller than alpha_score")
     radius_details = radius_builder(planned, family, stationary_alpha)
 
     scores = np.full(planned, -1.0, dtype=float)
@@ -273,6 +299,8 @@ def _markov_time_varying_score_lcb_core(
         "planned_mean": None if valid_count == 0 else float(scores.mean()),
         "radius": radius_details["radius"],
         "initial_law_tv_bound": float(initial_law_tv_bound),
+        "initial_law_tv_scope": initial_law_tv_scope,
+        "whole_path_tv_receipt_sha256": whole_path_tv_receipt_sha256,
         "initial_law_mode": initial_law_mode,
         "burn_in_blocks": burn_in_blocks,
         "initial_law_receipt_sha256": initial_law_receipt_sha256,
@@ -321,8 +349,16 @@ def markov_time_varying_score_lcb(
     gamma_ps_lower_receipt_sha256: str,
     variance_receipt_sha256: str,
     k_ps_receipt_sha256: str,
+    initial_law_tv_scope: str = "per_endpoint",
+    whole_path_tv_receipt_sha256: str | None = None,
 ) -> dict:
-    """Compute a conditional LCB using reviewed ``k_ps`` and class variances."""
+    """Compute a conditional LCB using reviewed ``k_ps`` and class variances.
+
+    ``shared_full_path`` pays the initial-law TV bound once for the union of
+    endpoint events, but requires a receipt binding every fixed endpoint score
+    to the same complete scored path. The finite-plan mean-shift penalty stays
+    ``2*TV`` under either scope.
+    """
     def radius_builder(blocks: int, family: int, alpha: float) -> dict:
         return time_varying_markov_radius(
             blocks=blocks,
@@ -344,6 +380,8 @@ def markov_time_varying_score_lcb(
         initial_law_mode=initial_law_mode,
         burn_in_blocks=burn_in_blocks,
         initial_law_tv_bound=initial_law_tv_bound,
+        initial_law_tv_scope=initial_law_tv_scope,
+        whole_path_tv_receipt_sha256=whole_path_tv_receipt_sha256,
         anchor_score_shift_bound=anchor_score_shift_bound,
         initial_law_receipt_sha256=initial_law_receipt_sha256,
         anchor_shift_receipt_sha256=anchor_shift_receipt_sha256,
@@ -357,7 +395,7 @@ def markov_time_varying_score_lcb(
         },
         dependence_method="markov_time_varying_bernstein_eq_3_26",
         lcb_scope=("conditional on reviewed score schedule, chain/gap, residue variance, "
-                   "initial-law TV, and anchor-shift assumptions"),
+                   "initial-law TV scope/receipt, and anchor-shift assumptions"),
         radius_builder=radius_builder,
     )
 
@@ -381,12 +419,16 @@ def markov_time_varying_score_lcb_from_gap_bound(
     initial_law_receipt_sha256: str,
     anchor_shift_receipt_sha256: str,
     score_schedule_receipt_sha256: str,
+    initial_law_tv_scope: str = "per_endpoint",
+    whole_path_tv_receipt_sha256: str | None = None,
 ) -> dict:
     """Compute a conditional LCB from a gap bound and ``f_i in [-1, 1]``.
 
     This route removes the exact maximizing-index and residue-variance
     receipts, but still requires independent evidence for the pseudo-gap lower
     bound, chain conditions, score schedule, initial law, and anchor shift.
+    ``shared_full_path`` additionally requires a receipt binding all endpoint
+    events to one complete scored path; the mean-shift penalty remains ``2*TV``.
     """
     def radius_builder(blocks: int, family: int, alpha: float) -> dict:
         return time_varying_markov_radius_from_gap_bound(
@@ -407,6 +449,8 @@ def markov_time_varying_score_lcb_from_gap_bound(
         initial_law_mode=initial_law_mode,
         burn_in_blocks=burn_in_blocks,
         initial_law_tv_bound=initial_law_tv_bound,
+        initial_law_tv_scope=initial_law_tv_scope,
+        whole_path_tv_receipt_sha256=whole_path_tv_receipt_sha256,
         anchor_score_shift_bound=anchor_score_shift_bound,
         initial_law_receipt_sha256=initial_law_receipt_sha256,
         anchor_shift_receipt_sha256=anchor_shift_receipt_sha256,
@@ -418,6 +462,6 @@ def markov_time_varying_score_lcb_from_gap_bound(
         },
         dependence_method="markov_time_varying_support_gap_bernstein_eq_3_26",
         lcb_scope=("conditional on reviewed score schedule, support, pseudo-gap lower bound, "
-                   "chain assumptions, initial-law TV, and anchor-shift assumptions"),
+                   "chain assumptions, initial-law TV scope/receipt, and anchor-shift assumptions"),
         radius_builder=radius_builder,
     )

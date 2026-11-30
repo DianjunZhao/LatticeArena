@@ -118,6 +118,7 @@ def test_varying_lcb_uses_all_planned_scores_tv_and_anchor_shift():
     assert result["planned_mean"] == pytest.approx(expected_mean)
     assert result["radius"] == pytest.approx(radius)
     assert result["familywise_tv_cost"] == pytest.approx(0.01)
+    assert result["initial_law_tv_scope"] == "per_endpoint"
     assert result["stationary_alpha"] == pytest.approx(0.03)
     assert result["normalized_lower_bound"] == pytest.approx(
         expected_mean - radius - 0.01 - 0.03
@@ -128,6 +129,58 @@ def test_varying_lcb_uses_all_planned_scores_tv_and_anchor_shift():
     assert result["result_denominators"] == {
         "planned": 1, "valid": 1, "failed": 0, "abstained": 0,
     }
+
+
+def test_varying_lcb_can_pay_tv_once_for_one_receipted_complete_path():
+    args = {
+        **lcb_args(),
+        "initial_law_tv_scope": "shared_full_path",
+        "whole_path_tv_receipt_sha256": receipt("one-complete-scored-path"),
+    }
+    result = markov_time_varying_score_lcb(
+        [0.8, -0.1, np.nan, 0.5],
+        valid_blocks=np.array([True, True, False, True]),
+        **args,
+    )
+    expected_radius = time_varying_markov_radius(
+        blocks=4,
+        gamma_ps_lower=0.5,
+        k_ps=2,
+        variance_upper_by_residue=[1.0, 1.0],
+        family=2,
+        alpha_stationary=0.035,
+    )["radius"]
+    expected_mean = (0.8 - 0.1 - 1.0 + 0.5) / 4
+
+    assert result["initial_law_tv_scope"] == "shared_full_path"
+    assert result["whole_path_tv_receipt_sha256"] == args[
+        "whole_path_tv_receipt_sha256"
+    ]
+    assert result["familywise_tv_cost"] == pytest.approx(0.005)
+    assert result["stationary_alpha"] == pytest.approx(0.035)
+    assert result["initial_law_mean_shift_penalty"] == pytest.approx(0.01)
+    assert result["radius"] == pytest.approx(expected_radius)
+    assert result["normalized_lower_bound"] == pytest.approx(
+        expected_mean - expected_radius - 0.01 - 0.03,
+    )
+    assert result["physical_score"] is None and result["certified"] is False
+
+
+@pytest.mark.parametrize("scope, receipt_hash, message", [
+    ("shared_full_path", None, "requires a SHA-256 whole-path receipt"),
+    ("shared_full_path", "bad", "must be SHA-256 hex"),
+    ("invented", receipt("unused"), "must be per_endpoint or shared_full_path"),
+])
+def test_shared_path_tv_scope_requires_an_explicit_valid_receipt(scope, receipt_hash, message):
+    args = {
+        **lcb_args(),
+        "initial_law_tv_scope": scope,
+        "whole_path_tv_receipt_sha256": receipt_hash,
+    }
+    with pytest.raises(ValueError, match=message):
+        markov_time_varying_score_lcb(
+            [0.5, 0.7], valid_blocks=np.array([True, True]), **args,
+        )
 
 
 def test_varying_lcb_abstains_when_every_planned_block_fails():
