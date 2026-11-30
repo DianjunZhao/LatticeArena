@@ -6,6 +6,27 @@
 
 2026-11-28 跨任务复核补充：Pion 除 `m_eff(4)` 正两态谱不可识别性反例外，又构造出两组 ground mass 相差 `0.30`、振幅全正且在四个预选时间比值内约 `1.8e-15` 重合的周期谱；这仍只是方法反例，不是 Optimize 数据，也不替代其 D04 reference。Pion 另有仅在 per-unit positivity/质量上界成立时的充分污染阈值；Wilson F lane 的 24 个遗漏静态态重复面板显示固定 2×2 GLS delta 上界在该失配 toy 下 familywise 为 `0/24`。这些结论都不是 Optimize 的 reference 或 solver 数据，不能替代 D04 E-reference、D06 paired macroblocks 或 D11 SU(3) receipt。本轮不重跑已有 Optimize synthetic 网格；在新授权输入之前，不再用 seed-only 扩样来制造“推进”。
 
+### 2026-11-30 D06 两种 estimand 的事件计数与 D04/D11 理论边界
+
+本补充把两个并列风险 estimand 的多重性分开冻结，防止把研究合同中的 family_size=2 套到另一条推断器。
+
+**D06 原始风险比路线。**rho_SLSQP=R_SLSQP/R_W 与 rho_Cheb=R_Cheb/R_W 是两个单侧比较，因此 F=2、各自 alpha=0.025；既定 block-length hull 与 r_star=10/9 保持不变。已知 synthetic AR(1) screen 显示 percentile hull 欠覆盖，故这条路线仍 UNCERTIFIED，不得以 bootstrap draw 数多或 reducer 通过改判校准成功。
+
+**D06 bounded block-risk 路线。**这是独立 estimand，不改写原风险比。每个 planned macroblock/arm 用四个时间点 t=2,3,4,5 的 X_bθ=mean_t min((q_bθ(t)-1)^2,1)；明确 solver failure 的 assigned arm 记最大损失 1 并留在分母。F=2 仍表示两个 comparator（同预算 SLSQP、degree-4 Chebyshev），但 Markov 决策需同时控制 B=F+1=3 个事件：共享 W 风险均值的下界大于 0，以及两项 E[X_c-(10/9)X_W] 的下界大于 0。IID 条件路线每事件使用 0.05/3；Markov 路线对同一完整路径的联合事件先付一次 TV，再按 (0.05-TV)/3 分配三个 concentration tails。当前 helper 已实现这三个事件与一次 TV 项；风险比 JSON 中的 F=2/.025 不适用于该 helper。
+
+二者若将来都能触发确认性声明，必须在打开确认数据前预定主次 gatekeeping，或把 0.05 再在两 estimand 间共同分配；不能分别按 alpha=0.05 计算后挑可发布的一条。流程图应分别画：两项 ratio lower bounds + 风险比欠覆盖门；以及 shared positive-W denominator + 两个 bounded contrasts + TV/3 alpha 分账。图表保留三臂完整 paired-block 分母、失败/弃权、setup/training/solve/inference/I/O/recovery 全成本和 planned/valid/failed/abstained。
+
+**D04 reference 的可证范围。**candidate-blind E-chain、PP-even/A4P-odd 联合拟合、冻结窗口/协方差与质量门保持合同默认。25% covariance shrinkage、正则化 Hessian 或近似 chi-square p-value 本身不证明有限样本覆盖。若 null 下的均值协方差确知且高斯模型成立，可对正确 rank/dof 的 whitened quadratic form 用精确 chi-square 校准；否则须用经独立依赖结构审查的 calibration/依赖感知 bootstrap 或有效同时均值置信集合反演。新图应画六个窗口/态数拟合、paired shift、GOF 拒绝率校准曲线、拟合失败和完整 outer/inner 分母。没有 E-chain 原始 bytes 与有效校准时 D04 不出 reference pass，也不能据此运行确认性风险比。
+
+**D11 degree-4 strong baseline 的可审计理论合同。**对周期空间平移 T_i 为酉算符，
+$$
+-H=\sum_{i=1}^3 (2I-T_i-T_i^\dagger),\qquad
+\langle\psi,-H\psi\rangle=\sum_i\|(T_i-I)\psi\|^2\le12\|\psi\|^2,
+$$
+所以 H 的数学谱域为 [-12,0]，y=I+H/12∈[0,1]。Bernstein 形式 P4(y)=sum_i b_i C(4,i)y^i(1-y)^(4-i)，配合 0<=b0<=...<=b4=1，给出 0<=P4<=1、P4'(y)>=0 和 P4(1)=1。G=I+0.10 sum_i(T_i+T_i^dagger)=1.6I+0.1H，故其谱在 [0.4,1.6]，共同 sandwich G²P4(H)G² 半正定且范数不超过 1.6^4=6.5536；只有实际存在 H=0 mode 时才达到端点值。该谱证明只需 U(3) unitarity，物理生产仍须独立 SU(3) provenance/determinant receipt。160-call cap 应在实际 RunSpec 中逐项计 objective、gradient、finite-difference、restart 与 failure-recovery 工作；CPU optimizer 的调用计数不能代替 walltime。诊断图给出谱响应、dense/matrix-free 对照、unitarity/determinant residual、跨臂公平成本和 failed-run denominator。没有受审 source/operator receipt 与真实成本账本仍维持 NOT_READY/UNCERTIFIED、physical_score=null、sealed inputs closed。
+
+下一步不是新增合成 seed 扫描，而是按各段的源字节/校准 receipt 门逐项收齐；方法分账图和上述文字流可先交付为诊断，不能替代真实 reference、paired solver package 或独立审阅。
+
 ### 2026-11-28 D06 有界风险输入的实数与范围 fail-closed 补齐
 
 检查 D06 两个 risk-decision 入口时发现，它们把调用者提供的矩阵直接 `np.asarray(..., dtype=float64)`。NumPy 会对复数发出 warning 后静默丢弃虚部；超出 float64 的 Python 大整数会向外抛 `OverflowError`；字符串和布尔也会被隐式转成看似有效的风险值。现让 iid empirical-Bernstein 与 Markov pseudo-gap 两路共用严格实数数值数组转换：只接受整数/浮点数组，显式拒绝 complex、object/string、bool 与不可表示形状/转换；之后再由原有 `[0,1]` 有界性检查挡住非有限、负数或超界值。q→bounded-loss 映射本身未改，solver failure 仍必须显式标记并计最大损失 1。
