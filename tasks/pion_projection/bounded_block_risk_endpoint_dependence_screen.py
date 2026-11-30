@@ -354,6 +354,7 @@ def _production_parity(*, blocks: int, seed: int) -> dict[str, Any]:
             valid_blocks=valid,
             target_interval=interval,
             prediction_domain=DOMAIN,
+            target_domain_policy="coverage_interval_subset_of_domain",
             score_scale_R=SCALE_R,
             gamma_ps_lower=GAMMA_PS,
             alpha_score=ALPHA_SCORE,

@@ -19,6 +19,7 @@ def _call(reference, candidate, valid, target_interval, **overrides):
         valid_blocks=valid,
         target_interval=target_interval,
         prediction_domain=[0.1, 3.0],
+        target_domain_policy="external_mstar_domain_receipt",
         score_scale_R=2.9,
         gamma_ps_lower=0.5,
         alpha_score=0.04,
@@ -134,6 +135,36 @@ def test_empty_target_domain_intersection_abstains():
     assert result["status"] == "ABSTAIN_TARGET_SET_DISJOINT_FROM_DOMAIN"
     assert result["target_set_intersection"] is None
     assert result["result_denominators"]["abstained"] == 3
+
+
+def test_coverage_interval_route_requires_full_containment_and_implies_target_support():
+    reference = np.full((8, 3), 1.0)
+    candidate = np.full((8, 3), 2.0)
+    valid = np.ones(8, dtype=bool)
+    kwargs = {"target_domain_policy": "coverage_interval_subset_of_domain"}
+
+    contained = _call(reference, candidate, valid, [0.2, 2.8], **kwargs)
+    assert contained["status"] == "CONDITIONAL_ENDPOINT_UNIFORM_BOUND_ONLY"
+    assert contained["target_interval_contained_in_domain"] is True
+    assert any("coverage event implies" in item for item in contained["assumptions"])
+    assert contained["target_set_intersection"] == [0.2, 2.8]
+
+    for interval in ([2.9, 3.1], [3.1, 4.0]):
+        result = _call(reference, candidate, valid, interval, **kwargs)
+        assert result["status"] == "ABSTAIN_TARGET_SET_NOT_CONTAINED_IN_DOMAIN"
+        assert result["target_interval_contained_in_domain"] is False
+        assert result["result_denominators"] == {
+            "planned": 3, "valid": 0, "failed": 0, "abstained": 3,
+        }
+        assert result["comparisons"] == []
+
+
+def test_target_domain_policy_must_be_explicit_and_recognized():
+    reference = np.full((4, 3), 1.0)
+    candidate = np.full((4, 3), 2.0)
+    valid = np.ones(4, dtype=bool)
+    with pytest.raises(ValueError, match="target_domain_policy"):
+        _call(reference, candidate, valid, [1.0, 2.0], target_domain_policy="silent_clip")
 
 
 def test_invalid_support_and_tv_budget_fail_closed():

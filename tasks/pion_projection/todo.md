@@ -1002,3 +1002,13 @@ E0 in [acosh(max(1,r_L-s_U)), acosh(r_U)]
 要求所有 `C4` 下界严格正、`r_L≥1`、moment box 与正谱可行；空可行集只触发 abstain，只有覆盖、模型和优化都能证明时才可作 GOF rejection。这里 `eta` 是**同一 t=4 正谱归一化下**可审计的 ground-weight floor，不是拟合振幅点估计。它可替代“全激发态质量上界/逐态最小 gap”这一类依赖，但仍要有同时 feature mean box 的支持或尾界、真实链覆盖与 overlap 收据；所得区间仅识别同一 anchor ensemble 的 PP ground mass，到独立 E-chain PP/A4P `m*` 的 bridge 仍须另审。若无法给 `eta`，回退到现有 `[0, acosh(r_U)]` 宽集合，不硬收窄。图画 `r_L/r_U`、`v_U`、`eta` 和 ground-mass identified interval，旁边标记 `C/R=0.01` 与目标区间宽度。
 
 **无确定性 feature support 时的尾矩备选。**若原 feature `Y` 不能证明有界，预先固定 `C_tau(Y)=clip(Y,−tau,tau)` 并有独立可审的 `E|Y|^p≤M_p`（`p>1`），则 `|E Y−E C_tau(Y)|≤M_p tau^(1−p)(p−1)^(p−1)/p^p`。可对有界截断 feature 建 Markov confidence box，再按该 bias 展宽后进入正谱识别集；`M_p`、`p`、`tau` 必须事前冻结，不能由样本最大值推断。文字/图诊断为 `tau -> bounded-chain radius + tail-bias -> C2…C6 moment box -> overlap-floor spectrum interval -> independent E-reference bridge`；没有尾矩收据则拒绝该路线。
+
+### 2026-11-30 overlap-floor 与 target-domain 的 CPU reader 落地
+
+将上面的两条可选数学路径实现为 fail-closed CPU reducers。`endpoint_uniform_markov_score_lcb(...)` 升至 v2，要求调用者明确选择 `external_mstar_domain_receipt` 或 `coverage_interval_subset_of_domain`；第二种策略只有在完整 target interval `A*` 包含于固定 `D` 时才计算，部分越界或完全脱域均以 `ABSTAIN_TARGET_SET_NOT_CONTAINED_IN_DOMAIN` 返回，禁止裁切后继续。依赖 screen 改用完整包含策略；旧历史 snapshot 不重写。
+
+`propagate_ground_mass_second_moment_interval(...)` 和五维 Markov-box adapter 接入 `C_fold_2…C_fold_6`，按 `r=E[cosh E]`、`v=E[cosh² E]` 传播同一 `t=4` 正谱权重下的 ground-overlap floor。reader 会将宽矩间隔与物理约束 `r≥1,v≥1` 求交；当 raw `r_L<1` 时不因低置信下界便直接拒绝。浮点 log-moment gap 增加保守 roundoff inflation，避免把极小正方差当作零并虚增 ground-mass 下界。它只输出 same-ensemble PP ground-mass identified interval；`eta`、联合 C2–C6 coverage 和独立 E-reference bridge 仍是调用方假设/缺项，不设 `certified` 或 `physical_score`。
+
+数值文字流：`固定同链 C2…C6 features + 同时 Markov mean box -> r/v box 与 r≥1 物理锥 -> reviewed eta 的方差不等式 -> PP ground-mass interval -> independent PP/A4P E-reference bridge（未闭合则不评分）`。target-domain 文字流：`固定 D 与完整 A* -> A*⊆D ? -> 是：沿既有 2F 端点 LCB 插值；否：全比较集合 abstain -> union-bound coverage/status`。定向 CPU 回归 **15 passed**（spectral interval + endpoint Markov）；PR #5 全套 CPU 回归 **363 passed**，`git diff --check` 通过；测试只验证解析 two-state spectrum、弱 overlap floor 的包含性/区间变宽、宽 box 的物理锥求交、空正谱集合拒绝、冻结 C2…C6 顺序和 target-domain 越界弃权。
+
+下一步只接获准 open snapshot：锁定 C2…C6 的 per-configuration feature/source bytes、逐 feature deterministic support 或事前尾矩 receipts、独立可审的 `eta` overlap floor 与该 anchor chain 的 gap/TV；随后由同一 snapshot 构建联合 Markov mean box。另需独立 E-chain PP/A4P `m_star` bridge 与 common-bias `C`。没有这些 receipts 时，此 reader 的数学候选不会给出可用物理分数；Pion 继续 `NOT_READY/UNCERTIFIED`、物理分母 `0/0/0/0`、`physical_score=null`，sealed inputs closed。

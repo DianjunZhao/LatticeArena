@@ -61,6 +61,7 @@ def endpoint_uniform_markov_score_lcb(
     valid_blocks: object,
     target_interval: object,
     prediction_domain: object,
+    target_domain_policy: str,
     score_scale_R: float,
     gamma_ps_lower: float,
     alpha_score: float,
@@ -86,7 +87,10 @@ def endpoint_uniform_markov_score_lcb(
     the fixed prediction domain. Its width must be no greater than R, so the
     normalized squared-error contrast is in [-1,1] and clipping is inactive.
     Failed blocks remain -1. The two fixed endpoint bounds for each comparison
-    use one simultaneous family of size 2F.
+    use one simultaneous family of size 2F. ``target_domain_policy`` makes
+    explicit whether the caller relies on an external proof that the true
+    target lies in the domain or uses coverage of a wholly contained random
+    target interval to imply that fact.
 
     Hashes are syntax-checked identifiers only. This helper does not validate
     target-set coverage, source authority, chain assumptions, or physics, and
@@ -111,6 +115,14 @@ def endpoint_uniform_markov_score_lcb(
     target_lower, target_upper = _interval(
         target_interval, name="target_interval",
     )
+    if target_domain_policy not in {
+        "external_mstar_domain_receipt",
+        "coverage_interval_subset_of_domain",
+    }:
+        raise ValueError(
+            "target_domain_policy must be external_mstar_domain_receipt or "
+            "coverage_interval_subset_of_domain"
+        )
     threshold_value = as_finite_real(threshold, name="threshold")
     domain_lower, domain_upper = _interval(
         prediction_domain, name="prediction_domain",
@@ -196,6 +208,13 @@ def endpoint_uniform_markov_score_lcb(
         max(target_lower, domain_lower),
         min(target_upper, domain_upper),
     )
+    target_interval_contained = (
+        target_lower >= domain_lower and target_upper <= domain_upper
+    )
+    target_domain_failure = (
+        target_domain_policy == "coverage_interval_subset_of_domain"
+        and not target_interval_contained
+    )
     block_counts = {
         "planned_blocks": int(n_blocks),
         "valid_blocks": int(valid.sum()),
@@ -205,6 +224,9 @@ def endpoint_uniform_markov_score_lcb(
     if not np.any(valid):
         status = "ABSTAIN_NO_VALID_BLOCKS"
         comparison_rows: list[dict[str, Any]] = []
+    elif target_domain_failure:
+        status = "ABSTAIN_TARGET_SET_NOT_CONTAINED_IN_DOMAIN"
+        comparison_rows = []
     elif intersection[0] > intersection[1]:
         status = "ABSTAIN_TARGET_SET_DISJOINT_FROM_DOMAIN"
         comparison_rows = []
@@ -240,8 +262,26 @@ def endpoint_uniform_markov_score_lcb(
     }
     familywise_tv_cost = family * float(initial_law_tv_bound)
     stationary_familywise_alpha = float(alpha_score) - familywise_tv_cost
+    assumptions = [
+        "the target interval has marginal coverage at least 1-alpha_anchor",
+        "valid predictions and the fixed failure mask do not depend on the target argument",
+        "Markov-chain, pseudo-gap, initial-law TV, and score-schedule receipts apply",
+        "any anchor score-shift bound holds uniformly over the fixed domain",
+        "all comparisons are fixed before confirmation evaluation",
+        "receipt hashes identify evidence only and are not authenticated here",
+    ]
+    if target_domain_policy == "coverage_interval_subset_of_domain":
+        assumptions.insert(
+            0,
+            "the complete target interval is contained in the fixed prediction domain, so its marginal coverage event implies the true target lies in that domain",
+        )
+    else:
+        assumptions.insert(
+            0,
+            "an external reviewed receipt establishes that the true common target lies in the fixed prediction domain",
+        )
     return {
-        "schema": "pion-bounded-block-risk-endpoint-markov-v1",
+        "schema": "pion-bounded-block-risk-endpoint-markov-v2",
         "status": status,
         "estimand": "expected bounded block-risk uniformly over a common target set",
         "score_definition": (
@@ -250,6 +290,8 @@ def endpoint_uniform_markov_score_lcb(
         ),
         "fixed_prediction_domain": [domain_lower, domain_upper],
         "target_interval": [target_lower, target_upper],
+        "target_domain_policy": target_domain_policy,
+        "target_interval_contained_in_domain": target_interval_contained,
         "target_set_intersection": (
             None if intersection[0] > intersection[1] else list(intersection)
         ),
@@ -276,21 +318,17 @@ def endpoint_uniform_markov_score_lcb(
         "data_access": "none",
         "block_denominators": block_counts,
         "result_denominators": result_denominators,
-        "assumptions": [
-            "the true common target lies in the externally justified fixed prediction domain",
-            "the target interval has marginal coverage at least 1-alpha_anchor",
-            "valid predictions and the fixed failure mask do not depend on the target argument",
-            "Markov-chain, pseudo-gap, initial-law TV, and score-schedule receipts apply",
-            "any anchor score-shift bound holds uniformly over the fixed domain",
-            "all comparisons are fixed before confirmation evaluation",
-            "receipt hashes identify evidence only and are not authenticated here",
-        ],
+        "assumptions": assumptions,
         "text_flow": [
             "freeze prediction domain and planned failure mask",
             "compute two fixed endpoint score vectors for every comparison",
             "apply Markov LCBs with simultaneous family size 2F",
             "interpolate the endpoint LCBs over the entire fixed domain",
-            "intersect the marginally covering target interval with the domain",
+            (
+                "require the full marginally covering target interval to lie in the domain"
+                if target_domain_policy == "coverage_interval_subset_of_domain"
+                else "intersect the marginally covering target interval with the domain after an external m_star-in-domain receipt"
+            ),
             "take the minimum interpolated LCB at the intersection endpoints",
             "combine score and target-set events by a union bound; retain conditional status",
         ],
