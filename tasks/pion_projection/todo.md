@@ -865,3 +865,17 @@ separate stationary Markov chain (N=16,384) -> exact target grid + support-gap s
 为排除“数据只是不在仓库树内”的可能，重新检查任务规格明确列出的 `/data/jinchen/ensembles/S16T16`；当前执行环境回报 `exists=false`、`is_dir=false`。规格所列的忽略目录 `.cache/pion_projection/propagators/` 在 PR #5 checkout 也不存在。没有打开任何数据文件或 sealed split；task spec 所称的 50 个配置因此当前不可读，不能拿归档 summary 反推逐配置 anchor scalar、独立链 gap/TV 或 `C` bridge。针对 `S16T16` / Wilson `β=6.0` / `κ=0.14` 的公开数据搜索未找到可用的同规格原始 package；不以其他系综或合成数组替代。
 
 文字结论：`任务规格指定的 S16T16 路径 -> 当前 host 不存在；propagator cache -> 不存在；归档图文 -> 只有历史诊断 -> 不运行真实 anchor/reference -> 保持 ABSTAIN/NOT_READY`。因此 blocker 是 source bytes 当前不在环境中，而非尚未选择公式；Pion 的 Markov anchor、`a_t m_pi`、`R=2.9`、clip、`delta_star` 与误差预算默认值已冻结。继续工作的最小外部变化是把明确开放的 S16T16 development/calibration package 挂载到可读路径，或提供另一份同规格、明确开放的 immutable snapshot；sealed E/gap/validation/holdout/confirmation 仍不可读。
+
+### 2026-11-30 理论依赖收敛：路径块可继承链界，anchor common-bias 仍须实证/受限谱类
+
+本节补充现有合同的数学路线，没有读取 S16T16 或 sealed bytes，也没有把假设填成收据。
+
+**路径块依赖定理（score 与 anchor 分别应用）。**设 saved configuration 是齐次 Markov kernel `P` 的状态，平稳分布为 `pi`；把不重叠的 `L` 个连续状态固定组成路径块 `B_j=(X_(jL+1),...,X_((j+1)L))`，诱导块链为 `K_L`。路径首态的条件期望与末态投影给出精确范数关系 `||K_L^k-Pi_B||_2=||P^((k-1)L+1)-Pi||_2`，故 `gamma_ps(K_L)=sup_k{[1-||P^((k-1)L+1)-Pi||_2^2]/k}`。若实际 sampler 审核证明 `||P^m-Pi||_2<=beta<1`，取 `k=1+ceil((m-1)/L)`，即有 `gamma_ps(K_L)>=(1-beta^2)/k`。当前 `gamma_ps>=0.20` 可由同一实际 sampler 的 m-step 收缩证明加固定 path-block 映射导出，不必另估 score 序列的 Markov 转移矩阵；但配置间距、ESS、图或 toy gap 都不能提供这个证明。
+
+烧掉 `b` 个完整路径块后，首块 TV 与其首状态 TV 相等。若起始密度有已证界 `||d nu_0/d pi - 1||_2<=M`，则 `TV<=M/2 * beta^floor(bL/m)`；确定性冷起点通常没有有限 `M`，需另交 warm-start 或 uniform-mixing 证明。score map、candidate/训练参数和随机数方案须在独立评估前冻结；同链训练或跨块适应会改变条件初始律，需增广链后重证。文字流程：`实际 sampler P/pi -> m-step L2 收缩 -> 固定 nonoverlap path blocks(L) -> 推导 gamma_ps -> 将起始律 TV 映到首块 -> 现有 Bernstein gates`。
+
+**接入本任务合同。**score-chain 与 anchor-chain 是两个独立目标，分别提交 updater/平稳律/保存节奏、配置到路径块的固定映射与 SHA-256、`m,beta` 收缩证明、真实初始律及 burn-in/TV 推导；分别满足现有 `gamma_ps>=0.20`、score 的 `burn_in_blocks=8`、anchor 的 `burn_in_units=8`（收据须说明单位如何映射到配置/路径块）以及 `TV<=0.001`。证明哈希分别绑定到现有 `block_chain_receipt_sha256`、`gamma_ps_receipt_sha256`、`initial_law_tv_receipt_sha256`，不改阈值，也不把 score 链收据复用给 anchor 链。没有真实 `P/pi/contraction` 或初态证明仍须 `ABSTAIN`。
+
+**common-bias `C` 的条件性谱桥。**若 ensemble-mean PP correlator 有正周期谱 `C(t)=sum_n A_n cosh[m_n(8-t)]`，则 `r4=(C(3)+C(5))/(2C(4))=sum_n w_n cosh(m_n)`，其中 `w_n=A_n cosh(4m_n)/sum_j A_j cosh(4m_j)`，且 `m_eff(4)=acosh(r4)>=m_0`。若另有独立证明的全谱上界 `m_n<=M`，`M>m_0+delta`，以及 ground mass `m_0` 到目标的桥，则 excited fraction `f4=sum_(n>0)w_n` 满足 `f4<=[cosh(m_0+delta)-cosh(m_0)]/[cosh(M)-cosh(m_0)]` 时足以推出 `m_eff(4)-m_0<=delta`。这个式子只是 ensemble effective-mass 的条件界；拟合搜索区间 `[0.1,3]` 不是物理全谱上界，不能据此设 `M=3`。现有两组严格正谱在四时间特征上的差仅 `1.78e-15`、ground mass 却相差 `0.30`，已排除当前宽谱类下的普适小 `C`。此外，ensemble correlator 的非线性有效质量通常不等于逐配置 scalar 的均值；ensemble 正谱不自动给出每配置有界 map。因此 `C/R<=0.01` 仍须受限谱类包络或同快照 candidate-blind E-reference/anchor bridge，不能从 clipping、正谱性或 Markov 定理本身填数。
+
+**接手规则。**理论方案现在已冻结为“路径块提升”可用于现有依赖收据的推导、“正谱+全谱上界”可作条件性 anchor-bias 桥；真实输入依赖仍未闭合。先用获准 open snapshot 生成分开的 score/anchor chain receipts，再检查能否证明全谱 `M` 与 target correspondence；否则保持 `C` 未知并 `ABSTAIN`。planned/valid/failed/abstained 物理分母仍 `0/0/0/0`；Pion 维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
