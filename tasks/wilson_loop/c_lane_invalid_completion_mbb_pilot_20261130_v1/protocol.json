@@ -1,0 +1,61 @@
+{
+  "alpha": 0.025,
+  "block_lengths": [
+    2,
+    5,
+    10
+  ],
+  "bootstrap_draws_per_evaluable_panel_and_length": 10000,
+  "burn_in": 500,
+  "dgp": {
+    "near_zero_gaussian_ar1": {
+      "cross_feature_correlation": 0.15,
+      "means": [
+        0.015,
+        0.55,
+        0.5,
+        0.6
+      ],
+      "rho": 0.8,
+      "standard_deviations": [
+        0.04,
+        0.012,
+        0.012,
+        0.012
+      ]
+    },
+    "regular_gaussian_ar1": {
+      "cross_feature_correlation": 0.2,
+      "means": [
+        0.45,
+        0.55,
+        0.5,
+        0.6
+      ],
+      "rho": 0.55,
+      "standard_deviations": [
+        0.003,
+        0.003,
+        0.003,
+        0.003
+      ]
+    }
+  },
+  "halfwidth_gate": 0.02,
+  "injected_failure_fractions": [
+    0.0,
+    0.005,
+    0.01,
+    0.0125
+  ],
+  "invalid_fraction_gate": 0.01,
+  "n_configurations": 64,
+  "outer_denominators": "each scenario/method/mask has 120 planned panels partitioned into valid emitted intervals, failed nonpositive sample means, and abstained gate failures",
+  "outer_panels_per_scenario": 120,
+  "planned_outer_panels": 240,
+  "primary_comparison": "same MBB estimates, same nested injected-failure masks, valid-only linear quantiles vs planned order ranks with invalid=-infinity/+infinity",
+  "schema": "wilson-c-lane-invalid-completion-mbb-pilot-v1",
+  "scope": "CPU synthetic Markov AR(1) panels only; no Wilson raw loops, no sealed split, no GPU/QUDA",
+  "seed": 20261130201,
+  "status": "SYNTHETIC_SCREEN_NOT_A_CALIBRATION_CERTIFICATE"
+}
