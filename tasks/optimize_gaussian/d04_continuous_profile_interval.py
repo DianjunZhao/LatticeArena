@@ -1,0 +1,238 @@
+"""Interval lower bounds for small continuous D04 mass/nuisance boxes.
+
+This helper excludes individual rectangular boxes from the stored Hotelling
+ellipsoid. It deliberately does not claim a global mass-profile enclosure.
+"""
+from __future__ import annotations
+
+import math
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from tasks.optimize_gaussian import d04_raw_reference as reader
+from tasks.optimize_gaussian.d04_matrix_normal_hotelling import (
+    fit_known_row_covariance,
+    hotelling_cutoff_interval,
+)
+from tasks.optimize_gaussian.d04_hotelling_known_r_diagnostic import (
+    ALPHA,
+    PROFILE_SEED,
+    _draw_matrix_normal,
+)
+
+
+def synthetic_profile_region():
+    """Recreate the exact stored synthetic region used by the D04 report."""
+    truth_masses = np.array([0.31, 0.95])
+    design, labels = reader._design(truth_masses, nstates=2, tmin=2)
+    amplitudes = np.array([0.80, 0.08, 1.00, 0.12, 0.60, 0.05, 0.40, -0.03])
+    mean = design @ amplitudes
+    dimension, row_count, rho = len(mean), 64, 0.4
+    row_covariance = rho ** np.abs(np.subtract.outer(np.arange(row_count),
+                                                      np.arange(row_count)))
+    scales = np.maximum(0.08 * np.abs(mean), 0.0025)
+    correlation = 0.30 ** np.abs(np.subtract.outer(np.arange(dimension),
+                                                    np.arange(dimension)))
+    feature_covariance = scales[:, None] * correlation * scales[None, :]
+    sample = _draw_matrix_normal(
+        np.random.default_rng(PROFILE_SEED), 1, row_count, mean, rho,
+        feature_covariance,
+    )[0]
+    return fit_known_row_covariance(sample, row_covariance, alpha=ALPHA), labels
+
+
+def _exact_binary64(ctx: Any, value: float) -> Any:
+    numeric = float(value)
+    if not math.isfinite(numeric):
+        raise ValueError("stored interval-bound input must be finite")
+    numerator, denominator = numeric.as_integer_ratio()
+    return ctx.mpf(numerator) / denominator
+
+
+def _upper_float(value: Any) -> float:
+    return float(np.nextafter(float(value.b), math.inf))
+
+
+def _lower_float(value: Any) -> float:
+    return float(np.nextafter(float(value.a), -math.inf))
+
+
+def _design_interval(ctx: Any, box: tuple[float, float, float, float]) -> Any:
+    m0_lo, m0_hi, m1_lo, m1_hi = box
+    masses = [ctx.mpf([m0_lo, m0_hi]), ctx.mpf([m1_lo, m1_hi])]
+    result = [[ctx.mpf(0) for _ in range(8)] for _ in range(27)]
+    times_pp = range(2, 9)
+    times_a4p = range(2, 8)
+    row = 0
+    column = 0
+    for _channel in range(3):
+        for time in times_pp:
+            for state, mass in enumerate(masses):
+                result[row][column + state] = (
+                    ctx.exp(-mass * time) + ctx.exp(-mass * (16 - time))
+                )
+            row += 1
+        column += 2
+    for time in times_a4p:
+        for state, mass in enumerate(masses):
+            result[row][column + state] = (
+                ctx.exp(-mass * time) - ctx.exp(-mass * (16 - time))
+            )
+        row += 1
+    return ctx.matrix(result)
+
+
+def continuous_profile_box_lower_bound(
+    region: Any,
+    box: tuple[float, float, float, float],
+    *,
+    precision_dps: int = 60,
+) -> dict[str, Any]:
+    """Bound the profiled Hotelling Q below for every mass pair in one box.
+
+    The proof uses a fixed transform ``B`` from a binary64 Cholesky factor and
+    bounds its metric residual, interval exponential design variation, a
+    singular-value perturbation bound for the design column space, and the
+    interval inverse of the center Gram matrix. Binary64 outputs are expanded
+    by one ulp. A result only excludes this one box; callers must cover every
+    feasible box to make a global claim.
+    """
+    from mpmath.ctx_iv import MPIntervalContext
+
+    if not hasattr(region, "feature_scatter") or region.n_features != 27:
+        raise ValueError("continuous profile helper expects the D04 27-feature region")
+    if len(box) != 4 or not all(math.isfinite(float(x)) for x in box):
+        raise ValueError("box must be finite (m0_lo,m0_hi,m1_lo,m1_hi)")
+    m0_lo, m0_hi, m1_lo, m1_hi = map(float, box)
+    if (m0_lo < 0 or m1_lo < 0 or m0_lo > m0_hi or m1_lo > m1_hi
+            or m1_hi <= m0_lo + 0.08):
+        raise ValueError("box must intersect the ordered nonnegative mass domain")
+    if isinstance(precision_dps, bool) or not isinstance(precision_dps, int) or precision_dps < 40:
+        raise ValueError("precision_dps must be an integer of at least 40")
+
+    ctx = MPIntervalContext()
+    ctx.dps = precision_dps
+    scatter_float = np.asarray(region.feature_scatter, dtype=float)
+    lower = np.linalg.cholesky(scatter_float)
+    transform = np.linalg.solve(lower, np.eye(region.n_features))
+    b_iv = ctx.matrix([[_exact_binary64(ctx, value) for value in row]
+                       for row in transform])
+    scatter_iv = ctx.matrix([[_exact_binary64(ctx, value) for value in row]
+                             for row in scatter_float])
+    metric_error = b_iv * scatter_iv * b_iv.T - ctx.eye(region.n_features)
+    metric_norm_sq = ctx.mpf(0)
+    for row in range(region.n_features):
+        for column in range(region.n_features):
+            mag_upper = ctx.fabs(metric_error[row, column]).b
+            metric_norm_sq += mag_upper * mag_upper
+    metric_error_upper = ctx.sqrt(metric_norm_sq).b
+    if not bool(metric_error_upper < 1):
+        return {
+            "status": "UNRESOLVED_METRIC_TRANSFORM",
+            "quadratic_lower": 0.0,
+            "stored_cutoff": float(region.quadratic_cutoff),
+            "box": list(box),
+            "precision_dps": precision_dps,
+        }
+
+    center_masses = np.array([(m0_lo + m0_hi) / 2.0,
+                              (m1_lo + m1_hi) / 2.0])
+    center_design, labels = reader._design(center_masses, nstates=2, tmin=2)
+    expected_labels = [(channel, time) for channel in ("PP0", "PP1", "PP2")
+                       for time in range(2, 9)] + [
+                           ("A4P", time) for time in range(2, 8)
+                       ]
+    if labels != expected_labels:
+        raise ValueError("D04 profile feature order changed")
+    center_whitened = transform @ center_design
+    center_iv = ctx.matrix([[_exact_binary64(ctx, value) for value in row]
+                            for row in center_whitened])
+    gram_iv = center_iv.T * center_iv
+    try:
+        gram_inverse = gram_iv ** -1
+    except (ArithmeticError, ValueError, ZeroDivisionError):
+        return {
+            "status": "UNRESOLVED_CENTER_GRAM",
+            "quadratic_lower": 0.0,
+            "stored_cutoff": float(region.quadratic_cutoff),
+            "box": list(box),
+            "precision_dps": precision_dps,
+        }
+
+    inverse_frobenius_sq = ctx.mpf(0)
+    for row in range(8):
+        for column in range(8):
+            mag_upper = ctx.fabs(gram_inverse[row, column]).b
+            inverse_frobenius_sq += mag_upper * mag_upper
+    inverse_frobenius_upper = ctx.sqrt(inverse_frobenius_sq).b
+    sigma_min_lower = (1 / ctx.sqrt(inverse_frobenius_upper)).a
+
+    mean_vector_iv = ctx.matrix([_exact_binary64(ctx, value)
+                                 for value in region.mean])
+    center_vector = b_iv * mean_vector_iv
+    residual = center_vector - center_iv * (
+        gram_inverse * (center_iv.T * center_vector)
+    )
+    residual_lower_sq = ctx.mpf(0)
+    center_norm_upper_sq = ctx.mpf(0)
+    for index in range(region.n_features):
+        residual_min = ctx.fabs(residual[index]).a
+        residual_lower_sq += residual_min * residual_min
+        center_max = ctx.fabs(center_vector[index]).b
+        center_norm_upper_sq += center_max * center_max
+    residual_lower = ctx.sqrt(residual_lower_sq).a
+    center_norm_upper = ctx.sqrt(center_norm_upper_sq).b
+
+    design_box = _design_interval(ctx, (m0_lo, m0_hi, m1_lo, m1_hi))
+    whitened_box = b_iv * design_box
+    delta_frobenius_sq = ctx.mpf(0)
+    for row in range(region.n_features):
+        for column in range(8):
+            difference = whitened_box[row, column] - center_iv[row, column]
+            delta_upper = ctx.fabs(difference).b
+            delta_frobenius_sq += delta_upper * delta_upper
+    delta_upper = ctx.sqrt(delta_frobenius_sq).b
+
+    if not bool(delta_upper < sigma_min_lower):
+        projector_error_upper = ctx.mpf(1)
+        full_rank_certified = False
+    else:
+        ratio_upper = (2 * delta_upper / (sigma_min_lower - delta_upper)).b
+        projector_error_upper = (ctx.mpf(1) if not bool(ratio_upper < 1)
+                                 else ratio_upper)
+        full_rank_certified = True
+
+    residual_after_projection_lower = (
+        residual_lower - projector_error_upper * center_norm_upper
+    ).a
+    if not bool(residual_after_projection_lower > 0):
+        residual_after_projection_lower = ctx.mpf(0)
+    q_lower_interval = (
+        _exact_binary64(ctx, region.gls_information)
+        * residual_after_projection_lower**2
+        / (1 + metric_error_upper)
+    )
+    q_lower = max(0.0, _lower_float(q_lower_interval))
+    cutoff = hotelling_cutoff_interval(
+        region, precision_dps=max(80, precision_dps),
+    )
+    cutoff_upper = float(cutoff["cutoff_upper"])
+    status = ("BOX_CERTIFIED_OUTSIDE_STORED_HOTELLING_ELLIPSOID"
+              if q_lower > cutoff_upper else "UNRESOLVED_BOX_NOT_EXCLUDED")
+    return {
+        "status": status,
+        "box": [m0_lo, m0_hi, m1_lo, m1_hi],
+        "quadratic_lower": q_lower,
+        "cutoff_upper": cutoff_upper,
+        "delta_design_frobenius_upper": _upper_float(delta_upper),
+        "center_design_sigma_min_lower": _lower_float(sigma_min_lower),
+        "projector_difference_upper": _upper_float(projector_error_upper),
+        "center_residual_norm_lower": _lower_float(residual_lower),
+        "center_vector_norm_upper": _upper_float(center_norm_upper),
+        "metric_relative_error_frobenius_upper": _upper_float(metric_error_upper),
+        "full_rank_certified_for_box": full_rank_certified,
+        "precision_dps": precision_dps,
+        "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+    }

@@ -1,0 +1,21 @@
+{
+  "bound_steps": [
+    "interval-enclose exponential design on a mass rectangle",
+    "whiten with a fixed binary64 transform and enclose its metric distortion",
+    "bound design-column perturbation and center residual distance using an interval Gram inverse",
+    "compare lower Q bound with an outward Hotelling cutoff upper bound"
+  ],
+  "box_center": [
+    0.6,
+    0.9
+  ],
+  "claim_boundary": "only local cell exclusion; no global covering or physical reference",
+  "mass_model": "two-state periodic PP-even and A4P-odd, 27 features, 8 unconstrained linear amplitudes",
+  "schema": "d04-continuous-profile-box-pilot-v1",
+  "square_box_widths": [
+    0.01,
+    0.003,
+    0.001
+  ],
+  "synthetic_source": "same fixed seed/model as d04_hotelling_known_r_diagnostic._profile_mass_diagnostic"
+}

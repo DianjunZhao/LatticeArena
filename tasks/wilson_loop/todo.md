@@ -1794,3 +1794,13 @@ F0(Rmid=2.5) = U0(R=3)-U0(R=2)
 数值实现以 binary64 `nextafter` 外扩，但 Python/libm 的 `log/sqrt` 不保证跨平台正确舍入，故本 helper 和图**不是**任意精度实数区间证明；输入端点也必须已分别包住真实比值。图上 toy 的 truth containment 仅验证这个 two-state 解析 fixture 和代码路径。物理生产分母仍 `1/0/0/1`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、Wilson C/F=`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 
 **下一步**：如有经授权且可校验的 source package，绑定每个 `R=2,3` 的正 forward `C5,C6,C7` 原始数组、配置/链 IDs 与 estimator；只按同 estimator 的 matched `N_t=16/32` receipt 修正后构造四个 ratio 的联合区间，并在既定 F-family alpha ledger 内同时认证 `r/v` 与 `q_U(T=5)`。随后并列报告本 cross-check 区间、primary nonlinear joint-fit 区间、precision/error-budget 剩余量和完整 P/V/F/A；独立 reviewer 核对同路径及正谱 premise。任一 source、coverage、Nt correction 或谱 premise 缺失即弃权，不以合成矩框或文献静态力替代。
+
+### 2026-12-01 F-lane three-time moment force 的 `mpmath.iv` 算术交叉复核
+
+新增独立 helper [`f_lane_three_time_moment_force_interval.py`](f_lane_three_time_moment_force_interval.py)、诊断 [`f_lane_three_time_moment_force_interval_diagnostic.py`](f_lane_three_time_moment_force_interval_diagnostic.py) 与[图文包](f_lane_three_time_moment_force_20261201_v2/README.md)。原 v1 保持不动；v2 对相同的 synthetic two-state `r/v` dyadic boxes 与 `q_U={.05,.1,.25,1,4,20}` 同时运行旧 binary64 `nextafter` helper 和新的 `mpmath.iv` 闭区间算术。新 helper 在 80 dps 对矩约束、`x0` node、`−log(x0)` 和 force 差逐级 outward enclosure，并将最后 binary64 端点再向外扩一 ulp；其输出在所有六个 `q_U` cell 都包含真实 `0.11`。force widths 与 v1 基本一致：`.0244473,.0451314,.0855476,.1915405,.3880072,.7787350`；逐端点差只有约 `1e−15` 至 `2e−15`，因此本轮收紧的是 elementary-function 的平台舍入边界，不是统计不确定度或区间功效。
+
+![Wilson F moment force: binary64 与 interval 算术比较](f_lane_three_time_moment_force_20261201_v2/force_interval_binary64_vs_iv.png)
+
+负控继续拒绝不一致一/二阶矩与错误半径 stencil；图以旧/新方法半透明区间重叠、truth 横线标示条件性 arithmetic cross-check。文本流：`stored r/v boxes + q_U -> interval positive-moment bounds -> interval x0 -> interval energies -> interval discrete force -> same synthetic truth contained -> physical source gate remains abstain`。代码把存储输入 endpoints 当作精确 binary64 dyadic 值；`mpmath.iv` 的实现语义仍依赖当前 pinned 软件版本，且本 helper 不校验输入 boxes 是否覆盖真实 ratio，更不证明正谱/非负能量、`q_U`、matched-`N_t` 修正或 joint coverage。
+
+`tests/test_wilson_f_lane_three_time_moment_force_interval.py` **2 passed**；source hashes **5/5**、artifact hashes **5/5** 匹配，`py_compile` 与 `git diff --check` 通过。synthetic cells P/V/F/A=`6/6/0/0`，moment/stencil controls `2/0/0/2`；物理证据仍 `1/0/0/1`，C/F=`NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`、sealed inputs closed。下一步仍需取得同 estimator 的 matched `N_t=16/32` 原始 positive-forward traces、逐配置/链 IDs、共同正谱/污染及覆盖 receipts，再把四个 `r/v` 的 simultaneous intervals 接到此 arithmetic helper 和 primary nonlinear joint fit 交叉比较；没有这些来源时，不升级物理 gate。

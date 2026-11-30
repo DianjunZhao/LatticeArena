@@ -1,0 +1,19 @@
+{
+  "data_access": "no Wilson measurement or sealed input read",
+  "input_interpretation": "binary64 box endpoints exact dyadic rationals",
+  "known_limits": [
+    "mpmath interval arithmetic library semantics are conditional on the pinned implementation and are not an independent proof of the physical inequalities",
+    "input ratio boxes are synthetic deterministic arithmetic ranges, not confidence intervals",
+    "positive spectral weights, nonnegative energies, matched finite-Nt corrections, q_U coverage, and source identity are unverified"
+  ],
+  "precision_dps": 80,
+  "rounding": "mpmath.iv interval endpoints are converted to binary64 with one additional nextafter ulp",
+  "schema": "wilson-f-three-time-moment-interval-protocol-v1",
+  "source_hashes": {
+    "tasks/wilson_loop/f_lane_three_time_moment_force.py": "5f22bd04fa797ad746efc61e6c3180f92bae57a3b2c7ff857c476d5b7f5beef5",
+    "tasks/wilson_loop/f_lane_three_time_moment_force_diagnostic.py": "c2d53d6b530367cc71aa146b51f43efa5b227f1e4b575f22385d798040918e3e",
+    "tasks/wilson_loop/f_lane_three_time_moment_force_interval.py": "62efd48938ce7c404ccee7caa3c224d3569af1692ab78947d29f02e9566e7292",
+    "tasks/wilson_loop/f_lane_three_time_moment_force_interval_diagnostic.py": "aeb7d1b4a7c5ee38b43e61dda11c24270ff6b28985701d5e4f34ddf6d4fecd63",
+    "tests/test_wilson_f_lane_three_time_moment_force_interval.py": "f157e12c829f5004fb41670e602d9ac12bf228e4746b9f3d5e5c122c0b1c0147"
+  }
+}

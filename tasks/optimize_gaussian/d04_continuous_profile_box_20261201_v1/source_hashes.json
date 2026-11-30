@@ -1,0 +1,22 @@
+{
+  "diagnostic": {
+    "path": "tasks/optimize_gaussian/d04_continuous_profile_box_diagnostic.py",
+    "sha256": "d27d70aa147966eede00398049cae0e9fcbffac201e3705412f2a8aad9fdcf08"
+  },
+  "hotelling": {
+    "path": "tasks/optimize_gaussian/d04_matrix_normal_hotelling.py",
+    "sha256": "26fb319f166909684665bc6f911289d21535558fc8d4c1cc50a40889bd96326a"
+  },
+  "interval_bound": {
+    "path": "tasks/optimize_gaussian/d04_continuous_profile_interval.py",
+    "sha256": "d8ddd8aa14e594f73cfed8386a6bd9d865e88b2ebae91ad76e2d890eca0c8c81"
+  },
+  "raw_reader": {
+    "path": "tasks/optimize_gaussian/d04_raw_reference.py",
+    "sha256": "2901d0e4c317e23136c8102807cbd59145b9340a29d5a51fd6a64ba294189651"
+  },
+  "tests": {
+    "path": "tests/test_optimize_d04_continuous_profile_boxes.py",
+    "sha256": "245373792482edbc89afce41fa75bd83bf696113f97259f27bd69d8bfc8835ef"
+  }
+}

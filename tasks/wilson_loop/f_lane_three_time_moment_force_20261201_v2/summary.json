@@ -1,0 +1,250 @@
+{
+  "denominators": {
+    "physical_evidence": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    },
+    "synthetic_cells": {
+      "abstained": 2,
+      "failed": 0,
+      "planned": 8,
+      "valid": 6
+    }
+  },
+  "fixture": {
+    "input_semantics": "stored binary64 interval endpoints are treated as exact dyadic values; not statistical confidence limits",
+    "r_boxes": [
+      [
+        0.6877951163564489,
+        0.6877953163564487
+      ],
+      [
+        0.6147297541256329,
+        0.6147299541256328
+      ]
+    ],
+    "radius_fixtures": [
+      {
+        "C5_C6_C7": [
+          0.1824626406229674,
+          0.12549693138424284,
+          0.08735757332128939
+        ],
+        "amplitudes": [
+          1.0,
+          1.6557725979346156
+        ],
+        "excited_energy": 1.0499999999999998,
+        "excited_to_ground_forward_ratio_at_T5": 0.05,
+        "ground_energy": 0.35,
+        "r_C6_over_C5": 0.6877952163564488,
+        "radius": 2,
+        "v_C7_over_C5": 0.47876964305148445
+      },
+      {
+        "C5_C6_C7": [
+          0.1052717859089439,
+          0.06471370959534993,
+          0.04035839761760888
+        ],
+        "amplitudes": [
+          1.0,
+          2.729907501657212
+        ],
+        "excited_energy": 1.26,
+        "excited_to_ground_forward_ratio_at_T5": 0.05,
+        "ground_energy": 0.46,
+        "r_C6_over_C5": 0.6147298541256329,
+        "radius": 3,
+        "v_C7_over_C5": 0.3833733537352293
+      }
+    ],
+    "true_force": 0.11000000000000004,
+    "v_boxes": [
+      [
+        0.47876954305148445,
+        0.47876974305148445
+      ],
+      [
+        0.3833732537352293,
+        0.3833734537352293
+      ]
+    ]
+  },
+  "formula": "max(r,v/r)<=x0<=r+sqrt(q_U*(v-r^2)); U0=-log(x0); force=U0(3)-U0(2)",
+  "lane_status": "GROUND_STATE_FORCE_UNCERTIFIED",
+  "negative_controls": {
+    "inconsistent_moments": "ABSTAIN_INCONSISTENT_FIRST_SECOND_MOMENT_BOX",
+    "wrong_radius_stencil": "REJECTED_WRONG_STENCIL"
+  },
+  "physical_score": null,
+  "scan": [
+    {
+      "binary64_force_interval": [
+        0.09772738052471817,
+        0.12217464574438332
+      ],
+      "binary64_status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL",
+      "binary64_width": 0.024447265219665143,
+      "ground_node_intervals": [
+        [
+          0.6960930551079281,
+          0.7046885412819973
+        ],
+        [
+          0.6236449861639228,
+          0.6312840822027443
+        ]
+      ],
+      "interval_contains_truth": true,
+      "interval_force_interval": [
+        0.09772738052471851,
+        0.12217464574438304
+      ],
+      "interval_status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL",
+      "interval_width": 0.024447265219664532,
+      "q_upper": 0.05,
+      "two_state_truth": 0.11000000000000004
+    },
+    {
+      "binary64_force_interval": [
+        0.086924047573526,
+        0.1320554504017646
+      ],
+      "binary64_status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL",
+      "binary64_width": 0.04513140282823862,
+      "ground_node_intervals": [
+        [
+          0.6960930551079281,
+          0.7116859441583786
+        ],
+        [
+          0.6236449861639228,
+          0.6381410265655452
+        ]
+      ],
+      "interval_contains_truth": true,
+      "interval_force_interval": [
+        0.08692404757352633,
+        0.13205545040176422
+      ],
+      "interval_status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL",
+      "interval_width": 0.045131402828237896,
+      "q_upper": 0.1,
+      "two_state_truth": 0.11000000000000004
+    },
+    {
+      "binary64_force_interval": [
+        0.06582826730046275,
+        0.15137588691612355
+      ],
+      "binary64_status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL",
+      "binary64_width": 0.0855476196156608,
+      "ground_node_intervals": [
+        [
+          0.6960930551079281,
+          0.725569715649169
+        ],
+        [
+          0.6236449861639228,
+          0.651746109814292
+        ]
+      ],
+      "interval_contains_truth": true,
+      "interval_force_interval": [
+        0.06582826730046308,
+        0.15137588691612322
+      ],
+      "interval_status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL",
+      "interval_width": 0.08554761961566014,
+      "q_upper": 0.25,
+      "two_state_truth": 0.11000000000000004
+    },
+    {
+      "binary64_force_interval": [
+        0.010587182603801369,
+        0.20212765812209796
+      ],
+      "binary64_status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL",
+      "binary64_width": 0.1915404755182966,
+      "ground_node_intervals": [
+        [
+          0.6960930551079281,
+          0.7633441149418891
+        ],
+        [
+          0.6236449861639228,
+          0.6887622655029512
+        ]
+      ],
+      "interval_contains_truth": true,
+      "interval_force_interval": [
+        0.01058718260380198,
+        0.2021276581220973
+      ],
+      "interval_status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL",
+      "interval_width": 0.1915404755182953,
+      "q_upper": 1.0,
+      "two_state_truth": 0.11000000000000004
+    },
+    {
+      "binary64_force_interval": [
+        -0.09150541294489657,
+        0.2965017884412399
+      ],
+      "binary64_status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL",
+      "binary64_width": 0.3880072013861365,
+      "ground_node_intervals": [
+        [
+          0.6960930551079281,
+          0.8388929135273295
+        ],
+        [
+          0.6236449861639228,
+          0.7627945768802694
+        ]
+      ],
+      "interval_contains_truth": true,
+      "interval_force_interval": [
+        -0.09150541294489546,
+        0.29650178844123876
+      ],
+      "interval_status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL",
+      "interval_width": 0.3880072013861342,
+      "q_upper": 4.0,
+      "two_state_truth": 0.11000000000000004
+    },
+    {
+      "binary64_force_interval": [
+        -0.3065610117476508,
+        0.47217400494578593
+      ],
+      "binary64_status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL",
+      "binary64_width": 0.7787350166934368,
+      "ground_node_intervals": [
+        [
+          0.6960930551079281,
+          1.0
+        ],
+        [
+          0.6236449861639228,
+          0.9458125156678623
+        ]
+      ],
+      "interval_contains_truth": true,
+      "interval_force_interval": [
+        -0.3065610117476488,
+        0.47217400494578604
+      ],
+      "interval_status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL",
+      "interval_width": 0.7787350166934348,
+      "q_upper": 20.0,
+      "two_state_truth": 0.11000000000000004
+    }
+  ],
+  "schema": "wilson-f-three-time-moment-interval-diagnostic-v1",
+  "scope": "interval arithmetic for the displayed stored input boxes only; no positive-spectrum receipt, coverage, matched-Nt correction, or physical source",
+  "status": "SYNTHETIC_ARITHMETIC_CROSSCHECK_ONLY"
+}

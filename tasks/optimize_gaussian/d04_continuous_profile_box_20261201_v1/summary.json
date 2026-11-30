@@ -1,0 +1,113 @@
+{
+  "box_scan": [
+    {
+      "box": [
+        0.595,
+        0.605,
+        0.895,
+        0.905
+      ],
+      "center_design_sigma_min_lower": 1.2473276178401094,
+      "center_residual_norm_lower": 16.994467628705383,
+      "center_vector_norm_upper": 53.747219297355855,
+      "cutoff_upper": 82.26503678275266,
+      "delta_design_frobenius_upper": 1.536833939842655,
+      "full_rank_certified_for_box": false,
+      "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+      "precision_dps": 60,
+      "projector_difference_upper": 1.0000000000000002,
+      "quadratic_lower": 0.0,
+      "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+      "status": "UNRESOLVED_BOX_NOT_EXCLUDED",
+      "width": 0.01
+    },
+    {
+      "box": [
+        0.5985,
+        0.6014999999999999,
+        0.8985000000000001,
+        0.9015
+      ],
+      "center_design_sigma_min_lower": 1.2473276178401094,
+      "center_residual_norm_lower": 16.994467628705383,
+      "center_vector_norm_upper": 53.747219297355855,
+      "cutoff_upper": 82.26503678275266,
+      "delta_design_frobenius_upper": 0.45985532680488156,
+      "full_rank_certified_for_box": true,
+      "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+      "precision_dps": 60,
+      "projector_difference_upper": 1.0000000000000002,
+      "quadratic_lower": 0.0,
+      "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+      "status": "UNRESOLVED_BOX_NOT_EXCLUDED",
+      "width": 0.003
+    },
+    {
+      "box": [
+        0.5995,
+        0.6004999999999999,
+        0.8995000000000001,
+        0.9005
+      ],
+      "center_design_sigma_min_lower": 1.2473276178401094,
+      "center_residual_norm_lower": 16.994467628705383,
+      "center_vector_norm_upper": 53.747219297355855,
+      "cutoff_upper": 82.26503678275266,
+      "delta_design_frobenius_upper": 0.15317490759711602,
+      "full_rank_certified_for_box": true,
+      "metric_relative_error_frobenius_upper": 2.4441781514150517e-15,
+      "precision_dps": 60,
+      "projector_difference_upper": 0.2799881701396112,
+      "quadratic_lower": 106.02079440296598,
+      "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",
+      "status": "BOX_CERTIFIED_OUTSIDE_STORED_HOTELLING_ELLIPSOID",
+      "width": 0.001
+    }
+  ],
+  "denominators": {
+    "global_mass_domain_boxes": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": null,
+      "valid": 0
+    },
+    "physical_reference": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 0,
+      "valid": 0
+    },
+    "tested_boxes": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 3,
+      "valid": 3
+    }
+  },
+  "global_profile_status": "LOCAL_CELL_EXCLUSION_ONLY_CONTINUOUS_UPPER_ENDPOINT_UNRESOLVED",
+  "interpretation": "The small cell around (m0,m1)=(0.60,0.90) is excluded, while the wider tested boxes cannot be excluded. No covering branch-and-bound over the entire ordered mass domain was completed; do not infer a global upper endpoint.",
+  "local_box_center": [
+    0.6,
+    0.9
+  ],
+  "local_exclusion": {
+    "cutoff_upper": 82.26503678275266,
+    "m0_interval": [
+      0.5995,
+      0.6004999999999999
+    ],
+    "m1_interval": [
+      0.8995000000000001,
+      0.9005
+    ],
+    "quadratic_lower": 106.02079440296598,
+    "status": "BOX_CERTIFIED_OUTSIDE_STORED_HOTELLING_ELLIPSOID"
+  },
+  "scope": "arithmetic enclosure of local synthetic boxes only; matrix-normal and known-R assumptions remain conditional",
+  "synthetic_region": {
+    "alpha": 0.05,
+    "n_features": 27,
+    "n_rows": 64,
+    "stored_hotelling_cutoff": 82.26503678275265
+  }
+}
