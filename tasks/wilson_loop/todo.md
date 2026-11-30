@@ -1749,3 +1749,25 @@ hep-lat/9609006 Table 2 -> quenched beta=6.00 / 16^3x32 / 221 metadata
 ```
 
 接手时应将原论文的 `N_config=221` 作为待核对的 ensemble 总数候选，而不是声称 archive 当前包含 221 个可下载文件。若以后可在已有授权通道取得 manifest，先用 configuration sequence IDs 与 80/100 引用作集合关系核验，并检查是否确为同一生成算法、边界和更新间隔；身份未闭合前仍按不同来源情景做敏感性或 abstain。历史 NERSC 文档还说明当时 Gauge Connection 可按 ensemble file catalog 批量下载，但其流程使用登录 token/注册账号；当前 `qcd.nersc.gov` 对网页工具不可访问，本机 DNS 也失败。本任务没有注册账户、使用凭据或发信；不得把历史 API 说明当作现今服务可用性或数据授权证明。
+
+### 2026-12-01 Bali–Schilling β=6、16⁴ 静态力文献参照
+
+为补充“正 reference-force 是否有独立量级参照”这一边界，复核了 [Bali & Schilling, Phys. Rev. D 46, 2636 (1992)](https://doi.org/10.1103/PhysRevD.46.2636) 原文。摘要明确是标准 Wilson action 的纯 SU(3) 研究；表 I 给出 `β=6.0, 16⁴`、1,000 热化 sweep、36,000 总 sweep、140 次测量，表 IV 给 on-axis `aV(2)=0.5962(27)` 与 `aV(3)=0.6978(32)`。因此按本任务的 `R_mid=2.5` stencil，公开点值可转换为 `a_s a_t F = aV(3)-aV(2)=0.1016`（各向同性 `a_s=a_t=a`）。同表 overlap 为 `C(2)=0.900(8)`、`C(3)=0.874(9)`，但这不等于本任务三裸算符的 overlap 收据。
+
+若暂把两个括号误差当作边际标准误，则不知协方差时差值误差的标准差上界为其和 `0.0059`。只有再假设该数是**真实**标准差上界，单侧 Cantelli 95% 的条件性下端才是 `0.1016 - sqrt(19)*0.0059 ≈ 0.0759`。论文报告的是估计误差，没给足以认证这个 SD 上界的原始 joint draws 或 R=2/3 协方差；因此 `0.0759` 只是一条标明假设的 sanity screen，不是 reference-force gate receipt，也不能写入 `f_L` 或误差预算。
+
+这条线索对 F 有限的用途是**独立文献量级对照**：`16⁴/β=6/纯规范 Wilson` 与目标 `N_s=16,N_t=16` 的几何、action 元数据相符，且给了同 stencil 两点势值。边界是：论文没有 per-configuration bytes/IDs/checksums、边界条件 file receipt、raw Wilson loops 或统计 covariance；它的时间片 local smoothing 不等于当前 stout/APE bare basis。论文的扩展体积是 `32⁴`，不是合同要求固定 `N_s=16` 的 `16³×32`，故不能用来关闭 matched-`N_t=32` thermal/mixed-sector gate。它对 Lane C 也只给 potential fit，不提供 primary `χ(R=2,T=5)` 所需四个 finite-T loop means。
+
+文字诊断：
+
+```text
+Bali–Schilling 16^4, beta=6, Wilson pure gauge
+  -> Table IV: aV(2)=0.5962(27), aV(3)=0.6978(32)
+  -> midpoint stencil gives literature point a_s*a_t*F=0.1016
+  -> unknown joint covariance; Cantelli lower ~0.0759 only if reported SEs bound true SD
+  -> no raw IDs/bytes/covariance/BC receipt; Nt32 comparator is 32^4, not 16^3x32
+  -> use only as independent literature sanity comparator, not certified f_L or contamination bound
+  -> C/F source gates unchanged; C/F=NOT_READY/UNCERTIFIED, F=GROUND_STATE_FORCE_UNCERTIFIED
+```
+
+该发现不替代 C 的同配置四 loop means、dependence-aware coverage，也不替代 F 的同快照 `3×3` raw matrices、共同正谱、`q_U/u_U`、matched-`N_t=32` 与 force-level simultaneous receipts。文献 source bytes 未取得，当前生产分母仍为 `1/0/0/1`，不触发拟合或 score；`physical_score=null`、sealed inputs closed。本轮仅据论文表格做代数复算，未下载配置或测量数据。

@@ -1291,3 +1291,11 @@ LCB_exact >= LCB_observed - (1+r_star) epsilon_num - epsilon_float64.
 Optimize D04 的 frozen reference 仍要求与 Pion 共用目标几何/valence 契约的 `S16T16` (`16^3×16`)、Wilson valence `κ=0.14`、同一 immutable candidate-blind E snapshot 上的 PP-even 与 local A4P-odd configuration-level correlators及独立依赖 receipts。`16^3×32` 既不是该 target geometry；OSU 文献提供的 `B_K`/overlap-domain-wall/staggered summary 也不是所需的 Wilson `κ=0.14` PP/A4P arrays。它不能充当 D04 reference，也不改变 D06 三臂 paired results 或 D11 SU(3) link provenance 的独立数据门；任何将 Nt32 改作 target 都必须重新定义任务估计量，不得在现合同里悄然代入。
 
 文字诊断：`Wilson F metadata lead (OSU-Q60a, 16^3x32) -> compare with D04 contract (S16T16, 16^3x16, Wilson kappa=0.14 PP/A4P E-chain) -> geometry/observable/source-byte mismatch -> do not reuse -> D04 source gate=1/0/0/1; D04/D06/D11 stay NOT_READY/UNCERTIFIED`。后续仍只接受 immutable source bytes、per-config IDs/checksums、实际目标 correlators、candidate-blind split 与独立 gap/TV/coverage receipts；没有这些证据前不产生 E-reference、不读 sealed split，`physical_score=null`。
+
+### 2026-12-01 新增 Bali–Schilling 16⁴ 势表线索：可作 Wilson F 文献对照，不能作 D04
+
+[Bali & Schilling, Phys. Rev. D 46, 2636 (1992)](https://doi.org/10.1103/PhysRevD.46.2636) 报告标准 Wilson 纯 SU(3) 规范作用量下的 `β=6.0, 16⁴` 数据；表 I 列 1,000 次热化 sweep、36,000 总 sweep 与 140 次测量。附录表 IV 给 on-axis `aV(2)=0.5962(27)`、`aV(3)=0.6978(32)` 及对应基态 overlap。由其两点得到候选 `a²F(R_mid=2.5)=aV(3)-aV(2)=0.1016`；若括号误差被暂按边际标准误处理，未知相关性下差值标准误的三角不等式上限为 `0.0027+0.0032=0.0059`。进一步把该数当成真实标准差上界并套单侧 Cantelli 95% 形式，会得到条件性下端 `0.1016-sqrt(19)*0.0059≈0.0759>0`。这只是可复算的 plug-in sanity screen：论文给的是估计误差而非经验证的方差上界，也未提供两 R 点的原始共同样本协方差、逐配置 IDs/checksums、raw loops 或 matched `N_t=32` `16³×32` 污染支路；其 `32⁴` 对照还改变了空间体积。故这个条件数值**不能**填入 F 的 certified reference-force lower bound，也不能改变 Wilson F gate。
+
+该论文是纯规范 Wilson-loop/静态势研究，没有 valence `κ=0.14` 的 configuration-level `PP-even/A4P-odd` correlators、candidate-blind E split 或 E-chain dependence receipts，因而与 D04 的目标观测量和 source contract 不符。文献审计不增加 Optimize 的 E-reference denominator，也不改变 D06/D11 的真实 paired-solver 与 SU(3) provenance gates。
+
+文字流：`Bali–Schilling β6/16⁴ table -> Δ(aV)=0.1016 -> covariance 未知，仅能条件性 plug-in screen -> 无原始 IDs/bytes 与 certified variance bound -> 可列作 F literature comparator，不是 D04 E-reference -> D04/D06/D11 仍 NOT_READY/UNCERTIFIED`。
