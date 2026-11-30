@@ -889,3 +889,9 @@ separate stationary Markov chain (N=16,384) -> exact target grid + support-gap s
 下一步仍是收到明确 open/calibration、同一 immutable snapshot 后，分别做 score/anchor updater、固定映射、stationarity/contraction/初律 TV、anchor scalar/support/coverage、候选盲 E-reference target bridge 与 `C/R` common-bias 包络，并保留图或完整文字依赖流和 planned/valid/failed/abstained 分母。路径块屏查和目录检索都不能代替这些 receipt；Pion 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
 
 本轮 PR #5 checkout 的全套 CPU tests 复跑为 **349 passed in 5.97 s**；只更新本 TODO，无 Pion 源代码或测量输入改动。Pion 数据/物理依赖门仍未通过。
+
+### 2026-11-30 扩展文献检索：参数匹配不等于开放配置包
+
+扩展检索找到了曾使用精确 `16^4, beta=6.0, quenched` 参数的论文，因此把之前“未找到同规格配置”的表述收窄：Alles 等报告 150 个 `16^4` 配置，并说明由 hybrid-overrelaxed 方法生成、配置间隔 150 sweeps；Ueda 报告 100 个同几何/耦合的 quenched plaquette Wilson 配置、周期边界（[FERMILAB-PUB-97-169-T](https://lss.fnal.gov/archive/1997/pub/fermilab-pub-97-169-t.pdf)、[Ueda et al.](https://inspirehep.net/files/ed776755d1f0c5cb86b679a24a741d5c)）。两页给出的是论文及其分析描述；本次没有识别到 raw gauge configuration 下载链接、manifest 或可校验 source package，也没有证据表明它们与任务目录指定的 50 个配置是同一快照。论文中的配置数量/生成方式不能代替原始字节与 provenance。
+
+因此更准确结论是：本 host 和已检查的公开目录仍没有可直接读取、身份可验的任务 snapshot；文献中存在相同几何/耦合的研究，但没有找到可直接复用的 raw package。也没有找到与当前 valence `kappa=0.14` 同链结果、anchor scalar、candidate-blind E-reference 或依赖/初态 TV receipts 的关联证据。不得因几何和 `beta` 相同而擅自接入论文样本；若将来取得可下载 archive，仍先验 Wilson gauge action、生成谱系、BC、字节哈希、配置 ID 与 valence source/sink 约定，并仅在明确 open/calibration split 上做 immutable capture。
