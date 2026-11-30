@@ -1,0 +1,17 @@
+family,scenario,eta_floor,true_t4_ground_weight,ground_mass_lower,ground_mass_upper,identified_width_over_R,known_toy_ground_mass,premise_holds_for_toy,identified_set_contains_toy_truth,status
+ground_overlap,eta_floor_0.20,0.2,0.7,0.0,0.5191562139642696,0.17901938412561022,0.15,True,True,CONDITIONAL_TOY_PREMISE_HOLDS
+ground_overlap,eta_floor_0.35,0.35,0.7,0.0,0.5191562139642696,0.17901938412561022,0.15,True,True,CONDITIONAL_TOY_PREMISE_HOLDS
+ground_overlap,eta_floor_0.50,0.5,0.7,0.0,0.5191562139642696,0.17901938412561022,0.15,True,True,CONDITIONAL_TOY_PREMISE_HOLDS
+ground_overlap,eta_floor_0.60,0.6,0.7,0.0,0.5191562139642696,0.17901938412561022,0.15,True,True,CONDITIONAL_TOY_PREMISE_HOLDS
+ground_overlap,eta_floor_0.70,0.7,0.7,0.1499999999997913,0.5191562139642696,0.1272952461946477,0.15,True,True,CONDITIONAL_TOY_PREMISE_HOLDS
+ground_overlap,eta_floor_0.75,0.75,0.7,0.2284737472113801,0.5191562139642696,0.10023533336306532,0.15,False,False,ABSTAIN_FALSE_ETA_PREMISE
+tail_moment,nu_2.000,,,,,,,,,ABSTAIN_NO_FINITE_MOMENT_FROM_TAIL_ENVELOPE
+tail_moment,nu_2.010,,,,,,,,,CONDITIONAL_FINITE_TAIL_MOMENT
+tail_moment,nu_2.025,,,,,,,,,CONDITIONAL_FINITE_TAIL_MOMENT
+tail_moment,nu_2.050,,,,,,,,,CONDITIONAL_FINITE_TAIL_MOMENT
+tail_moment,nu_2.100,,,,,,,,,CONDITIONAL_FINITE_TAIL_MOMENT
+tail_moment,nu_2.250,,,,,,,,,CONDITIONAL_FINITE_TAIL_MOMENT
+tail_moment,nu_2.500,,,,,,,,,CONDITIONAL_FINITE_TAIL_MOMENT
+tail_moment,nu_3.000,,,,,,,,,CONDITIONAL_FINITE_TAIL_MOMENT
+tail_moment,nu_4.000,,,,,,,,,CONDITIONAL_FINITE_TAIL_MOMENT
+tail_moment,nu_6.000,,,,,,,,,CONDITIONAL_FINITE_TAIL_MOMENT

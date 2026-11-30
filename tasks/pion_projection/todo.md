@@ -1041,3 +1041,41 @@ Text diagnostic: `one saved scored path -> frozen six endpoint functions -> init
 文字诊断：`一个固定 scored path -> 依赖该 path 的 marginal-99% A* -> 对每个 comparator 计算 A* 两端 pointwise LCB (family=1) -> affine lower envelope -> 三项全过才 IUT release`；对照为 `同一固定域 -> 六端点同时事件 -> 全域 LCB -> 三项全过才 release`。生产软件 reader 对直接 oracle 的状态一致，radius 分别为 `0.0489156` 与 `0.0611581`；定向 IUT/endpoint/varying-Markov 回归为 **43 passed**。PR #5 全套 CPU 回归 **373 passed in 5.40 s**；`git diff --check` 通过。新测试另在临时目录重建诊断，校验 source/artifact hashes 与计划分母。
 
 **证据边界：**这是一个 IID synthetic DGP 的 Type-I stress 与 power 诊断，不是一般有限样本校准或覆盖证明；10,000 次未观察到 false release 不会替代解析界的真实条件，也不能认证实际 score-chain `gamma_ps`/初始律 TV 或 anchor 的 99% 边际覆盖。无生产 Pion measurements（planned/valid/failed/abstained=`0/0/0/0`）、无 GPU/QUDA、`physical_score=null`。Pion 继续 `NOT_READY/UNCERTIFIED`，sealed data closed。后续只需独立审阅 IUT 的事件包含与应用前置条件，并在获准的实际 anchor/score receipts 到位后按真实路径重算；不要重复本 synthetic seed/DGP 扫描，也不要删除六端点全域报告路线。
+
+### 2026-11-30 anchor / common-bias 依赖的解析输入
+
+本节补足可审理论输入，不把它们当作已有测量。冻结合同仍用 `D=[0.1,3.0]`、`R=2.9`、`F=3`、`alpha_score=.04`、`alpha_anchor=.01`、anchor 计划 `n_A=4000`、`gamma_A>=.20`、burn-in 8、post-burn-in `TV<=.001`、`C/R<=.01`；这些是方法设计默认值，不是当前链的已验证 gap、TV、覆盖或 common-bias 收据。
+
+**随机 target set 与 IUT 的事件逻辑。** 若完整 target set `A*` 每次满足 `A*⊆D` 且独立审计给出边际 `P(m*∈A*)>=.99`，在 `A*` 上三个 comparator 的 pointwise lower envelope 都高于 `.05` 时可做联合 pass/abstain IUT；固定的真 `(j0,m*)` null 下，`m*∈A*` 时联合放行蕴含该点误拒，因此 score 误拒概率最多 `.04`，再加 anchor miss `.01` 得到 `.05`。`A*` 可以依赖 score path；该推导不假设两链独立。若完整 `A*` 越出 `D`，整个 IUT abstain，不能事后裁切。IUT 只给“三项全部通过/弃权”，不得当作整个 `D` 的同时置信带；六端点路线仍负责全域曲线。若 `A*` 覆盖 surrogate 而非 candidate-blind E-reference 的物理 `m*`，必须给同一目标的 bridge；所有 map/clipping/target bridge 的绝对偏差并入一个总 `C/R<=.01`，不重复计同一 bridge，也不从模型拟合误差中静默取值。
+
+**anchor 的可执行统计桥。** 对正周期 PP correlator
+`C(t)=sum_n A_n cosh[E_n(8-t)]`，取 `X=cosh(E_n)`、`t=4` 下相同谱权重 `w_n∝A_n cosh(4E_n)`，令 `r=E_w[X]`、`v=E_w[X²]`。若 anchor receipt 证明 ground weight `w_0>=eta>0`，则 `1<=X_0<=r` 且
+
+```text
+r-X_0 <= sqrt((1-eta)*(v-r^2)/eta).
+```
+
+这是由 `Var_w(X)>=w_0/(1-w_0)*(r-X_0)^2` 得到的充分界。因而可用同一 immutable anchor snapshot 上 `C2...C6` 的同时 mean boxes 构造 `r/v` 区间，再与物理 `m*` 的独立 candidate-blind E-chain PP-even/A4P-odd bridge 相接。它需要 `eta` 的**独立 overlap 下界**、正谱与归一化相同的证明、完整 Markov `gamma/TV` 事件；不能从 D 开发样本拟合、观察到的最小振幅或 profile 图估 `eta`。已有全 Haar support 的 `D_W^{-1}` 统一界被精确零模反例排除，不能靠普适奇异值下界补此输入。
+
+**若 feature 只可用尾矩控制。** 假设实际每个固定 anchor feature 满足 `|Y|<=A sigma_min(D_W)^(-k)`，且同一 anchor 平稳律有 `P(sigma_min<=s)<=K s^nu`（`0<s<=s0`），则对 `q=kp<nu`，正确的层饼上界为
+
+```text
+E|Y|^p <= A^p * [s0^(-q) + K*nu/(nu-q)*s0^(nu-q)].
+```
+
+第一项控制 `sigma>s0`，第二项控制近零尾的完整截断逆矩；不能漏掉尾端的 `K*s0^(nu-q)` 边界项。固定 winsorization 阈值 `tau` 后，clipping bias 满足
+`|E[Y]-E[sign(Y) min(|Y|,tau)]| <= E|Y|^p * tau^(1-p) * (p-1)^(p-1)/p^p`。由 moment upper 解出 `tau` 使这个 deterministic bias 进入总 `C/R<=.01` 预算；剩余 map/target bridge 预算需分别列示。所有 `A,k,p,K,nu,s0` 必须由实际 Dirac feature 推导和独立 tail receipt 支持；没有这些参数时不得数值化 clipping correction。
+
+**CPU 可补内容与数据门。** 新 synthetic 图/文本应并列 exact two-state ground overlap `eta`、`r/v` boxes、analytic `X0` envelope；尾矩 route 再画 `nu-kp` 接近 0 时 moment bound 发散及对应 clipping-bias 上界；负控包括弱 `eta`、`nu<=kp`、pilot/feature 路径错配、target set 越界和失败块保留。数据流：`同 snapshot C2...C6 + frozen feature map -> anchor-chain gamma/TV + r/v family box -> eta 或 sigma_min-tail receipt -> PP target bridge -> total C/R ledger -> IUT only 或全域 endpoint CI`。目前只有公式和历史 synthetic 诊断，没有可代入的实际 `eta`、tail constants、同快照 E-reference 或 updater receipt；物理 denominator 仍 `0/0/0/0`，Pion=`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。下一 agent 应先复核该 anchor 公式与尾矩常数，再在获准 open snapshot 上封装输入；缺值一律明确 abstain，不用文献汇总或 D-chain fit 填补。
+
+### 2026-11-30 ground-overlap / small-eigenvalue tail 解析诊断完成
+
+按上一节 CPU 任务新增 [`anchor_ground_overlap_tail_diagnostic.py`](anchor_ground_overlap_tail_diagnostic.py) 和[图文报告](anchor_ground_overlap_tail_20261130_v1/README.md)，另有[敏感度图](anchor_ground_overlap_tail_20261130_v1/overlap_tail_sensitivity.png)、CSV、protocol/source hashes 与 artifact hashes。图左用 exact positive two-state PP spectrum `m=(0.15,0.90)`、`t=4` 权重 `(0.70,0.30)`；图右固定**纯示例** envelope `A=1,k=1,p=2,s0=1,K=.01` 扫 `nu-kp`。
+
+弱 floor `eta<=.60` 时 lower mass endpoint 仍为 0；假定正确 floor `eta=.70` 给 conditional identified set `[0.150000,0.519156]`，宽度 `0.127295 R`，可见即使精确 moment 也不能只凭 overlap floor 获得窄 anchor。故意错误的 `eta=.75` 给 `[0.228474,0.519156]`，排除已知 toy truth `m0=.15`；helper 无法验证 `eta`，必须将其作为独立覆盖 receipt，不能用同一 correlator fit 挑选。
+
+尾矩 sensitivity 在 `nu=kp=2` 弃权；`nu=2.01` 时 `M_2<=3.01`，若将整个 `C/R=.01` 预算都分配给 clipping bias，则 `tau>=25.9483`，并且 `tau=10` 的 bias upper 为 `.07525`；`nu=6` 时相应 `M_2<=1.015`、`tau>=8.75`。这些值完全由声明的示例 envelope 计算，不是 Dirac 小奇异值测量；其他 map/target bridge 会进一步收紧 clipping 预算。共 16 个 formula cells：P/V/F/A=`16/14/0/2`，物理证据分母仍 `1/0/0/1`。
+
+新诊断测试 **1 passed**，PR #5 全量 CPU tests **374 passed in 6.19 s**；报告 source/artifact hashes 后验复核匹配。文字流程：`同 snapshot C2...C6 -> r/v box -> 独立 eta 或 sigma_min-tail receipt -> ground-mass set / clipping bias -> candidate-blind E-reference bridge -> common-bias ledger -> 否则 ABSTAIN`。这次完成的是可复现的边界敏感度和错误 overlap 假设负控；没有改变任何物理合同输入、anchor coverage、target bridge 或授权状态。Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+**下一位 Pion agent：**复核图中 `eta=.75` 负控及 `nu→kp` 发散公式，然后等待真实 open anchor snapshot 的正谱 `C2...C6` 同时箱、独立 `eta` receipt 或 score-feature-specific `sigma_min` tail receipt、`gamma/TV`、candidate-blind E-reference 与总 `C/R` bridge。输入到位时把真实 bytes 绑定 exporter、feature map、config IDs 和 hashes 后运行 reader；任一 receipt 缺失就保留 `ABSTAIN/NOT_READY`。不得用这份 exact toy 的 `eta` 或 tail envelope 填入物理合同，也不重复同一 sensitivity grid。

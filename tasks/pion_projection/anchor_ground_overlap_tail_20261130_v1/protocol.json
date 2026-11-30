@@ -1,0 +1,234 @@
+{
+  "anchor_fixture": {
+    "cases": [
+      {
+        "eta_floor": 0.2,
+        "ground_mass_lower": 0.0,
+        "ground_mass_upper": 0.5191562139642696,
+        "identified_set_contains_toy_truth": true,
+        "identified_width_over_R": 0.17901938412561022,
+        "known_toy_ground_mass": 0.15,
+        "premise_holds_for_toy": true,
+        "scenario": "eta_floor_0.20",
+        "status": "CONDITIONAL_TOY_PREMISE_HOLDS",
+        "true_t4_ground_weight": 0.7
+      },
+      {
+        "eta_floor": 0.35,
+        "ground_mass_lower": 0.0,
+        "ground_mass_upper": 0.5191562139642696,
+        "identified_set_contains_toy_truth": true,
+        "identified_width_over_R": 0.17901938412561022,
+        "known_toy_ground_mass": 0.15,
+        "premise_holds_for_toy": true,
+        "scenario": "eta_floor_0.35",
+        "status": "CONDITIONAL_TOY_PREMISE_HOLDS",
+        "true_t4_ground_weight": 0.7
+      },
+      {
+        "eta_floor": 0.5,
+        "ground_mass_lower": 0.0,
+        "ground_mass_upper": 0.5191562139642696,
+        "identified_set_contains_toy_truth": true,
+        "identified_width_over_R": 0.17901938412561022,
+        "known_toy_ground_mass": 0.15,
+        "premise_holds_for_toy": true,
+        "scenario": "eta_floor_0.50",
+        "status": "CONDITIONAL_TOY_PREMISE_HOLDS",
+        "true_t4_ground_weight": 0.7
+      },
+      {
+        "eta_floor": 0.6,
+        "ground_mass_lower": 0.0,
+        "ground_mass_upper": 0.5191562139642696,
+        "identified_set_contains_toy_truth": true,
+        "identified_width_over_R": 0.17901938412561022,
+        "known_toy_ground_mass": 0.15,
+        "premise_holds_for_toy": true,
+        "scenario": "eta_floor_0.60",
+        "status": "CONDITIONAL_TOY_PREMISE_HOLDS",
+        "true_t4_ground_weight": 0.7
+      },
+      {
+        "eta_floor": 0.7,
+        "ground_mass_lower": 0.1499999999997913,
+        "ground_mass_upper": 0.5191562139642696,
+        "identified_set_contains_toy_truth": true,
+        "identified_width_over_R": 0.1272952461946477,
+        "known_toy_ground_mass": 0.15,
+        "premise_holds_for_toy": true,
+        "scenario": "eta_floor_0.70",
+        "status": "CONDITIONAL_TOY_PREMISE_HOLDS",
+        "true_t4_ground_weight": 0.7
+      },
+      {
+        "eta_floor": 0.75,
+        "ground_mass_lower": 0.2284737472113801,
+        "ground_mass_upper": 0.5191562139642696,
+        "identified_set_contains_toy_truth": false,
+        "identified_width_over_R": 0.10023533336306532,
+        "known_toy_ground_mass": 0.15,
+        "premise_holds_for_toy": false,
+        "scenario": "eta_floor_0.75",
+        "status": "ABSTAIN_FALSE_ETA_PREMISE",
+        "true_t4_ground_weight": 0.7
+      }
+    ],
+    "masses": [
+      0.15,
+      0.9
+    ],
+    "score_scale_R": 2.9,
+    "t4_spectral_weights": [
+      0.7,
+      0.3
+    ],
+    "times_used": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "formula_scenario_denominator": {
+    "abstained": 2,
+    "failed": 0,
+    "planned": 16,
+    "valid": 14
+  },
+  "interpretation": [
+    "The two-state spectrum is exact synthetic input and checks the t=4 weighted-moment bridge, not a measured pion spectrum.",
+    "The eta=0.75 row intentionally violates the known toy ground-weight floor 0.70 and demonstrates that the helper cannot validate eta; its narrow interval excludes the toy truth under the false premise.",
+    "The small-eigenvalue envelope constants are declared sensitivity inputs, not fitted constants or independent receipts.",
+    "At nu<=kp, no finite pth-moment upper follows from the declared power-tail inequality alone; the diagnostic abstains.",
+    "The clipping threshold assigns the entire C/R<=0.01 budget to clipping bias; map and target bridge terms need separate budget."
+  ],
+  "lane_status": "NOT_READY_UNCERTIFIED",
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "reason": "no physical anchor snapshot, eta receipt, spectral-tail receipt, dependence receipt, or target bridge",
+    "valid": 0
+  },
+  "physical_score": null,
+  "schema": "pion-anchor-overlap-tail-diagnostic-v1",
+  "source_hashes": {
+    "tasks/pion_projection/anchor_ground_overlap_tail_diagnostic.py": "e05cc318be64bf1fa204321fc96207b7332cc2d89ed722a65de5de44a2288588",
+    "tasks/pion_projection/anchor_spectral_interval.py": "a8fa6b049b02b3a4961f6cd78adb6ae2ce04765dcde6d35433ddf2de1ee7d1ea",
+    "tasks/pion_projection/bounded_block_risk_contract_v1.json": "7394380e264690e6166294e68112dbbf118ec46423e35c16d2fe984ef7bf77f8"
+  },
+  "status": "SYNTHETIC_THEORY_BOUNDARY_DIAGNOSTIC_ONLY",
+  "tail_envelope": {
+    "A": 1.0,
+    "K": 0.01,
+    "cases": [
+      {
+        "clipping_bias_at_tau_10": null,
+        "moment_upper": null,
+        "nu": 2.0,
+        "nu_minus_q": 0.0,
+        "q_kp": 2.0,
+        "scenario": "nu_2.000",
+        "status": "ABSTAIN_NO_FINITE_MOMENT_FROM_TAIL_ENVELOPE",
+        "tau_needed_for_full_C_over_R_0.01": null
+      },
+      {
+        "clipping_bias_at_tau_10": 0.07525000000000108,
+        "moment_upper": 3.010000000000043,
+        "nu": 2.01,
+        "nu_minus_q": 0.009999999999999787,
+        "q_kp": 2.0,
+        "scenario": "nu_2.010",
+        "status": "CONDITIONAL_FINITE_TAIL_MOMENT",
+        "tau_needed_for_full_C_over_R_0.01": 25.948275862069337
+      },
+      {
+        "clipping_bias_at_tau_10": 0.045250000000000075,
+        "moment_upper": 1.810000000000003,
+        "nu": 2.025,
+        "nu_minus_q": 0.02499999999999991,
+        "q_kp": 2.0,
+        "scenario": "nu_2.025",
+        "status": "CONDITIONAL_FINITE_TAIL_MOMENT",
+        "tau_needed_for_full_C_over_R_0.01": 15.603448275862096
+      },
+      {
+        "clipping_bias_at_tau_10": 0.03525000000000004,
+        "moment_upper": 1.4100000000000015,
+        "nu": 2.05,
+        "nu_minus_q": 0.04999999999999982,
+        "q_kp": 2.0,
+        "scenario": "nu_2.050",
+        "status": "CONDITIONAL_FINITE_TAIL_MOMENT",
+        "tau_needed_for_full_C_over_R_0.01": 12.155172413793117
+      },
+      {
+        "clipping_bias_at_tau_10": 0.030249999999999996,
+        "moment_upper": 1.2099999999999997,
+        "nu": 2.1,
+        "nu_minus_q": 0.10000000000000009,
+        "q_kp": 2.0,
+        "scenario": "nu_2.100",
+        "status": "CONDITIONAL_FINITE_TAIL_MOMENT",
+        "tau_needed_for_full_C_over_R_0.01": 10.43103448275862
+      },
+      {
+        "clipping_bias_at_tau_10": 0.027250000000000003,
+        "moment_upper": 1.09,
+        "nu": 2.25,
+        "nu_minus_q": 0.25,
+        "q_kp": 2.0,
+        "scenario": "nu_2.250",
+        "status": "CONDITIONAL_FINITE_TAIL_MOMENT",
+        "tau_needed_for_full_C_over_R_0.01": 9.396551724137932
+      },
+      {
+        "clipping_bias_at_tau_10": 0.026250000000000002,
+        "moment_upper": 1.05,
+        "nu": 2.5,
+        "nu_minus_q": 0.5,
+        "q_kp": 2.0,
+        "scenario": "nu_2.500",
+        "status": "CONDITIONAL_FINITE_TAIL_MOMENT",
+        "tau_needed_for_full_C_over_R_0.01": 9.051724137931036
+      },
+      {
+        "clipping_bias_at_tau_10": 0.025750000000000002,
+        "moment_upper": 1.03,
+        "nu": 3.0,
+        "nu_minus_q": 1.0,
+        "q_kp": 2.0,
+        "scenario": "nu_3.000",
+        "status": "CONDITIONAL_FINITE_TAIL_MOMENT",
+        "tau_needed_for_full_C_over_R_0.01": 8.879310344827587
+      },
+      {
+        "clipping_bias_at_tau_10": 0.025500000000000002,
+        "moment_upper": 1.02,
+        "nu": 4.0,
+        "nu_minus_q": 2.0,
+        "q_kp": 2.0,
+        "scenario": "nu_4.000",
+        "status": "CONDITIONAL_FINITE_TAIL_MOMENT",
+        "tau_needed_for_full_C_over_R_0.01": 8.793103448275863
+      },
+      {
+        "clipping_bias_at_tau_10": 0.025374999999999998,
+        "moment_upper": 1.015,
+        "nu": 6.0,
+        "nu_minus_q": 4.0,
+        "q_kp": 2.0,
+        "scenario": "nu_6.000",
+        "status": "CONDITIONAL_FINITE_TAIL_MOMENT",
+        "tau_needed_for_full_C_over_R_0.01": 8.75
+      }
+    ],
+    "clip_constant": 0.25,
+    "k": 1.0,
+    "p": 2.0,
+    "s0": 1.0,
+    "score_scale_R": 2.9
+  }
+}
