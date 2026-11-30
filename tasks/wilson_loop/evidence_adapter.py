@@ -562,6 +562,14 @@ def apply_wilson_force_gate(
             "mixed": 0.01,
             "spectral_model_truncation": 0.01,
         }
+        contamination_route = force_summary.get(
+            "contamination_route", "separate_q_h_x_upper",
+        )
+        if contamination_route not in (
+            "separate_q_h_x_upper", "joint_nonnegative_h_plus_x_upper",
+        ):
+            reasons.append("F summary contamination_route is not a supported accounting route")
+        joint_hx_route = contamination_route == "joint_nonnegative_h_plus_x_upper"
         if not _finite(reference) or float(reference) <= 0:
             reasons.append("F lane requires a positive simultaneous stout-force scale lower bound")
         if (not _finite(estimate) or not _finite(interval_lower)
@@ -582,14 +590,14 @@ def apply_wilson_force_gate(
             reasons.append("F summary must report all four propagated force-unit systematic components")
         if _finite(reference) and float(reference) > 0 and _finite(stat) and isinstance(components, dict):
             ref = float(reference)
-            component_values = []
+            component_values: dict[str, float] = {}
             for name, fraction in expected_components.items():
                 value = components.get(name)
                 if not _finite(value) or float(value) < 0:
                     reasons.append(f"F component {name} must be finite, nonnegative force")
                     continue
                 value = float(value)
-                component_values.append(value)
+                component_values[name] = value
                 if value > fraction * ref:
                     reasons.append(f"F component {name} exceeds its {fraction:.1%} reference-force budget")
             total_systematic = force_summary.get("systematic_total_bound")
@@ -597,14 +605,41 @@ def apply_wilson_force_gate(
             if not _finite(total_systematic) or not _finite(total_linear):
                 reasons.append("F systematic and total linear bounds must be finite")
             elif len(component_values) == len(expected_components):
-                expected_systematic = sum(component_values)
-                if abs(float(total_systematic) - expected_systematic) > 1e-10 * max(1.0, expected_systematic):
-                    reasons.append("F systematic total must equal the sum of its four force-unit components")
+                if joint_hx_route:
+                    joint_hx = force_summary.get("joint_hx_force_bound")
+                    if not _finite(joint_hx) or float(joint_hx) < 0:
+                        reasons.append("F joint h+x force bound must be finite and nonnegative")
+                        expected_systematic = None
+                    else:
+                        joint_hx = float(joint_hx)
+                        for component_name in ("finite_T_thermal", "mixed"):
+                            value = component_values[component_name]
+                            if abs(value - joint_hx) > 1e-10 * max(1.0, abs(value), abs(joint_hx)):
+                                reasons.append(
+                                    f"F joint h+x force bound must equal the reported {component_name} gate envelope"
+                                )
+                        expected_systematic = math.fsum((
+                            component_values["excited_state_force"], joint_hx,
+                            component_values["spectral_model_truncation"],
+                        ))
+                else:
+                    expected_systematic = math.fsum(component_values.values())
+                    if "joint_hx_force_bound" in force_summary:
+                        reasons.append(
+                            "F separate q/h/x route must not include a joint h+x force bound"
+                        )
+                if expected_systematic is not None and abs(float(total_systematic) - expected_systematic) > 1e-10 * max(1.0, expected_systematic):
+                    if joint_hx_route:
+                        reasons.append(
+                            "F joint h+x systematic total must equal q plus joint h+x plus model bounds, counting h+x once"
+                        )
+                    else:
+                        reasons.append("F systematic total must equal the sum of its four force-unit components")
                 if float(total_systematic) > 0.05 * ref:
                     reasons.append("F total systematic bound exceeds 5% of the positive reference-force lower bound")
                 if float(stat) > 0.05 * ref:
                     reasons.append("F statistical halfwidth exceeds 5% of the reference-force lower bound")
-                if abs(float(total_linear) - (expected_systematic + float(stat))) > 1e-10 * max(1.0, expected_systematic + float(stat)):
+                if expected_systematic is not None and abs(float(total_linear) - (expected_systematic + float(stat))) > 1e-10 * max(1.0, expected_systematic + float(stat)):
                     reasons.append("F total linear bound must equal systematic plus statistical bounds")
                 if float(total_linear) > 0.10 * ref:
                     reasons.append("F total linear error exceeds 10% of the reference-force lower bound")

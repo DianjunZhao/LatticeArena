@@ -1191,3 +1191,45 @@ R_ddof1 = mean_b,t (q_bt - 1)^2 + mean_t(s_t^2 / B)
 ### 2026-11-30 D06 scenario-scope / D04 risk-identity regression
 
 本次目标回归覆盖新的双 margin 与 status scope、`f_W^upper=0.95` 仅触发 `STRESS_SCENARIO_UNINFORMATIVE` 的压力场景状态，而 `f_W=0` 仍给出正 margin；弱 gap 的零失败乐观 margin 才触发全局 `DESIGN_UNINFORMATIVE`。同一轮增加 D04 `ddof=1` 分解回归。PR #6 本轮定向集 **75 passed**，完整 CPU suite **688 passed in 100.77 s**。这些结果只验证 reducer/恒等式/输入拒绝；source、三臂 paired outcomes、链 gap/TV 与 full-cost receipts 仍缺。
+
+### 2026-11-30 D11 近似酉链接的扩大谱 Bernstein 路径（opt-in CPU candidate）
+
+精确酉合同默认不变；新增的路线要求调用方显式给出每条 spatial link 的谱范数残差上界 `epsilon >= ||U†U-I||_2`。令 `s=sqrt(1+epsilon)`、`d=(s-1)/2`，由 `||U||<=s` 得 `spec(H)⊆[-12(1+d),12d]`，即 `y=I+H/12` 位于 `[-d,1+d]`。对单调 Bernstein controls `0<=b0<=...<=b4=1`，代码计算
+
+```text
+c = 4*d*(1+2*d)^3
+b0 >= c/(1+c)   (implementation advances one float64 step above the equality)
+0 <= P4(y) <= 1 + c*(1-b0),  y in [-d,1+d]
+G_alpha = I + alpha*(H+6I) = (1-6*alpha)I + 12*alpha*y
+||G_alpha^2 P4(H) G_alpha^2|| <= max(|G(y_lo)|,|G(y_hi)|)^4 * [1+c*(1-b0)]
+```
+
+`approximate_unitarity_spectral_parameters(...)` 与 `approximate_unitarity_spectral_guard(...)` 返回扩大区间、解析/实际控制下限、response 上界和指定 `alpha` 的 sandwich norm 上界；`apply_filter`、matrix-free hopping/sandwich CPU apply 与 `fit_control_points_slsqp` 都有显式 `unitarity_residual_bound` opt-in。SLSQP 将 `b0` 下界作为实际 bound，并在结果中回报残差输入与控制下限；默认 `None` 路径、原 controls、D11 method default 与既有报告均不改写。matrix-free consumer 对当前链接逐个数值计算 `||U†U-I||_2` 并 fail-closed；这是 float64 diagnostic，不是带误差界的严格 residual certificate。理论输入 `epsilon` 仍必须由可审的生产 link source/roundoff receipt 支持。
+
+**文字数值诊断（不是 QCD 数据）：**对 `alpha=0.1` 且 controls 取 `[b0_floor,max(b0_floor,0.25),max(b0_floor,0.5),max(b0_floor,0.75),1]`，float64 helper 给出：
+
+| 假设 epsilon | y 区间 | b0 下限 | P4 上界 | sandwich norm 上界 |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | `[0,1]` | 0 | 1 | 6.553600 |
+| 1e-5 | `[-2.50e-6,1+2.50e-6]` | 1.0000e-5 | 1.000010 | 6.553715 |
+| 1e-3 | `[-2.4994e-4,1+2.4994e-4]` | 1.00025e-3 | 1.001000 | 6.565075 |
+| 1e-2 | `[-2.4938e-3,1+2.4938e-3]` | 1.00236e-2 | 1.010024 | 6.668951 |
+| 1e-1 | `[-2.4404e-2,1+2.4404e-2]` | 1.01221e-1 | 1.101221 | 7.760024 |
+
+文字流程：`captured link bytes + reviewed worst-link epsilon -> expanded H/y interval -> derive b0 floor -> fit only inside guarded coefficient set -> dense/matrix-free H and G sandwich equivalence/positivity check -> full paired-cost + production provenance gate`。定向 D11 files **36 passed**（source audit + Chebyshev candidate）；与 Wilson force reader/budget 回归合并 **83 passed**。源码 audit 已以新目录 [`d11_operator_contract_audit_20261130_v1`](../../results/optimize_gaussian/d11_operator_contract_audit_20261130_v1/README.md) 记录 opt-in 路径，分母 `10/8/0/2`，source hashes **8/8**、artifact hashes **5/5** 均在定向测试中核对；旧 2026-11-29 报告保留原始 source snapshot，不覆写。测试覆盖 epsilon=0 回到 exact-unitary 区间、floor/response/sandwich 公式、SLSQP floor、近酉链接矩阵自由与 dense 对照、误差超界和不合规 controls 拒绝。最终合并后 PR #6 全仓 CPU suite **695 passed in 100.45 s**，`git diff --check` 通过。数值表只展示所列人工 epsilon 与 controls 的公式传播；没有真实 link、SU(3) determinant、生产 objective/RunSpec、roundoff certificate 或同预算对照，因此这个变体尚非选定结果，也不能替代用户冻结的 degree-4 Chebyshev/SLSQP comparisons。D04 candidate-blind reference、D06 paired risk/cost/dependence receipts、D11 生产来源/审阅仍开放；Optimize=`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-11-30 gpt-6.2-sol 理论复核：D04/D06 决策路径与 D11 小残差修正
+
+这轮理论复核给出三个可以在 CPU/synthetic 层继续验证的候选，不改写 D04 reference 定义、D06 两个比较和 bounded block-risk estimand，也不降低生产门槛。
+
+**D04：已知配置轴相关的 matrix-normal/Hotelling 候选。** 若独立 reference feature rows 满足 `X ~ MN(1 μᵀ, R, Σ)`，其中 `R` 是事前已知且正定的配置轴相关矩阵，`Σ` 是未知但正定的 feature covariance，令 `k=1ᵀR⁻¹1`、`μhat=1ᵀR⁻¹X/k`、`S=(X−1μhatᵀ)ᵀR⁻¹(X−1μhatᵀ)/(n−1)`。在 `n>d`、固定支持秩且没有数据选秩/shrinkage 替代 `S` 的条件下，`[(n−d)/(d(n−1))] k (μhat−μ)ᵀS⁻¹(μhat−μ) ~ F(d,n−d)`。可把该椭球与 D04 有序质量的全局 profile 集相交，形成 conditional reference/质量区间候选；现有 `PP/A4P` 主拟合器不替换。CPU 诊断应对 `R=I`、已知 AR(1) `R`、错用 `R=I`、估计 `R` 和重尾负控画覆盖率与全局质量包络。没有能证明 matrix-normal 和 `R` 的独立 E-chain receipt 时，结果只标 conditional/synthetic，不得给 D04 pass；不满足精确条件时回退到独立 nested calibration。
+
+**D06：决策专用 IUT 可减少正风险门的保守性。** 对联合主张“trainable-W 的 bounded risk 为正，且相对 same-budget SLSQP、degree-4 Chebyshev 两个 contrast 都超过 `r_star=10/9`”，可用 intersection-union test：每个固定真值 comparison 的单侧检验各用完整 `alpha=0.05-TV`，复合原假设下至少一个已知为真的分量约束误放行概率即可控制联合放行错误。由于 `X_W≥0`，若 stationary `R_W=0`，固定路径上所有 `X_W` 几乎处处为零；出现超过事前数值容忍 `epsilon_num` 的计划块损失可作为正分母证据，首态偏离 stationary 的概率再由一次 TV 覆盖。此路线只支持联合 pass/abstain 决策，不产生风险数值的同时置信区间或 ratio interval；任何数值区间仍走当前三事件 Markov simultaneous route。先用近零风险、`R_W=0`、两 comparator 各自单独失败、`X_W=1` failure penalty 和错配 block ID 负控验证，再附 `P/V/F/A` denominator 与 IUT 逐项 alpha 文本图。
+
+**D11：sub-ulp residual 修正已落地，仍非正式舍入证书。** `d=(sqrt(1+epsilon)-1)/2` 会在 `epsilon<ulp(1)` 时消去为零；代码现用代数等价的 `epsilon/[2(1+sqrt(1+epsilon))]`，并对非零扩展端点增加 float64 单步余量。`epsilon=1e-20` 负控已验证 `d>0`、`y`/`H` 区间确实外扩且 `b0` floor 非零。该 one-step margin 仍不是 directed interval arithmetic：生产 guard 需要同时向外包络 Gram residual、`H/y` 运算和响应值，再校验 dense/matrix-free parity、控制可行率、160-call 预算及全成本。当前新证据只来自 CPU helper，不绑定真实 SU(3) links 或 RunSpec。
+
+文字诊断交付：`独立 E-chain -> (R,Σ) assumptions -> Hotelling-F calibration/negative controls -> global profile interval`；`同块三臂 -> X∈[0,1] -> IUT joint decision + TV -> pass/abstain`；`small epsilon -> stable d -> outward H/y endpoints -> guarded P4 -> CPU parity`。图或文本须显示所用覆盖条件、IUT 只放行不产区间的语义，以及 planned/valid/failed/abstained 全分母。三条都不能替代独立 E-reference、实际 paired solver outputs/成本/依赖 receipt、生产 SU(3)/roundoff receipt 或 review；D04/D06/D11 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-11-30 D11 sub-ulp follow-up regression
+
+为保留先前 source snapshot，新增 [`d11_operator_contract_audit_20261130_v2`](../../results/optimize_gaussian/d11_operator_contract_audit_20261130_v2/README.md)，协议分母仍 `10/8/0/2`，source hashes **8/8** 与 artifact hashes **5/5** 匹配；`v1` 报告和其历史输入不覆盖。D11 定向测试 **37 passed**，D11 + Wilson evidence/force targeted set **86 passed**，全仓 PR #6 CPU suite **696 passed in 102.52 s**，`git diff --check` 通过。新增回归专门验证 `epsilon=1e-20` 不再被当作精确酉情形。CPU/source audit 不证明 directed-rounding residual receipt、SU(3) 生产来源、D04/D06 数据或物理比较；D04/D06/D11 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。

@@ -897,6 +897,136 @@ def test_force_snapshot_reader_recomputes_qhx_force_bounds_from_captured_bytes(t
     }
 
 
+def test_force_snapshot_reader_v4_propagates_joint_hx_and_counts_it_once(tmp_path):
+    summary = {
+        "schema": "wilson-f-force-summary-input-v4-joint-hx",
+        "units": "dimensionless lattice force a_s*a_t*F",
+        "stout_force_estimate": 1.03,
+        "stout_force_interval_lower": 0.99,
+        "stout_force_interval_upper": 1.07,
+        "positive_force_scale_lower": 0.95,
+        "statistical_halfwidth": 0.04,
+        "model_truncation_bound": 0.005,
+        "invalid_force_interval_draws": 0,
+        "invalid_force_scale_draws": 0,
+        "force_kernel_order": list(FORCE_Q_KERNEL_ORDER),
+        "force_corner_order": list(FORCE_Q_CORNER_LABELS),
+        "q_corner_bounds": [[0.001] * 4 for _ in range(2)],
+        "h_plus_x_stout_corner_bounds": [0.0015] * 4,
+    }
+    envelopes, receipt, routes, snapshots, _ = _force_summary_snapshot_bundle(
+        tmp_path, summary_override=summary,
+    )
+    result = apply_wilson_force_snapshot_gate(
+        _ready_state("operator", "reference", "numerical"),
+        envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+    )
+
+    debug = result.get("force_summary_reader", {}).get("diagnostic", {})
+    assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION", {
+        "reasons": result.get("reasons"),
+        "components": debug.get("q_h_x_force_unit_bounds"),
+        "joint_hx": debug.get("joint_hx_force_bound"),
+        "systematic": debug.get("systematic_total_bound"),
+    }
+    assert result["physical_score"] is None and result["certified"] is False
+    reader = result["force_summary_reader"]
+    assert reader["status"] == "F_SUMMARY_READ_NOT_CERTIFIED"
+    diagnostic = reader["diagnostic"]
+    assert diagnostic["contamination_route"] == "joint_nonnegative_h_plus_x_upper"
+    assert diagnostic["comparison_diagnostic"]["status"] == "NOT_PROVIDED_BY_JOINT_HX_SCHEMA"
+    components = diagnostic["q_h_x_force_unit_bounds"]
+    q_bound = 4 * math.log1p(0.001)
+    joint_hx_bound = 4 * math.log1p(0.0015)
+    expected_systematic = q_bound + joint_hx_bound + 0.005
+    assert abs(components["excited_state_force"] - q_bound) < 1e-14
+    assert abs(components["finite_T_thermal"] - joint_hx_bound) < 1e-14
+    assert abs(components["mixed"] - joint_hx_bound) < 1e-14
+    assert abs(diagnostic["joint_hx_force_bound"] - joint_hx_bound) < 1e-14
+    assert abs(diagnostic["systematic_total_bound"] - expected_systematic) < 1e-14
+    assert diagnostic["text_flow"][2].startswith("schema v4:")
+    assert result["spectral_q_reconciliation"]["status"] == "Q_FORCE_CORNERS_RECONCILED"
+
+
+def test_force_snapshot_reader_v4_rejects_malformed_joint_hx_corner_shape(tmp_path):
+    summary = {
+        "schema": "wilson-f-force-summary-input-v4-joint-hx",
+        "units": "dimensionless lattice force a_s*a_t*F",
+        "stout_force_estimate": 1.03,
+        "stout_force_interval_lower": 0.99,
+        "stout_force_interval_upper": 1.07,
+        "positive_force_scale_lower": 0.95,
+        "statistical_halfwidth": 0.04,
+        "model_truncation_bound": 0.005,
+        "invalid_force_interval_draws": 0,
+        "invalid_force_scale_draws": 0,
+        "force_kernel_order": list(FORCE_Q_KERNEL_ORDER),
+        "force_corner_order": list(FORCE_Q_CORNER_LABELS),
+        "q_corner_bounds": [[0.001] * 4 for _ in range(2)],
+        "h_plus_x_stout_corner_bounds": [0.0015] * 3,
+    }
+    envelopes, receipt, routes, snapshots, _ = _force_summary_snapshot_bundle(
+        tmp_path, summary_override=summary,
+    )
+    result = apply_wilson_force_snapshot_gate(
+        _ready_state("operator", "reference", "numerical"),
+        envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+    )
+
+    assert result["status"] == "ABSTAIN_WILSON_F_LANE"
+    assert result["force_summary_reader"]["status"] == "ABSTAIN_F_SUMMARY_CONTENT"
+    assert "must contain four stout loop corners" in result["force_summary_reader"]["reason"]
+    assert result["physical_score"] is None and result["certified"] is False
+
+
+def test_force_gate_validates_joint_hx_component_envelopes_and_single_total_charge():
+    envelopes, receipt, summary, routes = _force_fixture()
+    summary["contamination_route"] = "joint_nonnegative_h_plus_x_upper"
+    summary["force_component_bounds"]["finite_T_thermal"] = 0.009
+    summary["force_component_bounds"]["mixed"] = 0.009
+    summary["joint_hx_force_bound"] = 0.009
+    summary["systematic_total_bound"] = 0.024
+    summary["total_linear_bound"] = 0.064
+
+    result = apply_wilson_force_gate(
+        _ready_state("operator", "reference", "numerical"),
+        envelopes, receipt, summary,
+        required_source_hashes_by_envelope=routes,
+        require_source_bytes=False,
+    )
+    assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
+
+    # The components expose the shared h/x envelope twice for individual gates,
+    # but the expected systematic total charges that joint bound only once.
+    summary["systematic_total_bound"] = 0.033
+    summary["total_linear_bound"] = 0.073
+    result = apply_wilson_force_gate(
+        _ready_state("operator", "reference", "numerical"),
+        envelopes, receipt, summary,
+        required_source_hashes_by_envelope=routes,
+        require_source_bytes=False,
+    )
+    assert result["status"] == "ABSTAIN_WILSON_F_LANE"
+    assert any("counting h+x once" in reason for reason in result["reasons"])
+
+    summary["systematic_total_bound"] = 0.024
+    summary["total_linear_bound"] = 0.064
+    summary["joint_hx_force_bound"] = 0.008
+    result = apply_wilson_force_gate(
+        _ready_state("operator", "reference", "numerical"),
+        envelopes, receipt, summary,
+        required_source_hashes_by_envelope=routes,
+        require_source_bytes=False,
+    )
+    assert result["status"] == "ABSTAIN_WILSON_F_LANE"
+    assert any("must equal the reported finite_T_thermal" in reason
+               for reason in result["reasons"])
+
+
 def test_force_snapshot_gate_rejects_q_corners_below_same_snapshot_spectral_bound(tmp_path):
     summary = {
         "schema": "wilson-f-force-summary-input-v3",

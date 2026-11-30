@@ -10,7 +10,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 TASK = Path(__file__).resolve().parent
-DEFAULT_OUT = ROOT / "results/optimize_gaussian/d11_operator_contract_audit_20261125_v1"
+DEFAULT_OUT = ROOT / "results/optimize_gaussian/d11_operator_contract_audit_20261130_v2"
 LATTICE_FORCE = "dimensionless lattice force a_s*a_t*F"
 SOURCE_PATHS = {
     "research_contract_v1.json": TASK / "research_contract_v1.json",
@@ -91,6 +91,19 @@ def audit() -> dict[str, Any]:
             "evidence": "the helper applies G^2 on each side without per-step normalization; G and P4(H) commute, giving response G(lambda)^4 P4(y); 6.5536 is conditional on lambda=0 being an eigenvalue",
         },
         {
+            "check": "opt_in_approximate_unitarity_spectral_guard",
+            "status": "valid" if all(fragment in source["chebyshev_baseline.py"] for fragment in (
+                "def approximate_unitarity_spectral_parameters",
+                "epsilon / (2.0 * (scale + 1.0))",
+                "math.nextafter(1.0 + d, math.inf)",
+                "c = 4.0 * d * (1.0 + 2.0 * d) ** 3",
+                "response_upper = 1.0 + c * (1.0 - b0)",
+                "bounds=[(minimum_b0, 1.0)",
+                "unitarity_residual_bound=unitarity_residual_bound",
+            )) else "failed",
+            "evidence": "the opt-in route rationalizes the small-residual expansion, adds one-step endpoint margins, imposes the Bernstein b0 floor, and applies the same bound in SLSQP; exact-unitary defaults remain separate and this is not directed interval arithmetic",
+        },
+        {
             "check": "physical_SU3_link_receipt",
             "status": "abstained",
             "evidence": "the CPU helper checks U†U≈I but does not check det(U)=1; production SU(3) provenance or determinant-unitarity evidence is still absent",
@@ -134,7 +147,7 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
         "",
         "## Finding",
         "",
-        "The degree-4 Bernstein/Chebyshev operator contract is algebraically consistent with the current CPU hopping and matrix-free filter implementation under periodic spatial shifts and unitary 3x3 links. Seven source/algebra obligations pass, none contradicts the contract, and two production obligations abstain. The full nine-row ledger and SHA-256 bindings are in `audit_checks.csv` and `protocol.json`.",
+        "The degree-4 Bernstein/Chebyshev operator contract is algebraically consistent with the current CPU hopping and matrix-free filter implementation under periodic spatial shifts and unitary 3x3 links. The code also contains a separate opt-in approximate-unitarity candidate with expanded spectral bounds and a Bernstein control floor. Eight source/algebra obligations pass, none contradicts the contract, and two production obligations abstain. The full ten-row ledger and SHA-256 bindings are in `audit_checks.csv` and `protocol.json`.",
         "",
         "## Derivation and implementation mapping",
         "",
@@ -143,6 +156,10 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
         "The map `y=I+H/12` lies in `[0,1]`; `x=2y-I=I+H/6` lies in `[-1,1]` and is the coordinate used by the Clenshaw recurrence. Degree-4 Bernstein controls `0<=b0<=...<=b4=1` make `P4(y)` a positive contraction with `P4'(y)>=0` and `P4(1)=1`. This fixes the response at the upper spectral endpoint; a general gauge field need not have an `H=0` eigenmode.",
         "",
         "Since `sum_i(T_i+T_i†)=H+6I`, the selected `G=I+0.10 sum_i(T_i+T_i†)=1.6I+0.1H`, with spectrum in `[0.4,1.6]`. `G` commutes with `P4(H)`. The common unnormalized `G² P4(H) G²` therefore has eigenresponse `(1.6+0.1 lambda)^4 P4(1+lambda/12)`, which is nonnegative and bounded above by `1.6^4=6.5536`. That value is the response at `lambda=0` only if zero belongs to the actual spectrum; it is not a per-configuration normalization guarantee.",
+        "",
+        "## Opt-in approximate-unitarity candidate",
+        "",
+        "This candidate does not replace the selected exact-unitary baseline. If each spatial link has a separately certified `||U†U-I||₂<=epsilon`, set `s=sqrt(1+epsilon)` and `d=(s-1)/2`; then `spec(y) subset [-d,1+d]`. The implementation evaluates the equivalent `d=epsilon/[2(s+1)]` to avoid subtractive cancellation and adds one-float64-step margins to the computed interval endpoints. A regression with `epsilon=1e-20` verifies that a positive residual does not collapse to the exact-unitary interval. The source computes `c=4d(1+2d)^3` and imposes `b0>=c/(1+c)` (rounded one float64 step above), which gives `0<=P4(y)<=1+c(1-b0)` under the analytic assumptions. These one-step margins are not a directed-rounding proof: a production certificate still needs outward bounds for the link Gram residual and the full H/y arithmetic. The opt-in matrix-free consumer checks the observed per-link spectral norm residual in float64; that check does not establish SU(3) provenance. SLSQP uses the same b0 floor only when the caller explicitly supplies `unitarity_residual_bound`. No production links or objective were used.",
         "",
         "## Review ledger",
         "",
@@ -157,7 +174,7 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
         "",
         "## Remaining handoff",
         "",
-        "The matrix helper currently checks `U†U≈I`, which is sufficient for the spectral bound but does not establish `det(U)=1`; production QCD inputs need an independent SU(3) provenance or determinant-unitarity receipt. The production objective/evaluator and current D04 reference are also absent. Keep D11 `NOT_READY/UNCERTIFIED` until those source, data, and reviewer gates are independently satisfied. The analytic endpoint and raw sandwich factor have been corrected in the machine contract and candidate adapter.",
+        "The exact-unitary matrix helper checks `U†U≈I`; the opt-in candidate additionally accepts a caller-supplied operator residual bound. Neither route establishes `det(U)=1` or certifies the numerical residual rounding. Production QCD inputs need independent SU(3) provenance/determinant and residual receipts. The production objective/evaluator and current D04 reference are also absent. Keep D11 `NOT_READY/UNCERTIFIED` until those source, data, and reviewer gates are independently satisfied. The analytic endpoint and raw sandwich factor have been corrected in the machine contract and candidate adapter.",
         "",
         "## Sources",
         "",

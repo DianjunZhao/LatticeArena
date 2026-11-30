@@ -1594,3 +1594,33 @@ Synthetic text diagnostic (all values are assumptions, not Wilson data): take a 
 Tests cover direct-vs-factorized log bounds, four-corner shape, invalid finite/nonnegative inputs, rejection of legacy component-key substitution, and an extreme finite input where `q_U+S_U` overflows but `log1p(q_U+S_U)` remains finite. The helper is not yet wired into the frozen `force_summary_reader` schema-v3/evidence adapter; raw `N_t=16/32` matrices, matched joint coverage, `q_U`, `u_U`, ratio coverage, positive reference-force evidence, and estimator-matched ground-force bridge remain required. Do not use the synthetic cell as a measurement or close F/C lanes.
 
 本轮 Wilson/Optimize 定向 CPU 回归 **75 passed**，PR #6 完整 CPU suite **688 passed in 100.77 s**；`git diff --check` 在最终 diff 核对中复跑。结果只支持这段 helper 的数值传播和负控，不能声称 source、覆盖或基态污染收据已经齐备。
+
+### 2026-11-30 F-lane joint `h+x` schema-v4 reader/gate 接线
+
+已把上一节独立的 [`propagate_absolute_force_budget_with_combined_hx`](force_budget.py) 接入 immutable-snapshot consumer 和 F evidence gate，同时保留 schema v3 的原分项路径。v4 严格输入包括共享的 force interval/reference/stat/model 元数据、两种 kernel 的 `q_corner_bounds[2][4]`，以及 primary spatial-stout 的 `h_plus_x_stout_corner_bounds[4]`；不伪造 identity 的 `h/x` 行。读取器先将 `q` 两行与同 snapshot GEVP upper corners 逐格对账，再对四个 stout corners 传播 `q_U` 与同事件 `S_U>=h+x`。它把 `B_hx` 同时送入原 thermal `1.5%` 与 mixed `1.0%` 分项门，严格要求两项展示值与 joint bound 一致；systematic total 则只核算 `B_q+B_hx+B_model`。v3 仍按 `B_q+B_h+B_x+B_model` 计算，并保留 identity comparison diagnostic。v4 不含 identity `h/x`，所以 reader 明示 stout-minus-identity 对照不可由该输入构造。
+
+文字数据流：
+
+```text
+六路 immutable snapshots -> 同一 force-summary bytes/hash -> schema v3 或 v4 严格解析
+  v3: q 两 kernel + h/x 两 kernel -> stout 四角分项传播 -> identity comparison diagnostic
+  v4: q 两 kernel -> GEVP 8 角点核对；S_U>=h+x 只给 stout 四角
+      -> B_hx 同时检查 h/x 原门 -> total 加一次 B_hx -> absolute stout-force gate
+共同后续: force interval/reference + source/receipt gate -> 最高 draft，physical_score=null
+```
+
+新增完整 snapshot 正例、v4 角点形状负例、联合上界重复计费负例，以及 `joint_hx_force_bound` 与展示门限不一致负例；v3 reader/gate 回归也保留。Wilson evidence adapter + force-budget 定向回归 **49 passed**，其中 evidence adapter 文件 **22 passed**；PR #6 全仓 CPU suite **691 passed in 100.82 s**；`git diff --check` 通过。诊断与 schema 输入完全同源并带 source/analysis SHA-256，但合成 snapshot 只证明接口和会计逻辑。
+
+这项接线不生成 `S_U` 的物理来源或覆盖：仍需同一 joint positive-trace 事件的 matched-`N_t=16/32` ratio、同事件 `q_U`、比例上界 `u_U<1` 的 simultaneous coverage/source receipt，并通过 estimator-matched ground-force bridge；正 reference-force 下界及模型/统计预算也须由独立 calibration bytes 支持。不得把 v4 parser pass 当成谱/热污染 pass；未读取 production/sealed inputs、未运行 GPU/QUDA。F=`GROUND_STATE_FORCE_UNCERTIFIED`，Wilson C/F=`NOT_READY/UNCERTIFIED`，`physical_score=null`，本 TODO 保留。
+
+### 2026-11-30 gpt-6.2-sol 理论复核：C 投影与 F 的独立交叉检查
+
+**C finite-T Creutz primary 不变。** 一个可选的低方差诊断是事前冻结正 pilot `p_i`，令 `g_i=s_i/p_i`、`s=(-,+,+,-)`、`c=g·p=Σs_i=0`。对共同配置的四角值 `W`，用有界标量投影 `g·W−c` 的同路径 Markov 上界；第六个 simultaneous event 给其二阶矩/方差上界 `U₂`，再配合 Taylor 余项把线性投影区间转成 `χ=Σs_i log μ_i` 区间，与原始正均值 `log-box` 相交。六个事件共享同一完整路径时只扣一次 initial-TV，再分配 `(alpha_C-TV)/6`。图应并列 log-box、投影+余项、交集和既定 MBB hull，展示 common-mode cancellation、near-zero loop、不能取 log 与完整 invalid/abstained denominator。若 pilot 与 score split 不独立、投影不由同源 IDs 产生、`U₂` 没有覆盖证明，或角点下界非正，投影路弃权；它不能替代 `L={2,5,10}` MBB coverage calibration，也不改变 `(R,T)=(2,5)` 主点和 `.02` 精度门。
+
+**F ground-state static force 保持独立 estimand。** positive trace 且同一四角/同一 kernel 具有 `G₀(R,T)=A₀(R)e^(−U₀(R)T)` 时，signed stencil 的振幅严格消去，`χ(G₀)=U₀(3)−U₀(2)`。若同一 estimator 的有限-T corner contamination 已有 simultaneous 上界 `d_i≤log(1+q_U,i)−log(1−u_U,i)`，则 Creutz proxy 与 ground-force 的差落在 signed rectangle `[-b25−b36, b26+b35]`；一个已覆盖的有限-T interval 可据此给 ground-force 的保守 cross-check interval。这个 route 是 F estimator 的独立交叉检查，不把 finite-T Creutz lane 改成基态力，也不自动认证 nonlinear joint-fit 的 bias。要做 CPU negative controls：`A₀` 随 `T` 改变、错 stencil、不同 kernel/trace normalization、非正/近零 corner、不同 `N_t` 错配；同图并列有限-T 区间、污染扩展区间、joint-fit 区间和预算余量。缺同 estimator 污染 coverage、正参考力或 `N_t=16/32` joint receipt 时仍 `GROUND_STATE_FORCE_UNCERTIFIED`。
+
+这两个理论候选均不制造 raw loop、matched-`N_t` matrices、谱/overlap/thermal receipt 或 MBB coverage。下一执行者先复核同配置路径和 `s=(-,+,+,-)` 符号，再仅用公开 synthetic arrays 做解析恒等式与负控；输出图或上面的文字 flow，并列 planned/valid/failed/abstained。当前 Wilson C/F 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-11-30 PR #6 最终 CPU 回归汇总（含 D11 sub-ulp 负控）
+
+本轮纳入 D11 sub-ulp 回归后，Wilson evidence/force + D11 定向集 **86 passed**，D11 两测试文件 **37 passed**，PR #6 全仓 CPU suite **696 passed in 102.52 s**，`git diff --check` 通过；完整来源和具体新增 case 见 Optimize TODO 的同日汇总与 D11 audit v2。本验证只覆盖软件/CPU 数值边界；C 仍缺真实四角 loop 与 MBB coverage，F 仍缺 matched-`N_t=16/32` 谱/污染及正参考力 receipt。Wilson 的 `physical_measurement_denominator` 未增加，C/F 维持 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`，sealed inputs closed。

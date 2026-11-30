@@ -10,6 +10,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -38,7 +39,7 @@ _BERNSTEIN_TO_CHEBYSHEV = np.asarray([
 ], dtype=np.float64) / 128.0
 
 
-def validate_control_points(control_points) -> np.ndarray:
+def validate_control_points(control_points, *, minimum_b0=0.0) -> np.ndarray:
     """Require monotone Bernstein controls 0<=b0<=...<=b4=1.
 
     The constraints imply that the scalar filter is a positive contraction
@@ -53,13 +54,130 @@ def validate_control_points(control_points) -> np.ndarray:
         raise ValueError("control_points must be five real numeric Bernstein coefficients")
     if not np.isfinite(values).all():
         raise ValueError("control_points must be finite")
+    minimum = as_finite_real(minimum_b0, name="minimum_b0")
+    if minimum < 0.0 or minimum > 1.0:
+        raise ValueError("minimum_b0 must be finite and in [0,1]")
     if np.any(values < 0.0) or np.any(values > 1.0):
         raise ValueError("control_points must lie in [0,1]")
     if np.any(np.diff(values) < 0.0):
         raise ValueError("control_points must be nondecreasing")
     if values[-1] != 1.0:
         raise ValueError("control_points[4] is fixed to 1 for low-mode normalization")
+    if values[0] < minimum:
+        raise ValueError("control_points[0] is below the required minimum_b0")
     return values
+
+
+def approximate_unitarity_spectral_parameters(unitarity_residual_bound):
+    """Derive the conservative expanded ``H``/``y`` interval from link residuals.
+
+    ``unitarity_residual_bound`` is the assumed/operator-certified maximum
+    spectral norm ``||U^dagger U-I||_2`` over every spatial link. This helper
+    computes a floating-point design bound; it does not authenticate links or
+    turn a measured residual into a rigorous interval-arithmetic receipt.
+    """
+    epsilon = as_finite_real(
+        unitarity_residual_bound, name="unitarity_residual_bound",
+    )
+    if epsilon < 0.0:
+        raise ValueError("unitarity_residual_bound must be nonnegative")
+    scale = math.sqrt(1.0 + epsilon)
+    if epsilon == 0.0:
+        d = 0.0
+        y_interval = [0.0, 1.0]
+        h_interval = [-12.0, 0.0]
+    else:
+        # Rationalize the subtraction: (sqrt(1+epsilon)-1)/2 loses every
+        # significant bit when epsilon is below one ulp at 1.  Keep a small
+        # outward floating-point margin on the expansion and interval ends;
+        # this remains a diagnostic, not a directed-rounding certificate.
+        d = epsilon / (2.0 * (scale + 1.0))
+        d = math.nextafter(d, math.inf)
+        y_interval = [
+            math.nextafter(-d, -math.inf),
+            math.nextafter(1.0 + d, math.inf),
+        ]
+        h_interval = [
+            math.nextafter(-12.0 * (1.0 + d), -math.inf),
+            math.nextafter(12.0 * d, math.inf),
+        ]
+        scale = math.nextafter(scale, math.inf)
+    c = 4.0 * d * (1.0 + 2.0 * d) ** 3
+    if not all(math.isfinite(value) for value in (scale, d, c)):
+        raise ValueError("unitarity residual bound overflows the expanded spectral guard")
+    analytic_floor = c / (1.0 + c)
+    # Move one representable value inward so float rounding at the analytic
+    # equality does not make the reported positivity margin slightly negative.
+    enforced_floor = math.nextafter(analytic_floor, 1.0) if c > 0.0 else 0.0
+    if enforced_floor > 1.0:
+        raise ValueError("expanded spectral guard leaves no feasible control point")
+    return {
+        "unitarity_residual_bound": epsilon,
+        "link_operator_norm_upper": scale,
+        "y_expansion": d,
+        "y_interval": y_interval,
+        "h_interval": h_interval,
+        "derivative_excursion_bound": c,
+        "analytic_minimum_b0": analytic_floor,
+        "minimum_b0": enforced_floor,
+        "coefficient_rounding_guard": "one_float64_step_above_analytic_minimum",
+        "certified": False,
+        "physical_score": None,
+    }
+
+
+def approximate_unitarity_spectral_guard(
+    unitarity_residual_bound,
+    control_points,
+    *, gaussian_alpha=0.1,
+) -> dict:
+    """Evaluate the Bernstein positivity and Gaussian-sandwich norm bounds.
+
+    The Gaussian step is ``G_alpha=I+alpha*(H+6I)``. At alpha=0.1 this is
+    ``G=0.4I+1.2y``. The result is an assumption-bound diagnostic, not a
+    production certificate.
+    """
+    parameters = approximate_unitarity_spectral_parameters(
+        unitarity_residual_bound,
+    )
+    controls = validate_control_points(
+        control_points, minimum_b0=parameters["minimum_b0"],
+    )
+    alpha = as_finite_real(gaussian_alpha, name="gaussian_alpha")
+    d = parameters["y_expansion"]
+    c = parameters["derivative_excursion_bound"]
+    b0 = float(controls[0])
+    positivity_margin = math.fsum((b0, -c * (1.0 - b0)))
+    response_upper = 1.0 + c * (1.0 - b0)
+    if positivity_margin < 0.0 or not math.isfinite(response_upper):
+        raise ValueError("Bernstein controls do not satisfy the expanded-spectrum positivity bound")
+    y_lower, y_upper = parameters["y_interval"]
+    g_lower = 1.0 - 6.0 * alpha + 12.0 * alpha * y_lower
+    g_upper = 1.0 - 6.0 * alpha + 12.0 * alpha * y_upper
+    g_norm_upper = max(abs(g_lower), abs(g_upper))
+    if not all(math.isfinite(value) for value in (
+        g_lower, g_upper, g_norm_upper,
+    )):
+        raise ValueError("Gaussian-sandwich norm bound is non-finite")
+    try:
+        sandwich_norm_upper = (g_norm_upper ** 4) * response_upper
+    except OverflowError as exc:
+        raise ValueError("Gaussian-sandwich norm bound overflows float64") from exc
+    if not math.isfinite(sandwich_norm_upper):
+        raise ValueError("Gaussian-sandwich norm bound is non-finite")
+    return {
+        **parameters,
+        "control_points": controls.tolist(),
+        "gaussian_alpha": alpha,
+        "bernstein_response_lower_bound": max(0.0, positivity_margin),
+        "bernstein_response_upper_bound": response_upper,
+        "gaussian_step_eigenvalue_interval": [g_lower, g_upper],
+        "gaussian_step_operator_norm_upper": g_norm_upper,
+        "sandwich_operator_norm_upper": sandwich_norm_upper,
+        "response_positive_by_constraint": True,
+        "certified": False,
+        "physical_score": None,
+    }
 
 
 def evaluate_scaled_laplacian(control_points, lambda_fraction):
@@ -80,27 +198,37 @@ def _comb4(k):
     return (1, 4, 6, 4, 1)[k]
 
 
-def bernstein_to_chebyshev(control_points) -> np.ndarray:
+def bernstein_to_chebyshev(control_points, *, minimum_b0=0.0) -> np.ndarray:
     """Apply the fixed rational degree-4 basis map in float64.
 
     The symbolic transform is exact; this implementation performs the final
     5-by-5 matrix-vector product in floating point. Its entries are dyadic
     rationals exactly representable by float64.
     """
-    b = validate_control_points(control_points)
+    b = validate_control_points(control_points, minimum_b0=minimum_b0)
     return _BERNSTEIN_TO_CHEBYSHEV @ b
 
 
 def apply_filter(control_points, hopping_operator, field, *, hermitian_tolerance=1e-10,
-                 spectral_tolerance=1e-9):
+                 spectral_tolerance=1e-9, unitarity_residual_bound=None):
     """Apply the proposed P4 to a small dense Hermitian hopping matrix.
 
     The CPU matrix-free candidate below uses the spatial hopping kernel.
     This dense routine exists only for small contract tests and applies
-    Clenshaw recurrence in x=I+H/6, where the proposed contract requires
-    eig(H) subset [-12,0].
+    Clenshaw recurrence in x=I+H/6. With no residual bound it checks the
+    exact-unitary interval ``eig(H) subset [-12,0]``; the opt-in route accepts
+    the expanded interval and Bernstein floor derived from a supplied link
+    residual bound.
     """
-    coefficients = bernstein_to_chebyshev(control_points)
+    spectral_parameters = (
+        None if unitarity_residual_bound is None
+        else approximate_unitarity_spectral_parameters(unitarity_residual_bound)
+    )
+    minimum_b0 = (0.0 if spectral_parameters is None
+                  else spectral_parameters["minimum_b0"])
+    coefficients = bernstein_to_chebyshev(
+        control_points, minimum_b0=minimum_b0,
+    )
     hermitian_tolerance = as_finite_real(
         hermitian_tolerance, name="hermitian_tolerance",
     )
@@ -121,9 +249,15 @@ def apply_filter(control_points, hopping_operator, field, *, hermitian_tolerance
             or not np.isfinite(psi).all()):
         raise ValueError("field must be finite with leading dimension matching H")
     eigenvalues = np.linalg.eigvalsh(h)
-    if (eigenvalues[0] < -LAPLACIAN_MAX - spectral_tolerance
-            or eigenvalues[-1] > spectral_tolerance):
-        raise ValueError("spectrum of H is outside the declared [-12,0] interval")
+    if spectral_parameters is None:
+        h_lower, h_upper = -LAPLACIAN_MAX, 0.0
+        interval_description = "[-12,0]"
+    else:
+        h_lower, h_upper = spectral_parameters["h_interval"]
+        interval_description = f"{[h_lower, h_upper]} from unitarity residual bound"
+    if (eigenvalues[0] < h_lower - spectral_tolerance
+            or eigenvalues[-1] > h_upper + spectral_tolerance):
+        raise ValueError(f"spectrum of H is outside the declared {interval_description} interval")
 
     dtype = np.result_type(h.dtype, psi.dtype, np.float64)
     h = h.astype(dtype, copy=False)
@@ -143,7 +277,8 @@ def _clenshaw_apply(coefficients, x_apply, field):
     return x_apply(b_kplus1) - b_kplus2 + coefficients[0] * psi
 
 
-def _prepare_hopping_cpu(links, field, unitary_tolerance):
+def _prepare_hopping_cpu(links, field, unitary_tolerance,
+                         unitarity_residual_bound=None):
     if (type(links).__module__.startswith("cupy")
             or type(field).__module__.startswith("cupy")):
         raise TypeError("CPU hopping candidates accept NumPy arrays only")
@@ -161,16 +296,28 @@ def _prepare_hopping_cpu(links, field, unitary_tolerance):
         raise ValueError("unitary_tolerance must be finite and positive")
     identity = np.eye(3)
     link_gram = u.conj().swapaxes(-1, -2) @ u
-    if not np.allclose(link_gram, identity, rtol=0.0, atol=unitary_tolerance):
-        raise ValueError("links must be unitary within unitary_tolerance")
+    if unitarity_residual_bound is None:
+        if not np.allclose(link_gram, identity, rtol=0.0, atol=unitary_tolerance):
+            raise ValueError("links must be unitary within unitary_tolerance")
+    else:
+        epsilon = approximate_unitarity_spectral_parameters(
+            unitarity_residual_bound,
+        )["unitarity_residual_bound"]
+        residual_norms = np.linalg.norm(
+            link_gram - identity, ord=2, axis=(-2, -1),
+        )
+        if not np.isfinite(residual_norms).all() or float(residual_norms.max()) > epsilon:
+            raise ValueError(
+                "link operator residual exceeds unitarity_residual_bound"
+            )
     dtype = np.result_type(u.dtype, psi.dtype, np.float64)
     u = u.astype(dtype, copy=False)
     psi = psi.astype(dtype, copy=False)
     return u, psi
 
 
-def _apply_hopping_filter_prepared(control_points, links, field):
-    b = validate_control_points(control_points)
+def _apply_hopping_filter_prepared(control_points, links, field, *, minimum_b0=0.0):
+    b = validate_control_points(control_points, minimum_b0=minimum_b0)
     u, psi = links, field
     unit_coefficients = np.ones((3, *psi.shape[:3]), dtype=float)
 
@@ -179,25 +326,42 @@ def _apply_hopping_filter_prepared(control_points, links, field):
     def x_apply(vector):
         return (apply_kernel(vector, u, unit_coefficients) - vector) / 6.0
 
-    return _clenshaw_apply(bernstein_to_chebyshev(b), x_apply, psi)
+    return _clenshaw_apply(
+        bernstein_to_chebyshev(b, minimum_b0=minimum_b0), x_apply, psi,
+    )
 
 
 def apply_hopping_filter_cpu(control_points, links, field, *,
-                             unitary_tolerance=1e-10):
+                             unitary_tolerance=1e-10,
+                             unitarity_residual_bound=None):
     """Apply P4(I+H/12) with matrix-free periodic CPU hopping matvecs.
 
     This is a review candidate, not production integration. It assumes three
-    spatial directions, periodic shifts, unitary 3x3 links, and the field
-    layout (z, y, x, color, rhs). No eigensolver is used; the declared
-    spectrum [-12, 0] follows from the checked unitarity and periodic shifts.
+    spatial directions, periodic shifts, and field layout
+    (z, y, x, color, rhs). By default links are checked against the existing
+    elementwise unitary tolerance and use spectrum [-12,0]. If an explicit
+    ``unitarity_residual_bound`` is supplied, all measured per-link operator
+    residuals must fit it and the expanded-spectrum Bernstein floor is used.
+    The residual check is a float64 diagnostic, not a rigorous source receipt.
     """
-    b = validate_control_points(control_points)
-    u, psi = _prepare_hopping_cpu(links, field, unitary_tolerance)
-    return _apply_hopping_filter_prepared(b, u, psi)
+    parameters = (
+        None if unitarity_residual_bound is None
+        else approximate_unitarity_spectral_parameters(unitarity_residual_bound)
+    )
+    minimum_b0 = 0.0 if parameters is None else parameters["minimum_b0"]
+    b = validate_control_points(control_points, minimum_b0=minimum_b0)
+    u, psi = _prepare_hopping_cpu(
+        links, field, unitary_tolerance,
+        unitarity_residual_bound=unitarity_residual_bound,
+    )
+    return _apply_hopping_filter_prepared(
+        b, u, psi, minimum_b0=minimum_b0,
+    )
 
 
 def apply_gaussian_sandwich_cpu(control_points, links, field, *, alpha, steps,
-                                unitary_tolerance=1e-10):
+                                unitary_tolerance=1e-10,
+                                unitarity_residual_bound=None):
     """Apply the current unnormalized G^m P4(H) G^m CPU candidate.
 
     This mirrors ``train.py::gaussian`` on both sides, followed by the spectral
@@ -205,8 +369,16 @@ def apply_gaussian_sandwich_cpu(control_points, links, field, *, alpha, steps,
     per-step normalization is inserted. It remains a CPU contract helper and
     does not select the production objective or normalization convention.
     """
-    b = validate_control_points(control_points)
-    u, psi = _prepare_hopping_cpu(links, field, unitary_tolerance)
+    parameters = (
+        None if unitarity_residual_bound is None
+        else approximate_unitarity_spectral_parameters(unitarity_residual_bound)
+    )
+    minimum_b0 = 0.0 if parameters is None else parameters["minimum_b0"]
+    b = validate_control_points(control_points, minimum_b0=minimum_b0)
+    u, psi = _prepare_hopping_cpu(
+        links, field, unitary_tolerance,
+        unitarity_residual_bound=unitarity_residual_bound,
+    )
     if (isinstance(steps, (bool, np.bool_))
             or not isinstance(steps, (int, np.integer)) or steps < 0):
         raise ValueError("steps must be a nonnegative integer")
@@ -216,7 +388,9 @@ def apply_gaussian_sandwich_cpu(control_points, links, field, *, alpha, steps,
     base = psi
     for _ in range(steps):
         base = apply_kernel(base, u, coefficients)
-    result = _apply_hopping_filter_prepared(b, u, base)
+    result = _apply_hopping_filter_prepared(
+        b, u, base, minimum_b0=minimum_b0,
+    )
     for _ in range(steps):
         result = apply_kernel(result, u, coefficients)
     return result
@@ -229,15 +403,18 @@ class _ObjectiveCallBudgetExceeded(RuntimeError):
 
 
 def fit_control_points_slsqp(objective, *, max_objective_calls, max_iterations,
-                             initial_free_controls=None, ftol=1e-9):
+                             initial_free_controls=None, ftol=1e-9,
+                             unitarity_residual_bound=None):
     """Fit four Bernstein controls to a fixed scalar objective with SLSQP.
 
     The callback receives all five controls, including the fixed endpoint b4=1.
-    The optimizer is constrained to 0<=b0<=b1<=b2<=b3<=1. Objective calls are
-    hard-capped; exhaustion returns the best feasible point evaluated so far
-    with a non-success status. The callback should be deterministic for fixed
-    controls and fit IDs. This helper does not choose or certify the objective
-    and is intended only as CPU plumbing for a later frozen D04.
+    By default the existing exact-unitary domain is used. Supplying an explicit
+    link residual bound adds the expanded-spectrum positivity floor on b0; this
+    is an opt-in operator variant. Objective calls are hard-capped; exhaustion
+    returns the best feasible point evaluated so far with a non-success status.
+    The callback should be deterministic for fixed controls and fit IDs. This
+    helper does not choose or certify the objective and is intended only as CPU
+    plumbing for a later frozen D04.
     """
     from scipy.optimize import minimize
 
@@ -252,8 +429,17 @@ def fit_control_points_slsqp(objective, *, max_objective_calls, max_iterations,
     if ftol_value <= 0:
         raise ValueError("ftol must be finite and positive")
 
+    spectral_parameters = (
+        None if unitarity_residual_bound is None
+        else approximate_unitarity_spectral_parameters(unitarity_residual_bound)
+    )
+    minimum_b0 = (0.0 if spectral_parameters is None
+                  else spectral_parameters["minimum_b0"])
     if initial_free_controls is None:
-        initial = np.array([0.0, 0.25, 0.5, 0.75], dtype=float)
+        initial = np.array([
+            minimum_b0, max(minimum_b0, 0.25),
+            max(minimum_b0, 0.5), max(minimum_b0, 0.75),
+        ], dtype=float)
     else:
         raw_initial = as_real_float_array(
             initial_free_controls, name="initial_free_controls",
@@ -261,7 +447,9 @@ def fit_control_points_slsqp(objective, *, max_objective_calls, max_iterations,
         if raw_initial.shape != (DEGREE,) or not np.isfinite(raw_initial).all():
             raise ValueError("initial_free_controls must be four finite real values")
         initial = raw_initial.copy()
-    validate_control_points(np.concatenate((initial, [1.0])))
+    validate_control_points(
+        np.concatenate((initial, [1.0])), minimum_b0=minimum_b0,
+    )
 
     objective_calls = 0
     iterations = 0
@@ -275,7 +463,8 @@ def fit_control_points_slsqp(objective, *, max_objective_calls, max_iterations,
         upper_violations = np.maximum(0.0, controls - 1.0)
         monotonicity_violations = np.maximum(0.0, -np.diff(controls))
         return float(max(violations.max(), upper_violations.max(),
-                         monotonicity_violations.max()))
+                         monotonicity_violations.max(),
+                         max(0.0, minimum_b0 - controls[0])))
 
     def wrapped_objective(free_controls):
         nonlocal objective_calls, best_controls, best_value, best_residual
@@ -311,7 +500,7 @@ def fit_control_points_slsqp(objective, *, max_objective_calls, max_iterations,
             wrapped_objective,
             initial,
             method="SLSQP",
-            bounds=[(0.0, 1.0)] * DEGREE,
+            bounds=[(minimum_b0, 1.0), *([(0.0, 1.0)] * (DEGREE - 1))],
             constraints=constraints,
             callback=record_iteration,
             options={"maxiter": int(max_iterations), "ftol": ftol_value, "disp": False},
@@ -326,6 +515,11 @@ def fit_control_points_slsqp(objective, *, max_objective_calls, max_iterations,
             "objective_calls": objective_calls,
             "iterations": iterations,
             "feasibility_residual": best_residual,
+            "unitarity_residual_bound": (
+                None if spectral_parameters is None
+                else spectral_parameters["unitarity_residual_bound"]
+            ),
+            "minimum_b0": minimum_b0,
         }
 
     final_x = np.asarray(result.x, dtype=float)
@@ -344,6 +538,11 @@ def fit_control_points_slsqp(objective, *, max_objective_calls, max_iterations,
         "iterations": iterations,
         "feasibility_residual": best_residual,
         "final_constraint_residual": final_residual,
+        "unitarity_residual_bound": (
+            None if spectral_parameters is None
+            else spectral_parameters["unitarity_residual_bound"]
+        ),
+        "minimum_b0": minimum_b0,
     }
 
 def _contract() -> dict:

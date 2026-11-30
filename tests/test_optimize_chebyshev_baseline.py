@@ -6,6 +6,8 @@ from tasks.optimize_gaussian.chebyshev_baseline import (
     apply_filter,
     apply_gaussian_sandwich_cpu,
     apply_hopping_filter_cpu,
+    approximate_unitarity_spectral_guard,
+    approximate_unitarity_spectral_parameters,
     bernstein_to_chebyshev,
     evaluate_scaled_laplacian,
     validate_control_points,
@@ -296,3 +298,141 @@ def test_slsqp_control_fit_rejects_nonfinite_objective_and_bad_budget():
             max_objective_calls=0,
             max_iterations=10,
         )
+
+
+def test_approximate_unitarity_guard_expands_spectrum_and_sets_b0_floor():
+    epsilon = 1.01e-3
+    parameters = approximate_unitarity_spectral_parameters(epsilon)
+    scale = np.sqrt(1.0 + epsilon)
+    d = (scale - 1.0) / 2.0
+    c = 4.0 * d * (1.0 + 2.0 * d) ** 3
+    assert parameters["y_interval"] == pytest.approx([-d, 1.0 + d])
+    assert parameters["h_interval"] == pytest.approx([-12.0 * (1.0 + d), 12.0 * d])
+    assert parameters["analytic_minimum_b0"] == pytest.approx(c / (1.0 + c))
+    assert parameters["minimum_b0"] >= parameters["analytic_minimum_b0"]
+
+    controls = [parameters["minimum_b0"], 0.25, 0.5, 0.75, 1.0]
+    guard = approximate_unitarity_spectral_guard(epsilon, controls)
+    assert guard["bernstein_response_lower_bound"] >= 0.0
+    assert guard["bernstein_response_upper_bound"] == pytest.approx(
+        1.0 + c * (1.0 - controls[0]),
+    )
+    assert guard["sandwich_operator_norm_upper"] == pytest.approx(
+        guard["gaussian_step_operator_norm_upper"] ** 4
+        * guard["bernstein_response_upper_bound"],
+    )
+    assert guard["certified"] is False and guard["physical_score"] is None
+
+    exact = approximate_unitarity_spectral_parameters(0.0)
+    assert exact["y_interval"] == [0.0, 1.0]
+    assert exact["minimum_b0"] == 0.0
+
+
+def test_approximate_unitarity_guard_preserves_sub_ulp_positive_residual():
+    epsilon = 1e-20  # Below one float64 ulp at 1; sqrt(1+epsilon) rounds to 1.
+    parameters = approximate_unitarity_spectral_parameters(epsilon)
+    d = epsilon / (2.0 * (np.sqrt(1.0 + epsilon) + 1.0))
+
+    assert d > 0.0
+    assert parameters["y_expansion"] > 0.0
+    assert parameters["y_interval"][0] < 0.0
+    assert parameters["y_interval"][1] > 1.0
+    assert parameters["h_interval"][0] < -12.0
+    assert parameters["h_interval"][1] > 0.0
+    assert parameters["minimum_b0"] > 0.0
+    assert parameters["link_operator_norm_upper"] > 1.0
+
+
+def test_approximate_unitarity_control_fit_respects_the_expanded_spectrum_floor():
+    from tasks.optimize_gaussian.chebyshev_baseline import fit_control_points_slsqp
+
+    epsilon = 1e-3
+    floor = approximate_unitarity_spectral_parameters(epsilon)["minimum_b0"]
+    target = np.array([0.0, 0.25, 0.5, 0.75, 1.0])
+    result = fit_control_points_slsqp(
+        lambda controls: float(np.sum((controls - target) ** 2)),
+        max_objective_calls=200,
+        max_iterations=100,
+        ftol=1e-12,
+        unitarity_residual_bound=epsilon,
+    )
+    assert result["solver_success"]
+    assert result["unitarity_residual_bound"] == epsilon
+    assert result["minimum_b0"] == floor
+    assert result["control_points"][0] >= floor
+    validate_control_points(result["control_points"], minimum_b0=floor)
+    with pytest.raises(ValueError, match="minimum_b0"):
+        fit_control_points_slsqp(
+            lambda controls: float(np.sum(controls**2)),
+            max_objective_calls=20,
+            max_iterations=10,
+            initial_free_controls=[0.0, 0.25, 0.5, 0.75],
+            unitarity_residual_bound=epsilon,
+        )
+
+
+def test_approximate_unitarity_matrix_free_filter_matches_dense_extended_spectrum():
+    shape = (2, 2, 2)
+    epsilon = 1.01e-3
+    parameters = approximate_unitarity_spectral_parameters(epsilon)
+    links = _small_unitary_links(shape)
+    links[0, 0, 0, 0] *= np.sqrt(1.0 + 1e-3)
+    controls = [parameters["minimum_b0"], 0.25, 0.5, 0.75, 1.0]
+    rng = np.random.default_rng(2026113001)
+    field = rng.normal(size=(*shape, 3, 2)) + 1j * rng.normal(size=(*shape, 3, 2))
+
+    volume_color = int(np.prod(shape) * 3)
+    basis = np.eye(volume_color, dtype=complex).reshape(*shape, 3, volume_color)
+    h = (apply_kernel(basis, links, np.ones((3, *shape))) - 7.0 * basis).reshape(
+        volume_color, volume_color,
+    )
+    eigenvalues = np.linalg.eigvalsh(h)
+    assert eigenvalues[0] >= parameters["h_interval"][0] - 1e-12
+    assert eigenvalues[-1] <= parameters["h_interval"][1] + 1e-12
+
+    dense = apply_filter(
+        controls, h, field.reshape(volume_color, 2),
+        unitarity_residual_bound=epsilon,
+    )
+    matrix_free = apply_hopping_filter_cpu(
+        controls, links, field, unitarity_residual_bound=epsilon,
+    )
+    np.testing.assert_allclose(
+        matrix_free.reshape(volume_color, 2), dense, rtol=2e-11, atol=2e-11,
+    )
+
+    alpha, steps = 0.1, 2
+    g = np.eye(volume_color) + alpha * (h + 6.0 * np.eye(volume_color))
+    p = apply_filter(
+        controls, h, np.eye(volume_color, dtype=complex),
+        unitarity_residual_bound=epsilon,
+    )
+    sandwich = np.linalg.matrix_power(g, steps) @ p @ np.linalg.matrix_power(g, steps)
+    assert np.linalg.eigvalsh((sandwich + sandwich.conj().T) / 2).min() >= -1e-9
+    matrix_free_sandwich = apply_gaussian_sandwich_cpu(
+        controls, links, field, alpha=alpha, steps=steps,
+        unitarity_residual_bound=epsilon,
+    )
+    expected_sandwich = (sandwich @ field.reshape(volume_color, 2)).reshape(field.shape)
+    np.testing.assert_allclose(
+        matrix_free_sandwich, expected_sandwich, rtol=3e-10, atol=3e-10,
+    )
+
+
+def test_approximate_unitarity_route_rejects_bad_residual_or_unfeasible_controls():
+    links = _small_unitary_links((2, 2, 2))
+    links[0, 0, 0, 0] *= 1.01
+    field = np.ones((2, 2, 2, 3, 1), dtype=complex)
+    epsilon = 1e-4
+    floor = approximate_unitarity_spectral_parameters(epsilon)["minimum_b0"]
+    with pytest.raises(ValueError, match="residual exceeds"):
+        apply_hopping_filter_cpu(
+            [floor, 0.25, 0.5, 0.75, 1.0], links, field,
+            unitarity_residual_bound=epsilon,
+        )
+    with pytest.raises(ValueError, match="minimum_b0"):
+        approximate_unitarity_spectral_guard(
+            1e-3, [0.0, 0.25, 0.5, 0.75, 1.0],
+        )
+    with pytest.raises(ValueError, match="nonnegative"):
+        approximate_unitarity_spectral_parameters(-1e-3)
