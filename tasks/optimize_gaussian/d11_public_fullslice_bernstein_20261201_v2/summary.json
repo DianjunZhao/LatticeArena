@@ -1,0 +1,110 @@
+{
+  "alpha_binary64": 0.1,
+  "candidate_output": {
+    "error_norm_upper_fraction": "47205404391615967589044558127604331/1000000000000000000000000000000000000000000000000",
+    "error_squared_fraction": "23367072731166764179179863365549588600057183935878860556103352995493110644245777045712092941651212137079152153821831235729463657208662154833139608178810735537705894212198912785144850500764688517344094161887971551069230736696683891990530472191454312665248108324218607682625623201772624403399120759039501756576677569682244391039449851308308077929414575646898203137399565504886927309030542989420156883648447392916082852664596329181530520821034252312539097996106795102967627099994460518530387346424149092571659796086115092565266707/10486265889253253504081678040960823904299676932581214708005741990832858329241363342840897461658336798936278213368452322876283222282970751563947997155616965277948736161354999523830735749235870745252533120791285945084239371200789648326906757290954891715894401972793313872077717960719551312199523889930006009520267322772902622481271128286791611178808363021137924798090591309420314645746252310260435092565307437227241884821020311799206951300348624847377413778621719718943878367641459803828910675911485825197046648509831734586736423715402958244767695076589568",
+    "matches_prior_exact_target_error_squared": true,
+    "prior_propagated_bound_fraction": "22143284504205242054489576448857129550175242113982195305965342470530204143251649737778961916234018659966525970989900506680447248546253892683476489144643091581768744565978554189465188236003367719889885829724073526332649621908190614659168988209397651522298197810221861657336114404623406835351409600739209181901740484529609209368435476369757131133597940152952409025149634450693/93536104789177786765035829293842113257979682750464000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+    "within_prior_propagated_bound": true
+  },
+  "controls_binary64": [
+    0.2,
+    0.4,
+    0.6,
+    0.8,
+    1.0
+  ],
+  "controls_exact_fractions": [
+    "3602879701896397/18014398509481984",
+    "3602879701896397/9007199254740992",
+    "5404319552844595/9007199254740992",
+    "3602879701896397/4503599627370496",
+    "1/1"
+  ],
+  "field_seed": 20261203,
+  "limits": [
+    "the exact comparison validates the polynomial-basis implementation for one pinned Q0 slice and deterministic RHS only",
+    "Q0 remains a topology-selected public quenched gauge-only development fixture, not an authorized Optimize RunSpec or independent risk sample",
+    "the prior norm bound remains scoped to the current CPU periodic G^2 P4 G^2 path; this report adds no GPU/MPI or production-kernel evidence",
+    "D04 E-reference, D06 bounded block-risk calibration, trainable-W/SLSQP/degree-4 paired outcomes and production cost receipts remain open"
+  ],
+  "operator": {
+    "dimension": 12288,
+    "hermiticity_checks": 221184,
+    "nonzero_entries": 221184,
+    "row_sum_norm_upper_binary64": 1.7118344423520104
+  },
+  "physical_score": null,
+  "physical_status": "NOT_READY/UNCERTIFIED",
+  "polynomial_crosscheck": {
+    "G2_sandwich_exactly_matches_chebyshev_target": true,
+    "basis_coordinate": "Y=(I+X)/2, X=sum_i(T_i+T_i^dagger)/6",
+    "bernstein_degree": 4,
+    "exact_output_difference_norm_upper_fraction": "0/1",
+    "exact_sparse_matvecs": 10,
+    "filter_output_exactly_matches_chebyshev_transform": true,
+    "method": "exact Fraction de Casteljau: p_i <- p_i + (I+X)(p_{i+1}-p_i)/2"
+  },
+  "prior_report": {
+    "input_sha256": "de765fdf1cd7cfe310f5ac1c82a18da98606ce0f4170b1b142378e2ceb0c1bc9",
+    "path": "tasks/optimize_gaussian/d11_public_fullslice_sandwich_20261201_v1/summary.json",
+    "schema": "d11-public-q0-full-spatial-slice-g2p4g2-v1"
+  },
+  "schema": "d11-public-q0-full-slice-bernstein-chebyshev-crosscheck-v1",
+  "selection": {
+    "configuration": "LATTICE2025 Q0 / configuration 282 / Q=0",
+    "consumer_axes": "links[direction,z,y,x,color,color]",
+    "source_axes": "U[mu,x,y,z,t,color,color]",
+    "spatial_shape_zyx": [
+      16,
+      16,
+      16
+    ],
+    "time_slice": 10,
+    "topology_selected_gauge_only_development_fixture": true
+  },
+  "source": {
+    "configuration_id": 282,
+    "dtype": "little-endian complex128",
+    "github_git_blob_sha1": "dc5778fa09672311ec52d11af0b6e66b3b36c29f",
+    "input_bytes": 75498627,
+    "input_path": "data/wilson/lattice2025_16c32/Q0.pt",
+    "input_sha256": "de765fdf1cd7cfe310f5ac1c82a18da98606ce0f4170b1b142378e2ceb0c1bc9",
+    "label": "Q0",
+    "tensor_payload_sha256": "71a0aa76d2b8a482c57b8caabf2be9e1b40854623c15d86da25ccfdd8c0fe3c3",
+    "tensor_shape": [
+      4,
+      16,
+      16,
+      16,
+      32,
+      3,
+      3
+    ],
+    "tensor_strides": [
+      1179648,
+      73728,
+      4608,
+      288,
+      9,
+      3,
+      1
+    ],
+    "topological_charge": 0,
+    "torch_pickle_executed": false,
+    "zip_crc_check": "passed"
+  },
+  "status": "CONDITIONAL_EXACT_DYADIC_POLYNOMIAL_BASIS_MATCH",
+  "steps_each_side": 2,
+  "stored_link_residual": {
+    "epsilon_binary64_upper": 3.113436260207099e-08,
+    "epsilon_upper_fraction": "97716780759808978090858546999856258501150349199875/3138550867693340381917894711603833208051177722232017256448",
+    "link_count": 12288,
+    "planned_valid_failed_abstained": [
+      12288,
+      12288,
+      0,
+      0
+    ]
+  }
+}

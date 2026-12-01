@@ -1,0 +1,24 @@
+{
+  "alpha_binary64": 0.1,
+  "comparison": "exact Fraction Bernstein output == exact Fraction transformed-Chebyshev output; fresh binary64 CPU result is compared to the exact Bernstein output",
+  "controls_binary64": [
+    0.2,
+    0.4,
+    0.6,
+    0.8,
+    1.0
+  ],
+  "direct_formula": "Y=(I+X)/2; de Casteljau p_i <- p_i + (I+X)(p_{i+1}-p_i)/2; G=I+6 alpha X",
+  "field_seed": 20261203,
+  "physical_score": null,
+  "prior_bound_report": "tasks/optimize_gaussian/d11_public_fullslice_sandwich_20261201_v1/summary.json",
+  "source_path": "data/wilson/lattice2025_16c32/Q0.pt",
+  "source_sha256": "de765fdf1cd7cfe310f5ac1c82a18da98606ce0f4170b1b142378e2ceb0c1bc9",
+  "spatial_shape_zyx": [
+    16,
+    16,
+    16
+  ],
+  "steps_each_side": 2,
+  "time_slice": 10
+}
