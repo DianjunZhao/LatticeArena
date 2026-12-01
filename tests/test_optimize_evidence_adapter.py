@@ -216,16 +216,21 @@ def _d06_fixtures(*, split="D06-calibration-open", gamma=0.2, tv=0.001,
     envelopes = {}
     routes = {}
     is_iut = decision_mode == "iut"
-    alpha = (0.05 - tv) / (1 if is_iut else 3)
+    is_f0_box_iut = decision_mode == "f0_box_iut"
+    is_decision_only = is_iut or is_f0_box_iut
+    alpha_reference = 0.01 if is_f0_box_iut else 0.0
+    alpha = (0.05 - tv - alpha_reference) / (1 if is_decision_only else 3)
     method_name = (
-        "bounded_block_risk_intersection_union_decision_only" if is_iut
+        "bounded_block_risk_reference_box_iut_decision_only" if is_f0_box_iut
+        else "bounded_block_risk_intersection_union_decision_only" if is_iut
         else "corrected_markov_pseudo_gap_bernstein_support_only"
     )
     family_id = (
-        "optimize-bounded-block-risk-v1/IUT" if is_iut
+        "optimize-bounded-block-risk-v1/F0-BOX-IUT" if is_f0_box_iut
+        else "optimize-bounded-block-risk-v1/IUT" if is_iut
         else "optimize-bounded-block-risk-v1/F3"
     )
-    family_size = 1 if is_iut else 3
+    family_size = 1 if is_decision_only else 3
     common = {
         "manifest": H[13], "score_matrix": H[14],
         "block_chain_receipt": H[15], "gamma_ps_receipt": H[16],
@@ -257,11 +262,12 @@ def _d06_fixtures(*, split="D06-calibration-open", gamma=0.2, tv=0.001,
             },
             method={
                 "name": method_name,
-                "version": "decision-only-iut-v1" if is_iut else "paulin-corrected-v5",
+                "version": "decision-only-f0-box-iut-v1" if is_f0_box_iut
+                else "decision-only-iut-v1" if is_iut else "paulin-corrected-v5",
                 "assumptions": ([
-                    "fixed paired score maps and full-path TV event",
+                    "fixed paired score maps, reference set, and full-path TV event",
                     "one-sided test for each fixed contrast; no risk interval",
-                ] if is_iut else ["fixed score map on the paired block-state chain"]),
+                ] if is_decision_only else ["fixed score map on the paired block-state chain"]),
             },
             dependence={
                 "mode": "markov", "assumptions": ["homogeneous stationary paired block chain"],
@@ -332,7 +338,11 @@ def _d06_score_map_bytes(route):
 
 def _d06_snapshot_bundle(tmp_path, *, release_signal=True, receipt_gamma=1.0,
                          decision_mode="simultaneous", epsilon_num=1e-12,
-                         matrix_hash_override=None):
+                         matrix_hash_override=None, f0_half_width=0.01,
+                         f0_alpha_miss=0.009, independent_reference=True,
+                         uniform_error_scope=(
+                             "each_arm_each_paired_macroblock_score_uniform_over_combined_f0_box"
+                         )):
     envelopes, _, _ = _d06_fixtures(
         gamma=1.0, tv=0.001, decision_mode=decision_mode,
     )
@@ -410,6 +420,103 @@ def _d06_snapshot_bundle(tmp_path, *, release_signal=True, receipt_gamma=1.0,
         }
         numerical_error_payload = json.dumps(
             receipt, sort_keys=True, separators=(",", ":"), allow_nan=False,
+        ).encode()
+    elif decision_mode == "f0_box_iut":
+        from tasks.optimize_gaussian import bounded_block_risk, d06_reference_f0_robust, source_reader
+
+        reference_bytes = b"synthetic independent candidate-blind f0 reference snapshot"
+        reference_sha = hashlib.sha256(reference_bytes).hexdigest()
+        review_receipt_sha = hashlib.sha256(shared_payloads["review_receipt"]).hexdigest()
+        confidence_set = {
+            "schema": "optimize-d06-joint-f0-confidence-set-v1",
+            "reference_id": "synthetic-independent-f0-reference",
+            "reference_chain_id": (
+                "synthetic-independent-E-chain" if independent_reference
+                else first["chain"]["chain_id"]
+            ),
+            "reference_snapshot_sha256": reference_sha,
+            "d04_reference_validation_sha256": H[30],
+            "time_order": list(TIMES),
+            "statistical_scale_bounds_by_time": [
+                [1.0 - f0_half_width, 1.0 + f0_half_width]
+            ] * len(TIMES),
+            "joint_coverage_scope": "simultaneous_joint_coverage_all_selected_times",
+            "alpha_miss_upper_bound": f0_alpha_miss,
+            "candidate_blind": True,
+            "review_receipt_sha256": review_receipt_sha,
+        }
+        model_discrepancy = {
+            "schema": "optimize-d06-f0-model-discrepancy-envelope-v1",
+            "reference_id": confidence_set["reference_id"],
+            "reference_snapshot_sha256": reference_sha,
+            "time_order": list(TIMES),
+            "multiplicative_scale_bounds_by_time": [[0.999, 1.001]] * len(TIMES),
+            "interpretation": "deterministic_multiplicative_outward_envelope",
+            "review_receipt_sha256": review_receipt_sha,
+        }
+        independence_receipt = {
+            "schema": "optimize-d06-reference-score-independence-review-v1",
+            "reference_id": confidence_set["reference_id"],
+            "reference_chain_id": confidence_set["reference_chain_id"],
+            "score_chain_id": first["chain"]["chain_id"],
+            "distinct_chain_ids_confirmed": bool(independent_reference),
+            "configuration_overlap_count": 0,
+            "independence_basis": "separate_streams_and_markov_chains_with_disjoint_configuration_lineage_reviewed",
+            "review_status": "independently_reviewed",
+            "review_receipt_sha256": review_receipt_sha,
+        }
+        shared_payloads.update({
+            "f0_reference": reference_bytes,
+            "f0_confidence_set": json.dumps(
+                confidence_set, sort_keys=True, separators=(",", ":"), allow_nan=False,
+            ).encode(),
+            "model_discrepancy_receipt": json.dumps(
+                model_discrepancy, sort_keys=True, separators=(",", ":"), allow_nan=False,
+            ).encode(),
+            "reference_score_independence_receipt": json.dumps(
+                independence_receipt, sort_keys=True, separators=(",", ":"), allow_nan=False,
+            ).encode(),
+        })
+        confidence_sha = hashlib.sha256(shared_payloads["f0_confidence_set"]).hexdigest()
+        discrepancy_sha = hashlib.sha256(shared_payloads["model_discrepancy_receipt"]).hexdigest()
+        independence_sha = hashlib.sha256(
+            shared_payloads["reference_score_independence_receipt"]
+        ).hexdigest()
+        for envelope in envelopes.values():
+            envelope["reference"] = {
+                "reference_id": confidence_set["reference_id"],
+                "chain_id": confidence_set["reference_chain_id"],
+                "snapshot_sha256": reference_sha,
+                "d04_reference_validation_sha256": H[30],
+                "confidence_set_sha256": confidence_sha,
+                "model_discrepancy_receipt_sha256": discrepancy_sha,
+                "independence_receipt_sha256": independence_sha,
+            }
+        receipt_record = {
+            "schema": "optimize-bounded-risk-f0-box-uniform-numerical-error-receipt-v1",
+            "score_matrix_sha256": hashlib.sha256(score_matrix_bytes).hexdigest(),
+            "score_map_sha256_by_route": {
+                route: hashlib.sha256(score_maps[route]).hexdigest()
+                for route in _D06_ROUTES
+            },
+            "f0_confidence_set_sha256": confidence_sha,
+            "model_discrepancy_receipt_sha256": discrepancy_sha,
+            "reference_score_independence_receipt_sha256": independence_sha,
+            "absolute_error_scope": uniform_error_scope,
+            "epsilon_num": epsilon_num,
+            "score_reader_sha256": hashlib.sha256(
+                Path(source_reader.__file__).read_bytes()
+            ).hexdigest(),
+            "score_function_sha256": hashlib.sha256(
+                Path(bounded_block_risk.__file__).read_bytes()
+            ).hexdigest(),
+            "robust_reducer_sha256": hashlib.sha256(
+                Path(d06_reference_f0_robust.__file__).read_bytes()
+            ).hexdigest(),
+            "review_receipt_sha256": review_receipt_sha,
+        }
+        numerical_error_payload = json.dumps(
+            receipt_record, sort_keys=True, separators=(",", ":"), allow_nan=False,
         ).encode()
     for route in _D06_ROUTES:
         route_payloads = {
@@ -652,6 +759,23 @@ def test_bounded_d06_iut_adapter_does_not_bypass_snapshot_reader():
     assert result["status"] == "ABSTAIN_OPTIMIZE_D06_BOUNDED_RISK"
     assert state.status["statistical"] == "abstained"
     assert any("immutable-snapshot reader" in reason for reason in result["reasons"])
+
+
+def test_bounded_d06_f0_box_adapter_does_not_bypass_snapshot_reader():
+    envelopes, receipt, routes = _d06_fixtures(decision_mode="f0_box_iut")
+    state = _upstream_ready()
+    result = apply_optimize_bounded_block_risk_gate(
+        state, envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        require_source_bytes=False,
+        decision_mode="f0_box_iut",
+    )
+    assert result["status"] == "ABSTAIN_OPTIMIZE_D06_BOUNDED_RISK"
+    assert state.status["statistical"] == "abstained"
+    assert any(
+        "immutable-snapshot" in reason or "source hashes" in reason
+        for reason in result["reasons"]
+    )
 
 
 def test_bounded_d06_bundle_requires_explicit_source_bytes_by_default():
@@ -990,6 +1114,140 @@ def test_d06_snapshot_reader_abstains_when_observed_effect_thresholds_fail(tmp_p
     assert state.status["statistical"] == "abstained"
     assert result["reader_decision"]["status"] == "CONDITIONAL_NO_FAMILYWISE_RELEASE"
     assert result["physical_score"] is None and result["certified"] is False
+
+
+def test_d06_f0_box_iut_snapshot_gate_binds_reference_model_and_uniform_error(tmp_path):
+    envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(
+        tmp_path, decision_mode="f0_box_iut",
+    )
+    state = _upstream_ready()
+    result = apply_bounded_block_risk_snapshot_gate(
+        state, envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+        decision_mode="f0_box_iut",
+    )
+
+    assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
+    assert result["decision_mode"] == "f0_box_iut"
+    assert result["reader_decision"]["status"] == "CONDITIONAL_F0_ROBUST_IUT_PASS"
+    assert result["reader_decision"]["alpha_ledger"] == {
+        "reference_set_miss": 0.01,
+        "stationary_markov_iut": 0.039,
+        "path_tv_once": 0.001,
+        "total": 0.05,
+        "IUT_comparator_multiplicity_division": 1,
+    }
+    assert result["reader_decision"]["positive_denominator_witness"][
+        "observed_for_every_reference_in_box"
+    ] is True
+    assert set(result["reader_decision"]["contrast_tests"]) == {
+        "same_budget_slsqp", "degree4_chebyshev",
+    }
+    assert result["f0_reference_summary"]["reference_id"] == "synthetic-independent-f0-reference"
+    assert result["f0_reference_source_denominator"] == {
+        "planned": 4, "valid": 4, "failed": 0, "abstained": 0,
+    }
+    assert result["numerical_error_receipt"]["scientific_validity"].startswith(
+        "requires independent review"
+    )
+    assert result["source_verification"]["denominator"] == {
+        "unit": "source_file", "planned": 45, "valid": 45,
+        "failed": 0, "abstained": 0, "not_run": 0,
+    }
+    assert result["physical_score"] is None and result["certified"] is False
+
+
+def test_d06_f0_box_iut_abstains_on_unfunded_coverage_or_shared_chain_claim(tmp_path):
+    bad_coverage_root = tmp_path / "bad-coverage"
+    bad_coverage_root.mkdir()
+    envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(
+        bad_coverage_root, decision_mode="f0_box_iut", f0_alpha_miss=0.02,
+    )
+    bad_coverage = apply_bounded_block_risk_snapshot_gate(
+        _upstream_ready(), envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+        decision_mode="f0_box_iut",
+    )
+    assert bad_coverage["status"] == "ABSTAIN_OPTIMIZE_D06_SNAPSHOT_READER"
+    assert "miss-probability" in bad_coverage["reasons"][0]
+
+    same_chain_root = tmp_path / "same-chain"
+    same_chain_root.mkdir()
+    envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(
+        same_chain_root, decision_mode="f0_box_iut", independent_reference=False,
+    )
+    same_chain = apply_bounded_block_risk_snapshot_gate(
+        _upstream_ready(), envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+        decision_mode="f0_box_iut",
+    )
+    assert same_chain["status"] == "ABSTAIN_OPTIMIZE_D06_SNAPSHOT_READER"
+    assert "independence declaration" in same_chain["reasons"][0]
+
+
+def test_d06_f0_box_iut_abstains_if_uniform_error_or_effect_gate_fails(tmp_path):
+    wrong_scope_root = tmp_path / "wrong-scope"
+    wrong_scope_root.mkdir()
+    envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(
+        wrong_scope_root, decision_mode="f0_box_iut",
+        uniform_error_scope="each_arm_each_paired_macroblock_score_at_f0_hat_only",
+    )
+    wrong_scope = apply_bounded_block_risk_snapshot_gate(
+        _upstream_ready(), envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+        decision_mode="f0_box_iut",
+    )
+    assert wrong_scope["status"] == "ABSTAIN_OPTIMIZE_D06_SNAPSHOT_READER"
+    assert "uniformly over the combined F0 box" in wrong_scope["reasons"][0]
+
+    no_effect_root = tmp_path / "no-effect"
+    no_effect_root.mkdir()
+    envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(
+        no_effect_root, decision_mode="f0_box_iut", release_signal=False,
+    )
+    no_effect = apply_bounded_block_risk_snapshot_gate(
+        _upstream_ready(), envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+        decision_mode="f0_box_iut",
+    )
+    assert no_effect["status"] == "ABSTAIN_OPTIMIZE_D06_SNAPSHOT_READER"
+    assert no_effect["reader_decision"]["status"] == "CONDITIONAL_F0_ROBUST_IUT_ABSTAIN"
+
+    high_error_root = tmp_path / "high-uniform-error"
+    high_error_root.mkdir()
+    envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(
+        high_error_root, decision_mode="f0_box_iut", epsilon_num=0.2,
+    )
+    high_error = apply_bounded_block_risk_snapshot_gate(
+        _upstream_ready(), envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+        decision_mode="f0_box_iut",
+    )
+    assert high_error["status"] == "ABSTAIN_OPTIMIZE_D06_SNAPSHOT_READER"
+    assert high_error["reader_decision"]["status"] == "CONDITIONAL_F0_ROBUST_IUT_ABSTAIN"
+    assert high_error["reader_decision"]["epsilon_num"] == 0.2
+
+
+def test_d06_f0_box_iut_binds_upstream_d04_validation_hash(tmp_path):
+    envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(
+        tmp_path, decision_mode="f0_box_iut",
+    )
+    state = _upstream_ready()
+    state.evidence_hash["reference"] = "f" * 64
+    result = apply_bounded_block_risk_snapshot_gate(
+        state, envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+        decision_mode="f0_box_iut",
+    )
+    assert result["status"] == "ABSTAIN_OPTIMIZE_D06_SNAPSHOT_READER"
+    assert "validated D04 reference stage" in result["reasons"][0]
 
 
 def test_d06_snapshot_reader_rejects_route_specific_markov_inputs(tmp_path):

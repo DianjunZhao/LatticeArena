@@ -347,6 +347,7 @@ def reference_robust_iut_decision(
     common: dict[str, Any] = {
         **envelopes,
         "decision_scope": "joint pass/abstain only; no risk interval and no ratio interval",
+        "r_star": float(_R_STAR_EXACT),
         "block_ids": ids_raw.tolist(),
         "alpha_total": alpha,
         "alpha_reference": alpha_ref,

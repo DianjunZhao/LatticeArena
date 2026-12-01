@@ -8,6 +8,7 @@ physical certification.
 from __future__ import annotations
 
 import json
+import math
 from hashlib import sha256
 from io import BytesIO
 from collections.abc import Mapping
@@ -21,6 +22,7 @@ from core.npz_safety import validate_npz_payload
 from .bounded_block_risk import ARMS, TIMES, bounded_block_scores
 from .bounded_block_risk_iut import bounded_block_risk_iut_decision
 from .bounded_block_risk_markov import bounded_block_risk_markov_decision
+from .d06_reference_f0_robust import reference_robust_iut_decision
 
 
 SCHEMA = "optimize-bounded-block-score-matrix-v1"
@@ -39,6 +41,32 @@ _IUT_NUMERICAL_ERROR_KEYS = frozenset({
     "schema", "score_matrix_sha256", "score_map_sha256_by_route",
     "absolute_error_scope", "epsilon_num", "score_reader_sha256",
     "score_function_sha256", "iut_reducer_sha256", "review_receipt_sha256",
+})
+_F0_CONFIDENCE_SET_SCHEMA = "optimize-d06-joint-f0-confidence-set-v1"
+_F0_CONFIDENCE_SET_KEYS = frozenset({
+    "schema", "reference_id", "reference_chain_id", "reference_snapshot_sha256",
+    "d04_reference_validation_sha256",
+    "time_order", "statistical_scale_bounds_by_time", "joint_coverage_scope",
+    "alpha_miss_upper_bound", "candidate_blind", "review_receipt_sha256",
+})
+_MODEL_DISCREPANCY_SCHEMA = "optimize-d06-f0-model-discrepancy-envelope-v1"
+_MODEL_DISCREPANCY_KEYS = frozenset({
+    "schema", "reference_id", "reference_snapshot_sha256", "time_order",
+    "multiplicative_scale_bounds_by_time", "interpretation", "review_receipt_sha256",
+})
+_REFERENCE_INDEPENDENCE_SCHEMA = "optimize-d06-reference-score-independence-review-v1"
+_REFERENCE_INDEPENDENCE_KEYS = frozenset({
+    "schema", "reference_id", "reference_chain_id", "score_chain_id",
+    "distinct_chain_ids_confirmed", "configuration_overlap_count",
+    "independence_basis", "review_status", "review_receipt_sha256",
+})
+_F0_BOX_NUMERICAL_ERROR_SCHEMA = "optimize-bounded-risk-f0-box-uniform-numerical-error-receipt-v1"
+_F0_BOX_NUMERICAL_ERROR_KEYS = frozenset({
+    "schema", "score_matrix_sha256", "score_map_sha256_by_route",
+    "f0_confidence_set_sha256", "model_discrepancy_receipt_sha256",
+    "reference_score_independence_receipt_sha256", "absolute_error_scope",
+    "epsilon_num", "score_reader_sha256", "score_function_sha256",
+    "robust_reducer_sha256", "review_receipt_sha256",
 })
 
 
@@ -133,6 +161,189 @@ def _read_iut_numerical_error_receipt(
         raise ValueError("D06 IUT numerical-error receipt names a different IUT reducer")
     if receipt.get("review_receipt_sha256") != review_receipt_sha256:
         raise ValueError("D06 IUT numerical-error receipt is not bound to the paired-path review")
+    return {
+        "sha256": expected_receipt_sha256,
+        "epsilon_num": float(epsilon_num),
+        "source_verification": verification,
+    }
+
+
+def _read_f0_box_sources(
+    snapshot: SourceByteSnapshot | None,
+    *,
+    expected_hashes: dict[str, str],
+    score_chain_id: str,
+    d04_reference_validation_sha256: str,
+    review_receipt_sha256: str,
+) -> dict[str, Any]:
+    """Read the candidate-blind reference box and its review-bound sources.
+
+    Byte/schema validation does not prove the coverage or independence claims;
+    those remain scoped to the named review receipt and its human review.
+    """
+    if not isinstance(snapshot, SourceByteSnapshot):
+        raise ValueError("D06 F0-box mode requires immutable source snapshots")
+    required = (
+        "f0_reference", "f0_confidence_set", "model_discrepancy_receipt",
+        "reference_score_independence_receipt",
+    )
+    verified = verify_source_snapshot(
+        snapshot, {name: expected_hashes[name] for name in required},
+    )
+    if verified.get("status") != "verified":
+        raise ValueError("D06 F0-box reference sources are missing or hash-mismatched")
+    reference_bytes = snapshot.read_bytes("f0_reference")
+    if not reference_bytes:
+        raise ValueError("D06 F0 reference snapshot is empty")
+    reference_sha = sha256(reference_bytes).hexdigest()
+    confidence = read_json_object_snapshot(snapshot, source_name="f0_confidence_set")
+    discrepancy = read_json_object_snapshot(snapshot, source_name="model_discrepancy_receipt")
+    independence = read_json_object_snapshot(
+        snapshot, source_name="reference_score_independence_receipt",
+    )
+    if (set(confidence) != _F0_CONFIDENCE_SET_KEYS
+            or confidence.get("schema") != _F0_CONFIDENCE_SET_SCHEMA):
+        raise ValueError("D06 F0 confidence-set receipt has an unsupported schema or field set")
+    if (set(discrepancy) != _MODEL_DISCREPANCY_KEYS
+            or discrepancy.get("schema") != _MODEL_DISCREPANCY_SCHEMA):
+        raise ValueError("D06 model-discrepancy receipt has an unsupported schema or field set")
+    if (set(independence) != _REFERENCE_INDEPENDENCE_KEYS
+            or independence.get("schema") != _REFERENCE_INDEPENDENCE_SCHEMA):
+        raise ValueError("D06 reference-score independence receipt has an unsupported schema or field set")
+
+    reference_id = confidence.get("reference_id")
+    reference_chain_id = confidence.get("reference_chain_id")
+    if not isinstance(score_chain_id, str) or not score_chain_id.strip():
+        raise ValueError("D06 paired score envelope must name the scored Markov chain")
+    if (not isinstance(reference_id, str) or not reference_id.strip()
+            or not isinstance(reference_chain_id, str) or not reference_chain_id.strip()):
+        raise ValueError("D06 F0 confidence set must name a reference and reference chain")
+    if confidence.get("reference_snapshot_sha256") != reference_sha:
+        raise ValueError("D06 F0 confidence set does not bind the captured reference snapshot")
+    if confidence.get("d04_reference_validation_sha256") != d04_reference_validation_sha256:
+        raise ValueError("D06 F0 confidence set is not tied to the validated D04 reference stage")
+    if (not isinstance(d04_reference_validation_sha256, str)
+            or len(d04_reference_validation_sha256) != 64
+            or any(char not in "0123456789abcdef" for char in d04_reference_validation_sha256)):
+        raise ValueError("D06 F0-box reader requires a hash-bound validated D04 reference stage")
+    if (confidence.get("time_order") != list(TIMES)
+            or confidence.get("joint_coverage_scope") != "simultaneous_joint_coverage_all_selected_times"):
+        raise ValueError("D06 F0 set must cover the frozen four-time vector simultaneously")
+    alpha_miss = confidence.get("alpha_miss_upper_bound")
+    if (not isinstance(alpha_miss, (int, float)) or isinstance(alpha_miss, bool)
+            or not np.isfinite(alpha_miss) or not 0.0 <= alpha_miss <= 0.01):
+        raise ValueError("D06 joint F0 miss-probability bound must be within alpha_reference=0.01")
+    if confidence.get("candidate_blind") is not True:
+        raise ValueError("D06 F0 confidence set must be candidate-blind")
+
+    if (discrepancy.get("reference_id") != reference_id
+            or discrepancy.get("reference_snapshot_sha256") != reference_sha
+            or discrepancy.get("time_order") != list(TIMES)
+            or discrepancy.get("interpretation")
+            != "deterministic_multiplicative_outward_envelope"):
+        raise ValueError("D06 model-discrepancy envelope is not bound to the selected reference")
+    for name, payload in (("f0_confidence_set", confidence),
+                          ("model_discrepancy_receipt", discrepancy),
+                          ("reference_score_independence_receipt", independence)):
+        if payload.get("review_receipt_sha256") != review_receipt_sha256:
+            raise ValueError(f"D06 {name} is not bound to the shared review receipt")
+
+    if (independence.get("reference_id") != reference_id
+            or independence.get("reference_chain_id") != reference_chain_id
+            or independence.get("score_chain_id") != score_chain_id
+            or reference_chain_id == score_chain_id
+            or independence.get("distinct_chain_ids_confirmed") is not True
+            or type(independence.get("configuration_overlap_count")) is not int
+            or independence.get("configuration_overlap_count") != 0
+            or independence.get("independence_basis")
+            != "separate_streams_and_markov_chains_with_disjoint_configuration_lineage_reviewed"
+            or independence.get("review_status") != "independently_reviewed"):
+        raise ValueError("D06 reference-score chain independence declaration failed the frozen reader checks")
+
+    statistical_bounds = np.asarray(confidence.get("statistical_scale_bounds_by_time"))
+    discrepancy_bounds = np.asarray(discrepancy.get("multiplicative_scale_bounds_by_time"))
+    expected_shape = (len(TIMES), 2)
+    for label, bounds in (("statistical F0", statistical_bounds),
+                          ("model discrepancy", discrepancy_bounds)):
+        if (bounds.shape != expected_shape or bounds.dtype.kind not in "iuf"
+                or not np.isfinite(bounds).all() or np.any(bounds[:, 0] <= 0.0)
+                or np.any(bounds[:, 1] < bounds[:, 0])):
+            raise ValueError(f"D06 {label} bounds must be positive finite ordered 4-by-2 intervals")
+    # The model envelope is deterministic and multiplies the statistical set.
+    # Widen each product by one representable step to preserve outwardness.
+    combined = np.empty(expected_shape, dtype=np.float64)
+    for time_index in range(len(TIMES)):
+        lower = float(statistical_bounds[time_index, 0]) * float(discrepancy_bounds[time_index, 0])
+        upper = float(statistical_bounds[time_index, 1]) * float(discrepancy_bounds[time_index, 1])
+        combined[time_index, 0] = math.nextafter(lower, -math.inf)
+        combined[time_index, 1] = math.nextafter(upper, math.inf)
+    if not np.isfinite(combined).all() or np.any(combined[:, 0] <= 0.0):
+        raise ValueError("D06 combined statistical/model F0 box is not finite and positive")
+    return {
+        "reference_id": reference_id,
+        "reference_chain_id": reference_chain_id,
+        "reference_snapshot_sha256": reference_sha,
+        "d04_reference_validation_sha256": d04_reference_validation_sha256,
+        "f0_scale_bounds_by_time": combined,
+        "alpha_miss_upper_bound": float(alpha_miss),
+        "confidence_set_sha256": expected_hashes["f0_confidence_set"],
+        "model_discrepancy_sha256": expected_hashes["model_discrepancy_receipt"],
+        "independence_receipt_sha256": expected_hashes["reference_score_independence_receipt"],
+        "source_verification": verified,
+        "review_scope_limitation": "bytes and declarations checked; reference coverage, model validity, and chain independence still require scientific review",
+    }
+
+
+def _read_f0_box_numerical_error_receipt(
+    snapshot: SourceByteSnapshot | None,
+    *,
+    expected_receipt_sha256: str,
+    score_matrix_sha256: str,
+    score_map_sha256_by_route: dict[str, str],
+    confidence_set_sha256: str,
+    model_discrepancy_sha256: str,
+    independence_receipt_sha256: str,
+    review_receipt_sha256: str,
+) -> dict[str, Any]:
+    """Validate a numerical-error receipt uniform over the complete F0 box."""
+    if not isinstance(snapshot, SourceByteSnapshot):
+        raise ValueError("D06 F0-box IUT requires a captured uniform numerical-error receipt")
+    verification = verify_source_snapshot(
+        snapshot, {"numerical_error_receipt": expected_receipt_sha256},
+    )
+    if verification.get("status") != "verified":
+        raise ValueError("D06 F0-box numerical-error receipt bytes are missing or hash-mismatched")
+    receipt = read_json_object_snapshot(snapshot, source_name="numerical_error_receipt")
+    if (set(receipt) != _F0_BOX_NUMERICAL_ERROR_KEYS
+            or receipt.get("schema") != _F0_BOX_NUMERICAL_ERROR_SCHEMA):
+        raise ValueError("D06 F0-box numerical-error receipt has an unsupported schema or field set")
+    if (receipt.get("score_matrix_sha256") != score_matrix_sha256
+            or receipt.get("score_map_sha256_by_route") != score_map_sha256_by_route
+            or receipt.get("f0_confidence_set_sha256") != confidence_set_sha256
+            or receipt.get("model_discrepancy_receipt_sha256") != model_discrepancy_sha256
+            or receipt.get("reference_score_independence_receipt_sha256") != independence_receipt_sha256):
+        raise ValueError("D06 F0-box numerical receipt is not bound to all score/reference sources")
+    if receipt.get("absolute_error_scope") != "each_arm_each_paired_macroblock_score_uniform_over_combined_f0_box":
+        raise ValueError("D06 epsilon_num must bound every arm/block score uniformly over the combined F0 box")
+    epsilon_num = receipt.get("epsilon_num")
+    if (not isinstance(epsilon_num, (int, float)) or isinstance(epsilon_num, bool)
+            or not np.isfinite(epsilon_num) or epsilon_num < 0):
+        raise ValueError("D06 F0-box epsilon_num must be finite and nonnegative")
+    current_reader_sha = sha256(Path(__file__).read_bytes()).hexdigest()
+    current_score_function_sha = sha256(
+        Path(__file__).with_name("bounded_block_risk.py").read_bytes()
+    ).hexdigest()
+    current_robust_reducer_sha = sha256(
+        Path(__file__).with_name("d06_reference_f0_robust.py").read_bytes()
+    ).hexdigest()
+    if receipt.get("score_reader_sha256") != current_reader_sha:
+        raise ValueError("D06 F0-box numerical receipt names a different score reader")
+    if receipt.get("score_function_sha256") != current_score_function_sha:
+        raise ValueError("D06 F0-box numerical receipt names a different score function")
+    if receipt.get("robust_reducer_sha256") != current_robust_reducer_sha:
+        raise ValueError("D06 F0-box numerical receipt names a different robust reducer")
+    if receipt.get("review_receipt_sha256") != review_receipt_sha256:
+        raise ValueError("D06 F0-box numerical receipt is not bound to the paired-path review")
     return {
         "sha256": expected_receipt_sha256,
         "epsilon_num": float(epsilon_num),
@@ -361,6 +572,9 @@ def read_bounded_block_risk_snapshot(
         "arm_order": list(ARMS),
         "times": list(TIMES),
         "block_ids": block_ids.astype(int).tolist(),
+        # Kept only inside the in-memory transaction for robust-reference
+        # reduction; it is omitted from the public reader summary.
+        "q_snapshot": values,
         "block_scores": scores.tolist(),
         "arm_failure_mask": failures.tolist(),
         "block_scores_sha256": score_matrix_sha256,
@@ -615,11 +829,14 @@ def apply_bounded_block_risk_snapshot_gate(
     must equal the parser's observed counts. The downstream adapter still
     checks the independent evidence/source bytes and can advance only to
     ``draft``; it does not certify the bound or its assumptions. ``decision_mode``
-    may select the separate decision-only IUT. Its numerical-error receipt is
-    part of every route's captured source snapshot and evidence hash.
+    may select the point-reference IUT or the separate F0-box robust IUT. The
+    latter additionally binds the validated D04 stage, joint reference set,
+    model-discrepancy envelope, reviewed chain-independence declaration, and a
+    numerical-error receipt uniform over the combined reference box.
     """
     from .evidence_adapter import (
-        _D06_IUT_SOURCE_KEYS, _D06_ROUTES, _D06_SOURCE_KEYS,
+        _D06_F0_BOX_IUT_SOURCE_KEYS, _D06_IUT_SOURCE_KEYS,
+        _D06_ROUTES, _D06_SOURCE_KEYS,
         apply_optimize_bounded_block_risk_gate,
     )
 
@@ -647,11 +864,13 @@ def apply_bounded_block_risk_snapshot_gate(
             result["reader_route_denominator"] = route_denominator
         return result
 
-    if decision_mode not in ("simultaneous", "iut"):
-        return abstain("D06 decision_mode must be 'simultaneous' or 'iut'")
-    required_source_keys = (
-        _D06_IUT_SOURCE_KEYS if decision_mode == "iut" else _D06_SOURCE_KEYS
-    )
+    if decision_mode not in ("simultaneous", "iut", "f0_box_iut"):
+        return abstain("D06 decision_mode must be 'simultaneous', 'iut', or 'f0_box_iut'")
+    required_source_keys = {
+        "simultaneous": _D06_SOURCE_KEYS,
+        "iut": _D06_IUT_SOURCE_KEYS,
+        "f0_box_iut": _D06_F0_BOX_IUT_SOURCE_KEYS,
+    }[decision_mode]
 
     def reader_denominator(parsed: dict[str, dict[str, Any]]) -> dict[str, Any]:
         return {
@@ -697,6 +916,29 @@ def apply_bounded_block_risk_snapshot_gate(
         if len(values) != 1:
             return abstain("D06 IUT numerical-error receipt hash must be shared across all paired routes")
         expected_shared_hashes["numerical_error_receipt"] = next(iter(values))
+    elif decision_mode == "f0_box_iut":
+        for name in (
+            "numerical_error_receipt", "f0_reference", "f0_confidence_set",
+            "model_discrepancy_receipt", "reference_score_independence_receipt",
+        ):
+            values = {
+                required_source_hashes_by_envelope[route].get(name)
+                for route in _D06_ROUTES
+            }
+            if len(values) != 1:
+                return abstain(f"D06 F0-box {name} source hash must be shared across all paired routes")
+            expected_shared_hashes[name] = next(iter(values))
+        for name in (
+            "f0_reference", "f0_confidence_set", "model_discrepancy_receipt",
+            "reference_score_independence_receipt", "numerical_error_receipt",
+        ):
+            try:
+                captured = [source_snapshots_by_envelope[route].read_bytes(name)
+                            for route in _D06_ROUTES]
+            except (AttributeError, TypeError, ValueError):
+                return abstain(f"D06 F0-box {name} is absent from one immutable route snapshot")
+            if len(set(captured)) != 1:
+                return abstain(f"D06 F0-box {name} bytes differ across paired route snapshots")
 
     dependence_records = {}
     for route in _D06_ROUTES:
@@ -794,6 +1036,7 @@ def apply_bounded_block_risk_snapshot_gate(
     decision = reference["decision"]
     iut_decision = None
     numerical_error_receipt = None
+    f0_box_sources = None
     if decision_mode == "iut":
         common_review_hashes = {
             required_source_hashes_by_envelope[route]["review_receipt"]
@@ -861,6 +1104,116 @@ def apply_bounded_block_risk_snapshot_gate(
                 "planned": 1, "valid": 1, "failed": 0, "abstained": 0,
             }
             return result
+    elif decision_mode == "f0_box_iut":
+        common_review_hashes = {
+            required_source_hashes_by_envelope[route]["review_receipt"]
+            for route in _D06_ROUTES
+        }
+        if len(common_review_hashes) != 1:
+            return abstain("D06 F0-box IUT requires one shared review receipt")
+        first_envelope = envelopes[_D06_ROUTES[0]]
+        first_chain = first_envelope.get("chain") if isinstance(first_envelope, dict) else None
+        score_chain_id = first_chain.get("chain_id") if isinstance(first_chain, dict) else None
+        try:
+            f0_box_sources = _read_f0_box_sources(
+                source_snapshots_by_envelope[_D06_ROUTES[0]],
+                expected_hashes=expected_shared_hashes,
+                score_chain_id=score_chain_id,
+                d04_reference_validation_sha256=(
+                    run_state.evidence_hash.get("reference")
+                    if isinstance(getattr(run_state, "evidence_hash", None), dict) else None
+                ),
+                review_receipt_sha256=next(iter(common_review_hashes)),
+            )
+            reference_records = []
+            for route in _D06_ROUTES:
+                envelope = envelopes[route]
+                reference_record = envelope.get("reference") if isinstance(envelope, dict) else None
+                reference_records.append(reference_record)
+            if (not all(isinstance(item, dict) for item in reference_records)
+                    or len({json.dumps(item, sort_keys=True) for item in reference_records
+                            if isinstance(item, dict)}) != 1):
+                raise ValueError("paired route reference identities are missing or differ")
+            reference_record = reference_records[0]
+            expected_reference_record = {
+                "reference_id": f0_box_sources["reference_id"],
+                "chain_id": f0_box_sources["reference_chain_id"],
+                "snapshot_sha256": f0_box_sources["reference_snapshot_sha256"],
+                "d04_reference_validation_sha256": f0_box_sources[
+                    "d04_reference_validation_sha256"
+                ],
+                "confidence_set_sha256": f0_box_sources["confidence_set_sha256"],
+                "model_discrepancy_receipt_sha256": f0_box_sources["model_discrepancy_sha256"],
+                "independence_receipt_sha256": f0_box_sources["independence_receipt_sha256"],
+            }
+            if reference_record != expected_reference_record:
+                raise ValueError("envelope reference identity differs from captured F0 source bytes")
+            score_map_hashes = {
+                route: required_source_hashes_by_envelope[route]["score_map"]
+                for route in _D06_ROUTES
+            }
+            numerical_error_receipt = _read_f0_box_numerical_error_receipt(
+                source_snapshots_by_envelope[_D06_ROUTES[0]],
+                expected_receipt_sha256=expected_shared_hashes["numerical_error_receipt"],
+                score_matrix_sha256=reference["source_sha256"],
+                score_map_sha256_by_route=score_map_hashes,
+                confidence_set_sha256=f0_box_sources["confidence_set_sha256"],
+                model_discrepancy_sha256=f0_box_sources["model_discrepancy_sha256"],
+                independence_receipt_sha256=f0_box_sources["independence_receipt_sha256"],
+                review_receipt_sha256=next(iter(common_review_hashes)),
+            )
+            iut_decision = reference_robust_iut_decision(
+                reference["q_snapshot"],
+                f0_scale_bounds=f0_box_sources["f0_scale_bounds_by_time"],
+                block_ids=np.asarray(reference["block_ids"], dtype=np.int64),
+                f0_confidence_set_receipt_sha256=f0_box_sources["confidence_set_sha256"],
+                reference_score_independence_receipt_sha256=f0_box_sources["independence_receipt_sha256"],
+                numerical_error_receipt_sha256=numerical_error_receipt["sha256"],
+                alpha_reference=0.01,
+                gamma_ps_lower=receipt_params["gamma_ps_lower"],
+                tv_bound_after_burn_in=receipt_params["tv_bound_after_burn_in"],
+                burn_in_blocks=receipt_params["burn_in_blocks"],
+                epsilon_num=numerical_error_receipt["epsilon_num"],
+                arm_failure_mask=np.asarray(reference["arm_failure_mask"], dtype=bool),
+            )
+        except (TypeError, ValueError, OverflowError, FloatingPointError, KeyError) as exc:
+            result = abstain(
+                f"D06 F0-box source or reducer rejected input: {type(exc).__name__}: {exc}",
+                route_denominator=reader_denominator(parsed),
+            )
+            result["f0_reference_source_denominator"] = {
+                "planned": 4, "valid": 0, "failed": 1, "abstained": 0,
+            }
+            result["numerical_error_receipt_denominator"] = {
+                "planned": 1, "valid": 0, "failed": 1, "abstained": 0,
+            }
+            result["reader_summary"] = _reader_summary(parsed)
+            result["markov_receipt_denominator"] = markov_receipt_denominator
+            return result
+        if iut_decision.get("status") != "CONDITIONAL_F0_ROBUST_IUT_PASS":
+            result = abstain(
+                "D06 robust F0-box IUT did not pass the uniform denominator witness and both fixed contrasts",
+                route_denominator=reader_denominator(parsed),
+            )
+            result["reader_decision"] = iut_decision
+            result["point_reference_decision"] = decision
+            result["f0_reference_summary"] = {
+                "reference_id": f0_box_sources["reference_id"],
+                "reference_chain_id": f0_box_sources["reference_chain_id"],
+                "f0_scale_bounds_by_time": f0_box_sources["f0_scale_bounds_by_time"].tolist(),
+                "alpha_miss_upper_bound": f0_box_sources["alpha_miss_upper_bound"],
+                "source_verification": f0_box_sources["source_verification"],
+                "review_scope_limitation": f0_box_sources["review_scope_limitation"],
+            }
+            result["reader_summary"] = _reader_summary(parsed)
+            result["markov_receipt_denominator"] = markov_receipt_denominator
+            result["f0_reference_source_denominator"] = {
+                "planned": 4, "valid": 4, "failed": 0, "abstained": 0,
+            }
+            result["numerical_error_receipt_denominator"] = {
+                "planned": 1, "valid": 1, "failed": 0, "abstained": 0,
+            }
+            return result
     elif decision.get("status") != "CONDITIONAL_MARKOV_PASS_BOTH_COMPARISONS":
         result = abstain(
             "D06 bounded-risk reader did not pass both selected effect thresholds and the positive denominator gate",
@@ -881,15 +1234,32 @@ def apply_bounded_block_risk_snapshot_gate(
     )
     result["reader_decision"] = iut_decision if iut_decision is not None else decision
     if iut_decision is not None:
-        result["reader_simultaneous_decision"] = decision
+        result["point_reference_decision" if decision_mode == "f0_box_iut"
+               else "reader_simultaneous_decision"] = decision
         result["numerical_error_receipt"] = {
             "sha256": numerical_error_receipt["sha256"],
             "epsilon_num": numerical_error_receipt["epsilon_num"],
             "source_verification": numerical_error_receipt["source_verification"],
-            "scientific_validity": "requires independent review; hash binding alone is not a numerical proof",
+            "scientific_validity": (
+                "requires independent review; byte binding alone is not a uniform numerical proof"
+                if decision_mode == "f0_box_iut" else
+                "requires independent review; hash binding alone is not a numerical proof"
+            ),
         }
         result["numerical_error_receipt_denominator"] = {
             "planned": 1, "valid": 1, "failed": 0, "abstained": 0,
+        }
+    if f0_box_sources is not None:
+        result["f0_reference_summary"] = {
+            "reference_id": f0_box_sources["reference_id"],
+            "reference_chain_id": f0_box_sources["reference_chain_id"],
+            "f0_scale_bounds_by_time": f0_box_sources["f0_scale_bounds_by_time"].tolist(),
+            "alpha_miss_upper_bound": f0_box_sources["alpha_miss_upper_bound"],
+            "source_verification": f0_box_sources["source_verification"],
+            "review_scope_limitation": f0_box_sources["review_scope_limitation"],
+        }
+        result["f0_reference_source_denominator"] = {
+            "planned": 4, "valid": 4, "failed": 0, "abstained": 0,
         }
     result["reader_summary"] = _reader_summary(parsed)
     result["markov_receipt_denominator"] = markov_receipt_denominator

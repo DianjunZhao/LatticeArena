@@ -52,6 +52,12 @@ _D06_DECISION_MODES = {
         "family_size": 1,
         "event_count": 1,
     },
+    "f0_box_iut": {
+        "method": "bounded_block_risk_reference_box_iut_decision_only",
+        "family_id": "optimize-bounded-block-risk-v1/F0-BOX-IUT",
+        "family_size": 1,
+        "event_count": 1,
+    },
 }
 _D04_FIT_VARIANTS = 3 * 2
 _D06_ROUTES = ("same_budget_slsqp", "degree4_chebyshev", "trainable_w")
@@ -61,6 +67,10 @@ _D06_SOURCE_KEYS = frozenset({
     "authorization_receipt", "budget_receipt", "cost_ledger",
 })
 _D06_IUT_SOURCE_KEYS = _D06_SOURCE_KEYS | frozenset({"numerical_error_receipt"})
+_D06_F0_BOX_IUT_SOURCE_KEYS = _D06_IUT_SOURCE_KEYS | frozenset({
+    "f0_reference", "f0_confidence_set", "model_discrepancy_receipt",
+    "reference_score_independence_receipt",
+})
 _D04_SOURCE_KEYS = frozenset({
     "manifest", "correlator_receipt", "fit_map", "fit_diagnostics",
     "reference_summary", "dependence_receipt", "review_receipt",
@@ -676,18 +686,22 @@ def apply_optimize_bounded_block_risk_gate(
     common paired macroblock chain and the two agreed comparators. ``simultaneous``
     uses the three-event interval route; ``iut`` records the distinct decision-only
     family contract and requires a passing decision produced by the snapshot reader.
+    ``f0_box_iut`` is a separate decision-only family that also pays for one joint
+    positive reference set and requires its immutable source receipts.
     """
     stage = "statistical"
     if not hasattr(run_state, "status") or stage not in run_state.status:
         raise ValueError("run_state must provide the statistical stage")
     reasons: list[str] = []
     if decision_mode not in _D06_DECISION_MODES:
-        reasons.append("D06 decision_mode must be 'simultaneous' or 'iut'")
+        reasons.append("D06 decision_mode must be 'simultaneous', 'iut', or 'f0_box_iut'")
         decision_mode = "simultaneous"
     decision_contract = _D06_DECISION_MODES[decision_mode]
-    required_d06_source_keys = (
-        _D06_IUT_SOURCE_KEYS if decision_mode == "iut" else _D06_SOURCE_KEYS
-    )
+    required_d06_source_keys = {
+        "simultaneous": _D06_SOURCE_KEYS,
+        "iut": _D06_IUT_SOURCE_KEYS,
+        "f0_box_iut": _D06_F0_BOX_IUT_SOURCE_KEYS,
+    }[decision_mode]
     for prerequisite in ("operator", "reference", "numerical"):
         if run_state.status.get(prerequisite) != "validated":
             reasons.append(f"upstream {prerequisite} stage must be validated")
@@ -732,6 +746,11 @@ def apply_optimize_bounded_block_risk_gate(
                             "gamma_ps_receipt", "initial_law_tv_receipt", "budget_receipt")
         if decision_mode == "iut":
             shared_hash_keys = (*shared_hash_keys, "numerical_error_receipt")
+        elif decision_mode == "f0_box_iut":
+            shared_hash_keys = (*shared_hash_keys, "numerical_error_receipt",
+                                "f0_reference", "f0_confidence_set",
+                                "model_discrepancy_receipt",
+                                "reference_score_independence_receipt")
         for route in _D06_ROUTES:
             envelope = envelopes[route]
             hashes = source_routes[route]
@@ -782,7 +801,12 @@ def apply_optimize_bounded_block_risk_gate(
                 reasons.append("D06 requires a positive gamma_ps lower-bound receipt")
             if not _finite(tv) or not 0 <= float(tv) < _D06_ALPHA:
                 reasons.append("D06 post-burn-in TV bound must be below alpha_total")
-            alpha = ((_D06_ALPHA - float(tv)) / decision_contract["event_count"]
+            alpha_reference = 0.01 if decision_mode == "f0_box_iut" else 0.0
+            if (decision_mode == "f0_box_iut"
+                    and _finite(tv) and float(tv) >= _D06_ALPHA - alpha_reference):
+                reasons.append("D06 F0-box IUT TV bound exhausts the Markov alpha after the reference allocation")
+            alpha = ((_D06_ALPHA - alpha_reference - float(tv))
+                     / decision_contract["event_count"]
                      if _finite(tv) and 0 <= float(tv) < _D06_ALPHA else None)
             if alpha is not None:
                 for route in _D06_ROUTES:
@@ -844,6 +868,119 @@ def apply_optimize_bounded_block_risk_gate(
                                 or contrast.get("alpha_stationary")
                                 != iut_decision.get("alpha_stationary_per_true_null_component")):
                             reasons.append(f"D06 IUT {route} contrast is not a passing fixed-null test")
+        elif decision_mode == "f0_box_iut":
+            if not isinstance(iut_decision, dict):
+                reasons.append("D06 F0-box IUT requires a passing immutable-snapshot decision")
+            else:
+                if (iut_decision.get("schema") != "optimize-d06-reference-f0-robust-iut-v1"
+                        or iut_decision.get("status") != "CONDITIONAL_F0_ROBUST_IUT_PASS"):
+                    reasons.append("D06 F0-box IUT decision must use the supported schema and pass jointly")
+                if (iut_decision.get("certified") is not False
+                        or iut_decision.get("physical_score") is not None
+                        or iut_decision.get("ratio_interval") is not None):
+                    reasons.append("D06 F0-box IUT decision must remain uncertified and interval-free")
+                if (iut_decision.get("r_star") != R_STAR
+                        or iut_decision.get("alpha_total") != _D06_ALPHA
+                        or iut_decision.get("alpha_reference") != 0.01):
+                    reasons.append("D06 F0-box IUT uses a different fixed effect threshold or alpha ledger")
+                if len(dependence_records) == len(_D06_ROUTES):
+                    gamma, tv, burn = dependence_records[0]
+                    burn_count = burn.get("count") if isinstance(burn, dict) else None
+                    alpha_markov = _D06_ALPHA - 0.01 - float(tv) if _finite(tv) else None
+                    if (alpha_markov is None or alpha_markov <= 0.0
+                            or iut_decision.get("alpha_path_tv") != tv
+                            or iut_decision.get("alpha_markov_stationary") != alpha_markov):
+                        reasons.append("D06 F0-box IUT decision does not match the reference/TV alpha ledger")
+                    ledger = iut_decision.get("alpha_ledger")
+                    if (not isinstance(ledger, dict)
+                            or ledger.get("reference_set_miss") != 0.01
+                            or ledger.get("stationary_markov_iut") != alpha_markov
+                            or ledger.get("path_tv_once") != tv
+                            or ledger.get("total") != _D06_ALPHA
+                            or ledger.get("IUT_comparator_multiplicity_division") != 1):
+                        reasons.append("D06 F0-box IUT alpha ledger does not account for reference, Markov, and TV once")
+                    if (iut_decision.get("gamma_ps_lower_assumed") != gamma
+                            or iut_decision.get("burn_in_blocks_excluded_from_scored_denominator")
+                            != burn_count):
+                        reasons.append("D06 F0-box IUT decision does not match the shared gap and burn-in receipt")
+                if (not macroblocks
+                        or iut_decision.get("planned_blocks") != macroblocks["planned"]):
+                    reasons.append("D06 F0-box IUT denominator does not match the run receipt")
+                expected_receipt_hashes = {
+                    "f0_confidence_set_receipt_sha256": "f0_confidence_set",
+                    "reference_score_independence_receipt_sha256": "reference_score_independence_receipt",
+                    "numerical_error_receipt_sha256": "numerical_error_receipt",
+                }
+                decision_receipts = iut_decision.get("receipt_sha256")
+                for decision_key, source_key in expected_receipt_hashes.items():
+                    values = {
+                        source_routes[route].get(source_key)
+                        for route in _D06_ROUTES
+                        if isinstance(source_routes.get(route), dict)
+                    }
+                    if (len(values) != 1 or not isinstance(decision_receipts, dict)
+                            or decision_receipts.get(decision_key) != next(iter(values), None)):
+                        reasons.append(f"D06 F0-box IUT decision does not bind {source_key}")
+                epsilon = iut_decision.get("epsilon_num")
+                if not _finite(epsilon) or float(epsilon) < 0.0:
+                    reasons.append("D06 F0-box IUT decision has an invalid uniform numerical-error bound")
+                witness = iut_decision.get("positive_denominator_witness")
+                if (not isinstance(witness, dict)
+                        or witness.get("observed_for_every_reference_in_box") is not True):
+                    reasons.append("D06 F0-box IUT lacks a positive-denominator witness uniform over the reference box")
+                contrast_tests = iut_decision.get("contrast_tests")
+                required_contrasts = {"same_budget_slsqp", "degree4_chebyshev"}
+                if not isinstance(contrast_tests, dict) or set(contrast_tests) != required_contrasts:
+                    reasons.append("D06 F0-box IUT must include exactly both frozen comparator tests")
+                else:
+                    for route, contrast in contrast_tests.items():
+                        if (not isinstance(contrast, dict)
+                                or contrast.get("pass") is not True
+                                or not _finite(contrast.get("lower_bound"))
+                                or float(contrast["lower_bound"]) <= 0.0
+                                or contrast.get("stationary_alpha_for_fixed_null_component")
+                                != iut_decision.get("alpha_markov_stationary")):
+                            reasons.append(f"D06 F0-box IUT {route} contrast is not a passing fixed-null test")
+                reference_records = []
+                for route in _D06_ROUTES:
+                    envelope = envelopes.get(route, {})
+                    reference = envelope.get("reference") if isinstance(envelope, dict) else None
+                    reference_records.append(reference)
+                if (not all(isinstance(reference, dict) for reference in reference_records)
+                        or len({json.dumps(reference, sort_keys=True) for reference in reference_records
+                                if isinstance(reference, dict)}) != 1):
+                    reasons.append("D06 F0-box routes must share one explicit reference identity")
+                elif len(dependence_records) == len(_D06_ROUTES):
+                    reference = reference_records[0]
+                    hashes = source_routes[_D06_ROUTES[0]]
+                    reference_fields = {
+                        "reference_id", "chain_id", "snapshot_sha256",
+                        "d04_reference_validation_sha256",
+                        "confidence_set_sha256", "model_discrepancy_receipt_sha256",
+                        "independence_receipt_sha256",
+                    }
+                    if set(reference) != reference_fields:
+                        reasons.append("D06 F0-box reference identity fields do not match the frozen schema")
+                    else:
+                        for field, source_key in (
+                            ("snapshot_sha256", "f0_reference"),
+                            ("confidence_set_sha256", "f0_confidence_set"),
+                            ("model_discrepancy_receipt_sha256", "model_discrepancy_receipt"),
+                            ("independence_receipt_sha256", "reference_score_independence_receipt"),
+                        ):
+                            if reference[field] != hashes.get(source_key):
+                                reasons.append(f"D06 F0-box reference {field} does not match its captured source")
+                        if reference.get("chain_id") == chain_identities[0][0]:
+                            reasons.append("D06 F0-box reference and scored chain identities must be distinct")
+                        upstream_reference_hash = (
+                            run_state.evidence_hash.get("reference")
+                            if isinstance(getattr(run_state, "evidence_hash", None), dict)
+                            else None
+                        )
+                        if (not _valid_hash(upstream_reference_hash)
+                                or reference.get("d04_reference_validation_sha256")
+                                != upstream_reference_hash):
+                            reasons.append("D06 F0-box reference must bind the validated D04 reference-stage hash")
         if source_routes and all(isinstance(source_routes.get(route), dict)
                                 for route in _D06_ROUTES):
             for key in shared_hash_keys:
