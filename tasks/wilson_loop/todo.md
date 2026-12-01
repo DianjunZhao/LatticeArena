@@ -1862,3 +1862,11 @@ therefore x0 >= zᵀM1z/(zᵀM0z).
 **F：** 边缘约束 `0≤m3≤m2≤m1≤1` 不足以确保 `(m1,m2,m3)` 来自 `[0,1]` 上的正谱测度。三阶 Hausdorff 必要 PSD 条件为 `M1=[[m1,m2],[m2,m3]]⪰0` 与 `M0−M1=[[1−m1,m1−m2],[m1−m2,m2−m3]]⪰0`。当两半径都取 degenerate box `(0.8,0.6,0.5)`、`q_U=4` 时，旧三时刻 fallback 会返回 force interval，但 `det(M0−M1)=−0.02` 已证明 moment set 为空。现以 `mpmath.iv` 对整输入 box 检验两矩阵对角元与行列式；仅当必要主子式被证明为负时返回 `ABSTAIN_HAUSDORFF_INFEASIBLE_MOMENT_BOX`，不让不可行输入经 rank fallback 生成区间。该负控输出 determinant 上界 `−0.02000000000000003`，没有 force interval；合法箱若包络太宽仍只标记 not-disproved，不声称证明其可行。
 
 复现与回归：`tests/test_optimize_chebyshev_baseline.py tests/test_optimize_d11_spectral_fraction_certificate.py tests/test_wilson_c_lane_projection_taylor.py tests/test_wilson_f_lane_four_time_moment_force.py` **76 passed**。本段文字和上述报告图共同构成诊断记录。C/F 生产证据仍 `1/0/0/1`：C 的 finite-T `χ(2,5)` 与 F 的绝对基态离散静态力各保持原 estimand；两者 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。四时刻矩 bridge 还需为 `T=4,7` 新增同 estimator 热污染界，且 `q_U(T=5)` 必须覆盖全部遗漏激发态；当前冻结的 q/h/x force corners 只覆盖 `T=5,6`，不能外推替代。
+
+### 2026-12-01 C-lane 向外比值与 Taylor 余项极值
+
+在 `1f00131` 的区间算术修复上，改为先向外包住 `W26 W35/(W25 W36)` 再取 log。余项用 `z=μ/p`、`κ=|g|p` 的凹函数 `log(z)−κ(z−1)`，在两个端点和可能的内部极值 `z=1/κ` 取向外包络，再按符号累加。这样保留 actual stored `g` 与 `g·p` 修正，同时消除同一 `μ` 在两个区间项中被当作独立变量而引入的一阶区间宽度。在 `p=.5`、四角对称 half-width `.004/.002` 且投影固定为零的构造格中，Taylor 宽度分别为 `1.2868679e−4`、`3.2085590e−5`。点盒相消的 Decimal 对照仍被包含，正下界 `1e−100` 的宽盒返回有限区间，非正下界弃权，非法投影端点拒绝。见[六情景文本诊断](c_lane_ratio_enclosure_20261201_v1/README.md)。
+
+C-focused、lane contract、snapshot reader 和 evidence adapter 合计 **101 passed**。这是给定 binary64 输入的条件算术结果。生产仍需获准的同路径 loops、独立 pilot、四均值盒同时覆盖、用报告中的实际系数构造的 projection/second-moment receipt、gap/TV 与 MBB coverage。物理证据 P/V/F/A=`1/0/0/1`，C=`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+本轮 PR #6 整仓 CPU 回归在上述 C 改动后 **810 passed in 169.66 s**；这一结果只说明仓库 CPU 合同/诊断回归通过，不补齐同路径生产 loops 或其统计覆盖收据。

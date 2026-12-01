@@ -128,6 +128,58 @@ def test_positive_tiny_mean_box_does_not_round_relative_ratio_to_minus_one():
     assert result["intersection_interval"][0] <= 0.0 <= result["intersection_interval"][1]
 
 
+def test_projection_interval_uses_second_order_correction_width():
+    pilot = np.full(4, 0.5)
+    widths = []
+    for half_width in (0.004, 0.002):
+        result = _call(
+            pilot=pilot,
+            boxes=np.tile([0.5 - half_width, 0.5 + half_width], (4, 1)),
+            projected=[0.0, 0.0],
+        )
+        assert result["status"] == "CONDITIONAL_PROJECTION_LOGBOX_INTERSECTION"
+        lower, upper = result["projection_taylor_interval"]
+        assert lower <= 0.0 <= upper
+        assert upper - lower < np.ptp(result["log_box_interval"]) / 100
+        widths.append(upper - lower)
+    assert 3.9 < widths[0] / widths[1] < 4.1
+
+
+def test_correction_bounds_include_interior_extremum_for_stored_projection_coefficients():
+    pilot = np.asarray([0.8, 0.7, 0.62, 0.5])
+    boxes = np.column_stack((pilot - 0.001, pilot + 0.002))
+    result = _call(pilot=pilot, boxes=boxes, projected=[-1.0, 1.0])
+    assert result["status"] == "CONDITIONAL_PROJECTION_LOGBOX_INTERSECTION"
+    with localcontext() as context:
+        context.prec = 100
+        for sign, p, g, box, bounds in zip(
+                SIGNS, pilot, result["g_projection"], boxes,
+                result["linearization_correction_interval_by_corner"]):
+            p_exact, g_exact = Decimal.from_float(p), Decimal.from_float(g)
+            critical = 1 / abs(g_exact)
+            assert Decimal.from_float(box[0]) < critical < Decimal.from_float(box[1])
+            for mean in (Decimal.from_float(box[0]), critical, Decimal.from_float(box[1])):
+                correction = int(sign) * (mean / p_exact).ln() - g_exact * (mean - p_exact)
+                assert Decimal.from_float(bounds[0]) <= correction <= Decimal.from_float(bounds[1])
+
+
+def test_full_positive_box_with_very_small_lower_endpoint_stays_finite():
+    result = _call(
+        pilot=np.full(4, 0.5),
+        boxes=np.tile([1.0e-100, 0.5], (4, 1)),
+        projected=[-1.0, 1.0],
+    )
+    assert result["status"] == "CONDITIONAL_PROJECTION_LOGBOX_INTERSECTION"
+    assert np.isfinite(result["projection_taylor_interval"]).all()
+    assert result["intersection_interval"][0] <= 0.0 <= result["intersection_interval"][1]
+
+
+@pytest.mark.parametrize("projected", ([1.0, 0.0], [0.0, np.inf]))
+def test_invalid_projection_endpoints_are_rejected(projected):
+    with pytest.raises(ValueError, match="projected_mean_interval"):
+        _call(projected=projected)
+
+
 def test_nonpositive_mean_bound_abstains_before_any_log_propagation():
     boxes = np.column_stack((np.asarray([-0.01, 0.18, 0.19, 0.16]),
                              np.asarray([0.02, 0.22, 0.23, 0.20])))

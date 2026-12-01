@@ -57,6 +57,26 @@ def _interval_upper_float(value: Any) -> float:
     return float(np.nextafter(float(value.b), math.inf))
 
 
+def _creutz_log_ratio(ctx: Any, corners: list[Any]) -> Any:
+    w25, w26, w35, w36 = corners
+    return ctx.ln((w26 * w35) / (w25 * w36))
+
+
+def _log_correction_range(ctx: Any, ratios: Any, slope: Any) -> Any:
+    """Enclose log(z) - slope*(z - 1) over a positive ratio interval."""
+    lower_value = ctx.ln(ratios.a) - slope * (ratios.a - 1)
+    upper_value = ctx.ln(ratios.b) - slope * (ratios.b - 1)
+    lower = min(lower_value.a, upper_value.a)
+    upper = max(lower_value.b, upper_value.b)
+    # This is a concave function. The only possible interior extremum
+    # is its maximum at z=1/slope. Include it if its enclosure overlaps.
+    stationary = 1 / slope
+    if not (stationary.b < ratios.a or stationary.a > ratios.b):
+        stationary_value = ctx.ln(stationary) + slope - 1
+        upper = max(upper, stationary_value.b)
+    return ctx.mpf([lower, upper])
+
+
 def _markov_radius_with_bounds(*, blocks: int, gamma_ps_lower: float,
                                alpha: float, variance_upper: float,
                                centered_abs_bound: float) -> float:
@@ -250,12 +270,11 @@ def creutz_projection_taylor_interval(
 
     ``s_i log(mu_i)=s_i log(p_i)+g_i (mu_i-p_i)+c_i``
 
-    where ``c_i`` is evaluated over the complete positive mean box using
-    outward interval logarithms. The actual binary64 projection coefficients
-    are used, and ``sum(g_i p_i)`` is explicitly removed; this encloses both
-    the Taylor remainder and reciprocal-rounding difference. The resulting
-    projection interval is intersected with the ordinary monotone log-box
-    interval.
+    where ``c_i=s_i[log(z_i)-|g_i|p_i(z_i-1)]`` and ``z_i=mu_i/p_i``.
+    Bound the concave bracket by evaluating its endpoints and any interior
+    maximum. Using the stored binary64 coefficients and removing
+    ``sum(g_i p_i)`` accounts for reciprocal rounding. Intersect the resulting
+    projection interval with the log of the outward Creutz ratio box.
 
     The equal six-event ledger is reported as metadata. The supplied chain
     receipts and statistical coverage are not verified here. In moment mode,
@@ -441,21 +460,18 @@ def creutz_projection_taylor_interval(
 
     ctx = MPIntervalContext()
     ctx.dps = precision_dps
-    log_box_iv = ctx.mpf(0)
-    center_iv = ctx.mpf(0)
+    mean_boxes_iv = [ctx.mpf([float(lower), float(upper)]) for lower, upper in boxes]
+    pilot_iv = [_exact_binary64_interval(ctx, value) for value in p]
+    log_box_iv = _creutz_log_ratio(ctx, mean_boxes_iv)
+    center_iv = _creutz_log_ratio(ctx, pilot_iv)
     g_dot_p_iv = ctx.mpf(0)
     correction_sum_iv = ctx.mpf(0)
     correction_intervals = []
-    for index, sign in enumerate(SIGNS):
-        mean_box_iv = ctx.mpf([float(boxes[index, 0]), float(boxes[index, 1])])
-        log_box_iv += float(sign) * ctx.ln(mean_box_iv)
-        pilot_iv = _exact_binary64_interval(ctx, p[index])
-        coefficient_iv = _exact_binary64_interval(ctx, g[index])
-        center_iv += float(sign) * ctx.ln(pilot_iv)
-        g_dot_p_iv += coefficient_iv * pilot_iv
-        correction_iv = (
-            float(sign) * (ctx.ln(mean_box_iv) - ctx.ln(pilot_iv))
-            - coefficient_iv * (mean_box_iv - pilot_iv)
+    for sign, coefficient, mean_box, pilot_corner in zip(SIGNS, g, mean_boxes_iv, pilot_iv):
+        scaled_coefficient = _exact_binary64_interval(ctx, coefficient) * pilot_corner
+        g_dot_p_iv += scaled_coefficient
+        correction_iv = float(sign) * _log_correction_range(
+            ctx, mean_box / pilot_corner, abs(scaled_coefficient),
         )
         correction_sum_iv += correction_iv
         correction_intervals.append([
@@ -514,6 +530,7 @@ def creutz_projection_taylor_interval(
         "assumptions": [
             "the four loop mean boxes are simultaneous and strictly positive",
             "the projection interval and U2 event are valid for the same immutable scored path",
+            "the projection interval covers the linear functional with the reported stored binary64 coefficients",
             "when raw projected moments are provided, the fixed-variance radius uses Var_pi(f)<=E_pi(f^2)<=U2 and spends a separate U2 event",
             "the pilot was frozen independently of that scored path",
             "the Markov-chain gap, initial TV, and any adaptive variance calibration are independently justified",
