@@ -2127,3 +2127,19 @@ B11 = m3 - m1*x^2/(1+q) >= 0.
 ```
 
 这消去了一个 CPU 算法维度，但没有证明宽 moment box 中存在共同的 `(x,m,w)` 可行点，也没有缩窄 production confidence set。C 主 lane 仍是有限温 `stout rho=.10, n=5, R=2, T=5` Creutz；F 主 estimand 仍是 `R_mid=2.5` 绝对 stout ground-state 离散静态力。当前 test fixture 不读 C4..C7 生产矩、谱/q receipt 或 gauge links；真实共同覆盖、遗漏态 q bound、正谱 convention、Markov/TV、matched-`N_t` 热污染与正 reference-force 界仍须独立证据。双 lane 维持 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+
+### 2026-12-02 公共 archive 元数据筛查：C/F 所需的 Wilson-loop 输入
+
+核对[JLDG/ILDG dataset registry](https://www.jldg.org/ildg-data/)与[DESY Shared Lattices historical index](https://www.desy.de/user/projects/Lattice/SharedData.html)：前者展示的 ensembles 为 full-QCD/improved-action 系列并注明 VO access route；后者列有 quenched Wilson β=6.0 的 16³×24 与 16³×32 metadata，但没有列出目标 C lane 的 Nt=16 raw package，也没有逐配置 links、ordered IDs 或 hashes。DESY 的 Nt=32 条目最多是 F matched-pair 的 metadata lead；它本身既不是所需同 spatial/action/updater 的 Nt=16/32 双包，也不含本合同要求的 3×3 C_ij(R,T) matrices、q/h/x receipts。
+
+文字流：JLDG registry → no listed quenched Wilson β=6 Nt=16 raw-link package；DESY index → β=6 Nt=24/32 metadata, possible Nt=32 lead, but no raw payload/IDs or matched Nt=16 arm → C raw-source intake planned/valid/failed/abstained = 1/0/0/1 → F matched-pair package intake planned/valid/failed/abstained = 1/0/0/1 → no loop/matrix fit; no MBB or force denominator added.
+
+目录信息是来源页面直接支持的；“不满足当前 C/F package contract”由 geometry、action/role 和必需 payload 作出判断，不是关于全网 archive 的不存在断言。没有下载数据或联系所有者。若以后取得 Nt=32 package，先做 byte/provenance/IDs/BC/action/updater 核对；只有同合同 Nt=16 arm 与 matched source receipt 到位后才进入 F 联合污染分析。两 lane 保持 NOT_READY/UNCERTIFIED，F=GROUND_STATE_FORCE_UNCERTIFIED。
+
+
+### 2026-12-02 对 β=6.0、`16^4` 论文线索的直接复核
+
+公开[Nakamura–Schierholz 论文 v4](https://arxiv.org/abs/2106.11369)第 2 节明确报告 Wilson plaquette 纯 SU(3)、`β=6.0`、`16^4/24^4/32^4`；其中 `16^4` 写为 4,000 configs，另外两种几何各 5,000。其[2025 后续论文](https://doi.org/10.1140/epjc/s10052-025-14743-4)则将三个几何都称为 5,000 configs，并说明没有新数据集。统计数差异未解释；这两条文献记录不能按相同链、独立链或可配对样本处理。论文页没有逐配置 link bytes、ordered IDs、checksums 或本合同的 loop/matrix payload。
+
+因此 `16^4` 是 C lane 几何/作用量层面的潜在 raw-source lead，不能作为已接入 gauge package；`32^4` 也改变了空间体积，不能充作 F 所需的 matched `16^3×32` arm。F 当前更贴近的 Nt=16/32 **论文级** matched-geometry 线索仍是前文 Ohata–Suganuma 两篇文章，但其 raw links、链身份和 `3×3 C_ij` 同路径矩阵仍未取得。文字流：`β6/16^4 paper -> metadata compatible, counts conflict -> no bytes/IDs/hash -> C has no same-path four-loop input; F has no matched-volume Nt32 matrix arm -> gates and denominators unchanged`。

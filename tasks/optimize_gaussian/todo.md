@@ -1822,3 +1822,19 @@ weights k U_(k-1)(M) = [1, 4M, 12M^2-3, 32M^3-16]
 `M=1` 时权重回到 `k^2`。并行计算 `Y` 幂基 `sum c_j Y^j` 的合法界 `||Delta H||/12 * sum_(j=1..4) j|c_j|((M+1)/2)^(j-1)`，取两者较小者。新 [`d11_operator_perturbation.py`](d11_operator_perturbation.py) 在 stored binary64 controls 和实际 float Chebyshev 系数上用 `Fraction` 精确计算两种系数界，并把精确有理变换与 float transform 的单算符误差另行报告；该系数误差不包含在 canonical→stored 传递界中。合成对照 `b=(0,1,1,1,1), M=1` 给 Chebyshev/monomial Lipschitz 系数 `1/3` 与 `8/3`，即前者收紧 8 倍；`b=(0,0,0,0,1)` 两界相等。非交换 `2×2` 矩阵负控验证乘法顺序；`M=1.1` 的纯四次端点负控显示未经扩谱修正的 `k^2` 权重低估局部斜率。定向 `tests/test_optimize_d11_operator_perturbation.py` **8 passed**；`py_compile` 与 `git diff --check` 通过。
 
 以上 D11 bound 仍以外部认证的 `delta_H`、common spectral `M`、same operator map/layout 和精确自伴性为输入；它不认证 canonical spatial-stout/kernel、真实 SU(3) provenance、link coverage、backend rounding 或 GPU cost。若 canonical 与 stored 路径使用不同的 coefficient bytes，还须按同一谱域给每个算符分别加 coefficient-conversion enclosure。当前 PR #6 worktree 完整 `python -m pytest -q tests` 为 **909 passed in 182.75s**；相关 `py_compile` 与 `git diff --check` 通过。该软件回归覆盖 D04 bracket、Wilson 一维外包和 D11 bound helper，不验证 GOF calibration、production source 或物理比较。D04/D06/D11 生产门继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed；D06 的 bounded block-risk estimand、`r_star=10/9` 与 trainable-W 对同预算 SLSQP/degree-4 Chebyshev 两个对比不变。
+
+
+### 2026-12-02 公共 archive 元数据筛查：D04 candidate-blind E-chain
+
+为找 D04 合同所需的独立、candidate-blind S16T16 quenched Wilson κ=0.14 E-chain correlator package，核对了[JLDG/ILDG registry](https://www.jldg.org/ildg-data/)与[DESY Shared Lattices index](https://www.desy.de/user/projects/Lattice/SharedData.html)。JLDG 页面展示的可检索 datasets 为 full-QCD/improved-action 系列并要求 VO 访问；DESY 页面只列出附近的 quenched β=6.0、16³×24/16³×32 ensemble 元数据，且标注需确认数据可用。两处都没有给出本 D04 package 的 raw correlator bytes、升序 IDs、PP/A4P channel manifest、source hashes 或 split role。
+
+文字流：registry metadata → no exact S16T16 / quenched Wilson / κ=.14 E-chain listed；historical β=6 index → Nt=24/32 metadata only; no candidate-blind correlator payload → matching D04 package screen planned/valid/failed/abstained = 2/0/0/2 → do not substitute paper means or neighboring geometry; D04 remains NOT_READY.
+
+这是对这两个目录的有限筛查，不证明其它数据源不存在。没有获取 VO 数据或联系数据所有者；也没有新增生产输入分母。若未来获得 package，按上方冻结的 PP-even/A4P-odd 联合拟合与 failure denominator 接入，并另做独立 coverage/review；未经校准的 bootstrap bracket仍只作 diagnostic。
+
+
+### 2026-12-02 exact-geometry 纯规范文献线索的 D04/D11 可用范围
+
+再对照[Nakamura–Schierholz 原始论文](https://arxiv.org/abs/2106.11369)：报告的是 Wilson plaquette 纯 SU(3)、`β=6.0`、`16^4`；v4 记载 `16^4` 为 4,000 configs、`24^4/32^4` 各 5,000 configs。其[2025 后续论文](https://doi.org/10.1140/epjc/s10052-025-14743-4)把三个几何都写为 5,000 configs，且 Data Availability Statement 称无新数据。该 4,000/5,000 差异未解，不能作为 `N_E`、block 数、重复链数或独立性证据。公开论文页也没有交付 link bytes、配置 IDs/checksums 或 candidate-blind correlator split。
+
+若未来找回并核验原始 links，该纯规范 ensemble **可能**成为重算 Wilson-valence `κ=0.14` PP-even/A4P-odd reference 的原料，也可成为 D11 算符回放的 gauge-source 候选；目前没有证据证明其 links、存储格式、BC、valence setup 或 RunSpec 与本合同一致。它不提供 D04 reference fit/coverage，也不提供 D11 canonical-kernel、逐 link SU(3)、paired three-arm risk/cost receipts；D06 不受该文献计数影响。文字流：`exact-geometry paper metadata -> raw links/IDs absent + count conflict -> no D04 correlator/reference or D11 source-bound run -> no production denominator change -> D04/D06/D11 remain NOT_READY/UNCERTIFIED`。
