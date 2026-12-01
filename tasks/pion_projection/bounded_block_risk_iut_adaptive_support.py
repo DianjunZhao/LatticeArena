@@ -23,6 +23,7 @@ def iut_joint_markov_score_decision_adaptive_support(
     candidate_values: object,
     *,
     adaptive_score_map_receipt_sha256: str,
+    deviation_tail: str = "two_sided",
     **decision_kwargs: Any,
 ) -> dict[str, Any]:
     """Evaluate a decision-only IUT with a target-specific support rescaling.
@@ -42,7 +43,15 @@ def iut_joint_markov_score_decision_adaptive_support(
     its minimum over a target interval is attained at one of the two endpoints.
     The result is only a joint pass/abstain statistic, not a confidence band or
     a physical score. This prototype is not connected to the evidence adapter.
+
+    ``deviation_tail="upper"`` is an opt-in one-sided concentration route for
+    the lower confidence bound: under a fixed null, false release requires an
+    upward deviation of the planned score mean. The historical two-sided
+    radius remains the default. A source-bound run must include this choice in
+    the immutable decision-contract receipt.
     """
+    if deviation_tail not in {"two_sided", "upper"}:
+        raise ValueError("deviation_tail must be two_sided or upper")
     map_receipt = _sha256(
         adaptive_score_map_receipt_sha256,
         name="adaptive_score_map_receipt_sha256",
@@ -62,6 +71,7 @@ def iut_joint_markov_score_decision_adaptive_support(
     common: dict[str, Any] = {
         "schema": "pion-bounded-block-risk-target-adaptive-iut-v1",
         "route": "experimental_opt_in_target_specific_support_rescaling",
+        "deviation_tail": deviation_tail,
         "status": legacy["status"],
         "estimand": legacy["estimand"],
         "decision_scope": "joint pass/abstain only; no simultaneous confidence band",
@@ -148,6 +158,7 @@ def iut_joint_markov_score_decision_adaptive_support(
                 valid_blocks=valid,
                 gamma_ps_lower=decision_kwargs["gamma_ps_lower"],
                 family=1,
+                deviation_tail=deviation_tail,
                 alpha_score=alpha_score,
                 alpha_anchor=alpha_anchor,
                 alpha_total=alpha_total,
@@ -194,6 +205,7 @@ def iut_joint_markov_score_decision_adaptive_support(
                 ),
                 "anchor_shift_in_original_score_units": anchor_shift,
                 "stationary_alpha": bound["stationary_alpha"],
+                "log_tail": bound["log_tail"],
                 "status": bound["status"],
             })
 

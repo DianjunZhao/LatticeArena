@@ -1429,3 +1429,21 @@ README 原称旧实现、数据集和 benchmark 保存在 `legacy` 分支，并�
 文章用 Kogut–Susskind/staggered Dirac operator 研究 Dirac eigenvalue density 与 chiral condensate，不提供本合同需要的 Wilson-valence `kappa=0.14` PP-even/local-A4P-odd configuration-level arrays、anchor scalar、candidate-blind E-reference 或链依赖收据。APS 页面列出 article/PDF 和文章 figures；本次检查没有发现逐配置 link payload、archive manifest、IDs/checksums 或关联的数据附件。此处只限已检查页面/论文，不推出其他站点不存在数据。即使后续取得原始 gauge links，也须先核验许可、byte hashes、ordered IDs 与 split，再按冻结 reader 重算目标 valence correlators；不得把论文中的 KS/chiral-condensate 结果代入 Pion。
 
 文字流：`exact S16T16 / beta6 / quenched / plaquette metadata -> 300 generated vs 100 analyzed, IDs absent -> no raw-link manifest or hashes in inspected article pages -> no Wilson kappa=.14 PP/A4P or independent anchor/E-reference -> Pion source intake 1/0/0/1 -> ABSTAIN`。该 lead metadata denominator=`1/1/0/0`；production source denominator 不增加。Pion 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-02 target-adaptive IUT 单尾 Markov LCB（显式 opt-in CPU 候选）
+
+新增 [bounded_block_risk_iut_one_sided_diagnostic.py](bounded_block_risk_iut_one_sided_diagnostic.py)、[图文报告](bounded_block_risk_iut_one_sided_20261201_v1/README.md)，并在 Markov LCB helper 与 adaptive-support reducer 加入 deviation_tail="upper"。只做 decision-only 下界；默认仍为历史 two_sided，现有 reducer/证据适配器和冻结 estimand 不变。报告图同时比较 N 增长时的 LCB ceiling 与精确两态 Markov null DP 尾概率。
+
+**推导：**对固定 null 的 LCB 错误放行只需要控制 planned score mean 的正向偏差。Paulin 非可逆 Bernstein 证明中的正参数 MGF 与 Chernoff/Markov 给出
+P(S-E[S]≥u)≤exp[-u²γ/(8V_sum+20uCM/k_ps)]；因此从证明中的单尾事件直接取界时，用 log(F/α_stationary) 代替双尾并集的 log(2F/α_stationary)。这由 [Paulin, Theorem 3.11 proof](https://arxiv.org/html/1212.2015v5) 的正参数 MGF 推出；论文定理正文仍报告双尾式。IUT 联合放行不对两个分量再 Bonferroni：复合原假设下至少一个分量为真，联合放行蕴含该分量误放行。target set 的边际覆盖预算另计。初态 TV 仍按事件转移计一次，有限计划均值罚项仍是 2·lambda·TV，anchor/common-bias 保持原始 score 单位。
+
+| 条件情景 | 双尾 | 单尾 opt-in |
+|---|---:|---:|
+| N=4000、gamma 下界 .20 的单位支持 Markov radius | .3200231 | .2787216 |
+| 最乐观 LCB ceiling（无失败、C=0） | .0487356 | .0745490 |
+| 压力情景（失败率 1%、C=.002） | .0342356 | .0600490 |
+| 理想 ceiling 严格超过 .05 所需最小 N | 4036 | 3326 |
+
+同一目标中点 m=1.55、M=.25、lambda=.625、alpha_score=.04、alpha_anchor=.01、TV=.001。两态负控取分数 ±.25、平稳正态概率 .60、转移 P01=3/25, P11=23/25（特征值 .8、精确 pseudo-gap .36；规划仅用 .20），对 N=4000 做确定性 DP。严格门槛下，单尾至少需 3804 个正态块；双尾需 4011 个、超过 N。初态概率 .599/.600/.601 的单尾误放行概率约为 1.7703/1.7723/1.7743×10^-78，总概率质量在 1 附近。图中单尾曲线较高；这只是已声明 toy chain 与公式的可行性屏，不是物理链覆盖率或功效证明。scenario+DP rows 为 205/205/0/0，物理证据 0/0/0/1，physical_score=null。
+
+**实现约束与下一步：**生产使用前必须在不可变 decision-contract receipt 中绑定 tail 选择、score map、family/alpha、计划块与所有 Markov/TV/anchor receipts；默认双尾维持可复播基线。单尾候选目前不接 evidence adapter，不能以 toy DP 的极小概率替代真实依赖证明。下一位执行者应先审阅该单尾定理适用条件和一侧复合检验逻辑；随后只用获准 open/calibration 的真实链构造 source-bound gap/TV/score-support 与 anchor/common-bias receipts，再做固定零假设与 IUT 双对照覆盖审计。若 receipt、独立 anchor 或目标数据缺失则 fail-closed，保持 NOT_READY/UNCERTIFIED、sealed data closed；不得用更多 synthetic 参数格升级物理结论。新增/更新的 4 个聚焦模块共 25 passed；py_compile 与 git diff --check 通过。

@@ -1,0 +1,27 @@
+{
+  "artifact_sha256": {
+    "README.md": "d06eb240f8e65d6215759f16738e54d8029b187f9726d71b2cb74e089ba145b3",
+    "bounded_block_risk_iut_one_sided.png": "e2116d5948bf64629edcd8936a30df4f1e6db4fd9a65a1d3cbcf66a84c2a149f",
+    "midpoint_lcb_sensitivity.csv": "5cbc0e230b55ae68e13b9bd80db13335fcbba1c0af90436d732e89bd56b734b8",
+    "two_state_null_dp.csv": "e249d917e4044fa70dcfbb7d7b31994bf1d309a917d4fb6c6b606453cf2e294a"
+  },
+  "certified": false,
+  "evidence_class": "conditional_formula_and_synthetic_dp_only",
+  "one_sided_first_feasible_blocks": 3326,
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "scenario_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 205,
+    "valid": 205
+  },
+  "schema": "pion-iut-one-sided-markov-screen-v1",
+  "source_sha256": "22798c382a870ca859d8e17cdb8f183d29f377b39ff3d3abd81f7ead88069741",
+  "two_sided_first_feasible_blocks": 4036
+}

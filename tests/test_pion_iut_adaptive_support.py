@@ -108,6 +108,26 @@ def test_target_adaptive_lcb_matches_direct_affine_map_and_failure_denominator()
             )
 
 
+def test_upper_tail_opt_in_is_strictly_tighter_and_default_stays_two_sided():
+    reference, candidate, valid = _arrays()
+    historical = _call(reference, candidate, valid)
+    one_sided = _call(reference, candidate, valid, deviation_tail="upper")
+    assert historical["deviation_tail"] == "two_sided"
+    assert one_sided["deviation_tail"] == "upper"
+    for old_comparison, new_comparison in zip(
+            historical["comparisons"], one_sided["comparisons"]):
+        for old_endpoint, new_endpoint in zip(
+                old_comparison["endpoint_bounds"],
+                new_comparison["endpoint_bounds"]):
+            assert new_endpoint["log_tail"] == pytest.approx(
+                old_endpoint["log_tail"] - np.log(2.0)
+            )
+            assert new_endpoint["adaptive_radius_in_original_score_units"] < old_endpoint[
+                "adaptive_radius_in_original_score_units"
+            ]
+            assert new_endpoint["adaptive_lcb"] > old_endpoint["adaptive_lcb"]
+
+
 def test_concavity_makes_full_interval_minimum_equal_endpoint_minimum():
     reference, candidate, valid = _arrays()
     interval_result = _call(reference, candidate, valid)

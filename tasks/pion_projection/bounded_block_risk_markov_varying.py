@@ -36,6 +36,7 @@ def time_varying_markov_radius(
     variance_upper_by_residue: object,
     family: int,
     alpha_stationary: float,
+    deviation_tail: str = "two_sided",
 ) -> dict:
     """Return the Eq. (3.26) Bernstein radius for a planned score mean.
 
@@ -56,6 +57,8 @@ def time_varying_markov_radius(
         raise ValueError("gamma_ps_lower must be finite and in (0, 1]")
     if not _finite_real(alpha_stationary) or not 0 < alpha_stationary < 1:
         raise ValueError("alpha_stationary must be finite and in (0, 1)")
+    if deviation_tail not in {"two_sided", "upper"}:
+        raise ValueError("deviation_tail must be two_sided or upper")
     try:
         raw_bounds = list(variance_upper_by_residue)
     except TypeError as exc:
@@ -70,7 +73,9 @@ def time_varying_markov_radius(
         roots = [math.sqrt(float(value)) for value in bounds]
         M = math.fsum(roots) / min(roots)
         M_over_k = M / k_ps
-        log_tail = math.log(2.0) + math.log(family) - math.log(alpha_stationary)
+        tail_factor = 2.0 if deviation_tail == "two_sided" else 1.0
+        log_tail = (math.log(tail_factor) + math.log(family)
+                    - math.log(alpha_stationary))
         centered_abs_bound = 2.0
         linear = 20.0 * centered_abs_bound * M_over_k * log_tail
         variance_term = 8.0 * log_tail * variance_sum
@@ -96,6 +101,8 @@ def time_varying_markov_radius(
         "gamma_ps_lower_bound": float(gamma_ps_lower),
         "k_ps": k_ps,
         "centered_abs_bound": 2.0,
+        "deviation_tail": deviation_tail,
+        "tail_probability_factor": tail_factor,
     }
 
 
@@ -105,6 +112,7 @@ def time_varying_markov_radius_from_gap_bound(
     gamma_ps_lower: float,
     family: int,
     alpha_stationary: float,
+    deviation_tail: str = "two_sided",
 ) -> dict:
     """Return a support-only Eq. (3.26) radius without exact ``k_ps``.
 
@@ -126,13 +134,17 @@ def time_varying_markov_radius_from_gap_bound(
         raise ValueError("gamma_ps_lower must be finite and in (0, 1]")
     if not _finite_real(alpha_stationary) or not 0 < alpha_stationary < 1:
         raise ValueError("alpha_stationary must be finite and in (0, 1)")
+    if deviation_tail not in {"two_sided", "upper"}:
+        raise ValueError("deviation_tail must be two_sided or upper")
 
     gamma = float(gamma_ps_lower)
     numerator, denominator = gamma.as_integer_ratio()
     k_upper = (denominator + numerator - 1) // numerator
     variance_sum_upper = blocks + k_upper - 1
     try:
-        log_tail = math.log(2.0) + math.log(family) - math.log(alpha_stationary)
+        tail_factor = 2.0 if deviation_tail == "two_sided" else 1.0
+        log_tail = (math.log(tail_factor) + math.log(family)
+                    - math.log(alpha_stationary))
         linear = 40.0 * log_tail  # 20*C with centered |f-Ef| <= 2
         variance_term = 8.0 * log_tail * variance_sum_upper
         root_variance = 2.0 * math.sqrt(gamma) * math.sqrt(variance_term)
@@ -162,6 +174,8 @@ def time_varying_markov_radius_from_gap_bound(
         "variance_bound_method": "support_var_le_1_uniform_residue_inflation",
         "centered_abs_bound": 2.0,
         "score_abs_bound": 1.0,
+        "deviation_tail": deviation_tail,
+        "tail_probability_factor": tail_factor,
     }
 
 
@@ -351,6 +365,7 @@ def markov_time_varying_score_lcb(
     k_ps_receipt_sha256: str,
     initial_law_tv_scope: str = "per_endpoint",
     whole_path_tv_receipt_sha256: str | None = None,
+    deviation_tail: str = "two_sided",
 ) -> dict:
     """Compute a conditional LCB using reviewed ``k_ps`` and class variances.
 
@@ -367,6 +382,7 @@ def markov_time_varying_score_lcb(
             variance_upper_by_residue=variance_upper_by_residue,
             family=family,
             alpha_stationary=alpha,
+            deviation_tail=deviation_tail,
         )
 
     return _markov_time_varying_score_lcb_core(
@@ -421,6 +437,7 @@ def markov_time_varying_score_lcb_from_gap_bound(
     score_schedule_receipt_sha256: str,
     initial_law_tv_scope: str = "per_endpoint",
     whole_path_tv_receipt_sha256: str | None = None,
+    deviation_tail: str = "two_sided",
 ) -> dict:
     """Compute a conditional LCB from a gap bound and ``f_i in [-1, 1]``.
 
@@ -436,6 +453,7 @@ def markov_time_varying_score_lcb_from_gap_bound(
             gamma_ps_lower=gamma_ps_lower,
             family=family,
             alpha_stationary=alpha,
+            deviation_tail=deviation_tail,
         )
 
     return _markov_time_varying_score_lcb_core(

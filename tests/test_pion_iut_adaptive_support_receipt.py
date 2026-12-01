@@ -170,3 +170,13 @@ def test_bad_schedule_hash_and_unrepresentable_abstention_fail_closed(tmp_path):
     altered = copy.deepcopy(receipt)
     altered["receipt_sha256"] = "0" * 64
     assert _run(runtime, altered)["status"] == "ABSTAIN_ADAPTIVE_RECEIPT_BINDING"
+
+
+def test_tail_choice_is_part_of_the_decision_contract_receipt(tmp_path):
+    runtime, receipt = _inputs(_snapshot(tmp_path))
+    changed = dict(runtime)
+    changed["decision_contract"] = dict(runtime["decision_contract"])
+    changed["decision_contract"]["deviation_tail"] = "upper"
+    result = _run(changed, receipt)
+    assert result["status"] == "ABSTAIN_ADAPTIVE_RECEIPT_BINDING"
+    assert "payload_field_mismatch:decision_contract" in result["reasons"]
