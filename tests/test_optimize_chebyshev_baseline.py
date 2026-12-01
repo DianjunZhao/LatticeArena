@@ -12,6 +12,9 @@ from tasks.optimize_gaussian.chebyshev_baseline import (
     evaluate_scaled_laplacian,
     validate_control_points,
 )
+from tasks.optimize_gaussian.d11_spectral_fraction_certificate import (
+    certify_stored_link_residuals,
+)
 from tasks.optimize_gaussian.kernels import apply_kernel
 
 
@@ -436,3 +439,41 @@ def test_approximate_unitarity_route_rejects_bad_residual_or_unfeasible_controls
         )
     with pytest.raises(ValueError, match="nonnegative"):
         approximate_unitarity_spectral_parameters(-1e-3)
+
+
+@pytest.mark.parametrize(
+    "scale,rounded_float32_cap,should_accept",
+    [
+        (0.9995, 0.0009998083114624023, True),
+        (1.0005, 0.0010001659393310547, False),
+    ],
+)
+def test_unitarity_residual_gate_promotes_float32_links_before_gram(
+    scale, rounded_float32_cap, should_accept,
+):
+    links = np.broadcast_to(
+        np.eye(3, dtype=np.float32), (3, 1, 1, 1, 3, 3),
+    ).copy()
+    links[0, 0, 0, 0, 0, 0] = np.float32(scale)
+    exact = certify_stored_link_residuals(links)
+    epsilon = exact["epsilon_binary64_upper"]
+    field = np.ones((1, 1, 1, 3, 1), dtype=np.complex128)
+    floor = approximate_unitarity_spectral_parameters(epsilon)["minimum_b0"]
+    controls = [floor, 0.25, 0.5, 0.75, 1.0]
+
+    # The first fixture was rejected by a float32 Gram product even though
+    # its exact stored-value residual is below this cap. The second used to
+    # pass a float32 residual below the exact stored-value residual.
+    if should_accept:
+        assert epsilon < rounded_float32_cap
+        apply_hopping_filter_cpu(
+            controls, links, field,
+            unitarity_residual_bound=epsilon,
+        )
+    else:
+        assert epsilon > rounded_float32_cap
+        with pytest.raises(ValueError, match="residual exceeds"):
+            apply_hopping_filter_cpu(
+                controls, links, field,
+                unitarity_residual_bound=rounded_float32_cap,
+            )

@@ -92,6 +92,21 @@ def test_bad_support_and_wrong_time_stencil_fail_closed():
         )
 
 
+def test_jointly_impossible_cubic_hausdorff_moments_abstain_before_fallback():
+    impossible = np.asarray([[[0.8, 0.8], [0.6, 0.6], [0.5, 0.5]],
+                             [[0.8, 0.8], [0.6, 0.6], [0.5, 0.5]]])
+    result = ground_force_interval_from_four_time_moments_iv(
+        impossible, [4.0, 4.0], precision_dps=80,
+    )
+    assert result["status"] == "ABSTAIN_HAUSDORFF_INFEASIBLE_MOMENT_BOX"
+    assert result["ground_force_interval"] is None
+    assert all(
+        "M0_minus_M1_determinant" in row["negative_minor_witnesses"]
+        for row in result["hausdorff_degree3_feasibility"]
+    )
+    assert result["physical_score"] is None
+
+
 def test_four_time_diagnostic_graph_hashes_and_physical_boundary(tmp_path):
     output = tmp_path / "four-time-force"
     summary = build(output)

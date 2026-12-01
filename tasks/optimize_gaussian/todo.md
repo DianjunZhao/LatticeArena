@@ -1458,6 +1458,14 @@ v23 达到连续两档低收益后，没有继续扩节点，而是在它的 **�
 
 后续如要继续 D11，只应优先补 operator-level residual / Clenshaw rounding receipt，并对实际 SU(3) source 和 RunSpec 做独立审阅；不得把此条件式标量证书写成 production link certification。D04/D06 的 E-reference 与 paired-solver 缺口仍照各自 source gates 处理。
 
+### 2026-12-01 D11 float32 residual-gate 负控与执行路径修正
+
+理论复核指出 exact stored-link 证书与 `_prepare_hopping_cpu` 原路径使用的 arithmetic dtype 不一致：旧代码先在输入 float32 中算 `U†U`，再提升字段/链接 dtype。用 `diag(float32(0.9995),1,1)`，存储值 exact residual 为 `0.0009997967066759372`，float32 Gram/SVD 得 `0.0009998083114624023`，把 exact cap 送入旧路径会误拒；用 `diag(float32(1.0005),1,1)`，exact residual 为 `0.0010001774845136424`，float32 结果只有 `0.0010001659393310547`，该旧 cap 会误收。现将 CPU consumer 的链接和场先提升到实际执行 dtype，再作残差筛查。两个定向反例验证：第一种 exact cap 接受，第二种旧 float32 cap 被拒。
+
+![D11 exact stored-link residual 到 spectral guard 的上游合成图](d11_link_residual_20261201_v2/link_residual_to_guard.png)
+
+Optimize D11/相关 Wilson 定向集合 **76 passed**；PR #6 全仓 CPU suite **800 passed in 275.72 s**。刷新后的[源码审计 v3](d11_operator_contract_audit_20261201_v3/README.md) 分母为 `11/9/0/2`，明确列出 dtype-before-Gram 为通过、SU(3) source receipt 与 production RunSpec 为弃权。此项修正只消除已复现的 float32 截断歧义，不把普通 float64 Gram/SVD 变成严格向外误差证明；`_prepare_hopping_cpu` 仍未消费带 source identity 的完整 exact receipt。真实路径还需绑定同一不可变数组的 canonical dtype/shape/site/direction 顺序、snapshot bytes、最坏链接及遗漏计数，单独证明 determinant-SU(3)，以及 operator application/Clenshaw rounding。生产 D11 和三臂同 RunSpec 比较仍未开始，物理分母与状态不变。
+
 ### 2026-12-01 D11 stored-link 到 exact epsilon 的 synthetic 接口屏
 
 在标量 epsilon 证书前补了一个可供未来生产 reader 调用的入口：[`certify_stored_link_residuals`](d11_spectral_fraction_certificate.py) 接受末两维为 `(3,3)` 的有限实/复浮点数组，把每个分量提升为精确 binary64 dyadic Fraction，以有理算术形成 `R=U†U−I`。用 `||R||₂≤min(||R||F, sqrt(||R||₁||R||∞))` 并将相关模长平方根作 192-bit dyadic 上包，得到全 link batch 的向外 `epsilon`；该 epsilon 可直接输入上一节标量 guard。整数/文本/NaN/错误 shape/扩展精度输入均拒绝。receipt 只认证传入的 stored values，显式回报 `source_bytes_authenticated=false`、`su3_determinant_certified=false`。

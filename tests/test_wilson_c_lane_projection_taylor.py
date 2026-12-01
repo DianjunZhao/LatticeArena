@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+from decimal import Decimal, localcontext
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +22,15 @@ from tasks.wilson_loop.c_lane_projection_taylor_diagnostic import (
 PILOT = np.asarray([0.24, 0.19, 0.21, 0.17])
 PATH_HASH = hashlib.sha256(b"same scored path").hexdigest()
 RECEIPT_HASH = hashlib.sha256(b"synthetic U2 receipt").hexdigest()
+
+
+def _decimal_creutz(values):
+    with localcontext() as context:
+        context.prec = 100
+        return sum(
+            int(sign) * Decimal.from_float(float(value)).ln()
+            for sign, value in zip(SIGNS, values)
+        )
 
 
 def _call(*, means=None, boxes=None, projected=None, **overrides):
@@ -77,9 +87,45 @@ def test_common_multiplicative_shift_cancels_in_signed_log_stencil():
         second_moment_receipt_sha256=RECEIPT_HASH,
         pilot_independent_from_scored_path=True,
     )
-    expected = float(np.dot(SIGNS, np.log(pilot)))
-    assert chi == pytest.approx(expected)
-    assert result["intersection_interval"][0] <= expected <= result["intersection_interval"][1]
+    expected_pilot = float(np.dot(SIGNS, np.log(pilot)))
+    assert chi == pytest.approx(expected_pilot)
+    exact_chi = _decimal_creutz(means)
+    lower, upper = result["intersection_interval"]
+    assert Decimal.from_float(lower) <= exact_chi <= Decimal.from_float(upper)
+
+
+def test_outward_log_interval_survives_cancellation_of_adjacent_binary64_values():
+    pilot = np.asarray([0.8, np.nextafter(0.8, np.inf), 0.8, 0.8])
+    boxes = np.column_stack((pilot, pilot))
+    result = _call(
+        boxes=boxes,
+        projected=[-1.0, 1.0],
+        projected_second_moment_upper=2.0,
+        pilot=pilot,
+    )
+    with localcontext() as context:
+        context.prec = 100
+        exact_chi = (
+            Decimal.from_float(float(pilot[1]))
+            / Decimal.from_float(float(pilot[0]))
+        ).ln()
+    lower, upper = result["intersection_interval"]
+    assert Decimal.from_float(lower) <= exact_chi <= Decimal.from_float(upper)
+    assert float(exact_chi) > 1.3e-16
+    assert result["arithmetic_precision_dps"] == 100
+
+
+def test_positive_tiny_mean_box_does_not_round_relative_ratio_to_minus_one():
+    pilot = np.full(4, 0.5)
+    boxes = np.full((4, 2), 1.0e-100)
+    result = _call(
+        boxes=boxes,
+        projected=[-1.0, 1.0],
+        projected_second_moment_upper=2.0,
+        pilot=pilot,
+    )
+    assert result["status"] == "CONDITIONAL_PROJECTION_LOGBOX_INTERSECTION"
+    assert result["intersection_interval"][0] <= 0.0 <= result["intersection_interval"][1]
 
 
 def test_nonpositive_mean_bound_abstains_before_any_log_propagation():
@@ -182,8 +228,9 @@ def test_same_path_second_moment_event_can_supply_monotone_variance_bound():
     )
     assert result["status"] == "CONDITIONAL_PROJECTION_LOGBOX_INTERSECTION"
     assert result["projection_moment_summary"]["projected_second_moment_upper"] >= 0.0
-    expected_chi = float(np.dot(SIGNS, np.log(pilot)))
-    assert result["intersection_interval"][0] <= expected_chi <= result["intersection_interval"][1]
+    exact_chi = _decimal_creutz(means)
+    lower, upper = result["intersection_interval"]
+    assert Decimal.from_float(lower) <= exact_chi <= Decimal.from_float(upper)
 
 
 def test_inconsistent_projected_sample_moments_abstain():

@@ -40,17 +40,21 @@ def _finite_array(value: object, shape: tuple[int, ...], name: str) -> np.ndarra
     return array
 
 
-def _x_minus_log1p(x: float) -> float:
-    """Stable nonnegative evaluation of x-log(1+x), for x > -1."""
-    if x <= -1.0:
-        raise ValueError("Taylor remainder argument must be greater than -1")
-    if abs(x) < 1.0e-4:
-        # Alternating series through x^8; the next term is negligible here.
-        value = math.fsum((x*x/2.0, -x**3/3.0, x**4/4.0, -x**5/5.0,
-                           x**6/6.0, -x**7/7.0, x**8/8.0))
-    else:
-        value = x - math.log1p(x)
-    return float(np.nextafter(max(0.0, value), math.inf))
+def _exact_binary64_interval(ctx: Any, value: float) -> Any:
+    """Enclose the exact dyadic value represented by a finite binary64."""
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("interval input must be finite")
+    numerator, denominator = number.as_integer_ratio()
+    return ctx.mpf(numerator) / denominator
+
+
+def _interval_lower_float(value: Any) -> float:
+    return float(np.nextafter(float(value.a), -math.inf))
+
+
+def _interval_upper_float(value: Any) -> float:
+    return float(np.nextafter(float(value.b), math.inf))
 
 
 def _markov_radius_with_bounds(*, blocks: int, gamma_ps_lower: float,
@@ -236,6 +240,7 @@ def creutz_projection_taylor_interval(
     projected_second_moment_sample_mean: float | None = None,
     projected_blocks: int | None = None,
     gamma_ps_lower: float | None = None,
+    precision_dps: int = 100,
 ) -> dict[str, Any]:
     """Map supplied pointwise summaries to a Creutz interval.
 
@@ -243,12 +248,14 @@ def creutz_projection_taylor_interval(
     ``g_i=s_i/p_i`` with a fixed positive independent pilot ``p``. For each
     mean ``mu_i``,
 
-    ``log(mu_i)=log(p_i)+(mu_i-p_i)/p_i-r_i``
+    ``s_i log(mu_i)=s_i log(p_i)+g_i (mu_i-p_i)+c_i``
 
-    where ``0 <= r_i <= d_i`` over its supplied positive mean box. The
-    projected interval for ``g dot mu`` plus the signed remainder rectangle
-    gives a second interval for ``chi``; the helper intersects it with the
-    ordinary monotone log-box interval.
+    where ``c_i`` is evaluated over the complete positive mean box using
+    outward interval logarithms. The actual binary64 projection coefficients
+    are used, and ``sum(g_i p_i)`` is explicitly removed; this encloses both
+    the Taylor remainder and reciprocal-rounding difference. The resulting
+    projection interval is intersected with the ordinary monotone log-box
+    interval.
 
     The equal six-event ledger is reported as metadata. The supplied chain
     receipts and statistical coverage are not verified here. In moment mode,
@@ -288,6 +295,9 @@ def creutz_projection_taylor_interval(
         raise ValueError("supply raw projected moments or precomputed interval/U2, not both")
     if not sample_mode and (projected is None or u2 is None):
         raise ValueError("precomputed projection interval and second-moment upper are required")
+    if (isinstance(precision_dps, bool) or not isinstance(precision_dps, int)
+            or precision_dps < 50):
+        raise ValueError("precision_dps must be an integer of at least 50")
     if (isinstance(alpha_lane, (bool, np.bool_))
             or not isinstance(alpha_lane, (int, float, np.number))
             or not np.isrealobj(alpha_lane)):
@@ -318,7 +328,8 @@ def creutz_projection_taylor_interval(
         "signs": SIGNS.astype(int).tolist(),
         "pilot": p.tolist(),
         "g_projection": g.tolist() if g_finite else None,
-        "g_dot_p": 0.0,
+        "g_dot_p": None,
+        "g_dot_p_interval": None,
         "projected_mean_interval": None if projected is None else projected.tolist(),
         "projected_second_moment_upper": u2,
         "second_moment_receipt_sha256": u2_receipt,
@@ -340,6 +351,8 @@ def creutz_projection_taylor_interval(
         "certified": False,
         "physical_score": None,
         "data_access": "caller-supplied intervals and hashes only; no loop files read",
+        "arithmetic_enclosure": "mpmath.iv at the requested precision, conditional on exact stored binary64 endpoints",
+        "arithmetic_precision_dps": precision_dps,
     }
     if not path_match:
         return {
@@ -424,47 +437,45 @@ def creutz_projection_taylor_interval(
             },
         }
 
-    log_box_lower = float(np.nextafter(
-        np.dot(np.maximum(SIGNS, 0.0), np.log(boxes[:, 0]))
-        + np.dot(np.minimum(SIGNS, 0.0), np.log(boxes[:, 1])), -math.inf,
-    ))
-    log_box_upper = float(np.nextafter(
-        np.dot(np.maximum(SIGNS, 0.0), np.log(boxes[:, 1]))
-        + np.dot(np.minimum(SIGNS, 0.0), np.log(boxes[:, 0])), math.inf,
-    ))
-    remainders = []
-    for index, pilot_value in enumerate(p):
-        endpoint_values = []
-        for endpoint in boxes[index]:
-            relative = float((endpoint - pilot_value) / pilot_value)
-            if not math.isfinite(relative):
-                return {
-                    **base,
-                    "status": "ABSTAIN_PILOT_NUMERIC_RANGE",
-                    "log_box_interval": None,
-                    "projection_taylor_interval": None,
-                    "intersection_interval": None,
-                    "physical_evidence_denominator": {
-                        "planned": 1, "valid": 0, "failed": 0, "abstained": 1,
-                    },
-                }
-            endpoint_values.append(_x_minus_log1p(relative))
-        remainders.append(max(endpoint_values))
-    remainder_lower = -math.fsum(
-        remainders[index] for index in range(4) if SIGNS[index] > 0.0
-    )
-    remainder_upper = math.fsum(
-        remainders[index] for index in range(4) if SIGNS[index] < 0.0
-    )
-    center = float(np.dot(SIGNS, np.log(p)))
-    projection_lower = float(np.nextafter(
-        center + projected[0] + remainder_lower,
-        -math.inf,
-    ))
-    projection_upper = float(np.nextafter(
-        center + projected[1] + remainder_upper,
-        math.inf,
-    ))
+    from mpmath.ctx_iv import MPIntervalContext
+
+    ctx = MPIntervalContext()
+    ctx.dps = precision_dps
+    log_box_iv = ctx.mpf(0)
+    center_iv = ctx.mpf(0)
+    g_dot_p_iv = ctx.mpf(0)
+    correction_sum_iv = ctx.mpf(0)
+    correction_intervals = []
+    for index, sign in enumerate(SIGNS):
+        mean_box_iv = ctx.mpf([float(boxes[index, 0]), float(boxes[index, 1])])
+        log_box_iv += float(sign) * ctx.ln(mean_box_iv)
+        pilot_iv = _exact_binary64_interval(ctx, p[index])
+        coefficient_iv = _exact_binary64_interval(ctx, g[index])
+        center_iv += float(sign) * ctx.ln(pilot_iv)
+        g_dot_p_iv += coefficient_iv * pilot_iv
+        correction_iv = (
+            float(sign) * (ctx.ln(mean_box_iv) - ctx.ln(pilot_iv))
+            - coefficient_iv * (mean_box_iv - pilot_iv)
+        )
+        correction_sum_iv += correction_iv
+        correction_intervals.append([
+            _interval_lower_float(correction_iv),
+            _interval_upper_float(correction_iv),
+        ])
+    log_box_lower = _interval_lower_float(log_box_iv)
+    log_box_upper = _interval_upper_float(log_box_iv)
+    base["g_dot_p_interval"] = [
+        _interval_lower_float(g_dot_p_iv),
+        _interval_upper_float(g_dot_p_iv),
+    ]
+    base["g_dot_p"] = float((g_dot_p_iv.a + g_dot_p_iv.b) / 2)
+    remainders = [max(abs(lower), abs(upper)) for lower, upper in correction_intervals]
+    remainder_lower = _interval_lower_float(correction_sum_iv)
+    remainder_upper = _interval_upper_float(correction_sum_iv)
+    projected_iv = ctx.mpf([float(projected[0]), float(projected[1])])
+    projection_iv = center_iv + projected_iv - g_dot_p_iv + correction_sum_iv
+    projection_lower = _interval_lower_float(projection_iv)
+    projection_upper = _interval_upper_float(projection_iv)
     if not all(math.isfinite(value) for value in (
         log_box_lower, log_box_upper, projection_lower, projection_upper,
     )):
@@ -493,7 +504,8 @@ def creutz_projection_taylor_interval(
         **base,
         "status": status,
         "loop_mean_bounds": boxes.tolist(),
-        "taylor_remainder_upper_by_corner": remainders,
+        "linearization_correction_abs_upper_by_corner": remainders,
+        "linearization_correction_interval_by_corner": correction_intervals,
         "remainder_interval": [remainder_lower, remainder_upper],
         "log_box_interval": [log_box_lower, log_box_upper],
         "projection_taylor_interval": [float(projection_lower), float(projection_upper)],

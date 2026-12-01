@@ -294,6 +294,12 @@ def _prepare_hopping_cpu(links, field, unitary_tolerance,
     unitary_tolerance = as_finite_real(unitary_tolerance, name="unitary_tolerance")
     if unitary_tolerance <= 0:
         raise ValueError("unitary_tolerance must be finite and positive")
+    # Validate the stored links in the same widened dtype used by the CPU
+    # operator below. Computing U†U in float32/complex64 can move the residual
+    # across a caller's epsilon threshold before the later float64 promotion.
+    dtype = np.result_type(u.dtype, psi.dtype, np.float64)
+    u = u.astype(dtype, copy=False)
+    psi = psi.astype(dtype, copy=False)
     identity = np.eye(3)
     link_gram = u.conj().swapaxes(-1, -2) @ u
     if unitarity_residual_bound is None:
@@ -310,9 +316,6 @@ def _prepare_hopping_cpu(links, field, unitary_tolerance,
             raise ValueError(
                 "link operator residual exceeds unitarity_residual_bound"
             )
-    dtype = np.result_type(u.dtype, psi.dtype, np.float64)
-    u = u.astype(dtype, copy=False)
-    psi = psi.astype(dtype, copy=False)
     return u, psi
 
 

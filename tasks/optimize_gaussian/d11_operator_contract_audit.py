@@ -10,7 +10,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[2]
 TASK = Path(__file__).resolve().parent
-DEFAULT_OUT = ROOT / "results/optimize_gaussian/d11_operator_contract_audit_20261130_v2"
+DEFAULT_OUT = TASK / "d11_operator_contract_audit_20261201_v3"
 LATTICE_FORCE = "dimensionless lattice force a_s*a_t*F"
 SOURCE_PATHS = {
     "research_contract_v1.json": TASK / "research_contract_v1.json",
@@ -104,6 +104,16 @@ def audit() -> dict[str, Any]:
             "evidence": "the opt-in route rationalizes the small-residual expansion, adds one-step endpoint margins, imposes the Bernstein b0 floor, and applies the same bound in SLSQP; exact-unitary defaults remain separate and this is not directed interval arithmetic",
         },
         {
+            "check": "cpu_residual_gate_widens_links_before_gram",
+            "status": "valid" if (
+                "dtype = np.result_type(u.dtype, psi.dtype, np.float64)" in source["chebyshev_baseline.py"]
+                and source["chebyshev_baseline.py"].index(
+                    "u = u.astype(dtype, copy=False)",
+                ) < source["chebyshev_baseline.py"].index("link_gram = u.conj()")
+            ) else "failed",
+            "evidence": "the CPU residual gate promotes stored links before U†U; float32 under/over-cap diagonal controls now take the correct accept/reject path",
+        },
+        {
             "check": "physical_SU3_link_receipt",
             "status": "abstained",
             "evidence": "the CPU helper checks U†U≈I but does not check det(U)=1; production SU(3) provenance or determinant-unitarity evidence is still absent",
@@ -147,7 +157,7 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
         "",
         "## Finding",
         "",
-        "The degree-4 Bernstein/Chebyshev operator contract is algebraically consistent with the current CPU hopping and matrix-free filter implementation under periodic spatial shifts and unitary 3x3 links. The code also contains a separate opt-in approximate-unitarity candidate with expanded spectral bounds and a Bernstein control floor. Eight source/algebra obligations pass, none contradicts the contract, and two production obligations abstain. The full ten-row ledger and SHA-256 bindings are in `audit_checks.csv` and `protocol.json`.",
+        f"The degree-4 Bernstein/Chebyshev operator contract is algebraically consistent with the current CPU hopping and matrix-free filter implementation under periodic spatial shifts and unitary 3x3 links. The code also contains a separate opt-in approximate-unitarity candidate with expanded spectral bounds and a Bernstein control floor. {d['valid']} source/algebra obligations pass, none contradicts the contract, and {d['abstained']} production obligations abstain. The full {d['planned']}-row ledger and SHA-256 bindings are in `audit_checks.csv` and `protocol.json`.",
         "",
         "## Derivation and implementation mapping",
         "",

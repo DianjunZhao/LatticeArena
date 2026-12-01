@@ -52,6 +52,38 @@ def _rayleigh_vector(centre: np.ndarray) -> np.ndarray | None:
     return np.asarray(vector / scale, dtype=np.float64)
 
 
+def _hausdorff_degree3_box_check(moment_box: np.ndarray, precision_dps: int) -> dict[str, Any]:
+    """Disprove infeasible cubic Hausdorff moment boxes on support [0,1].
+
+    For y0=1 and y1..y3=m1..m3, a representing positive measure on [0,1]
+    requires M1=[[m1,m2],[m2,m3]] >= 0 and
+    M0-M1=[[1-m1,m1-m2],[m1-m2,m2-m3]] >= 0. Interval arithmetic only
+    rejects when a necessary principal minor is provably negative; boxes that
+    overlap the feasible set are retained as not disproved.
+    """
+    from mpmath.ctx_iv import MPIntervalContext
+
+    ctx = MPIntervalContext()
+    ctx.dps = precision_dps
+    m1, m2, m3 = [ctx.mpf([float(lo), float(hi)]) for lo, hi in moment_box]
+    checks = {
+        "M1_00_m1": m1,
+        "M1_11_m3": m3,
+        "M1_determinant": m1 * m3 - m2 * m2,
+        "M0_minus_M1_00_1_minus_m1": 1 - m1,
+        "M0_minus_M1_11_m2_minus_m3": m2 - m3,
+        "M0_minus_M1_determinant": (1 - m1) * (m2 - m3) - (m1 - m2) ** 2,
+    }
+    upper_bounds = {name: _upper(value) for name, value in checks.items()}
+    violated = [name for name, value in checks.items() if bool(value.b < 0)]
+    return {
+        "status": "PROVABLY_INFEASIBLE" if violated else "NOT_DISPROVED_BY_HAUSDORFF_TEST",
+        "necessary_psd_checks": upper_bounds,
+        "negative_minor_witnesses": violated,
+        "arithmetic": "mpmath.iv interval bounds over exact stored binary64 input endpoints",
+    }
+
+
 def ground_force_interval_from_four_time_moments_iv(
     moment_intervals: object,
     q_upper_at_t5: object,
@@ -109,8 +141,9 @@ def ground_force_interval_from_four_time_moments_iv(
         "data_access": "caller-supplied moment boxes only; no Wilson files read",
         "physical_evidence_denominator": {"planned": 1, "valid": 0, "failed": 0, "abstained": 1},
     }
-    # Necessary positive-spectrum support and monotonicity checks. Full
-    # Hausdorff feasibility is not asserted by these marginal checks.
+    # Marginal support checks are cheap, but do not imply joint cubic
+    # Hausdorff feasibility. Test the two PSD pencils before the three-time
+    # fallback so a provably empty moment set can never become a force interval.
     for index in range(2):
         m1, m2, m3 = moments[index]
         if (m1[0] <= 0.0 or m1[1] > 1.0 or m2[0] < 0.0 or m2[0] > m1[1]
@@ -122,6 +155,20 @@ def ground_force_interval_from_four_time_moments_iv(
                 "ground_energy_intervals": None,
                 "ground_force_interval": None,
             }
+
+    hausdorff_checks = [
+        _hausdorff_degree3_box_check(moments[index], precision_dps)
+        for index in range(2)
+    ]
+    if any(row["status"] == "PROVABLY_INFEASIBLE" for row in hausdorff_checks):
+        return {
+            **common,
+            "status": "ABSTAIN_HAUSDORFF_INFEASIBLE_MOMENT_BOX",
+            "hausdorff_degree3_feasibility": hausdorff_checks,
+            "ground_node_intervals": None,
+            "ground_energy_intervals": None,
+            "ground_force_interval": None,
+        }
 
     ctx = MPIntervalContext()
     ctx.dps = precision_dps
@@ -212,6 +259,7 @@ def ground_force_interval_from_four_time_moments_iv(
         "three_time_force_interval": baseline["ground_force_interval"],
         "three_time_ground_node_intervals": baseline["ground_node_intervals"],
         "three_time_ratio_intervals": ratio_intervals.tolist(),
+        "hausdorff_degree3_feasibility": hausdorff_checks,
         "ground_weight_lower_at_t5": (1.0 / (1.0 + q)).tolist(),
         "ground_node_intervals": nodes.tolist(),
         "ground_node_lower_bound": "max(existing T5 three-time lower, fixed-vector Rayleigh lower from T4 M1/M0 pencil)",
