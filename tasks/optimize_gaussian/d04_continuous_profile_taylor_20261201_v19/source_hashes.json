@@ -1,0 +1,32 @@
+{
+  "comparison_diagnostic": {
+    "path": "tasks/optimize_gaussian/d04_continuous_profile_gap_bound_diagnostic.py",
+    "sha256": "dfe77d45d9705ad74f8a2a0c9d5c718d17c3d37911eedb61467386faa93af983",
+    "snapshot": "source_snapshot/comparison_diagnostic.py"
+  },
+  "diagnostic": {
+    "path": "tasks/optimize_gaussian/d04_continuous_profile_taylor_diagnostic.py",
+    "sha256": "e2139a7594683aa8b4161d7a6ec1eb3cc82f74c7cd288010831c1123d9af3339",
+    "snapshot": "source_snapshot/diagnostic.py"
+  },
+  "hotelling": {
+    "path": "tasks/optimize_gaussian/d04_matrix_normal_hotelling.py",
+    "sha256": "26fb319f166909684665bc6f911289d21535558fc8d4c1cc50a40889bd96326a",
+    "snapshot": "source_snapshot/hotelling.py"
+  },
+  "interval_bound": {
+    "path": "tasks/optimize_gaussian/d04_continuous_profile_interval.py",
+    "sha256": "27d87433a77b07e545059cef0e81325b8fe034be1bf9e2df32dc616b215f05e5",
+    "snapshot": "source_snapshot/interval_bound.py"
+  },
+  "raw_reader": {
+    "path": "tasks/optimize_gaussian/d04_raw_reference.py",
+    "sha256": "2901d0e4c317e23136c8102807cbd59145b9340a29d5a51fd6a64ba294189651",
+    "snapshot": "source_snapshot/raw_reader.py"
+  },
+  "tests": {
+    "path": "tests/test_optimize_d04_continuous_profile_gap_bound.py",
+    "sha256": "3ef3f7795e25dbfa54b72372b2fae825cb43bb421ce36a4d643321aa62657747",
+    "snapshot": "source_snapshot/tests.py"
+  }
+}

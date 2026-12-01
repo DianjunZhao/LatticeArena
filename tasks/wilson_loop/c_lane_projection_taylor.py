@@ -13,6 +13,8 @@ from typing import Any
 
 import numpy as np
 
+from core.numerics import as_finite_real, as_real_float_array
+
 
 CORNER_ORDER = ("W25", "W26", "W35", "W36")
 SIGNS = np.asarray([-1.0, 1.0, 1.0, -1.0])
@@ -27,10 +29,12 @@ def _sha(value: object, name: str) -> str:
 
 
 def _finite_array(value: object, shape: tuple[int, ...], name: str) -> np.ndarray:
-    raw = np.asarray(value)
-    if raw.shape != shape or raw.dtype.kind == "b" or not np.isrealobj(raw):
-        raise ValueError(f"{name} must be real-valued with shape {shape}")
-    array = np.asarray(raw, dtype=float)
+    try:
+        array = as_real_float_array(value, name=name)
+    except ValueError as exc:
+        raise ValueError(f"{name} must be real-valued numeric data with shape {shape}") from exc
+    if array.shape != shape:
+        raise ValueError(f"{name} must be real-valued numeric data with shape {shape}")
     if not np.isfinite(array).all():
         raise ValueError(f"{name} must be finite")
     return array
@@ -266,10 +270,14 @@ def creutz_projection_taylor_interval(
         raise ValueError("projected_mean_interval upper must be >= lower")
     u2 = None
     if projected_second_moment_upper is not None:
-        if isinstance(projected_second_moment_upper, (bool, np.bool_)):
-            raise ValueError("projected_second_moment_upper must be a real scalar")
-        u2 = float(projected_second_moment_upper)
-        if not math.isfinite(u2) or u2 < 0.0:
+        try:
+            u2 = as_finite_real(
+                projected_second_moment_upper,
+                name="projected_second_moment_upper",
+            )
+        except ValueError as exc:
+            raise ValueError("projected_second_moment_upper must be a finite real scalar") from exc
+        if u2 < 0.0:
             raise ValueError("projected_second_moment_upper must be finite and nonnegative")
     moment_values = (projected_sample_mean, projected_second_moment_sample_mean,
                      projected_blocks, gamma_ps_lower)

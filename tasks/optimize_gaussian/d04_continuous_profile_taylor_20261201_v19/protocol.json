@@ -1,0 +1,28 @@
+{
+  "bound": "center Taylor expansion; exact-dyadic binary64 parameters; interval first/second derivatives; tangent-projected first derivative; Weyl sigma lower bound; equal-rank projector gap; fixed-center-complement residual bound; contractive normal-equation coefficient perturbation ball when ||G0^-1|| ||G-G0||<1; maximum of valid residual lower bounds; exact-F cutoff upper bound",
+  "boundary_rule": "closed child boxes overlap on split faces; zero-area diagonal cells are omitted only when an adjacent closed feasible box covers their boundary points",
+  "claim_boundary": "area partition and interval exclusion are conditional on the stored synthetic known-R Hotelling region; unresolved leaves are not accepted points; no physical reference conclusion",
+  "column_scale_mode": "center_unit_norm",
+  "column_scaling": "per-box fixed diagonal D_j=1/||A0[:,j]||2, applied to each design column; exact column span is invariant and binary64 scales are interval inputs",
+  "domain": {
+    "constraint": "m1 >= m0 + 0.08",
+    "feasible_area": 1.056,
+    "m0": [
+      0.0,
+      0.8
+    ],
+    "m1": [
+      0.0,
+      1.8
+    ]
+  },
+  "initial_root_grid": [
+    8,
+    12
+  ],
+  "node_budget": 4500,
+  "precision_dps": 45,
+  "schema": "d04-continuous-profile-taylor-bnb-v1",
+  "split_priority": "largest m0 upper endpoint first, then largest direct profile Q at the feasible-polygon centroid, then largest feasible area; point Q affects scheduling only",
+  "synthetic_source": "d04_continuous_profile_interval.synthetic_profile_region"
+}

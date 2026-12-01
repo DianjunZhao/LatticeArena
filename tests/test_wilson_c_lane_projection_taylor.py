@@ -109,8 +109,32 @@ def test_disjoint_projection_and_logbox_events_abstain():
 def test_bad_second_moment_and_boolean_pilot_inputs_fail_closed():
     with pytest.raises(ValueError, match="second_moment_upper"):
         _call(projected_second_moment_upper=-0.1)
+    with pytest.raises(ValueError, match="finite real scalar"):
+        _call(projected_second_moment_upper="0.02")
     with pytest.raises(ValueError, match="real-valued"):
         _call(pilot=np.asarray([True, False, True, False]))
+
+
+@pytest.mark.parametrize(
+    "pilot",
+    [
+        ["0.24", "0.19", "0.21", "0.17"],
+        np.asarray([2**53 + 1, 1, 1, 1], dtype=np.int64),
+    ],
+)
+def test_text_and_inexact_integer_pilot_inputs_are_rejected(pilot):
+    with pytest.raises(ValueError, match="real-valued numeric"):
+        creutz_projection_taylor_interval(
+            pilot=pilot,
+            loop_mean_bounds=np.asarray([[0.20, 0.25]] * 4),
+            projected_mean_interval=[-0.1, 0.1],
+            projected_second_moment_upper=0.02,
+            mean_path_sha256=PATH_HASH,
+            projection_path_sha256=PATH_HASH,
+            second_moment_path_sha256=PATH_HASH,
+            second_moment_receipt_sha256=RECEIPT_HASH,
+            pilot_independent_from_scored_path=True,
+        )
 
 
 def test_subnormal_positive_pilot_abstains_instead_of_returning_nan_interval():
