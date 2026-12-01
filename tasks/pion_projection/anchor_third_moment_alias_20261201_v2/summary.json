@@ -1,0 +1,107 @@
+{
+  "comparison": {
+    "h3_abs_difference": 0.01572507642266885,
+    "interpretation": "The two stored deterministic m3 boxes are disjoint only when each half-width is strictly below half the center separation; this is not a confidence or coverage statement.",
+    "largest_symmetric_m3_halfwidth_with_disjoint_boxes": 0.001965634552833162,
+    "m1_abs_difference": 0.0,
+    "m2_abs_difference": 4.440892098500626e-16,
+    "m3_abs_difference": 0.003931269105666324
+  },
+  "data_access": "Only the saved deterministic synthetic alias generator and its source were used; no raw Pion data, sealed input, GPU, or QUDA was read.",
+  "denominators": {
+    "physical_anchor_inputs": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    },
+    "synthetic_spectra": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 2,
+      "valid": 2
+    }
+  },
+  "known_alias_pair": [
+    {
+      "certified_ground_cosh_upper_decimal": "1.224127422223542456753395049150",
+      "certified_mass_upper_decimal": "0.657605082253",
+      "fixed_vector_rayleigh_upper_decimal": "1.224127422223542456753395049150",
+      "ground_cosh": 1.0112711095766704,
+      "ground_mass": 0.15,
+      "h3_from_C1_C7": 9.37539218900355,
+      "lambda_min_float64_diagnostic": 1.2241274222235394,
+      "m3_from_h3_identity": 3.440684386187601,
+      "m3_identity_abs_error": 4.440892098500626e-16,
+      "mass_from_lambda_min_float64_diagnostic": 0.657605082252551,
+      "model_id": "ground_mass_0p15",
+      "moments_m1_m2_m3": [
+        1.462448451915618,
+        2.2091506832600882,
+        3.4406843861876006
+      ],
+      "t4_weights": [
+        0.03,
+        0.3233333333333333,
+        0.3233333333333333,
+        0.3233333333333333
+      ]
+    },
+    {
+      "certified_ground_cosh_upper_decimal": "1.247640528069323725490047289913",
+      "certified_mass_upper_decimal": "0.689992932141",
+      "fixed_vector_rayleigh_upper_decimal": "1.247640528069323725490047289913",
+      "ground_cosh": 1.102970168555971,
+      "ground_mass": 0.45,
+      "h3_from_C1_C7": 9.39111726542622,
+      "lambda_min_float64_diagnostic": 1.247640528069311,
+      "m3_from_h3_identity": 3.4446156552932683,
+      "m3_identity_abs_error": 1.3322676295501878e-15,
+      "mass_from_lambda_min_float64_diagnostic": 0.6899929321399946,
+      "model_id": "ground_mass_0p45",
+      "moments_m1_m2_m3": [
+        1.462448451915618,
+        2.2091506832600887,
+        3.444615655293267
+      ],
+      "t4_weights": [
+        0.21640316149973968,
+        0.12991113846864005,
+        0.5377721118930967,
+        0.10956930758504244,
+        0.006344280553480733
+      ]
+    }
+  ],
+  "limitations": [
+    "The current four-feature alias was constructed to match C2,C3,C5,C6; adding C1/C7 can separate this one pair but does not prove injectivity over the admissible positive-spectral class.",
+    "The float64 generalized-eigenvalue minimum remains a point diagnostic. The separate rational fixed-vector result is a valid upper bound only for these exact stored synthetic dyadic inputs and supplies no positive ground-mass lower endpoint or measurement-uncertainty coverage.",
+    "C1 and C7 have no calibrated noise/thermal/systematic budget here; normalized m3 is a high-order moment sensitive to excited-state tails.",
+    "No anchor-chain dependence, ground-weight floor, target bridge, common-bias C/R receipt, production reader, or sealed split was evaluated."
+  ],
+  "method": {
+    "ground_cosh_bound": "for fixed z, E[(X-x0)(a+bX)^2]>=0, so x0<=z^T M1 z/(z^T M0 z); the minimum generalized eigenvalue is a tight-pencil limit, not automatically a confidence bound",
+    "h3": "(C_fold(1)+C_fold(7))/(2*C_fold(4)) = E[cosh(3E)]",
+    "m1": "(C_fold(3)+C_fold(5))/(2*C_fold(4)) = E[X]",
+    "m2": "(C_fold(2)+2*C_fold(4)+C_fold(6))/(4*C_fold(4)) = E[X^2]",
+    "m3": "(h3+3*m1)/4 = E[X^3]",
+    "moment_matrices": "M0=[[1,m1],[m1,m2]], M1=[[m1,m2],[m2,m3]]",
+    "numerical_method": "binary64 eigensolver proposes z only; z and stored binary64 masses/weights are then treated as exact dyadic rationals, positive Taylor sums with a geometric tail bound enclose cosh and moments, and exact Fraction arithmetic encloses the fixed-vector Rayleigh quotient and rounds the mass ceiling upward",
+    "periodic_extent": 16,
+    "spectral_variable": "X=cosh(E) under positive normalized t=4 folded-PP weights"
+  },
+  "numeric_certificate": {
+    "cosh_series_terms": 18,
+    "cosh_tail": "next positive Taylor term divided by (1-r), with r=x^2/((2K+3)(2K+4)) for K=18",
+    "cosh_upper_decimal_grid": "10^-30 rounded upward",
+    "mass_upper_decimal_grid": "10^-12, selected only when the rational cosh lower bound is at least the Rayleigh quotient upper bound",
+    "moment_weights": "stored binary64 weights interpreted as exact dyadics and normalized exactly by their rational sum",
+    "rayleigh_vector": "binary64 eigensolver proposal converted to its exact dyadic vector and held fixed during interval evaluation",
+    "scope": "deterministic two-spectrum fixture only; no statistical, thermal, anchor-dependence, physical-source, or data-coverage certification",
+    "status": "CERTIFIED_FOR_STORED_SYNTHETIC_DYADIC_INPUTS_ONLY"
+  },
+  "physical_score": null,
+  "physical_status": "NOT_READY/UNCERTIFIED",
+  "schema": "pion-anchor-third-moment-alias-diagnostic-v2",
+  "status": "SYNTHETIC_ALIAS_SENSITIVITY_ONLY"
+}

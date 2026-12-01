@@ -1233,3 +1233,11 @@ m3 = (h3+3 m1)/4 = E[X³]
 **研究判断与限制：**这个新 feature 能把本项目已构造的那一对 alias 分开，只在共同 mean box 足够窄、且正谱/周期 convention 成立时；不能证明它对任意态数和 overlap 分布可识别。`C1` 对高激发态、热项和 source/contact 系统误差敏感；`m3` 放大尾部，必须预先预算这些误差，且需同一 candidate-blind anchor split 的联合覆盖。不允许根据 confirmation 数据挑选 `C1/C7` 或阈值。新增的是可审的下一候选，不是 production reader/score 变更。真实 block dependence、ground-weight/尾界、anchor→独立 E-reference bridge、common-bias `C/R` 及授权仍缺，physical denominator=`0/0/0/0`、`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 
 **后续边界：**若将来获准的开发 bytes 到位，先让独立 reviewer 复核 `C_fold(1,7)` 约定、moment 代数与高阶尾误差；再用独立 candidate-blind panel 对原四特征与加 `m3` 的部分识别集合做联合覆盖/宽度对照，并含近简并、弱 ground overlap、热污染和拟合失败场景。若联合误差盒使这对 alias 仍相交，或集合半径仍超过既定 `C/R` 预算，就停止这条 map，保持 score-set/abstain；不重复这份 deterministic toy 作为 calibration。
+
+### 2026-12-01 对固定 Rayleigh 向量上界作有理数外包（合成 CPU）
+
+为避免把 `float64 eigvalsh` 的近似最小特征值称作已认证上界，新增 v2 图文包 [`anchor_third_moment_alias_20261201_v2/README.md`](anchor_third_moment_alias_20261201_v2/README.md)。计算只把浮点 eigensolver 用作挑选固定向量 `z` 的 proposal；随后把存储的 binary64 masses、正权重和 `z` 各自按精确二进有理数解释，权重按其精确有理和归一化。对每个 `cosh(m_i)` 用 18 阶正 Taylor 部分和与几何余项上界形成有理区间；对 `m1,m2,m3` 和固定 `Q(z)=zᵀM1z/(zᵀM0z)` 全程用 Python `Fraction` 精确端点算术。将 `Q` 上端向上量化到 `10^-30`；再在 `10^-12` 质量网格上二分，仅当候选质量的 `cosh` 有理下端不小于 `Q` 上端时接受。于是 toy 的固定向量 mass ceilings 为 `0.657605082253` 和 `0.689992932141`。图右的三角形是这个固定 synthetic 输入解释下的有理证书上端，菱形是真实 toy ground mass；图左仍显示两条 `m3` 确定性包络只在每侧半宽 `<0.00196563` 时分离。
+
+该证书的范围仅是“当前保存的 binary64 两谱参数当作精确 dyadic 数”的确定性 toy 上界；它没有覆盖 moment 的有限样本误差、热/接触污染、未知正谱族、anchor 依赖、目标桥或物理 source。浮点特征向量只用于寻找较紧的 `z`，其计算精度不会进入证明，因为转换后的固定 `z` 随后完全以有理数传播。专题测试覆盖真实 ground-cosh 上界被包含、候选 mass 端点的 `cosh` 下界通过、source/artifact hash 与图生成；这里的 P/V/F/A 仍为 synthetic `2/2/0/0` 与 physical `1/0/0/1`。该方法增加的是 toy 算术证书，不会改变 Pion `NOT_READY/UNCERTIFIED`、`physical_score=null` 或 sealed-data closed。
+
+![第三矩 alias 与固定向量有理上界：图左是确定性分离阈值，图右三角形是仅适用于存储 toy 参数的认证质量上界](anchor_third_moment_alias_20261201_v2/third_moment_alias_sensitivity.png)

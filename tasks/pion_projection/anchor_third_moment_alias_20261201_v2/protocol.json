@@ -1,0 +1,13 @@
+{
+  "independent_review": "not performed",
+  "input_source": "the frozen synthetic two-spectrum alias generator; its output is a method fixture, not a measurement",
+  "numeric_certificate": "CERTIFIED_FOR_STORED_SYNTHETIC_DYADIC_INPUTS_ONLY; no statistical or physical coverage claim",
+  "numerical_note": "the generalized-eigenvalue value is a binary64 proposal only; the fixed-vector upper bound uses exact Fraction arithmetic and rational Taylor tail enclosures over stored binary64 inputs, and is certified only for this synthetic fixture",
+  "schema": "pion-anchor-third-moment-alias-protocol-v2",
+  "source_hashes": {
+    "tasks/pion_projection/anchor_multitime_alias_diagnostic.py": "c32723dfab5188ac129ae3a7afde0a8a0bf17d04429810800ce96720fd4f81e8",
+    "tasks/pion_projection/anchor_scalar_reader.py": "feb5a93f059c8a270c229c843addbfe4ce5dff82077ab8dd6c5c742c98130e57",
+    "tasks/pion_projection/anchor_third_moment_alias_diagnostic.py": "d8b72b8bc48dc361912b39f7573b81299adfc3a6872ea7fd107129b7146b073d",
+    "tests/test_pion_anchor_third_moment_alias.py": "5cd054132ab617f6744f50275705dfdef9ff77a5f63b96884c0fa732460cfb45"
+  }
+}

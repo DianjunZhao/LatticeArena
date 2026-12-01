@@ -2,9 +2,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+from fractions import Fraction
 from pathlib import Path
 
 from tasks.pion_projection.anchor_third_moment_alias_diagnostic import (
+    _cosh_fraction_bounds,
     _moment_rows,
     build,
 )
@@ -23,14 +25,19 @@ def test_added_third_moment_separates_the_saved_alias_pair_conditionally():
     assert all(row["m3_identity_abs_error"] < 1e-12 for row in rows)
     assert all(row["lambda_min_float64_diagnostic"] > 1.0 for row in rows)
     assert all(row["mass_from_lambda_min_float64_diagnostic"] > 0.0 for row in rows)
+    for row in rows:
+        cosh_upper = Fraction(row["certified_ground_cosh_upper_decimal"])
+        mass_upper = Fraction(row["certified_mass_upper_decimal"])
+        ground_mass = Fraction.from_float(row["ground_mass"])
+        assert _cosh_fraction_bounds(ground_mass)[1] <= cosh_upper
+        assert _cosh_fraction_bounds(mass_upper)[0] >= cosh_upper
 
 
 def test_higher_moment_report_hashes_graph_and_physical_boundary(tmp_path):
     output = tmp_path / "third-moment-alias"
     summary = build(output)
     assert summary["status"] == "SYNTHETIC_ALIAS_SENSITIVITY_ONLY"
-    assert "no outward error enclosure" in summary["method"]["numerical_method"]
-    assert any("not a numerically certified upper bound" in item for item in summary["limitations"])
+    assert summary["numeric_certificate"]["status"] == "CERTIFIED_FOR_STORED_SYNTHETIC_DYADIC_INPUTS_ONLY"
     assert summary["denominators"]["synthetic_spectra"] == {
         "planned": 2, "valid": 2, "failed": 0, "abstained": 0,
     }
