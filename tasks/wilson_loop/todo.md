@@ -2143,3 +2143,16 @@ B11 = m3 - m1*x^2/(1+q) >= 0.
 公开[Nakamura–Schierholz 论文 v4](https://arxiv.org/abs/2106.11369)第 2 节明确报告 Wilson plaquette 纯 SU(3)、`β=6.0`、`16^4/24^4/32^4`；其中 `16^4` 写为 4,000 configs，另外两种几何各 5,000。其[2025 后续论文](https://doi.org/10.1140/epjc/s10052-025-14743-4)则将三个几何都称为 5,000 configs，并说明没有新数据集。统计数差异未解释；这两条文献记录不能按相同链、独立链或可配对样本处理。论文页没有逐配置 link bytes、ordered IDs、checksums 或本合同的 loop/matrix payload。
 
 因此 `16^4` 是 C lane 几何/作用量层面的潜在 raw-source lead，不能作为已接入 gauge package；`32^4` 也改变了空间体积，不能充作 F 所需的 matched `16^3×32` arm。F 当前更贴近的 Nt=16/32 **论文级** matched-geometry 线索仍是前文 Ohata–Suganuma 两篇文章，但其 raw links、链身份和 `3×3 C_ij` 同路径矩阵仍未取得。文字流：`β6/16^4 paper -> metadata compatible, counts conflict -> no bytes/IDs/hash -> C has no same-path four-loop input; F has no matched-volume Nt32 matrix arm -> gates and denominators unchanged`。
+
+
+### 2026-12-02 JLDG facet 的 C/F 几何筛查结果
+
+直接调用[JLDG Faceted Navigation](https://www.jldg.org/facetnavi/) 页面内嵌的 QCDml facet/query API，得到以下当前目录计数：
+
+| POST filter | ensemble 数 | 进一步元数据 |
+|---|---:|---|
+| `size=16/16/16/16` | 0 | C 目标几何没有列入当前 JLDG facet catalog |
+| `size=16/16/16/32` | 61 | 其中 flavors facet 只有 `2`、`2+1` |
+| 上项再加 `gluon=plaquetteGluonAction` | 10 | β facet 只有 `5.2, 5.25, 5.29, 7.2`；没有 quenched `β=6.0` 项 |
+
+因此 JLDG 当前 catalog 没有 C 的 `16^4` QCDml record，也没有符合 F 的 quenched Wilson plaquette `16^3×32,β=6.0` record。该筛查限于 JLDG 的 facet catalog，不能证明别处没有原始数据；返回的是 QCDml ensemble metadata，不是 link files、ordered IDs/checksums 或 C 的四角 loops/F 的 `3×3 C_ij`。文字流程：`exact C/F geometry filters -> 0 target C records / no quenched beta-6 Nt32 record -> no raw links or loop matrices -> C/F source intake and denominators unchanged`。前述 DESY/Ohata 文献仍只是外部 metadata leads；两 lane 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`。

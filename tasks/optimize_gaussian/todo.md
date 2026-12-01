@@ -1838,3 +1838,10 @@ weights k U_(k-1)(M) = [1, 4M, 12M^2-3, 32M^3-16]
 再对照[Nakamura–Schierholz 原始论文](https://arxiv.org/abs/2106.11369)：报告的是 Wilson plaquette 纯 SU(3)、`β=6.0`、`16^4`；v4 记载 `16^4` 为 4,000 configs、`24^4/32^4` 各 5,000 configs。其[2025 后续论文](https://doi.org/10.1140/epjc/s10052-025-14743-4)把三个几何都写为 5,000 configs，且 Data Availability Statement 称无新数据。该 4,000/5,000 差异未解，不能作为 `N_E`、block 数、重复链数或独立性证据。公开论文页也没有交付 link bytes、配置 IDs/checksums 或 candidate-blind correlator split。
 
 若未来找回并核验原始 links，该纯规范 ensemble **可能**成为重算 Wilson-valence `κ=0.14` PP-even/A4P-odd reference 的原料，也可成为 D11 算符回放的 gauge-source 候选；目前没有证据证明其 links、存储格式、BC、valence setup 或 RunSpec 与本合同一致。它不提供 D04 reference fit/coverage，也不提供 D11 canonical-kernel、逐 link SU(3)、paired three-arm risk/cost receipts；D06 不受该文献计数影响。文字流：`exact-geometry paper metadata -> raw links/IDs absent + count conflict -> no D04 correlator/reference or D11 source-bound run -> no production denominator change -> D04/D06/D11 remain NOT_READY/UNCERTIFIED`。
+
+
+### 2026-12-02 JLDG QCDml facet 精确几何查询
+
+我直接调用[JLDG Faceted Navigation](https://www.jldg.org/facetnavi/) 页面内嵌的 facet/query API，对 ensemble endpoint POST `size=16/16/16/16`，返回 **0 条 QCDml ensemble**；当前 size facet 也不列此几何。该结果把先前静态目录检查收紧为可复播的精确几何 query，但只适用于 JLDG facet catalog，不表示其他 archive 不存在。
+
+文字流程：`JLDG size facet query (16/16/16/16) -> 0 QCDml ensembles -> no candidate-blind κ=.14 PP-even/A4P-odd correlator record in this catalog -> no raw bytes/IDs/correlator split -> D04 source intake unchanged at NOT_READY`。该查询无数据 payload；不新增 D04/D06/D11 分母。精确 `16^4,β=6.0` 纯规范文献仍只是潜在 gauge-source lead：找回 link package 后才能另行生成 valence correlators，并独立满足 reference calibration；D06 三臂配对和 D11 RunSpec/kernel/link receipts 也不由 facet 命中或论文配置数推出。
