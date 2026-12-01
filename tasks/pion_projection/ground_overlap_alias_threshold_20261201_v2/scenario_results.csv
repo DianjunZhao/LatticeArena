@@ -1,0 +1,11 @@
+kind,eta_floor,eta_float,status,base_witness_allowed,alternative_alias_allowed,pair_retained,planned_blocks,adaptive_lcb_ceiling,strict_threshold,adaptive_can_pass
+eta_floor,0/1,0.0,BOTH_WITNESSES_RETAINED,True,True,True,,,,
+eta_floor,1/64,0.015625,BOTH_WITNESSES_RETAINED,True,True,True,,,,
+eta_floor,1/32,0.03125,BOTH_WITNESSES_RETAINED,True,True,True,,,,
+eta_floor,17/512,0.033203125,ALTERNATIVE_ALIAS_EXCLUDED_BASE_RETAINED,True,False,False,,,,
+eta_floor,1/16,0.0625,ALTERNATIVE_ALIAS_EXCLUDED_BASE_RETAINED,True,False,False,,,,
+eta_floor,1/8,0.125,ALTERNATIVE_ALIAS_EXCLUDED_BASE_RETAINED,True,False,False,,,,
+eta_floor,1/4,0.25,ALTERNATIVE_ALIAS_EXCLUDED_BASE_RETAINED,True,False,False,,,,
+eta_floor,5/16,0.3125,BOTH_SAVED_WITNESSES_EXCLUDED,False,False,False,,,,
+score_midpoint,,,,,,,4000,0.04873556581146138,0.05,False
+score_midpoint,,,,,,,4036,0.05002524459003779,0.05,True

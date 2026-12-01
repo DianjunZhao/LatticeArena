@@ -1249,3 +1249,15 @@ m3 = (h3+3 m1)/4 = E[X³]
 专题 `tests/test_pion_three_moment_nonidentifiability.py` **2 passed**；PR #5 全套 CPU tests **408 passed in 8.43 s**，`py_compile`、source/artifact hashes 与 `git diff --check` 均通过。测试验证正权重、归一化、`m0…m3` 精确有理相等、报告哈希和图；此反例只否定“任意正谱前三阶矩足够识别”这一一般说法，不声称原始完整 folded-time 向量也 alias，也不否定固定有限态数/带 overlap floor 的子模型可能可识别。下一项可在既有 moment feasible set 中显式加入 ground overlap 下限 `η`，求排除此谱对所需的最小 `η`，并按冻结 `N=4000` 中点准入和 `C/R` 预算检验识别集宽度；但真实 `η` 必须由独立 anchor/source receipt 提供，不能从该 toy 拟合。
 
 本反例 synthetic spectra P/V/F/A=`2/2/0/0`，physical anchor inputs=`1/0/0/1`；不读 sealed 数据。Pion 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。它更新的是“添加 m3 可恢复识别”的理论边界，并没有清除依赖、anchor 覆盖、E-reference、common-bias `C/R` 或授权门。
+
+### 2026-12-01 overlap floor 对固定三阶矩 alias 的精确排除阈值
+
+按上一节明确的 CPU 下一步，新增 [`ground_overlap_alias_threshold_diagnostic.py`](ground_overlap_alias_threshold_diagnostic.py) 与[三联图文包](ground_overlap_alias_threshold_20261201_v2/README.md)。诊断复用已保存的 exact positive-spectrum alias，而不是重新抽样：base 的最小 `X=cosh(E)` 节点为 `3/2`、归一化 `t=4` ground weight 为 `1/4`；alternative 的 ground node 为 `5/4`、weight 为 `1/32`；两者 `m0…m3` 完全相同。由于约束是 `w0>=eta`，当 `eta=1/32` 时 alternative 仍合法，只有 **`eta>1/32`** 才能排除这一个 witness；base 在 `eta<=1/4` 时仍合法。精确阈值两侧的 8 个情景均按 Fraction 判定，分母 planned/valid/failed/abstained=`8/8/0/0`。
+
+图中两个 witness 的 ground energy 分别为 `0.962423650119` 与 `0.693147180560 a_t m_pi`，差 `0.269276469559`。按已选 `R=2.9, C/R<=0.01`，`C<=0.029`，允许的双侧宽度 `2C=0.058`；这一个 alias 已超预算 `4.643×`。因此 `eta<=1/32` 时，moment-only identified set 至少包含宽度 `0.269276` 的这对点；`eta>1/32` 时只能说该 alternative 被移除，其他正谱仍可能使整个 identified set 超宽，不能据此认证全局 `C/R`。
+
+同图从现有 bounded-support Markov helper 读取冻结设置，在中点 `m=1.55` 计算与 overlap 独立的 score-chain 必要界：`N=4000` 的理想 best-case adaptive LCB ceiling=`0.04873556581<0.05`，因此在该假设组下无论观测分数如何都过不了严格门；首个超过门线的预算是 `N=4036`，ceiling=`0.05002524459`，只高出 `2.52e−5`，且假设零失败、零 anchor shift，不能当生产样本建议或功效保证。就算 `eta` 已排除 alias，也不会解除 `N=4000` 的独立 score-chain 门。
+
+报告分母：eta 公式情景=`8/8/0/0`，中点 score-bound 调用=`2/2/0/0`，物理 anchor+score evidence=`1/0/0/1`；source hashes **6/6**、artifact hashes **11/11**，专题测试 **3 passed**、PR #5 全套 CPU tests **411 passed in 7.88 s**，图已目视检查。该工作只推进了“排除已知 witness 的最小 eta”并将其与预算线比较，不是完整正谱 moment feasible-set 证明，也没有 `eta`、谱覆盖、reference、gap/TV 或 `C` 的物理 receipt。Pion 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+**下一位 agent 的明确任务：**构造带外向 moment boxes 的全正谱可行集合，在 `w0>=eta` 下对 ground node `x0` 做全局上下界优化；保留正权重约束，并用区间/有理数方式验证每个排除盒。先在已知 alias moment 上运行 `eta=1/32` 与略高于它的 floor：前者必须保留两谱并给出宽度下界，后者只需验证该特定反例退出，不能预设其余集合收缩。然后按 `2C=0.058` 判定全局直径是否仍超预算；输出图或逐盒文字账本、planned/valid/failed/abstained 分母与 unresolved 集合。并行单列 `N=4000` score-chain ceiling 已低于 `.05` 的止损结论；除非改变已冻结方法/预算并有明示研究决策，不要把 overlap floor 结果接成可 release 的物理 score。真实 eta 只能来自独立 anchor/source receipt，不能由这些 moment 数据估出来。

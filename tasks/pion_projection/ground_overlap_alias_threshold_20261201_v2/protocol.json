@@ -1,0 +1,190 @@
+{
+  "eta_sensitivity": [
+    {
+      "alternative_alias_allowed": true,
+      "alternative_ground_weight": "1/32",
+      "base_ground_weight": "1/4",
+      "base_witness_allowed": true,
+      "eta_float": 0.0,
+      "eta_floor": "0/1",
+      "pair_retained": true,
+      "status": "BOTH_WITNESSES_RETAINED"
+    },
+    {
+      "alternative_alias_allowed": true,
+      "alternative_ground_weight": "1/32",
+      "base_ground_weight": "1/4",
+      "base_witness_allowed": true,
+      "eta_float": 0.015625,
+      "eta_floor": "1/64",
+      "pair_retained": true,
+      "status": "BOTH_WITNESSES_RETAINED"
+    },
+    {
+      "alternative_alias_allowed": true,
+      "alternative_ground_weight": "1/32",
+      "base_ground_weight": "1/4",
+      "base_witness_allowed": true,
+      "eta_float": 0.03125,
+      "eta_floor": "1/32",
+      "pair_retained": true,
+      "status": "BOTH_WITNESSES_RETAINED"
+    },
+    {
+      "alternative_alias_allowed": false,
+      "alternative_ground_weight": "1/32",
+      "base_ground_weight": "1/4",
+      "base_witness_allowed": true,
+      "eta_float": 0.033203125,
+      "eta_floor": "17/512",
+      "pair_retained": false,
+      "status": "ALTERNATIVE_ALIAS_EXCLUDED_BASE_RETAINED"
+    },
+    {
+      "alternative_alias_allowed": false,
+      "alternative_ground_weight": "1/32",
+      "base_ground_weight": "1/4",
+      "base_witness_allowed": true,
+      "eta_float": 0.0625,
+      "eta_floor": "1/16",
+      "pair_retained": false,
+      "status": "ALTERNATIVE_ALIAS_EXCLUDED_BASE_RETAINED"
+    },
+    {
+      "alternative_alias_allowed": false,
+      "alternative_ground_weight": "1/32",
+      "base_ground_weight": "1/4",
+      "base_witness_allowed": true,
+      "eta_float": 0.125,
+      "eta_floor": "1/8",
+      "pair_retained": false,
+      "status": "ALTERNATIVE_ALIAS_EXCLUDED_BASE_RETAINED"
+    },
+    {
+      "alternative_alias_allowed": false,
+      "alternative_ground_weight": "1/32",
+      "base_ground_weight": "1/4",
+      "base_witness_allowed": true,
+      "eta_float": 0.25,
+      "eta_floor": "1/4",
+      "pair_retained": false,
+      "status": "ALTERNATIVE_ALIAS_EXCLUDED_BASE_RETAINED"
+    },
+    {
+      "alternative_alias_allowed": false,
+      "alternative_ground_weight": "1/32",
+      "base_ground_weight": "1/4",
+      "base_witness_allowed": false,
+      "eta_float": 0.3125,
+      "eta_floor": "5/16",
+      "pair_retained": false,
+      "status": "BOTH_SAVED_WITNESSES_EXCLUDED"
+    }
+  ],
+  "formula_scenario_denominators": {
+    "overlap_floor_scenarios": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 8,
+      "unit": "exact eta eligibility check for the two saved witnesses",
+      "valid": 8
+    },
+    "physical_anchor_and_score_evidence": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    },
+    "score_gate_scenarios": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 2,
+      "unit": "deterministic best-case support-bound call",
+      "valid": 2
+    }
+  },
+  "interpretation_limits": [
+    "An eta floor above 1/32 removes this one alternative witness and does not prove uniqueness over all positive spectra with the same moments.",
+    "Eta is the normalized t=4 ground spectral weight in the toy moment representation; a production eta requires independent anchor/source evidence.",
+    "The C/R comparison uses the selected design C/R<=0.01 and measures only whether the saved pair exceeds the two-sided width allowance; it is not a global common-bias proof.",
+    "The N=4000 score-chain ceiling is a deterministic best-case bound under assumed gamma and TV, before any nonzero anchor shift or failure fraction; it remains below the strict gate even if eta removes the alias.",
+    "The N=4036 value only clears the threshold by a tiny best-case margin and is not a recommended production sample size or power guarantee."
+  ],
+  "mass_budget": {
+    "C_max": 0.028999999999999998,
+    "C_over_R_max": 0.01,
+    "alias_gap_over_allowed_width": 4.642697751021753,
+    "alias_ground_energy_gap": 0.26927646955926166,
+    "allowed_two_sided_width": 0.057999999999999996,
+    "score_scale_R": 2.9,
+    "units": "a_t m_pi"
+  },
+  "minimum_strict_eta_to_exclude_saved_alias": {
+    "base_still_allowed_through": "1/4",
+    "rule": "the lower floor is inclusive, so eta=1/32 retains the alternative; any eta>1/32 excludes this witness",
+    "threshold": "1/32",
+    "threshold_float": 0.03125
+  },
+  "physical_score": null,
+  "schema": "pion-ground-overlap-alias-threshold-v1",
+  "score_chain_midpoint_gate": {
+    "minimum_blocks_to_exceed_strict_threshold": 4036,
+    "rows": [
+      {
+        "adaptive_can_pass": false,
+        "adaptive_lcb_ceiling": 0.04873556581146138,
+        "interpretation": "ceiling <= threshold proves pass impossible at this target; ceiling > threshold is necessary but not sufficient",
+        "legacy_lcb_ceiling": -0.0720230947016618,
+        "planned_blocks": 4000,
+        "strict_threshold": 0.05
+      },
+      {
+        "adaptive_can_pass": true,
+        "adaptive_lcb_ceiling": 0.05002524459003779,
+        "interpretation": "ceiling <= threshold proves pass impossible at this target; ceiling > threshold is necessary but not sufficient",
+        "legacy_lcb_ceiling": -0.06995960865593953,
+        "planned_blocks": 4036,
+        "strict_threshold": 0.05
+      }
+    ],
+    "settings": {
+      "alpha_score": 0.04,
+      "anchor_score_shift_bound": 0.0,
+      "gamma_ps_lower": 0.2,
+      "initial_law_tv_bound": 0.001,
+      "planned_blocks": 4000,
+      "planned_failures": 0,
+      "prediction_domain": [
+        0.1,
+        3.0
+      ],
+      "score_scale_R": 2.9,
+      "target": 1.55,
+      "threshold": 0.05
+    }
+  },
+  "sealed_inputs_opened": false,
+  "source_hashes": {
+    "tasks/pion_projection/bounded_block_risk_contract_v1.json": "7394380e264690e6166294e68112dbbf118ec46423e35c16d2fe984ef7bf77f8",
+    "tasks/pion_projection/bounded_block_risk_iut_support_bound.py": "f76d9037d9157c02c011ff1f9c537dc9eaa3e77641b02a6f56db4603c2e60b0d",
+    "tasks/pion_projection/bounded_block_risk_markov_varying.py": "b73e183fbbda4d954c4f9d0e9885fb66023b75b04178897f7d5959c52aee6e6b",
+    "tasks/pion_projection/ground_overlap_alias_threshold_diagnostic.py": "3448587472054829b76d45beb731cc4647fe6b5f4ad69766581cf93ff23fe673",
+    "tasks/pion_projection/third_moment_nonidentifiability_diagnostic.py": "b8fadb70f5cd1978a973b78bec33aa4902c93705107cf5963873129e18dcd1df",
+    "tests/test_pion_ground_overlap_alias_threshold.py": "a5810ff5b9350cd7cf087ab7b03ced919cb8a4f8f4e23a3c0e065f4d747aab10"
+  },
+  "status": "EXACT_ALIAS_FLOOR_THRESHOLD_AND_RELEASE_BOUNDARY",
+  "weights": {
+    "alternative_ground_weight": "1/32",
+    "base_ground_weight": "1/4"
+  },
+  "witness": {
+    "alternative_ground_energy": 0.6931471805599453,
+    "alternative_ground_node": "5/4",
+    "alternative_ground_weight": "1/32",
+    "base_ground_energy": 0.9624236501192069,
+    "base_ground_node": "3/2",
+    "base_ground_weight": "1/4",
+    "ground_energy_gap": 0.26927646955926166,
+    "moments_m0_to_m3_equal_exactly": true
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "README.md": "aad175ed01a306b1c3c68bdb2aa148985304daea1b543c89b5150e570efffa82",
+  "overlap_alias_and_midpoint_gate.png": "41dd8012daae8eb74f465c463a46646a7547ee1aed3997293f428d08f7b08f23",
+  "protocol.json": "143cb93b7eadaa5072f71c08ab12bfded49c9e1023587520ad2d2cd79974d3c9",
+  "scenario_results.csv": "427e7c3563d5a77a9ca68325f41134f9098716c6893da697b2aa3155630cfef8",
+  "snapshot_bounded_block_risk_contract_v1.json": "7394380e264690e6166294e68112dbbf118ec46423e35c16d2fe984ef7bf77f8",
+  "snapshot_bounded_block_risk_iut_support_bound.py": "f76d9037d9157c02c011ff1f9c537dc9eaa3e77641b02a6f56db4603c2e60b0d",
+  "snapshot_bounded_block_risk_markov_varying.py": "b73e183fbbda4d954c4f9d0e9885fb66023b75b04178897f7d5959c52aee6e6b",
+  "snapshot_ground_overlap_alias_threshold_diagnostic.py": "3448587472054829b76d45beb731cc4647fe6b5f4ad69766581cf93ff23fe673",
+  "snapshot_test_pion_ground_overlap_alias_threshold.py": "a5810ff5b9350cd7cf087ab7b03ced919cb8a4f8f4e23a3c0e065f4d747aab10",
+  "snapshot_third_moment_nonidentifiability_diagnostic.py": "b8fadb70f5cd1978a973b78bec33aa4902c93705107cf5963873129e18dcd1df",
+  "summary.json": "62094d08404c3ccebe3b158a63417248e575ab889712fd2a3d403085f980271e"
+}
