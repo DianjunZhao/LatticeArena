@@ -1870,3 +1870,11 @@ therefore x0 >= zᵀM1z/(zᵀM0z).
 C-focused、lane contract、snapshot reader 和 evidence adapter 合计 **101 passed**。这是给定 binary64 输入的条件算术结果。生产仍需获准的同路径 loops、独立 pilot、四均值盒同时覆盖、用报告中的实际系数构造的 projection/second-moment receipt、gap/TV 与 MBB coverage。物理证据 P/V/F/A=`1/0/0/1`，C=`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 
 本轮 PR #6 整仓 CPU 回归在上述 C 改动后 **810 passed in 169.66 s**；这一结果只说明仓库 CPU 合同/诊断回归通过，不补齐同路径生产 loops 或其统计覆盖收据。
+
+### 2026-12-01 TIFR/ILGTI 可见 gauge-config 列表核查
+
+新增检查 [TIFR/ILGTI 的 quenched-QCD 页面](https://theory.tifr.res.in/~sgupta/ilgti/physics/0flav.php)及其链接的[可用配置列表](https://theory.tifr.res.in/~sgupta/ilgti/physics/configs.php)。入口页说明“部分 gauge configurations 可按请求获取”；当前可见列表只列 `N_f=2, N_t=4` 的 staggered configurations，并未列出本任务所需的 quenched Wilson `N_s=16, N_t=16/32` ensemble。该页面没有目标 ensemble 的 raw-byte URL、manifest、configuration IDs 或 checksums，因此它是一个**申请制数据线索**，不是可直接消费的 source package。
+
+文字诊断：`TIFR 当前公开列表 -> 只显示 N_f=2, N_t=4 staggered -> 与 quenched Wilson 16^3×16/32 不匹配 -> 没有 raw bytes/manifest/IDs/checksums -> 不进入 C/F measurement -> source gate 仍 P/V/F/A=1/0/0/1`。这只描述该页面所列出的配置；不证明该组没有未列出的其他数据。本次没有下载数据或发起外部联系，故没有产生 source receipt。
+
+此检查排除的是“把该公开列表直接当作目标输入”这一执行路径；它没有解决数据获取。若后续存在获准的申请回复或其他 exact-match package，先记录 owner/source、action/β、`N_s×N_t`、BC、ordered configuration IDs、raw-byte checksums 和数据授权，再核验 reader 与 estimator。任何字段不符或文件仍不可得时，保留 C finite-`T` Creutz 与 F ground-state static force 两条 lane 的 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed；不以 `N_f=2,N_t=4` 数据或论文均值替代目标 ensemble。
