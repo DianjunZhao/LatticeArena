@@ -1446,4 +1446,28 @@ P(S-E[S]≥u)≤exp[-u²γ/(8V_sum+20uCM/k_ps)]；因此从证明中的单尾事
 
 同一目标中点 m=1.55、M=.25、lambda=.625、alpha_score=.04、alpha_anchor=.01、TV=.001。两态负控取分数 ±.25、平稳正态概率 .60、转移 P01=3/25, P11=23/25（特征值 .8、精确 pseudo-gap .36；规划仅用 .20），对 N=4000 做确定性 DP。严格门槛下，单尾至少需 3804 个正态块；双尾需 4011 个、超过 N。初态概率 .599/.600/.601 的单尾误放行概率约为 1.7703/1.7723/1.7743×10^-78，总概率质量在 1 附近。图中单尾曲线较高；这只是已声明 toy chain 与公式的可行性屏，不是物理链覆盖率或功效证明。scenario+DP rows 为 205/205/0/0，物理证据 0/0/0/1，physical_score=null。
 
-**实现约束与下一步：**生产使用前必须在不可变 decision-contract receipt 中绑定 tail 选择、score map、family/alpha、计划块与所有 Markov/TV/anchor receipts；默认双尾维持可复播基线。单尾候选目前不接 evidence adapter，不能以 toy DP 的极小概率替代真实依赖证明。下一位执行者应先审阅该单尾定理适用条件和一侧复合检验逻辑；随后只用获准 open/calibration 的真实链构造 source-bound gap/TV/score-support 与 anchor/common-bias receipts，再做固定零假设与 IUT 双对照覆盖审计。若 receipt、独立 anchor 或目标数据缺失则 fail-closed，保持 NOT_READY/UNCERTIFIED、sealed data closed；不得用更多 synthetic 参数格升级物理结论。2026-12-02 在当前 PR #5 checkout 重跑 `tests/test_pion_bounded_block_risk_markov_varying.py`、`tests/test_pion_bounded_block_risk_markov_varying_receipt.py`、`tests/test_pion_iut_adaptive_support.py`、`tests/test_pion_iut_one_sided_markov.py` 共 **43 passed**；原记录的 25 passed 被此定向复跑更新。
+**实现约束与下一步：**理论审阅现已完成，适用条件和一侧 IUT 逻辑见下节。生产使用前必须在不可变 decision-contract receipt 中绑定 tail 选择、score map、family/alpha、计划块与所有 Markov/TV/anchor receipts；默认双尾维持可复播基线。单尾候选目前不接 evidence adapter，不能以 toy DP 的极小概率替代真实依赖证明。下一步只用获准 open/calibration 的真实链构造 source-bound gap/TV/score-support 与 anchor/common-bias receipts，再做固定零假设与 IUT 双对照覆盖审计。若 receipt、独立 anchor 或目标数据缺失则 fail-closed，保持 NOT_READY/UNCERTIFIED、sealed data closed；不得用更多 synthetic 参数格升级物理结论。2026-12-02 在当前 PR #5 checkout 重跑四个定向文件共 **43 passed**；同日整套 `tests/` 为 **436 passed**。这些均是软件回归，不是链假设、覆盖率或物理输入证明。
+### 2026-12-02 单尾 Markov LCB 定理与随机 target-interval IUT 复核
+
+**理论边界（源文与推论分开）：**Paulin v5 Theorem 3.11 的 Eq. (3.26) 正文给出双尾界；其证明先对正 `theta` 建立指数矩上界，再用 Markov/Chernoff。对固定的上尾事件 `S-EπS≥u`，直接对 `exp(theta(S-EπS))` 使用同一正参数推导，Chernoff 优化后去掉的只有正、负尾并集产生的前因子 `2`：
+
+`Pπ(S-EπS >= u) <= exp[-u² γps / (8 Vsum + 20 u C M/kps)]`
+
+这一步是从论文证明推出的单尾推论，不是论文 Eq. (3.26) 原文另行陈述的单尾定理。条件为平稳、时间齐次 Markov chain，`γps>0`；固定预先定义的 `f_i∈L²(π)` 满足 `|f_i-Eπ f_i|≤C`；`kps` 是定义中的最小最大化整数，且 residue-class variance 和 `M` 按 Eq. (3.26) 定义/上界。见 [Paulin v5, Theorem 3.11 Eq. (3.26) 及证明](https://arxiv.org/html/1212.2015v5)。非平稳初态不是由该平稳式自动覆盖；烧入后要用 Proposition 3.15 Eq. (3.29) 的 whole-path event TV 转移，或另一个被源证据支持的方案。
+
+当前 support-only helper 对每个 planned score 使用已声明支持 `[-1,1]`，故 centered bound `C=2`；按 gap 下界推出 `kps≤ceil(1/γps_lower)`，把每个 residue variance 保守放大到 `ceil(N/kps)`，由此令放大后 `M/kps=1` 并取 `Vsum≤N+kps−1`。代码再以 `kps` 上界构造半径。这些是**给定 gap、stationarity/chain、score 支持和时间索引合同成立时**的条件上界；函数本身不估计或认证任何一项。上尾 opt-in 只把 `log(2F/α)` 换成 `log(F/α)`；现有默认仍是双尾。
+
+**IUT 与随机覆盖区间：**在固定真实参数 `θ*` 下，三分量联合通过要求每个 component 都通过。复合原假设为 component null 的并集；若任一 null 为真，联合通过蕴含该真 null 被误放行，因此每个固定 `θ*` 的 component test 可按自己的 pointwise alpha 检验，不再对 IUT 分量数做 Bonferroni。候选随机 target interval 的覆盖误差 `alpha_anchor` 另行预算。这里无需假设 anchor 与 score path 独立：若真实 `θ*` 固定，且区间具有声明的边际覆盖，则在覆盖事件上 `θ*` 落在区间内；凹 LCB 在区间的最小值不大于 `LCB(θ*)`，所以 joint release 蕴含固定 `θ*` 的 pointwise score event。失败概率可用 union bound 合并两项，不要求它们独立。这个论证要求物理目标参数固定，score schedule/map 在查看 scored path 前冻结，且区间覆盖和 pointwise score bound 各自有效；若 target 会随 score path 选择、目标参数本身由该路径定义，或只给条件/选择后覆盖，则当前论证不够，必须补 uniform/选择后控制或独立数据设计。
+
+代码中的 TV 有两个不同位置：其一是以 `alpha_stationary=alpha_score-TV_cost` 把非平稳整条 scored-path 事件转成平稳尾概率预算；其二是对 `[-1,1]` score 的期望转移作 `2·TV` 均值罚项，映回原 score 单位时再乘 `lambda(t)`。前者控制事件概率，后者控制 estimand 均值偏移；不能省略其一来换取更大的 LCB。anchor/common-bias shift 保持原始 score 单位。多 endpoint 共用一次 TV 仅当 whole-path receipt 确实覆盖整个固定 score family；否则按每个 endpoint 的事件数支付。receipt hash 只标识输入字节，不证明其中的数学陈述为真。
+
+```text
+冻结固定目标 θ*、score schedule 与有限支持
+  -> 真实链 source receipt 给出 γps / 初态 TV / block 与 stationarity 依据
+  -> 对固定 θ* 的每个 IUT component 用单尾上界（不跨 IUT component Bonferroni）
+  -> anchor interval 独立按其边际覆盖账评估；用 union bound 合并错误事件
+  -> 在覆盖事件内取区间 concave-LCB 最小值；拒绝任何 score-path 后选 target
+  -> 真实 anchor/common-bias 与 receipts 到位后才可接 production adapter
+```
+
+验证范围：本轮复核为源文/公式/实现审阅，没有改动 Pion 算法文件。现有测试检查双尾仍为默认、单尾 `log_tail` 恰少 `log(2)`、半径和 LCB 顺序、目标区间凹包络端点，以及有限态 toy-DP 阈值；PR #5 整套 `tests/` 在 2026-12-02 为 **436 passed**。它们不检验真实链的 pseudo-gap、`kps`、stationarity/TV、真实 anchor coverage、`C/R` 共偏差，也不证明 production 适配器已接通。Pion 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed；若无可审真实 source package，本理论线到此停止继续加 synthetic coverage 格子。
