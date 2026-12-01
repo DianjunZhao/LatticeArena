@@ -1621,3 +1621,9 @@ Boucaud 等人的[原始论文](https://arxiv.org/abs/hep-lat/0506031)报告 que
 论文和本轮定向检索没有给出 per-configuration links、ordered update/config IDs、checksums 或 PP/A4P correlators；ghost-propagator 数值不能代替 D04 E-reference，也不能提供 D06 三臂 paired score。文字流：`1000-config exact-geometry metadata -> no raw link/correlator manifest located -> D04 E-reference=ABSTAIN; D11 source-bound receipt=ABSTAIN; D06 paired risk=NOT RUN`。本节 metadata lead `1/1/0/0`，合格 raw-package intake `1/0/0/1`（planned/valid/failed/abstained）。该 1000-config 文章可能与上一节或其他 Landau-gauge 文献共享配置来源；在找到 IDs/hash 前，不将不同论文的 counts 相加或假定它是独立 chain。
 
 下一步只查可访问的 supplemental/repository manifest；若没有 raw bytes，就停止对该文献系列的重复搜索。若文件出现，先锁定其 source identity、gauge transform/link layout 与 ordered IDs，再形成 PP/A4P E-chain/reference receipt及 D11 outward operator receipt；GPU/MPI 三臂优化仍需同 RunSpec、macroblocks、同预算 SLSQP 与 degree-4 Chebyshev 对照及全成本。未完成前 D04/D06/D11 维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-01 1998/2005 exact-geometry gauge-paper counts are not independent D04/D11 inputs
+
+补查到 Becirevic 等人的[1998 年纯规范格点论文](https://arxiv.org/abs/hep-ph/9810322)：它也报告 `beta=6.0, 16^4`、1000 configs（同时有 `24^4` 数据），并描述 Metropolis/overrelaxation 更新。与 2005 年 `hep-lat/0506031` 的 `16^4, beta=6.0`、1000-config 文献记录相比，参数和数量相同，但两个公开记录没有 ordered IDs、链间映射或 raw-byte checksums；一个写 Metropolis/overrelaxation、另一个写 heatbath/Creutz-overrelaxation，也不足以证明配置序列相同或独立。故不合并为 2000 configs、不将配置数量当成 D04 independent E-chain，也不把它们当作独立 D11 source runs。
+
+文字流：`two exact-geometry papers -> IDs/hash absent -> lineage and independence unresolved -> no PP/A4P candidate-blind E-reference or canonical D11 link receipt -> D04/D11 intake abstains`。新增 metadata-lineage screen `1/1/0/0`，合格 task-source intake `1/0/0/1`（planned/valid/failed/abstained）。只有拿到公开、可校验的 archive manifest 才继续谱系比对；没有时停止这组重复文献搜索。D04/D06/D11 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
