@@ -1580,3 +1580,24 @@ LCB = sum_k w_k V_k - sqrt(2 log(1/alpha_score) * sum_k w_k^2)
 在 cluster 间独立时由加权 Hoeffding 覆盖；不需要流内 pseudo-gap 或 per-block TV。等长 run、`alpha_score=.04` 下，若要求浓缩半径不超过 `.05`，需 `K >= ceil(2 log(1/.04)/.05^2) = 2576` 条独立完整 run。此数只是公式规划，不是推荐的可行生产预算；现有 Pion 单链/20 个候选块并不满足独立-run 条件。anchor 区间 `.99` 边际覆盖和固定 `m*` / map 冻结仍独立核算；若 run 间共用 adaptation/RNG/状态或按结果筛选，不能套用该界。
 
 若维持单 Markov stream，则更实用但更强的逐块条件是：对同一目标平稳 law `pi`，有已审的 `m`-步伴随转移收缩 `|| (P*)^m g ||_{L2(pi)} <= beta ||g||_{L2(pi)}`（`g` 为零均值，`beta<1`），并由真实初始密度 receipt 给出 `||d nu_0/d pi - 1||_2 <= M`。当 block `i` 首个被计分状态距该初态有真实 `s_i` 次 transition 时，Cauchy–Schwarz 与 TV 定义推出 `TV(nu_i,pi) <= min(delta_initial, M beta^floor(s_i/m)/2)`；每个非重叠 block/path 映射对 TV 不增加。pseudo-gap 数字本身、保存间隔或 empirical ESS 不能提供 `M` 或 `s_i`，也不能证明 updater 在整个过程固定。故 run-cluster 和收缩两条路都只补齐可执行理论方案，不能填补当前 anchor、candidate-blind E-reference、`C/R<=0.01` bridge 或 source identity receipts。
+
+
+### 2026-12-02 公共 archive 元数据筛查：S16T16 raw package
+
+补查了两个与 β=6.0 quenched source 相关的公开目录，目的是确认是否能直接补齐 Pion 的 16³×16、Wilson、κ=0.14 E/anchor/source package。
+
+- [JLDG/ILDG dataset registry](https://www.jldg.org/ildg-data/) 说明可经 QCDml/LFN 目录查询数据，但下载面向 ILDG/JLDG VO 成员；页面列出的 ensemble 是 2+1 或 two-flavor full-QCD/improved-action 系列，没有列出本合同要求的 quenched Wilson β=6.0、16³×16 package。
+- [DESY Shared Lattices historical index](https://www.desy.de/user/projects/Lattice/SharedData.html) 列有 quenched β=6.0 的 16³×24（100 configurations）和 16³×32（149 configurations），并将数据可用性表述为需联系确认；该页没有 Nt=16 payload、配置 IDs 或 hashes。它们不能代替本任务的 E-chain/anchor/PP/A4P source。
+
+文字流与分母：JLDG current registry → listed actions/flavours and access route do not match S16T16 quenched Wilson contract；DESY historical index → nearest β=6 quenched entries are Nt=24/32 metadata, no Nt=16 raw IDs/hash → matching task-source package planned/valid/failed/abstained = 2/0/0/2 → no source bytes consumed; no denominator added; keep NOT_READY/UNCERTIFIED.
+
+前两项是目录页面直接支持的事实；“不匹配当前合同”是依据 action/flavour/geometry 作出的判断，不推出这些原始配置在任何其他 archive 都不存在。没有下载数据或联系所有者。下次若出现明确许可的 package，只先核对 QCDml/manifest、action、BC、κ、完整配置顺序、split、hash 和数据角色，再由现有 snapshot reader 接入；已发表均值或目录计数不能补成 E-reference、anchor coverage、依赖/TV 或 common-bias 收据。
+
+
+### 2026-12-02 同几何纯规范论文只能作为潜在 gauge-source lead
+
+将目录筛查与一篇可访问的原始论文交叉核对：[Nakamura–Schierholz, arXiv:2106.11369v4](https://arxiv.org/abs/2106.11369) 报告 Wilson plaquette 纯 SU(3)、`β=6.0`、`16^4`；该版本称 `16^4` 有 4,000 个配置，而 `24^4/32^4` 各有 5,000 个。相关[2025 后续论文](https://doi.org/10.1140/epjc/s10052-025-14743-4)又称 `16^4/24^4/32^4` 各 5,000 个，并写明本文没有新数据集。两处统计数差异没有在页面上解释，不能合并、相加或据此推断链的身份/独立性。
+
+`16^4` 的几何/作用量是可供未来检查的候选，但本次查看的论文和目录没有提供逐配置 gauge-link bytes、ordered IDs、checksums、κ=0.14 的 PP/A4P correlators 或候选盲 split。若以后取得可审且许可明确的 links，它最多先作为重新生成价夸克观测量的输入候选；仍须按本任务的 source receipt 重建块依赖、anchor 覆盖及 `C/R` 共偏差，不能把纯规范论文的配置数或其发表均值当作这些证据。
+
+文字诊断：`纯规范论文 β6/16^4 metadata -> bytes/IDs/hash 与链身份缺失 -> 无 κ=.14 correlators、独立 block/anchor/C/R receipts -> Pion production input remains NOT_READY -> physical_score=null`。这次没有消费物理 bytes，也没有改变生产分母；它只细化了“可能从何处继续找 gauge source”，并不改变 sealed inputs closed。
