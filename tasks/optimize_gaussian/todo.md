@@ -1852,3 +1852,13 @@ weights k U_(k-1)(M) = [1, 4M, 12M^2-3, 32M^3-16]
 [NERSC 公共 MILC_lattices 目录](https://portal.nersc.gov/project/m888/apex/MILC_lattices/)确实列出 16⁴ 与 16³×32 `.chklat` 文件，但其 [README](https://portal.nersc.gov/project/m888/apex/MILC_lattices/README)称目录用于 Crossroads/NERSC-9 benchmark restart lattices。只读的 [16⁴](https://portal.nersc.gov/project/m888/apex/MILC_lattices/16x16x16x16.chklat.info) 与 [16³×32 metadata](https://portal.nersc.gov/project/m888/apex/MILC_lattices/16x16x16x32.chklat.info) 均报告 Symanzik gauge action + HISQ dynamical quark loops、β₁₁=6.3、2+1 flavors。
 
 因此该公共目录不是合同要求的 quenched Wilson β=6.0 / κ=.14 E-chain；没有 candidate-blind PP-even/A4P-odd correlators、E split 或配置级 source receipt。虽然能做 unrelated restart/benchmark 用途，本轮不取二进制文件，也不把它转作 D04、D06 或 D11 production evidence。文字流：`directory name/geometry -> read info only -> action/flavor/beta mismatch -> exclude from Optimize source contract -> production denominators unchanged`。
+
+### 2026-12-02 CCS/LQA 历史 CP-PACS 数据不满足 Optimize D04/D06/D11 输入合同
+
+CCS 当前[数据库索引](https://www2.ccs.tsukuba.ac.jp/ccs/databases/index-e.html)把 Lattice QCD Archive 导向 JLDG。其[历史 LQA 报告](https://www2.ccs.tsukuba.ac.jp/projects/ILFTNet/kyoten06.pdf#page=39)的 Table 12 描述 CP-PACS N_f=2 full-QCD，RG-improved Iwasaki gauge + tadpole-improved clover quark；列出的 16³×32, β=1.95, c_SW=1.53 不是当前 Optimize 目标 S16T16, quenched Wilson β=6.0, κ=0.14。报告第 41 页的旧 archive screenshot 虽显示 LQA-ensemble-16 有 788 configurations，但没有把该标识和具体 QCDml 参数行绑定；不能依据数字 16 推断 16⁴，也不能把 788 当作独立 macroblocks。
+
+因此它既不是 D04 所需的 candidate-blind E-chain PP-even/A4P-odd configuration-level correlators及 reference/coverage receipts，也不是 D06 三臂共用 macroblock 上 trainable-W、同预算 SLSQP、degree-4 Chebyshev 的 paired score/cost 数据，更不是 D11 的合同匹配 SU(3) link snapshot、degree-4 operator replay 和 source/kernel receipts。当前查询没有给出 QCDml XML/LFN、raw bytes、ordered IDs/checksums 或任务所需观测量。
+
+文字流程：历史 LQA: ensemble-16 / 788 (参数未绑定) → CP-PACS N_f=2 Iwasaki/clover 元数据 → 与 quenched Wilson S16T16 κ=.14 不匹配 → 无 D04 correlators / D06 paired scores / D11 source bytes → task intake 1/0/0/1 → ABSTAIN。本次 metadata lead screen 1/1/0/0；Optimize 实际 D04/D06/D11 production denominators、paired solver/cost counts 均不变。维持 NOT_READY/UNCERTIFIED、physical_score=null、sealed inputs closed。
+
+下一位执行者不再重复检索旧 screenshot；只有当前 JLDG QCDml XML、可审 LFNs/许可和逐配置 manifest 能将某个 ensemble 绑定到 action/geometry/IDs 时才继续 source intake。否则回到已有纯规范 16⁴, β=6 raw-link lead；不得把 CP-PACS full-QCD 或公开论文均值移植成 D04/D06/D11 输入。

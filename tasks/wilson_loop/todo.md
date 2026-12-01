@@ -2163,3 +2163,11 @@ B11 = m3 - m1*x^2/(1+q) >= 0.
 [NERSC 公共 MILC_lattices 目录](https://portal.nersc.gov/project/m888/apex/MILC_lattices/)有 16⁴ 和 16³×32 文件，其 [README](https://portal.nersc.gov/project/m888/apex/MILC_lattices/README)说明它们是 Crossroads/NERSC-9 benchmark restart lattices。只读 [16⁴](https://portal.nersc.gov/project/m888/apex/MILC_lattices/16x16x16x16.chklat.info) 和 [16³×32 metadata](https://portal.nersc.gov/project/m888/apex/MILC_lattices/16x16x16x32.chklat.info) 显示二者均是 Symanzik 1×1+1×2+1×1×1 gauge action、HISQ dynamical quark loops、β₁₁=6.3、2+1 flavors。
 
 几何表面上对应 C 的 `16^4` 和 F 的 `16^3×32`，但 action/flavor/coupling 都与目标 quenched Wilson β=6.0 不符。不得用于四角 finite-T Creutz、matched Nt pair 或 ground-state-force contamination fit。只读取 566/567-byte metadata，未下载 18/36 MB binary files；无 raw-loop、ordered-chain 或有效 source-denominator 增量。
+
+### 2026-12-02 CCS/LQA 历史 CP-PACS 目录不满足 Wilson C/F raw-input contract
+
+CCS 的[当前数据库索引](https://www2.ccs.tsukuba.ac.jp/ccs/databases/index-e.html)将 Lattice QCD Archive 指向 JLDG。可读的[历史 LQA 报告](https://www2.ccs.tsukuba.ac.jp/projects/ILFTNet/kyoten06.pdf#page=39)中，CP-PACS Table 12 是 N_f=2 full-QCD、RG-improved Iwasaki gauge + tadpole-improved clover quark；其中 16³×32, β=1.95 与 C 的 quenched Wilson plaquette 16⁴, β=6.0 不符，也不是 F 需要的 quenched matched N_t=16/32 配对。报告第 41 页的旧 archive 截图列 LQA-ensemble-16 / 788 configurations，但没有给该 ID 的 QCDml 参数或与参数表行的绑定；ID 后缀不是可用的几何证据。该截图也没有 loop arrays、3×3 cross-correlator matrices、ordered chain IDs 或 checksums。
+
+文字流程：LQA screenshot: ensemble-16 / 788 → 历史 CP-PACS N_f=2 Iwasaki/clover metadata → C/F action、flavor、几何合同不符且 ID 参数映射缺失 → 无四角 Creutz loops / matched-N_t matrices / raw IDs+hash → C/F source intake 1/0/0/1 → ABSTAIN。本次 metadata lead screen 1/1/0/0；C finite-T Creutz 与 F absolute ground-state force 的 production denominator、coverage、污染界和误差预算均不变。继续保持 C/F NOT_READY/UNCERTIFIED、F=GROUND_STATE_FORCE_UNCERTIFIED、physical_score=null。
+
+下一位执行者停止复查这张历史截图。只有 JLDG 当前 QCDml XML/LFN、明确许可、逐配置 manifest/checksums 和所需 raw loop/matrix payload 到位，才重新判定；否则继续沿既有 quenched Wilson 16⁴/16³×32, β=6 source leads 检索，不将 full-QCD 截图或配置计数当作配对样本。
