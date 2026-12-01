@@ -1385,3 +1385,11 @@ README 原称旧实现、数据集和 benchmark 保存在 `legacy` 分支，并�
 这项检查更正了前一节 README 的表述：不是“完全没有其他公开分支”，而是“没有可替代 `legacy` 的 raw-data archive 链接”；根 README 已同步列出该 development branch 和 raw-data 限制。这里只读取了公开 GitHub tree、README/报告与 summary 元数据，没有下载、读取或解封任何原始/封存数据。Pion 仍 `NOT_READY/UNCERTIFIED`、physical denominator=`0/0/0/0`、`physical_score=null`、sealed inputs closed。
 
 **下一位执行者：**可把该分支的 evaluator 和历史 pilot 当作复现软件/识别失败的背景；不能将两机器 summary 合并成一个 calibration sample，也不能以 score-null 的候选建立 anchor。只有 source owner 提供授权的 ordered configuration IDs、逐文件 checksum、PP/A4P raw correlators 或可重建 propagator/gauge bundle、split/candidate-blind 规则与独立 E-reference receipt 后，才从新鲜 source-bound snapshot 建立 reader 和 bounded block-risk calibration。未到位前停止重复扫描该分支，保留 abstain。
+
+### 2026-12-01 历史 `β=6.0, 16³×20` quenched pion 数据线索及筛选风险
+
+查到 Aoki、Kaneda、Ukawa 的[原始论文](https://arxiv.org/abs/hep-lat/9612019)。作者报告在 `β=6.0`、`16³×20` 上计算 quenched Wilson pion propagator，平均使用 10–20 个相隔 1,000 次 pseudo-heatbath sweeps 的配置，点源求解 residual 目标为 `10⁻¹⁰`。论文明确指出在若干参数区附近遇到 exceptional configurations，并将这些配置从 propagator average 中排除。
+
+这比纯方法论文更接近 Pion 的物理链，但仍不是本任务输入：目标是 `S16T16`，该研究的 `N_t=20` 不匹配；论文没有提供可下载的逐配置 gauge/propagator/PP/A4P correlator bytes、configuration/trajectory IDs、hashes 或 split，也没有证明其样本覆盖本任务的 `κ=0.14`。其对 exceptional configurations 的排除尤其不能在新 calibration 中默默沿用：如需排除，必须预先定义失败/筛选规则、分母和 target ensemble 条件，否则会改变总体 estimand。文字诊断：`historical quenched β=6 pion study -> 16³×20 / 10–20 configurations / explicit exceptional-config exclusion -> no S16T16 bytes, IDs, or PP/A4P package -> archive lead only; do not import its average into anchor or score`。
+
+**下一步：**只把此论文用于查找原始记录或核对老式 Wilson point-source 约定；不得用其已发表的 ensemble 平均替代独立 anchor、candidate-blind E-reference 或 bounded block-risk 输入。若合法原始包出现，先核对 geometry/BC、κ、每个配置 ID 与 sweep 间隔、exceptional-config 预先筛选及失败 denominator，再由 source-bound reader 复算目标 correlators。当前仅有文献元数据，没有原始样本 receipt；Pion 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
