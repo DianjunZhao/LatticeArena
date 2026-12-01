@@ -1,0 +1,12 @@
+{
+  "independent_review": "not performed",
+  "input_source": "the frozen synthetic two-spectrum alias generator; its output is a method fixture, not a measurement",
+  "numerical_note": "binary64 synthetic moment calculation; differences are many orders above ordinary rounding here, but no interval confidence or coverage claim is made",
+  "schema": "pion-anchor-third-moment-alias-protocol-v1",
+  "source_hashes": {
+    "tasks/pion_projection/anchor_multitime_alias_diagnostic.py": "c32723dfab5188ac129ae3a7afde0a8a0bf17d04429810800ce96720fd4f81e8",
+    "tasks/pion_projection/anchor_scalar_reader.py": "feb5a93f059c8a270c229c843addbfe4ce5dff82077ab8dd6c5c742c98130e57",
+    "tasks/pion_projection/anchor_third_moment_alias_diagnostic.py": "3a97a6a2f39a5e28e0c9823130310ed82b448d68edaefe1c2f9b2ef4ffa98e16",
+    "tests/test_pion_anchor_third_moment_alias.py": "620b97408e5ec1fd601d596f657945c8ff7186af0630bea22d0f0240b55d01fb"
+  }
+}

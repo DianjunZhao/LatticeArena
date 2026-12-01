@@ -1210,3 +1210,26 @@ explicit source-role map + expected SHA -> capture input and parser bytes once
 `python -m pytest -q tests/test_pion_iut_adaptive_support_receipt.py tests/test_pion_iut_snapshot_reader_integration.py` **13 passed**。该夹具验证“同一批被捕获 bytes 被 reader 消费并被 wrapper 绑定”的软件路径；其 `reader_derivation_authenticated=false` 字段仍为 false，因为 hash/自包含测试不能认证文件来源、生产 parser 的审阅状态或科学解释。production Pion source package 当前仍未找到，真实文件角色映射、parser/scorer closure、anchor/reference/`C/R` receipts 与 evidence-adapter 接入都未完成；该屏幕没有增加任何物理 denominator，仍 `0/0/0/0`、`physical_score=null`、`NOT_READY/UNCERTIFIED`、sealed inputs closed。
 
 **下一步：**不再对同一 JSON fixture 扩网格。若出现获准且带 manifest/checksum 的原始 source package，为真实格式冻结文件角色表与 reader/scorer 精确源码集合，再让 production reader 只从对应 snapshot 导出 block data；覆盖缺文件、多余/重排 config 与 block ID、解析失败、无效 mask 和 partial abstention 的闭合 denominator 负控。只有依赖、anchor target coverage、E-reference bridge、common-bias `C/R` 都有独立 receipts 后，才考虑接入 evidence adapter；缺项继续 abstain。
+
+### 2026-12-01 在已知正谱 alias 上检验额外三阶矩（合成 CPU）
+
+上一节已证明 `C_fold(2,3,5,6)/C_fold(4)` 的四特征可被 ground mass 相差 `0.30` 的两组正周期谱近乎完全 alias。本轮没有扩大同一谱网格，而是从正谱解析式提出一个新的 **development-only** 特征：令 `X=cosh(E)`、以 `t=4` 正权重归一化，使用
+
+```text
+m1 = (C3+C5)/(2 C4) = E[X]
+m2 = (C2+2 C4+C6)/(4 C4) = E[X²]
+h3 = (C1+C7)/(2 C4) = E[cosh(3E)]
+m3 = (h3+3 m1)/4 = E[X³]
+```
+
+对 ground node `x0=cosh(m_ground)`，有 `X≥x0`，故任意固定 `z=(a,b)` 满足 `E[(X−x0)(a+bX)²]≥0`。于是 `x0≤zᵀM1z/(zᵀM0z)`，其中 `M0=[[1,m1],[m1,m2]]`、`M1=[[m1,m2],[m2,m3]]`；精确矩阵时最小广义特征值给出该 2 阶多项式族的上界，最后以 `acosh` 转质量。它可收紧质量**上界**，并为 alias 检查提供新 feature；不会自动提供正的质量下界或有限样本覆盖。
+
+新增 [`anchor_third_moment_alias_diagnostic.py`](anchor_third_moment_alias_diagnostic.py) 与[图文报告](anchor_third_moment_alias_20261201_v1/README.md)，直接从既有冻结 alias 的正权重重算 moments：两谱的 `m1/m2` 仍分别只差浮点数值量级，而 `m3` 差 `0.00393127`、`h3` 差 `0.01572508`。若对两个模型各自的 normalized `m3` 只作确定性 `±ε` 包络，这一对区间在 `ε<0.00196563` 时不重叠；该门槛是 toy 间隔的一半，绝不是测量误差或置信区间。第三矩 pencil 给的精确质量上限约为 `0.6576` 与 `0.6900`，远高于真值 `0.15` 与 `0.45`，所以矩阵上界本身仍很松。图左给出可区分窗口随 `ε` 收缩至零的过程，图右同时显示第三矩分离与过松的质量上界。
+
+![额外三阶矩对已知 alias 的灵敏度与质量上界](anchor_third_moment_alias_20261201_v1/third_moment_alias_sensitivity.png)
+
+定向 `tests/test_pion_anchor_third_moment_alias.py` **2 passed**；报告保存输入 alias 生成器、公式、完整 `m1/m2/m3/h3`、P/V/F/A、图与 source/artifact SHA-256。文字流程：`candidate-blind same-ensemble C1…C7 -> folded-PP periodic convention -> joint C1..C7 mean box -> (m1,m2,m3) -> Hausdorff/Rayleigh upper + direct alias-separation check -> identified set; any missing coverage/bridge -> ABSTAIN`。
+
+**研究判断与限制：**这个新 feature 能把本项目已构造的那一对 alias 分开，只在共同 mean box 足够窄、且正谱/周期 convention 成立时；不能证明它对任意态数和 overlap 分布可识别。`C1` 对高激发态、热项和 source/contact 系统误差敏感；`m3` 放大尾部，必须预先预算这些误差，且需同一 candidate-blind anchor split 的联合覆盖。不允许根据 confirmation 数据挑选 `C1/C7` 或阈值。新增的是可审的下一候选，不是 production reader/score 变更。真实 block dependence、ground-weight/尾界、anchor→独立 E-reference bridge、common-bias `C/R` 及授权仍缺，physical denominator=`0/0/0/0`、`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+**后续边界：**若将来获准的开发 bytes 到位，先让独立 reviewer 复核 `C_fold(1,7)` 约定、moment 代数与高阶尾误差；再用独立 candidate-blind panel 对原四特征与加 `m3` 的部分识别集合做联合覆盖/宽度对照，并含近简并、弱 ground overlap、热污染和拟合失败场景。若联合误差盒使这对 alias 仍相交，或集合半径仍超过既定 `C/R` 预算，就停止这条 map，保持 score-set/abstain；不重复这份 deterministic toy 作为 calibration。
