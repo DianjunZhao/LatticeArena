@@ -1,0 +1,25 @@
+{
+  "artifact_sha256": {
+    "README.md": "094fb853ee84adbcac9f7490ca47c4d6c1d2b2d7b795c8495bb7c6d0e1a49449",
+    "d06_reference_f0_time_box.png": "483c651599974f80ae80ed1d7a569230b03603ddf52d99a1286cf68aae0664f8",
+    "f0_time_box_profile.csv": "dd955b9327c4b5db5412b180eaa4f33ea1a438bde169f540dc7e37c524899da3"
+  },
+  "certified": false,
+  "evidence_class": "deterministic_synthetic_formula_diagnostic",
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "profile_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 10,
+    "valid": 10
+  },
+  "reducer_sha256": "0771f381982ad1e08835c2d252ae60d7a3c155ae6feb3c7804796140b2ff4f77",
+  "schema": "optimize-d06-reference-f0-time-box-diagnostic-v1",
+  "source_sha256": "5b2b492068cb1770a5f3790773660965b0d13499582b118cdc3e9c8f10aab12d"
+}

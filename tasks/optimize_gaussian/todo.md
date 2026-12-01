@@ -1670,3 +1670,19 @@ Nakamura–Schierholz 的[2021 原始论文](https://arxiv.org/abs/2106.11369)�
 ![D06 shared f0 sensitivity profile](d06_reference_f0_sensitivity_20261202_v1/d06_reference_f0_sensitivity.png)
 
 这幅图只沿一个“所有时间点相同相对偏移”的方向切过 f0 函数空间；真实 joint confidence set 可有跨 t 的相关形状、形状变化和非对称 outward bounds，不能用这条共同 scale 代替。它也没有统计 alpha_ref、Markov/TV、模型失配、failed solver 或 epsilon_num。下一步应以 candidate-blind independent E-chain 产生整条正值 f0(t) 的 joint confidence set 与单独 model-discrepancy envelope；用 interval/global optimization 对该集合的每一个 admissible f0 外包三臂每块 bounded scores，再将最不利的两个 paired contrast 和 alpha_ref 一并放入已版本化 alpha ledger。定向测试 3 passed；py_compile 通过、manifest 列出的 4 项 artifact SHA-256 全匹配，git diff --check 通过。本图不更改当前 contract、alpha、reference 或 D06 三臂结论；Optimize 仍 NOT_READY/UNCERTIFIED、physical_score=null、sealed data closed。
+
+### 2026-12-02 D06 正值 joint `f0(t)` 盒：精确 blockwise robust-IUT 原型
+
+上一节的共同缩放 profile 是一维示意；本节新增 [`d06_reference_f0_robust.py`](d06_reference_f0_robust.py)、[`d06_reference_f0_robust_diagnostic.py`](d06_reference_f0_robust_diagnostic.py) 和 [四维参考盒图文报告](d06_reference_f0_robust_box_20261202_v1/README.md)。令 `s_t=f0_true(t)/f0_hat(t)>0`、`x_t=1/s_t`，则每点损失是 `ell(q x)=min((qx−1)^2,1)`。对存储的 binary64 q 与 outward scale bounds 转成精确 `Fraction`；按所有 `qx=2` clipping breakpoints 分段，每段分别检查端点和二次多项式驻点，故不是采样网格近似。
+
+该 reducer 对每个时间点在两个比较臂与 Trainable-W 之间使用**同一个** `s_t`，保留配对 reference 共偏差；再为每个 block 独立取最不利 `f0` 向量，形成固定有界函数 `h_b=inf_{f0 in box} d_b(f0)`。逐点有 `h_b<=d_b(f0)`，因此 `E[h]` 的 Markov 下界是任意盒内共同 reference 下 `E[d(f0)]` 的保守下界。Trainable-W 分母同理用每块 `inf score_W`；只有某个块的该下包络仍大于 uniform `epsilon_num` 才作为正分母 witness。每块各自选最不利 reference 比实际所有宏块共享一个 E-chain reference 更保守，但可避免对连续 f0 逐点检验后漏掉函数族多重性。
+
+推断账本采用本原型的**预先声明默认值** `alpha_reference=0.01`（总 `.05` 中的 20% 用于整条正值 f0 曲线的联合覆盖）；固定 decision-only IUT 使用 `alpha_markov=0.04−TV`，同一 IUT alpha 用于两个固定 comparator、不再除以 2，path-TV 只付一次。例如 `TV=.002` 时账本为 `.010 + .038 + .002 = .050`。这是为本扩展选定的工作默认值，不是从 Optimize 数据校准出的最优分配；真实 joint F0 miss bound、candidate-blind independence、Markov gap、TV 与**在整个 F0 上一致有效**的 `epsilon_num` 仍须真实 receipt。实现只校验 receipt hash 格式，绝不把存在 hash 当成内容审查或物理认证。
+
+![time-dependent positive f0 box sensitivity](d06_reference_f0_robust_box_20261202_v1/d06_reference_f0_time_box.png)
+
+图左，三个 synthetic paired rows 的两项 robust contrast 随四个 `f0(t)` 坐标区间各自扩张而下降；SLSQP/degree-4 Chebyshev joint 下界到 `δ=25%` 仍为 `+0.005755`，`δ=30%` 时由 Chebyshev 降至 `−0.011998`。图右将同一盒的 exact blockwise 下界与“所有时间点共用一个 scale”对角切片比较；在 `δ=40%`，四维盒下 joint margin 为 `−0.062326`，共同 scale 切片则约 `−0.041062`。这说明忽略时间相关形状与允许逐 block 最坏取值会更保守；数值仅是合成公式演示，不能作为数据上的覆盖率、风险结论或物理 score。profile denominator=`10/10/0/0`，physical evidence=`0/0/0/1`。
+
+定向测试 `tests/test_optimize_d06_reference_f0_robust.py` 覆盖 piecewise rational extremum 与密网格核对、随机盒内共同 reference 的下界性质、跨时间 box hull 的保守性、同一时间点 comparator/Trainable-W 共用 reference、失败 arm 仍计最大损失、alpha_ref/TV/IUT 分账与缺失 receipt 弃权、正值 scale 要求；加上前一节 sensitivity tests 共 **11 passed**。两个脚本 `py_compile`、`git diff --check` 通过；图、CSV、README 的 manifest SHA-256 匹配。
+
+下一位执行者要把真实 candidate-blind E-chain 的**联合正值置信集合与 model-discrepancy envelope**接到此 helper；如果仅能提供 hull，接受此处更保守的块级松弛；若要利用完整相关形状，则另做有证明的集合优化，不能用逐点 nominal CIs 代替联合覆盖。随后 source reader 必须同一 immutable transaction 绑定 reference/set/score bytes 与 ID，检验两 chain independence；数值 receipt 须覆盖 F0 全集；按 `alpha_reference=.01` 与实际 path TV 重算 `alpha_markov=.04−TV`。若任一覆盖、identity、gap、TV、uniform epsilon 条件缺失，结果继续 `ABSTAIN`，D06/Optimize 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。
