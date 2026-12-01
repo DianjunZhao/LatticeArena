@@ -2004,3 +2004,16 @@ Nakamura–Schierholz 的[2021 论文](https://arxiv.org/abs/2106.11369)报告 W
 我检查的 APS article page 只展示论文、PDF 和 figures，没有找到逐配置 link bytes、manifest、IDs/checksums 或数据附件；这不证明其他 archive 不存在。它可作为新的 C exact-geometry candidate，若未来出现有许可、可核验的 raw links，可用现有 CPU stout/Creutz producer 重测四角；仍需独立 kernel review、ordered chain、MBB coverage 与 `0.02` precision receipt。论文中的 `32^3×32` ensemble 是 `beta=6.2`，不满足 F 所需同 `N_s=16^3, beta=6.0` 的 `N_t=32` matched arm；也没有 F 的 `3×3 C_ij`、正谱或 q/h/x 污染数据。因此 F 不从该论文增加任何 source evidence。
 
 文字诊断：`S16T16 beta6 quenched plaquette metadata -> 300 generated / 100 analyzed, no IDs -> no raw-link manifest in inspected page -> C candidate only; C raw-package intake 1/0/0/1 -> F Nt32 arm mismatched beta/space extent and matrices absent -> F gate unchanged 1/0/0/1`。该 lead metadata denominator=`1/1/0/0`；生产数据、coverage、测量分母不增加。C 仍为 finite-T Creutz，F 仍为 ground-state static force；两 lane=`NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-01 Ohata–Suganuma 论文组提供一对 matched-volume `N_t=16/32` 元数据候选
+
+在 2021 年 exact `S16T16` 候选之外，又核对 Ohata–Suganuma 的 2022 年[原始 arXiv 论文](https://arxiv.org/abs/2207.13299)。该文明确报告 quenched SU(3)、standard plaquette action、`16^3×32, beta=6.0`、gauge-link periodic BC；生成 500 configurations，5000 sweeps 热化后每 500 sweeps 保存。它与 2021 年[PRD 103, 054505](https://doi.org/10.1103/PhysRevD.103.054505)中的 `16^3×16, beta=6.0` 组在空间体积、β、quenched 和 gauge action 元数据上匹配；后者报告生成 300 configurations、同样 5000 sweeps 热化/每 500 sweeps 保存，并在正文给出 pseudo-heat-bath 更新。故现在有一对**论文级、matched-volume/β/action 的候选来源**，可作为 F 的 `N_t=16/32` 数据搜索优先级最高的一条线。两组配置数不同；不把它们当成跨 `N_t` 配对样本，不假设共享 IDs、相同 updater 或同一链。
+
+| 分支 | 文献支持的几何/作用量 | 论文报告配置数 | 当前缺口 |
+|---|---|---:|---|
+| `N_t=16` | quenched Wilson plaquette、`16^3×16`、`beta=6.0`、周期 link BC | 300 generated；局部 propagator analysis 另用 100 | raw link bytes、所用 100 个 ID、manifest/hash、同路径 `3×3 C_ij` |
+| `N_t=32` | quenched Wilson plaquette、`16^3×32`、`beta=6.0`、周期 link BC | 500 generated | raw link bytes、updater 细节、ordered IDs、manifest/hash、同路径 `3×3 C_ij` |
+
+2022 论文用 Coulomb-gauge/Wilson-clover hadron 与静态势分析，不提供本合同的三种裸算符、`R={2,3}` cross-correlator 矩阵或统一 stout loop 数据。此次检查的 arXiv/APS 论文页未提供可捕获的逐配置 link package、configuration IDs/checksums 或数据附件；这不证明其他 archive/获准存储不存在。两篇中都有 Wilson-loop/static-potential 讨论，也不能以其论文曲线代替 per-configuration matrices 或 F 的 q/h/x simultaneous envelope。
+
+文字诊断：`2021 S16T16 metadata + 2022 S16T32 metadata -> spatial size/action/beta/link-BC match -> config IDs, updater equivalence and raw bytes absent -> do not pair/pool counts -> raw source intake 2/0/0/2 -> no matrix fit -> F remains GROUND_STATE_FORCE_UNCERTIFIED`。论文级 matched metadata screen=`2/2/0/0`；raw package intake=`2/0/0/2`；跨几何配置身份关系=`1/0/0/1`。这更新了候选清单，但不改变生产 evidence 分母、C finite-T Creutz 与 F ground-state force 两个 estimand，也不解封数据。若之后有可审 raw package，先分别验证两条链的 source/IDs/BC/action/updater 与许可；没有可证明的跨 ensemble identity 时按两个独立 Markov stream 处理，各自做 coverage/gap/TV 诊断，再对同一空间/核/归一化的矩阵联合传播 F 污染界。C/F 仍 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
