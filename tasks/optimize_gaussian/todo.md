@@ -1526,3 +1526,16 @@ z_computed − G²P₄(X)G²ψ = G²P₄(X)d_pre + G²d_filter + d_post
 定向 `tests/test_optimize_d11_gaussian_sandwich_rounding.py` **6 passed**；测试重建报告并核验 source snapshots、artifact hashes、no-clobber 和 error containment；`py_compile` 通过。PR #6 全仓 CPU suite **830 passed in 153.22 s**，`git diff --check` 通过。**证据边界：**只覆盖 24 维、synthetic periodic CPU complex128 路径；不能认证 production reader bytes/全链接覆盖、真实 SU(3) provenance、GPU/MPI 舍入、D11 物理 risk，也没有比较同一 RunSpec 的 degree-4 Chebyshev、SLSQP 与 trainable-W。D11/Optimize 仍为 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。图和文本不构成真实数据测量或物理通过结论。
 
 **接下来执行：**停止扩增 synthetic pattern；在授权边界内把 exact residual replay 绑定到真实 canonical source snapshot、dtype、shape、site/direction 顺序及完整覆盖计数，并单独审阅 reader 所消费的 bytes。取得真实 receipt 后，再在同一 RunSpec / source IDs / macroblocks 下同时跑 degree-4 Chebyshev、SLSQP、trainable-W，保存 setup/solve/total cost、失败臂、bounded block-risk 输入和逐臂误差图。任一源身份、统计 receipt 或 GPU/MPI 运行证据缺失时，记录 abstain 并保留当前状态。
+
+
+### 2026-12-01 理论约束复核：D04/D06/D11 可冻结输入与证据门
+
+本节由理论复核补充可直接执行的推断边界，不更改已有研究合同、r_star、两个 D06 comparison 或 D11 degree-4 算符，也不声称生产证据已经齐备。
+
+**D04 reference / GOF。** 候选臂仍共用独立、candidate-blind E-chain reference。只有在 reference rows 确实服从事前固定的 Gaussian 模型、协方差/配置轴相关结构已独立给定、支持秩固定且未由同面板选秩或 shrinkage 时，才可用 exact chi-square 路径：`Q_min <= Q(theta_true) ~ chi2(rank)`。理论上的保守拒绝规则是精确全局 `Q_min > q_(1-alpha)`，其中 `Q_min <= Q(theta_true) ~ chi2(rank)`；数值实现只有在取得全局最小值的可认证下界、且该下界仍越过完整 support-rank 临界值时才能拒绝。局部优化输出只是全局 `Q_min` 的上界，不能据此拒绝；拟合器的 `gof_p_approx` 也不能替代校准。若 row-covariance `R` 从同一面板估计、协方差被 shrink、存在重尾或 rank/data-dependent，需独立 nested calibration；unknown/estimated `R` 不可套用 known-`R` Hotelling-F 结果。诊断图/文本需并列：完整 support rank、理论阈值、`Q_min` 与候选真值 `Q(theta)` 的方向、边界/失败 refit 分母。
+
+**D06 estimand / 联合决策。** `r_star=10/9` 等价于严格要求 `R_W/R_c < 0.90`，两个 comparator 分别是 same-budget SLSQP 与固定 degree-4 Chebyshev。raw-risk ratio 与 bounded block-risk 是不同 estimand；如两者都可触发同一确认性主张，必须事前规定 gatekeeping 或共享总 alpha，不得看到结果后择一。bounded route 中，有明确 RunSpec 证据的 solver failure 对该臂记 loss `1` 并留在 planned denominator；缺文件、坏数据或来源错绑是 `ABSTAIN`，不能伪装成 solver failure，也不能 drop block。decision-only IUT 的数值误差若由独立 receipt 给出，contrast LCB 至少扣 `(1+r_star)*epsilon_num`；该 IUT 联合放行/弃权，不产生风险 ratio 的置信区间。文字流：`同 macroblock IDs / 三臂同预算 -> planned outcomes -> 算法失败记 1；数据缺失弃权 -> 两个固定 contrast 各自过 LCB -> gatekeeping / TV / 数值误差同时满足才联合放行`。
+
+**D11 算符 / 生产误差。** 保持已冻结 `H=sum_i(T_i+T_i†-2I)`、`y=I+H/12`、`G=1.6I+0.1H` 与 `G²P₄(H)G²`；SLSQP 和 trainable-W 都须在相同 source、RunSpec、calls 与总成本口径下比较。exact-dyadic CPU sandwich 仅证明 synthetic CPU 路径。真实 receipt 还需绑定 canonical dtype/shape、site/direction/link 顺序、完整覆盖和 snapshot hash，独立验证 SU(3) determinant 与 worst-link Gram residual，并给 operator application、Clenshaw、两次外侧 G² 的误差项。若引入近酉扩谱 guard，epsilon 必须来自相同 captured links 的可审上界；不得以当前 binary64 Gram probe 充当该上界。诊断顺序：`captured links -> exact source/order receipt -> SU(3)/residual enclosure -> pre/filter/post error budget -> 同 RunSpec 三臂 paired score/cost -> 独立 review`。
+
+图文诊断的判读统一使用 planned/valid/failed/abstained 分母；所有公式路线若因假设缺证而启用，只能标 conditional/synthetic。D04/D06/D11 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed，直到相应 reference、coverage、生产来源、全成本和审阅收据齐备。

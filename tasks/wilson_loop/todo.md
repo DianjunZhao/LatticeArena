@@ -156,11 +156,11 @@ delta_k(R,t) = log(1 + q_k + h_k + x_k)
 
 该检查不补出 `q/h/x`、正 reference-force 下界、谱模型截断或统计覆盖收据；物理证据分母仍为 `1/0/0/1`，Lane F 仍 `GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。新模块及合同定向测试为 **29 passed**，当前 `tests/test_wilson*.py` 全集 **62 passed**。下一步只能用独立 receipts 填入逐 kernel/R/time 的 raw envelopes，经该传播器生成 force-unit bounds，再由 reviewer 核查谱假设与数据来源。
 
-### 2026-11-25 C-lane 条件 Markov 支持界：替代方案已量化，仍不足以认证
+### 2026-11-25 C-lane historical Markov support screen（已由 SU(3) sharp-support 修正取代）
 
-[图文敏感度报告](../../results/wilson_loop/c_lane_markov_support_bound_20261125_v3/README.md)给有限-$T$ Creutz 提出一个与 block bootstrap 不同的条件路线：若每个 saved configuration 的 observable 确为 `ReTr(U_loop)/3∈[-1/3,1]`，先把四个 loop means 分别映射到 `[-1,1]`，用 Paulin corrected arXiv v5 Theorem 3.11 / Eq. (3.25) 做四个双侧 simultaneous marginal intervals（`F=4, alpha_C=0.025`），再将正值置信盒通过四项对数的单调性传播为 Creutz 区间。任一 loop-mean 下界不正或 half-width 超过 `0.02` 即 `ABSTAIN`。此处矩形联合区间忽略跨 loop 协方差，优点是覆盖论证明确，代价是很保守。
+[旧版图文敏感度报告](../../results/wilson_loop/c_lane_markov_support_bound_20261125_v3/README.md)记录了一个 support-only 条件路线，但该版把 `ReTr(U_loop)/3` 的支持误写为 `[-1/3,1]`，所以对应的有限样本界、覆盖数与样本量不能作为物理 SU(3) 结论。正确 sharp support 是 `[-1/2,1]`，后续已在 2026-11-30 更正段和 `c_lane_markov_support_bound_20261130_v1` 中重算；旧 v3 仅保留为历史窄 toy screen。
 
-界限依赖 saved-configuration Markov chain 的齐次性、唯一平稳分布、伪谱隙正下界和测量支持域；HMC trajectory 间隔、经验自相关时间与 bootstrap draw 数都不能代替这些收据。当前 schema 没有生产 normalization、该 saved chain 的 `gamma_ps`、stationarity/burn-in TV 或独立 review receipt。本报告没有读取 loops 或其他 split，96 个纯公式 scenario 的分母为 planned/valid/failed/abstained=`96/7/0/89`；valid 仅表示假设下数学区间达到精度，并非数据结果。即便取最有利 `gamma_ps=1` 且四个样本均值 floor 达到 support 上界 1，半宽 `0.02` 仍需 222,616 个配置；若 floor 为 0.5 则需 3,343,119 个。对 `gamma_ps=0.1`，相应样本数为 2,226,156 与 33,431,187。故此路线不能支持当前小样本精度，也不替换提议的主 bootstrap 方案；它提供的是严格的条件备选和停止规则。若后续收到独立可审阅的 gap receipt，才值得评估更紧的真方差上界或 nonstationary-TV 版本；不能用当前 AR(1)/finite-dependence toy 推出 gap。
+即使是更正后的路线，也依赖 saved-configuration Markov chain 的齐次性、唯一平稳分布、伪谱隙正下界、正确 `[-1/2,1]` support、正均值与相应独立 review；HMC trajectory 间隔、经验自相关时间与 bootstrap draw 数都不能代替这些收据。后续更正报告用真实宽度 `3/2` 的 affine map，96 个纯公式 scenario 仍为 planned/valid/failed/abstained=`96/7/0/89`，valid 仅表示假设下数学区间达到精度，并非数据结果；最乐观 support-only 规划为达到 `.02` half-width 需要 279,574 个 saved states。旧 v3 的样本数不得引用。两版均未读取 loops 或其他 split，也没有生产 `gamma_ps`、stationarity/burn-in TV 或 coverage receipt。该路线不替换主 MBB 方案；若后续有独立 gap receipt，再评估真方差上界或 nonstationary-TV 版本。
 
 文字流程：`normalized bounded loop traces + saved-chain gamma_ps receipt -> four simultaneous mean boxes -> positivity check -> monotone Creutz interval -> 0.02 precision gate or ABSTAIN`。来源：[Paulin corrected arXiv v5](https://arxiv.org/html/1212.2015v5)。
 
@@ -1886,3 +1886,15 @@ C-focused、lane contract、snapshot reader 和 evidence adapter 合计 **101 pa
 `rgrid=ldg` 返回 247 个 ensemble；`numberOfFlavours` 只有 `2:85, 2+1:104, 2+2:58`，没有 `0`，exact `numberOfFlavours=0` 查询返回 0 个 ensemble。`size` facet 有 `16/16/16/32` 的 41 项，没有 `16/16/16/16`。再限制到 `size=16/16/16/32` 与 `gluon=plaquetteGluonAction`，beta facets 只有 `2.1, 2.10, 5.2, 5.25, 5.29, 7.2`；追加精确 `beta=6.0` 或 `6.00` 均返回 0。图文数据流为：`ILDG catalog -> flavor facets have no Nf=0 -> target 16^3×16 absent -> 16^3×32 + plaquette has no beta=6.0 -> no matching public metadata -> C/F source gate abstains`。
 
 因此当前 **公开 ILDG facet catalog** 不是目标 quenched Wilson source；这不排除 catalog 之外未公开、申请制或私有数据。本轮仅查 ensemble metadata，没有下载 gauge bytes 或 measurements，也未改变 C/F 生产分母 `1/0/0/1`。后续若 exact-match package 出现，仍需独立验证 owner/source、action/β、geometry/BC、ordered configuration IDs、byte checksums、reader hash、授权，以及 lane-specific estimator、覆盖与 contamination receipts；否则维持 C finite-`T` Creutz、F ground-state static force 分轨并保持 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+
+### 2026-12-01 Zenodo exact-geometry Nt=32 partial-source lead
+
+发现公开数据记录 [Zenodo 17494830](https://zenodo.org/records/17494830)，QCDML path 为 `mc://ldg/rqcd/qcdML/ens_004_selected`。记录直接声明这是**为机器学习用途选出的 quenched configurations**，metadata 为 `16^3×32`、Wilson plaquette gauge action `beta=6.0`、HMC/OMF4、20 steps、`tau=2.0`；许可标为 CC BY 4.0。单一 tar 文件为 755,005,440 bytes，记录 MD5 为 `dd7812a832c7b1101195a8210ad2fc9e`。页面没有展示 selected config 数量/trajectory IDs、BC、循环测量或 Nt=16 配对关系；本轮只核对公开 metadata，没有得到完整 archive 或 raw measurement receipt。
+
+该记录是目前找到的 Nt=32 exact-geometry/action 候选，可能在将来做格式/parser 与单 Nt=32 development pilot；它不是 matched `Nt=16/32` 数据，也没有证明 selected subset 可代表原 Markov chain 或能提供本任务的 stout/kernel 及 per-configuration Wilson-loop estimator。由于完整文件约 755 MB，当前来源通道测得吞吐约 0.1 MB/s，且单 Nt=32 子集不能关闭 F lane 的 matched-pair gate，本轮没有保留 partial download，也不启动该长时下载。
+
+文字流程：`Zenodo exact Nt=32 metadata -> selected-for-ML subset / IDs 与 BC 未展示 -> 不是 Nt=16/32 matched chain -> 不代替 C 的同路径 loop measurement 或 F 的正谱/热污染 bridge -> source receipt 仍缺 -> C/F abstain`。若后续把它用于 development，先下载完整 tar、逐字节核 MD5，再审 tar 内 config IDs、header geometry/BC、Markov selection 与 license scope；在此之前不将公开描述当成 source bytes。
+**既有 lane-contract 数值交叉核对：**C 继续用同配置四角均值的有限-T `chi(2,5)`，`alpha_C=.025`，主 MBB lengths `2/5/10`、10,000 draws、invalid fraction `<=1%` 与 hull half-width `<=.02`；条件 support route 用正确的 `ReTr/3∈[-1/2,1]`。F 继续评估绝对 ground-state `U0(3)-U0(2)=a_s a_t F(2.5)`，不以 C 的有限-T 量替代；positive-force 下界、matched-`Nt=16/32` 污染 receipts 与既有 `1.5/1.5/1%` q/h/x、`5%` systematic、`5%` statistical、`10%` total 预算仍是分开的必需门。以上是合同阈值复核，不是实际 alpha spending、污染界或力测量。
+
+Wilson C 仍是 finite-T Creutz，F 仍是 ground-state static force；两 lane `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
