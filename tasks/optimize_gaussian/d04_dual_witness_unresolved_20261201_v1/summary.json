@@ -1,0 +1,27 @@
+{
+  "baseline_excluded_area": 0.4432968749999998,
+  "baseline_unresolved_area": 0.6127031250000001,
+  "boxes": {
+    "dual_abstained_rank_or_evaluation": 49,
+    "dual_bound_stronger_than_existing": 0,
+    "dual_valid": 7,
+    "failed": 0,
+    "newly_excluded": 0,
+    "planned": 56
+  },
+  "domain_area": 1.056,
+  "errors": [],
+  "global_profile_status": "CONTINUOUS_DOMAIN_COVERED_WITH_UNRESOLVED_BOXES",
+  "inputs": "all unresolved feasible leaves from the fixed synthetic v23 report; no production or sealed data",
+  "maximum_quadratic_lower_gain": 0.0,
+  "method": "fixed center-residual dual vector u; bound residual by (|u^T y|-||y|| ||A^T u||/sigma_min(A))/||u|| with directed interval arithmetic",
+  "minimum_newly_excluded_fraction_to_justify_global_replay": 0.01,
+  "newly_excluded_area": 0,
+  "newly_excluded_domain_fraction": 0.0,
+  "physical_score": null,
+  "physical_status": "NOT_READY/UNCERTIFIED",
+  "remaining_unresolved_area": 0.6127031250000001,
+  "schema": "optimize-d04-dual-witness-unresolved-screen-v1",
+  "sealed_inputs": "closed",
+  "status": "NO_GO_FOR_GLOBAL_BNB"
+}

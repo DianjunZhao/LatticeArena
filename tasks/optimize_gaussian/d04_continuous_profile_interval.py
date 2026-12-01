@@ -146,6 +146,7 @@ def continuous_profile_box_lower_bound(
     precision_dps: int = 60,
     projector_gap_mode: str = "legacy_symmetric_2x",
     column_scale_mode: str = "identity",
+    dual_witness_mode: str = "off",
 ) -> dict[str, Any]:
     """Bound the profiled Hotelling Q below for every mass pair in one box.
 
@@ -161,6 +162,8 @@ def continuous_profile_box_lower_bound(
     diagonal rescaling based on center column norms. It preserves the exact
     column space, and the scaling factors are treated as exact dyadic inputs
     by interval arithmetic.
+    ``dual_witness_mode="fixed_center_residual"`` adds an opt-in direction-
+    specific dual residual bound; it is disabled by default.
     """
     from mpmath.ctx_iv import MPIntervalContext
 
@@ -182,6 +185,11 @@ def continuous_profile_box_lower_bound(
         raise ValueError("unsupported projector_gap_mode")
     if column_scale_mode not in {"identity", "center_unit_norm"}:
         raise ValueError("unsupported column_scale_mode")
+    if dual_witness_mode not in {"off", "fixed_center_residual"}:
+        raise ValueError("unsupported dual_witness_mode")
+    if (dual_witness_mode == "fixed_center_residual"
+            and projector_gap_mode != "taylor_tangent_wedin_1x"):
+        raise ValueError("fixed_center_residual requires taylor_tangent_wedin_1x")
 
     ctx = MPIntervalContext()
     ctx.dps = precision_dps
@@ -377,6 +385,11 @@ def continuous_profile_box_lower_bound(
     residual_after_complement_lower = None
     coefficient_norm_upper = None
     residual_after_coefficient_stability_lower = None
+    residual_after_dual_witness_lower = None
+    dual_witness_norm_upper = None
+    dual_witness_inner_product_lower = None
+    dual_witness_projected_norm_upper = None
+    dual_witness_used = False
     coefficient_stability_radius_upper = None
     normal_equation_contraction_upper = None
     if (projector_gap_mode == "taylor_tangent_wedin_1x"
@@ -436,14 +449,55 @@ def continuous_profile_box_lower_bound(
             residual_after_coefficient_stability_lower = (
                 residual_lower - coefficient_stability_error_upper
             ).a
+
+        if dual_witness_mode == "fixed_center_residual":
+            # A fixed dual witness u gives another residual lower bound:
+            # ||P_perp(A)y|| >= |u^T y|/||u|| - ||P_A u|| ||y||/||u||.
+            # Since ||P_A u|| <= ||A^T u||/sigma_min(A), interval bounds on the
+            # eight components of A^T u can be sharper than a global projector
+            # rotation bound. The binary64 center residual only proposes u; all
+            # subsequent dot products and norms are enclosed by interval arithmetic.
+            center_vector_np = transform @ np.asarray(region.mean, dtype=float)
+            center_coefficients, *_ = np.linalg.lstsq(
+                center_whitened, center_vector_np, rcond=None,
+            )
+            dual_witness_float = center_vector_np - center_whitened @ center_coefficients
+            dual_witness_iv = ctx.matrix([
+                _exact_binary64(ctx, float(value)) for value in dual_witness_float
+            ])
+            witness_norm_sq = ctx.mpf(0)
+            for index in range(region.n_features):
+                witness_norm_sq += dual_witness_iv[index] * dual_witness_iv[index]
+            dual_witness_norm_upper = ctx.sqrt(witness_norm_sq).b
+            if bool(dual_witness_norm_upper > 0):
+                witness_inner = (dual_witness_iv.T * center_vector)[0]
+                dual_witness_inner_product_lower = ctx.fabs(witness_inner).a
+                design_transpose_witness = whitened_box.T * dual_witness_iv
+                dual_witness_projected_norm_upper = (
+                    _frobenius_upper(ctx, design_transpose_witness)
+                    / sigma_gap_lower
+                ).b
+                residual_after_dual_witness_lower = (
+                    (dual_witness_inner_product_lower
+                     - dual_witness_projected_norm_upper * center_norm_upper).a
+                    / dual_witness_norm_upper
+                ).a
+                dual_witness_used = True
+            else:
+                dual_witness_inner_product_lower = ctx.mpf(0)
+                residual_after_dual_witness_lower = ctx.mpf(0)
         residual_bounds = [
             residual_after_rotation_lower, residual_after_complement_lower,
         ]
         if residual_after_coefficient_stability_lower is not None:
             residual_bounds.append(residual_after_coefficient_stability_lower)
+        residual_lower_without_dual_witness = max(residual_bounds)
+        if dual_witness_used:
+            residual_bounds.append(residual_after_dual_witness_lower)
         residual_after_projection_lower = max(residual_bounds)
     else:
         residual_after_projection_lower = residual_after_rotation_lower
+        residual_lower_without_dual_witness = residual_after_projection_lower
     if not bool(residual_after_projection_lower > 0):
         residual_after_projection_lower = ctx.mpf(0)
     q_lower_interval = (
@@ -489,6 +543,29 @@ def continuous_profile_box_lower_bound(
                 max(ctx.mpf(0), residual_after_coefficient_stability_lower),
             )
         ),
+        "residual_lower_dual_witness": (
+            None if residual_after_dual_witness_lower is None else _lower_float(
+                max(ctx.mpf(0), residual_after_dual_witness_lower),
+            )
+        ),
+        "residual_lower_without_dual_witness": _lower_float(
+            max(ctx.mpf(0), residual_lower_without_dual_witness),
+        ),
+        "dual_witness_norm_upper": (
+            None if dual_witness_norm_upper is None else _upper_float(
+                dual_witness_norm_upper,
+            )
+        ),
+        "dual_witness_inner_product_lower": (
+            None if dual_witness_inner_product_lower is None else _lower_float(
+                max(ctx.mpf(0), dual_witness_inner_product_lower),
+            )
+        ),
+        "dual_witness_projected_norm_upper": (
+            None if dual_witness_projected_norm_upper is None else _upper_float(
+                dual_witness_projected_norm_upper,
+            )
+        ),
         "residual_lower_combined": _lower_float(residual_after_projection_lower),
         "coefficient_norm_upper_from_normal_equations": (
             None if coefficient_norm_upper is None else _upper_float(
@@ -509,6 +586,8 @@ def continuous_profile_box_lower_bound(
         "full_rank_certified_for_box": full_rank_certified,
         "projector_gap_mode": projector_gap_mode,
         "column_scale_mode": column_scale_mode,
+        "dual_witness_mode": dual_witness_mode,
+        "dual_witness_used": dual_witness_used,
         "column_scales": [float(value) for value in column_scales],
         "precision_dps": precision_dps,
         "scope": "one-box arithmetic enclosure only; no continuous global mass projection or statistical-assumption certificate",

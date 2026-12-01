@@ -9,6 +9,7 @@ from tasks.optimize_gaussian.d04_continuous_profile_gap_bound_diagnostic import 
 from tasks.optimize_gaussian.d04_continuous_profile_taylor_diagnostic import (
     build as build_taylor_bnb,
 )
+from tasks.optimize_gaussian.d04_dual_witness_diagnostic import build as build_dual_witness
 from tasks.optimize_gaussian.d04_continuous_profile_interval import (
     continuous_profile_box_lower_bound,
     synthetic_profile_region,
@@ -43,6 +44,16 @@ def test_projector_gap_mode_rejects_unknown_route():
             region, (0.5995, 0.6005, 0.8995, 0.9005),
             column_scale_mode="guess",
         )
+    with pytest.raises(ValueError, match="unsupported dual_witness_mode"):
+        continuous_profile_box_lower_bound(
+            region, (0.5995, 0.6005, 0.8995, 0.9005),
+            dual_witness_mode="guess",
+        )
+    with pytest.raises(ValueError, match="requires taylor_tangent_wedin_1x"):
+        continuous_profile_box_lower_bound(
+            region, (0.5995, 0.6005, 0.8995, 0.9005),
+            dual_witness_mode="fixed_center_residual",
+        )
 
 
 def test_taylor_tangent_bound_excludes_box_left_unresolved_by_wedin_mode():
@@ -71,6 +82,17 @@ def test_taylor_tangent_bound_excludes_box_left_unresolved_by_wedin_mode():
         assert taylor["residual_lower_combined"] >= (
             taylor["residual_lower_coefficient_stability"]
         )
+    assert taylor["dual_witness_mode"] == "off"
+    assert taylor["residual_lower_dual_witness"] is None
+    dual = continuous_profile_box_lower_bound(
+        region, box, precision_dps=50,
+        projector_gap_mode="taylor_tangent_wedin_1x",
+        column_scale_mode="center_unit_norm",
+        dual_witness_mode="fixed_center_residual",
+    )
+    assert dual["dual_witness_used"]
+    assert dual["residual_lower_dual_witness"] > 0.0
+    assert dual["residual_lower_combined"] >= taylor["residual_lower_combined"]
 
     # Check the certified lower bound against independent direct profile values
     # at the center and all four corners of this synthetic box.
@@ -84,7 +106,7 @@ def test_taylor_tangent_bound_excludes_box_left_unresolved_by_wedin_mode():
                 whitened_design, whitened_mean, rcond=None,
             )
             q_value = region.statistic(design @ amplitudes)
-            assert taylor["quadratic_lower"] <= q_value
+            assert dual["quadratic_lower"] <= q_value
 
 
 def test_center_unit_column_scaling_tightens_local_certificate_without_changing_profile():
@@ -172,3 +194,31 @@ def test_taylor_branch_and_bound_preserves_full_domain_as_unresolved(tmp_path):
     artifacts = json.loads((output / "artifact_hashes.json").read_text())
     for name, expected in artifacts.items():
         assert hashlib.sha256((output / name).read_bytes()).hexdigest() == expected
+
+
+def test_dual_witness_screen_records_negative_result_and_full_denominators(tmp_path):
+    output = tmp_path / "d04-dual-witness"
+    summary = build_dual_witness(output)
+    assert summary["status"] == "NO_GO_FOR_GLOBAL_BNB"
+    assert summary["boxes"] == {
+        "planned": 56,
+        "dual_valid": 7,
+        "dual_abstained_rank_or_evaluation": 49,
+        "failed": 0,
+        "newly_excluded": 0,
+        "dual_bound_stronger_than_existing": 0,
+    }
+    assert summary["newly_excluded_area"] == 0.0
+    assert summary["newly_excluded_domain_fraction"] == 0.0
+    protocol = json.loads((output / "protocol.json").read_text())
+    for source in protocol["source_hashes"].values():
+        assert hashlib.sha256((ROOT / source["path"]).read_bytes()).hexdigest() == source["sha256"]
+        assert hashlib.sha256((output / source["snapshot"]).read_bytes()).hexdigest() == source["sha256"]
+    for source in protocol["input_hashes"].values():
+        assert hashlib.sha256((ROOT / source["path"]).read_bytes()).hexdigest() == source["sha256"]
+        assert hashlib.sha256((output / source["snapshot"]).read_bytes()).hexdigest() == source["sha256"]
+    artifacts = json.loads((output / "artifact_hashes.json").read_text())
+    for relative, expected in artifacts.items():
+        assert hashlib.sha256((output / relative).read_bytes()).hexdigest() == expected
+    assert (output / "dual_witness_unresolved_screen.png").is_file()
+    assert len((output / "unresolved_leaf_comparison.csv").read_text().splitlines()) == 57

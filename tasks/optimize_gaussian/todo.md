@@ -1420,3 +1420,20 @@ v8、v9、v10 的 terminal leaf P/V/F/A 分别为 `617/522/0/95`、`760/683/0/77
 全域 exact-profile 分类 gate 仍为 P/V/F/A=`1/0/0/1`，因为仍有 56 个未决盒；上面只报告由完整覆盖推得的单侧 outer bound。该 toy 结果仍条件于 known-`R`、matrix-normal、固定存储 ellipsoid 与两态模型/支持域；没有 E-chain reference、独立依赖审查或物理 coverage receipt。因此 D04/D06/D11 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 
 **停止规则已触发：**v21→v22 为 `.1781` pp / `.00625`，v22→v23 为 `.6284` pp / `.00625`；两档的 excluded-area gain 均 `<1.0` pp 且 unresolved `m0_hi` 均下降 `<0.01`。按预先冻结的“连续两档联合低收益”规则停止同一 Taylor-tangent B&B 的预算扩容，不启动 v24，也不丢弃这 56 个未决盒。若继续纯 CPU D04 方法工作，需改为独立的界收紧方案并先在固定小盒上与现有 best-of-bounds 做配对比较；不得把继续加节点作为默认路线。candidate-blind E-reference、独立 `R`/依赖来源和有限样本 coverage/review receipts 仍是物理 reference gate，synthetic B&B 不能代替。
+
+### 2026-12-01 D04 固定残差方向 dual-witness 负筛查（合成 CPU）
+
+v23 达到连续两档低收益后，没有继续扩节点，而是在它的 **全部 56 个 unresolved feasible leaves** 上测试另一种残差下界。任取固定非零 `u` 与盒内 design `A`，
+
+```text
+||P_perp(A)y|| >= (|u^T y| - ||y|| ||P_A u||) / ||u||
+||P_A u|| <= ||A^T u|| / sigma_min(A)
+```
+
+以 binary64 中心残差只提出 `u`；接着将其 stored components 固定为 dyadic inputs，用 interval 算术包住 `u^T y`、`A^T u`、`||y||` 与 `sigma_min(A)`。无法证明盒内满秩时，dual 路线弃权，原 box 仍保留。该路线在代码中为 `dual_witness_mode="fixed_center_residual"` 的 opt-in 方法，默认关闭。
+
+新增 [`d04_dual_witness_diagnostic.py`](d04_dual_witness_diagnostic.py) 和[图文报告](d04_dual_witness_unresolved_20261201_v1/README.md)。逐盒 CSV 对齐 v23 的 `source_leaf_id`、box、既有 residual/Q 下界、新 dual 下界和 excluded/abstained 结果；报告含 v23 输入 leaf 文件快照、source/input hashes、图与完整分母。56 个 leaf 中只有 **7** 个证明 dual 路线所需满秩条件，**49** 个弃权；7 个可用盒里没有一个比原 best-of-bounds 更强，新增排除盒数=`0`、新增排除面积=`0/1.056`。图左数出 rank-certified/abstained/stronger/newly-excluded 盒数；图右把原有绿色区域、dual 新增排除面积和仍黄色 unresolved 面积分开。该筛查低于 `1%` feasible-domain 的全域重放实用门槛，故结论为 `NO_GO_FOR_GLOBAL_BNB`，不应把这条路线接入默认评估或启动新全域扫描。
+
+聚焦 `tests/test_optimize_d04_continuous_profile_gap_bound.py` 覆盖公式实现、固定盒内中心/角点 truth containment、opt-in 默认关闭、负控参数拒绝、56 盒分母以及 source/input/artifact hashes。报告的统计/物理范围仍只有固定 synthetic known-`R` Hotelling 区域；它不证明 D04 数据假设、reference、coverage 或生产结果。D04/D06/D11 维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+后续 CPU D04 若继续推进，应提出与当前 projector/Taylor/系数稳定性/dual witness 不同的候选界，先在同一 56 盒集上报告每盒改善和新增排除面积；仅当超过该 `1%` 门槛时再申请一次全域重放。不要重复 v23 节点扩容或把单盒改进外推为 global endpoint。
