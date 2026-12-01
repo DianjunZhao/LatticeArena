@@ -2060,6 +2060,27 @@ B(nu) = [[nu1,nu2],[nu2,nu3]]
 
 若现有 `q_U(T=5)` 定义为 T=5 的 excited/ground 比上界，则还要联合施加 `m_1 <= (1+q_U) w x`；`w` 必须为正，并按同一 T=4 normalization 定义。对固定 `x`，moment-box 变量和 `w` 进入 PSD pencils/该不等式是仿射约束，因此非奇异情形可形成小型 SDP feasibility screen；奇异边界需另作 rank/range 分支。要排除一个 `x` 区间，需对整个 joint moment confidence set 给出 directed infeasibility/dual certificate；在 `x` 轴做分支定界时，所有未排除与秩不明单元都应继续进入 ground-node outer interval。
 
+#### CPU 方法已实现：必要条件的区间分支定界外包
+
+新增 [`f_lane_hausdorff_node_outer.py`](f_lane_hausdorff_node_outer.py)，对 `(x,w)` 盒使用 `mpmath.iv` 向外区间算术。只在某个 `A`、`B`、`xA-B` 的对角元/行列式被证明严格为负，或 `m1-(1+q_U)wx` 被证明严格为正时，才排除整个盒。由 `w<=1` 推出的 `x>=m1_lower/(1+q_U)` 作为安全初始下界。盒预算耗尽时，所有未检查盒都并入 `outer_x_intervals`；输出另报 `budget_exhausted`、已检查数和 terminal-box 分母。奇异 range/recursiveness 条件仍不用于剪枝，所以即使输出集合窄，也只表示**条件外包**，不能声称矩表示存在或物理静态力已认证。
+
+定向测试 [`test_wilson_f_lane_hausdorff_node_outer.py`](../../tests/test_wilson_f_lane_hausdorff_node_outer.py) 为 **8 passed**；再用固定 seed `20261202`、40 组 2–5 点正谱混合做了外包保留 smoke，40/40 的最大节点都留在输出区间。该 smoke 只检查已知合成见证的包含性，不是覆盖率或一般性证明。PR #6 当前全仓 `python -m pytest -q tests` 为 **881 passed in 177.46 s**；另 `py_compile` 与 `git diff --check` 通过。文字诊断如下：
+
+```text
+输入：C4..C7/C4 的 joint outward moment box + q_U(T=5)
+  -> 区间候选盒 (x,w)，x=exp(-U0), 0<w<=1
+  -> 通过必要 Hausdorff PSD 条件与 q_U 联合约束排除有反证的盒
+  -> 盒尺寸达标时保留；预算耗尽时也保留所有未访问盒
+  -> 对剩余 x 投影取并集，分别处理 R=2,3 后得到 U0 与 force 外包
+  -> 仍须接上共同覆盖、matched-Nt、热/mixed 污染和独立链误差账本
+```
+
+合成双态回归取 `(x0,w0)=(0.8,0.7)`、激发态 `(0.3,0.3)`，精确点盒和相应 `q_U(T=5)` 下，已知 `x0=0.8` 被保留在外包 `[0.670,0.835]`；terminal boxes 为 `planned/证明排除/未决=51/28/23`。将 `max_boxes=1` 时外包扩为约 `[0.56,1]`，两个未访问盒都保留，验证预算截断不会缩窄集合。负控 `m=(0.5,0.2,0.1), q_U=0` 最终得到空的条件兼容集，5/5 terminal boxes 有必要条件反证。上述数值全是由测试内双态/不可能矩盒生成的算法自检，**没有读取 Wilson 生产数据，也不是覆盖率、谱污染或力误差测量**；每个结果仍标 `certified=false`、`physical_score=null`。
+
+#### 仍未闭合的理论与生产门
+
+这个 helper 只加速“安全排除”搜索，不是完整 Hausdorff 可行性判定。进一步收紧需要：对非奇异 `(x,w)` 候选加入经验证的 SDP/对偶不可行证书；对秩亏边界实现并测试 range/recursiveness 条件；对每个被排除的整个 joint moment confidence set 证明 uniform infeasibility，不能只测中心值。完整闭合前，所有 rank 不明与数值未决盒继续进入外包。
+
 可审计流程：
 
 ```text
@@ -2071,4 +2092,4 @@ B(nu) = [[nu1,nu2],[nu2,nu3]]
   -> 共同 alpha / matched-Nt / 热态、mixed、归一化、依赖与污染账本 -> primary force gate
 ```
 
-这只是未来可执行的 identified-set 方案，不是本轮实现或数据结果。当前矩输入来自 synthetic caller box；真实 `C4..C7` joint coverage、T=5 q_U 覆盖所有遗漏态、正谱/transfer convention、matched-`N_t` 修正、独立 Markov/gap/TV、热与 mixed contamination 仍缺。除非获得合格源矩阵与授权，不得以新的 moment feasibility screen 重复合成格点并声称 F 通过；静态力仍为 `GROUND_STATE_FORCE_UNCERTIFIED`，C finite-T Creutz lane 不变，双 lane 保持 `NOT_READY/UNCERTIFIED`。
+当前数值仍只来自 synthetic caller box；真实 `C4..C7` joint coverage、T=5 `q_U` 覆盖所有遗漏态、正谱/transfer convention、matched-`N_t` 修正、独立 Markov/gap/TV、热与 mixed contamination 均未解决。不得把 synthetic screen 作为物理测量。静态力仍为 `GROUND_STATE_FORCE_UNCERTIFIED`，C finite-T Creutz lane 不变，双 lane 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。

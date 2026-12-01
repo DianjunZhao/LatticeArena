@@ -1761,3 +1761,20 @@ Y = I + H/12,  ||Y||,||Y_tilde|| <= M
 ```
 
 这只是 canonical→stored / stored→computed transfer 的确定性项；同一 captured RunSpec 上的 Clenshaw、`G` 应用和 backend rounding 仍须另给同时向外的 arithmetic receipt，不能由 `||U†U-I||` 推出 kernel canonicality。逐文件 source/map/kernel identity、完整 link coverage、两方向误差 receipts、现有 160-call 限额及 setup/solve/total cost 需要分开绑定。文字流：`canonical source -> reviewed kernel -> stored links -> H/Y/P4/G application -> final outward operator budget -> same-source 3-arm paired cost/risk`。没有 source-bound 的 `delta_mu` 时，继续使用已有 exact replay 作 stored-input arithmetic screen，不再扩 Q0 时间片或 rhs synthetic patterns。
+
+
+### 2026-12-02 三任务 CPU 续做后的 Optimize 外部输入边界
+
+本工作树更新 Wilson F-lane interval outer helper 后，全仓 `python -m pytest -q tests` **881 passed in 177.46 s**；这是共同代码库的软件回归，不表示 Optimize 数据或 GPU 结果通过。Optimize 对比合同继续为 Trainable-W vs same-budget SLSQP 和 Trainable-W vs fixed degree-4 Chebyshev；bounded block-risk estimand 与已冻结 alpha / `r_star=10/9` 不变。
+
+可继续的本地合成分支已有停止/范围判断：D04 Taylor B&B 已连续两档触发低收益停止，其他独立界在 56 个 unresolved boxes 上未超过 1% 全域 replay 门槛；不再重放同 generator 或加 node budget。D06 shared-reference 与 `f0_box_iut` 的 source-reader、精确 reference-box reducers 已接线；真实 F0 joint coverage、discrepancy 与 candidate-blind E-chain 不能由更多 synthetic boxes 替代。D11 exact stored-input CPU/公开-byte screen已有，不能把输入 residual cap 升格为 canonical kernel uniform bound，也不能从 CPU 结果外推 GPU rounding。
+
+下一位执行者仅在获准且可校验的生产包到位后继续：
+
+```text
+D04: candidate-blind E-chain bytes + ordered IDs -> 同合同 reference fit/window/covariance -> failed denominator + independent coverage/review
+D06: 三臂同配置 paired scores + independent joint positive F0 set/model envelope -> shared-reference robust IUT -> gap/TV + whole-box epsilon_num + cost ledger
+D11: immutable production links + reviewed canonical kernel + all-link SU(3)/operator receipt -> canonical-to-stored-to-computed outward error -> same-RunSpec SLSQP/Chebyshev/W cost comparison
+```
+
+每条路线都要保留 raw bytes、ordered configuration/macroblock/link IDs、exact `RunSpec`/source hashes、failed/abstained denominator 与独立 review。若输入不完整就记录具体缺字段并 abstain；不得用已有 public Q0、summary 或 synthetic diagnostic 补成 Optimize 的生产 denominator。当前三项仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。
