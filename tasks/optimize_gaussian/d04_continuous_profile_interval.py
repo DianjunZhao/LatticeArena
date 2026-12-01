@@ -84,6 +84,152 @@ def _design_interval(ctx: Any, box: tuple[float, float, float, float]) -> Any:
     return ctx.matrix(result)
 
 
+def _feasible_box_center(box: tuple[float, float, float, float]) -> tuple[float, float]:
+    """Choose a deterministic point in the ordered-mass part of a rectangle."""
+    m0_lo, m0_hi, m1_lo, m1_hi = box
+    feasible_m0_hi = min(m0_hi, m1_hi - 0.08)
+    if feasible_m0_hi < m0_lo:
+        raise ValueError("box has no positive-area ordered-mass intersection")
+    m0 = 0.5 * (m0_lo + feasible_m0_hi)
+    feasible_m1_lo = max(m1_lo, m0 + 0.08)
+    if feasible_m1_lo > m1_hi:
+        raise ValueError("box has no feasible ordered-mass center")
+    m1 = 0.5 * (feasible_m1_lo + m1_hi)
+    return float(m0), float(m1)
+
+
+def _design_divided_difference_float(
+    masses: tuple[float, float],
+) -> tuple[np.ndarray, list[tuple[str, int]]]:
+    """Return the same column spaces in a stable two-mass basis.
+
+    For PP channels, columns are ``f(m0)`` and
+    ``(f(m1)-f(m0))/(m1-m0)``. For A4P, the first column is the analytic
+    continuation of ``f(m0)/m0`` at zero and the second is the same divided
+    difference. For positive masses these span the original columns exactly;
+    at ``m0=0`` the continued A4P basis conservatively enlarges the original
+    lower-rank span. ``expm1`` avoids subtracting near-equal exponentials.
+    """
+    m0, m1 = map(float, masses)
+    gap = m1 - m0
+    if not math.isfinite(gap) or gap <= 0.0:
+        raise ValueError("divided-difference basis requires a positive mass gap")
+
+    def phi(value: float) -> float:
+        return 1.0 if value == 0.0 else math.expm1(value) / value
+
+    rows: list[list[float]] = []
+    labels: list[tuple[str, int]] = []
+    for channel in ("PP0", "PP1", "PP2"):
+        for time in range(2, 9):
+            backward_time = 16 - time
+            base = math.exp(-m0 * time) + math.exp(-m0 * backward_time)
+            divided = (
+                -time * math.exp(-m0 * time) * phi(-gap * time)
+                -backward_time * math.exp(-m0 * backward_time)
+                * phi(-gap * backward_time)
+            )
+            rows.append([base, divided])
+            labels.append((channel, time))
+    for time in range(2, 8):
+        backward_time = 16 - time
+        separation = backward_time - time
+        base = (
+            math.exp(-m0 * time) * separation
+            * phi(-m0 * separation)
+        )
+        divided = (
+            -time * math.exp(-m0 * time) * phi(-gap * time)
+            +backward_time * math.exp(-m0 * backward_time)
+            * phi(-gap * backward_time)
+        )
+        rows.append([base, divided])
+        labels.append(("A4P", time))
+
+    matrix = np.zeros((27, 8), dtype=float)
+    for channel_index in range(4):
+        row_start = 7 * channel_index if channel_index < 3 else 21
+        row_count = 7 if channel_index < 3 else 6
+        column_start = 2 * channel_index
+        matrix[row_start:row_start + row_count, column_start:column_start + 2] = (
+            np.asarray(rows[row_start:row_start + row_count], dtype=float)
+        )
+    return matrix, labels
+
+
+def _exprel_derivative_interval(ctx: Any, value: Any, order: int = 0) -> Any:
+    """Enclose derivatives of ``exprel(z)=(exp(z)-1)/z`` for ``z<=0``."""
+    if order not in (0, 1, 2):
+        raise ValueError("exprel derivative order must be 0, 1, or 2")
+    lo, hi = value.a, value.b
+    if bool(hi > 0):
+        raise ValueError("exprel derivative interval must be nonpositive")
+
+    def at(point: Any) -> Any:
+        if bool(point == 0):
+            return ctx.mpf(1) / (order + 1)
+        exponential = ctx.exp(point)
+        if order == 0:
+            return (exponential - 1) / point
+        if order == 1:
+            return (exponential * (point - 1) + 1) / (point * point)
+        return (exponential * (point * point - 2 * point + 2) - 2) / (point ** 3)
+
+    lower = at(lo).a
+    upper = at(hi).b
+    # Each derivative is the positive integral int_0^1 t^order exp(t*z) dt,
+    # hence monotone increasing in z and bounded by its endpoint values.
+    return ctx.mpf([lower, upper])
+
+
+def _design_divided_difference_interval(
+    ctx: Any, box: tuple[float, float, float, float],
+) -> Any:
+    """Outward interval enclosure for the divided-difference design basis."""
+    m0_lo, m0_hi, m1_lo, m1_hi = box
+    feasible_m0_hi = min(m0_hi, m1_hi - 0.08)
+    if feasible_m0_hi < m0_lo:
+        raise ValueError("box has no ordered-mass intersection")
+    gap_lo = max(0.08, m1_lo - m0_hi)
+    gap_hi = m1_hi - m0_lo
+    if gap_hi < gap_lo:
+        raise ValueError("box has no ordered-mass intersection")
+    m0 = ctx.mpf([m0_lo, feasible_m0_hi])
+    gap = ctx.mpf([gap_lo, gap_hi])
+    result = [[ctx.mpf(0) for _ in range(8)] for _ in range(27)]
+
+    def phi(value: Any) -> Any:
+        return _exprel_derivative_interval(ctx, value, 0)
+
+    row = 0
+    for channel in range(3):
+        column = 2 * channel
+        for time in range(2, 9):
+            backward_time = 16 - time
+            forward = ctx.exp(-m0 * time)
+            backward = ctx.exp(-m0 * backward_time)
+            result[row][column] = forward + backward
+            result[row][column + 1] = (
+                -time * forward * phi(-gap * time)
+                - backward_time * backward * phi(-gap * backward_time)
+            )
+            row += 1
+    for time in range(2, 8):
+        backward_time = 16 - time
+        forward = ctx.exp(-m0 * time)
+        backward = ctx.exp(-m0 * backward_time)
+        separation = backward_time - time
+        result[row][6] = (
+            forward * separation * phi(-m0 * separation)
+        )
+        result[row][7] = (
+            -time * forward * phi(-gap * time)
+            + backward_time * backward * phi(-gap * backward_time)
+        )
+        row += 1
+    return ctx.matrix(result)
+
+
 def _mass_derivative_intervals(
     ctx: Any,
     mass_center: float,
@@ -130,6 +276,96 @@ def _mass_derivative_intervals(
     return first, second
 
 
+def _divided_difference_derivative_intervals(
+    ctx: Any,
+    m0_interval: tuple[float, float],
+    gap_interval: tuple[float, float],
+) -> tuple[Any, Any, Any, Any, Any]:
+    """Enclose first and second derivatives in ``(m0, gap)`` coordinates.
+
+    For ``g(m0,gap)=int_0^1 f'(m0+s*gap) ds``, derivatives of order two
+    are bounded by the corresponding suprema of ``f'''`` with weights
+    ``1``, ``1/2`` and ``1/3``. The A4P scaled ground column
+    ``f(m0)/m0=int_0^1 f'(s*m0) ds`` uses the same integral argument.
+    """
+    m0_lo, m0_hi = m0_interval
+    gap_lo, gap_hi = gap_interval
+    m0 = ctx.mpf([m0_lo, m0_hi])
+    gap = ctx.mpf([gap_lo, gap_hi])
+    union_mass = ctx.mpf([m0_lo, m0_hi + gap_hi])
+    first_m0 = ctx.matrix([[ctx.mpf(0) for _ in range(8)] for _ in range(27)])
+    first_gap = ctx.matrix([[ctx.mpf(0) for _ in range(8)] for _ in range(27)])
+    second_m0_m0 = ctx.matrix([[ctx.mpf(0) for _ in range(8)] for _ in range(27)])
+    second_m0_gap = ctx.matrix([[ctx.mpf(0) for _ in range(8)] for _ in range(27)])
+    second_gap_gap = ctx.matrix([[ctx.mpf(0) for _ in range(8)] for _ in range(27)])
+
+    def derivative(terms: tuple[tuple[float, int], ...], mass: Any, order: int) -> Any:
+        value = ctx.mpf(0)
+        for coefficient, time in terms:
+            value += coefficient * ((-time) ** order) * ctx.exp(-mass * time)
+        return value
+
+    def derivative_sup(terms: tuple[tuple[float, int], ...], mass: Any,
+                       order: int) -> Any:
+        return ctx.fabs(derivative(terms, mass, order)).b
+
+    def first_derivative_divided_difference(
+        terms: tuple[tuple[float, int], ...],
+    ) -> Any:
+        value = ctx.mpf(0)
+        for coefficient, time in terms:
+            value += (coefficient * (time ** 2) * ctx.exp(-m0 * time)
+                      * ((ctx.exp(-gap * time) - 1) / (-gap * time)))
+        return value
+
+    def symmetric(radius: Any) -> Any:
+        return ctx.mpf([-radius, radius])
+
+    row = 0
+    for channel in range(4):
+        channel_is_a4p = channel == 3
+        times = range(2, 8) if channel_is_a4p else range(2, 9)
+        column = 2 * channel
+        for time in times:
+            backward_time = 16 - time
+            terms = ((1.0, time),
+                     ((-1.0 if channel_is_a4p else 1.0), backward_time))
+            # Ground column: PP uses f(m0), while A4P uses its analytic
+            # f(m0)/m0 continuation, which removes the exact zero at m0=0.
+            if channel_is_a4p:
+                separation = backward_time - time
+                z = -m0 * separation
+                phi0 = _exprel_derivative_interval(ctx, z, 0)
+                phi1 = _exprel_derivative_interval(ctx, z, 1)
+                phi2 = _exprel_derivative_interval(ctx, z, 2)
+                exp_forward = ctx.exp(-m0 * time)
+                first_m0[row, column] = (
+                    exp_forward * separation * (-time * phi0 - separation * phi1)
+                )
+                second_m0_m0[row, column] = (
+                    exp_forward * separation
+                    * (time * time * phi0
+                       + 2 * time * separation * phi1
+                       + separation * separation * phi2)
+                )
+            else:
+                first_m0[row, column] = derivative(terms, m0, 1)
+                second_m0_m0[row, column] = derivative(terms, m0, 2)
+
+            # Divided-difference column and its derivatives.
+            first_m0[row, column + 1] = first_derivative_divided_difference(terms)
+            first_gap[row, column + 1] = symmetric(
+                derivative_sup(terms, union_mass, 2) / 2
+            )
+            third_sup = derivative_sup(terms, union_mass, 3)
+            second_m0_m0[row, column + 1] = symmetric(third_sup)
+            second_m0_gap[row, column + 1] = symmetric(third_sup / 2)
+            second_gap_gap[row, column + 1] = symmetric(third_sup / 3)
+            row += 1
+
+    return first_m0, first_gap, second_m0_m0, second_m0_gap, second_gap_gap
+
+
 def _frobenius_upper(ctx: Any, matrix: Any) -> Any:
     squared = ctx.mpf(0)
     for row in range(matrix.rows):
@@ -147,6 +383,8 @@ def continuous_profile_box_lower_bound(
     projector_gap_mode: str = "legacy_symmetric_2x",
     column_scale_mode: str = "identity",
     dual_witness_mode: str = "off",
+    basis_mode: str = "original",
+    sigma_bound_mode: str = "inverse_frobenius",
 ) -> dict[str, Any]:
     """Bound the profiled Hotelling Q below for every mass pair in one box.
 
@@ -164,6 +402,13 @@ def continuous_profile_box_lower_bound(
     by interval arithmetic.
     ``dual_witness_mode="fixed_center_residual"`` adds an opt-in direction-
     specific dual residual bound; it is disabled by default.
+    ``basis_mode="state_divided_difference"`` changes each two-state channel
+    basis to a ground-state column and a divided-difference column. For A4P,
+    the ground column is analytically scaled by ``1/m0`` to remove its zero at
+    ``m0=0``; the limiting basis only enlarges the model span at that boundary.
+    ``sigma_bound_mode="inverse_induced_norm"`` also bounds the center Gram
+    inverse through its interval induced 1/∞ norm; the default preserves the
+    prior Frobenius-based singular-value certificate.
     """
     from mpmath.ctx_iv import MPIntervalContext
 
@@ -190,6 +435,10 @@ def continuous_profile_box_lower_bound(
     if (dual_witness_mode == "fixed_center_residual"
             and projector_gap_mode != "taylor_tangent_wedin_1x"):
         raise ValueError("fixed_center_residual requires taylor_tangent_wedin_1x")
+    if basis_mode not in {"original", "state_divided_difference"}:
+        raise ValueError("unsupported basis_mode")
+    if sigma_bound_mode not in {"inverse_frobenius", "inverse_induced_norm"}:
+        raise ValueError("unsupported sigma_bound_mode")
 
     ctx = MPIntervalContext()
     ctx.dps = precision_dps
@@ -216,9 +465,13 @@ def continuous_profile_box_lower_bound(
             "precision_dps": precision_dps,
         }
 
-    center_masses = np.array([(m0_lo + m0_hi) / 2.0,
-                              (m1_lo + m1_hi) / 2.0])
-    center_design, labels = reader._design(center_masses, nstates=2, tmin=2)
+    if basis_mode == "state_divided_difference":
+        center_masses = np.asarray(_feasible_box_center((m0_lo, m0_hi, m1_lo, m1_hi)))
+        center_design, labels = _design_divided_difference_float(tuple(center_masses))
+    else:
+        center_masses = np.array([(m0_lo + m0_hi) / 2.0,
+                                  (m1_lo + m1_hi) / 2.0])
+        center_design, labels = reader._design(center_masses, nstates=2, tmin=2)
     expected_labels = [(channel, time) for channel in ("PP0", "PP1", "PP2")
                        for time in range(2, 9)] + [
                            ("A4P", time) for time in range(2, 8)
@@ -251,12 +504,24 @@ def continuous_profile_box_lower_bound(
         }
 
     inverse_frobenius_sq = ctx.mpf(0)
+    inverse_row_sums = [ctx.mpf(0) for _ in range(8)]
+    inverse_column_sums = [ctx.mpf(0) for _ in range(8)]
     for row in range(8):
         for column in range(8):
             mag_upper = ctx.fabs(gram_inverse[row, column]).b
             inverse_frobenius_sq += mag_upper * mag_upper
+            inverse_row_sums[row] += mag_upper
+            inverse_column_sums[column] += mag_upper
     inverse_frobenius_upper = ctx.sqrt(inverse_frobenius_sq).b
-    sigma_min_lower = (1 / ctx.sqrt(inverse_frobenius_upper)).a
+    inverse_induced_upper = ctx.sqrt(
+        max(inverse_row_sums) * max(inverse_column_sums)
+    ).b
+    inverse_operator_upper = (
+        min(inverse_frobenius_upper, inverse_induced_upper)
+        if sigma_bound_mode == "inverse_induced_norm"
+        else inverse_frobenius_upper
+    )
+    sigma_min_lower = (1 / ctx.sqrt(inverse_operator_upper)).a
 
     mean_vector_iv = ctx.matrix([_exact_binary64(ctx, value)
                                  for value in region.mean])
@@ -274,7 +539,10 @@ def continuous_profile_box_lower_bound(
     residual_lower = ctx.sqrt(residual_lower_sq).a
     center_norm_upper = ctx.sqrt(center_norm_upper_sq).b
 
-    design_box = _design_interval(ctx, (m0_lo, m0_hi, m1_lo, m1_hi))
+    if basis_mode == "state_divided_difference":
+        design_box = _design_divided_difference_interval(ctx, box)
+    else:
+        design_box = _design_interval(ctx, (m0_lo, m0_hi, m1_lo, m1_hi))
     whitened_box = (b_iv * design_box) * scale_iv
     delta_frobenius_sq = ctx.mpf(0)
     for row in range(region.n_features):
@@ -294,9 +562,13 @@ def continuous_profile_box_lower_bound(
         # entry. The point mismatch between the binary64 center design and the
         # interval-evaluated real design is included explicitly.
         m0_center, m1_center = map(float, center_masses)
-        center_model_interval = b_iv * _design_interval(
-            ctx, (m0_center, m0_center, m1_center, m1_center),
-        )
+        center_box = (m0_center, m0_center, m1_center, m1_center)
+        if basis_mode == "state_divided_difference":
+            center_model_interval = b_iv * _design_divided_difference_interval(
+                ctx, center_box,
+            )
+        else:
+            center_model_interval = b_iv * _design_interval(ctx, center_box)
         center_model_interval = center_model_interval * scale_iv
         center_mismatch_upper = _frobenius_upper(
             ctx, center_model_interval - center_iv,
@@ -304,48 +576,99 @@ def continuous_profile_box_lower_bound(
         projector_center = ctx.eye(region.n_features) - (
             center_iv * gram_inverse * center_iv.T
         )
-        half_widths = tuple(
-            float(np.nextafter(max(center - lower, upper - center), math.inf))
-            for center, lower, upper in (
-                (m0_center, m0_lo, m0_hi),
-                (m1_center, m1_lo, m1_hi),
+        if basis_mode == "state_divided_difference":
+            feasible_m0_hi = min(m0_hi, m1_hi - 0.08)
+            m0_interval = (m0_lo, feasible_m0_hi)
+            gap_interval = (max(0.08, m1_lo - m0_hi), m1_hi - m0_lo)
+            center_gap = m1_center - m0_center
+            half_widths = tuple(
+                float(np.nextafter(max(center - lower, upper - center), math.inf))
+                for center, (lower, upper) in zip(
+                    (m0_center, center_gap), (m0_interval, gap_interval),
+                )
             )
-        )
-        mass_centers = (center_masses[0], center_masses[1])
-        mass_intervals = ((m0_lo, m0_hi), (m1_lo, m1_hi))
-        full_terms = []
-        projected_terms = []
-        second_terms = []
-        derivative_norms = []
-        projected_derivative_norms = []
-        second_derivative_norms = []
-        for state in (0, 1):
-            first_design, second_design = _mass_derivative_intervals(
-                ctx, mass_centers[state], mass_intervals[state], state,
+            derivative_designs = _divided_difference_derivative_intervals(
+                ctx, m0_interval, gap_interval,
             )
-            first_whitened = (b_iv * first_design) * scale_iv
-            second_whitened = (b_iv * second_design) * scale_iv
-            first_norm = _frobenius_upper(ctx, first_whitened)
-            projected_first_norm = _frobenius_upper(
-                ctx, projector_center * first_whitened,
+            first_designs = derivative_designs[:2]
+            second_designs = derivative_designs[2:]
+            first_whitened = [(b_iv * matrix) * scale_iv for matrix in first_designs]
+            second_whitened = [(b_iv * matrix) * scale_iv for matrix in second_designs]
+            first_norms = [_frobenius_upper(ctx, matrix) for matrix in first_whitened]
+            projected_first_norms = [
+                _frobenius_upper(ctx, projector_center * matrix)
+                for matrix in first_whitened
+            ]
+            second_norms = [_frobenius_upper(ctx, matrix) for matrix in second_whitened]
+            h0, h1 = map(lambda value: _exact_binary64(ctx, value), half_widths)
+            remainder = (
+                h0 * h0 * second_norms[0] / 2
+                + h0 * h1 * second_norms[1]
+                + h1 * h1 * second_norms[2] / 2
             )
-            second_norm = _frobenius_upper(ctx, second_whitened)
-            half_width = _exact_binary64(ctx, half_widths[state])
-            remainder = half_width * half_width * second_norm / 2
-            full_terms.append(half_width * first_norm + remainder)
-            projected_terms.append(half_width * projected_first_norm + remainder)
-            second_terms.append(remainder)
-            derivative_norms.append(_upper_float(first_norm))
-            projected_derivative_norms.append(_upper_float(projected_first_norm))
-            second_derivative_norms.append(_upper_float(second_norm))
+            full_linear = h0 * first_norms[0] + h1 * first_norms[1]
+            projected_linear = (
+                h0 * projected_first_norms[0]
+                + h1 * projected_first_norms[1]
+            )
+            full_terms = [full_linear + remainder]
+            projected_terms = [projected_linear + remainder]
+            derivative_norms = {
+                "full_first_derivative_frobenius_upper": [
+                    _upper_float(value) for value in first_norms
+                ],
+                "projected_first_derivative_frobenius_upper": [
+                    _upper_float(value) for value in projected_first_norms
+                ],
+                "second_derivative_frobenius_upper": [
+                    _upper_float(value) for value in second_norms
+                ],
+            }
+            second_derivative_norms = derivative_norms[
+                "second_derivative_frobenius_upper"
+            ]
+        else:
+            half_widths = tuple(
+                float(np.nextafter(max(center - lower, upper - center), math.inf))
+                for center, lower, upper in (
+                    (m0_center, m0_lo, m0_hi),
+                    (m1_center, m1_lo, m1_hi),
+                )
+            )
+            mass_centers = (center_masses[0], center_masses[1])
+            mass_intervals = ((m0_lo, m0_hi), (m1_lo, m1_hi))
+            full_terms = []
+            projected_terms = []
+            derivative_norms = []
+            projected_derivative_norms = []
+            second_derivative_norms = []
+            for state in (0, 1):
+                first_design, second_design = _mass_derivative_intervals(
+                    ctx, mass_centers[state], mass_intervals[state], state,
+                )
+                first_whitened = (b_iv * first_design) * scale_iv
+                second_whitened = (b_iv * second_design) * scale_iv
+                first_norm = _frobenius_upper(ctx, first_whitened)
+                projected_first_norm = _frobenius_upper(
+                    ctx, projector_center * first_whitened,
+                )
+                second_norm = _frobenius_upper(ctx, second_whitened)
+                half_width = _exact_binary64(ctx, half_widths[state])
+                remainder = half_width * half_width * second_norm / 2
+                full_terms.append(half_width * first_norm + remainder)
+                projected_terms.append(half_width * projected_first_norm + remainder)
+                derivative_norms.append(_upper_float(first_norm))
+                projected_derivative_norms.append(_upper_float(projected_first_norm))
+                second_derivative_norms.append(_upper_float(second_norm))
+            derivative_norms = {
+                "full_first_derivative_frobenius_upper": derivative_norms,
+                "projected_first_derivative_frobenius_upper": projected_derivative_norms,
+                "second_derivative_frobenius_upper": second_derivative_norms,
+            }
         taylor_delta_upper = center_mismatch_upper + sum(full_terms, ctx.mpf(0))
-        tangent_delta_upper = center_mismatch_upper + sum(
-            projected_terms, ctx.mpf(0),
-        )
+        tangent_delta_upper = center_mismatch_upper + sum(projected_terms, ctx.mpf(0))
         derivative_norms = {
-            "full_first_derivative_frobenius_upper": derivative_norms,
-            "projected_first_derivative_frobenius_upper": projected_derivative_norms,
-            "second_derivative_frobenius_upper": second_derivative_norms,
+            **derivative_norms,
             "center_model_mismatch_frobenius_upper": _upper_float(
                 center_mismatch_upper,
             ),
@@ -515,6 +838,7 @@ def continuous_profile_box_lower_bound(
     return {
         "status": status,
         "box": [m0_lo, m0_hi, m1_lo, m1_hi],
+        "center_masses": [float(value) for value in center_masses],
         "quadratic_lower": q_lower,
         "cutoff_upper": cutoff_upper,
         "delta_design_frobenius_upper": _upper_float(delta_upper),
@@ -527,6 +851,9 @@ def continuous_profile_box_lower_bound(
         ),
         "taylor_derivative_norms": derivative_norms,
         "center_design_sigma_min_lower": _lower_float(sigma_min_lower),
+        "center_gram_inverse_frobenius_upper": _upper_float(inverse_frobenius_upper),
+        "center_gram_inverse_induced_upper": _upper_float(inverse_induced_upper),
+        "sigma_bound_mode": sigma_bound_mode,
         "projector_difference_upper": _upper_float(projector_error_upper),
         "center_residual_norm_lower": _lower_float(residual_lower),
         "center_vector_norm_upper": _upper_float(center_norm_upper),
@@ -586,6 +913,7 @@ def continuous_profile_box_lower_bound(
         "full_rank_certified_for_box": full_rank_certified,
         "projector_gap_mode": projector_gap_mode,
         "column_scale_mode": column_scale_mode,
+        "basis_mode": basis_mode,
         "dual_witness_mode": dual_witness_mode,
         "dual_witness_used": dual_witness_used,
         "column_scales": [float(value) for value in column_scales],

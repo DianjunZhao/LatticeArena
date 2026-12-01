@@ -1437,3 +1437,13 @@ v23 达到连续两档低收益后，没有继续扩节点，而是在它的 **�
 聚焦 `tests/test_optimize_d04_continuous_profile_gap_bound.py` 覆盖公式实现、固定盒内中心/角点 truth containment、opt-in 默认关闭、负控参数拒绝、56 盒分母以及 source/input/artifact hashes。报告的统计/物理范围仍只有固定 synthetic known-`R` Hotelling 区域；它不证明 D04 数据假设、reference、coverage 或生产结果。D04/D06/D11 维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 
 后续 CPU D04 若继续推进，应提出与当前 projector/Taylor/系数稳定性/dual witness 不同的候选界，先在同一 56 盒集上报告每盒改善和新增排除面积；仅当超过该 `1%` 门槛时再申请一次全域重放。不要重复 v23 节点扩容或把单盒改进外推为 global endpoint。
+
+### 2026-12-01 D04 divided-difference 基底与 induced-norm 奇异值界（阴性 CPU 筛查）
+
+继续在 v23 的全部 **56 个 unresolved leaves** 上测试一条与 dual witness 不同的界收紧路线：每个 PP 通道将两态列 `(f(m0), f(m1))` 改写成 `(f(m0), [f(m1)-f(m0)]/(m1-m0))`，对正质量间隔这是精确可逆的基底变换，不改变 profile 子空间；A4P 的第一列另用解析延拓 `f(m0)/m0`，在 `m0=0` 扩张模型空间，故只会降低残差、对排除下界保守。`exprel(z)=(exp(z)-1)/z` 的区间端点界避免近简并质量下直接相减。中心 Gram 逆范数再比较 Frobenius 界与 `sqrt(||G^-1||_1 ||G^-1||_infinity)`，取更小的可证上界。
+
+可复现 runner 为 [`d04_divided_difference_diagnostic.py`](d04_divided_difference_diagnostic.py)，逐盒对照、输入/源代码快照、source/input/artifact SHA256、summary 和图在[报告目录](d04_divided_difference_unresolved_20261201_v2/README.md)。图左显示 rank gate：56 盒中 **1** 盒认证满秩、**55** 盒弃权；图右面积条显示 v23 已排除 `41.9789%`、仍未决 `58.0211%`，新基底新增排除为 **0**。逐盒更强下界 `0/56`，计算失败 `0`，新增排除面积 `0/1.056`，即完整可行域的 `0%`；低于预先冻结的 `1%` 全域重放门槛，状态 `NO_GO_FOR_GLOBAL_BNB`。早期仅使用 Frobenius 奇异值界的 v1 探索目录保留为本地历史快照；可提交、作为当前最终阴性结论引用的是使用 induced-norm 界的 v2。
+
+聚焦 D04 连续 profile 测试包含基底子空间等价与 `m0=0` 扩张检查、奇异值下界不越过直接 SVD、原始基底的中心/盒内点 profile containment、报告分母和哈希完整性；v2 图已目视复核。提交前全仓 CPU 测试 **776 passed in 155.52 s**，`py_compile`、`git diff --check`、source hashes **5/5**、input hashes **2/2**、artifact hashes **12/12** 均通过。此算术诊断仍仅针对固定 synthetic known-`R` Hotelling 区域，不验证 D04 的真实参考、独立依赖、有限样本 coverage 或物理质量端点，故 D04/D06/D11 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+后续只接受尚未尝试的独立界方案，并先在相同 56 盒集上给出逐盒下界增益、rank-abstention 分母与新增排除面积；若不超过完整域 `1%`，停止该候选而不重放 B&B。已尝试并为阴性的候选包括 projector/Taylor、系数扰动稳定性、固定方向 dual witness、divided-difference 基底及 induced-norm 奇异值界；不得再以这些变体为由启动 v24 或宣称 exact profile endpoint。真实 D04 reference 与依赖/coverage 收据仍需独立来源，CPU toy 不能代替。

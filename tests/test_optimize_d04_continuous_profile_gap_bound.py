@@ -10,7 +10,11 @@ from tasks.optimize_gaussian.d04_continuous_profile_taylor_diagnostic import (
     build as build_taylor_bnb,
 )
 from tasks.optimize_gaussian.d04_dual_witness_diagnostic import build as build_dual_witness
+from tasks.optimize_gaussian.d04_divided_difference_diagnostic import (
+    build as build_divided_difference,
+)
 from tasks.optimize_gaussian.d04_continuous_profile_interval import (
+    _design_divided_difference_float,
     continuous_profile_box_lower_bound,
     synthetic_profile_region,
 )
@@ -48,6 +52,14 @@ def test_projector_gap_mode_rejects_unknown_route():
         continuous_profile_box_lower_bound(
             region, (0.5995, 0.6005, 0.8995, 0.9005),
             dual_witness_mode="guess",
+        )
+    with pytest.raises(ValueError, match="unsupported basis_mode"):
+        continuous_profile_box_lower_bound(
+            region, (0.5995, 0.6005, 0.8995, 0.9005), basis_mode="guess",
+        )
+    with pytest.raises(ValueError, match="unsupported sigma_bound_mode"):
+        continuous_profile_box_lower_bound(
+            region, (0.5995, 0.6005, 0.8995, 0.9005), sigma_bound_mode="guess",
         )
     with pytest.raises(ValueError, match="requires taylor_tangent_wedin_1x"):
         continuous_profile_box_lower_bound(
@@ -142,6 +154,66 @@ def test_center_unit_column_scaling_tightens_local_certificate_without_changing_
             assert scaled["quadratic_lower"] <= q_value
 
 
+def test_divided_difference_basis_preserves_span_and_regularizes_small_mass_pair():
+    for masses in ((0.001, 0.081), (0.30, 0.38), (0.40, 0.80)):
+        original, original_labels = reader._design(np.asarray(masses), 2, 2)
+        divided, divided_labels = _design_divided_difference_float(masses)
+        assert divided_labels == original_labels
+        rank = np.linalg.matrix_rank(original)
+        q_original = np.linalg.qr(original)[0][:, :rank]
+        q_divided = np.linalg.qr(divided)[0][:, :rank]
+        assert np.linalg.norm(q_original @ q_original.T - q_divided @ q_divided.T, ord=2) < 1e-9
+    original, _ = reader._design(np.array([0.001, 0.081]), 2, 2)
+    divided, _ = _design_divided_difference_float((0.001, 0.081))
+    assert np.linalg.cond(divided) < np.linalg.cond(original) / 10
+
+    # At exactly m0=0 the original A4P ground column vanishes. The analytic
+    # f(m0)/m0 limit adds a direction, while the old columns remain contained.
+    original_zero, _ = reader._design(np.array([0.0, 0.08]), 2, 2)
+    divided_zero, _ = _design_divided_difference_float((0.0, 0.08))
+    q_zero = np.linalg.qr(divided_zero)[0][:, :np.linalg.matrix_rank(divided_zero)]
+    missing = (np.eye(27) - q_zero @ q_zero.T) @ original_zero
+    assert np.linalg.norm(missing, ord=2) < 1e-10
+
+
+def test_inverse_induced_sigma_bound_and_divided_difference_box_contain_profile_values():
+    region, _ = synthetic_profile_region()
+    box = (0.30, 0.301, 0.38, 0.381)
+    base = continuous_profile_box_lower_bound(
+        region, box, precision_dps=45,
+        projector_gap_mode="taylor_tangent_wedin_1x",
+        column_scale_mode="center_unit_norm",
+        basis_mode="state_divided_difference",
+    )
+    induced = continuous_profile_box_lower_bound(
+        region, box, precision_dps=45,
+        projector_gap_mode="taylor_tangent_wedin_1x",
+        column_scale_mode="center_unit_norm",
+        basis_mode="state_divided_difference",
+        sigma_bound_mode="inverse_induced_norm",
+    )
+    assert induced["sigma_bound_mode"] == "inverse_induced_norm"
+    assert induced["center_design_sigma_min_lower"] >= base["center_design_sigma_min_lower"]
+    design, _ = _design_divided_difference_float(tuple(induced["center_masses"]))
+    lower = np.linalg.cholesky(region.feature_scatter)
+    center = np.linalg.solve(lower, design)
+    center /= np.linalg.norm(center, axis=0)
+    assert induced["center_design_sigma_min_lower"] <= np.linalg.svd(
+        center, compute_uv=False,
+    )[-1]
+
+    # Compare the certified lower bound against direct original-basis fits.
+    whitened_mean = np.linalg.solve(lower, region.mean)
+    for m0 in (box[0], 0.5 * (box[0] + box[1]), box[1]):
+        for m1 in (box[2], 0.5 * (box[2] + box[3]), box[3]):
+            if m1 < m0 + 0.08:
+                continue
+            original, _ = reader._design(np.array([m0, m1]), 2, 2)
+            whitened = np.linalg.solve(lower, original)
+            amplitudes, *_ = np.linalg.lstsq(whitened, whitened_mean, rcond=None)
+            assert induced["quadratic_lower"] <= region.statistic(original @ amplitudes)
+
+
 def test_tighter_gap_report_hashes_and_retains_global_abstention(tmp_path):
     output = build(tmp_path / "d04-gap-report")
     source_hashes = json.loads((output / "source_hashes.json").read_text())
@@ -221,4 +293,33 @@ def test_dual_witness_screen_records_negative_result_and_full_denominators(tmp_p
     for relative, expected in artifacts.items():
         assert hashlib.sha256((output / relative).read_bytes()).hexdigest() == expected
     assert (output / "dual_witness_unresolved_screen.png").is_file()
+    assert len((output / "unresolved_leaf_comparison.csv").read_text().splitlines()) == 57
+
+
+def test_divided_difference_screen_records_negative_result_and_hashes(tmp_path):
+    output = tmp_path / "d04-divided-difference"
+    summary = build_divided_difference(output)
+    assert summary["schema"] == "optimize-d04-divided-difference-unresolved-screen-v2"
+    assert summary["status"] == "NO_GO_FOR_GLOBAL_BNB"
+    assert summary["boxes"] == {
+        "planned": 56,
+        "rank_certified": 1,
+        "rank_abstained": 55,
+        "failed": 0,
+        "stronger_than_existing": 0,
+        "newly_excluded": 0,
+    }
+    assert summary["newly_excluded_area"] == 0.0
+    assert summary["newly_excluded_domain_fraction"] == 0.0
+    assert summary["sigma_bound_mode"] == "inverse_induced_norm"
+    protocol = json.loads((output / "protocol.json").read_text())
+    assert protocol["schema"] == "optimize-d04-divided-difference-unresolved-protocol-v2"
+    for group in ("source_hashes", "input_hashes"):
+        for record in protocol[group].values():
+            assert hashlib.sha256((ROOT / record["path"]).read_bytes()).hexdigest() == record["sha256"]
+            assert hashlib.sha256((output / record["snapshot"]).read_bytes()).hexdigest() == record["sha256"]
+    artifacts = json.loads((output / "artifact_hashes.json").read_text())
+    for relative, expected in artifacts.items():
+        assert hashlib.sha256((output / relative).read_bytes()).hexdigest() == expected
+    assert (output / "divided_difference_unresolved_screen.png").is_file()
     assert len((output / "unresolved_leaf_comparison.csv").read_text().splitlines()) == 57

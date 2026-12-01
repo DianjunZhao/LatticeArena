@@ -1,0 +1,28 @@
+{
+  "baseline_excluded_area": 0.4432968749999998,
+  "baseline_unresolved_area": 0.6127031250000001,
+  "boxes": {
+    "failed": 0,
+    "newly_excluded": 0,
+    "planned": 56,
+    "rank_abstained": 55,
+    "rank_certified": 1,
+    "stronger_than_existing": 0
+  },
+  "domain_area": 1.056,
+  "errors": [],
+  "global_profile_status": "CONTINUOUS_DOMAIN_COVERED_WITH_UNRESOLVED_BOXES",
+  "inputs": "all unresolved feasible leaves from fixed synthetic v23 report; no production or sealed data",
+  "maximum_quadratic_lower_gain": 0.0,
+  "method": "per-channel divided-difference basis with analytic A4P f(m0)/m0 limit, Taylor-tangent enclosure, and min(inverse Frobenius, induced 1/inf) center-Gram norm upper bound",
+  "minimum_newly_excluded_fraction_to_justify_global_replay": 0.01,
+  "newly_excluded_area": 0,
+  "newly_excluded_domain_fraction": 0.0,
+  "physical_score": null,
+  "physical_status": "NOT_READY/UNCERTIFIED",
+  "remaining_unresolved_area": 0.6127031250000001,
+  "schema": "optimize-d04-divided-difference-unresolved-screen-v2",
+  "sealed_inputs": "closed",
+  "sigma_bound_mode": "inverse_induced_norm",
+  "status": "NO_GO_FOR_GLOBAL_BNB"
+}
