@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 import shutil
+from collections.abc import Mapping
 from numbers import Real
 from pathlib import Path
 
@@ -112,6 +113,85 @@ def markov_gap_radius_after_initial_tv(
     return radius, stationary_alpha
 
 
+def _per_block_tv_mean_shift(
+    receipt: object,
+    *,
+    planned_block_ids: object,
+    planned_blocks: int,
+    burn_in_blocks: int,
+) -> dict:
+    """Validate a caller receipt shape and bound the finite-plan mean shift.
+
+    This opt-in path is deliberately separate from the scalar TV cost used to
+    transfer the Markov tail event. It only uses per-block marginal bounds to
+    bound ``N^-1 sum_i E[f_i]``; it does not establish the joint path-TV event
+    bound or authenticate the receipt issuer.
+    """
+    if not isinstance(receipt, Mapping):
+        raise ValueError("per_block_tv_receipt must be a mapping")
+    required = {
+        "schema", "scope", "target_law_id", "burn_in_blocks",
+        "ordered_block_ids", "tv_upper_bounds", "bound_source_sha256",
+        "receipt_sha256",
+    }
+    if set(receipt) != required:
+        raise ValueError("per_block_tv_receipt fields do not match the v1 schema")
+    if receipt.get("schema") != "pion.per-block-tv-mean-shift.v1":
+        raise ValueError("unsupported per-block TV receipt schema")
+    if receipt.get("scope") != "each_scored_block_marginal":
+        raise ValueError("per-block TV receipt must bound each scored-block marginal")
+    target_law_id = receipt.get("target_law_id")
+    if not isinstance(target_law_id, str) or not target_law_id.strip():
+        raise ValueError("per-block TV receipt needs a nonempty target_law_id")
+    receipt_burn_in = receipt.get("burn_in_blocks")
+    if (isinstance(receipt_burn_in, bool) or not isinstance(receipt_burn_in, int)
+            or receipt_burn_in != burn_in_blocks):
+        raise ValueError("per-block TV receipt burn-in must match the LCB contract")
+
+    ids = receipt.get("ordered_block_ids")
+    requested_ids = planned_block_ids
+    if (not isinstance(ids, (list, tuple)) or len(ids) != planned_blocks
+            or not all(isinstance(item, str) and item for item in ids)
+            or len(set(ids)) != len(ids)):
+        raise ValueError("per-block TV receipt needs unique ordered block IDs")
+    if (not isinstance(requested_ids, (list, tuple))
+            or list(requested_ids) != list(ids)):
+        raise ValueError("planned_block_ids must exactly match TV receipt order")
+
+    bounds = receipt.get("tv_upper_bounds")
+    if not isinstance(bounds, (list, tuple)) or len(bounds) != planned_blocks:
+        raise ValueError("tv_upper_bounds must match the full planned block set")
+    if any(not _finite_real(value) or not 0 <= float(value) <= 1 for value in bounds):
+        raise ValueError("tv_upper_bounds must be finite values in [0, 1]")
+
+    def is_sha256(value: object) -> bool:
+        return (isinstance(value, str) and len(value) == 64
+                and all(char in "0123456789abcdef" for char in value))
+
+    if not is_sha256(receipt.get("bound_source_sha256")):
+        raise ValueError("bound_source_sha256 must be lowercase SHA-256 hex")
+    if not is_sha256(receipt.get("receipt_sha256")):
+        raise ValueError("receipt_sha256 must be lowercase SHA-256 hex")
+    numeric_bounds = [float(value) for value in bounds]
+    # Scores lie in [-1,1], hence each score function has oscillation <=2.
+    # This is a finite-plan mean correction only; stationary tail transfer
+    # continues to use the separately supplied scalar initial-law bound.
+    penalty = 2.0 * math.fsum(numeric_bounds) / planned_blocks
+    return {
+        "mode": "per_block_marginal_tv_opt_in_v1",
+        "ordered_block_ids": list(ids),
+        "tv_upper_bounds": numeric_bounds,
+        "mean_tv_bound": math.fsum(numeric_bounds) / planned_blocks,
+        "score_oscillation_upper_bound": 2.0,
+        "mean_shift_penalty": penalty,
+        "target_law_id": target_law_id,
+        "burn_in_blocks": burn_in_blocks,
+        "bound_source_sha256": receipt["bound_source_sha256"],
+        "receipt_sha256": receipt["receipt_sha256"],
+        "receipt_validation": "field/shape/hash-format checked only; issuer and derivation unauthenticated",
+    }
+
+
 def _validate_alpha_allocation(*, alpha_score: float, alpha_anchor: float,
                                alpha_total: float) -> None:
     if not _finite_real(alpha_score) or not 0 < alpha_score < 1:
@@ -137,15 +217,20 @@ def conditional_block_risk_markov_lcb(
     relative_anchor_bound_B_over_R: float,
     burn_in_blocks: int,
     initial_law_tv_bound: float,
+    per_block_tv_receipt: object | None = None,
+    planned_block_ids: object | None = None,
 ) -> dict:
     """Compute a conditional Markov-chain LCB over the full planned block set.
 
     This is a math helper only. A valid lower bound on the *block-chain* pseudo
     spectral gap and every theorem condition must be supplied by the caller.
     The same frozen score function must be applied to every scored block.
-    The initial-law TV bound is per comparison after ``burn_in_blocks``; it
-    pays both a familywise probability cost and a conservative 2*TV shift in
-    the finite-plan score mean. Failed blocks stay in planned N and receive
+    The scalar initial-law TV bound is per comparison after burn-in and always
+    pays the familywise event-probability cost. By default it also gives the
+    conservative 2*TV finite-plan mean shift. An optional shape-checked,
+    block-ID-bound receipt can replace only that mean-shift term with
+    ``2/N * sum_i delta_i``; it does not alter the event-probability budget.
+    Failed blocks stay in planned N and receive
     score -1. An all-failed comparison abstains. No physical score is emitted.
     """
     import numpy as np
@@ -179,6 +264,21 @@ def conditional_block_risk_markov_lcb(
         raise ValueError("initial_law_tv_bound must be finite and in [0, 1]")
 
     planned = int(differences.size)
+    if per_block_tv_receipt is None:
+        if planned_block_ids is not None:
+            raise ValueError("planned_block_ids requires a per_block_tv_receipt")
+        finite_plan_tv = {
+            "mode": "scalar_uniform_tv_fallback",
+            "mean_shift_penalty": 2.0 * float(initial_law_tv_bound),
+            "receipt_validation": "not_applicable",
+        }
+    else:
+        finite_plan_tv = _per_block_tv_mean_shift(
+            per_block_tv_receipt,
+            planned_block_ids=planned_block_ids,
+            planned_blocks=planned,
+            burn_in_blocks=burn_in_blocks,
+        )
     valid_count = int(valid.sum())
     failed_count = planned - valid_count
     radius, stationary_alpha = markov_gap_radius_after_initial_tv(
@@ -190,7 +290,7 @@ def conditional_block_risk_markov_lcb(
     )
     planned_mean = float(scores.mean())
     anchor_penalty = 2.0 * float(relative_anchor_bound_B_over_R)
-    initial_law_mean_penalty = 2.0 * float(initial_law_tv_bound)
+    initial_law_mean_penalty = float(finite_plan_tv["mean_shift_penalty"])
     denominators = {
         "planned_blocks": planned,
         "valid_blocks": valid_count,
@@ -228,13 +328,14 @@ def conditional_block_risk_markov_lcb(
         "planned_block_mean": planned_mean,
         "relative_anchor_bound_B_over_R": float(relative_anchor_bound_B_over_R),
         "anchor_penalty": anchor_penalty,
+        "finite_plan_tv_mean_shift": finite_plan_tv,
         "assumptions": [
             "the predeclared block chain is homogeneous and satisfies the corrected theorem conditions with a stationary law",
             "the same fixed, predeclared bounded score function is applied to every block-chain state",
             "gamma_ps_lower is a valid auditable lower bound for that block chain",
             "the theorem's range/variance bounds apply to all planned coded scores in [-1, 1]",
             "after the declared burn-in, each comparison's initial block-state law is within the supplied TV bound of stationarity; TV contraction preserves this for later scored blocks",
-            "the finite-plan score mean is within 2*TV of the stationary mean because scores lie in [-1, 1]",
+            "the finite-plan mean shift uses 2*TV uniformly by default or 2/N*sum_i delta_i under a matching per-block marginal receipt; this does not reduce the tail-event TV charge",
             "the score concentration bound is valid conditional on a frozen anchor, or a valid joint bound accounts for any score-anchor dependence",
             "the supplied anchor bound has coverage at least 1-alpha_anchor",
             "|y_candidate-y_reference| <= score_scale_R for the squared-error correction",

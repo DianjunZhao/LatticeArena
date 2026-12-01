@@ -1529,4 +1529,23 @@ captured source bytes + ordered config/block IDs + arrays/mask + frozen schedule
   -> scalar-anchor 旧路线保持原 independence/conditional gate；IUT 不能替代它
 ```
 
-本轮只补齐理论合同和下一步输入形状，没有新增 synthetic 结果或修改 TV reducer。可执行的后续 CPU 工作是给逐 block `delta_i` reducer/receipt 增加独立、版本化 opt-in，并保留当前 scalar TV 路径作为保守默认；在没有有效的逐块 TV 来源前不得用理论收紧替代 `2*TV`。PR #5 当前全套测试仍以已有代码基线 **439 passed** 为最近软件证据，本节是推导与 TODO 更新，未运行新测试；Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+截至该节形成时，只补齐理论合同和下一步输入形状，没有修改 reducer；当时计划的逐 block `delta_i` opt-in 已在下节实现。scalar TV 路径仍是默认，且没有真实逐块来源前不得把 synthetic receipt 当作可用校准。该节形成时 PR #5 最近全套回归为 **439 passed**；当前更新后的全套回归另记于下节。Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+
+### 2026-12-02 逐 scored-block TV 均值偏移的 opt-in reducer
+
+新增 `conditional_block_risk_markov_lcb(..., per_block_tv_receipt=..., planned_block_ids=...)`。旧 scalar 路径保持默认；若显式传入 v1 receipt，则只将有限计划均值偏移从 `2*delta_initial` 换为 `2/N * sum_i delta_i`。事件概率转移仍按现有 `family * initial_law_tv_bound` 扣 alpha；逐块边际 TV receipt **不**允许缩小这个 joint/path event 账。失败 block 仍留在全计划 `N` 和有序 ID 中，分数按原规则编码，不能从序列中丢弃。
+
+opt-in receipt 固定字段包括 schema/scope、target-law ID、burn-in、ordered block IDs、覆盖完整 planned set 的 `tv_upper_bounds`、bound-source SHA-256 与 receipt SHA-256。代码核对字段、长度、唯一 ID、顺序、burn-in、范围和 hash 格式；它不认证 issuer、source bytes、上界推导或 reviewer。必须由外部 source-specific reader 从同一不可变 snapshot 产出并独立审阅，不能把这段校验当授权证明。若 bounds 依赖已观察 scored path，或只对成功 blocks 有值，必须拒绝使用/abstain。
+
+文字诊断（synthetic receipt only）：
+
+```text
+planned IDs: [b1,b2,b3,b4]，valid/failed = 3/1
+per-block marginal TV upper bounds: [.005,.003,.001,.002]
+mean-shift = 2/4 * sum(delta_i) = .0055
+scalar event transfer = F*delta_initial = 2*.005 = .01
+stationary score alpha = .04-.01 = .03  (unchanged by the mean-shift refinement)
+```
+
+测试 [`test_pion_per_block_tv_mean_shift.py`](../../tests/test_pion_per_block_tv_mean_shift.py) 与既有 Markov helper 测试共 **28 passed**；PR #5 当前全仓 `python -m pytest -q tests` 为 **448 passed in 9.67 s**，另单独运行 `py_compile` 和 `git diff --check`。测试涵盖 scalar 默认兼容、逐块均值数值、失败 block 分母、重排 ID、错配 burn-in、缺失 bounds 和无效 hash 拒绝。receipt 中的 hash 是格式占位值，所有测试均为软件/公式演示，没有 Pion chain 数据，也没有估计任何 `delta_i`。真实 source-bound block law receipt、独立 gap/TV、anchor/reference/C/R、production evidence adapter 仍未完成；Pion 继续 `NOT_READY/UNCERTIFIED`、物理分母不变、`physical_score=null`、sealed inputs closed。
