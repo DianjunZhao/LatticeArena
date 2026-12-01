@@ -5,6 +5,7 @@ import pytest
 from tasks.wilson_loop.c_lane_finite_precision_support import (
     CORNER_LENGTHS,
     factor_polar_su3_distance,
+    rectangle_canonical_transfer_bound,
     rectangle_path_error_bound,
     signed_log_shift_bound,
     transfer_mean_box_to_canonical,
@@ -59,6 +60,70 @@ def test_telescoping_path_bound_is_monotone_in_length_and_arithmetic_error():
         long["factor_only_error_upper"] + 1e-12,
     )
     assert with_arithmetic["computed_trace_support"][0] < long["computed_trace_support"][0]
+
+
+def test_canonical_transfer_bound_is_outward_and_exact_at_zero_error():
+    zero = rectangle_canonical_transfer_bound(
+        gram_defect=0.0, determinant_phase=0.0,
+        canonical_factor_error=0.0, factor_count=18,
+        loop_arithmetic_error=0.0,
+    )
+    assert zero["total_error_upper"] == 0.0
+    assert zero["computed_trace_support"][0] < -0.5
+    assert zero["computed_trace_support"][1] > 1.0
+
+    short = rectangle_canonical_transfer_bound(
+        gram_defect=1e-10, determinant_phase=0.0,
+        canonical_factor_error=0.0, factor_count=14,
+        loop_arithmetic_error=1e-12,
+    )
+    long = rectangle_canonical_transfer_bound(
+        gram_defect=1e-10, determinant_phase=0.0,
+        canonical_factor_error=0.0, factor_count=18,
+        loop_arithmetic_error=1e-12,
+    )
+    assert short["total_error_upper"] < long["total_error_upper"]
+    assert short["computed_trace_support"][0] > long["computed_trace_support"][0]
+
+
+def test_canonical_transfer_includes_determinant_phase_and_canonical_map_error():
+    phase_only = rectangle_canonical_transfer_bound(
+        gram_defect=0.0, determinant_phase=1e-6,
+        canonical_factor_error=0.0, factor_count=1,
+        loop_arithmetic_error=0.0,
+    )
+    map_only = rectangle_canonical_transfer_bound(
+        gram_defect=0.0, determinant_phase=0.0,
+        canonical_factor_error=1e-6, factor_count=1,
+        loop_arithmetic_error=0.0,
+    )
+    assert phase_only["phase_distance_upper"] > 0.0
+    assert phase_only["total_error_upper"] > 0.0
+    assert map_only["polar_to_canonical_factor_error_upper"] == 1e-6
+    assert map_only["total_error_upper"] > 1e-6
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"gram_defect": 1.0},
+        {"determinant_phase": math.pi + 1e-8},
+        {"canonical_factor_error": -1e-8},
+        {"loop_arithmetic_error": -1e-8},
+        {"factor_count": 0},
+    ],
+)
+def test_canonical_transfer_rejects_invalid_receipt_values(kwargs):
+    values = {
+        "gram_defect": 0.0,
+        "determinant_phase": 0.0,
+        "canonical_factor_error": 0.0,
+        "factor_count": 18,
+        "loop_arithmetic_error": 0.0,
+    }
+    values.update(kwargs)
+    with pytest.raises(ValueError):
+        rectangle_canonical_transfer_bound(**values)
 
 
 def test_deterministic_mean_box_transfer_keeps_same_event_and_requires_positive_lcb():

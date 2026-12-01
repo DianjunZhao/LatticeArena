@@ -43,10 +43,15 @@ from tasks.wilson_loop.spectral_q_bound_reader import (
     UNITS as Q_SUPPORT_UNITS,
 )
 from tasks.wilson_loop.c_lane_snapshot_reader import (
+    CANONICAL_SUMMARY_SCHEMA as C_CANONICAL_SUMMARY_SCHEMA,
     MANIFEST_SCHEMA as C_MANIFEST_SCHEMA,
     MEASUREMENT_SCHEMA as C_MEASUREMENT_SCHEMA,
     SUMMARY_SCHEMA as C_SUMMARY_SCHEMA,
     apply_wilson_creutz_snapshot_gate,
+)
+from tasks.wilson_loop.c_lane_finite_precision_support import (
+    CORNER_LENGTHS,
+    rectangle_canonical_transfer_bound,
 )
 from tasks.wilson_loop.c_lane_open_development_diagnostic import (
     BLOCK_LENGTHS,
@@ -194,7 +199,8 @@ def _creutz_fixture(*, split="C-calibration-open", halfwidth=0.01):
 
 
 def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_delta=0.0,
-                            summary_seed_base=None):
+                            summary_seed_base=None, legacy_summary=False,
+                            finite_precision_mutation=None):
     envelope, receipt, _summary, _hashes = _creutz_fixture(split=split)
     protocol = selected_protocol()
     c_lane = protocol["finite_T_Creutz"]
@@ -236,15 +242,95 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
     )
     measurement_bytes = npz_stream.getvalue()
     seed_base = protocol["finite_T_Creutz"]["bootstrap_seed_base"]
-    analyzed = analyze_creutz_values(stout, seed_base=seed_base)
+    common_bytes = b"synthetic C dependence, coverage, review, and authorization receipts"
+    map_bytes = json.dumps({
+        "protocol_id": protocol["protocol_id"],
+        "finite_T_Creutz": c_lane,
+        "lane_contract": json.loads(CONTRACT_PATH.read_text())["lanes"]["finite_T_Creutz"],
+    }, sort_keys=True, separators=(",", ":")).encode()
+    hashes = {
+        "manifest": hashlib.sha256(manifest_bytes).hexdigest(),
+        "loop_map": hashlib.sha256(map_bytes).hexdigest(),
+        "loop_measurements": hashlib.sha256(measurement_bytes).hexdigest(),
+        "dependence_receipt": hashlib.sha256(common_bytes).hexdigest(),
+        "coverage_calibration_receipt": hashlib.sha256(common_bytes).hexdigest(),
+        "review_receipt": hashlib.sha256(common_bytes).hexdigest(),
+        "authorization_receipt": hashlib.sha256(common_bytes).hexdigest(),
+    }
+    loop_arithmetic = {name: 1e-12 for name in CORNER_LENGTHS}
+    finite_precision_receipt = {
+        "schema": "wilson-c-canonical-factor-error-receipt-v1",
+        "target_semantics": "canonical_spatial_stout",
+        "manifest_sha256": hashes["manifest"],
+        "loop_measurements_sha256": hashes["loop_measurements"],
+        "loop_map_sha256": hashes["loop_map"],
+        "kernel_id": c_lane["kernel_id"],
+        "gram_defect_upper": 0.0,
+        "determinant_phase_upper_radian": 0.0,
+        "polar_to_canonical_factor_error_upper": 1e-10,
+        "loop_arithmetic_error_upper_by_corner": loop_arithmetic,
+        "analysis_arithmetic_error_upper": 1e-12,
+        "reader_sha256": hashlib.sha256(
+            Path("tasks/wilson_loop/c_lane_snapshot_reader.py").read_bytes()
+        ).hexdigest(),
+        "analyzer_sha256": hashlib.sha256(
+            Path("tasks/wilson_loop/c_lane_open_development_diagnostic.py").read_bytes()
+        ).hexdigest(),
+        "review_receipt_sha256": hashes["review_receipt"],
+        "review_status": "independently_reviewed",
+        "review_scope": (
+            "uniform_over_every_factor_configuration_orientation_and_corner; "
+            "includes_canonical_kernel_factor_error_loop_arithmetic_and_bootstrap_analysis_arithmetic"
+        ),
+    }
+    if finite_precision_mutation:
+        finite_precision_receipt.update(finite_precision_mutation)
+    pointwise_error = {
+        name: rectangle_canonical_transfer_bound(
+            gram_defect=finite_precision_receipt["gram_defect_upper"],
+            determinant_phase=finite_precision_receipt["determinant_phase_upper_radian"],
+            canonical_factor_error=finite_precision_receipt[
+                "polar_to_canonical_factor_error_upper"
+            ],
+            factor_count=factor_count,
+            loop_arithmetic_error=loop_arithmetic[name],
+        )["total_error_upper"]
+        for name, factor_count in CORNER_LENGTHS.items()
+    }
+    analyzed = analyze_creutz_values(
+        stout, seed_base=seed_base,
+        pointwise_error_by_corner=pointwise_error,
+        analysis_arithmetic_error_upper=finite_precision_receipt[
+            "analysis_arithmetic_error_upper"
+        ],
+    )
     _means, _point, _point_valid, rows, _draws, lower, upper, halfwidth, _passed = analyzed
     invalid = sum(row["invalid_draws"] for row in rows)
+    computed_hull_lower = min(float(row["computed_lower"]) for row in rows)
+    computed_hull_upper = max(float(row["computed_upper"]) for row in rows)
     summary = {
-        "schema": C_SUMMARY_SCHEMA,
+        "schema": C_CANONICAL_SUMMARY_SCHEMA,
         "units": "dimensionless",
         "hull_lower": lower + summary_delta,
         "hull_upper": upper,
         "halfwidth": (upper - lower) / 2 + summary_delta / 2,
+        "computed_hull_lower": computed_hull_lower,
+        "computed_hull_upper": computed_hull_upper,
+        "computed_halfwidth": (computed_hull_upper - computed_hull_lower) / 2,
+        "max_pointwise_chi_shift_upper": max(
+            float(row["max_pointwise_chi_shift_upper"]) for row in rows
+        ),
+        "minimum_canonical_mean_floor": min(
+            _means[2, 2] - pointwise_error["W36"],
+            _means[1, 1] - pointwise_error["W25"],
+            _means[2, 1] - pointwise_error["W35"],
+            _means[1, 2] - pointwise_error["W26"],
+        ),
+        "finite_precision_receipt_sha256": hashlib.sha256(json.dumps(
+            finite_precision_receipt, sort_keys=True, separators=(",", ":"),
+            allow_nan=False,
+        ).encode()).hexdigest(),
+        "finite_precision_receipt": finite_precision_receipt,
         "invalid_draws": invalid,
         "planned_draws": len(rows) * C_N_DRAWS,
         "resampling_protocol": {
@@ -261,30 +347,32 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
             "interval_level": 0.975,
         },
     }
+    if legacy_summary:
+        summary = {
+            "schema": C_SUMMARY_SCHEMA,
+            "units": "dimensionless",
+            "hull_lower": lower,
+            "hull_upper": upper,
+            "halfwidth": (upper - lower) / 2,
+            "invalid_draws": invalid,
+            "planned_draws": len(rows) * C_N_DRAWS,
+            "resampling_protocol": summary["resampling_protocol"],
+        }
     summary_bytes = json.dumps(
         summary, sort_keys=True, separators=(",", ":"), allow_nan=False
     ).encode()
     (tmp_path / "manifest.json").write_bytes(manifest_bytes)
     (tmp_path / "loops.npz").write_bytes(measurement_bytes)
     (tmp_path / "interval-summary.json").write_bytes(summary_bytes)
-    common_bytes = b"synthetic C dependence, coverage, review, and authorization receipts"
     (tmp_path / "common.bin").write_bytes(common_bytes)
-    map_bytes = json.dumps({
-        "protocol_id": protocol["protocol_id"],
-        "finite_T_Creutz": c_lane,
-        "lane_contract": json.loads(CONTRACT_PATH.read_text())["lanes"]["finite_T_Creutz"],
-    }, sort_keys=True, separators=(",", ":")).encode()
     (tmp_path / "loop-map.json").write_bytes(map_bytes)
-    hashes = {
-        "manifest": hashlib.sha256(manifest_bytes).hexdigest(),
-        "loop_map": hashlib.sha256(map_bytes).hexdigest(),
-        "loop_measurements": hashlib.sha256(measurement_bytes).hexdigest(),
+    hashes.update({
         "dependence_receipt": hashlib.sha256(common_bytes).hexdigest(),
         "coverage_calibration_receipt": hashlib.sha256(common_bytes).hexdigest(),
         "interval_summary": hashlib.sha256(summary_bytes).hexdigest(),
         "review_receipt": hashlib.sha256(common_bytes).hexdigest(),
         "authorization_receipt": hashlib.sha256(common_bytes).hexdigest(),
-    }
+    })
     envelope["chain"]["manifest_sha256"] = hashes["manifest"]
     envelope["source_hashes"] = hashes
     envelope["review"]["receipt_sha256"] = hashes["review_receipt"]
@@ -633,8 +721,8 @@ def test_creutz_snapshot_reader_recomputes_interval_from_same_loop_bytes(tmp_pat
     assert reader["resampling_protocol"]["seed_rule"] == "seed = seed_base + block_length"
     assert reader["resampling_protocol"]["block_lengths"] == [2, 5, 10]
     assert reader["source_denominator"] == {
-        "unit": "C calibration input file", "planned": 3,
-        "valid": 3, "failed": 0, "abstained": 0,
+        "unit": "C calibration input file", "planned": 5,
+        "valid": 5, "failed": 0, "abstained": 0,
     }
     assert reader["configuration_denominator"] == {
         "unit": "paired saved gauge configuration", "planned": 12,
@@ -644,12 +732,43 @@ def test_creutz_snapshot_reader_recomputes_interval_from_same_loop_bytes(tmp_pat
         "unit": "paired circular-bootstrap draw", "planned": 30_000,
         "valid": 30_000, "failed": 0, "abstained": 0,
     }
-    assert reader["interval_summary"]["halfwidth"] <= 1e-12
+    assert reader["interval_summary"]["halfwidth"] > 0.0
+    assert reader["interval_summary"]["hull_lower"] < reader["interval_summary"]["computed_hull_lower"]
+    assert reader["interval_summary"]["hull_upper"] > reader["interval_summary"]["computed_hull_upper"]
+    assert reader["canonical_point_interval_dimensionless"]["lower"] < reader[
+        "canonical_point_interval_dimensionless"]["upper"]
+    assert reader["interval_summary"]["finite_precision_receipt_sha256"]
     assert reader["text_flow"]
     assert result["source_verification"]["denominator"] == {
         "unit": "source_file", "planned": 8, "valid": 8,
         "failed": 0, "abstained": 0, "not_run": 0,
     }
+
+
+def test_production_creutz_snapshot_rejects_legacy_summary_without_precision_receipt(tmp_path):
+    envelope, receipt, hashes, snapshot, _measurement_bytes = _creutz_snapshot_fixture(
+        tmp_path, legacy_summary=True,
+    )
+    result = apply_wilson_creutz_snapshot_gate(
+        _ready_state("operator", "numerical"), envelope, receipt,
+        required_source_hashes=hashes, source_snapshot=snapshot,
+    )
+    assert result["status"] == "ABSTAIN_WILSON_C_LANE"
+    assert result["creutz_snapshot_reader"]["status"] == "ABSTAIN_C_SUMMARY_SCHEMA"
+    assert result["physical_score"] is None
+
+
+def test_production_creutz_snapshot_rejects_unreviewed_uniform_factor_bound(tmp_path):
+    envelope, receipt, hashes, snapshot, _measurement_bytes = _creutz_snapshot_fixture(
+        tmp_path, finite_precision_mutation={"review_status": "self_attested"},
+    )
+    result = apply_wilson_creutz_snapshot_gate(
+        _ready_state("operator", "numerical"), envelope, receipt,
+        required_source_hashes=hashes, source_snapshot=snapshot,
+    )
+    assert result["status"] == "ABSTAIN_WILSON_C_LANE"
+    assert result["creutz_snapshot_reader"]["status"] == "ABSTAIN_C_FINITE_PRECISION_RECEIPT"
+    assert result["physical_score"] is None
 
 
 def test_creutz_snapshot_reader_rejects_stale_summary_and_closed_split(tmp_path):

@@ -12,11 +12,28 @@ PR #6 当前 checkout 最新全仓 CPU suite 为 **613 passed in 82.89 s**，包
 
 停止同一 synthetic generator/holdout 上的 block-length、bootstrap 次数或 seed 扫描。下一步只在有 owner/reviewer 审核和授权的 calibration source package 到位后接线；完整 source hashes 只能证明字节身份，不能替代 coverage、污染或物理解释收据。
 
-1. **C：有限-$T$ Creutz。**保持单独主点 `stout_rho0.1_n5, R=2, T=5`，按当前 map `chi=-log(W(3,6) W(2,5)/(W(3,5) W(2,6)))` 组合四个同配置 loop means；source 包绑定 manifest、loop NPZ 与 summary，明确同一 calibration split、configuration/trajectory IDs、kernel/R/T 轴、action、geometry、边界、loop normalization 和 hash。现有 [`c_lane_snapshot_reader.py`](c_lane_snapshot_reader.py) 可从同一 immutable snapshot 重算区间摘要并交给 gate；它不认证 interval coverage。推断门保持两 lane family `alpha_C=0.025`、paired circular block bootstrap `L={2,5,10}`、每长度 10,000 draws、invalid fraction `<=1%`、hull half-width `<=0.02`；还必须另交独立 Markov gap/TV 或已证明 finite-dependence envelope、coverage receipt 与 C map/sign reviewer。缺任一项就保留 C-lane `ABSTAIN`。
+1. **C：有限-$T$ Creutz。**保持单独主点 `stout_rho0.1_n5, R=2, T=5`，按当前 map `chi=-log(W(3,6) W(2,5)/(W(3,5) W(2,6)))` 组合四个同配置 loop means；source 包绑定 manifest、loop NPZ 与 summary，明确同一 calibration split、configuration/trajectory IDs、kernel/R/T 轴、action、geometry、边界、loop normalization 和 hash。生产 snapshot wrapper 强制 canonical summary v3，并在同一 immutable snapshot 读取 manifest、loop NPZ、loop map、review receipt 与 summary；v2 只保留在 legacy diagnostic reader，不可由生产 wrapper 接受。v3 还须给逐因子 Gram/行列式相位界、polar-to-canonical stout 映射误差、四 corner loop arithmetic error 与 analysis/quantile arithmetic envelope，由读入器传播至四均值 box、正值检查、paired block-bootstrap endpoints 和 hull。细节、数据流图式与限制见 [`c_lane_canonical_transfer_reader_20261202_v1/README.md`](c_lane_canonical_transfer_reader_20261202_v1/README.md)。该 reader 只验证声明、绑定和算术传播，不证明 uniform bound/reviewer independence，也不认证 interval coverage。推断门保持两 lane family `alpha_C=0.025`、paired circular block bootstrap `L={2,5,10}`、每长度 10,000 draws、invalid fraction `<=1%`、hull half-width `<=0.02`；还必须另交独立 Markov gap/TV 或已证明 finite-dependence envelope、coverage receipt 与 C map/sign reviewer。缺任一项就保留 C-lane `ABSTAIN`。
 2. **F：绝对基态离散静态力。**主 estimand 是 `R_mid=2.5` 的 spatial-stout ground-state force，单位按合同记为 `a_s*a_t*F`；`stout-minus-identity` 只保留为共用谱下的 finite-time contamination 一致性诊断，不作为主估计量，也不从主力值中扣除 identity。最小原始输入为同一 paired calibration configurations 上 `R={2,3}`、三个 bare operator `identity / APE(alpha=0.4,n=5) / spatial stout(rho=0.10,n=5)` 的完整 `3x3` cross-correlator matrices；分别提供 `N_t=16` 与 matched `N_t=32` manifest/bytes、`t=1..7`、矩阵指标顺序、trajectory/config IDs、action/geometry/boundary 和 operator/link provenance。当前版本化 raw-matrix reader 只做 schema 检查与 GEVP projection；它没有输出经校准的 kernel-indexed `q` upper bound，也没有 physical F evaluator。下一位应先让 joint fit 从同一 snapshot 读出各 bare operator 的 ground/excited overlap，再单独形成 `q`、matched-`N_t=32` thermal `h`、mixed `x` 与 spectral-model bounds；不能把 GEVP 的单一投影态复制成三个 operator 的 q 证据。
 3. **F force-level 门。**同一 chain 上提供 force interval 与正 reference-force 的 paired draws、reference fit、完整 planned fit/window/family 分母；`q/h/x/model` 四项须给 simultaneous envelopes，并通过四个 stout corners 传播到 `a_s*a_t*F`；八角只用于 stout-minus-identity 对照诊断。固定系统项上限为 `1.5%/1.5%/1.0%/1.0%`、系统合计 `<=5%`、统计 half-width `<=5%`、线性合计 `<=10%`，且 reference-force simultaneous lower bound `>0`；统计/系统 family allocation 按 `evidence_adapter.py` 合同收据，不得将同源误差按独立项平方和缩小。
 
 **图文验收物：**C 给出四 loop means 与 ratio 符号的数据流图、依赖/coverage 收据、按 `L=2/5/10` 的区间 hull 和 invalid fraction 图；F 给出 `3x3` cross-correlator eigenvalue/condition 与时间的图、按 kernel/R/Nt 分面的 `q/h/x` upper-envelope 图，以及四个 stout corners 的 absolute-force 主预算图；stout-minus-identity 若展示则另附八角诊断图。每图写明真实/合成来源、source hash、split、`planned/valid/failed/abstained` 分母和是否有独立 truth。没有获准 calibration bytes、coverage/contamination receipts、独立 reviewer 或设备授权时，不启动生产拟合/GPU、不打开 sealed/confirmation 数据；C/F 均维持 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
+
+### 2026-12-02 C-lane canonical-transfer reader 接线（合成 CPU 测试）
+
+把原先只存在于支持界 helper 的有限精度传播接入 production snapshot wrapper：canonical 模式严格要求完整 C source map、同 snapshot 的 `loop_map` 和 `review_receipt`、summary v3，以及绑定 captured manifest/measurement/map/review bytes、kernel ID 和当前 reader/analyzer SHA-256 的有限精度声明。四个 loop 均值各自得到 `eta_c`；对正值盒使用 Creutz 符号的单调性，逐 draw 形成保守下/上端，再对每个 block length 求相应端点分位数并取外包 hull。reader 同时检查观测值落在 SU(3) normalized-trace support 扩展 `[-1/2-eta_c, 1+eta_c]` 内；正均值不满足则 abstain。legacy transaction bridge 仍使用 v2 只诊断 reader，production wrapper 不接受该 schema。
+
+```mermaid
+flowchart LR
+  A[同一 snapshot: manifest / loop NPZ / loop map / review receipt / v3 summary] --> B[核对完整 source hashes、split、kernel、R/T 轴与 Creutz map]
+  B --> C[uniform factor + loop arithmetic receipts]
+  C --> D[逐角传播 eta_c 并检查 SU(3) support]
+  D --> E[四个 paired means 的正值盒]
+  E --> F[同一 block indices: L=2,5,10]
+  F --> G[单调 signed-log 下/上界及 bootstrap hull]
+  G --> H[同字节 summary 比对 -> draft-only gate]
+```
+
+合成 adapter/reader/helper 测试现为 **443 passed**（完整 `tests/test_wilson*.py`）；新增逐 draw 顶点枚举确认 signed-log endpoint quantiles 包住误差盒，并捕获/修复 helper 将 `"0.1"` 和 `True` 静默转成 float 的输入漏洞。Gram 项又收紧为更容易审计的 `||M-Q||_2 <= epsilon` 松界，定向 support helper 测试 **17 passed**。这些只证明代码分支、fail-closed 条件、字节绑定和 toy 算术；测试回执中的误差数是合成输入，非生产误差测量。当前仍缺真实 canonical-kernel uniform factor bounds、实际 loop/analysis floating-point error receipts、独立 reviewer 内容与覆盖校准。因此它没有改变 C/F lane 状态：`NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`；不打开封存 split、不启动 GPU/QUDA。
 
 ### 2026-11-29 F primary estimand wording reconciliation
 

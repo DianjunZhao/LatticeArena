@@ -163,6 +163,18 @@ The generic split preflight is `split name + inclusive integer [start,end] -> va
   This still does not fit raw correlators or a 3x3 GEVP, establish upstream
   interval coverage, or derive thermal h and mixed x.
 
+The C finite-precision route now demonstrates another extension seam: a
+`SourceByteSnapshot` can feed a deterministic task-owned numeric transform,
+where a source-bound uniform error receipt becomes per-observable error boxes
+and then propagates through a monotone estimator. In the current Wilson reader
+this is implemented only for four finite-T Creutz loops; it is not a shared
+runtime. A useful future shared component would accept typed input support,
+an outward-rounded transform bound, an arithmetic budget, output units and
+abstention rules, while the task still supplies the physics-specific map
+(here the signed logarithm) and independent coverage/physical receipts. This
+would also serve Optimize's reference-score boxes and Pion's bounded-risk
+calibration, but the current source hashes alone do not provide those bounds.
+
 ## Cross-task extension: typed dependence and physics evidence
 
 The three task families now exercise related but non-interchangeable evidence

@@ -13,6 +13,7 @@ import hashlib
 import json
 import math
 from io import BytesIO
+from numbers import Real
 from pathlib import Path
 
 import matplotlib
@@ -213,13 +214,57 @@ def circular_block_indices(n: int, length: int, draws: int, seed: int) -> np.nda
     return ((starts[..., None] + offsets) % n).reshape(draws, -1)[:, :n]
 
 
-def analyze(values: np.ndarray, *, seed_base: int = SEED_BASE):
+def analyze(
+    values: np.ndarray,
+    *,
+    seed_base: int = SEED_BASE,
+    pointwise_error_by_corner: dict[str, float] | None = None,
+    analysis_arithmetic_error_upper: float = 0.0,
+):
     if isinstance(seed_base, bool) or not isinstance(seed_base, int) or seed_base < 0:
         raise ValueError("seed_base must be a nonnegative integer")
+    corner_order = ("W36", "W25", "W35", "W26")
+    if pointwise_error_by_corner is None:
+        pointwise_error = np.zeros(4, dtype=np.float64)
+    else:
+        if not isinstance(pointwise_error_by_corner, dict) or set(pointwise_error_by_corner) != set(corner_order):
+            raise ValueError("pointwise_error_by_corner must name exactly W36, W25, W35, and W26")
+        if any(isinstance(value, bool) or not isinstance(value, Real)
+               for value in pointwise_error_by_corner.values()):
+            raise ValueError("corner pointwise errors must be real scalar values")
+        try:
+            pointwise_error = np.asarray(
+                [pointwise_error_by_corner[name] for name in corner_order], dtype=np.float64,
+            )
+        except (TypeError, ValueError, OverflowError) as exc:
+            raise ValueError("corner pointwise errors must be numeric scalars") from exc
+        if not np.isfinite(pointwise_error).all() or np.any(pointwise_error < 0.0):
+            raise ValueError("corner pointwise errors must be finite and nonnegative")
+    if (isinstance(analysis_arithmetic_error_upper, bool)
+            or not isinstance(analysis_arithmetic_error_upper, Real)
+            or not math.isfinite(float(analysis_arithmetic_error_upper))
+            or analysis_arithmetic_error_upper < 0.0):
+        raise ValueError("analysis_arithmetic_error_upper must be finite and nonnegative")
+    analysis_error = float(analysis_arithmetic_error_upper)
+    robust_mode = bool(np.any(pointwise_error > 0.0) or analysis_error > 0.0)
     means = values.mean(axis=0)
     required_means = np.asarray([means[2, 2], means[1, 1], means[2, 1], means[1, 2]])
-    point_valid = bool(np.all(np.isfinite(required_means)) and np.all(required_means > 0))
+    canonical_mean_floor = required_means - pointwise_error
+    point_valid = bool(np.all(np.isfinite(canonical_mean_floor))
+                       and np.all(canonical_mean_floor > 0.0))
     point = float(creutz(means)) if point_valid else None
+    max_pointwise_chi_shift = 0.0
+    if robust_mode and point_valid:
+        lower_mean = required_means - pointwise_error
+        upper_mean = required_means + pointwise_error
+        point_lower = (-np.log(upper_mean[0]) - np.log(upper_mean[1])
+                       + np.log(lower_mean[2]) + np.log(lower_mean[3]))
+        point_upper = (-np.log(lower_mean[0]) - np.log(lower_mean[1])
+                       + np.log(upper_mean[2]) + np.log(upper_mean[3]))
+        nominal = float(creutz(means))
+        max_pointwise_chi_shift = float(np.nextafter(max(
+            abs(point_lower - nominal), abs(point_upper - nominal),
+        ) + analysis_error, np.inf))
     draws_by_length = {}
     rows = []
     intervals = []
@@ -231,29 +276,75 @@ def analyze(values: np.ndarray, *, seed_base: int = SEED_BASE):
         draw_means = sampled.mean(axis=1)
         required_draw_means = np.stack([draw_means[:, 2, 2], draw_means[:, 1, 1],
                                         draw_means[:, 2, 1], draw_means[:, 1, 2]], axis=-1)
-        valid = np.all(np.isfinite(required_draw_means) & (required_draw_means > 0), axis=1)
+        draw_canonical_floor = required_draw_means - pointwise_error[None, :]
+        valid = np.all(np.isfinite(draw_canonical_floor)
+                        & (draw_canonical_floor > 0.0), axis=1)
         estimates = np.full(N_DRAWS, np.nan, dtype=np.float64)
         if np.any(valid):
             estimates[valid] = creutz(draw_means[valid])
         valid &= np.isfinite(estimates)
         estimates[~valid] = np.nan
+        computed_lower = computed_upper = None
         valid_count = int(np.count_nonzero(valid))
         invalid_count = N_DRAWS - valid_count
         invalid_fraction = invalid_count / N_DRAWS
         if valid_count:
-            lower, upper = (float(x) for x in np.quantile(estimates[valid], [qlo, qhi], method="linear"))
+            computed_lower, computed_upper = (
+                float(x) for x in np.quantile(estimates[valid], [qlo, qhi], method="linear")
+            )
+            if robust_mode:
+                mu = required_draw_means[valid]
+                eta = pointwise_error[None, :]
+                robust_lower_draws = (
+                    -np.log(mu[:, 0] + eta[:, 0]) - np.log(mu[:, 1] + eta[:, 1])
+                    + np.log(mu[:, 2] - eta[:, 2]) + np.log(mu[:, 3] - eta[:, 3])
+                    - analysis_error
+                )
+                robust_upper_draws = (
+                    -np.log(mu[:, 0] - eta[:, 0]) - np.log(mu[:, 1] - eta[:, 1])
+                    + np.log(mu[:, 2] + eta[:, 2]) + np.log(mu[:, 3] + eta[:, 3])
+                    + analysis_error
+                )
+                robust_lower_draws = np.nextafter(robust_lower_draws, -np.inf)
+                robust_upper_draws = np.nextafter(robust_upper_draws, np.inf)
+                lower = float(np.quantile(robust_lower_draws, qlo, method="linear"))
+                upper = float(np.quantile(robust_upper_draws, qhi, method="linear"))
+                draw_shift = np.maximum(
+                    np.abs(robust_lower_draws - estimates[valid]),
+                    np.abs(robust_upper_draws - estimates[valid]),
+                )
+                if draw_shift.size:
+                    max_pointwise_chi_shift = max(
+                        max_pointwise_chi_shift, float(np.max(draw_shift)),
+                    )
+                lower = float(np.nextafter(lower, -np.inf))
+                upper = float(np.nextafter(upper, np.inf))
+            else:
+                lower, upper = computed_lower, computed_upper
             halfwidth = (upper - lower) / 2
+            row_halfwidth = (upper - lower) / 2
+            if robust_mode:
+                row_halfwidth = float(np.nextafter(row_halfwidth, np.inf))
             interval_row = {"block_length": length, "lower": lower, "upper": upper,
-                            "halfwidth": halfwidth, "seed": seed,
+                            "computed_lower": computed_lower,
+                            "computed_upper": computed_upper,
+                            "halfwidth": row_halfwidth, "seed": seed,
                             "planned_draws": N_DRAWS, "valid_draws": valid_count,
-                            "invalid_draws": invalid_count, "invalid_fraction": invalid_fraction}
+                            "invalid_draws": invalid_count, "invalid_fraction": invalid_fraction,
+                            "max_pointwise_chi_shift_upper": max_pointwise_chi_shift}
             intervals.append(interval_row)
         else:
             lower = upper = halfwidth = None
             interval_row = {"block_length": length, "lower": None, "upper": None,
+                            "computed_lower": None, "computed_upper": None,
                             "halfwidth": None, "seed": seed,
                             "planned_draws": N_DRAWS, "valid_draws": 0,
-                            "invalid_draws": N_DRAWS, "invalid_fraction": 1.0}
+                            "invalid_draws": N_DRAWS, "invalid_fraction": 1.0,
+                            "max_pointwise_chi_shift_upper": max_pointwise_chi_shift}
+        if not robust_mode:
+            interval_row.pop("computed_lower", None)
+            interval_row.pop("computed_upper", None)
+            interval_row.pop("max_pointwise_chi_shift_upper", None)
         rows.append(interval_row)
         draws_by_length[f"L{length}"] = estimates
 
@@ -261,6 +352,8 @@ def analyze(values: np.ndarray, *, seed_base: int = SEED_BASE):
         hull_low = min(row["lower"] for row in intervals)
         hull_high = max(row["upper"] for row in intervals)
         hull_halfwidth = (hull_high - hull_low) / 2
+        if robust_mode:
+            hull_halfwidth = float(np.nextafter(hull_halfwidth, np.inf))
     else:
         hull_low = hull_high = hull_halfwidth = None
     invalid_pass = all(row["invalid_fraction"] <= INVALID_LIMIT for row in rows)

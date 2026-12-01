@@ -9,8 +9,10 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from collections.abc import Mapping
 from io import BytesIO
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -30,7 +32,11 @@ from .c_lane_open_development_diagnostic import (
 )
 from .evidence_adapter import (
     _C_SOURCE_KEYS,
+    creutz_map_sha256,
     apply_wilson_creutz_gate,
+)
+from .c_lane_finite_precision_support import (
+    CORNER_LENGTHS, rectangle_canonical_transfer_bound,
 )
 from .lane_contract import selected_protocol
 
@@ -38,6 +44,7 @@ from .lane_contract import selected_protocol
 MEASUREMENT_SCHEMA = "wilson-c-calibration-loop-matrix-v1"
 MANIFEST_SCHEMA = "wilson-c-calibration-manifest-v1"
 SUMMARY_SCHEMA = "wilson-c-creutz-interval-summary-v2"
+CANONICAL_SUMMARY_SCHEMA = "wilson-c-creutz-canonical-interval-summary-v3"
 _MEASUREMENT_KEYS = frozenset({
     "schema", "split_id", "config_ids", "kernel_ids", "r_values", "t_values",
     "manifest_sha256", "loops",
@@ -50,6 +57,23 @@ _MANIFEST_KEYS = frozenset({
 _SUMMARY_KEYS = frozenset({
     "schema", "units", "hull_lower", "hull_upper", "halfwidth",
     "invalid_draws", "planned_draws", "resampling_protocol",
+})
+_CANONICAL_SUMMARY_KEYS = frozenset({
+    "schema", "units", "hull_lower", "hull_upper", "halfwidth",
+    "computed_hull_lower", "computed_hull_upper", "computed_halfwidth",
+    "max_pointwise_chi_shift_upper", "minimum_canonical_mean_floor",
+    "finite_precision_receipt_sha256", "finite_precision_receipt",
+    "invalid_draws", "planned_draws", "resampling_protocol",
+})
+_FINITE_PRECISION_RECEIPT_SCHEMA = "wilson-c-canonical-factor-error-receipt-v1"
+_FINITE_PRECISION_RECEIPT_KEYS = frozenset({
+    "schema", "target_semantics", "manifest_sha256",
+    "loop_measurements_sha256", "loop_map_sha256", "kernel_id",
+    "gram_defect_upper", "determinant_phase_upper_radian",
+    "polar_to_canonical_factor_error_upper",
+    "loop_arithmetic_error_upper_by_corner", "analysis_arithmetic_error_upper",
+    "reader_sha256", "analyzer_sha256", "review_receipt_sha256",
+    "review_status", "review_scope",
 })
 _NAMES = ("manifest", "loop_measurements", "interval_summary")
 _READER_SOURCE_KEYS = frozenset(_NAMES)
@@ -85,6 +109,12 @@ def _finite(value: object) -> bool:
             and np.isfinite(value))
 
 
+def _canonical_json_sha256(value: object) -> str:
+    return hashlib.sha256(json.dumps(
+        value, sort_keys=True, separators=(",", ":"), allow_nan=False,
+    ).encode("utf-8")).hexdigest()
+
+
 def _read_bytes(
     snapshot: SourceByteSnapshot,
     required_hashes: Mapping[str, str],
@@ -99,14 +129,91 @@ def _read_bytes(
     return payload
 
 
+def _validate_finite_precision_receipt(
+    receipt: object,
+    *,
+    source_hashes: Mapping[str, str],
+    manifest_bytes: bytes,
+    measurement_bytes: bytes,
+    loop_map_bytes: bytes,
+    review_receipt_bytes: bytes,
+    kernel_id: str,
+) -> tuple[dict[str, float], float, str]:
+    if (not isinstance(receipt, dict)
+            or set(receipt) != _FINITE_PRECISION_RECEIPT_KEYS
+            or receipt.get("schema") != _FINITE_PRECISION_RECEIPT_SCHEMA):
+        raise ValueError("finite-precision receipt keys/schema differ from the frozen canonical-transfer contract")
+    if receipt.get("target_semantics") != "canonical_spatial_stout":
+        raise ValueError("C production reader requires canonical spatial-stout target semantics")
+    expected_links = {
+        "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
+        "loop_measurements_sha256": hashlib.sha256(measurement_bytes).hexdigest(),
+        "loop_map_sha256": hashlib.sha256(loop_map_bytes).hexdigest(),
+        "review_receipt_sha256": hashlib.sha256(review_receipt_bytes).hexdigest(),
+    }
+    for field, digest in expected_links.items():
+        if receipt.get(field) != digest or source_hashes.get(field.replace("_sha256", "")) != digest:
+            raise ValueError(f"finite-precision receipt {field} does not bind the captured C source")
+    if (receipt.get("kernel_id") != kernel_id
+            or receipt.get("review_status") != "independently_reviewed"
+            or receipt.get("review_scope") != (
+                "uniform_over_every_factor_configuration_orientation_and_corner; "
+                "includes_canonical_kernel_factor_error_loop_arithmetic_and_bootstrap_analysis_arithmetic"
+            )):
+        raise ValueError("finite-precision receipt kernel or review scope is not accepted")
+    current_reader_sha = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
+    analyzer_path = Path(__file__).with_name("c_lane_open_development_diagnostic.py")
+    current_analyzer_sha = hashlib.sha256(analyzer_path.read_bytes()).hexdigest()
+    if (receipt.get("reader_sha256") != current_reader_sha
+            or receipt.get("analyzer_sha256") != current_analyzer_sha):
+        raise ValueError("finite-precision receipt names different C reader/analyzer source bytes")
+    if source_hashes.get("loop_map") != expected_links["loop_map_sha256"]:
+        raise ValueError("finite-precision receipt loop map differs from the source hash map")
+
+    gram = receipt.get("gram_defect_upper")
+    phase = receipt.get("determinant_phase_upper_radian")
+    canonical_factor = receipt.get("polar_to_canonical_factor_error_upper")
+    analysis_error = receipt.get("analysis_arithmetic_error_upper")
+    if (not _finite(gram) or not 0.0 <= float(gram) < 1.0
+            or not _finite(phase) or not 0.0 <= float(phase) <= math.pi
+            or not _finite(canonical_factor) or float(canonical_factor) < 0.0
+            or not _finite(analysis_error) or float(analysis_error) < 0.0):
+        raise ValueError("finite-precision receipt contains an invalid Gram/phase/kernel/arithmetic bound")
+    arithmetic = receipt.get("loop_arithmetic_error_upper_by_corner")
+    if (not isinstance(arithmetic, dict)
+            or set(arithmetic) != set(CORNER_LENGTHS)
+            or any(not _finite(value) or float(value) < 0.0 for value in arithmetic.values())):
+        raise ValueError("loop arithmetic bounds must provide nonnegative finite values for all four corners")
+    errors: dict[str, float] = {}
+    for corner, factor_count in CORNER_LENGTHS.items():
+        propagated = rectangle_canonical_transfer_bound(
+            gram_defect=float(gram),
+            determinant_phase=float(phase),
+            canonical_factor_error=float(canonical_factor),
+            factor_count=factor_count,
+            loop_arithmetic_error=float(arithmetic[corner]),
+        )
+        errors[corner] = float(propagated["total_error_upper"])
+    receipt_sha256 = _canonical_json_sha256(receipt)
+    return errors, float(analysis_error), receipt_sha256
+
+
 def read_creutz_calibration_snapshot(
     snapshot: SourceByteSnapshot,
     *,
     split_id: str,
     required_source_hashes: object,
+    require_canonical_transfer: bool = False,
 ) -> dict[str, Any]:
-    """Recompute C-lane bootstrap summary from one explicit calibration snapshot."""
-    denominator = {"unit": "C calibration input file", "planned": len(_NAMES),
+    """Recompute C-lane bootstrap summary from one explicit calibration snapshot.
+
+    ``require_canonical_transfer`` is reserved for the production snapshot
+    wrapper. The default keeps the archive bridge's v2 summary as a diagnostic
+    route; it cannot be used by that production wrapper.
+    """
+    canonical_mode = require_canonical_transfer is True
+    reader_names = (*_NAMES, "loop_map", "review_receipt") if canonical_mode else _NAMES
+    denominator = {"unit": "C calibration input file", "planned": len(reader_names),
                    "valid": 0, "failed": 0, "abstained": 0}
 
     def abstain(status: str, reason: str, *, config_count: int | None = None,
@@ -129,10 +236,14 @@ def read_creutz_calibration_snapshot(
     if not isinstance(snapshot, SourceByteSnapshot):
         denominator["abstained"] = denominator["planned"]
         return abstain("ABSTAIN_C_INVALID_SNAPSHOT", "snapshot has the wrong type")
+    accepted_maps = (_C_SOURCE_KEYS,) if canonical_mode else (_C_SOURCE_KEYS, _READER_SOURCE_KEYS)
     if (not isinstance(required_source_hashes, Mapping)
-            or set(required_source_hashes) not in (_C_SOURCE_KEYS, _READER_SOURCE_KEYS)):
+            or set(required_source_hashes) not in accepted_maps):
         denominator["abstained"] = denominator["planned"]
-        return abstain("ABSTAIN_C_SOURCE_MAP", "C reader requires its three data hashes; the evidence gate requires the full C source map")
+        message = ("canonical production reader requires the complete C source map"
+                   if canonical_mode else
+                   "C reader requires its three data hashes; the evidence gate requires the full C source map")
+        return abstain("ABSTAIN_C_SOURCE_MAP", message)
     if not isinstance(split_id, str) or "calibration" not in split_id.lower():
         denominator["abstained"] = denominator["planned"]
         return abstain("ABSTAIN_C_NOT_CALIBRATION", "C reader requires an explicitly named calibration split")
@@ -141,7 +252,7 @@ def read_creutz_calibration_snapshot(
         return abstain("ABSTAIN_C_CLOSED_SPLIT", "C reader refuses gap, validation, holdout, sealed, and confirmation")
 
     payloads = {}
-    for name in _NAMES:
+    for name in reader_names:
         try:
             payloads[name] = _read_bytes(snapshot, required_source_hashes, name)
             denominator["valid"] += 1
@@ -160,7 +271,10 @@ def read_creutz_calibration_snapshot(
         return abstain("ABSTAIN_C_METADATA_PARSE", str(exc))
     if set(manifest) != _MANIFEST_KEYS or manifest.get("schema") != MANIFEST_SCHEMA:
         return abstain("ABSTAIN_C_MANIFEST_SCHEMA", "C manifest keys/schema differ from the frozen reader")
-    if set(saved_summary) != _SUMMARY_KEYS or saved_summary.get("schema") != SUMMARY_SCHEMA:
+    expected_summary_keys = _CANONICAL_SUMMARY_KEYS if canonical_mode else _SUMMARY_KEYS
+    expected_summary_schema = CANONICAL_SUMMARY_SCHEMA if canonical_mode else SUMMARY_SCHEMA
+    if (set(saved_summary) != expected_summary_keys
+            or saved_summary.get("schema") != expected_summary_schema):
         return abstain("ABSTAIN_C_SUMMARY_SCHEMA", "C summary keys/schema differ from the frozen reader")
     if manifest.get("split_id") != split_id:
         return abstain("ABSTAIN_C_SPLIT_MISMATCH", "manifest split_id differs from the selected calibration split")
@@ -210,6 +324,34 @@ def read_creutz_calibration_snapshot(
                 "kind": "stout", "rho": 0.1, "steps": 5,
             }):
         return abstain("ABSTAIN_C_KERNEL_MISMATCH", "selected stout kernel parameters differ from rho=0.1, n=5")
+
+    pointwise_error_by_corner: dict[str, float] | None = None
+    analysis_arithmetic_error_upper = 0.0
+    finite_precision_receipt_sha256 = None
+    finite_precision_receipt = None
+    if canonical_mode:
+        try:
+            loop_map = _strict_json(payloads["loop_map"], "C loop map")
+        except ValueError as exc:
+            return abstain("ABSTAIN_C_LOOP_MAP_PARSE", str(exc))
+        if _canonical_json_sha256(loop_map) != creutz_map_sha256():
+            return abstain("ABSTAIN_C_LOOP_MAP_MISMATCH", "captured C loop map differs from the selected Creutz observable and sign convention")
+        try:
+            (pointwise_error_by_corner, analysis_arithmetic_error_upper,
+             finite_precision_receipt_sha256) = _validate_finite_precision_receipt(
+                saved_summary["finite_precision_receipt"],
+                source_hashes=required_source_hashes,
+                manifest_bytes=payloads["manifest"],
+                measurement_bytes=payloads["loop_measurements"],
+                loop_map_bytes=payloads["loop_map"],
+                review_receipt_bytes=payloads["review_receipt"],
+                kernel_id=c_lane["kernel_id"],
+            )
+        except (TypeError, ValueError, OverflowError) as exc:
+            return abstain("ABSTAIN_C_FINITE_PRECISION_RECEIPT", str(exc))
+        finite_precision_receipt = saved_summary["finite_precision_receipt"]
+        if saved_summary.get("finite_precision_receipt_sha256") != finite_precision_receipt_sha256:
+            return abstain("ABSTAIN_C_FINITE_PRECISION_RECEIPT_HASH", "canonical summary receipt digest differs from its nested receipt")
 
     try:
         validate_npz_payload(payloads["loop_measurements"])
@@ -261,10 +403,30 @@ def read_creutz_calibration_snapshot(
         return abstain("ABSTAIN_C_KERNEL_MISSING", "selected stout C kernel must appear exactly once",
                        config_count=n_config)
 
+    if canonical_mode:
+        corner_indices = {
+            "W25": (R_VALUES.index(2), T_VALUES.index(5)),
+            "W26": (R_VALUES.index(2), T_VALUES.index(6)),
+            "W35": (R_VALUES.index(3), T_VALUES.index(5)),
+            "W36": (R_VALUES.index(3), T_VALUES.index(6)),
+        }
+        selected_loops = np.asarray(loops[:, int(kernel_matches[0]), :, :], dtype=np.float64)
+        for corner, (r_index, t_index) in corner_indices.items():
+            eta = pointwise_error_by_corner[corner]
+            corner_values = selected_loops[:, r_index, t_index]
+            if np.any(corner_values < -0.5 - eta) or np.any(corner_values > 1.0 + eta):
+                return abstain(
+                    "ABSTAIN_C_FINITE_PRECISION_SUPPORT",
+                    f"captured {corner} values exceed the canonical SU(3) support enlarged by its receipt bound",
+                    config_count=n_config,
+                )
+
     try:
         analyzed = analyze_creutz_values(
             np.asarray(loops[:, int(kernel_matches[0]), :, :], dtype=np.float64),
             seed_base=seed_base,
+            pointwise_error_by_corner=pointwise_error_by_corner,
+            analysis_arithmetic_error_upper=analysis_arithmetic_error_upper,
         )
     except (TypeError, ValueError, OverflowError, FloatingPointError) as exc:
         return abstain("ABSTAIN_C_ANALYSIS_FAILED", f"selected Creutz analysis failed: {type(exc).__name__}",
@@ -278,6 +440,9 @@ def read_creutz_calibration_snapshot(
         "planned": planned_draws, "valid": valid_draws,
         "failed": invalid_draws, "abstained": 0,
     }
+    if not point_valid or hull_low is None or hull_high is None or hull_halfwidth is None:
+        return abstain("ABSTAIN_C_NO_VALID_INTERVAL", "one or more required means or all interval endpoints are invalid",
+                       config_count=n_config, draw_denominator=draw_denominator)
     derived = {
         "units": "dimensionless",
         "hull_lower": hull_low,
@@ -288,13 +453,71 @@ def read_creutz_calibration_snapshot(
         "resampling_protocol": resampling_protocol,
         "summary_sha256": hashlib.sha256(payloads["interval_summary"]).hexdigest(),
     }
-    if not point_valid or hull_low is None or hull_high is None or hull_halfwidth is None:
-        return abstain("ABSTAIN_C_NO_VALID_INTERVAL", "one or more required means or all interval endpoints are invalid",
-                       config_count=n_config, draw_denominator=draw_denominator)
+    canonical_point_interval = None
+    if canonical_mode:
+        corner_means = np.asarray([
+            means[R_VALUES.index(3), T_VALUES.index(6)],
+            means[R_VALUES.index(2), T_VALUES.index(5)],
+            means[R_VALUES.index(3), T_VALUES.index(5)],
+            means[R_VALUES.index(2), T_VALUES.index(6)],
+        ], dtype=np.float64)
+        corner_names = ("W36", "W25", "W35", "W26")
+        eta = np.asarray([pointwise_error_by_corner[name] for name in corner_names])
+        lower_mean = corner_means - eta
+        upper_mean = corner_means + eta
+        canonical_point_lower = (
+            -np.log(upper_mean[0]) - np.log(upper_mean[1])
+            + np.log(lower_mean[2]) + np.log(lower_mean[3])
+            - analysis_arithmetic_error_upper
+        )
+        canonical_point_upper = (
+            -np.log(lower_mean[0]) - np.log(lower_mean[1])
+            + np.log(upper_mean[2]) + np.log(upper_mean[3])
+            + analysis_arithmetic_error_upper
+        )
+        canonical_point_interval = {
+            "lower": float(np.nextafter(canonical_point_lower, -np.inf)),
+            "upper": float(np.nextafter(canonical_point_upper, np.inf)),
+        }
+        if rows and "computed_lower" in rows[0]:
+            computed_hull_lower = min(float(row["computed_lower"]) for row in rows)
+            computed_hull_upper = max(float(row["computed_upper"]) for row in rows)
+            computed_halfwidth = (computed_hull_upper - computed_hull_lower) / 2
+            max_pointwise_chi_shift_upper = max(
+                float(row["max_pointwise_chi_shift_upper"]) for row in rows
+            )
+        else:
+            computed_hull_lower, computed_hull_upper = hull_low, hull_high
+            computed_halfwidth = hull_halfwidth
+            max_pointwise_chi_shift_upper = 0.0
+        derived.update({
+            "computed_hull_lower": computed_hull_lower,
+            "computed_hull_upper": computed_hull_upper,
+            "computed_halfwidth": computed_halfwidth,
+            "max_pointwise_chi_shift_upper": max_pointwise_chi_shift_upper,
+            "minimum_canonical_mean_floor": float(np.min(corner_means - eta)),
+            "finite_precision_receipt_sha256": finite_precision_receipt_sha256,
+            "finite_precision_receipt": finite_precision_receipt,
+        })
     for name in ("hull_lower", "hull_upper", "halfwidth"):
         if not _finite(saved_summary.get(name)) or abs(float(saved_summary[name]) - float(derived[name])) > 1e-12:
             return abstain("ABSTAIN_C_SUMMARY_MISMATCH", f"saved interval summary {name} differs from the captured loop analysis",
                            config_count=n_config, draw_denominator=draw_denominator)
+    if canonical_mode:
+        for name in (
+            "computed_hull_lower", "computed_hull_upper", "computed_halfwidth",
+            "max_pointwise_chi_shift_upper", "minimum_canonical_mean_floor",
+        ):
+            if (not _finite(saved_summary.get(name))
+                    or abs(float(saved_summary[name]) - float(derived[name])) > 1e-12):
+                return abstain(
+                    "ABSTAIN_C_SUMMARY_MISMATCH",
+                    f"saved canonical interval summary {name} differs from captured-loop recomputation",
+                    config_count=n_config, draw_denominator=draw_denominator,
+                )
+        if (saved_summary.get("finite_precision_receipt_sha256") != finite_precision_receipt_sha256
+                or saved_summary.get("finite_precision_receipt") != finite_precision_receipt):
+            return abstain("ABSTAIN_C_FINITE_PRECISION_RECEIPT_HASH", "saved canonical summary does not preserve the captured finite-precision receipt")
     if saved_summary.get("resampling_protocol") != resampling_protocol:
         return abstain("ABSTAIN_C_SUMMARY_RESAMPLING", "saved interval summary does not declare the selected block lengths, draws, seed rule, and level",
                        config_count=n_config, draw_denominator=draw_denominator)
@@ -317,7 +540,7 @@ def read_creutz_calibration_snapshot(
         "split_id": split_id,
         "source_read_mode": "immutable_snapshot",
         "source_hashes": {
-            name: hashlib.sha256(payloads[name]).hexdigest() for name in _NAMES
+            name: hashlib.sha256(payloads[name]).hexdigest() for name in reader_names
         },
         "point_estimate_dimensionless": point,
         "four_required_loop_means": {
@@ -328,6 +551,7 @@ def read_creutz_calibration_snapshot(
         },
         "block_intervals": rows,
         "interval_summary": derived,
+        "canonical_point_interval_dimensionless": canonical_point_interval,
         "summary_consistency": "MATCHED_TO_CAPTURED_LOOP_MATRIX",
         "resampling_protocol": {
             "method": "paired circular moving-block bootstrap",
@@ -348,17 +572,24 @@ def read_creutz_calibration_snapshot(
         },
         "draw_denominator": draw_denominator,
         "text_flow": [
-            "explicit C calibration manifest + loop matrix + interval summary snapshots",
+            ("explicit C calibration manifest + loop matrix + loop map + reviewer receipt + canonical interval summary snapshots"
+             if canonical_mode else
+             "explicit C calibration manifest + loop matrix + interval summary snapshots"),
             "split/geometry/action/boundary/kernel/R/T/ID/hash preflight",
-            "select stout rho=0.1,n=5 and compute four paired ensemble loop means",
+            ("bind uniform factor/kernel/loop/analysis error receipt; transfer each loop mean box through monotone signed-log Creutz and bootstrap endpoints"
+             if canonical_mode else
+             "select stout rho=0.1,n=5 and compute four paired ensemble loop means"),
             f"same circular-block indices at L={','.join(map(str, BLOCK_LENGTHS))}; retain invalid draws in all {planned_draws:,} planned slots",
-            "recompute equal-tail intervals and hull; compare every summary value and denominator",
+            ("recompute canonical interval hull, numerical hull, mean floor and denominator; compare all saved values"
+             if canonical_mode else
+             "recompute equal-tail intervals and hull; compare every summary value and denominator"),
             "pass the same snapshot and derived summary to the C evidence gate; draft remains uncertified",
         ],
         "limitations": [
             "does not read raw gauge links or validate the measurement producer",
             "does not establish block-bootstrap coverage or dependence/gap/TV assumptions",
             "does not authenticate coverage, review, authorization, or HMC receipts",
+            "finite-precision and independent-review fields are hash-bound declarations; hash checks do not prove the declared uniform bounds or reviewer independence",
             "is the finite-T Creutz C estimand and does not estimate the F ground-state force",
             "does not produce a physical score or certification",
         ],
@@ -381,6 +612,7 @@ def apply_wilson_creutz_snapshot_gate(
         split_id = envelope["chain"].get("split_id")
     reader = read_creutz_calibration_snapshot(
         source_snapshot, split_id=split_id, required_source_hashes=required_source_hashes,
+        require_canonical_transfer=True,
     )
     if reader.get("status") != "ARRAY_REDUCED_NOT_CERTIFIED":
         result = apply_wilson_creutz_gate(

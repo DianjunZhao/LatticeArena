@@ -92,6 +92,70 @@ def rectangle_path_error_bound(*, gram_defect: float,
     }
 
 
+def rectangle_canonical_transfer_bound(
+    *,
+    gram_defect: float,
+    determinant_phase: float,
+    canonical_factor_error: float,
+    factor_count: int,
+    loop_arithmetic_error: float,
+) -> dict[str, float | int | list[float]]:
+    """Outward factor-to-canonical path bound for the C reader.
+
+    ``canonical_factor_error`` bounds the operator-norm distance from the
+    auxiliary polar SU(3) factor to the frozen canonical stout factor, uniformly
+    over every factor/configuration. The Gram term uses
+    ``||M-Q||_2 <= epsilon`` for ``||M†M-I||_2 <= epsilon < 1``; this is
+    looser than the sharp ``epsilon/(2-epsilon)`` envelope but avoids a rounded
+    denominator. The determinant-phase term uses
+    ``2 sin(theta/6) <= theta/3``. Positive
+    binary64 arithmetic is rounded upward after each operation; the returned
+    trace-support endpoints are rounded outward.
+    """
+    epsilon = _real(gram_defect, "gram_defect")
+    theta = _real(determinant_phase, "determinant_phase")
+    canonical = _real(canonical_factor_error, "canonical_factor_error")
+    arithmetic = _real(loop_arithmetic_error, "loop_arithmetic_error")
+    if not 0.0 <= epsilon < 1.0:
+        raise ValueError("gram_defect must be in [0, 1)")
+    if not 0.0 <= theta <= math.pi:
+        raise ValueError("determinant_phase must be in [0, pi]")
+    if canonical < 0.0 or arithmetic < 0.0:
+        raise ValueError("canonical factor and loop arithmetic errors must be nonnegative")
+    if isinstance(factor_count, bool) or not isinstance(factor_count, int) or factor_count < 1:
+        raise ValueError("factor_count must be a positive integer")
+
+    def up(value: float) -> float:
+        if not math.isfinite(value):
+            raise ValueError("outward arithmetic overflowed")
+        return 0.0 if value == 0.0 else math.nextafter(value, math.inf)
+
+    gram = epsilon
+    phase = 0.0 if theta == 0.0 else up(theta / 3.0)
+    polar = up(gram + phase) if gram or phase else 0.0
+    factor_error = up(polar + canonical) if polar or canonical else 0.0
+    factor_norm = up(1.0 + factor_error) if factor_error else 1.0
+    product_upper = 1.0
+    if factor_error:
+        for _ in range(factor_count):
+            product_upper = up(product_upper * factor_norm)
+    factor_path = 0.0 if factor_error == 0.0 else up(product_upper - 1.0)
+    total = up(factor_path + arithmetic) if factor_path or arithmetic else 0.0
+    support_lower = math.nextafter(SU3_TRACE_SUPPORT[0] - total, -math.inf)
+    support_upper = math.nextafter(SU3_TRACE_SUPPORT[1] + total, math.inf)
+    return {
+        "gram_distance_upper": gram,
+        "phase_distance_upper": phase,
+        "polar_to_canonical_factor_error_upper": canonical,
+        "per_factor_error_upper": factor_error,
+        "factor_count": factor_count,
+        "factor_path_error_upper": factor_path,
+        "loop_arithmetic_error_upper": arithmetic,
+        "total_error_upper": total,
+        "computed_trace_support": [support_lower, support_upper],
+    }
+
+
 def transfer_mean_box_to_canonical(*, computed_lower: float,
                                    computed_upper: float,
                                    pointwise_error: float) -> dict[str, float | str]:
