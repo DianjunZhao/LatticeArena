@@ -1635,3 +1635,9 @@ LCB = sum_k w_k V_k - sqrt(2 log(1/alpha_score) * sum_k w_k^2)
 文字流程：旧 LQA 截图 ensemble-16 / 788 → 同报告 CP-PACS N_f=2 Iwasaki/clover 表 → ID 与具体表行未绑定、参数合同不符 → 无 raw links / valence correlators / IDs / hashes → Pion source intake 1/0/0/1 → ABSTAIN。本次 metadata lead screen 为 1/1/0/0；匹配 Pion package intake 为 1/0/0/1（planned/valid/failed/abstained）。生产测量分母、独立块数、anchor 覆盖和 common-bias 证据均不变；保持 NOT_READY/UNCERTIFIED、physical_score=null、sealed inputs closed。
 
 下一位执行者不应重复搜索这张历史截图。只有取得可审阅的 LQA/JLDG QCDml ensemble XML、LFN/许可信息及逐文件 manifest 后，才继续判定；如 VO 认证挡住公开查询，就记录为 access boundary，转回已有 quenched Wilson 16⁴, β=6 raw-link 候选线索，不从旧网页推造配置身份或独立性。
+
+### 2026-12-02 JLDG 当前 CP-PACS 条目核实：full-QCD 数据不能代用 Pion 输入
+
+[JLDG 当前目录](https://www.jldg.org/ildg-data/index.html)列出七组 two-flavor 或 2+1-flavor full-QCD 数据。[CP-PACS N_f=2 详情](https://www.jldg.org/ildg-data/CPPACSconfig.html)明确为 RG-improved gauge + mean-field improved clover、HMC 生成；β=1.95 条目是 16³×32、c_SW=1.53，κ=.1400 的 series A/B 分别列 294/305 个配置。旧 LQA 截图里的 788 configurations 未与当前 CP-PACS QCDml/LFN 或 A/B series 绑定，不能据此推断几何、当前可下载数或独立样本数。这不是 Pion 所需 quenched Wilson S16T16 (16³×16), β=6.0, κ=.14 PP/A4P E-chain，也不提供 score/anchor block independence、gamma/TV、anchor-map 或 C bridge。
+
+文字诊断：JLDG inventory (7 full-QCD datasets) → CP-PACS β=1.95 / 16³×32 / κ=.1400 A/B=294/305 → flavor/action/N_t mismatch → 788-count lineage unresolved → 无目标 PP/A4P、gap/TV 与 anchor/C 收据 → Pion package intake 1/0/0/1。无生产数据或 denominator 增量，封存门不变。
