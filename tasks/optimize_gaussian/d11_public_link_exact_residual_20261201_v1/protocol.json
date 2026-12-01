@@ -1,0 +1,46 @@
+{
+  "calculation": "chunked exact Fraction U^dagger U-I, with 192-bit dyadic square-root outward bounds; max by t/direction/configuration",
+  "chunk_links": 2048,
+  "guard": "existing exact-rational D11 scalar guard, using the configuration-wide outward epsilon and the existing smoke controls",
+  "input_hashes": {
+    "Q0": "de765fdf1cd7cfe310f5ac1c82a18da98606ce0f4170b1b142378e2ceb0c1bc9",
+    "Q2": "c3bc0ae666947032129bdb4a0904aab263584b3ba5b6a4731f5dbb219f6fc0bd",
+    "Q8": "021f309df6fb14ed9a32bba95ad92a18c697a371aa883542ca9b6c7c8c992470"
+  },
+  "input_reader": "allow-listed Torch ZIP/pickle metadata reader; pickle is not executed",
+  "not_verified": [
+    "global physical representativeness, Markov ordering, or independence",
+    "determinant-one condition and independent SU(3) provenance",
+    "matrix-free operator and Clenshaw runtime roundoff on these real links",
+    "Wilson loop measurements, valence correlators, or physical score calibration"
+  ],
+  "pinned_source_commit": "032520642d25c3570300168ee6312823b8934550",
+  "planned_counts": {
+    "configs": 3,
+    "spatial_links_per_config": 393216
+  },
+  "schema": "d11-public-link-exact-residual-protocol-v1",
+  "source_code_hashes": {
+    "certificate": {
+      "path": "tasks/optimize_gaussian/d11_spectral_fraction_certificate.py",
+      "sha256": "5c827cbfb6eb12b512e9fb93d248c2341dc41f0dd9b73eaba06105a447db9f1a",
+      "snapshot": "source_snapshot/certificate.py"
+    },
+    "diagnostic": {
+      "path": "tasks/optimize_gaussian/d11_public_link_exact_residual_diagnostic.py",
+      "sha256": "21c5e544d4477b0f43833e1fd223d97d57d4b1ae4a3c5e28530bac829b781a2f",
+      "snapshot": "source_snapshot/diagnostic.py"
+    },
+    "public_reader": {
+      "path": "tasks/wilson_loop/public_selected_config_audit.py",
+      "sha256": "c904fbe7d40fbbd7af6baa305b648b56d5504ab022b50175bc5b876f03dea838",
+      "snapshot": "source_snapshot/public_reader.py"
+    },
+    "public_smoke": {
+      "path": "tasks/optimize_gaussian/d11_public_config_smoke.py",
+      "sha256": "b755b6c777c1ea6963ab3f99b5c243d21975b0bf5338e3b717c5e76b1bf80bbe",
+      "snapshot": "source_snapshot/public_smoke.py"
+    }
+  },
+  "tensor_axes": "source (mu,x,y,z,t,color,color) -> audit flattening (mu,t,z,y,x,color,color)"
+}

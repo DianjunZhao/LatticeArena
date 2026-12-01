@@ -1,0 +1,11 @@
+{
+  "README.md": "f78c277c09ed73b4d36969cc1b9fc4cffd5976c145e9b90ab238458959f0f145",
+  "max_by_time.csv": "cdf1d4e0291a2a3050427588f1bccf3d68a1f163a78af34b2d48e0f719aa9a28",
+  "protocol.json": "418fa7d0917d273b919ca709e551520dc43a008badddbb4d4483ceb5fab3e3e8",
+  "public_link_exact_residuals.png": "80a17226aec5fa57825531df1dc33c8698cbd272bef8542f3818dc8cb47373bf",
+  "source_snapshot/certificate.py": "5c827cbfb6eb12b512e9fb93d248c2341dc41f0dd9b73eaba06105a447db9f1a",
+  "source_snapshot/diagnostic.py": "21c5e544d4477b0f43833e1fd223d97d57d4b1ae4a3c5e28530bac829b781a2f",
+  "source_snapshot/public_reader.py": "c904fbe7d40fbbd7af6baa305b648b56d5504ab022b50175bc5b876f03dea838",
+  "source_snapshot/public_smoke.py": "b755b6c777c1ea6963ab3f99b5c243d21975b0bf5338e3b717c5e76b1bf80bbe",
+  "summary.json": "b7aff27f9375880ba2038da9dcf24260cd0b16833e5dbd320879a191f66721c4"
+}

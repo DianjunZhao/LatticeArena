@@ -1,0 +1,63 @@
+{
+  "method_reference": "Morningstar and Peardon, Phys. Rev. D 69, 054501 (2004), https://arxiv.org/abs/hep-lat/0311018, Eqs. (1)-(5)",
+  "not_established": [
+    "target Nt=16 source identity or ensemble representativeness",
+    "production-kernel binary equivalence, independently approved convention, GPU/MPI arithmetic",
+    "paired chain uncertainty, dependence calibration, MBB coverage or precision gate",
+    "F-lane ground-state static force or contamination/positive-reference receipts"
+  ],
+  "observable": {
+    "Creutz": "-log W36 - log W25 + log W35 + log W26",
+    "R": [
+      2,
+      3
+    ],
+    "T": [
+      5,
+      6
+    ],
+    "W": "average over all periodic translations and three spatial orientations of ReTr(loop)/3",
+    "spatial_sides": "rho=.10,n=5 stout links at t and t+T",
+    "temporal_sides": "original unsmeared temporal links"
+  },
+  "schema": "wilson-spatial-stout-public-selected-protocol-v1",
+  "source_code_hashes": {
+    "diagnostic": {
+      "path": "tasks/wilson_loop/spatial_stout_public_selected_diagnostic.py",
+      "sha256": "95e33525ca324eda57caa348af800c04e5548b8a5dda595d60ae6ac1178e215b",
+      "snapshot": "source_snapshot/spatial_stout_public_selected_diagnostic.py"
+    },
+    "lane_contract": {
+      "path": "tasks/wilson_loop/lane_contract_v2.json",
+      "sha256": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+      "snapshot": "source_snapshot/lane_contract_v2.json"
+    },
+    "public_reader": {
+      "path": "tasks/wilson_loop/public_selected_config_audit.py",
+      "sha256": "c904fbe7d40fbbd7af6baa305b648b56d5504ab022b50175bc5b876f03dea838",
+      "snapshot": "source_snapshot/public_selected_config_audit.py"
+    },
+    "stout_cpu": {
+      "path": "tasks/wilson_loop/spatial_stout_cpu.py",
+      "sha256": "d3b8f63c7f1e7973fcc21b82fab898546385b97e4ae8e8e87680ab6229a88d5d",
+      "snapshot": "source_snapshot/spatial_stout_cpu.py"
+    }
+  },
+  "source_commit": "032520642d25c3570300168ee6312823b8934550",
+  "source_hashes": {
+    "Q0": "de765fdf1cd7cfe310f5ac1c82a18da98606ce0f4170b1b142378e2ceb0c1bc9",
+    "Q2": "c3bc0ae666947032129bdb4a0904aab263584b3ba5b6a4731f5dbb219f6fc0bd",
+    "Q8": "021f309df6fb14ed9a32bba95ad92a18c697a371aa883542ca9b6c7c8c992470"
+  },
+  "stout_convention": {
+    "C_mu": "sum_{nu != mu} rho_mu_nu [forward staple + backward staple]",
+    "Q_mu": "i/2*(Omega^dagger-Omega) - i/(2N)*Tr(Omega^dagger-Omega), Omega=C_mu U_mu^dagger",
+    "path_axes": "U[mu,x,y,z,t,color,color], periodic roll shifts",
+    "rho": 0.1,
+    "spatial_weights": "rho_jk=rho for j,k in spatial directions, j!=k",
+    "steps": 5,
+    "temporal_weights": "rho_4mu=rho_mu4=0",
+    "update": "U_mu^(n+1)=exp(i Q_mu^(n)) U_mu^(n)"
+  },
+  "validation": "small-lattice identity-field, temporal-link invariance, random-SU(3) gauge-covariance self-checks; actual three-config stout-loop path-walker cross-checks"
+}
