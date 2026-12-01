@@ -2093,3 +2093,37 @@ B(nu) = [[nu1,nu2],[nu2,nu3]]
 ```
 
 当前数值仍只来自 synthetic caller box；真实 `C4..C7` joint coverage、T=5 `q_U` 覆盖所有遗漏态、正谱/transfer convention、matched-`N_t` 修正、独立 Markov/gap/TV、热与 mixed contamination 均未解决。不得把 synthetic screen 作为物理测量。静态力仍为 `GROUND_STATE_FORCE_UNCERTIFIED`，C finite-T Creutz lane 不变，双 lane 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-02 F-lane 消去 ground weight 的一维矩外包
+
+现有 `(x,w)` B&B 对每个候选都拆分一个可解析消去的基态权重。令 `x=exp(-U0)∈(0,1]`、`m=(1,m1,m2,m3)` 为 `C(T=4+j)/C(T=4)` 的四个归一化矩、`w` 为 `T=4` 归一化基态权重；`q=q_U(T=5)` 是 T=5 激发/基态比的上界。定义
+
+```text
+A_m = [[1,m1],[m1,m2]],  B_m = [[m1,m2],[m2,m3]],  v=(1,x)
+A = A_m - w v v^T
+B = B_m - w x v v^T
+C = x A - B = x A_m - B_m
+```
+
+`q` 约束 `m1 <= (1+q)wx`，故 `w>=w_min=m1/[(1+q)x]`。随 `w` 增大，`B` 在 Loewner 序下只会减小；而 `C` 中基态原子精确相消。对每个 exact `(m,x)`，存在可行 `w` 等价于在 `w_min` 检查 `B(w_min)⪰0` 与 `C⪰0`；`C00=x-m1>=0` 同时保证 `w_min<=1`。`C` 的三个必要主子式为 `x-m1`、`xm2-m3` 和 `(x-m1)(xm2-m3)-(xm1-m2)^2`。当 `q>0` 时，`B(w_min)` 的行列式化为
+
+```text
+(m1*x-m2)^2 <= q*(m1*m3-m2^2),
+B11 = m3 - m1*x^2/(1+q) >= 0.
+```
+
+因此由 tilted variance 可得一维上界 `x <= m2/m1 + sqrt(q*(m1*m3-m2^2)/m1^2)`；支撑关系还给安全下界 `x >= max(m1,m2/m1,m3/m2)`（分母区间触及零时不使用最后一项）。`q=0` 不除以零：`B00=0` 的 PSD 要求 `m2=m1*x`，并与 `B11>=0`、`C11>=0` 联合检查，精确点上强制单个正节点关系。对非零宽度 joint moment box，以上都只作向外区间必要条件；仅整盒严格违反条件时剪除，未决盒和预算停止时的待处理区间都保留。
+
+新增 [`f_lane_hausdorff_node_reduced.py`](f_lane_hausdorff_node_reduced.py)，以 `mpmath.iv` 对一维 `x` 做保守投影，并把结果明确标成 `CONDITIONAL_OUTER_NODE_SET`、`certified=false`。相较旧二维方法，双态 fixture 的真值 `x=.75` 仍在两种外包中；新外包约为 `[.7375,.7500]`，旧外包约为 `[.6387,.7754]`。固定 seed `20261202` 的 16 个 2–5 节点 dyadic 正谱，取精确点盒和宽度 `2^-13` 的盒，共 **32/32** 已知最大节点都被新旧外包保留。`max_boxes=1` 的新 helper 返回整个尚未检查区间，不会因预算截断而变窄。q=0 单节点控制保留真节点，不一致双矩控制空集弃权。
+
+定向 [`test_wilson_f_lane_hausdorff_node_reduced.py`](../../tests/test_wilson_f_lane_hausdorff_node_reduced.py) 与旧二维 helper 测试共 **17 passed in 1.46s**；同一 PR #6 worktree 完整 `python -m pytest -q tests` **909 passed in 182.75s**，`py_compile` 与 `git diff --check` 通过。文字流程：
+
+```text
+同源 C4..C7/C4 joint outward box + q_U(T=5)
+  -> 用 w_min 消去 ground overlap；计算支撑/PSD necessary intervals
+  -> directed interval 证明整段 infeasible 才剪 x
+  -> 保留可行候选及所有未决/预算未访问区间 -> R=2,3 的 U0 外包
+  -> 仍须共同覆盖、q_U 全遗漏态覆盖、matched-Nt 热/mixed 项与力单位误差预算
+```
+
+这消去了一个 CPU 算法维度，但没有证明宽 moment box 中存在共同的 `(x,m,w)` 可行点，也没有缩窄 production confidence set。C 主 lane 仍是有限温 `stout rho=.10, n=5, R=2, T=5` Creutz；F 主 estimand 仍是 `R_mid=2.5` 绝对 stout ground-state 离散静态力。当前 test fixture 不读 C4..C7 生产矩、谱/q receipt 或 gauge links；真实共同覆盖、遗漏态 q bound、正谱 convention、Markov/TV、matched-`N_t` 热污染与正 reference-force 界仍须独立证据。双 lane 维持 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。

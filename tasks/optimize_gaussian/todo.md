@@ -1778,3 +1778,47 @@ D11: immutable production links + reviewed canonical kernel + all-link SU(3)/ope
 ```
 
 每条路线都要保留 raw bytes、ordered configuration/macroblock/link IDs、exact `RunSpec`/source hashes、failed/abstained denominator 与独立 review。若输入不完整就记录具体缺字段并 abstain；不得用已有 public Q0、summary 或 synthetic diagnostic 补成 Optimize 的生产 denominator。当前三项仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。
+
+### 2026-12-02 D04 bootstrap p 值完成区间与 D11 Chebyshev 算符扰动界
+
+**D04 GOF completion bracket。**原 bootstrap 规则把失败 refit 全计为超越，得到 `p_U=(1+e+f)/(B+1)`。这确实是任意补全失败统计量后的保守上端，可用于“所有补全都拒绝”的充分条件；但不能用它证明 `p>=.01` 的兼容门，因为较高上端会偏向放行。现两个 CPU diagnostic reducer 都同时保留
+
+```text
+p_L = (1+e)/(B+1)
+p_U = (1+e+f)/(B+1)
+e = 已观测到的 chi-square exceedances; f = 失败 refits; B = planned draws
+```
+
+在 `.01` 门上，仅 `p_U<.01` 才表示每种失败补全都拒绝，仅 `p_L>=.01` 才表示每种补全都不拒绝；区间跨门槛、有效 draw 少于冻结下限或 observed fit failure 均标为 inconclusive/abstain。诊断所用 bootstrap 尚未对 production 校准，因此即使 bracket 完全位于门槛一侧，`gof_gate_status` 仍为 `INCONCLUSIVE_UNCALIBRATED`。旧 scalar `p_U` 仅供保守描述性拒绝图保留；不能填入 production 的 `gof_p_min` 收据。production evidence adapter 的通用 `reference_summary['gof_p_min']` 仍需一个显式版本化 receipt，绑定 `p_L/p_U`、算法/协方差/窗口、source ID 与 calibration；本轮没有接入真实 reference gate。
+
+图文数据流：
+
+```text
+same observed D04 fit + B planned bootstrap refits
+  -> count e valid exceedances and f failed refits; retain B in denominator
+  -> bracket [p_L,p_U]
+  -> p_U<.01: all completions reject; p_L>=.01: all completions not rejected
+  -> interval crosses .01 / too few valid / observed fit failed: INCONCLUSIVE
+  -> even determinate synthetic bracket cannot pass uncalibrated production gate
+```
+
+[`d04_parametric_bootstrap_diagnostic.py`](d04_parametric_bootstrap_diagnostic.py) 与 [`d04_ar1_bootstrap_diagnostic.py`](d04_ar1_bootstrap_diagnostic.py) 的面板 CSV、协议与图注现区分 `p_U` 描述图和 completion decision；测试覆盖 `B=199,e=0,f=2 -> [.005,.015]`、`p_U=.01` 的严格边界、`p_L=.01`、draw 不足和 observed-fit failure 的完整分母。当前定向命令 `python -m pytest -q tests/test_optimize_d04_bootstrap_pvalue.py tests/test_optimize_d04_ar1_profile_rho.py tests/test_optimize_d04_raw_reference.py` 实际输出 **31 passed in 55.39s**；这些仍是 synthetic CPU diagnostic producer 的软件行为，不是 p 值校准或物理参考证据。
+
+**D11 degree-4 operator perturbation。**令 `X=I+H/6`、`Y=I+H/12=(X+I)/2`，同一 exact Bernstein control vector变换为 `P4(X)=sum_(k=0)^4 a_k T_k(X)`。若 canonical/stored operators 在同一 Hilbert space/layout 上精确自伴，且两者都满足外部证得的 `||X||<=M`, `M>=1`，非交换恒等式
+
+```text
+T_k(A)-T_k(B)
+ = U_(k-1)(A)(A-B)
+   + 2 sum_(j=1..k-1) U_(k-1-j)(A)(A-B)T_j(B)
+```
+
+给出
+
+```text
+||Delta P4|| <= ||Delta H||/6 * sum_(k=1..4) |a_k| k U_(k-1)(M)
+weights k U_(k-1)(M) = [1, 4M, 12M^2-3, 32M^3-16]
+```
+
+`M=1` 时权重回到 `k^2`。并行计算 `Y` 幂基 `sum c_j Y^j` 的合法界 `||Delta H||/12 * sum_(j=1..4) j|c_j|((M+1)/2)^(j-1)`，取两者较小者。新 [`d11_operator_perturbation.py`](d11_operator_perturbation.py) 在 stored binary64 controls 和实际 float Chebyshev 系数上用 `Fraction` 精确计算两种系数界，并把精确有理变换与 float transform 的单算符误差另行报告；该系数误差不包含在 canonical→stored 传递界中。合成对照 `b=(0,1,1,1,1), M=1` 给 Chebyshev/monomial Lipschitz 系数 `1/3` 与 `8/3`，即前者收紧 8 倍；`b=(0,0,0,0,1)` 两界相等。非交换 `2×2` 矩阵负控验证乘法顺序；`M=1.1` 的纯四次端点负控显示未经扩谱修正的 `k^2` 权重低估局部斜率。定向 `tests/test_optimize_d11_operator_perturbation.py` **8 passed**；`py_compile` 与 `git diff --check` 通过。
+
+以上 D11 bound 仍以外部认证的 `delta_H`、common spectral `M`、same operator map/layout 和精确自伴性为输入；它不认证 canonical spatial-stout/kernel、真实 SU(3) provenance、link coverage、backend rounding 或 GPU cost。若 canonical 与 stored 路径使用不同的 coefficient bytes，还须按同一谱域给每个算符分别加 coefficient-conversion enclosure。当前 PR #6 worktree 完整 `python -m pytest -q tests` 为 **909 passed in 182.75s**；相关 `py_compile` 与 `git diff --check` 通过。该软件回归覆盖 D04 bracket、Wilson 一维外包和 D11 bound helper，不验证 GOF calibration、production source 或物理比较。D04/D06/D11 生产门继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed；D06 的 bounded block-risk estimand、`r_star=10/9` 与 trainable-W 对同预算 SLSQP/degree-4 Chebyshev 两个对比不变。

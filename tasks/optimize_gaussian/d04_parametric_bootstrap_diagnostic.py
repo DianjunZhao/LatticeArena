@@ -93,16 +93,14 @@ def _regularize_sample_covariance(sample: np.ndarray) -> tuple[np.ndarray, float
     return covariance, floor
 
 
-def _bootstrap_upper_tail_pvalue(
+def _bootstrap_pvalue_bracket(
     exceedances: int, valid_draws: int, failed_draws: int,
     planned_draws: int, minimum_valid_draws: int,
-) -> float | None:
-    """Return a conservative upper-tail p-value, assigning failures to exceedances.
+) -> tuple[float, float] | None:
+    """Bound the rank p-value over all completions of failed refits.
 
-    When a bootstrap refit fails, its chi-square statistic is unknown. Counting
-    that draw as an exceedance gives the largest p-value compatible with any
-    completion of the missing statistics. If fewer than the frozen minimum
-    number of fits succeeded, the panel abstains instead.
+    The bounds retain all planned draws in the denominator. The bracket
+    quantifies missing refit statistics only, independently of calibration.
     """
     values = (exceedances, valid_draws, failed_draws,
               planned_draws, minimum_valid_draws)
@@ -117,7 +115,52 @@ def _bootstrap_upper_tail_pvalue(
         raise ValueError("bootstrap exceedance/valid/failed counts do not close")
     if valid_draws < minimum_valid_draws:
         return None
-    return (1.0 + exceedances + failed_draws) / (planned_draws + 1.0)
+    denominator = planned_draws + 1
+    return (1 + exceedances) / denominator, (1 + exceedances + failed_draws) / denominator
+
+
+def _bootstrap_upper_tail_pvalue(
+    exceedances: int, valid_draws: int, failed_draws: int,
+    planned_draws: int, minimum_valid_draws: int,
+) -> float | None:
+    """Return p_U for legacy rejection diagnostics only."""
+    bracket = _bootstrap_pvalue_bracket(
+        exceedances, valid_draws, failed_draws, planned_draws, minimum_valid_draws,
+    )
+    return None if bracket is None else bracket[1]
+
+
+def _bootstrap_gof_fields(
+    method: str,
+    bracket: tuple[float, float] | None,
+    *,
+    observed_fit_valid: bool,
+    calibrated: bool = False,
+    alpha: float = P_THRESHOLDS[0],
+    unavailable_reason: str = "BOOTSTRAP_UNAVAILABLE",
+) -> dict[str, float | str | None]:
+    """Package the completion bracket and its separately calibrated decision."""
+    lower, upper = (None, None) if bracket is None or not observed_fit_valid else bracket
+    if not observed_fit_valid:
+        completion_status = "INCONCLUSIVE_OBSERVED_FIT_FAILURE"
+    elif bracket is None:
+        completion_status = f"INCONCLUSIVE_{unavailable_reason}"
+    elif upper < alpha:
+        completion_status = "REJECT"
+    elif lower >= alpha:
+        completion_status = "NOT_REJECTED"
+    else:
+        completion_status = "INCONCLUSIVE_COMPLETION_CROSSES_ALPHA"
+    gate_status = completion_status
+    if not calibrated and completion_status in {"REJECT", "NOT_REJECTED"}:
+        gate_status = "INCONCLUSIVE_UNCALIBRATED"
+    return {
+        method: upper,  # Legacy column for the descriptive p_U plots and summaries.
+        f"{method}_p_lower": lower,
+        f"{method}_p_upper": upper,
+        f"{method}_completion_status": completion_status,
+        f"{method}_gof_gate_status": gate_status,
+    }
 
 
 def _wilson(successes: int, trials: int) -> tuple[float, float]:
@@ -156,10 +199,10 @@ def _pvalue_summary(values: list[float]) -> dict[str, Any] | None:
     return result
 
 
-def _write_csv(path: Path, rows: list[dict[str, Any]]):
-    if not rows:
+def _write_csv(path: Path, rows: list[dict[str, Any]], *, empty_fields: tuple[str, ...] = ()):
+    if not rows and not empty_fields:
         raise ValueError(f"refusing to write an empty CSV: {path.name}")
-    fields = list(dict.fromkeys(key for row in rows for key in row))
+    fields = list(dict.fromkeys(key for row in rows for key in row)) if rows else empty_fields
     with path.open("w", encoding="utf-8", newline="") as stream:
         writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
         writer.writeheader()
@@ -169,7 +212,7 @@ def _write_csv(path: Path, rows: list[dict[str, Any]]):
 def _plot(path: Path, panel_rows: list[dict[str, Any]], summary: dict[str, Any]):
     methods = (
         ("chi_square_approx", "approximate chi-square", "#2b78e4"),
-        ("parametric_bootstrap", "parametric bootstrap", "#cc6677"),
+        ("parametric_bootstrap", "parametric bootstrap p_U", "#cc6677"),
     )
     fig, axes = plt.subplots(1, 2, figsize=(12.5, 5.0), layout="constrained")
     ax = axes[0]
@@ -207,7 +250,7 @@ def _plot(path: Path, panel_rows: list[dict[str, Any]], summary: dict[str, Any])
                         label=f"nominal {threshold:.0%}" if key == methods[0][0] else None)
     ax.axhline(0.01, color="#2b78e4", linestyle="--", alpha=0.65)
     ax.axhline(0.05, color="#e69138", linestyle="--", alpha=0.65)
-    ax.set_xticks([0, 1], ["approximate\nchi-square", "parametric\nbootstrap"])
+    ax.set_xticks([0, 1], ["approximate\nchi-square", "parametric\nbootstrap p_U"])
     upper = [item["wilson_95"][1]
              for method in summary["pvalue_summaries"].values() if method is not None
              for item in method["rejection"].values()]
@@ -215,7 +258,8 @@ def _plot(path: Path, panel_rows: list[dict[str, Any]], summary: dict[str, Any])
     ax.set_ylabel("observed rejection fraction")
     ax.set_title("Size estimates with Wilson 95% intervals")
     ax.grid(axis="y", alpha=0.2)
-    ax.legend(fontsize=8)
+    if ax.get_legend_handles_labels()[0]:
+        ax.legend(fontsize=8)
     fig.savefig(path, dpi=160)
     plt.close(fig)
 
@@ -256,7 +300,8 @@ def build(output: str | Path = DEFAULT_OUT):
             "panel": panel, "sample_seed": BASE_SEED,
             "sample_sha256": _sha(np.asarray(sample, dtype=np.float64).tobytes()),
             "configurations": CONFIGURATIONS,
-            "chi_square_approx": None, "parametric_bootstrap": None,
+            "chi_square_approx": None,
+            **_bootstrap_gof_fields("parametric_bootstrap", None, observed_fit_valid=False),
             "fit_status": "failed", "bootstrap_planned": BOOTSTRAP_REPLICATES,
             "bootstrap_valid": 0, "bootstrap_failed": 0,
             "bootstrap_abstained": False, "bootstrap_abstained_draws": 0,
@@ -277,6 +322,7 @@ def build(output: str | Path = DEFAULT_OUT):
 
         outer_row["fit_status"] = "valid"
         outer_row["chi_square_approx"] = float(fit["gof_p_approx"])
+        outer_row.update(_bootstrap_gof_fields("parametric_bootstrap", None, observed_fit_valid=True))
         try:
             fitted_mean = _fitted_null_mean(fit, mean, fit_covariance, columns)
             sample_covariance, covariance_floor = _regularize_sample_covariance(sample)
@@ -317,14 +363,18 @@ def build(output: str | Path = DEFAULT_OUT):
         failed_draws = BOOTSTRAP_REPLICATES - valid_draws
         outer_row["bootstrap_valid"] = valid_draws
         outer_row["bootstrap_failed"] = failed_draws
-        outer_row["parametric_bootstrap"] = _bootstrap_upper_tail_pvalue(
+        bracket = _bootstrap_pvalue_bracket(
             exceedances=sum(value >= float(fit["chi2"]) for value in replicate_chi2),
             valid_draws=valid_draws,
             failed_draws=failed_draws,
             planned_draws=BOOTSTRAP_REPLICATES,
             minimum_valid_draws=minimum_valid,
         )
-        if outer_row["parametric_bootstrap"] is None:
+        outer_row.update(_bootstrap_gof_fields(
+            "parametric_bootstrap", bracket, observed_fit_valid=True,
+            unavailable_reason="INSUFFICIENT_VALID_DRAWS",
+        ))
+        if bracket is None:
             outer_row["bootstrap_abstained"] = True
             bootstrap_outer_abstentions += 1
         outer_rows.append(outer_row)
@@ -360,7 +410,9 @@ def build(output: str | Path = DEFAULT_OUT):
                        "bootstrap_minimum_valid_fraction": MIN_VALID_FRACTION,
                        "bootstrap_minimum_valid_replicates": minimum_valid,
                        "bootstrap_covariance": "unshrunk raw within-panel sample covariance, eigenvalue floor 1e-12 of max eigenvalue; every replicate refits the spectrum and re-estimates/shrinks covariance",
-                       "bootstrap_pvalue": "(1 + valid chi2 exceedances + failed refits) / (planned bootstrap draws + 1); failed refits count as conservative upper-tail exceedances"},
+                       "bootstrap_pvalue": "completion bracket [(1+e)/(B+1), (1+e+f)/(B+1)]; e is observed chi2 exceedances, f is failed refits and B is planned draws; the legacy scalar stores p_U for rejection diagnostics",
+                       "bootstrap_gof_alpha": P_THRESHOLDS[0],
+                       "bootstrap_gof_calibrated": False},
         "denominators": {
             "chi_square": {"planned": OUTER_PANELS, "valid": len(approx_values),
                            "failed": outer_failures, "abstained": 0},
@@ -390,7 +442,8 @@ def build(output: str | Path = DEFAULT_OUT):
     }
     (out / "summary.json").write_bytes(_json_bytes(summary))
     _write_csv(out / "panel_results.csv", outer_rows)
-    _write_csv(out / "bootstrap_draw_results.csv", draw_rows)
+    _write_csv(out / "bootstrap_draw_results.csv", draw_rows,
+               empty_fields=("panel", "replicate", "bootstrap_seed", "fit_status", "chi2"))
     _plot(out / "bootstrap_calibration.png", outer_rows, summary)
     protocol = {
         "schema": "optimize-d04-parametric-bootstrap-protocol-v1",
@@ -404,6 +457,8 @@ def build(output: str | Path = DEFAULT_OUT):
         "minimum_valid_draws": minimum_valid,
         "fit_rule": "reader._fit_variant(mean, covariance_of_mean, columns, tmin=3, nstates=2)",
         "bootstrap_rule": summary["generator"]["bootstrap_pvalue"],
+        "bootstrap_gof_alpha": summary["generator"]["bootstrap_gof_alpha"],
+        "bootstrap_gof_calibrated": False,
         "outer_generator": {"truth_mean_sha256": _sha(np.asarray(truth_mean, dtype=np.float64).tobytes()),
                             "truth_covariance_sha256": _sha(np.asarray(truth_covariance, dtype=np.float64).tobytes()),
                             "temporal_feature_correlation": 0.65,
@@ -430,12 +485,13 @@ def build(output: str | Path = DEFAULT_OUT):
         "",
         f"- Generate `{OUTER_PANELS}` independent exact two-state Gaussian null panels with `{CONFIGURATIONS}` configurations each; fit the current D04 joint PP-even/A4P-odd two-state model (`tmin=3`, 13 nominal dof, three deterministic starts).",
         f"- For every valid outer fit, estimate the plug-in raw feature covariance from that panel, reconstruct the fitted null mean by solving GLS amplitudes at fitted masses, and draw `{BOOTSTRAP_REPLICATES}` parametric panels. Every bootstrap panel is folded, its covariance is re-estimated with the current `{reader.SHRINKAGE:.0%}` shrinkage and eigenvalue floor, and the spectrum is refit with all three starts.",
-        f"- The conservative bootstrap upper-tail p-value is `(1 + valid exceedances + failed refits)/(planned draws + 1)`. Failed refits count as exceedances; a panel with fewer than `{minimum_valid}` valid fits (`{MIN_VALID_FRACTION:.0%}`) abstains.",
+        f"- For `B` planned draws, `e` observed exceedances and `f` failed refits, record `p_L=(1+e)/(B+1)` and `p_U=(1+e+f)/(B+1)`. Fewer than `{minimum_valid}` valid fits (`{MIN_VALID_FRACTION:.0%}`) yields no bracket.",
+        "- At the 1% GOF threshold, all completions reject only if `p_U<.01`; all completions are not rejected only if `p_L>=.01`. Crossing the threshold is inconclusive. The bootstrap is uncalibrated for production, so even a determinate completion status cannot release the GOF gate.",
         "- Bootstrap covariance uses the unshrunk within-panel sample covariance, with only an eigenvalue floor `1e-12` of its largest eigenvalue to draw from a positive-definite plug-in model. This covariance is not the fit covariance; the latter is re-estimated and shrunk in every replicate.",
         "",
         "![D04 approximate and bootstrap GOF comparison](bootstrap_calibration.png)",
         "",
-        "The left panel compares the empirical p-value CDFs from the same outer null panels; the right panel shows nominal 1%/5% rejection rates and Wilson intervals. The bootstrap and chi-square p-values are paired panel-by-panel.",
+        "The left panel compares the approximate p-value and bootstrap upper-endpoint CDFs from the same outer null panels. The right panel uses `p_U` for conservative descriptive 1%/5% rejection counts and Wilson intervals. Use the individual completion brackets to assess compatibility.",
         "",
         "## Observed results",
         "",

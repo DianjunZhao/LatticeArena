@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import argparse
-import csv
 from hashlib import sha256
 import json
 import math
@@ -48,16 +47,6 @@ def _sha(payload: bytes) -> str:
 
 def _json_bytes(value: dict[str, Any]) -> bytes:
     return (json.dumps(value, indent=2, sort_keys=True, allow_nan=False) + "\n").encode()
-
-
-def _write_csv(path: Path, rows: list[dict[str, Any]]):
-    if not rows:
-        raise ValueError(f"refusing to write an empty CSV: {path.name}")
-    fields = list(dict.fromkeys(key for row in rows for key in row))
-    with path.open("w", encoding="utf-8", newline="") as stream:
-        writer = csv.DictWriter(stream, fieldnames=fields, lineterminator="\n")
-        writer.writeheader()
-        writer.writerows(rows)
 
 
 def _sample_stationary_ar1(rng: np.random.Generator, mean: np.ndarray,
@@ -230,13 +219,13 @@ def _bootstrap_panel(rng: np.random.Generator, mean: np.ndarray,
 def _plot(path: Path, panels: list[dict[str, Any]], summary: dict[str, Any]):
     method_specs = (
         ("chi_square_approx", "Approximate chi-square", "#2b78e4"),
-        ("iid_bootstrap", "iid bootstrap", "#dd8452"),
-        ("estimated_ar1_bootstrap", "Estimated-AR(1) bootstrap", "#55a868"),
+        ("iid_bootstrap", "iid bootstrap p_U", "#dd8452"),
+        ("estimated_ar1_bootstrap", "Estimated-AR(1) bootstrap p_U", "#55a868"),
     )
     fig, axes = plt.subplots(1, 3, figsize=(16.0, 4.9), layout="constrained")
     ax = axes[0]
     x = np.linspace(0.0, 1.0, 101)
-    n = summary["pvalue_summaries"]["estimated_ar1_bootstrap"]["count"]
+    n = summary["denominators"]["estimated_ar1_bootstrap_outer"]["valid"]
     epsilon = math.sqrt(math.log(2.0 / 0.05) / (2.0 * max(n, 1)))
     ax.fill_between(x, np.maximum(0.0, x - epsilon), np.minimum(1.0, x + epsilon),
                     color="#cccccc", alpha=0.38, label=f"95% DKW band (n={n})")
@@ -268,7 +257,7 @@ def _plot(path: Path, panels: list[dict[str, Any]], summary: dict[str, Any]):
                         label=f"nominal {threshold:.0%}" if key == method_specs[0][0] else None)
     ax.axhline(0.01, color="#4c72b0", linestyle="--", alpha=0.65)
     ax.axhline(0.05, color="#dd8452", linestyle="--", alpha=0.65)
-    ax.set_xticks([0, 1, 2], ["approx.\nchi-square", "iid\nbootstrap", "estimated AR(1)\nbootstrap"])
+    ax.set_xticks([0, 1, 2], ["approx.\nchi-square", "iid\nbootstrap p_U", "estimated AR(1)\nbootstrap p_U"])
     upper = [entry["wilson_95"][1]
              for item in summary["pvalue_summaries"].values() if item is not None
              for entry in item["rejection"].values()]
@@ -276,7 +265,8 @@ def _plot(path: Path, panels: list[dict[str, Any]], summary: dict[str, Any]):
     ax.set_ylabel("observed rejection fraction")
     ax.set_title("Size estimates and Wilson 95% intervals")
     ax.grid(axis="y", alpha=0.2)
-    ax.legend(fontsize=8)
+    if ax.get_legend_handles_labels()[0]:
+        ax.legend(fontsize=8)
 
     ax = axes[2]
     estimates = np.asarray([float(row["rho_hat"]) for row in panels
@@ -289,7 +279,8 @@ def _plot(path: Path, panels: list[dict[str, Any]], summary: dict[str, Any]):
     ax.set(xlabel="pooled lag-1 rho estimate", ylabel="density",
            title="Dependence parameter recovery")
     ax.grid(alpha=0.2)
-    ax.legend(fontsize=8)
+    if len(estimates):
+        ax.legend(fontsize=8)
     fig.savefig(path, dpi=160)
     plt.close(fig)
 
@@ -336,9 +327,9 @@ def build(output: str | Path = DEFAULT_OUT):
             "rho_hat": None,
             "fit_status": "failed",
             "chi_square_approx": None,
-            "iid_bootstrap": None,
-            "estimated_ar1_bootstrap": None,
         }
+        for method in draw_valid:
+            row.update(bootstrap._bootstrap_gof_fields(method, None, observed_fit_valid=False))
         try:
             rho_hat = _estimate_common_rho(sample)
             row["rho_hat"] = rho_hat
@@ -355,6 +346,8 @@ def build(output: str | Path = DEFAULT_OUT):
             continue
         row["fit_status"] = "valid"
         row["chi_square_approx"] = float(fit["gof_p_approx"])
+        for method in draw_valid:
+            row.update(bootstrap._bootstrap_gof_fields(method, None, observed_fit_valid=True))
         try:
             fitted_mean = bootstrap._fitted_null_mean(fit, mean, fit_covariance, columns)
             sample_covariance, covariance_floor = bootstrap._regularize_sample_covariance(sample)
@@ -395,13 +388,17 @@ def build(output: str | Path = DEFAULT_OUT):
                         "seed": seed, "rho_used": float(rho_boot),
                         "fit_status": "failed", "chi2": None,
                     })
-            row[method] = bootstrap._bootstrap_upper_tail_pvalue(
+            bracket = bootstrap._bootstrap_pvalue_bracket(
                 exceedances=exceedances,
                 valid_draws=valid,
                 failed_draws=failed,
                 planned_draws=BOOTSTRAP_REPLICATES,
                 minimum_valid_draws=minimum_valid,
             )
+            row.update(bootstrap._bootstrap_gof_fields(
+                method, bracket, observed_fit_valid=True,
+                unavailable_reason="INSUFFICIENT_VALID_DRAWS",
+            ))
             row[f"{method}_planned"] = BOOTSTRAP_REPLICATES
             row[f"{method}_valid"] = valid
             row[f"{method}_failed"] = failed
@@ -441,7 +438,9 @@ def build(output: str | Path = DEFAULT_OUT):
             "bootstrap_rule": "re-estimate folded covariance with 25% shrinkage and refit the two-state spectrum in every replicate",
             "minimum_valid_fraction": MIN_VALID_FRACTION,
             "minimum_valid_draws": minimum_valid,
-            "pvalue": "(1 + valid chi2 exceedances + failed refits) / (planned bootstrap draws + 1); failed refits count as conservative upper-tail exceedances",
+            "pvalue": "completion bracket [(1+e)/(B+1), (1+e+f)/(B+1)]; e is observed chi2 exceedances, f is failed refits and B is planned draws; the legacy scalar stores p_U for rejection diagnostics",
+            "bootstrap_gof_alpha": P_THRESHOLDS[0],
+            "bootstrap_gof_calibrated": False,
         },
         "fit": {"tmin": 3, "nstates": 2, "nominal_dof": 13,
                 "pp_a4p_joint": True, "multistarts": 3,
@@ -455,10 +454,10 @@ def build(output: str | Path = DEFAULT_OUT):
                              "abstained": 0},
             "iid_bootstrap_outer": {"planned": OUTER_PANELS,
                                      "valid": len(iid_values), "failed": outer_failures,
-                                     "abstained": sum(row["iid_bootstrap"] is None for row in panels)},
+                                     "abstained": OUTER_PANELS - len(iid_values) - outer_failures},
             "estimated_ar1_bootstrap_outer": {"planned": OUTER_PANELS,
                                                "valid": len(ar_values), "failed": outer_failures,
-                                               "abstained": sum(row["estimated_ar1_bootstrap"] is None for row in panels)},
+                                               "abstained": OUTER_PANELS - len(ar_values) - outer_failures},
         },
         "pvalue_summaries": {
             "chi_square_approx": bootstrap._pvalue_summary(approximate),
@@ -510,8 +509,9 @@ def build(output: str | Path = DEFAULT_OUT):
         "abstained": (OUTER_PANELS - len(iid_values)) + (OUTER_PANELS - len(ar_values)) - outer_failures * 2,
     }
     (out / "summary.json").write_bytes(_json_bytes(summary))
-    _write_csv(out / "panel_results.csv", panels)
-    _write_csv(out / "bootstrap_draw_results.csv", draw_rows)
+    bootstrap._write_csv(out / "panel_results.csv", panels)
+    bootstrap._write_csv(out / "bootstrap_draw_results.csv", draw_rows,
+                         empty_fields=("panel", "method", "replicate", "seed", "rho_used", "fit_status", "chi2"))
     _plot(out / "ar1_bootstrap_calibration.png", panels, summary)
     protocol = {
         "schema": "optimize-d04-ar1-bootstrap-protocol-v1",
@@ -531,6 +531,8 @@ def build(output: str | Path = DEFAULT_OUT):
             "estimated_ar1_bootstrap": "same plug-in covariance with pooled lag-1 OLS rho estimated from that outer panel",
         },
         "pvalue_rule": summary["generator"]["pvalue"],
+        "bootstrap_gof_alpha": summary["generator"]["bootstrap_gof_alpha"],
+        "bootstrap_gof_calibrated": False,
         "finite_n_variance_inflation": summary["generator"]["finite_n_mean_variance_inflation"],
         "physical_score": None,
     }
@@ -553,11 +555,12 @@ def build(output: str | Path = DEFAULT_OUT):
         f"- Generate `{OUTER_PANELS}` independent held-out null panels with `{CONFIGURATIONS}` ordered configurations each from a stationary 27-feature Gaussian AR(1), true `rho={TRUE_RHO:.2f}`. The exact finite-N variance inflation for a sample mean is `{summary['generator']['finite_n_mean_variance_inflation']:.4f}`.",
         "- On each same outer panel, compare the current approximate chi-square p-value, an iid plug-in bootstrap, and an estimated-AR(1) plug-in bootstrap. Both bootstrap methods use the same panel-specific fitted null mean and raw feature covariance; only the serial-dependence parameter differs.",
         f"- The dependence estimate is pooled lag-1 OLS over all 27 raw feature series after subtracting each series' panel mean, clipped to `[-0.95, 0.95]`. Bootstrap samples use that estimate for AR(1), or zero for the iid comparator. Each replicate refolds, re-estimates/shrinks covariance by `{reader.SHRINKAGE:.0%}`, and refits with three starts.",
-        f"- Each method plans `{BOOTSTRAP_REPLICATES}` inner refits per outer panel. The conservative upper-tail p-value is `(1 + valid exceedances + failed refits)/(planned draws + 1)`; failed refits count as exceedances, and fewer than `{minimum_valid}` valid draws abstain.",
+        f"- For `B={BOOTSTRAP_REPLICATES}` planned refits, `e` observed exceedances and `f` failed refits, each method records `p_L=(1+e)/(B+1)` and `p_U=(1+e+f)/(B+1)`. Fewer than `{minimum_valid}` valid draws yields no bracket.",
+        "- At the 1% GOF threshold, all completions reject only if `p_U<.01`; all completions are not rejected only if `p_L>=.01`. Crossing the threshold is inconclusive. The two bootstraps are uncalibrated for production, so neither can release the GOF gate.",
         "",
         "![AR(1) bootstrap calibration diagnostics](ar1_bootstrap_calibration.png)",
         "",
-        "The left panel compares the three null p-value empirical CDFs with the uniform reference. The center panel shows 1% and 5% rejection rates with Wilson 95% intervals. The right panel shows how well the pooled rho estimator recovers the known synthetic value.",
+        "The left panel compares the approximate p-value and both bootstrap upper-endpoint CDFs with the uniform reference. The center panel uses `p_U` for conservative descriptive 1%/5% rejection counts and Wilson intervals. The right panel shows how well the pooled rho estimator recovers the known synthetic value.",
         "",
         "## Results",
         "",
