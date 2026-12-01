@@ -1549,3 +1549,34 @@ stationary score alpha = .04-.01 = .03  (unchanged by the mean-shift refinement)
 ```
 
 测试 [`test_pion_per_block_tv_mean_shift.py`](../../tests/test_pion_per_block_tv_mean_shift.py) 与既有 Markov helper 测试定向共 **30 passed**，包含“字段被改但保留旧摘要”负控；PR #5 当前全仓 `python -m pytest -q tests` 为 **450 passed in 8.87 s**；`py_compile` 与 `git diff --check` 通过。bound-source hash 与签发方仍是合成占位值，测试只验证内容绑定、公式和软件分支，没有 Pion chain 数据，也没有估计任何 `delta_i`。真实 source-bound block law receipt、独立 gap/TV、anchor/reference/C/R、production evidence adapter 仍未完成；Pion 继续 `NOT_READY/UNCERTIFIED`、物理分母不变、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-02 逐块 TV source snapshot reader 接入
+
+新增 [`per_block_tv_source_reader.py`](per_block_tv_source_reader.py)，将上一节仍留给未来 reader 的人工 source-hash 参数接到统一 `SourceByteSnapshot`。reader 只从 snapshot 捕获的 bytes 解析严格 JSON，要求 schema=`pion.per-block-tv-bounds-source.v1`，且 `scope`、目标 stationary-law ID、burn-in、完整有序 planned block IDs 与 runtime 一致；所有计划块须有有限 `[0,1]` 的边际 TV 上界。它对原始文件 bytes 求 SHA-256，生成 v2 receipt，再将同一 digest 与有序 IDs 交给 `conditional_block_risk_markov_lcb`。whole-path 初始 TV 概率账仍单独由 scalar `initial_law_tv_bound` 控制，逐块界只改变有限计划均值偏移。
+
+文字流程：
+
+```text
+externally pinned expected digest -> SourceByteSnapshot captures exact TV JSON bytes
+  -> strict parser checks schema / target law / burn-in / all ordered planned IDs / all bounds
+  -> exact captured-byte SHA-256 enters v2 receipt
+  -> reader supplies same digest and runtime score-block IDs to Markov LCB
+  -> any missing file, digest mismatch, malformed field, wrong order/law/burn-in -> ABSTAIN
+```
+
+定向 [`test_pion_per_block_tv_source_reader.py`](../../tests/test_pion_per_block_tv_source_reader.py) 与既有 [`test_pion_per_block_tv_mean_shift.py`](../../tests/test_pion_per_block_tv_mean_shift.py) 共 **15 passed**；涵盖合法 4-block synthetic source、未捕获文件、错误哈希、目标 law/burn-in/ID 顺序错配、重复 JSON key、溢出数值、Boolean 伪装数值和 scalar event-TV 账不变。此改动后的完整 Pion `python -m pytest -q tests` 为 **454 passed in 8.62s**；`py_compile` 与 `git diff --check` 通过。reader 明确返回 `authority_authenticated=false`、`tv_bound_derivation_authenticated=false`：byte binding 不证明签发者身份、`delta_i` 数学推导、block-law 假设或独立 reviewer。所有输入都是 synthetic JSON 和人为 score；没有真实 Pion chain、anchor、reference、GPU/QUDA 或 sealed split，production evidence adapter 仍未获证据级接线。
+
+下一步仅需在获准 source package 到位后，把真实 block manifest 与 TV 上界 exporter 固定为该 schema，并审阅 updater、目标 law、保存时间、transition clock 与每块首态对应关系；优先从受证的 `m`-step $L^2(\pi)$ 收缩和初始密度界推出 `delta_i <= min(delta_initial, M beta^floor(s_i/m)/2)`，否则要求 source 直接给逐块保守上界。若不能证明跨整条 scored-path 的初态 TV，仍不得用这些边际 `delta_i` 降低 event-probability alpha 账。anchor `.99` 覆盖、`C/R` 共偏差、候选盲 E-reference 与独立 review 仍是各自的生产门；缺项继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。
+
+#### 可替代依赖校准：独立完整运行作 cluster
+
+若未来能证明 `K` 条完整运行/stream 相互独立，可把每条 run 内所有预先计划 block 的均值作为一个落在 `[-1,1]` 的 cluster 统计量 `V_k`，对 run `k` 的计划块数给固定权重 `w_k=n_k/N`。即使一条 run 内部任意相关，有限计划均值
+
+```text
+theta_N = sum_k w_k E[V_k]
+LCB = sum_k w_k V_k - sqrt(2 log(1/alpha_score) * sum_k w_k^2)
+```
+
+在 cluster 间独立时由加权 Hoeffding 覆盖；不需要流内 pseudo-gap 或 per-block TV。等长 run、`alpha_score=.04` 下，若要求浓缩半径不超过 `.05`，需 `K >= ceil(2 log(1/.04)/.05^2) = 2576` 条独立完整 run。此数只是公式规划，不是推荐的可行生产预算；现有 Pion 单链/20 个候选块并不满足独立-run 条件。anchor 区间 `.99` 边际覆盖和固定 `m*` / map 冻结仍独立核算；若 run 间共用 adaptation/RNG/状态或按结果筛选，不能套用该界。
+
+若维持单 Markov stream，则更实用但更强的逐块条件是：对同一目标平稳 law `pi`，有已审的 `m`-步伴随转移收缩 `|| (P*)^m g ||_{L2(pi)} <= beta ||g||_{L2(pi)}`（`g` 为零均值，`beta<1`），并由真实初始密度 receipt 给出 `||d nu_0/d pi - 1||_2 <= M`。当 block `i` 首个被计分状态距该初态有真实 `s_i` 次 transition 时，Cauchy–Schwarz 与 TV 定义推出 `TV(nu_i,pi) <= min(delta_initial, M beta^floor(s_i/m)/2)`；每个非重叠 block/path 映射对 TV 不增加。pseudo-gap 数字本身、保存间隔或 empirical ESS 不能提供 `M` 或 `s_i`，也不能证明 updater 在整个过程固定。故 run-cluster 和收缩两条路都只补齐可执行理论方案，不能填补当前 anchor、candidate-blind E-reference、`C/R<=0.01` bridge 或 source identity receipts。
