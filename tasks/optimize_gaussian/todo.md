@@ -1605,3 +1605,11 @@ computed − G²P₄(X)G²ψ = G²P₄(X)d_pre + G²d_filter + d_post
 诊断复核了原 56 个 feasible unresolved boxes：`rank_certified=1`、`rank_abstained=55`、错误 `0`；新界严格强于旧界的盒数为 `0/56`，新增排除面积为 `0`（全域 `0.000000%`），仍未决面积 `0.612703125`。预先设定只有新排除面积达到全域 `1%` 才值得全域重跑，因此结论为 `NO_GO_FOR_GLOBAL_BNB`。文字流：`v23 unresolved leaves -> divided-difference basis + analytic A4P limit -> interval rank gate -> 1/56 rank-certified, no stronger Q bound -> 0 newly excluded area -> stop this basis route`。
 
 这关闭的是“先用该换基重跑全域 B&B 是否可能达到预定收益门槛”的方法筛查；它没有缩小 D04 的物理 identified set，也没有验证 known-`R`/matrix-normal 假设、独立 E-chain、reference coverage 或任何 production source。该负结果是合成算术诊断，不改 D04/D06/D11 的 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。后续不要重复此换基或把 1 个秩通过盒解释成 coverage；真正可继续的是取得 candidate-blind E-reference bytes/IDs 与独立 covariance/coverage 依据，再按已冻结 reference 规则做三臂共同核验。若该 source 仍无效，保持 D04 abstain。
+
+### 2026-12-01 exact-geometry gauge-only paper is not the D04 E-reference or D11 RunSpec source
+
+交叉检查 de Forcrand–Pepe 的[原始论文](https://arxiv.org/abs/hep-lat/0008016)：作者报告 quenched SU(3)、`beta=6.0`、`16^4`、500 个配置，并给出 center-projected Creutz 结果。该论文页/本轮定向检索没有带出 per-configuration link bytes、ordered trajectory IDs、checksums 或本项目的 RunSpec；论文图不能提供 D11 的完整 link snapshot，也不能给出 D04 所需 `kappa=0.14` PP/A4P-even/odd E-chain reference。
+
+另查 Parrinello et al. 的[原始论文](https://arxiv.org/abs/hep-lat/9605033)：它报告 `beta=6.0, 16^4` 的 150 个配置、1000 sweeps thermalization、每 150 sweeps 保存一次，并说明分析所需保存的是选定动量范围的 Fourier-space `A_mu(p)`。这是一条方法/ensemble 记录，不是可直接输入当前 reader 的 per-configuration link/correlator package。
+
+文字数据流：`16^4,beta=6.0 paper metadata -> link/correlator bytes + ordered IDs/hash absent from inspected paper/repository results -> D04 candidate-blind E-reference=ABSTAIN; D11 source-bound link receipt=ABSTAIN -> no synthetic substitute`。metadata leads `2/2/0/0`，task-compatible raw-package intake `2/0/0/2`（planned/valid/failed/abstained）。发现的只是几何/采样元数据，不改变 D04、D06、D11 分母或状态，也不证明公开网页之外不存在 archive。不要继续把文献曲线或 selected-momentum `A_mu(p)` 当成原始 link bytes；下一步只在公开数据目录出现可核验 manifest 时，读取其许可与文件清单并验证目标 action/IDs，随后复用现有 source-bound reader。否则停止这条重复文献线，保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
