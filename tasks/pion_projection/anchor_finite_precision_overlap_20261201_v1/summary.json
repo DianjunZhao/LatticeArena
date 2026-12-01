@@ -1,0 +1,100 @@
+{
+  "classification": "ANALYTIC_SENSITIVITY_ONLY",
+  "denominators": {
+    "analytic_scenarios": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 4065,
+      "valid": 4065
+    },
+    "physical_anchor_or_correlator_receipts": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    }
+  },
+  "formula": {
+    "centered_box_feasibility": "epsilon<=min_{t:D_t>0} h_t/|K_t(E_low)-c_base(t)|, capped at 1",
+    "correlator": "c_t=sum_n p_n*K_t(E_n), p_n>=0, sum_n p_n=1",
+    "feature_shift": "c_epsilon(t)-c_base(t)=epsilon*(K_t(E_low)-c_base(t))",
+    "folded_kernel_normalized_at_t4": "K_t(E)=cosh(E*(8-t))/cosh(4*E)",
+    "interior_box_feasibility": "replace h_t with coordinate slack h_t-|c_base(t)-box_center_t|",
+    "mixture": "p_epsilon=(1-epsilon)*p_base+epsilon*delta_E_low"
+  },
+  "illustrative_case": {
+    "baseline_mass": 0.5,
+    "common_halfwidth": 0.001,
+    "frozen_2C_budget_a_t_m_pi": 0.057999999999999996,
+    "gap_exceeds_2C": true,
+    "ground_mass_gap_a_t_m_pi": 0.4,
+    "hidden_low_state_weight_ceiling": 0.000633134657814383,
+    "low_mass": 0.1,
+    "max_unit_weight_feature_shift": 1.579442836776709,
+    "times": [
+      2,
+      3,
+      4,
+      5,
+      6
+    ]
+  },
+  "inputs": {
+    "T": 16,
+    "baseline_masses": [
+      0.25,
+      0.5,
+      0.9,
+      1.5
+    ],
+    "halfwidths_normalized_to_C4": [
+      1e-05,
+      0.0001,
+      0.001,
+      0.01,
+      0.1
+    ],
+    "mass_support_a_t_m_pi": [
+      0.1,
+      3.0
+    ],
+    "time_sets": {
+      "all_folded_interior": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ],
+      "anchor_C2_to_C6": [
+        2,
+        3,
+        4,
+        5,
+        6
+      ],
+      "effective_mass_t4": [
+        3,
+        4,
+        5
+      ]
+    }
+  },
+  "limitations": [
+    "All spectra and boxes are analytic scenarios, not measured correlators or confidence regions.",
+    "The result is a feasible-witness screen; it does not solve the global spectral identified set.",
+    "An overlap floor excludes only witnesses below that floor; other positive spectra may remain.",
+    "The overlap epsilon is normalized by C_fold(4), matching the t=4 spectral weights in the existing moment diagnostics.",
+    "The halfwidth must come from a simultaneous, dependence-calibrated source-bound receipt before the threshold can be used physically."
+  ],
+  "schema": "pion-anchor-finite-precision-overlap-v1",
+  "status": {
+    "gpu_quda_access": "none",
+    "physical_score": null,
+    "sealed_data_access": "none",
+    "task": "NOT_READY/UNCERTIFIED"
+  }
+}

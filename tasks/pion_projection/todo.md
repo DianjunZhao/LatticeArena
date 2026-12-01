@@ -1333,3 +1333,27 @@ A(a)=[[r1-a*r0, r2-a*r1], [r2-a*r1, r3-a*r2]]
 PR #6 在同一 LATTICE2025 pinned Q0/Q2/Q8 convenience files 上补做了 exact stored-link residual scan 与 `rho=.10,n=5` spatial-stout / finite-T Creutz geometry diagnostic（当前有效图文报告位于 PR #6 的 `tasks/optimize_gaussian/d11_public_link_exact_residual_20261201_v1/` 与 `tasks/wilson_loop/spatial_stout_public_diagnostic_20261201_v2/`）。stout v1 曾因 spatial shift 轴偏移被独立路径参考发现并在 PR #6 标记作废；请只把 corrected v2 视为 CPU 几何开发记录。无论哪版，文件仍是 topology-selected quenched `16^3×32` **gauge-only** 单配置；不含 Pion 目标 `S16T16, κ=.14` valence PP/A4P、独立 anchor、candidate-blind E-reference、ordered Markov IDs 或目标 split。因此这些跨 task 结果不增加 Pion 的 source、anchor、score 或依赖分母，也不能将其它 task 的残差/Creutz 数字移植为 Pion 测量。
 
 诊断文字流：`同一公开 Nt=32 gauge bytes -> Optimize exact-link / Wilson stout geometry development -> 缺少 Pion valence correlators 与独立目标桥 -> 不接入 Pion reader/IUT -> source 与物理分母保持未认证`。下一步仍只应寻找或由授权输入提供严格匹配的 `S16T16 κ=.14` PP/A4P source、独立 anchor/E-reference 及其 source/trajectory/block identity；拿到后再做 source-bound outward moment boxes、anchor bridge、依赖/TV 联合预算与 `C/R` 覆盖诊断。此前已证明的三阶 moment 正谱 alias 和 `N=4000` score-chain 必要界仍适用；若新真实 box 仍含宽度超 `2C` 的 witness，继续 abstain。当前 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed 不变。
+
+### 2026-12-01 有限精度观测盒下的任意弱低能态可见性
+
+为把“需要独立 overlap 下界”变成可直接检查的阈值，新增 [`anchor_finite_precision_overlap_diagnostic.py`](anchor_finite_precision_overlap_diagnostic.py) 和[解析敏感度图文包](anchor_finite_precision_overlap_20261201_v1/README.md)。使用冻结的 `T=16` folded-PP 约定
+
+```text
+C_fold(t) = Σ_n A_n cosh(E_n(8−t))
+c_t = C_fold(t)/C_fold(4) = Σ_n p_n K_t(E_n)
+K_t(E) = cosh(E(8−t))/cosh(4E),  p_n≥0, Σ_n p_n=1.
+```
+
+这里 `p_n` 是 `t=4` 归一化谱权重，与此前 overlap-floor moment 诊断的约定相同。若一个内部可行谱 `p_base` 的特征点位于逐坐标 outward box 内部，向其加入能量 `E_low`、权重 `ε` 的低态，`p_ε=(1−ε)p_base+εδ_E_low`，则 `c_ε(t)−c_base(t)=ε[K_t(E_low)−c_base(t)]`。若第 `t` 坐标尚有正 slack `s_t`，该低态仍在盒内的充分且可计算条件为
+
+```text
+ε ≤ min_{t:D_t>0} s_t / D_t,   D_t=|K_t(E_low)−c_base(t)|.
+```
+
+诊断扫描有效折叠时刻集合 `{3,4,5}`、anchor moments `{2,…,6}` 和 `{1,…,8}`，以及正盒半宽 `10^-5…10^-1`。在纯解析示例 `E_base=0.5`、`E_low=0.1`、`t=2…6`、每坐标半宽 `h=10^-3` 下，`ε_hide=6.3313465781×10^-4`；因此一个 `t=4` 权重不超过此阈值的低态可与单基态 baseline 同时落在居中的观测盒内。该 witness 的质量差为 `0.4 a_t m_pi`，大于冻结 `2C=0.058 a_t m_pi`。4,065 个解析 sensitivity cases 的 planned/valid/failed/abstained=`4065/4065/0/0`；物理 correlator/anchor receipts 仍为 `1/0/0/1`。图左显示加更多有限时刻可降低隐藏权重阈值，但只要各坐标留有正 slack，阈值仍大于零；图右显示阈值随盒半宽近似线性缩放。
+
+![有限精度盒对低能态 overlap 的容许阈值](anchor_finite_precision_overlap_20261201_v1/overlap_visibility.png)
+
+**解释和限制：**这是“存在一个低态 witness”的充分构造性屏幕，不求全局谱 identified set，也不声称实际生产置信盒包含这个示例谱。对真实数据，`s_t` 必须来自带同时覆盖、source identity、Markov dependence 与 TV 预算的 PP feature receipt；不能把逐时标准误、bootstrap 次数或 synthetic 半宽替代它。真实 overlap 下界必须按 `C_fold(4)` 权重定义并独立审阅；使用 `C_fold(0)` 或其他归一化的 receipt 需先传播转换误差。即使 `η>ε_hide` 排除了这一特定低态，其他多态 alias 仍须由全局 identified-set 求解排除。
+
+**下一位执行者：**只在匹配 `S16T16, κ=0.14` 的获准、未封存 anchor source 到位后运行：① 导出同一 fixed reader 的 `C_fold(2…6)/C_fold(4)` 联合 outward box 和所有配置/block IDs；② 独立核对该 box 的同时覆盖、gamma/TV 与分母；③ 提供同归一化的地态权重 `η` 下界和 candidate-blind E-reference bridge；④ 对 box 内正谱可行集合给出可审的地态能量上下界。若 `η≤ε_hide`，相应低态 witness 保留；若 `η>ε_hide`，只标记该 witness 被排除，再继续全局求解。只有 identified-set 直径 `≤2C=0.058 a_t m_pi` 且独立 common-bias 收据满足合同，才允许此 anchor map 进入后续 IUT；否则保持 set-valued `A*` 并 `ABSTAIN/NOT_READY`。本项不改变 bounded block-risk estimand、物理评分、alpha 或数据授权；sealed inputs closed，GPU/QUDA 未启动。

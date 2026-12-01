@@ -1,0 +1,11 @@
+{
+  "files": {
+    "README.md": "57486faea1df5f3d1eb0ff21a645bc0d2214405c99332f544cd74429cb7ac046",
+    "overlap_visibility.png": "2d591bf176e243cc31bcee41560341267a1c2bd698befbcbc4c51437a1759ff0",
+    "source_snapshot/anchor_finite_precision_overlap_diagnostic.py": "4f447531506586f932cfaa845486fa1d3ae1081ee3c316a8de6f73267598f7e0",
+    "source_snapshot/bounded_block_risk_contract_v1.json": "7394380e264690e6166294e68112dbbf118ec46423e35c16d2fe984ef7bf77f8",
+    "summary.json": "00e2afc60ad8d870947364bed7c76bddb41fff307868a349e30e9552e7c56556",
+    "threshold_grid.csv": "d839b19e2fcaa7fce9c1a9dbb5c3bd6221b14e08c1335f61ff558bff9ddb56f5"
+  },
+  "schema": "pion-anchor-finite-precision-overlap-v1-artifact-hashes-v1"
+}
