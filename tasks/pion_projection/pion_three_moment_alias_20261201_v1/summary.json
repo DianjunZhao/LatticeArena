@@ -1,0 +1,79 @@
+{
+  "alternative_ground_energy_arccosh": 0.6931471805599453,
+  "alternative_ground_node": "5/4",
+  "alternative_nodes": [
+    "5/4",
+    "3/2",
+    "7/4",
+    "2/1",
+    "9/4"
+  ],
+  "alternative_weights": [
+    "1/32",
+    "1/8",
+    "7/16",
+    "1/8",
+    "9/32"
+  ],
+  "base_ground_energy_arccosh": 0.9624236501192069,
+  "base_ground_node": "3/2",
+  "base_nodes": [
+    "3/2",
+    "7/4",
+    "2/1",
+    "9/4"
+  ],
+  "base_weights": [
+    "1/4",
+    "1/4",
+    "1/4",
+    "1/4"
+  ],
+  "data_access": "Exact rational synthetic spectrum only; no Pion data or sealed inputs were read.",
+  "denominators": {
+    "physical_anchor_inputs": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    },
+    "synthetic_spectra": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 2,
+      "valid": 2
+    }
+  },
+  "ground_energy_gap": 0.26927646955926166,
+  "moments_m0_to_m3": [
+    {
+      "alternative": "1/1",
+      "base": "1/1",
+      "difference": "0/1",
+      "power": 0
+    },
+    {
+      "alternative": "15/8",
+      "base": "15/8",
+      "difference": "0/1",
+      "power": 1
+    },
+    {
+      "alternative": "115/32",
+      "base": "115/32",
+      "difference": "0/1",
+      "power": 2
+    },
+    {
+      "alternative": "225/32",
+      "base": "225/32",
+      "difference": "0/1",
+      "power": 3
+    }
+  ],
+  "physical_score": null,
+  "schema": "pion-positive-spectrum-three-moment-alias-v1",
+  "status": "EXACT_NONIDENTIFIABILITY_WITNESS_FOR_MOMENTS_0_TO_3",
+  "weight_sum_alternative": "1/1",
+  "weight_sum_base": "1/1"
+}

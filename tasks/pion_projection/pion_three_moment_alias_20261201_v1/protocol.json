@@ -1,0 +1,14 @@
+{
+  "assumptions_and_limits": [
+    "positive discrete spectral weights on x=cosh(E) nodes",
+    "this is a witness for moments through degree three, not a proof that the full folded-time vector aliases",
+    "no statistical intervals, thermal correction, overlap receipt, anchor/reference bridge or physical source is supplied"
+  ],
+  "data_access": "No measurement files, sealed inputs, GPU or QUDA were read.",
+  "moment_identity": "For degree <=3, the Lagrange interpolation weights at 5/4 on nodes 3/2,7/4,2,9/4 are (4,-6,4,-1). Adding weight e=1/32 at 5/4 and subtracting e times these coefficients preserves m0..m3 exactly.",
+  "schema": "pion-positive-spectrum-three-moment-alias-protocol-v1",
+  "source_hashes": {
+    "diagnostic": "b8fadb70f5cd1978a973b78bec33aa4902c93705107cf5963873129e18dcd1df",
+    "test": "5776ddb71f88338d13b411dd016606649b76113878977646b6e192c8c195232f"
+  }
+}

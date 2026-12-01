@@ -1241,3 +1241,11 @@ m3 = (h3+3 m1)/4 = E[X³]
 该证书的范围仅是“当前保存的 binary64 两谱参数当作精确 dyadic 数”的确定性 toy 上界；它没有覆盖 moment 的有限样本误差、热/接触污染、未知正谱族、anchor 依赖、目标桥或物理 source。浮点特征向量只用于寻找较紧的 `z`，其计算精度不会进入证明，因为转换后的固定 `z` 随后完全以有理数传播。专题测试覆盖真实 ground-cosh 上界被包含、候选 mass 端点的 `cosh` 下界通过、source/artifact hash 与图生成；这里的 P/V/F/A 仍为 synthetic `2/2/0/0` 与 physical `1/0/0/1`。该方法增加的是 toy 算术证书，不会改变 Pion `NOT_READY/UNCERTIFIED`、`physical_score=null` 或 sealed-data closed。
 
 ![第三矩 alias 与固定向量有理上界：图左是确定性分离阈值，图右三角形是仅适用于存储 toy 参数的认证质量上界](anchor_third_moment_alias_20261201_v2/third_moment_alias_sensitivity.png)
+
+### 2026-12-01 三阶对称矩仍不足以识别 ground node（精确正谱反例）
+
+新候选 `m3=E[X³]` 可区分前面保存的那一对四特征 alias，但这不足以证明前三阶对称矩普遍识别最低谱点。新增 [`third_moment_nonidentifiability_diagnostic.py`](third_moment_nonidentifiability_diagnostic.py) 与[精确矩反例图文](pion_three_moment_alias_20261201_v1/README.md)：取 `X=cosh(E)`，基谱节点 `3/2,7/4,2,9/4` 各重 `1/4`。第二谱在 `5/4` 加 `e=1/32`，旧节点权重按 `w_i'=1/4−e(4,−6,4,−1)_i` 调整为 `1/8,7/16,1/8,9/32`，全部严格为正且总和仍为 1。由于 `(4,−6,4,−1)` 是在四个旧节点上对 `q(5/4)` 的三次 Lagrange 插值系数，两谱 `m0,m1,m2,m3` 的 Fraction 值逐项完全相同；但最小节点从 `3/2` 变为 `5/4`，`E0=arccosh(X0)` 相差约 `0.2693`，大于当前 `2C=0.058` 的既定宽度预算。图左两谱矩点重合，图右地态能量不同。
+
+专题测试验证正权重、归一化、`m0…m3` 精确有理相等、报告哈希和图；此反例只否定“任意正谱前三阶矩足够识别”这一一般说法，不声称原始完整 folded-time 向量也 alias，也不否定固定有限态数/带 overlap floor 的子模型可能可识别。下一项可在既有 moment feasible set 中显式加入 ground overlap 下限 `η`，求排除此谱对所需的最小 `η`，并按冻结 `N=4000` 中点准入和 `C/R` 预算检验识别集宽度；但真实 `η` 必须由独立 anchor/source receipt 提供，不能从该 toy 拟合。
+
+本反例 synthetic spectra P/V/F/A=`2/2/0/0`，physical anchor inputs=`1/0/0/1`；不读 sealed 数据。Pion 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。它更新的是“添加 m3 可恢复识别”的理论边界，并没有清除依赖、anchor 覆盖、E-reference、common-bias `C/R` 或授权门。
