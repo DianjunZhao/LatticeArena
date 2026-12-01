@@ -1401,3 +1401,11 @@ README 原称旧实现、数据集和 benchmark 保存在 `legacy` 分支，并�
 文字诊断：`published quenched SU(3) 16^4, beta=6.0 metadata -> no public raw-link/valence-correlator package found in this bounded search -> no PP/A4P/anchor/E-reference input -> no Pion reader invocation -> source gate abstains`。本节新增 source-lead screen `1/1/0/0`；符合本任务的原始 package intake `1/0/0/1`（planned/valid/failed/abstained）。这不是“全网不存在”的证明；没有下载或读取任何 archive。
 
 这条线索最多能帮助未来辨认 pure-gauge archive，不能替代冻结的 `S16T16, kappa=0.14` valence source、candidate-blind anchor、独立 E-reference、ordered configuration/block IDs 与依赖/TV receipt。若之后找到可合法取得的原始 links，仍须确认 action、BC、IDs、hashes 和预设 split，再单独生成并验证 valence correlators；不能把该论文的已发表 Creutz summary 当作 Pion calibration。Pion 维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-01 高统计 `16^4, beta=6.0` quenched Wilson gauge lead：需先找到 link package
+
+补查 Boucaud 等人的[原始论文](https://arxiv.org/abs/hep-lat/0506031)：作者报告 quenched SU(3) Wilson gauge action，在 `16^4, beta=6.0` 上使用 1000 个配置；16⁴ 链先丢弃 10,000 lattice updates，再每 100 sweeps 分析一个配置，并施加 Landau gauge。与上一条 500-config 线索相比，这篇更明确报告了纯规范 Wilson 作用量、样本数和间隔，几何/耦合也符合本任务的搜索条件；理论上，若能取得完整 links，可在同一 gauge snapshot 上重新求 `kappa=0.14` 的 valence PP/A4P correlators。
+
+目前检索到的是 ghost-propagator 论文与其汇总结果，没有该 1000-config 链的逐配置 link bytes、MC update IDs、checksums、split 或 PP/A4P/anchor/E-reference。Landau-gauge summary/ghost-propagator 数据不能替代完整链接；不把已发表 ghost 数据当成 Pion score。文字流：`quenched Wilson 16^4/beta=6.0 1000-config metadata -> raw links/IDs/hash absent in inspected public paper/search -> cannot run valence reader -> Pion source gate abstains`。source-lead screen `1/1/0/0`；匹配原始 package intake `1/0/0/1`（planned/valid/failed/abstained）。
+
+**继续方案与停止条件：**只再查该论文/arXiv/CERN/公开数据目录是否关联 raw-link manifest；若没有，则停止此文献线，不用发表的关联函数或 ghost data 造一个 anchor。若 manifest 出现，先核 geometry/action/BC、1000 配置的顺序和保存间隔、数据许可与文件 hashes，再由 fixed reader 重算 `kappa=0.14` 的 PP/A4P；其独立 E-reference、anchor 目标桥及 gamma/TV 仍须各自通过冻结合同。未有原始包前，Pion=`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
