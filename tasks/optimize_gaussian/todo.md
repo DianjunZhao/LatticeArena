@@ -1510,3 +1510,19 @@ computed_output − Σ_k a_k T_k(X) psi
 定向 `tests/test_optimize_d11_matrix_free_clenshaw_rounding.py` **6 passed**；PR #6 全仓 CPU suite **824 passed in 172.22 s**。报告中的 source snapshots 和 artifact hashes 由构建测试逐一核对，非法非幺正输入拒绝、图已目视检查。**边界：**这条路证明的是 2³ synthetic periodic CPU stencil，对 complex 算子比上一节 dense-real screen 更贴近代码；它不认证 production reader 的 source bytes/全链接顺序、真实 gauge 的 SU(3) provenance、GPU/MPI backend rounding，也没有包括外侧 `G²` 应用误差或物理 optimizer comparison。Optimize D11 与其余 Optimize gates 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 
 **后续执行**不应继续变换 synthetic link pattern，而应把同一 exact residual/replay 接到获准 snapshot reader 的真实 canonical link bytes，并为 production dtype、site/direction 覆盖计数和 source hash 生成 receipt；然后单独包住外侧 `G²` 的两次 matrix-free application，形成 end-to-end filter enclosure。只有同一 RunSpec 和 source IDs 下的 degree-4 Chebyshev、SLSQP、trainable-W 三臂 score 与全成本 receipt 齐备，才能回答 learned smear 是否优于基线。GPU/生产输入缺席时继续 abstain，不把小格 CPU 数值外推成物理误差预算。
+
+### 2026-12-01 D11 完整 matrix-free `G²P₄(H)G²` CPU 算术误差分解
+
+接续上节的明确缺口，新增 [`d11_gaussian_sandwich_rounding.py`](d11_gaussian_sandwich_rounding.py)、诊断脚本 [`d11_gaussian_sandwich_diagnostic.py`](d11_gaussian_sandwich_diagnostic.py) 和[三情景图文报告](d11_gaussian_sandwich_20261201_v1/README.md)。对 identity、diagonal-root、phased-cyclic 三组 `2×2×2` complex128 合成 SU(3) links 与固定 seed field，沿真实 CPU `apply_gaussian_sandwich_cpu` 路径逐项比较精确 dyadic target `G²P₄(X)G²ψ`；`X=S/6=I+H/6` 由原有周期 matrix-free stencil exact reconstruction 得到。每个 link 均通过精确有理数 `U†U=I`，fixture 另外构造并验证 determinant 为 1；因此 `||X||₂≤1`，由 Bernstein controls 得 `||P₄||₂≤1`，而 `||G||₂≤1+6|α|`。
+
+误差拆成 pre-`G²` local residual、在实际 prefiltered vector 上测得的 `P₄` application residual、post-`G²` 每步 residual。报告以 complex `Fraction` 精确核验
+
+```text
+z_computed − G²P₄(X)G²ψ = G²P₄(X)d_pre + G²d_filter + d_post
+```
+
+再按各 stage 的 `||G||₂` 传播系数给总上界。instrumented stage 输出与公开 CPU sandwich helper 位级相同。三个 case 的 exact output-error norm upper 分别为 `4.1887e−15`、`3.3400e−15`、`1.6071e−15`；stage-propagated 总界分别为 `1.2346e−14`、`9.7876e−15`、`7.2554e−15`。图左对照实际 exact-dyadic error 与传播总界，图右分出 pre-filter、filter 和 post-filter 误差贡献。
+
+定向 `tests/test_optimize_d11_gaussian_sandwich_rounding.py` **6 passed**；测试重建报告并核验 source snapshots、artifact hashes、no-clobber 和 error containment；`py_compile` 通过。PR #6 全仓 CPU suite **830 passed in 153.22 s**，`git diff --check` 通过。**证据边界：**只覆盖 24 维、synthetic periodic CPU complex128 路径；不能认证 production reader bytes/全链接覆盖、真实 SU(3) provenance、GPU/MPI 舍入、D11 物理 risk，也没有比较同一 RunSpec 的 degree-4 Chebyshev、SLSQP 与 trainable-W。D11/Optimize 仍为 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。图和文本不构成真实数据测量或物理通过结论。
+
+**接下来执行：**停止扩增 synthetic pattern；在授权边界内把 exact residual replay 绑定到真实 canonical source snapshot、dtype、shape、site/direction 顺序及完整覆盖计数，并单独审阅 reader 所消费的 bytes。取得真实 receipt 后，再在同一 RunSpec / source IDs / macroblocks 下同时跑 degree-4 Chebyshev、SLSQP、trainable-W，保存 setup/solve/total cost、失败臂、bounded block-risk 输入和逐臂误差图。任一源身份、统计 receipt 或 GPU/MPI 运行证据缺失时，记录 abstain 并保留当前状态。

@@ -1,0 +1,82 @@
+{
+  "cases": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 3,
+    "valid": 3
+  },
+  "limitations": [
+    "Exact end-to-end errors apply only to the stored synthetic 2x2x2 complex128 arrays.",
+    "Links and site/direction order are generated fixtures, not authenticated production source bytes.",
+    "GPU/MPI behavior, production run receipts, statistical risk, and optimizer comparisons are not covered."
+  ],
+  "physical_evidence": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "physical_status": "NOT_READY/UNCERTIFIED",
+  "rows": [
+    {
+      "actual_error_norm_upper": 4.18869935329735e-15,
+      "bound_contains_exact_output": true,
+      "case": "identity_links",
+      "decomposition_verified": true,
+      "filter_amplified_bound": 2.084361134928642e-15,
+      "filter_difference_norm_upper": 8.142035683315008e-16,
+      "g_operator_norm_upper": 1.6,
+      "operator_dimension": 24,
+      "operator_norm_upper": 1.0,
+      "post_propagation_bound": 4.606891581558379e-15,
+      "pre_amplified_bound": 5.654512144662532e-15,
+      "pre_difference_norm_upper": 2.2087938065088013e-15,
+      "total_error_bound": 1.2345764861149553e-14
+    },
+    {
+      "actual_error_norm_upper": 3.3399796485046005e-15,
+      "bound_contains_exact_output": true,
+      "case": "diagonal_su3_phases",
+      "decomposition_verified": true,
+      "filter_amplified_bound": 1.2072188097073316e-15,
+      "filter_difference_norm_upper": 4.715698475419264e-16,
+      "g_operator_norm_upper": 1.6,
+      "operator_dimension": 24,
+      "operator_norm_upper": 1.0,
+      "post_propagation_bound": 2.7727769379479478e-15,
+      "pre_amplified_bound": 5.807597071616723e-15,
+      "pre_difference_norm_upper": 2.2685926061002823e-15,
+      "total_error_bound": 9.787592819272003e-15
+    },
+    {
+      "actual_error_norm_upper": 1.6070710465177478e-15,
+      "bound_contains_exact_output": true,
+      "case": "phased_cyclic_su3",
+      "decomposition_verified": true,
+      "filter_amplified_bound": 1.7148802471998415e-15,
+      "filter_difference_norm_upper": 6.698750965624381e-16,
+      "g_operator_norm_upper": 1.6,
+      "operator_dimension": 24,
+      "operator_norm_upper": 1.0,
+      "post_propagation_bound": 2.1018807164727647e-15,
+      "pre_amplified_bound": 3.438627546991105e-15,
+      "pre_difference_norm_upper": 1.3432138855434004e-15,
+      "total_error_bound": 7.255388510663712e-15
+    }
+  ],
+  "schema": "d11-gaussian-sandwich-rounding-diagnostic-v1",
+  "sealed_inputs": "closed",
+  "source_hashes": {
+    "tasks/optimize_gaussian/chebyshev_baseline.py": "317f5a3436ba3ef88763bccf433ce8553ea419c38381b0c5f7894428c6457fcb",
+    "tasks/optimize_gaussian/d11_clenshaw_rounding_bound.py": "bb0408031f9b1d49a7dc93fb884f28c5b3243a6a434dc14c5a63a2c8e498734b",
+    "tasks/optimize_gaussian/d11_gaussian_sandwich_diagnostic.py": "be268232a43ef4f9db50dd326a84aced7b7748941e1cf6df60187842a51c5d80",
+    "tasks/optimize_gaussian/d11_gaussian_sandwich_rounding.py": "c2599bab3c79c9111222e3d7feda49c06724f557c3cda57a813d3213027714ad",
+    "tasks/optimize_gaussian/d11_matrix_free_clenshaw_diagnostic.py": "6e4ac4dcbaf526627c5c84b6f4f0737155cb5787a5fef8dc886dcd81271ff5d5",
+    "tasks/optimize_gaussian/d11_matrix_free_clenshaw_rounding.py": "c54f8fccfdfb02e45d27c84a0d27b745a6b72b5cc15f4524f2d22473341a6cef",
+    "tasks/optimize_gaussian/features.py": "2c2f7d37fedbd101ed67377545f737580c88c61be84a7498cc8cfa464af33cf0",
+    "tasks/optimize_gaussian/kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
+    "tests/test_optimize_d11_gaussian_sandwich_rounding.py": "53021e3c1470b0a3c4be79056c153b90a72358cf3e08e346f490a75679ee1b1f"
+  },
+  "status": "CONDITIONAL_EXACT_DYADIC_GAUSSIAN_SANDWICH_BOUND"
+}

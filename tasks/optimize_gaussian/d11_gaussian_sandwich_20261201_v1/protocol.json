@@ -1,0 +1,32 @@
+{
+  "not_certified": [
+    "Exact end-to-end errors apply only to the stored synthetic 2x2x2 complex128 arrays.",
+    "Links and site/direction order are generated fixtures, not authenticated production source bytes.",
+    "GPU/MPI behavior, production run receipts, statistical risk, and optimizer comparisons are not covered."
+  ],
+  "physical_evidence": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "schema": "d11-gaussian-sandwich-rounding-protocol-v1",
+  "source_hashes": {
+    "tasks/optimize_gaussian/chebyshev_baseline.py": "317f5a3436ba3ef88763bccf433ce8553ea419c38381b0c5f7894428c6457fcb",
+    "tasks/optimize_gaussian/d11_clenshaw_rounding_bound.py": "bb0408031f9b1d49a7dc93fb884f28c5b3243a6a434dc14c5a63a2c8e498734b",
+    "tasks/optimize_gaussian/d11_gaussian_sandwich_diagnostic.py": "be268232a43ef4f9db50dd326a84aced7b7748941e1cf6df60187842a51c5d80",
+    "tasks/optimize_gaussian/d11_gaussian_sandwich_rounding.py": "c2599bab3c79c9111222e3d7feda49c06724f557c3cda57a813d3213027714ad",
+    "tasks/optimize_gaussian/d11_matrix_free_clenshaw_diagnostic.py": "6e4ac4dcbaf526627c5c84b6f4f0737155cb5787a5fef8dc886dcd81271ff5d5",
+    "tasks/optimize_gaussian/d11_matrix_free_clenshaw_rounding.py": "c54f8fccfdfb02e45d27c84a0d27b745a6b72b5cc15f4524f2d22473341a6cef",
+    "tasks/optimize_gaussian/features.py": "2c2f7d37fedbd101ed67377545f737580c88c61be84a7498cc8cfa464af33cf0",
+    "tasks/optimize_gaussian/kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
+    "tests/test_optimize_d11_gaussian_sandwich_rounding.py": "53021e3c1470b0a3c4be79056c153b90a72358cf3e08e346f490a75679ee1b1f"
+  },
+  "stage_decomposition": [
+    "pre-G steps: v_tilde=G^m psi + d_pre, with d_pre=sum_j G^(m-1-j) r_pre_j",
+    "filter: y_tilde=P4 v_tilde + d_filter, where d_filter is measured against exact Fraction P4(X)",
+    "post-G steps: z_tilde=G^m y_tilde + d_post, with d_post=sum_j G^(m-1-j) r_post_j",
+    "total error=G^m P4 d_pre + G^m d_filter + d_post; verified exactly in complex Fraction arithmetic",
+    "||G||<=1+6|alpha| follows from exact-unitary X=S/6 with ||X||<=1; positive Bernstein controls give ||P4||<=1"
+  ]
+}

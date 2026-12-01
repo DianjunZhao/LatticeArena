@@ -1,0 +1,18 @@
+{
+  "README.md": "c5d70ee52a453e4361dcc5acfd1a5e064f2c7a87c70bb4e27bc9c203f8763484",
+  "audit_details.json": "ae087163956394b40076e208a9684435da4ef27648c30facaad64dd3f92288bd",
+  "cases.json": "98c010cb073113533a1bf912170d361091d2513b28c8afa583b96d894b2b52b0",
+  "gaussian_sandwich_rounding.png": "0af9426e653f6428e2f9a62a6f83b899034f56e4624947ca62ade94e7b68171a",
+  "protocol.json": "44071731713b34e1a0f8858450cc52654f05ad53dbd2ca068292550bad814d16",
+  "source_snapshot/tasks/optimize_gaussian/chebyshev_baseline.py": "317f5a3436ba3ef88763bccf433ce8553ea419c38381b0c5f7894428c6457fcb",
+  "source_snapshot/tasks/optimize_gaussian/d11_clenshaw_rounding_bound.py": "bb0408031f9b1d49a7dc93fb884f28c5b3243a6a434dc14c5a63a2c8e498734b",
+  "source_snapshot/tasks/optimize_gaussian/d11_gaussian_sandwich_diagnostic.py": "be268232a43ef4f9db50dd326a84aced7b7748941e1cf6df60187842a51c5d80",
+  "source_snapshot/tasks/optimize_gaussian/d11_gaussian_sandwich_rounding.py": "c2599bab3c79c9111222e3d7feda49c06724f557c3cda57a813d3213027714ad",
+  "source_snapshot/tasks/optimize_gaussian/d11_matrix_free_clenshaw_diagnostic.py": "6e4ac4dcbaf526627c5c84b6f4f0737155cb5787a5fef8dc886dcd81271ff5d5",
+  "source_snapshot/tasks/optimize_gaussian/d11_matrix_free_clenshaw_rounding.py": "c54f8fccfdfb02e45d27c84a0d27b745a6b72b5cc15f4524f2d22473341a6cef",
+  "source_snapshot/tasks/optimize_gaussian/features.py": "2c2f7d37fedbd101ed67377545f737580c88c61be84a7498cc8cfa464af33cf0",
+  "source_snapshot/tasks/optimize_gaussian/kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
+  "source_snapshot/tests/test_optimize_d11_gaussian_sandwich_rounding.py": "53021e3c1470b0a3c4be79056c153b90a72358cf3e08e346f490a75679ee1b1f",
+  "source_snapshot_manifest": "7843a969c27ae6a83518ff6bb65701238d05f27535b2424fe402299d3fce3243",
+  "summary.json": "33cb7f4636842aa4f44930fea3e623a822becd549aeb703633a9cee25a26a000"
+}
