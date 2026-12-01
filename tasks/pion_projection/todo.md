@@ -1625,3 +1625,13 @@ LCB = sum_k w_k V_k - sqrt(2 log(1/alpha_score) * sum_k w_k^2)
 | 16³×32 `.info` | 567 B | same action family/β/flavors | exclude: wrong geometry for Pion plus same physics mismatch |
 
 只读了 README 与 metadata，没有下载 18/36 MB binary lattices，也没有新增生产分母。文字流：`NERSC benchmark index -> metadata confirms HISQ dynamical β=6.3 -> exact-size resemblance but target action/flavor/β mismatch -> no Pion chain/anchor evidence -> remain NOT_READY/UNCERTIFIED`。
+
+### 2026-12-02 CCS/LQA 历史目录线索：CP-PACS full-QCD 条目不满足 Pion source contract
+
+检查了 CCS 的[当前数据库索引](https://www2.ccs.tsukuba.ac.jp/ccs/databases/index-e.html)：其 “Lattice QCD Archive” 链接指向 JLDG。再回看 CCS 的[历史 LQA 报告](https://www2.ccs.tsukuba.ac.jp/projects/ILFTNet/kyoten06.pdf#page=39)：Table 12 列出 CP-PACS **N_f=2 full QCD**，RG-improved Iwasaki gauge action 与 tadpole-improved clover quark action；其中一行是 **16³×32, β=1.95, c_SW=1.53, a=0.1555(17) fm**。相邻的旧站点截图显示 **LQA-ensemble-16**、788 configurations（[报告第 41 页](https://www2.ccs.tsukuba.ac.jp/projects/ILFTNet/kyoten06.pdf#page=41)），但截图没有展示该 ID 的 QCDml 参数，也没有证据把它唯一映射到 Table 12 的某一行。不得把 ID 后缀 16 当作 16⁴ 几何，也不得把截图数目当作当前可下载的 788 个独立配置。
+
+这条线索与 Pion 的 **S16T16 quenched Wilson / β=6.0 / valence κ=0.14** 合同不符：目前确认的是 full-QCD/Iwasaki/clover 的历史 metadata，且几何关联未核实；没有可审计的原始 links、ordered configuration/trajectory IDs、checksums、PP-even/A4P-odd correlator payload、独立 E-chain、anchor scalar-map/support/common-bias C receipts。即使将来找回对应链接，也必须先核对 QCDml 与字节级 manifest，不能直接喂给当前 bounded block-risk calibration。
+
+文字流程：旧 LQA 截图 ensemble-16 / 788 → 同报告 CP-PACS N_f=2 Iwasaki/clover 表 → ID 与具体表行未绑定、参数合同不符 → 无 raw links / valence correlators / IDs / hashes → Pion source intake 1/0/0/1 → ABSTAIN。本次 metadata lead screen 为 1/1/0/0；匹配 Pion package intake 为 1/0/0/1（planned/valid/failed/abstained）。生产测量分母、独立块数、anchor 覆盖和 common-bias 证据均不变；保持 NOT_READY/UNCERTIFIED、physical_score=null、sealed inputs closed。
+
+下一位执行者不应重复搜索这张历史截图。只有取得可审阅的 LQA/JLDG QCDml ensemble XML、LFN/许可信息及逐文件 manifest 后，才继续判定；如 VO 认证挡住公开查询，就记录为 access boundary，转回已有 quenched Wilson 16⁴, β=6 raw-link 候选线索，不从旧网页推造配置身份或独立性。
