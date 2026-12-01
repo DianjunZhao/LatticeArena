@@ -1,0 +1,16 @@
+{
+  "README.md": "b3f1dbed854b640d27473297531bc128604da8ab97bf46a9f3d2f78c87f5fde3",
+  "audit_details.json": "8e1f3a5b15a227e8ce2af6ce8813de921a37e37d8cc3d2340942ccfd4e6d4a38",
+  "cases.json": "a4e4a6212119d1648dbb3e3321fecebb5ccbd0010b2a148506e6d4838b4dcd87",
+  "matrix_free_clenshaw_error.png": "a41d76dffca4a84a9cedbab7a2487354849ef5c9dc11e17de80584811e55922d",
+  "protocol.json": "12897373774c482c5d810dacfc9b97edb54490bfbc5675dc498bd090862c5379",
+  "source_snapshot/tasks/optimize_gaussian/chebyshev_baseline.py": "317f5a3436ba3ef88763bccf433ce8553ea419c38381b0c5f7894428c6457fcb",
+  "source_snapshot/tasks/optimize_gaussian/d11_clenshaw_rounding_bound.py": "bb0408031f9b1d49a7dc93fb884f28c5b3243a6a434dc14c5a63a2c8e498734b",
+  "source_snapshot/tasks/optimize_gaussian/d11_matrix_free_clenshaw_diagnostic.py": "6e4ac4dcbaf526627c5c84b6f4f0737155cb5787a5fef8dc886dcd81271ff5d5",
+  "source_snapshot/tasks/optimize_gaussian/d11_matrix_free_clenshaw_rounding.py": "c54f8fccfdfb02e45d27c84a0d27b745a6b72b5cc15f4524f2d22473341a6cef",
+  "source_snapshot/tasks/optimize_gaussian/features.py": "2c2f7d37fedbd101ed67377545f737580c88c61be84a7498cc8cfa464af33cf0",
+  "source_snapshot/tasks/optimize_gaussian/kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
+  "source_snapshot/tests/test_optimize_d11_matrix_free_clenshaw_rounding.py": "984d3d8ed3909deb18bf146840baa84b90e116beb5e73ae3cda269cd1cf63cc3",
+  "source_snapshot_manifest": "7fd26d7bbc5108992f838de63459adaa53d3244072740cca24c2b84fd59be8a1",
+  "summary.json": "87af31389c4f7be00eba7f0a3299b47bfcbfd4b6331e12f636c5121e5d99b4f2"
+}

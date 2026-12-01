@@ -1,0 +1,68 @@
+{
+  "cases": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 3,
+    "valid": 3
+  },
+  "limitations": [
+    "Exact arithmetic applies to captured synthetic complex128 links and field only.",
+    "The lattice is 2x2x2 periodic with one RHS; it does not authenticate a production reader or link ordering.",
+    "GPU/MPI kernels, production sparse dispatch, outer G sandwich, and same-budget optimizer comparison are excluded."
+  ],
+  "physical_evidence": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "physical_status": "NOT_READY/UNCERTIFIED",
+  "rows": [
+    {
+      "actual_error_norm_upper": 4.666533890683848e-16,
+      "bound_contains_exact_output": true,
+      "case": "identity_links",
+      "coefficient_error_bound": 3.320159370453516e-16,
+      "identity_verified": true,
+      "local_error_bound": 5.903547525572708e-16,
+      "operator_dimension": 24,
+      "operator_norm_upper": 1.0,
+      "total_error_bound": 9.223706896026225e-16
+    },
+    {
+      "actual_error_norm_upper": 3.7744165470654786e-16,
+      "bound_contains_exact_output": true,
+      "case": "diagonal_su3_phases",
+      "coefficient_error_bound": 3.320159370453516e-16,
+      "identity_verified": true,
+      "local_error_bound": 5.136913839536121e-16,
+      "operator_dimension": 24,
+      "operator_norm_upper": 1.0,
+      "total_error_bound": 8.457073209989637e-16
+    },
+    {
+      "actual_error_norm_upper": 3.074614489145349e-16,
+      "bound_contains_exact_output": true,
+      "case": "phased_cyclic_su3",
+      "coefficient_error_bound": 3.320159370453516e-16,
+      "identity_verified": true,
+      "local_error_bound": 4.086924549389334e-16,
+      "operator_dimension": 24,
+      "operator_norm_upper": 1.0,
+      "total_error_bound": 7.40708391984285e-16
+    }
+  ],
+  "schema": "d11-matrix-free-clenshaw-rounding-diagnostic-v1",
+  "sealed_inputs": "closed",
+  "source_hashes": {
+    "tasks/optimize_gaussian/chebyshev_baseline.py": "317f5a3436ba3ef88763bccf433ce8553ea419c38381b0c5f7894428c6457fcb",
+    "tasks/optimize_gaussian/d11_clenshaw_rounding_bound.py": "bb0408031f9b1d49a7dc93fb884f28c5b3243a6a434dc14c5a63a2c8e498734b",
+    "tasks/optimize_gaussian/d11_matrix_free_clenshaw_diagnostic.py": "6e4ac4dcbaf526627c5c84b6f4f0737155cb5787a5fef8dc886dcd81271ff5d5",
+    "tasks/optimize_gaussian/d11_matrix_free_clenshaw_rounding.py": "c54f8fccfdfb02e45d27c84a0d27b745a6b72b5cc15f4524f2d22473341a6cef",
+    "tasks/optimize_gaussian/features.py": "2c2f7d37fedbd101ed67377545f737580c88c61be84a7498cc8cfa464af33cf0",
+    "tasks/optimize_gaussian/kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
+    "tests/test_optimize_d11_matrix_free_clenshaw_rounding.py": "984d3d8ed3909deb18bf146840baa84b90e116beb5e73ae3cda269cd1cf63cc3"
+  },
+  "status": "CONDITIONAL_EXACT_DYADIC_MATRIX_FREE_CLENSHAW_BOUND"
+}
