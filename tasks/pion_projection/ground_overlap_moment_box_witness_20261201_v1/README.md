@@ -2,7 +2,7 @@
 
 ![Centered moment boxes retain the exact alias pair](centered_box_witness_screen.png)
 
-The exact synthetic moment center is `m0..m3 = 1/1, 15/8, 115/32, 225/32`. For each overlap floor `η ∈ {1/32,17/512,83/1000,84/1000}`, the preceding global moment-cone diagnostic supplies two positive spectra inside the frozen `[0.1,3.0]` mass support: a base spectrum with ground node `3/2`, weight `1/4`, and a low-ground spectrum with node `101/100`, weight `η`. They match all four moments exactly.
+The exact synthetic moment center is `m0..m3 = 1/1, 15/8, 115/32, 225/32`. For each overlap floor `η ∈ {1/32,17/512,83/1000,84/1000}`, the preceding global moment-cone diagnostic supplies two positive spectra inside the frozen `[0.1,3.0]` mass support: a base spectrum with ground node `3/2`, weight `1/4`, and a low-ground spectrum with node `101/100`, weight `η`. They match all four moments exactly. A rational Taylor tail bound gives `cosh(0.1)<101/100`; the residual Gaussian-quadrature nodes exceed `101/100` by construction. Also `cosh(3)>1+9/2+81/24=71/8>8`, while every residual node is below `8`. The base nodes lie between `3/2` and `9/4`. These strict rational checks place every node inside the physical support before the box argument is applied.
 
 This report tests centered closed boxes for six relative radii `0, 1e-12, 1e-8, 1e-4, 1e-2, 1`. The normalized `m0=1` is fixed; each `m1..m3` radius is `r*max(1,|m_j|)`. Since the common exact center is in every such box, both spectra remain feasible for all 24 `(η,r)` cases. This is a set-inclusion proof; increasing box radius cannot remove a point that was already in its center. The table records all cases as planned/valid/failed/abstained=`24/24/0/0`.
 

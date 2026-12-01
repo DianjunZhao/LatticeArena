@@ -11,6 +11,7 @@ from tasks.pion_projection.ground_overlap_moment_box_screen import (
     DEFAULT_OUT,
     RELATIVE_RADII,
     _gap_lower_proof,
+    _mass_support_proof,
     build,
 )
 
@@ -21,6 +22,12 @@ def test_rational_energy_gap_proof_exceeds_selected_two_c_budget() -> None:
     assert Fraction(proof["cosh_0.9_upper"]) < Fraction(3, 2)
     assert Fraction(proof["cosh_0.15_lower"]) > Fraction(101, 100)
     assert Fraction(proof["gap_lower"]) > Fraction(58, 1000)
+
+
+def test_rational_taylor_bounds_place_all_witness_nodes_inside_mass_support() -> None:
+    proof = _mass_support_proof()
+    assert Fraction(proof["cosh_0.1_upper"]) < Fraction(101, 100)
+    assert Fraction(proof["cosh_3_lower"]) > 8
 
 
 def test_radius_grid_is_centered_and_includes_nonzero_boxes() -> None:

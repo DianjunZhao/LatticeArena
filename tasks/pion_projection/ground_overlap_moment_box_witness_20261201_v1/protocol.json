@@ -7,6 +7,7 @@
   },
   "proof": [
     "construct base and low-ground positive spectra sharing exact m0..m3",
+    "cosh(0.1)<101/100 and cosh(3)>8 certify every witness node lies inside the frozen mass support",
     "centered closed outward boxes contain their exact common moment center for every listed radius",
     "cosh(0.9)<3/2 gives E_base>0.9; cosh(0.15)>101/100 gives E_low<0.15",
     "therefore identified-set diameter is >0.75 a_t m_pi, while frozen 2C=0.058 a_t m_pi"
@@ -19,9 +20,9 @@
   ],
   "source_hashes": {
     "tasks/pion_projection/bounded_block_risk_contract_v1.json": "7394380e264690e6166294e68112dbbf118ec46423e35c16d2fe984ef7bf77f8",
-    "tasks/pion_projection/ground_overlap_moment_box_screen.py": "b097c8f9a1589e798b9fc9f5ee2198f8a717e1f4af1f179cb700611c8f9cd2c9",
+    "tasks/pion_projection/ground_overlap_moment_box_screen.py": "fc387724e7cb83e7b6c202673e743d16cfedda2c86f4ba4b63a985d4be3b29ed",
     "tasks/pion_projection/ground_overlap_moment_cone_global_diagnostic.py": "48a7022ee747d736a369213cfbc8b4acc2aed7e5b3227673191a11f595efa1ac",
     "tasks/pion_projection/third_moment_nonidentifiability_diagnostic.py": "b8fadb70f5cd1978a973b78bec33aa4902c93705107cf5963873129e18dcd1df",
-    "tests/test_pion_ground_overlap_moment_box_screen.py": "2b1f30e4e382561af4acad8f26fe90a70bf4308dba8f8555767453323fefbbe3"
+    "tests/test_pion_ground_overlap_moment_box_screen.py": "b1251da66c8bd632f4069249f4096ca626d9a453b2c31aae05b9dbeaff2acbab"
   }
 }

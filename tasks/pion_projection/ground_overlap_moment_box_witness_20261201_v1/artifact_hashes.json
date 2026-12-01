@@ -1,13 +1,13 @@
 {
-  "README.md": "054b94bdebeea35c108de21899cc00585635b84a4849d7ce3a99a8d1ebd7ced1",
+  "README.md": "7b76075453ddf0a760c107f2f5996bc4f3ee5464511149e43a725495d76b1d90",
   "cases.json": "70d0d75447635a59302f06c19eea6260be039f8b7e29d3d8008c5dbb39989bed",
   "centered_box_witness_screen.png": "8e5e0788e75c40ff741b398c3d554e2d8a17e9c369e01e42089a2e19e5d0e0a6",
-  "protocol.json": "3fba2cb72312e993aaa200741e4e805ddf26a80c06870493814d5986feadf06e",
+  "protocol.json": "ae274f263695e53996719d50ac381eeed194a1ccf3ef2d151f31863cc2044b6b",
   "source_snapshot/tasks/pion_projection/bounded_block_risk_contract_v1.json": "7394380e264690e6166294e68112dbbf118ec46423e35c16d2fe984ef7bf77f8",
-  "source_snapshot/tasks/pion_projection/ground_overlap_moment_box_screen.py": "b097c8f9a1589e798b9fc9f5ee2198f8a717e1f4af1f179cb700611c8f9cd2c9",
+  "source_snapshot/tasks/pion_projection/ground_overlap_moment_box_screen.py": "fc387724e7cb83e7b6c202673e743d16cfedda2c86f4ba4b63a985d4be3b29ed",
   "source_snapshot/tasks/pion_projection/ground_overlap_moment_cone_global_diagnostic.py": "48a7022ee747d736a369213cfbc8b4acc2aed7e5b3227673191a11f595efa1ac",
   "source_snapshot/tasks/pion_projection/third_moment_nonidentifiability_diagnostic.py": "b8fadb70f5cd1978a973b78bec33aa4902c93705107cf5963873129e18dcd1df",
-  "source_snapshot/tests/test_pion_ground_overlap_moment_box_screen.py": "2b1f30e4e382561af4acad8f26fe90a70bf4308dba8f8555767453323fefbbe3",
-  "source_snapshot_manifest": "45cb35c666f54b4f16a0eec3c19ba32e58c8586ef5b3c9c08679a769b918778b",
-  "summary.json": "5fe913b3c69df2be0d689157ae7e77cc86176447e8825b8a9afa0740048ab1a8"
+  "source_snapshot/tests/test_pion_ground_overlap_moment_box_screen.py": "b1251da66c8bd632f4069249f4096ca626d9a453b2c31aae05b9dbeaff2acbab",
+  "source_snapshot_manifest": "2ffe46e0e3d2e8a8f78f0c7fb523762e3e81f03fd16b6437280f02236dd0ae39",
+  "summary.json": "9c320411afb1c095a72b9ff4c127409043ba04f752c119b42e2db05e222e56e2"
 }

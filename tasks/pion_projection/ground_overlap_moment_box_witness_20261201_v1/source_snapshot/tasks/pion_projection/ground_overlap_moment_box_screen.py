@@ -82,11 +82,42 @@ def _gap_lower_proof() -> dict[str, str]:
     }
 
 
+def _mass_support_proof() -> dict[str, str]:
+    # For x=0.1, bound the positive tail after k=1 by its first term over a
+    # geometric ratio bound. For x=3, the first three positive terms suffice.
+    lower_mass = Fraction(1, 10)
+    lower_partial = 1 + lower_mass**2 / 2
+    first_tail = lower_mass**4 / 24
+    tail_ratio = lower_mass**2 / 30
+    cosh_point1_upper = lower_partial + first_tail / (1 - tail_ratio)
+    cosh_3_lower = 1 + Fraction(9, 2) + Fraction(81, 24)
+    if not (cosh_point1_upper < Fraction(101, 100) and cosh_3_lower > 8):
+        raise AssertionError("witness-node support proof failed")
+    return {
+        "cosh_0.1_upper": _fraction_text(cosh_point1_upper),
+        "witness_ground_node": "101/100",
+        "cosh_3_lower": _fraction_text(cosh_3_lower),
+        "residual_node_cap": "8/1",
+        "derivation": "cosh(0.1)<101/100 and cosh(3)>8; all low-witness nodes exceed 101/100 and remain below 8",
+    }
+
+
 def _make_cases() -> tuple[tuple[Fraction, ...], list[dict[str, Any]], dict[str, Fraction]]:
     moments = _moments(BASE_NODES, BASE_WEIGHTS, 3)
     low_witnesses = [_candidate_alias(moments, eta) for eta in ETA_VALUES]
+    support = _mass_support_proof()
+    physical_x_lo = Fraction(support["cosh_0.1_upper"])
+    physical_x_hi = Fraction(support["cosh_3_lower"])
+    if not all(physical_x_lo < node < physical_x_hi for node in BASE_NODES):
+        raise AssertionError("base spectrum is outside the frozen mass support")
     rows = []
     for eta, low in zip(ETA_VALUES, low_witnesses):
+        residual_intervals = low["residual_node_intervals"]
+        if not (physical_x_lo < low["ground_node"] < physical_x_hi):
+            raise AssertionError("low-ground atom is outside the frozen mass support")
+        if not all(lo > physical_x_lo and hi < physical_x_hi
+                   for lo, hi in residual_intervals):
+            raise AssertionError("residual quadrature nodes leave the frozen mass support")
         for relative_radius in RELATIVE_RADII:
             radii = tuple(
                 Fraction(0) if index == 0 else relative_radius * max(Fraction(1), abs(moment))
@@ -176,6 +207,7 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
     C = R * Fraction(str(anchor["common_bias_bound_C_max_over_R"]))
     two_c = 2 * C
     gap_proof = _gap_lower_proof()
+    support_proof = _mass_support_proof()
     gap_lower = Fraction(gap_proof["gap_lower"])
     if gap_lower <= two_c:
         raise AssertionError("the conservative witness gap must exceed the frozen 2C budget")
@@ -214,6 +246,7 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
         "low_ground_energy_float": energies["low_energy"],
         "certified_ground_energy_gap_lower": _fraction_text(gap_lower),
         "gap_lower_proof": gap_proof,
+        "physical_mass_support_proof": support_proof,
         "C_budget": {"R": _fraction_text(R), "C_max": _fraction_text(C),
                      "two_sided_width": _fraction_text(two_c),
                      "units": "a_t m_pi"},
@@ -236,6 +269,7 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
         "source_hashes": source_hashes,
         "proof": [
             "construct base and low-ground positive spectra sharing exact m0..m3",
+            "cosh(0.1)<101/100 and cosh(3)>8 certify every witness node lies inside the frozen mass support",
             "centered closed outward boxes contain their exact common moment center for every listed radius",
             "cosh(0.9)<3/2 gives E_base>0.9; cosh(0.15)>101/100 gives E_low<0.15",
             "therefore identified-set diameter is >0.75 a_t m_pi, while frozen 2C=0.058 a_t m_pi",
@@ -248,7 +282,7 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
 
 ![Centered moment boxes retain the exact alias pair](centered_box_witness_screen.png)
 
-The exact synthetic moment center is `m0..m3 = {', '.join(moment_center)}`. For each overlap floor `η ∈ {{1/32,17/512,83/1000,84/1000}}`, the preceding global moment-cone diagnostic supplies two positive spectra inside the frozen `[0.1,3.0]` mass support: a base spectrum with ground node `3/2`, weight `1/4`, and a low-ground spectrum with node `101/100`, weight `η`. They match all four moments exactly.
+The exact synthetic moment center is `m0..m3 = {', '.join(moment_center)}`. For each overlap floor `η ∈ {{1/32,17/512,83/1000,84/1000}}`, the preceding global moment-cone diagnostic supplies two positive spectra inside the frozen `[0.1,3.0]` mass support: a base spectrum with ground node `3/2`, weight `1/4`, and a low-ground spectrum with node `101/100`, weight `η`. They match all four moments exactly. A rational Taylor tail bound gives `cosh(0.1)<101/100`; the residual Gaussian-quadrature nodes exceed `101/100` by construction. Also `cosh(3)>1+9/2+81/24=71/8>8`, while every residual node is below `8`. The base nodes lie between `3/2` and `9/4`. These strict rational checks place every node inside the physical support before the box argument is applied.
 
 This report tests centered closed boxes for six relative radii `0, 1e-12, 1e-8, 1e-4, 1e-2, 1`. The normalized `m0=1` is fixed; each `m1..m3` radius is `r*max(1,|m_j|)`. Since the common exact center is in every such box, both spectra remain feasible for all 24 `(η,r)` cases. This is a set-inclusion proof; increasing box radius cannot remove a point that was already in its center. The table records all cases as planned/valid/failed/abstained=`24/24/0/0`.
 
