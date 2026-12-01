@@ -54,11 +54,8 @@ Working measurements, caches and run reports belong in ignored output directorie
 
 ## Archived implementation
 
-The previous implementation, including all tasks, datasets, benchmarks, tests,
-and documentation, is preserved on the `legacy` branch with its Git history.
-
-To explore the archived implementation:
-
-```bash
-git switch legacy
-```
+An earlier version of this README pointed to a `legacy` branch for the previous
+implementation. As checked on 2026-12-01, that branch is not published on the
+configured upstream, so `git switch legacy` is not available from this checkout.
+The historical archive may exist elsewhere; this repository currently provides
+no replacement ref or download link.

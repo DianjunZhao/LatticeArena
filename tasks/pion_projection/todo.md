@@ -1357,3 +1357,11 @@ K_t(E) = cosh(E(8−t))/cosh(4E),  p_n≥0, Σ_n p_n=1.
 **解释和限制：**这是“存在一个低态 witness”的充分构造性屏幕，不求全局谱 identified set，也不声称实际生产置信盒包含这个示例谱。对真实数据，`s_t` 必须来自带同时覆盖、source identity、Markov dependence 与 TV 预算的 PP feature receipt；不能把逐时标准误、bootstrap 次数或 synthetic 半宽替代它。真实 overlap 下界必须按 `C_fold(4)` 权重定义并独立审阅；使用 `C_fold(0)` 或其他归一化的 receipt 需先传播转换误差。即使 `η>ε_hide` 排除了这一特定低态，其他多态 alias 仍须由全局 identified-set 求解排除。
 
 **下一位执行者：**只在匹配 `S16T16, κ=0.14` 的获准、未封存 anchor source 到位后运行：① 导出同一 fixed reader 的 `C_fold(2…6)/C_fold(4)` 联合 outward box 和所有配置/block IDs；② 独立核对该 box 的同时覆盖、gamma/TV 与分母；③ 提供同归一化的地态权重 `η` 下界和 candidate-blind E-reference bridge；④ 对 box 内正谱可行集合给出可审的地态能量上下界。若 `η≤ε_hide`，相应低态 witness 保留；若 `η>ε_hide`，只标记该 witness 被排除，再继续全局求解。只有 identified-set 直径 `≤2C=0.058 a_t m_pi` 且独立 common-bias 收据满足合同，才允许此 anchor map 进入后续 IUT；否则保持 set-valued `A*` 并 `ABSTAIN/NOT_READY`。本项不改变 bounded block-risk estimand、物理评分、alpha 或数据授权；sealed inputs closed，GPU/QUDA 未启动。
+
+### 2026-12-01 README 中 `legacy` 数据归档指针复核
+
+README 原称旧实现、数据集和 benchmark 保存在 `legacy` 分支，并给出 `git switch legacy`。本轮核对当前 checkout 和两个配置 remote：`git branch -a` 没有 `legacy`，`git ls-remote origin refs/heads/legacy` 与 `git ls-remote fork refs/heads/legacy` 均无 ref；对 canonical upstream `Greyyy-HJC/LatticeArena` 的 GitHub Branch API 查询返回 **404 Branch not found**。因此该 README 命令在当前发布的 upstream/fork 中不可用；这只证明这两个 remote 当前没有该 ref，不能推断历史 archive 不存在于别处。
+
+已在根 README 中把失效命令改成带日期的可用性说明，避免后来执行者按不存在的 ref 寻找数据。此次只查 Git ref/API 元数据，没有 fetch 旧 branch、打开任何 archive bytes 或读取 sealed split。当前 Pion worktree 的 `/data/jinchen/ensembles/S16T16` 与 `.cache/pion_projection/propagators` 仍不存在；已有结果是诊断报告，不能替代匹配的 raw gauge/propagator/PP/A4P、anchor、E-reference 或 configuration/block IDs。数据流：`README archive pointer -> local/remotes ref check -> upstream API 404 -> remove stale checkout command -> raw source receipt still absent -> preserve ABSTAIN/NOT_READY`。
+
+**下一位执行者：**不要再尝试 `git switch legacy`。若 archive owner 提供另一个明确 URL/ref，先只检查文件树与 split/许可元数据，再确认其中有单独标注的 open/calibration `S16T16, κ=0.14` 包；在数据角色和 sealed 边界核实前不要 fetch 或读取内容。Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
