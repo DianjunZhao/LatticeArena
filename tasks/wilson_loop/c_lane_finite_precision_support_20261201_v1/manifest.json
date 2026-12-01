@@ -1,0 +1,25 @@
+{
+  "artifacts_sha256": {
+    "README.md": "e6c9cd6ae41dd205af64e0da6e842e6a0b477f3f873fb98c7e1ec5ac82681bbc",
+    "c_lane_finite_precision_support.png": "18960d5c060c6bb45933baedbe10874ff1831487ef5200c1d4d7c61949bd5dbd",
+    "finite_precision_support_scenarios.csv": "56ad184851bbbd912f701d1e194043a53f3677630589bd37c3709735f50e9738"
+  },
+  "certified": false,
+  "evidence_class": "conditional_formula_sensitivity_only",
+  "external_inputs_read": [],
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "scenario_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 196,
+    "valid": 196
+  },
+  "schema": "wilson-c-finite-precision-support-screen-v1",
+  "source_sha256": "f6584ad35fe48d3f0d2911c92fad8f1fe92f60e763f8b20cf133e8a3663f77d9"
+}

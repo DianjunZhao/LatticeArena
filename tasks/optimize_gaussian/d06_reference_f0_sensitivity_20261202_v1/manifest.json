@@ -1,0 +1,31 @@
+{
+  "artifact_sha256": {
+    "README.md": "33b44e8752d8e8a73e285fbfd6c189a70165193653eb7eeaf00508033b7c7d58",
+    "d06_reference_f0_sensitivity.png": "3d9eca160824ec4f9c954f483d36e2950f6ccc4948584cd54440a8e803de5a09",
+    "f0_profile.csv": "38585f6f6c0f61305b8df2e7b0d82df1d0bb194fbf2945a1d05e349808ffd2f3",
+    "robust_contrast_by_f0_width.csv": "a5b5f5ed4834ad95baaa3562093cb32036964454ac093e9716aa6bd55124590a"
+  },
+  "certified": false,
+  "evidence_class": "deterministic_synthetic_sensitivity_only",
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "profile_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 1801,
+    "valid": 1801
+  },
+  "robust_envelope_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 10,
+    "valid": 10
+  },
+  "schema": "optimize-d06-f0-shared-reference-sensitivity-v1",
+  "source_sha256": "e018198af4267206138bdbe8ee0e7a53ebcba312464307bbb1ce888bee65c7e0"
+}

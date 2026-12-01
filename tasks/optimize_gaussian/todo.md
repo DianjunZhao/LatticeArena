@@ -1641,3 +1641,32 @@ Nakamura–Schierholz 的[2021 原始论文](https://arxiv.org/abs/2106.11369)�
 该元数据对 D04 的目标 geometry 有参考价值，但文章没有提供本合同要求的同 snapshot Wilson-valence `kappa=.14` PP-even/A4P-odd configuration-level reference arrays，也没有 candidate-blind E-chain、独立 Markov/coverage receipts。APS article 页面未见 per-configuration raw-link payload、manifest/checksums 或数据附件；这只描述本次检查的公开页面。若后续有 raw links，需按许可与 byte identity 审阅后才可重新生成 D04 correlators；原论文 KS 结果不能代替它们。该 source 也没有 D06 的 trainable-W/SLSQP/Chebyshev 同 source/macroblock 输出，D11 仍需要 canonical RunSpec 与实际 link receipt。
 
 文字流：`S16T16 / beta6 / quenched plaquette metadata -> 300 generated / 100 analyzed, IDs unresolved -> no captured raw links or PP/A4P E-chain -> D04 intake 1/0/0/1; D06 paired risk 0/0/0/1; D11 RunSpec source 1/0/0/1 -> retain NOT_READY`。此 lead 的 metadata denominator=`1/1/0/0`，不增加任一物理 measurement denominator；Optimize 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-02 D06 reference f0 的统计不确定度与 epsilon_num 分账
+
+现有 D06 数值诊断已把 epsilon_num 定义为从 C/A/f0 已覆盖 operand boxes 到同一个已声明 q/score estimator 的确定性算术误差；它不是 reference-fit 的统计误差。又因 q_theta(t)=C_theta(t)/(A_theta f0(t))，若 f0 来自有限独立 E-chain，plug-in 值本身是随机的。必须在 D06 claim 中选定以下 estimand 路径，禁止把两种不确定度混为一个 epsilon：
+
+1. **条件 estimand（可复播、默认安全路径）：**把 candidate-blind 独立 E-chain、fit window/model、协方差与所得 f0_hat(t) 冻结为 D06 reference snapshot；D06 比较定义为“相对于此 snapshot 的三臂 bounded block-risk”，并明确不外推成对真基态 f0(t) 的总体风险结论。要求 snapshot/hash、拟合诊断、reference 与优化链身份独立、失败分母及 candidate-blind receipt。现有 score/Markov/IUT 和数值误差 contracts 只对这个 conditional target 作陈述；epsilon_num 仍只覆盖浮点/区间映射。
+2. **总体基态 estimand（扩展合同）：**独立 E-chain 必须产生对整条 f0(t) 曲线联合覆盖的 outward confidence set F0（协方差/跨时相关和拟合选择均纳入），且每个目标时间点的 f0 下界严格为正；否则 ratio 无界并弃权。reference fit 的模型失配/截断偏差需另有审阅过的 envelope。对同一 F0 中的 reference，逐宏块重算/外包三臂 q 与 bounded scores，再对整个集合取最不利 D06 两个 contrast；只有对全部 f0∈F0 两个 IUT 下界均越过 r_star=10/9 才放行，否则 ABSTAIN。把 reference-set miss probability alpha_ref 纳入相应路线的整体错误预算。decision-only bounded IUT 必须版本化分配 alpha_ref + alpha_IUT + TV <= .05；两个固定分量各使用同一个 alpha_IUT，不作 IUT 内部 Bonferroni。bounded simultaneous route 则要求 alpha_ref + Σ_j alpha_j（以及该路线另计的 TV）<=.05，并重新核对其三事件分配。raw-risk ratio route 要求 alpha_ref + alpha_SLSQP + alpha_Cheb <=.05；只有 alpha_ref=0 时才沿用旧的每项 .025。任何路线都不能重复消费同一 alpha，也不能把 bounded IUT 逻辑移植到其他 estimator。
+3. **数值误差另计：**在每个可接受 f0∈F0 上，由 outward operand arithmetic 算 epsilon_num，再将它按既有 IUT 公式扣除 (1+r_star)epsilon_num 及单独的 reduction margin。统计置信集合遗漏、拟合模型偏差、Markov/TV 与舍入误差是不同来源；不能用观察到的 bootstrap spread 当成 deterministic rounding cap，也不能用更大的 epsilon_num 伪造统计 coverage。
+
+图/文字流程：
+
+    独立 candidate-blind E-chain -> joint f0 fit/confidence set F0
+      -> conditional snapshot target OR robustly sweep all f0 in F0
+      -> per-arm q -> bounded block scores -> paired D06 contrasts
+      -> statistical alpha_ref / Markov alpha / path-TV ledger
+      -> separate outward epsilon_num and float64 reduction margin
+      -> both fixed contrasts pass -> draft; otherwise ABSTAIN
+
+当前合同的 r_star、same-budget SLSQP 与固定 degree-4 Chebyshev 两项 comparator、bounded block-risk estimand均不变；本节不调 alpha、不改代码、不生成新的 f0 或物理分数。它把 reference estimand 语义列为待独立 review 的设计选择：现有生产 receipt、真正适用的 reference CI、candidate-blind E-chain bytes 仍缺，故不能自行宣称总体基态结论。下一位执行者先审阅两条路径并在 immutable D06 contract 中明确选定；若选总体目标，再实现 F0 上的鲁棒 score/contrast enclosure 与 alpha ledger，并用文本图或二维 f0 扰动图展示哪一块导致 pass/abstain。若 reference 置信集合、source identity 或失配误差界不能闭合，保留条件 estimand 或 abstain，维持 NOT_READY/UNCERTIFIED、physical_score=null 和 sealed data closed。
+
+### 2026-12-02 D06 shared f0 reference 的鲁棒 contrast 示意图
+
+新增 [诊断脚本](d06_reference_f0_sensitivity.py)、[双面板图文报告](d06_reference_f0_sensitivity_20261202_v1/README.md) 与定向测试。诊断复用生产代码的 ell(q)=min((q−1)^2,1)、固定 t=(2,3,4,5)、三臂顺序与 r_star=10/9；把 true f0 写成 s*f0_hat，因此三个 arm 同步按 q/s 重算。这是只有三个 synthetic paired rows 的确定性 sensitivity screen，不是 source-bound confidence set。
+
+图左展示 shared reference shift 如何同时改变三个平均 bounded risks；右图对每个半宽 δ，计算整个共同尺度区间 [1−δ,1+δ] 上两个固定对比 R_c−r_star*R_W 的最小值，并取两者中较小的 robust joint margin。point snapshot s=1 时 risks 为 W=.020842、SLSQP=.242133、Chebyshev=.170158；±25% synthetic envelope 的较小 contrast 下界仍为 +.005755，而 ±30% 时变成 −.011998，因此此构造下 nominal point pass 不足以推出 reference-robust pass，扩大 reference set 会触发 ABSTAIN。profile grid 1801/1801、10/10 envelope rows 有效；物理分母 0/0/0/1。
+
+![D06 shared f0 sensitivity profile](d06_reference_f0_sensitivity_20261202_v1/d06_reference_f0_sensitivity.png)
+
+这幅图只沿一个“所有时间点相同相对偏移”的方向切过 f0 函数空间；真实 joint confidence set 可有跨 t 的相关形状、形状变化和非对称 outward bounds，不能用这条共同 scale 代替。它也没有统计 alpha_ref、Markov/TV、模型失配、failed solver 或 epsilon_num。下一步应以 candidate-blind independent E-chain 产生整条正值 f0(t) 的 joint confidence set 与单独 model-discrepancy envelope；用 interval/global optimization 对该集合的每一个 admissible f0 外包三臂每块 bounded scores，再将最不利的两个 paired contrast 和 alpha_ref 一并放入已版本化 alpha ledger。定向测试 3 passed；py_compile 通过、manifest 列出的 4 项 artifact SHA-256 全匹配，git diff --check 通过。本图不更改当前 contract、alpha、reference 或 D06 三臂结论；Optimize 仍 NOT_READY/UNCERTIFIED、physical_score=null、sealed data closed。

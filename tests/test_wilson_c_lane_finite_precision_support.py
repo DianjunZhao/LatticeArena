@@ -1,0 +1,97 @@
+import math
+
+import pytest
+
+from tasks.wilson_loop.c_lane_finite_precision_support import (
+    CORNER_LENGTHS,
+    factor_polar_su3_distance,
+    rectangle_path_error_bound,
+    signed_log_shift_bound,
+    transfer_mean_box_to_canonical,
+)
+
+
+def test_exact_su3_factor_bound_has_zero_path_expansion():
+    factor = factor_polar_su3_distance(gram_defect=0.0, determinant_phase=0.0)
+    assert factor == {
+        "gram_distance_upper": 0.0,
+        "phase_distance_upper": 0.0,
+        "factor_distance_upper": 0.0,
+    }
+    for length in CORNER_LENGTHS.values():
+        result = rectangle_path_error_bound(
+            gram_defect=0.0, determinant_phase=0.0, factor_count=length,
+        )
+        assert result["total_error_upper"] == 0.0
+        assert result["computed_trace_support"] == [-0.5, 1.0]
+
+
+def test_gram_distance_uses_larger_singular_value_displacement():
+    epsilon = 0.01
+    result = factor_polar_su3_distance(
+        gram_defect=epsilon, determinant_phase=0.0,
+    )
+    expected = 1.0 - math.sqrt(1.0 - epsilon)
+    assert result["gram_distance_upper"] == pytest.approx(expected)
+    assert expected == pytest.approx(epsilon / (1.0 + math.sqrt(1.0 - epsilon)))
+    assert expected >= math.sqrt(1.0 + epsilon) - 1.0
+
+
+def test_determinant_phase_is_needed_even_when_gram_defect_is_zero():
+    # A unitary factor can have det phase pi; Gram defect alone says nothing
+    # about membership in SU(3). This is the matrix -I_3 counterexample.
+    result = factor_polar_su3_distance(
+        gram_defect=0.0, determinant_phase=math.pi,
+    )
+    assert result["gram_distance_upper"] == 0.0
+    assert result["phase_distance_upper"] == pytest.approx(1.0)
+
+
+def test_telescoping_path_bound_is_monotone_in_length_and_arithmetic_error():
+    kwargs = dict(gram_defect=1e-3, determinant_phase=1e-3)
+    short = rectangle_path_error_bound(**kwargs, factor_count=14)
+    long = rectangle_path_error_bound(**kwargs, factor_count=18)
+    with_arithmetic = rectangle_path_error_bound(
+        **kwargs, factor_count=18, loop_arithmetic_error=1e-12,
+    )
+    assert short["factor_only_error_upper"] < long["factor_only_error_upper"]
+    assert with_arithmetic["total_error_upper"] == pytest.approx(
+        long["factor_only_error_upper"] + 1e-12,
+    )
+    assert with_arithmetic["computed_trace_support"][0] < long["computed_trace_support"][0]
+
+
+def test_deterministic_mean_box_transfer_keeps_same_event_and_requires_positive_lcb():
+    transferred = transfer_mean_box_to_canonical(
+        computed_lower=0.2, computed_upper=0.3, pointwise_error=0.01,
+    )
+    assert transferred == {
+        "status": "CONDITIONAL_SAME_EVENT_TRANSFER",
+        "lower": pytest.approx(0.19),
+        "upper": pytest.approx(0.31),
+    }
+    assert transfer_mean_box_to_canonical(
+        computed_lower=0.005, computed_upper=0.2, pointwise_error=0.01,
+    )["status"] == "ABSTAIN_CANONICAL_MEAN_NOT_POSITIVE"
+
+
+def test_signed_log_shift_bound_requires_mean_floor_above_error():
+    lower, upper = signed_log_shift_bound(mean_lower=0.2, pointwise_error=0.01)
+    assert lower == pytest.approx(math.log(0.95))
+    assert upper == pytest.approx(math.log(1.05))
+    with pytest.raises(ValueError, match="strictly larger"):
+        signed_log_shift_bound(mean_lower=0.01, pointwise_error=0.01)
+
+
+@pytest.mark.parametrize(
+    "kwargs",
+    [
+        {"gram_defect": 1.0, "determinant_phase": 0.0},
+        {"gram_defect": -0.1, "determinant_phase": 0.0},
+        {"gram_defect": 0.0, "determinant_phase": math.pi + 0.1},
+        {"gram_defect": True, "determinant_phase": 0.0},
+    ],
+)
+def test_invalid_factor_bounds_fail_closed(kwargs):
+    with pytest.raises(ValueError):
+        factor_polar_su3_distance(**kwargs)
