@@ -1,6 +1,8 @@
 from __future__ import annotations
 
 import copy
+import hashlib
+import json
 
 import numpy as np
 import pytest
@@ -14,16 +16,20 @@ BLOCK_IDS = ["block-01", "block-02", "block-03", "block-04"]
 
 
 def _receipt():
-    return {
-        "schema": "pion.per-block-tv-mean-shift.v1",
+    receipt = {
+        "schema": "pion.per-block-tv-mean-shift.v2",
         "scope": "each_scored_block_marginal",
         "target_law_id": "stationary-law-v1",
         "burn_in_blocks": 8,
         "ordered_block_ids": list(BLOCK_IDS),
         "tv_upper_bounds": [0.005, 0.003, 0.001, 0.002],
         "bound_source_sha256": "a" * 64,
-        "receipt_sha256": "b" * 64,
     }
+    canonical = json.dumps(
+        receipt, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    ).encode("utf-8")
+    receipt["receipt_sha256"] = hashlib.sha256(canonical).hexdigest()
+    return receipt
 
 
 def _calibration():
@@ -47,14 +53,15 @@ def test_per_block_tv_receipt_only_tightens_finite_plan_mean_ledger():
         valid_blocks=np.asarray([True, True, True, False]),
         per_block_tv_receipt=_receipt(),
         planned_block_ids=BLOCK_IDS,
+        expected_tv_bounds_source_sha256="a" * 64,
         **_calibration(),
     )
 
     tv = result["finite_plan_tv_mean_shift"]
-    assert tv["mode"] == "per_block_marginal_tv_opt_in_v1"
+    assert tv["mode"] == "per_block_marginal_tv_opt_in_v2"
     assert tv["mean_tv_bound"] == pytest.approx(0.00275)
     assert tv["mean_shift_penalty"] == pytest.approx(0.0055)
-    assert tv["receipt_validation"].startswith("field/shape/hash-format checked only")
+    assert tv["receipt_validation"].startswith("field/shape/canonical-content digest checked")
     assert result["initial_law"]["familywise_probability_cost"] == pytest.approx(0.01)
     assert result["initial_law"]["stationary_score_alpha_after_tv"] == pytest.approx(0.03)
     assert result["initial_law_mean_penalty"] == pytest.approx(0.0055)
@@ -66,6 +73,21 @@ def test_per_block_tv_receipt_only_tightens_finite_plan_mean_ledger():
     }
     assert result["physical_score"] is None
     assert result["certified"] is False
+
+
+
+def test_tampered_payload_with_well_formed_old_digest_fails_closed():
+    receipt = _receipt()
+    receipt["tv_upper_bounds"][0] = 0.004
+    with pytest.raises(ValueError, match="does not match the canonical receipt payload"):
+        conditional_block_risk_markov_lcb(
+            [0.4, -0.1, 0.8, np.nan],
+            valid_blocks=np.asarray([True, True, True, False]),
+            per_block_tv_receipt=receipt,
+            planned_block_ids=BLOCK_IDS,
+            expected_tv_bounds_source_sha256="a" * 64,
+            **_calibration(),
+        )
 
 
 def test_scalar_tv_fallback_still_controls_mean_and_event_cost():
@@ -96,6 +118,28 @@ def test_invalid_or_misaligned_per_block_tv_receipts_fail_closed(mutation, messa
             [0.4, -0.1, 0.8, np.nan],
             valid_blocks=np.asarray([True, True, True, False]),
             per_block_tv_receipt=receipt,
+            planned_block_ids=BLOCK_IDS,
+            expected_tv_bounds_source_sha256="a" * 64,
+            **_calibration(),
+        )
+
+
+
+def test_per_block_tv_receipt_must_match_reader_verified_bound_source():
+    with pytest.raises(ValueError, match="does not match the reader-verified source"):
+        conditional_block_risk_markov_lcb(
+            [0.4, -0.1, 0.8, np.nan],
+            valid_blocks=np.asarray([True, True, True, False]),
+            per_block_tv_receipt=_receipt(),
+            planned_block_ids=BLOCK_IDS,
+            expected_tv_bounds_source_sha256="c" * 64,
+            **_calibration(),
+        )
+    with pytest.raises(ValueError, match="expected_bound_source_sha256"):
+        conditional_block_risk_markov_lcb(
+            [0.4, -0.1, 0.8, np.nan],
+            valid_blocks=np.asarray([True, True, True, False]),
+            per_block_tv_receipt=_receipt(),
             planned_block_ids=BLOCK_IDS,
             **_calibration(),
         )

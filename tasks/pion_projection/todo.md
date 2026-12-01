@@ -1534,9 +1534,9 @@ captured source bytes + ordered config/block IDs + arrays/mask + frozen schedule
 
 ### 2026-12-02 逐 scored-block TV 均值偏移的 opt-in reducer
 
-新增 `conditional_block_risk_markov_lcb(..., per_block_tv_receipt=..., planned_block_ids=...)`。旧 scalar 路径保持默认；若显式传入 v1 receipt，则只将有限计划均值偏移从 `2*delta_initial` 换为 `2/N * sum_i delta_i`。事件概率转移仍按现有 `family * initial_law_tv_bound` 扣 alpha；逐块边际 TV receipt **不**允许缩小这个 joint/path event 账。失败 block 仍留在全计划 `N` 和有序 ID 中，分数按原规则编码，不能从序列中丢弃。
+新增 `conditional_block_risk_markov_lcb(..., per_block_tv_receipt=..., planned_block_ids=...)`。旧 scalar 路径保持默认；若显式传入 v2 receipt，则只将有限计划均值偏移从 `2*delta_initial` 换为 `2/N * sum_i delta_i`。事件概率转移仍按现有 `family * initial_law_tv_bound` 扣 alpha；逐块边际 TV receipt **不**允许缩小这个 joint/path event 账。失败 block 仍留在全计划 `N` 和有序 ID 中，分数按原规则编码，不能从序列中丢弃。
 
-opt-in receipt 固定字段包括 schema/scope、target-law ID、burn-in、ordered block IDs、覆盖完整 planned set 的 `tv_upper_bounds`、bound-source SHA-256 与 receipt SHA-256。代码核对字段、长度、唯一 ID、顺序、burn-in、范围和 hash 格式；它不认证 issuer、source bytes、上界推导或 reviewer。必须由外部 source-specific reader 从同一不可变 snapshot 产出并独立审阅，不能把这段校验当授权证明。若 bounds 依赖已观察 scored path，或只对成功 blocks 有值，必须拒绝使用/abstain。
+v2 receipt 固定字段包括 schema/scope、target-law ID、burn-in、ordered block IDs、覆盖完整 planned set 的 `tv_upper_bounds`、bound-source SHA-256 与 receipt SHA-256。helper 将除 `receipt_sha256` 外的规范化字段以排序键、紧凑 UTF-8 JSON 编码，并重算摘要；内容被更改但保留旧摘要会 fail-closed。调用方还必须提供 source-specific reader 验过的 bound-source digest，且与 receipt 中的来源 hash 完全相等；缺失或错配都拒绝。它仍不认证 issuer、source bytes、上界推导或 reviewer。reader 必须从同一不可变 snapshot 产生 ordered IDs 和完整 planned bounds，并独立审阅上界推导；不能把内容摘要或字符串相等当授权/科学证明。若 bounds 依赖已观察 scored path，或只对成功 blocks 有值，必须拒绝使用/abstain。
 
 文字诊断（synthetic receipt only）：
 
@@ -1548,4 +1548,4 @@ scalar event transfer = F*delta_initial = 2*.005 = .01
 stationary score alpha = .04-.01 = .03  (unchanged by the mean-shift refinement)
 ```
 
-测试 [`test_pion_per_block_tv_mean_shift.py`](../../tests/test_pion_per_block_tv_mean_shift.py) 与既有 Markov helper 测试共 **28 passed**；PR #5 当前全仓 `python -m pytest -q tests` 为 **448 passed in 9.67 s**，另单独运行 `py_compile` 和 `git diff --check`。测试涵盖 scalar 默认兼容、逐块均值数值、失败 block 分母、重排 ID、错配 burn-in、缺失 bounds 和无效 hash 拒绝。receipt 中的 hash 是格式占位值，所有测试均为软件/公式演示，没有 Pion chain 数据，也没有估计任何 `delta_i`。真实 source-bound block law receipt、独立 gap/TV、anchor/reference/C/R、production evidence adapter 仍未完成；Pion 继续 `NOT_READY/UNCERTIFIED`、物理分母不变、`physical_score=null`、sealed inputs closed。
+测试 [`test_pion_per_block_tv_mean_shift.py`](../../tests/test_pion_per_block_tv_mean_shift.py) 与既有 Markov helper 测试定向共 **30 passed**，包含“字段被改但保留旧摘要”负控；PR #5 当前全仓 `python -m pytest -q tests` 为 **450 passed in 8.87 s**；`py_compile` 与 `git diff --check` 通过。bound-source hash 与签发方仍是合成占位值，测试只验证内容绑定、公式和软件分支，没有 Pion chain 数据，也没有估计任何 `delta_i`。真实 source-bound block law receipt、独立 gap/TV、anchor/reference/C/R、production evidence adapter 仍未完成；Pion 继续 `NOT_READY/UNCERTIFIED`、物理分母不变、`physical_score=null`、sealed inputs closed。

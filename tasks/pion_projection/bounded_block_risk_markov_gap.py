@@ -119,6 +119,7 @@ def _per_block_tv_mean_shift(
     planned_block_ids: object,
     planned_blocks: int,
     burn_in_blocks: int,
+    expected_bound_source_sha256: str | None,
 ) -> dict:
     """Validate a caller receipt shape and bound the finite-plan mean shift.
 
@@ -135,8 +136,8 @@ def _per_block_tv_mean_shift(
         "receipt_sha256",
     }
     if set(receipt) != required:
-        raise ValueError("per_block_tv_receipt fields do not match the v1 schema")
-    if receipt.get("schema") != "pion.per-block-tv-mean-shift.v1":
+        raise ValueError("per_block_tv_receipt fields do not match the v2 schema")
+    if receipt.get("schema") != "pion.per-block-tv-mean-shift.v2":
         raise ValueError("unsupported per-block TV receipt schema")
     if receipt.get("scope") != "each_scored_block_marginal":
         raise ValueError("per-block TV receipt must bound each scored-block marginal")
@@ -170,15 +171,34 @@ def _per_block_tv_mean_shift(
 
     if not is_sha256(receipt.get("bound_source_sha256")):
         raise ValueError("bound_source_sha256 must be lowercase SHA-256 hex")
+    if not is_sha256(expected_bound_source_sha256):
+        raise ValueError("expected_bound_source_sha256 must be lowercase SHA-256 hex")
+    if receipt["bound_source_sha256"] != expected_bound_source_sha256:
+        raise ValueError("bound_source_sha256 does not match the reader-verified source")
     if not is_sha256(receipt.get("receipt_sha256")):
         raise ValueError("receipt_sha256 must be lowercase SHA-256 hex")
     numeric_bounds = [float(value) for value in bounds]
+    payload = {
+        "schema": receipt["schema"],
+        "scope": receipt["scope"],
+        "target_law_id": target_law_id,
+        "burn_in_blocks": receipt_burn_in,
+        "ordered_block_ids": list(ids),
+        "tv_upper_bounds": numeric_bounds,
+        "bound_source_sha256": receipt["bound_source_sha256"],
+    }
+    canonical = json.dumps(
+        payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    ).encode("utf-8")
+    expected_receipt_sha256 = hashlib.sha256(canonical).hexdigest()
+    if receipt["receipt_sha256"] != expected_receipt_sha256:
+        raise ValueError("receipt_sha256 does not match the canonical receipt payload")
     # Scores lie in [-1,1], hence each score function has oscillation <=2.
     # This is a finite-plan mean correction only; stationary tail transfer
     # continues to use the separately supplied scalar initial-law bound.
     penalty = 2.0 * math.fsum(numeric_bounds) / planned_blocks
     return {
-        "mode": "per_block_marginal_tv_opt_in_v1",
+        "mode": "per_block_marginal_tv_opt_in_v2",
         "ordered_block_ids": list(ids),
         "tv_upper_bounds": numeric_bounds,
         "mean_tv_bound": math.fsum(numeric_bounds) / planned_blocks,
@@ -188,7 +208,7 @@ def _per_block_tv_mean_shift(
         "burn_in_blocks": burn_in_blocks,
         "bound_source_sha256": receipt["bound_source_sha256"],
         "receipt_sha256": receipt["receipt_sha256"],
-        "receipt_validation": "field/shape/hash-format checked only; issuer and derivation unauthenticated",
+        "receipt_validation": "field/shape/canonical-content digest checked; issuer, source derivation, and review unauthenticated",
     }
 
 
@@ -219,6 +239,7 @@ def conditional_block_risk_markov_lcb(
     initial_law_tv_bound: float,
     per_block_tv_receipt: object | None = None,
     planned_block_ids: object | None = None,
+    expected_tv_bounds_source_sha256: str | None = None,
 ) -> dict:
     """Compute a conditional Markov-chain LCB over the full planned block set.
 
@@ -230,6 +251,8 @@ def conditional_block_risk_markov_lcb(
     conservative 2*TV finite-plan mean shift. An optional shape-checked,
     block-ID-bound receipt can replace only that mean-shift term with
     ``2/N * sum_i delta_i``; it does not alter the event-probability budget.
+    The reader must also pass its verified TV-bound source digest, which is
+    compared with the receipt before the opt-in is used.
     Failed blocks stay in planned N and receive
     score -1. An all-failed comparison abstains. No physical score is emitted.
     """
@@ -265,8 +288,8 @@ def conditional_block_risk_markov_lcb(
 
     planned = int(differences.size)
     if per_block_tv_receipt is None:
-        if planned_block_ids is not None:
-            raise ValueError("planned_block_ids requires a per_block_tv_receipt")
+        if planned_block_ids is not None or expected_tv_bounds_source_sha256 is not None:
+            raise ValueError("per-block receipt IDs/source require a per_block_tv_receipt")
         finite_plan_tv = {
             "mode": "scalar_uniform_tv_fallback",
             "mean_shift_penalty": 2.0 * float(initial_law_tv_bound),
@@ -278,6 +301,7 @@ def conditional_block_risk_markov_lcb(
             planned_block_ids=planned_block_ids,
             planned_blocks=planned,
             burn_in_blocks=burn_in_blocks,
+            expected_bound_source_sha256=expected_tv_bounds_source_sha256,
         )
     valid_count = int(valid.sum())
     failed_count = planned - valid_count
