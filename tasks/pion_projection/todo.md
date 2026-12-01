@@ -1447,6 +1447,7 @@ P(S-E[S]≥u)≤exp[-u²γ/(8V_sum+20uCM/k_ps)]；因此从证明中的单尾事
 同一目标中点 m=1.55、M=.25、lambda=.625、alpha_score=.04、alpha_anchor=.01、TV=.001。两态负控取分数 ±.25、平稳正态概率 .60、转移 P01=3/25, P11=23/25（特征值 .8、精确 pseudo-gap .36；规划仅用 .20），对 N=4000 做确定性 DP。严格门槛下，单尾至少需 3804 个正态块；双尾需 4011 个、超过 N。初态概率 .599/.600/.601 的单尾误放行概率约为 1.7703/1.7723/1.7743×10^-78，总概率质量在 1 附近。图中单尾曲线较高；这只是已声明 toy chain 与公式的可行性屏，不是物理链覆盖率或功效证明。scenario+DP rows 为 205/205/0/0，物理证据 0/0/0/1，physical_score=null。
 
 **实现约束与下一步：**理论审阅现已完成，适用条件和一侧 IUT 逻辑见下节。生产使用前必须在不可变 decision-contract receipt 中绑定 tail 选择、score map、family/alpha、计划块与所有 Markov/TV/anchor receipts；默认双尾维持可复播基线。单尾候选目前不接 evidence adapter，不能以 toy DP 的极小概率替代真实依赖证明。下一步只用获准 open/calibration 的真实链构造 source-bound gap/TV/score-support 与 anchor/common-bias receipts，再做固定零假设与 IUT 双对照覆盖审计。若 receipt、独立 anchor 或目标数据缺失则 fail-closed，保持 NOT_READY/UNCERTIFIED、sealed data closed；不得用更多 synthetic 参数格升级物理结论。2026-12-02 在当前 PR #5 checkout 重跑四个定向文件共 **43 passed**；同日整套 `tests/` 为 **436 passed**。这些均是软件回归，不是链假设、覆盖率或物理输入证明。
+
 ### 2026-12-02 单尾 Markov LCB 定理与随机 target-interval IUT 复核
 
 **理论边界（源文与推论分开）：**Paulin v5 Theorem 3.11 的 Eq. (3.26) 正文给出双尾界；其证明先对正 `theta` 建立指数矩上界，再用 Markov/Chernoff。对固定的上尾事件 `S-EπS≥u`，直接对 `exp(theta(S-EπS))` 使用同一正参数推导，Chernoff 优化后去掉的只有正、负尾并集产生的前因子 `2`：
