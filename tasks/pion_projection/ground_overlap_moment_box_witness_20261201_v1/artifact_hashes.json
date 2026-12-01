@@ -1,0 +1,13 @@
+{
+  "README.md": "054b94bdebeea35c108de21899cc00585635b84a4849d7ce3a99a8d1ebd7ced1",
+  "cases.json": "70d0d75447635a59302f06c19eea6260be039f8b7e29d3d8008c5dbb39989bed",
+  "centered_box_witness_screen.png": "8e5e0788e75c40ff741b398c3d554e2d8a17e9c369e01e42089a2e19e5d0e0a6",
+  "protocol.json": "3fba2cb72312e993aaa200741e4e805ddf26a80c06870493814d5986feadf06e",
+  "source_snapshot/tasks/pion_projection/bounded_block_risk_contract_v1.json": "7394380e264690e6166294e68112dbbf118ec46423e35c16d2fe984ef7bf77f8",
+  "source_snapshot/tasks/pion_projection/ground_overlap_moment_box_screen.py": "b097c8f9a1589e798b9fc9f5ee2198f8a717e1f4af1f179cb700611c8f9cd2c9",
+  "source_snapshot/tasks/pion_projection/ground_overlap_moment_cone_global_diagnostic.py": "48a7022ee747d736a369213cfbc8b4acc2aed7e5b3227673191a11f595efa1ac",
+  "source_snapshot/tasks/pion_projection/third_moment_nonidentifiability_diagnostic.py": "b8fadb70f5cd1978a973b78bec33aa4902c93705107cf5963873129e18dcd1df",
+  "source_snapshot/tests/test_pion_ground_overlap_moment_box_screen.py": "2b1f30e4e382561af4acad8f26fe90a70bf4308dba8f8555767453323fefbbe3",
+  "source_snapshot_manifest": "45cb35c666f54b4f16a0eec3c19ba32e58c8586ef5b3c9c08679a769b918778b",
+  "summary.json": "5fe913b3c69df2be0d689157ae7e77cc86176447e8825b8a9afa0740048ab1a8"
+}

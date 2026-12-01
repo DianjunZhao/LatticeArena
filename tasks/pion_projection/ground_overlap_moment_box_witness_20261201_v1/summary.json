@@ -1,0 +1,58 @@
+{
+  "C_budget": {
+    "C_max": "29/1000",
+    "R": "29/10",
+    "two_sided_width": "29/500",
+    "units": "a_t m_pi"
+  },
+  "all_centered_boxes_retain_both_witnesses": true,
+  "base_ground_energy_float": 0.9624236501192069,
+  "certified_ground_energy_gap_lower": "3/4",
+  "gap_lower_proof": {
+    "base_energy_lower": "9/10",
+    "cosh_0.15_lower": "1294427/1280000",
+    "cosh_0.9_upper": "3163681637/2207600000",
+    "derivation": "cosh(0.9)<3/2 and cosh(0.15)>101/100 imply acosh(3/2)-acosh(101/100)>0.75",
+    "gap_lower": "3/4",
+    "low_energy_upper": "3/20"
+  },
+  "limitations": [
+    "Each box is centered on the exact synthetic moment vector; no production moment center or uncertainty radius is supplied.",
+    "The report proves only a lower bound on identified-set diameter, not the full nonzero-box global endpoints.",
+    "No finite-sample coverage, dependence, anchor, reference bridge, or common-bias receipt is provided."
+  ],
+  "low_ground_energy_float": 0.14130376948564866,
+  "moment_center_m0_to_m3_exact": [
+    "1/1",
+    "15/8",
+    "115/32",
+    "225/32"
+  ],
+  "physical_evidence": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "physical_status": "NOT_READY/UNCERTIFIED",
+  "scenarios": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 24,
+    "valid": 24
+  },
+  "schema": "pion-centered-moment-box-witness-screen-v1",
+  "sealed_inputs": "closed",
+  "source_hashes": {
+    "tasks/pion_projection/bounded_block_risk_contract_v1.json": "7394380e264690e6166294e68112dbbf118ec46423e35c16d2fe984ef7bf77f8",
+    "tasks/pion_projection/ground_overlap_moment_box_screen.py": "b097c8f9a1589e798b9fc9f5ee2198f8a717e1f4af1f179cb700611c8f9cd2c9",
+    "tasks/pion_projection/ground_overlap_moment_cone_global_diagnostic.py": "48a7022ee747d736a369213cfbc8b4acc2aed7e5b3227673191a11f595efa1ac",
+    "tasks/pion_projection/third_moment_nonidentifiability_diagnostic.py": "b8fadb70f5cd1978a973b78bec33aa4902c93705107cf5963873129e18dcd1df",
+    "tests/test_pion_ground_overlap_moment_box_screen.py": "2b1f30e4e382561af4acad8f26fe90a70bf4308dba8f8555767453323fefbbe3"
+  },
+  "status": "CENTERED_BOXES_RETAIN_OVER_BUDGET_WITNESS",
+  "unique_box_radii": 6,
+  "unique_eta_floors": 4,
+  "witness_pair_width_exceeds_2C": true
+}
