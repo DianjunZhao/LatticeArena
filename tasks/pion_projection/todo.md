@@ -1409,3 +1409,9 @@ README 原称旧实现、数据集和 benchmark 保存在 `legacy` 分支，并�
 目前检索到的是 ghost-propagator 论文与其汇总结果，没有该 1000-config 链的逐配置 link bytes、MC update IDs、checksums、split 或 PP/A4P/anchor/E-reference。Landau-gauge summary/ghost-propagator 数据不能替代完整链接；不把已发表 ghost 数据当成 Pion score。文字流：`quenched Wilson 16^4/beta=6.0 1000-config metadata -> raw links/IDs/hash absent in inspected public paper/search -> cannot run valence reader -> Pion source gate abstains`。source-lead screen `1/1/0/0`；匹配原始 package intake `1/0/0/1`（planned/valid/failed/abstained）。
 
 **继续方案与停止条件：**只再查该论文/arXiv/CERN/公开数据目录是否关联 raw-link manifest；若没有，则停止此文献线，不用发表的关联函数或 ghost data 造一个 anchor。若 manifest 出现，先核 geometry/action/BC、1000 配置的顺序和保存间隔、数据许可与文件 hashes，再由 fixed reader 重算 `kappa=0.14` 的 PP/A4P；其独立 E-reference、anchor 目标桥及 gamma/TV 仍须各自通过冻结合同。未有原始包前，Pion=`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-01 同几何早期 Wilson 论文的配置谱系去重
+
+又核对了 Becirevic 等人的[早期纯规范格点论文](https://arxiv.org/abs/hep-ph/9810322)：正文报告 `beta=6.0` 的 `16^4` 与 `24^4` 计算各有 1000 configs，并采用 Metropolis/overrelaxation。2005 年 Boucaud 等人的论文则报告 `16^4, beta=6.0`、10000 updates 热化、此后每 100 sweeps 分析。两条记录的几何和配置数相符，但现有公开 metadata 没有 ordered configuration/update IDs、byte hashes 或源链交叉表；因此既不能认定为同一链，也不能认定为独立链，更不能把两篇的 1000+1000 计成 2000 个独立样本。
+
+文字流：`1998 / 2005 exact-geometry literature metadata -> no shared or distinct IDs/hash -> do not pool counts or infer block independence -> neither source supplies S16T16 kappa=.14 PP/A4P, anchor, or E-reference -> Pion source gate remains abstained`。本节 metadata lineage screen `1/1/0/0`；匹配的 valence/raw-package intake `1/0/0/1`（planned/valid/failed/abstained）。下一步只有在出现可核验 archive manifest 时才做来源谱系比对；否则停止对这两篇文献重复检索。Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
