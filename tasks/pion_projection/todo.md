@@ -1393,3 +1393,11 @@ README 原称旧实现、数据集和 benchmark 保存在 `legacy` 分支，并�
 这比纯方法论文更接近 Pion 的物理链，但仍不是本任务输入：目标是 `S16T16`，该研究的 `N_t=20` 不匹配；论文没有提供可下载的逐配置 gauge/propagator/PP/A4P correlator bytes、configuration/trajectory IDs、hashes 或 split，也没有证明其样本覆盖本任务的 `κ=0.14`。其对 exceptional configurations 的排除尤其不能在新 calibration 中默默沿用：如需排除，必须预先定义失败/筛选规则、分母和 target ensemble 条件，否则会改变总体 estimand。文字诊断：`historical quenched β=6 pion study -> 16³×20 / 10–20 configurations / explicit exceptional-config exclusion -> no S16T16 bytes, IDs, or PP/A4P package -> archive lead only; do not import its average into anchor or score`。
 
 **下一步：**只把此论文用于查找原始记录或核对老式 Wilson point-source 约定；不得用其已发表的 ensemble 平均替代独立 anchor、candidate-blind E-reference 或 bounded block-risk 输入。若合法原始包出现，先核对 geometry/BC、κ、每个配置 ID 与 sweep 间隔、exceptional-config 预先筛选及失败 denominator，再由 source-bound reader 复算目标 correlators。当前仅有文献元数据，没有原始样本 receipt；Pion 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-01 exact `16^4, beta=6.0` quenched-gauge literature lead is not a Pion source
+
+为核查是否存在几何相同的公开候选，补查了 de Forcrand 与 Pepe 的[原始论文](https://arxiv.org/abs/hep-lat/0008016)。论文报告 quenched SU(3)、`beta=6.0`、`16^4` 上 500 个 gauge configurations，并展示 Laplacian-center-gauge 的 `Z3` Creutz-ratio 分析。它只提供论文中的 ensemble/summary 信息；本轮没有发现该论文关联的逐配置 gauge-link 文件、ordered IDs/checksums、fermion solves 或 `kappa=0.14` 的 PP/A4P correlators。几何相符不构成 source identity，也不能从中心投影后的曲线逆推出未投影 links。
+
+文字诊断：`published quenched SU(3) 16^4, beta=6.0 metadata -> no public raw-link/valence-correlator package found in this bounded search -> no PP/A4P/anchor/E-reference input -> no Pion reader invocation -> source gate abstains`。本节新增 source-lead screen `1/1/0/0`；符合本任务的原始 package intake `1/0/0/1`（planned/valid/failed/abstained）。这不是“全网不存在”的证明；没有下载或读取任何 archive。
+
+这条线索最多能帮助未来辨认 pure-gauge archive，不能替代冻结的 `S16T16, kappa=0.14` valence source、candidate-blind anchor、独立 E-reference、ordered configuration/block IDs 与依赖/TV receipt。若之后找到可合法取得的原始 links，仍须确认 action、BC、IDs、hashes 和预设 split，再单独生成并验证 valence correlators；不能把该论文的已发表 Creutz summary 当作 Pion calibration。Pion 维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
