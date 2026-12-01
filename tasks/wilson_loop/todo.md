@@ -2171,3 +2171,9 @@ CCS 的[当前数据库索引](https://www2.ccs.tsukuba.ac.jp/ccs/databases/inde
 文字流程：LQA screenshot: ensemble-16 / 788 → 历史 CP-PACS N_f=2 Iwasaki/clover metadata → C/F action、flavor、几何合同不符且 ID 参数映射缺失 → 无四角 Creutz loops / matched-N_t matrices / raw IDs+hash → C/F source intake 1/0/0/1 → ABSTAIN。本次 metadata lead screen 1/1/0/0；C finite-T Creutz 与 F absolute ground-state force 的 production denominator、coverage、污染界和误差预算均不变。继续保持 C/F NOT_READY/UNCERTIFIED、F=GROUND_STATE_FORCE_UNCERTIFIED、physical_score=null。
 
 下一位执行者停止复查这张历史截图。只有 JLDG 当前 QCDml XML/LFN、明确许可、逐配置 manifest/checksums 和所需 raw loop/matrix payload 到位，才重新判定；否则继续沿既有 quenched Wilson 16⁴/16³×32, β=6 source leads 检索，不将 full-QCD 截图或配置计数当作配对样本。
+
+### 2026-12-02 JLDG 当前 CP-PACS Nt=32 条目对 Wilson F-lane 的排除核验
+
+[JLDG inventory](https://www.jldg.org/ildg-data/index.html)当前列七组 full-QCD 数据；[CP-PACS N_f=2 页面](https://www.jldg.org/ildg-data/CPPACSconfig.html)给出 RG-improved gauge + mean-field improved clover、HMC 生成，并列 β=1.95、16³×32、c_SW=1.53；κ=.1400 的 A/B series 各 294/305 configs。它与 F 的空间尺寸及 N_t=32 有表面几何重合，但它是 dynamical full-QCD、改进作用量，页面未列匹配的 quenched N_t=16 arm、stout/identity 3×3 matrices、共同配置 IDs 或 q/h/x 污染量。故不能作当前 F 的 matched quenched pair；也不符合 C 的 16⁴、β=6.0 finite-T Creutz 输入。旧 LQA 的 788 计数不与当前 A/B series 绑定。
+
+文字流程：CP-PACS 16³×32 metadata → N_f=2 / RG-improved-clover / β=1.95 → F matched quenched Nt16/32 与 C 的 16⁴ β6 条件均不满足 → 无目标 loops/matrices/IDs/污染收据 → C/F source intake 1/0/0/1；production denominators 与状态不变。

@@ -1862,3 +1862,9 @@ CCS 当前[数据库索引](https://www2.ccs.tsukuba.ac.jp/ccs/databases/index-e
 文字流程：历史 LQA: ensemble-16 / 788 (参数未绑定) → CP-PACS N_f=2 Iwasaki/clover 元数据 → 与 quenched Wilson S16T16 κ=.14 不匹配 → 无 D04 correlators / D06 paired scores / D11 source bytes → task intake 1/0/0/1 → ABSTAIN。本次 metadata lead screen 1/1/0/0；Optimize 实际 D04/D06/D11 production denominators、paired solver/cost counts 均不变。维持 NOT_READY/UNCERTIFIED、physical_score=null、sealed inputs closed。
 
 下一位执行者不再重复检索旧 screenshot；只有当前 JLDG QCDml XML、可审 LFNs/许可和逐配置 manifest 能将某个 ensemble 绑定到 action/geometry/IDs 时才继续 source intake。否则回到已有纯规范 16⁴, β=6 raw-link lead；不得把 CP-PACS full-QCD 或公开论文均值移植成 D04/D06/D11 输入。
+
+### 2026-12-02 JLDG 当前 CP-PACS 条目与 Optimize 合同交叉核对
+
+[JLDG 当前 inventory](https://www.jldg.org/ildg-data/index.html)列出的七组数据均是 two-flavor 或 2+1-flavor full QCD。[CP-PACS N_f=2 页面](https://www.jldg.org/ildg-data/CPPACSconfig.html)给出 RG-improved gauge + mean-field improved clover、HMC 生成；β=1.95 对应 16³×32、c_SW=1.53，κ=.1400 的 series A/B 分别为 294/305 configs。旧 LQA screenshot 的 788 个计数没有与当前 QCDml/LFN 或这些 series 绑定。故该来源不是 quenched Wilson S16T16 / β=6 / κ=.14 candidate-blind D04 PP/A4P reference；它也没有 D06 三臂 paired score/cost 或 D11 目标 operator/source receipts。不得按 294+305 或 788 推导 independent macroblocks。
+
+文字流程：JLDG 7 full-QCD datasets → CP-PACS β=1.95 / 16³×32 / κ=.1400 A/B → action/flavor/geometry mismatch → 无 D04 reference、D06 paired scores 或 D11 target source → intake 1/0/0/1；NOT_READY 与生产分母不变。
