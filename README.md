@@ -57,5 +57,10 @@ Working measurements, caches and run reports belong in ignored output directorie
 An earlier version of this README pointed to a `legacy` branch for the previous
 implementation. As checked on 2026-12-01, that branch is not published on the
 configured upstream, so `git switch legacy` is not available from this checkout.
-The historical archive may exist elsewhere; this repository currently provides
-no replacement ref or download link.
+A separate public [`codex/pion-framework` development branch](https://github.com/Greyyy-HJC/LatticeArena/tree/codex/pion-framework)
+contains the standalone agent/evaluation interface and two pilot reports. Its
+recursive tree at commit `9e70b801e4793488103e7f16dbe5ec310319dc9d` contains
+software, documentation, plots and summaries, but no files with common raw-data
+suffixes (`.pt`, `.h5`, `.hdf5`, `.npz`, `.npy`, `.nc`, `.bin`, `.dat`, `.tar`,
+`.zip`). It is not a replacement raw-measurement archive. The historical archive
+may exist elsewhere; no direct raw-data download link is currently documented.

@@ -1365,3 +1365,23 @@ README 原称旧实现、数据集和 benchmark 保存在 `legacy` 分支，并�
 已在根 README 中把失效命令改成带日期的可用性说明，避免后来执行者按不存在的 ref 寻找数据。此次只查 Git ref/API 元数据，没有 fetch 旧 branch、打开任何 archive bytes 或读取 sealed split。当前 Pion worktree 的 `/data/jinchen/ensembles/S16T16` 与 `.cache/pion_projection/propagators` 仍不存在；已有结果是诊断报告，不能替代匹配的 raw gauge/propagator/PP/A4P、anchor、E-reference 或 configuration/block IDs。数据流：`README archive pointer -> local/remotes ref check -> upstream API 404 -> remove stale checkout command -> raw source receipt still absent -> preserve ABSTAIN/NOT_READY`。
 
 **下一位执行者：**不要再尝试 `git switch legacy`。若 archive owner 提供另一个明确 URL/ref，先只检查文件树与 split/许可元数据，再确认其中有单独标注的 open/calibration `S16T16, κ=0.14` 包；在数据角色和 sealed 边界核实前不要 fetch 或读取内容。Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-01 `codex/pion-framework` 公开分支的历史 pilot 与 raw-data 边界
+
+补查发现配置 upstream 上还存在 `codex/pion-framework` 分支（branch head `9e70b801e4793488103e7f16dbe5ec310319dc9d`，2026-11-18；recursive tree `de681a875b7c5b294c5af7b86790ef29d16034c7`，`truncated=false`）。它保留 standalone agent/evaluation interface、pilot 源码和报告，是 README `legacy` 指针之外的可用开发材料；但 recursive tree 中没有匹配 `.pt/.h5/.hdf5/.npz/.npy/.nc/.bin/.dat/.tar/.zip` 的文件路径。该扩展名筛查只排除常见 bulk payload 路径，不证明外部数据不存在，也不把此分支升级成 archive。
+
+公开 `doc/pion_projection_results.md` 声称 RTX pilot 使用真实 S16T16 configuration，固定 Wilson valence `κ=0.14`、局域源、反周期时间边界；但该报告同时记载 nominal correlated reference 的 approximate GOF 失败，参考窗口变化远超预设阈值，forward/backward 诊断也失败，因此所有候选 official score 都为 `null`。两份机器 summary 进一步显示 calibration protocol 并不相同：RTX split 为 development `0–29` / gap `30–34` / validation `35–49`，Kunshan split 为 `0–59` / gap `60–69` / validation `70–99`；二者 `reference_passed=false`、`score_status=unscored_reference_failed`。summary blob SHA 分别为 RTX `b45e2e1326f0d5fd40041e3e5a445caed8ee33b5`、Kunshan `3b394fd6677b3b51c887de00e96fdd23ca84ecf0`。
+
+图文结果的数据流应按下列边界理解：
+
+```text
+公开开发分支 + 两份 pilot summary
+  -> 可复用 evaluator / 识别 reference 失败与 split 差异
+  -> raw gauge/propagator/correlator payload 与 source-bound anchor receipt 不在该树内
+  -> 不能重建新 calibration，也不能充当独立 E-reference
+  -> Pion physical denominator、anchor/common-bias 与依赖证据不变
+```
+
+这项检查更正了前一节 README 的表述：不是“完全没有其他公开分支”，而是“没有可替代 `legacy` 的 raw-data archive 链接”；根 README 已同步列出该 development branch 和 raw-data 限制。这里只读取了公开 GitHub tree、README/报告与 summary 元数据，没有下载、读取或解封任何原始/封存数据。Pion 仍 `NOT_READY/UNCERTIFIED`、physical denominator=`0/0/0/0`、`physical_score=null`、sealed inputs closed。
+
+**下一位执行者：**可把该分支的 evaluator 和历史 pilot 当作复现软件/识别失败的背景；不能将两机器 summary 合并成一个 calibration sample，也不能以 score-null 的候选建立 anchor。只有 source owner 提供授权的 ordered configuration IDs、逐文件 checksum、PP/A4P raw correlators 或可重建 propagator/gauge bundle、split/candidate-blind 规则与独立 E-reference receipt 后，才从新鲜 source-bound snapshot 建立 reader 和 bounded block-risk calibration。未到位前停止重复扫描该分支，保留 abstain。
