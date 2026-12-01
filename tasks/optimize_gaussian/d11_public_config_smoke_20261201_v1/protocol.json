@@ -1,0 +1,48 @@
+{
+  "schema": "optimize-d11-public-config-smoke-protocol-v1",
+  "source_configuration": "LATTICE2025 configs/16c32/Q0.pt, pinned via safe ZIP parser and Git blob/SHA256",
+  "conversion": "source direction x/y/z arrays (x,y,z) transposed to the repository's (z,y,x) storage axes; time is sliced explicitly",
+  "residual_route": "all spatial links on all 32 source time slices screened by float64 Frobenius Gram residual; a caller cap 1e-7 is supplied to the existing approximate-unitarity CPU guard",
+  "operator": "existing apply_gaussian_sandwich_cpu; G^2 P4(H) G^2; arbitrary monotone controls and deterministic random field",
+  "scope_limit": "the observed floating residual and caller cap are not a directed-rounding bound or independent SU(3) review; one config/slice cannot calibrate the objective, D04 reference, D06 paired bounded-risk or either requested comparison",
+  "source_receipt": {
+    "label": "Q0",
+    "configuration_id": 282,
+    "topological_charge": 0,
+    "input_path": "data/wilson/lattice2025_16c32/Q0.pt",
+    "input_bytes": 75498627,
+    "input_sha256": "de765fdf1cd7cfe310f5ac1c82a18da98606ce0f4170b1b142378e2ceb0c1bc9",
+    "github_git_blob_sha1": "dc5778fa09672311ec52d11af0b6e66b3b36c29f",
+    "tensor_payload_sha256": "71a0aa76d2b8a482c57b8caabf2be9e1b40854623c15d86da25ccfdd8c0fe3c3",
+    "tensor_shape": [
+      4,
+      16,
+      16,
+      16,
+      32,
+      3,
+      3
+    ],
+    "tensor_strides": [
+      1179648,
+      73728,
+      4608,
+      288,
+      9,
+      3,
+      1
+    ],
+    "dtype": "little-endian complex128",
+    "torch_pickle_executed": false,
+    "zip_crc_check": "passed"
+  },
+  "source_hashes": {
+    "d11_public_config_smoke.py": "b755b6c777c1ea6963ab3f99b5c243d21975b0bf5338e3b717c5e76b1bf80bbe",
+    "chebyshev_baseline.py": "317f5a3436ba3ef88763bccf433ce8553ea419c38381b0c5f7894428c6457fcb",
+    "features.py": "2c2f7d37fedbd101ed67377545f737580c88c61be84a7498cc8cfa464af33cf0",
+    "kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
+    "core_numerics.py": "27631552db9e2fb0879e6dc1c91bfce553f516386bb3a26b405921f33824fe47",
+    "public_selected_config_audit.py": "c904fbe7d40fbbd7af6baa305b648b56d5504ab022b50175bc5b876f03dea838"
+  },
+  "artifact_script_sha256": "b755b6c777c1ea6963ab3f99b5c243d21975b0bf5338e3b717c5e76b1bf80bbe"
+}

@@ -1,0 +1,137 @@
+{
+  "schema": "optimize-d11-public-config-smoke-v1",
+  "status": "REAL_PUBLIC_LINK_CPU_SMOKE_ONLY",
+  "physical_score": null,
+  "certified": false,
+  "data_access": "one public, topology-selected Q0 configuration; no sealed or local production data",
+  "source_receipt": {
+    "label": "Q0",
+    "configuration_id": 282,
+    "topological_charge": 0,
+    "input_path": "data/wilson/lattice2025_16c32/Q0.pt",
+    "input_bytes": 75498627,
+    "input_sha256": "de765fdf1cd7cfe310f5ac1c82a18da98606ce0f4170b1b142378e2ceb0c1bc9",
+    "github_git_blob_sha1": "dc5778fa09672311ec52d11af0b6e66b3b36c29f",
+    "tensor_payload_sha256": "71a0aa76d2b8a482c57b8caabf2be9e1b40854623c15d86da25ccfdd8c0fe3c3",
+    "tensor_shape": [
+      4,
+      16,
+      16,
+      16,
+      32,
+      3,
+      3
+    ],
+    "tensor_strides": [
+      1179648,
+      73728,
+      4608,
+      288,
+      9,
+      3,
+      1
+    ],
+    "dtype": "little-endian complex128",
+    "torch_pickle_executed": false,
+    "zip_crc_check": "passed"
+  },
+  "source_layout": "U[mu,x,y,z,t,color,color]",
+  "operator_layout": "links[d,z,y,x,color,color], d=(x,y,z); field[z,y,x,color,nrhs]",
+  "time_slice_residual_screen": {
+    "spatial_directions": [
+      0,
+      1,
+      2
+    ],
+    "time_slice_count": 32,
+    "max_spatial_link_frobenius_residual_by_t": [
+      8.898469504200907e-09,
+      2.904839528259324e-09,
+      1.7498977825007973e-09,
+      1.1778488841807268e-08,
+      8.178503369937997e-09,
+      1.2608072193163386e-08,
+      3.934371185083947e-09,
+      3.704766375578287e-09,
+      7.161558302200854e-09,
+      1.2381606540737009e-08,
+      3.1134362513528874e-08,
+      1.1871283722528001e-08,
+      3.325327266803835e-09,
+      1.2766250602947442e-08,
+      9.053240637336343e-09,
+      2.997391400744946e-08,
+      6.056682289609785e-09,
+      5.210301385235755e-09,
+      6.360487843790014e-09,
+      2.5041357312102387e-09,
+      1.3070828217746546e-08,
+      8.20816584428955e-09,
+      6.6796017713040504e-09,
+      2.2635841585289143e-08,
+      1.569193830084041e-08,
+      9.976492853511567e-09,
+      2.9987002009934117e-09,
+      1.3038022283879874e-08,
+      6.358589621614884e-09,
+      2.371087551082148e-08,
+      3.2457296250478235e-09,
+      1.2136658839490617e-08
+    ],
+    "worst_over_all_time_slices": 3.1134362513528874e-08,
+    "caller_supplied_residual_cap": 1e-07,
+    "cap_over_worst_observed_frobenius_ratio": 3.2118852588212397,
+    "cap_is_certified": false
+  },
+  "cpu_operator_smoke": {
+    "time_slice": 0,
+    "control_points": [
+      0.2,
+      0.4,
+      0.6,
+      0.8,
+      1.0
+    ],
+    "alpha": 0.1,
+    "steps": 2,
+    "rng_seed": 20261201,
+    "field_shape": [
+      16,
+      16,
+      16,
+      3,
+      1
+    ],
+    "input_norm": 111.14268400808238,
+    "output_norm": 165.2334762805125,
+    "output_over_input_norm": 1.4866788377046625,
+    "expanded_spectral_parameters": {
+      "unitarity_residual_bound": 1e-07,
+      "link_operator_norm_upper": 1.000000049999999,
+      "y_expansion": 2.4999999375000033e-08,
+      "y_interval": [
+        -2.4999999375000036e-08,
+        1.0000000249999996
+      ],
+      "h_interval": [
+        -12.000000299999995,
+        2.9999999250000044e-07
+      ],
+      "derivative_excursion_bound": 1.0000001250000016e-07,
+      "analytic_minimum_b0": 1.0000000249999865e-07,
+      "minimum_b0": 1.0000000249999867e-07,
+      "coefficient_rounding_guard": "one_float64_step_above_analytic_minimum",
+      "certified": false,
+      "physical_score": null
+    }
+  },
+  "source_hashes": {
+    "d11_public_config_smoke.py": "b755b6c777c1ea6963ab3f99b5c243d21975b0bf5338e3b717c5e76b1bf80bbe",
+    "chebyshev_baseline.py": "317f5a3436ba3ef88763bccf433ce8553ea419c38381b0c5f7894428c6457fcb",
+    "features.py": "2c2f7d37fedbd101ed67377545f737580c88c61be84a7498cc8cfa464af33cf0",
+    "kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
+    "core_numerics.py": "27631552db9e2fb0879e6dc1c91bfce553f516386bb3a26b405921f33824fe47",
+    "public_selected_config_audit.py": "c904fbe7d40fbbd7af6baa305b648b56d5504ab022b50175bc5b876f03dea838"
+  },
+  "interpretation": "Real-byte parser and one time-slice matrix-free CPU application only; does not estimate learned-smear risk, compare SLSQP or fixed degree-4 Chebyshev on a shared objective, or validate production/GPU arithmetic."
+}

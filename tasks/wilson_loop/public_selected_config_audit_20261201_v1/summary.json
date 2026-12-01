@@ -1,0 +1,455 @@
+{
+  "schema": "wilson-public-selected-config-link-audit-v2",
+  "status": "PUBLIC_TOPOLOGY_SELECTED_CONFIGS_DIAGNOSTIC_ONLY",
+  "physical_score": null,
+  "certified": false,
+  "source_gate": {
+    "planned": 3,
+    "valid": 3,
+    "failed": 0,
+    "abstained": 0,
+    "unit": "individually selected config byte/format receipt"
+  },
+  "audited_configuration_count": 3,
+  "audited_configurations": {
+    "Q0": {
+      "source_receipt": {
+        "label": "Q0",
+        "configuration_id": 282,
+        "topological_charge": 0,
+        "input_path": "data/wilson/lattice2025_16c32/Q0.pt",
+        "input_bytes": 75498627,
+        "input_sha256": "de765fdf1cd7cfe310f5ac1c82a18da98606ce0f4170b1b142378e2ceb0c1bc9",
+        "github_git_blob_sha1": "dc5778fa09672311ec52d11af0b6e66b3b36c29f",
+        "tensor_payload_sha256": "71a0aa76d2b8a482c57b8caabf2be9e1b40854623c15d86da25ccfdd8c0fe3c3",
+        "tensor_shape": [
+          4,
+          16,
+          16,
+          16,
+          32,
+          3,
+          3
+        ],
+        "tensor_strides": [
+          1179648,
+          73728,
+          4608,
+          288,
+          9,
+          3,
+          1
+        ],
+        "dtype": "little-endian complex128",
+        "torch_pickle_executed": false,
+        "zip_crc_check": "passed"
+      },
+      "link_diagnostics": {
+        "link_count": 524288,
+        "finite_all": true,
+        "unitarity_frobenius": {
+          "max": 3.1134362513528874e-08,
+          "p50": 2.5886042475339243e-12,
+          "p99": 2.5224297654062338e-11,
+          "p9999": 5.095129616629903e-09
+        },
+        "unitarity_max_entry": {
+          "max": 2.009078503562023e-08,
+          "p50": 1.511235581119763e-12,
+          "p99": 1.493938306396103e-11,
+          "p9999": 3.2459324503586206e-09
+        },
+        "determinant_abs_error": {
+          "max": 1.562911017083206e-08,
+          "p50": 2.24187365152138e-12,
+          "p99": 1.8119760265248548e-11,
+          "p9999": 2.6219893014805997e-09
+        },
+        "determinant_abs_min": 0.9999999999976511,
+        "determinant_abs_max": 1.0000000155769937,
+        "determinant_phase_abs_max": 1.275285109190013e-09,
+        "unitarity_frobenius_by_direction": [
+          2.371087551082148e-08,
+          3.1134362513528874e-08,
+          1.6115774536862595e-08,
+          1.962305727403062e-08
+        ],
+        "unitarity_frobenius_worst_index_mu_x_y_z_t": [
+          1,
+          3,
+          14,
+          12,
+          10
+        ],
+        "determinant_abs_error_worst_index_mu_x_y_z_t": [
+          1,
+          3,
+          14,
+          12,
+          10
+        ]
+      },
+      "periodic_plaquette_mean_ReTr_over_3": {
+        "01": 0.5927111714924935,
+        "02": 0.5933963094544271,
+        "03": 0.5937338495840547,
+        "12": 0.5930223536266186,
+        "13": 0.5943027912973557,
+        "23": 0.5929870409973463
+      },
+      "overall_periodic_plaquette_mean_ReTr_over_3": 0.593358919408716,
+      "identity_kernel_single_config_creutz": {
+        "kernel": "identity/no smearing",
+        "temporal_direction_index": 3,
+        "spatial_orientation_average": [
+          0,
+          1,
+          2
+        ],
+        "translation_average": "all periodic sites in the single configuration",
+        "loop_means_ReTr_over_3": {
+          "W25": 0.029731527379981682,
+          "W26": 0.015852574313685235,
+          "W35": 0.010624532093771661,
+          "W36": 0.004514393194247199
+        },
+        "direct_path_crosscheck": {
+          "planned": 36,
+          "valid": 36,
+          "max_normalized_complex_trace_difference": 2.973576695983785e-16,
+          "sample_start_coordinates_x_y_z_t": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              14,
+              12,
+              10
+            ],
+            [
+              15,
+              2,
+              5,
+              31
+            ]
+          ]
+        },
+        "all_loop_means_positive": true,
+        "chi_2_5_single_config": 0.22701878917161533,
+        "formula": "-[log W36 + log W25 - log W35 - log W26]",
+        "estimand_status": "single-configuration identity-kernel development observable; not the frozen stout ensemble estimand"
+      }
+    },
+    "Q2": {
+      "source_receipt": {
+        "label": "Q2",
+        "configuration_id": 472,
+        "topological_charge": 2,
+        "input_path": "data/wilson/lattice2025_16c32/Q2.pt",
+        "input_bytes": 75498627,
+        "input_sha256": "c3bc0ae666947032129bdb4a0904aab263584b3ba5b6a4731f5dbb219f6fc0bd",
+        "github_git_blob_sha1": "cdde7db641c7521388a9ededae6bed20aebc0aec",
+        "tensor_payload_sha256": "7b71e6c20596785ed0caee131f54c22adf15d1a676837157d6874a1156b939cb",
+        "tensor_shape": [
+          4,
+          16,
+          16,
+          16,
+          32,
+          3,
+          3
+        ],
+        "tensor_strides": [
+          1179648,
+          73728,
+          4608,
+          288,
+          9,
+          3,
+          1
+        ],
+        "dtype": "little-endian complex128",
+        "torch_pickle_executed": false,
+        "zip_crc_check": "passed"
+      },
+      "link_diagnostics": {
+        "link_count": 524288,
+        "finite_all": true,
+        "unitarity_frobenius": {
+          "max": 3.1133359867233436e-08,
+          "p50": 4.333691080772051e-12,
+          "p99": 2.4326329062903188e-11,
+          "p9999": 5.09410466833426e-09
+        },
+        "unitarity_max_entry": {
+          "max": 2.0089767405195857e-08,
+          "p50": 2.5236479572754433e-12,
+          "p99": 1.4047574214970387e-11,
+          "p9999": 3.2449387356258986e-09
+        },
+        "determinant_abs_error": {
+          "max": 1.562760158863931e-08,
+          "p50": 3.752904365388561e-12,
+          "p99": 1.7198002267159466e-11,
+          "p9999": 2.6204869132173976e-09
+        },
+        "determinant_abs_min": 0.9999999999961189,
+        "determinant_abs_max": 1.0000000155754805,
+        "determinant_phase_abs_max": 1.2752802725269591e-09,
+        "unitarity_frobenius_by_direction": [
+          2.370986696077863e-08,
+          3.1133359867233436e-08,
+          1.6114788172120332e-08,
+          1.962203667524141e-08
+        ],
+        "unitarity_frobenius_worst_index_mu_x_y_z_t": [
+          1,
+          3,
+          14,
+          12,
+          10
+        ],
+        "determinant_abs_error_worst_index_mu_x_y_z_t": [
+          1,
+          3,
+          14,
+          12,
+          10
+        ]
+      },
+      "periodic_plaquette_mean_ReTr_over_3": {
+        "01": 0.5929494835606834,
+        "02": 0.5936026606687792,
+        "03": 0.593870481710161,
+        "12": 0.5934977531459809,
+        "13": 0.5930498807776194,
+        "23": 0.5927994453841376
+      },
+      "overall_periodic_plaquette_mean_ReTr_over_3": 0.5932949508745603,
+      "identity_kernel_single_config_creutz": {
+        "kernel": "identity/no smearing",
+        "temporal_direction_index": 3,
+        "spatial_orientation_average": [
+          0,
+          1,
+          2
+        ],
+        "translation_average": "all periodic sites in the single configuration",
+        "loop_means_ReTr_over_3": {
+          "W25": 0.02992777900794365,
+          "W26": 0.01626632234277782,
+          "W35": 0.010963665770670308,
+          "W36": 0.004378245955415709
+        },
+        "direct_path_crosscheck": {
+          "planned": 36,
+          "valid": 36,
+          "max_normalized_complex_trace_difference": 2.799069490004722e-16,
+          "sample_start_coordinates_x_y_z_t": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              14,
+              12,
+              10
+            ],
+            [
+              15,
+              2,
+              5,
+              31
+            ]
+          ]
+        },
+        "all_loop_means_positive": true,
+        "chi_2_5_single_config": 0.30824825996465055,
+        "formula": "-[log W36 + log W25 - log W35 - log W26]",
+        "estimand_status": "single-configuration identity-kernel development observable; not the frozen stout ensemble estimand"
+      }
+    },
+    "Q8": {
+      "source_receipt": {
+        "label": "Q8",
+        "configuration_id": 591,
+        "topological_charge": 8,
+        "input_path": "data/wilson/lattice2025_16c32/Q8.pt",
+        "input_bytes": 75498627,
+        "input_sha256": "021f309df6fb14ed9a32bba95ad92a18c697a371aa883542ca9b6c7c8c992470",
+        "github_git_blob_sha1": "382b46c0bd024837f5b60437a24af7098ddcfc22",
+        "tensor_payload_sha256": "da71cfb8b79ea5d9aed854014eec66defd5dfc93cf2fd337163e6cc33eaf6c41",
+        "tensor_shape": [
+          4,
+          16,
+          16,
+          16,
+          32,
+          3,
+          3
+        ],
+        "tensor_strides": [
+          1179648,
+          73728,
+          4608,
+          288,
+          9,
+          3,
+          1
+        ],
+        "dtype": "little-endian complex128",
+        "torch_pickle_executed": false,
+        "zip_crc_check": "passed"
+      },
+      "link_diagnostics": {
+        "link_count": 524288,
+        "finite_all": true,
+        "unitarity_frobenius": {
+          "max": 3.113270487915802e-08,
+          "p50": 5.426745084099315e-12,
+          "p99": 2.3820444891188497e-11,
+          "p9999": 5.0934565937501886e-09
+        },
+        "unitarity_max_entry": {
+          "max": 2.00891561163985e-08,
+          "p50": 3.1573632597314827e-12,
+          "p99": 1.3520466968230979e-11,
+          "p9999": 3.2442955056677124e-09
+        },
+        "determinant_abs_error": {
+          "max": 1.562663981308867e-08,
+          "p50": 4.699468221928382e-12,
+          "p99": 1.66483974555123e-11,
+          "p9999": 2.6195517593289635e-09
+        },
+        "determinant_abs_min": 0.9999999999951406,
+        "determinant_abs_max": 1.0000000155745157,
+        "determinant_phase_abs_max": 1.2752777031578359e-09,
+        "unitarity_frobenius_by_direction": [
+          2.370923596559132e-08,
+          3.113270487915802e-08,
+          1.611416284134566e-08,
+          1.9621407028029228e-08
+        ],
+        "unitarity_frobenius_worst_index_mu_x_y_z_t": [
+          1,
+          3,
+          14,
+          12,
+          10
+        ],
+        "determinant_abs_error_worst_index_mu_x_y_z_t": [
+          1,
+          3,
+          14,
+          12,
+          10
+        ]
+      },
+      "periodic_plaquette_mean_ReTr_over_3": {
+        "01": 0.5944242603228481,
+        "02": 0.5944891138217491,
+        "03": 0.5936790096491618,
+        "12": 0.5924702844680927,
+        "13": 0.5941073681634529,
+        "23": 0.594354894938002
+      },
+      "overall_periodic_plaquette_mean_ReTr_over_3": 0.5939208218938844,
+      "identity_kernel_single_config_creutz": {
+        "kernel": "identity/no smearing",
+        "temporal_direction_index": 3,
+        "spatial_orientation_average": [
+          0,
+          1,
+          2
+        ],
+        "translation_average": "all periodic sites in the single configuration",
+        "loop_means_ReTr_over_3": {
+          "W25": 0.029899330762553977,
+          "W26": 0.016303595296564652,
+          "W35": 0.01119626609749997,
+          "W36": 0.005816206846564591
+        },
+        "direct_path_crosscheck": {
+          "planned": 36,
+          "valid": 36,
+          "max_normalized_complex_trace_difference": 2.6493291011520743e-16,
+          "sample_start_coordinates_x_y_z_t": [
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              3,
+              14,
+              12,
+              10
+            ],
+            [
+              15,
+              2,
+              5,
+              31
+            ]
+          ]
+        },
+        "all_loop_means_positive": true,
+        "chi_2_5_single_config": 0.04848159008459074,
+        "formula": "-[log W36 + log W25 - log W35 - log W26]",
+        "estimand_status": "single-configuration identity-kernel development observable; not the frozen stout ensemble estimand"
+      }
+    }
+  },
+  "periodic_boundary_assumption": "conditional development diagnostic using qcd_ml torch.roll shifts",
+  "sample_design": "three of four topology-stratified configurations selected for a machine-learning study; these are not an ordered representative Markov-chain sample",
+  "not_a_physical_denominator": true,
+  "lane_coverage": {
+    "C_finite_T_creutz_chi_2_5": "identity-kernel single-config rectangles measured only; no spatial stout kernel or ensemble Wilson-loop estimator",
+    "F_absolute_ground_state_force": "not measured; no matched Nt=16 chain, matrices, spectrum, or contamination receipt"
+  },
+  "source_refs": {
+    "lattice2025_commit": "032520642d25c3570300168ee6312823b8934550",
+    "lattice2025_readme": "https://github.com/simon-pfahler/LATTICE2025/blob/032520642d25c3570300168ee6312823b8934550/README.md",
+    "lattice2025_tensor_loader": "https://github.com/simon-pfahler/LATTICE2025/blob/032520642d25c3570300168ee6312823b8934550/spectrum.py",
+    "qcd_ml_hop_source_commit": "ddad1f7880e2c3eb8a88a46382eb9db1aaf58c62",
+    "qcd_ml_hop_source": "https://github.com/daknuett/qcd_ml/blob/ddad1f7880e2c3eb8a88a46382eb9db1aaf58c62/src/qcd_ml/base/hop.py",
+    "zenodo_record": "https://zenodo.org/records/17494830",
+    "config_paths": {
+      "Q0": "https://github.com/simon-pfahler/LATTICE2025/blob/032520642d25c3570300168ee6312823b8934550/configs/16c32/Q0.pt",
+      "Q2": "https://github.com/simon-pfahler/LATTICE2025/blob/032520642d25c3570300168ee6312823b8934550/configs/16c32/Q2.pt",
+      "Q8": "https://github.com/simon-pfahler/LATTICE2025/blob/032520642d25c3570300168ee6312823b8934550/configs/16c32/Q8.pt"
+    },
+    "selected_configuration_ids": [
+      {
+        "id": 282,
+        "topological_charge": 0
+      },
+      {
+        "id": 472,
+        "topological_charge": 2
+      },
+      {
+        "id": 329,
+        "topological_charge": 4
+      },
+      {
+        "id": 591,
+        "topological_charge": 8
+      }
+    ],
+    "audited_labels": [
+      "Q0",
+      "Q2",
+      "Q8"
+    ]
+  }
+}
