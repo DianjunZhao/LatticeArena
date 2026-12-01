@@ -2156,3 +2156,10 @@ B11 = m3 - m1*x^2/(1+q) >= 0.
 | 上项再加 `gluon=plaquetteGluonAction` | 10 | β facet 只有 `5.2, 5.25, 5.29, 7.2`；没有 quenched `β=6.0` 项 |
 
 因此 JLDG 当前 catalog 没有 C 的 `16^4` QCDml record，也没有符合 F 的 quenched Wilson plaquette `16^3×32,β=6.0` record。该筛查限于 JLDG 的 facet catalog，不能证明别处没有原始数据；返回的是 QCDml ensemble metadata，不是 link files、ordered IDs/checksums 或 C 的四角 loops/F 的 `3×3 C_ij`。文字流程：`exact C/F geometry filters -> 0 target C records / no quenched beta-6 Nt32 record -> no raw links or loop matrices -> C/F source intake and denominators unchanged`。前述 DESY/Ohata 文献仍只是外部 metadata leads；两 lane 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`。
+
+
+### 2026-12-02 NERSC benchmark lattices：几何吻合但作用量不符
+
+[NERSC 公共 MILC_lattices 目录](https://portal.nersc.gov/project/m888/apex/MILC_lattices/)有 16⁴ 和 16³×32 文件，其 [README](https://portal.nersc.gov/project/m888/apex/MILC_lattices/README)说明它们是 Crossroads/NERSC-9 benchmark restart lattices。只读 [16⁴](https://portal.nersc.gov/project/m888/apex/MILC_lattices/16x16x16x16.chklat.info) 和 [16³×32 metadata](https://portal.nersc.gov/project/m888/apex/MILC_lattices/16x16x16x32.chklat.info) 显示二者均是 Symanzik 1×1+1×2+1×1×1 gauge action、HISQ dynamical quark loops、β₁₁=6.3、2+1 flavors。
+
+几何表面上对应 C 的 `16^4` 和 F 的 `16^3×32`，但 action/flavor/coupling 都与目标 quenched Wilson β=6.0 不符。不得用于四角 finite-T Creutz、matched Nt pair 或 ground-state-force contamination fit。只读取 566/567-byte metadata，未下载 18/36 MB binary files；无 raw-loop、ordered-chain 或有效 source-denominator 增量。

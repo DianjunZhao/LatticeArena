@@ -1845,3 +1845,10 @@ weights k U_(k-1)(M) = [1, 4M, 12M^2-3, 32M^3-16]
 我直接调用[JLDG Faceted Navigation](https://www.jldg.org/facetnavi/) 页面内嵌的 facet/query API，对 ensemble endpoint POST `size=16/16/16/16`，返回 **0 条 QCDml ensemble**；当前 size facet 也不列此几何。该结果把先前静态目录检查收紧为可复播的精确几何 query，但只适用于 JLDG facet catalog，不表示其他 archive 不存在。
 
 文字流程：`JLDG size facet query (16/16/16/16) -> 0 QCDml ensembles -> no candidate-blind κ=.14 PP-even/A4P-odd correlator record in this catalog -> no raw bytes/IDs/correlator split -> D04 source intake unchanged at NOT_READY`。该查询无数据 payload；不新增 D04/D06/D11 分母。精确 `16^4,β=6.0` 纯规范文献仍只是潜在 gauge-source lead：找回 link package 后才能另行生成 valence correlators，并独立满足 reference calibration；D06 三臂配对和 D11 RunSpec/kernel/link receipts 也不由 facet 命中或论文配置数推出。
+
+
+### 2026-12-02 NERSC benchmark lattice metadata screening
+
+[NERSC 公共 MILC_lattices 目录](https://portal.nersc.gov/project/m888/apex/MILC_lattices/)确实列出 16⁴ 与 16³×32 `.chklat` 文件，但其 [README](https://portal.nersc.gov/project/m888/apex/MILC_lattices/README)称目录用于 Crossroads/NERSC-9 benchmark restart lattices。只读的 [16⁴](https://portal.nersc.gov/project/m888/apex/MILC_lattices/16x16x16x16.chklat.info) 与 [16³×32 metadata](https://portal.nersc.gov/project/m888/apex/MILC_lattices/16x16x16x32.chklat.info) 均报告 Symanzik gauge action + HISQ dynamical quark loops、β₁₁=6.3、2+1 flavors。
+
+因此该公共目录不是合同要求的 quenched Wilson β=6.0 / κ=.14 E-chain；没有 candidate-blind PP-even/A4P-odd correlators、E split 或配置级 source receipt。虽然能做 unrelated restart/benchmark 用途，本轮不取二进制文件，也不把它转作 D04、D06 或 D11 production evidence。文字流：`directory name/geometry -> read info only -> action/flavor/beta mismatch -> exclude from Optimize source contract -> production denominators unchanged`。
