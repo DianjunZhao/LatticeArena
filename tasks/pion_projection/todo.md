@@ -1601,3 +1601,15 @@ LCB = sum_k w_k V_k - sqrt(2 log(1/alpha_score) * sum_k w_k^2)
 `16^4` 的几何/作用量是可供未来检查的候选，但本次查看的论文和目录没有提供逐配置 gauge-link bytes、ordered IDs、checksums、κ=0.14 的 PP/A4P correlators 或候选盲 split。若以后取得可审且许可明确的 links，它最多先作为重新生成价夸克观测量的输入候选；仍须按本任务的 source receipt 重建块依赖、anchor 覆盖及 `C/R` 共偏差，不能把纯规范论文的配置数或其发表均值当作这些证据。
 
 文字诊断：`纯规范论文 β6/16^4 metadata -> bytes/IDs/hash 与链身份缺失 -> 无 κ=.14 correlators、独立 block/anchor/C/R receipts -> Pion production input remains NOT_READY -> physical_score=null`。这次没有消费物理 bytes，也没有改变生产分母；它只细化了“可能从何处继续找 gauge source”，并不改变 sealed inputs closed。
+
+
+### 2026-12-02 JLDG faceted QCDml API 的精确几何查询
+
+为了避免只凭首页摘要判断目录覆盖范围，我按[JLDG Faceted Navigation](https://www.jldg.org/facetnavi/) 页面内嵌的 facet/query API 直接 POST `size=16/16/16/16` 到 ensemble 查询端点：返回 **0 条 ensemble**；当前可选 size facet 也没有该精确几何。文字结果：
+
+| 查询 | 返回数 | 对 Pion 合同的含义 |
+|---|---:|---|
+| `size=16/16/16/16` | 0 | 该目录没有列出目标几何的 QCDml ensemble；因此不能从该目录取得 candidate-blind `κ=.14` correlator source |
+| 论文 `16^4, β=6.0` 元数据 | 1 条文献线索 | 只能作为未来追 raw links 的候选；不是 JLDG QCDml/LFN record，也不提供独立块、anchor 或 `C/R` bridge |
+
+这是对 JLDG 当前 facet catalog 的可重复筛查，不证明其它目录/持有人没有该 ensemble。API 的 QCDml/LFN 元数据也不是 gauge payload。原始 bytes、ordered IDs/checksums、价夸克观测量、依赖/TV、anchor 覆盖及 common-bias 仍缺；没有新增物理输入或 measurement denominator，Pion 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
