@@ -1246,6 +1246,6 @@ m3 = (h3+3 m1)/4 = E[X³]
 
 新候选 `m3=E[X³]` 可区分前面保存的那一对四特征 alias，但这不足以证明前三阶对称矩普遍识别最低谱点。新增 [`third_moment_nonidentifiability_diagnostic.py`](third_moment_nonidentifiability_diagnostic.py) 与[精确矩反例图文](pion_three_moment_alias_20261201_v1/README.md)：取 `X=cosh(E)`，基谱节点 `3/2,7/4,2,9/4` 各重 `1/4`。第二谱在 `5/4` 加 `e=1/32`，旧节点权重按 `w_i'=1/4−e(4,−6,4,−1)_i` 调整为 `1/8,7/16,1/8,9/32`，全部严格为正且总和仍为 1。由于 `(4,−6,4,−1)` 是在四个旧节点上对 `q(5/4)` 的三次 Lagrange 插值系数，两谱 `m0,m1,m2,m3` 的 Fraction 值逐项完全相同；但最小节点从 `3/2` 变为 `5/4`，`E0=arccosh(X0)` 相差约 `0.2693`，大于当前 `2C=0.058` 的既定宽度预算。图左两谱矩点重合，图右地态能量不同。
 
-专题测试验证正权重、归一化、`m0…m3` 精确有理相等、报告哈希和图；此反例只否定“任意正谱前三阶矩足够识别”这一一般说法，不声称原始完整 folded-time 向量也 alias，也不否定固定有限态数/带 overlap floor 的子模型可能可识别。下一项可在既有 moment feasible set 中显式加入 ground overlap 下限 `η`，求排除此谱对所需的最小 `η`，并按冻结 `N=4000` 中点准入和 `C/R` 预算检验识别集宽度；但真实 `η` 必须由独立 anchor/source receipt 提供，不能从该 toy 拟合。
+专题 `tests/test_pion_three_moment_nonidentifiability.py` **2 passed**；PR #5 全套 CPU tests **408 passed in 8.43 s**，`py_compile`、source/artifact hashes 与 `git diff --check` 均通过。测试验证正权重、归一化、`m0…m3` 精确有理相等、报告哈希和图；此反例只否定“任意正谱前三阶矩足够识别”这一一般说法，不声称原始完整 folded-time 向量也 alias，也不否定固定有限态数/带 overlap floor 的子模型可能可识别。下一项可在既有 moment feasible set 中显式加入 ground overlap 下限 `η`，求排除此谱对所需的最小 `η`，并按冻结 `N=4000` 中点准入和 `C/R` 预算检验识别集宽度；但真实 `η` 必须由独立 anchor/source receipt 提供，不能从该 toy 拟合。
 
 本反例 synthetic spectra P/V/F/A=`2/2/0/0`，physical anchor inputs=`1/0/0/1`；不读 sealed 数据。Pion 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。它更新的是“添加 m3 可恢复识别”的理论边界，并没有清除依赖、anchor 覆盖、E-reference、common-bias `C/R` 或授权门。
