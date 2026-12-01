@@ -1490,3 +1490,43 @@ captured source bytes + ordered config/block IDs + arrays/mask + frozen schedule
 边界：该 wrapper 的返回明确标记 `authority_authenticated=false`、`reader_derivation_authenticated=false`；它分别绑定 source 与数组的字节身份，但不证明 source-specific reader 确实由该 source 生成了这些数组。`apply_pion_statistical_evidence_gate` 仍是独立的统计证据元数据 gate，不执行此 reducer，也没有将 upper-tail decision route 变成 production certification。因此本地实现边界已补齐为“有 receipt-bound decision-only wrapper；无经认证的 source derivation / production gate integration”，不是生产工作流完成。
 
 新增回归覆盖合法 upper-tail 往返、two-sided/upper receipt 错配、缺失 tail 与不支持 tail 拒绝。reader-wrapper 两个定向文件 **17 passed in 0.11 s**；PR #5 全套 `tests/` **439 passed in 9.04 s**。这些只证明软件绑定和转发行为；Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-02 Pion anchor 路线分层与有限计划 TV 均值偏移界
+
+本节约束两类不同的 anchor 推断，不用一个“anchor 与 score 必须/不必独立”规则覆盖所有路径：
+
+| 路线 | 随机 anchor 与 scored path 的关系 | 仍需的条件 |
+|---|---|---|
+| 历史 scalar-anchor / conditional score 路线（本 TODO 开头的设计输入） | 保留其原合同中的 anchor/map 条件独立或条件有效性 receipt；不能把新 IUT 结论倒灌并删除旧门 | source-bound scalar map、support、`C/R` 共同偏差界、独立性/条件 Markov 有效性 |
+| 固定真目标 `m*` 的随机 target-interval IUT（上节） | 可共用数据；IUT 论证只需 `m*` 固定、score map 全域预先冻结、target interval 对 `m*` 有无条件边际覆盖、每个固定 `m*` 的 pointwise score bound 有效 | 若 map/目标定义在查看 scored path 后变化，改用 uniform/selective 控制或独立设计；仅有条件/选择后覆盖不够 |
+
+平方损失的目标质量到 score 桥也要避免重复扣款。若 `Z(m)=clip(((m-y_ref)^2-(m-y_cand)^2)/R²,-1,1)`，anchor center 为 `m_anchor` 且 `|m_anchor-m*|≤B`、`|y_ref-y_cand|≤R`，则
+
+```text
+|Z(m_anchor)-Z(m*)| <= 2 |m_anchor-m*| |y_ref-y_cand| / R² <= 2B/R.
+```
+
+若 anchor 区间 `A*` 已对同一 `B` 扩宽至覆盖固定 `m*`，固定目标 IUT 不再额外扣这一次 `2B/R`；若使用旧 scalar conditional route，则按其冻结合同传播该桥，不得静默删掉。Clipping 是 1-Lipschitz，所以不会放大上述平方差变化。
+
+**TV 两本账：**现有 `post_burn_in_tv` 计算正确地区分了概率事件账与有限计划 estimand 偏移账。其一，若以平稳链尾界控制 scored-path 事件，实际路径 law 与平稳路径 law 的全变差至多由首态 law 给出；对同一完整路径和预先冻结的事件族，whole-path receipt 可以把这项放在联合事件上只付一次 TV，未证明共享路径时继续逐 endpoint 付费。其二，若目标是当前有限计划的非平稳期望均值，设第 `i` 个 scored block law 为 `ν_i`、平稳 law 为 `π`、预先固定 score 为 `f_i`，则
+
+```text
+| N^-1 Σ_i E_{ν_i} f_i - N^-1 Σ_i E_π f_i |
+  <= N^-1 Σ_i osc(f_i) * TV(ν_i, π)
+  <= (2/N) Σ_i δ_i,    δ_i >= TV(ν_i,π),  f_i in [-1,1].
+```
+
+在 adaptive-support score 中映回原始单位时，再乘对应 `lambda(t)`。当前统一 `2*TV`（再乘 `lambda`）是取每块 `δ_i<=TV_initial` 后的保守特例；若后续要收紧，必须提供逐 scored-block TV 序列及其 source-bound receipt，说明实际 block 起点、保存间隔、burn-in、冻结 updater 和目标 law。仅凭 pseudo-spectral gap `gamma_ps` 不能自动推出 TV 衰减率；需独立的 contraction/初始密度界或直接的逐块 TV 上界。若另立“平稳均值” estimand，可不扣有限计划均值偏移，但必须改版合同，不能与当前有限计划 estimand 混用。
+
+文字流：
+
+```text
+固定 m* + 预冻结全域 score maps
+  -> anchor set 只承担边际 miss alpha_anchor；固定目标 IUT 可共依赖
+  -> 每个固定 m* 的 Markov 尾事件 + 同路径 TV transfer
+  -> 若估计当前有限计划均值，再扣 N^-1 Σ osc(f_i) δ_i
+  -> anchor/common-bias score bridge 独立核算；已并入覆盖集合的同一桥不重复扣
+  -> scalar-anchor 旧路线保持原 independence/conditional gate；IUT 不能替代它
+```
+
+本轮只补齐理论合同和下一步输入形状，没有新增 synthetic 结果或修改 TV reducer。可执行的后续 CPU 工作是给逐 block `delta_i` reducer/receipt 增加独立、版本化 opt-in，并保留当前 scalar TV 路径作为保守默认；在没有有效的逐块 TV 来源前不得用理论收紧替代 `2*TV`。PR #5 当前全套测试仍以已有代码基线 **439 passed** 为最近软件证据，本节是推导与 TODO 更新，未运行新测试；Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
