@@ -1,0 +1,41 @@
+{
+  "assumptions_and_limits": [
+    "The three-atom witness proves non-identification for moments m0..m3 even when eta=17/512; it does not prove aliasing of the entire folded-time vector.",
+    "The witness is a counterexample, not a global optimization of the full feasible moment set or a physical estimate of eta.",
+    "The exact centered moment box is a deterministic construction, not a finite-sample confidence box or dependence receipt.",
+    "Production support, anchor coverage, E-reference bridge, common-bias C/R proof, chain dependence and independent review remain unavailable."
+  ],
+  "candidate_ground_atom": {
+    "weight": "83/1000",
+    "x0": "101/100"
+  },
+  "exact_target_moments": [
+    "1/1",
+    "15/8",
+    "115/32",
+    "225/32"
+  ],
+  "method": "Subtract an exact candidate ground atom (x0,w0) from the exact m0..m3 sequence. Realize the residual moment functional by its two-node Gaussian quadrature. Enclose the square-root discriminant with integer-square-root rational endpoints, then verify every node and weight interval.",
+  "overlap_floor_checks": [
+    "1/32",
+    "17/512",
+    "83/1000",
+    "84/1000"
+  ],
+  "provenance": "Exact rational synthetic spectrum only; no raw or sealed Pion inputs were read.",
+  "schema": "pion-ground-overlap-moment-cone-protocol-v1",
+  "source_hashes": {
+    "tasks/pion_projection/bounded_block_risk_contract_v1.json": "7394380e264690e6166294e68112dbbf118ec46423e35c16d2fe984ef7bf77f8",
+    "tasks/pion_projection/ground_overlap_alias_threshold_diagnostic.py": "3448587472054829b76d45beb731cc4647fe6b5f4ad69766581cf93ff23fe673",
+    "tasks/pion_projection/ground_overlap_moment_cone_diagnostic.py": "1e245aa102b91270783d37c9b29cf5955164c1eacdce9fcc594a63de07857bd8",
+    "tasks/pion_projection/third_moment_nonidentifiability_diagnostic.py": "b8fadb70f5cd1978a973b78bec33aa4902c93705107cf5963873129e18dcd1df",
+    "tests/test_pion_ground_overlap_moment_cone.py": "b8e23e7337bffdd9f0ee5f8bea356274ff906d7e91a1f9cd4951d9317f4cd19f"
+  },
+  "support_domain": {
+    "mass": [
+      "1/10",
+      "3/1"
+    ],
+    "x_upper_certificate": "7/1"
+  }
+}

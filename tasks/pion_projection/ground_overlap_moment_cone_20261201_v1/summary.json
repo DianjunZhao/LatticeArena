@@ -1,0 +1,382 @@
+{
+  "C_budget": {
+    "C_max": "29/1000",
+    "C_over_R_max": "1/100",
+    "R": "29/10",
+    "two_sided_width": 0.058,
+    "units": "a_t m_pi"
+  },
+  "data_access": "Exact rational synthetic spectrum only; no raw or sealed Pion inputs were read.",
+  "denominators": [
+    {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 18,
+      "unit": "exact positive-spectrum witness/floor pair",
+      "valid": 12
+    },
+    {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "unit": "physical Pion anchor/score evidence",
+      "valid": 0
+    }
+  ],
+  "eta_sensitivity": [
+    {
+      "admissible": true,
+      "eta_floor": "0/1",
+      "ground_node": "3/2",
+      "ground_weight": "1/4",
+      "spectrum": "base",
+      "status": "RETAINED"
+    },
+    {
+      "admissible": true,
+      "eta_floor": "0/1",
+      "ground_node": "5/4",
+      "ground_weight": "1/32",
+      "spectrum": "saved_alias",
+      "status": "RETAINED"
+    },
+    {
+      "admissible": true,
+      "eta_floor": "0/1",
+      "ground_node": "101/100",
+      "ground_weight": "83/1000",
+      "spectrum": "low_ground_gauss_witness",
+      "status": "RETAINED"
+    },
+    {
+      "admissible": true,
+      "eta_floor": "1/32",
+      "ground_node": "3/2",
+      "ground_weight": "1/4",
+      "spectrum": "base",
+      "status": "RETAINED"
+    },
+    {
+      "admissible": true,
+      "eta_floor": "1/32",
+      "ground_node": "5/4",
+      "ground_weight": "1/32",
+      "spectrum": "saved_alias",
+      "status": "RETAINED"
+    },
+    {
+      "admissible": true,
+      "eta_floor": "1/32",
+      "ground_node": "101/100",
+      "ground_weight": "83/1000",
+      "spectrum": "low_ground_gauss_witness",
+      "status": "RETAINED"
+    },
+    {
+      "admissible": true,
+      "eta_floor": "17/512",
+      "ground_node": "3/2",
+      "ground_weight": "1/4",
+      "spectrum": "base",
+      "status": "RETAINED"
+    },
+    {
+      "admissible": false,
+      "eta_floor": "17/512",
+      "ground_node": "5/4",
+      "ground_weight": "1/32",
+      "spectrum": "saved_alias",
+      "status": "EXCLUDED_BY_FLOOR"
+    },
+    {
+      "admissible": true,
+      "eta_floor": "17/512",
+      "ground_node": "101/100",
+      "ground_weight": "83/1000",
+      "spectrum": "low_ground_gauss_witness",
+      "status": "RETAINED"
+    },
+    {
+      "admissible": true,
+      "eta_floor": "83/1000",
+      "ground_node": "3/2",
+      "ground_weight": "1/4",
+      "spectrum": "base",
+      "status": "RETAINED"
+    },
+    {
+      "admissible": false,
+      "eta_floor": "83/1000",
+      "ground_node": "5/4",
+      "ground_weight": "1/32",
+      "spectrum": "saved_alias",
+      "status": "EXCLUDED_BY_FLOOR"
+    },
+    {
+      "admissible": true,
+      "eta_floor": "83/1000",
+      "ground_node": "101/100",
+      "ground_weight": "83/1000",
+      "spectrum": "low_ground_gauss_witness",
+      "status": "RETAINED"
+    },
+    {
+      "admissible": true,
+      "eta_floor": "21/250",
+      "ground_node": "3/2",
+      "ground_weight": "1/4",
+      "spectrum": "base",
+      "status": "RETAINED"
+    },
+    {
+      "admissible": false,
+      "eta_floor": "21/250",
+      "ground_node": "5/4",
+      "ground_weight": "1/32",
+      "spectrum": "saved_alias",
+      "status": "EXCLUDED_BY_FLOOR"
+    },
+    {
+      "admissible": false,
+      "eta_floor": "21/250",
+      "ground_node": "101/100",
+      "ground_weight": "83/1000",
+      "spectrum": "low_ground_gauss_witness",
+      "status": "EXCLUDED_BY_FLOOR"
+    },
+    {
+      "admissible": true,
+      "eta_floor": "1/4",
+      "ground_node": "3/2",
+      "ground_weight": "1/4",
+      "spectrum": "base",
+      "status": "RETAINED"
+    },
+    {
+      "admissible": false,
+      "eta_floor": "1/4",
+      "ground_node": "5/4",
+      "ground_weight": "1/32",
+      "spectrum": "saved_alias",
+      "status": "EXCLUDED_BY_FLOOR"
+    },
+    {
+      "admissible": false,
+      "eta_floor": "1/4",
+      "ground_node": "101/100",
+      "ground_weight": "83/1000",
+      "spectrum": "low_ground_gauss_witness",
+      "status": "EXCLUDED_BY_FLOOR"
+    }
+  ],
+  "gaps": {
+    "low_ground_gap_over_two_sided_C": 14.157239321268245,
+    "low_ground_vs_base": 0.8211198806335582,
+    "low_ground_vs_saved_alias": 0.5518434110742967,
+    "saved_alias_vs_base": -0.26927646955926166
+  },
+  "gauss_residual_certificate": {
+    "construction": "For residual normalized mean mu, variance v>0 and central third moment kappa, set d=sqrt(kappa^2+4*v^3), nodes y_-=mu+(kappa-d)/(2*v), y_+=mu+(kappa+d)/(2*v), and weights q_-=(d+kappa)/(2*d), q_+=(d-kappa)/(2*d). These exactly reproduce centered moments 0, v and kappa, hence raw moments through degree 3. The exact rational inequalities v>0 and d>abs(kappa) imply positive weights; rational sqrt endpoints certify node support.",
+    "cosh_lower_endpoint_upper": "10112351939/10062000000",
+    "cosh_upper_endpoint_lower": "791/80",
+    "discriminant": "2177208171305789/707094310321000000",
+    "frozen_mass_support": [
+      "1/10",
+      "3/1"
+    ],
+    "ground_node": "101/100",
+    "ground_weight": "83/1000",
+    "residual_absolute_weight_intervals": [
+      [
+        "85534895994759062008403033092365827489/93321126682135358796953180136021434000",
+        "7127907999563255167366919424299561023/7776760556844613233079431677861638000"
+      ],
+      [
+        "3381431063255167366919424299561023/7776760556844613233079431677861638000",
+        "40577172759062008403033092365827489/93321126682135358796953180136021434000"
+      ]
+    ],
+    "residual_central_third": "42747159411/771095213000",
+    "residual_mass": "917/1000",
+    "residual_mean": "179117/91700",
+    "residual_node_intervals_x": [
+      [
+        "37216578658932320601523409931989283/19075900000000000000000000000000000",
+        "9304144664733080150380852483207543/4768975000000000000000000000000000"
+      ],
+      [
+        "32634426335266919849619147516792457/4768975000000000000000000000000000",
+        "130537705341067679398476590068010717/19075900000000000000000000000000000"
+      ]
+    ],
+    "residual_variance": "190759/16817780",
+    "sqrt_discriminant_interval": [
+      "13872390809330268144331948113/250000000000000000000000000000",
+      "55489563237321072577327792453/1000000000000000000000000000000"
+    ],
+    "support_certificate": "cosh(0.1) is enclosed above by 10112351939/10062000000, which is below ground x0=101/100. The largest x node is certified below 7/1, while the positive Taylor partial sum for cosh(3) is 791/80. Therefore every arccosh(x) lies inside the frozen mass support."
+  },
+  "interpretation_limits": [
+    "The three-atom witness proves non-identification for moments m0..m3 even when eta=17/512; it does not prove aliasing of the entire folded-time vector.",
+    "The witness is a counterexample, not a global optimization of the full feasible moment set or a physical estimate of eta.",
+    "The exact centered moment box is a deterministic construction, not a finite-sample confidence box or dependence receipt.",
+    "Production support, anchor coverage, E-reference bridge, common-bias C/R proof, chain dependence and independent review remain unavailable."
+  ],
+  "moment_boxes": {
+    "center": [
+      "1/1",
+      "15/8",
+      "115/32",
+      "225/32"
+    ],
+    "interpretation": "Both exact spectra share the center exactly; any outward box around this exact center retains both witnesses. This is not a measurement confidence set.",
+    "radii": [
+      "0/1",
+      "1/1000000000000",
+      "1/1000000000000",
+      "1/1000000000000"
+    ]
+  },
+  "moments_m0_to_m3_exact": [
+    "1/1",
+    "15/8",
+    "115/32",
+    "225/32"
+  ],
+  "physical_score": null,
+  "physical_status": "NOT_READY/UNCERTIFIED",
+  "schema": "pion-ground-overlap-moment-cone-v1",
+  "sealed_inputs_opened": false,
+  "spectra": {
+    "base": {
+      "energies": [
+        0.9624236501192069,
+        1.158810360429947,
+        1.3169578969248166,
+        1.45057451382258
+      ],
+      "ground_energy": 0.9624236501192069,
+      "ground_node": "3/2",
+      "ground_weight": "1/4",
+      "ground_weight_float": 0.25,
+      "nodes": [
+        "3/2",
+        "7/4",
+        "2/1",
+        "9/4"
+      ],
+      "weights": [
+        "1/4",
+        "1/4",
+        "1/4",
+        "1/4"
+      ],
+      "weights_float": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ]
+    },
+    "low_ground_gauss_witness": {
+      "energies": [
+        0.14130376948564866,
+        1.2881782729198152,
+        2.611001537470184
+      ],
+      "ground_energy": 0.14130376948564866,
+      "ground_node": "101/100",
+      "ground_weight": "83/1000",
+      "ground_weight_float": 0.083,
+      "moments_m0_to_m3_equal_exactly_by_gaussian_quadrature": true,
+      "node_intervals_x": [
+        [
+          "101/100",
+          "101/100"
+        ],
+        [
+          "101/100",
+          "101/100"
+        ],
+        [
+          "37216578658932320601523409931989283/19075900000000000000000000000000000",
+          "9304144664733080150380852483207543/4768975000000000000000000000000000"
+        ],
+        [
+          "32634426335266919849619147516792457/4768975000000000000000000000000000",
+          "130537705341067679398476590068010717/19075900000000000000000000000000000"
+        ]
+      ],
+      "nodes": [
+        "101/100",
+        "[101/100, 101/100]",
+        "[37216578658932320601523409931989283/19075900000000000000000000000000000, 9304144664733080150380852483207543/4768975000000000000000000000000000]",
+        "[32634426335266919849619147516792457/4768975000000000000000000000000000, 130537705341067679398476590068010717/19075900000000000000000000000000000]"
+      ],
+      "weight_intervals": [
+        [
+          "83/1000",
+          "83/1000"
+        ],
+        [
+          "83/1000",
+          "83/1000"
+        ],
+        [
+          "85534895994759062008403033092365827489/93321126682135358796953180136021434000",
+          "7127907999563255167366919424299561023/7776760556844613233079431677861638000"
+        ],
+        [
+          "3381431063255167366919424299561023/7776760556844613233079431677861638000",
+          "40577172759062008403033092365827489/93321126682135358796953180136021434000"
+        ]
+      ],
+      "weights": [
+        "83/1000",
+        "[83/1000, 83/1000]",
+        "[85534895994759062008403033092365827489/93321126682135358796953180136021434000, 7127907999563255167366919424299561023/7776760556844613233079431677861638000]",
+        "[3381431063255167366919424299561023/7776760556844613233079431677861638000, 40577172759062008403033092365827489/93321126682135358796953180136021434000]"
+      ],
+      "weights_float": [
+        0.083,
+        0.9165651877104176,
+        0.0004348122895823307
+      ]
+    },
+    "saved_alias": {
+      "energies": [
+        0.6931471805599453,
+        0.9624236501192069,
+        1.158810360429947,
+        1.3169578969248166,
+        1.45057451382258
+      ],
+      "ground_energy": 0.6931471805599453,
+      "ground_node": "5/4",
+      "ground_weight": "1/32",
+      "ground_weight_float": 0.03125,
+      "nodes": [
+        "5/4",
+        "3/2",
+        "7/4",
+        "2/1",
+        "9/4"
+      ],
+      "weights": [
+        "1/32",
+        "1/8",
+        "7/16",
+        "1/8",
+        "9/32"
+      ],
+      "weights_float": [
+        0.03125,
+        0.125,
+        0.4375,
+        0.125,
+        0.28125
+      ]
+    }
+  },
+  "status": "EXACT_THREE_ATOM_WITNESS_DEFEATS_SLIGHTLY_HIGHER_OVERLAP_FLOOR"
+}
