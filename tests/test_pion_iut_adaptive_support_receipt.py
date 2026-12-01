@@ -48,6 +48,7 @@ def _inputs(snapshot):
         "alpha_score": 0.04,
         "alpha_anchor": 0.01,
         "alpha_total": 0.05,
+        "deviation_tail": "two_sided",
         "initial_law_mode": "post_burn_in_tv",
         "burn_in_blocks": 2,
         "initial_law_tv_bound": 0.005,
@@ -180,3 +181,39 @@ def test_tail_choice_is_part_of_the_decision_contract_receipt(tmp_path):
     result = _run(changed, receipt)
     assert result["status"] == "ABSTAIN_ADAPTIVE_RECEIPT_BINDING"
     assert "payload_field_mismatch:decision_contract" in result["reasons"]
+
+
+@pytest.mark.parametrize("tail", [None, "lower"])
+def test_decision_contract_requires_an_explicit_supported_tail(tmp_path, tail):
+    runtime, _receipt = _inputs(_snapshot(tmp_path))
+    changed = dict(runtime)
+    changed["decision_contract"] = dict(runtime["decision_contract"])
+    if tail is None:
+        changed["decision_contract"].pop("deviation_tail")
+    else:
+        changed["decision_contract"]["deviation_tail"] = tail
+    with pytest.raises(ValueError, match="decision_contract.deviation_tail"):
+        build_iut_adaptive_support_receipt(**changed)
+
+
+def test_upper_tail_roundtrips_only_with_matching_immutable_receipt(tmp_path):
+    runtime, two_sided_receipt = _inputs(_snapshot(tmp_path))
+    two_sided = _run(runtime, two_sided_receipt)
+
+    upper_runtime = dict(runtime)
+    upper_runtime["decision_contract"] = dict(runtime["decision_contract"])
+    upper_runtime["decision_contract"]["deviation_tail"] = "upper"
+    upper_receipt = build_iut_adaptive_support_receipt(**upper_runtime)
+    upper = _run(upper_runtime, upper_receipt)
+
+    assert upper["receipt_binding"]["status"] == "VALID_BINDING"
+    assert upper["deviation_tail"] == "upper"
+    assert upper["certified"] is False and upper["physical_score"] is None
+    for old_comparison, new_comparison in zip(
+            two_sided["comparisons"], upper["comparisons"]):
+        for old_endpoint, new_endpoint in zip(
+                old_comparison["endpoint_bounds"],
+                new_comparison["endpoint_bounds"]):
+            assert new_endpoint["log_tail"] == pytest.approx(
+                old_endpoint["log_tail"] - np.log(2.0)
+            )

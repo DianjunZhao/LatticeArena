@@ -2,7 +2,9 @@
 
 This is a consistency gate, not an authority or physics validator. A
 source-specific reader must derive the arrays from the supplied snapshot and
-capture the reader/scorer/reducer bytes before using the wrapper below.
+capture the reader/scorer/reducer bytes before using the wrapper below. The
+decision contract must explicitly bind ``deviation_tail``; the reducer's
+default value is not treated as a frozen decision.
 """
 from __future__ import annotations
 
@@ -124,6 +126,11 @@ def _binding_payload(
         raise ValueError("decision_contract must be a nonempty mapping")
     schedule = _json_roundtrip(dict(score_schedule))
     decision = _json_roundtrip(dict(decision_contract))
+    if (not isinstance(decision.get("deviation_tail"), str)
+            or decision["deviation_tail"] not in {"two_sided", "upper"}):
+        raise ValueError(
+            "decision_contract.deviation_tail must explicitly be two_sided or upper"
+        )
     schedule_sha = canonical_sha256(schedule)
     if decision.get("score_schedule_receipt_sha256") != schedule_sha:
         raise ValueError("decision contract score-schedule hash does not match the schedule")
@@ -165,7 +172,10 @@ def build_iut_adaptive_support_receipt(
     score_schedule: object,
     decision_contract: object,
 ) -> dict[str, Any]:
-    """Build the canonical binding payload for one already captured input set."""
+    """Build the canonical binding payload for one already captured input set.
+
+    The decision contract must explicitly select ``two_sided`` or ``upper``.
+    """
     payload = _binding_payload(
         source_snapshot=source_snapshot,
         config_ids=config_ids,

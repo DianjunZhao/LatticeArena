@@ -27,6 +27,7 @@ def _decision_contract(schedule):
         "alpha_score": 0.04,
         "alpha_anchor": 0.01,
         "alpha_total": 0.05,
+        "deviation_tail": "two_sided",
         "initial_law_mode": "post_burn_in_tv",
         "burn_in_blocks": 2,
         "initial_law_tv_bound": 0.005,

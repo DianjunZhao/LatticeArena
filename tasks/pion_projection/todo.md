@@ -1446,7 +1446,7 @@ P(S-E[S]≥u)≤exp[-u²γ/(8V_sum+20uCM/k_ps)]；因此从证明中的单尾事
 
 同一目标中点 m=1.55、M=.25、lambda=.625、alpha_score=.04、alpha_anchor=.01、TV=.001。两态负控取分数 ±.25、平稳正态概率 .60、转移 P01=3/25, P11=23/25（特征值 .8、精确 pseudo-gap .36；规划仅用 .20），对 N=4000 做确定性 DP。严格门槛下，单尾至少需 3804 个正态块；双尾需 4011 个、超过 N。初态概率 .599/.600/.601 的单尾误放行概率约为 1.7703/1.7723/1.7743×10^-78，总概率质量在 1 附近。图中单尾曲线较高；这只是已声明 toy chain 与公式的可行性屏，不是物理链覆盖率或功效证明。scenario+DP rows 为 205/205/0/0，物理证据 0/0/0/1，physical_score=null。
 
-**实现约束与下一步：**理论审阅现已完成，适用条件和一侧 IUT 逻辑见下节。生产使用前必须在不可变 decision-contract receipt 中绑定 tail 选择、score map、family/alpha、计划块与所有 Markov/TV/anchor receipts；默认双尾维持可复播基线。单尾候选目前不接 evidence adapter，不能以 toy DP 的极小概率替代真实依赖证明。下一步只用获准 open/calibration 的真实链构造 source-bound gap/TV/score-support 与 anchor/common-bias receipts，再做固定零假设与 IUT 双对照覆盖审计。若 receipt、独立 anchor 或目标数据缺失则 fail-closed，保持 NOT_READY/UNCERTIFIED、sealed data closed；不得用更多 synthetic 参数格升级物理结论。2026-12-02 在当前 PR #5 checkout 重跑四个定向文件共 **43 passed**；同日整套 `tests/` 为 **436 passed**。这些均是软件回归，不是链假设、覆盖率或物理输入证明。
+**实现约束与下一步：**理论审阅现已完成，适用条件和一侧 IUT 逻辑见下节。decision-only `iut_adaptive_support_receipt.py` wrapper 已把 caller 的完整 decision contract（含 `deviation_tail`、score map、family/alpha、计划块与 Markov/TV/anchor receipt hashes）连同 source snapshot、ordered config/block IDs、数组、valid mask 和 score schedule 一并绑定；默认双尾仍维持可复播基线。该 wrapper 不认证 source-specific reader/scorer 如何从 source bytes 推导数组，也不等同于 `apply_pion_statistical_evidence_gate` 或真实证据授权；不能以 toy DP 的极小概率替代真实依赖证明。下一步只用获准 open/calibration 的真实链构造 source-bound gap/TV/score-support 与 anchor/common-bias receipts，再做固定零假设与 IUT 双对照覆盖审计。若 receipt、独立 anchor 或目标数据缺失则 fail-closed，保持 NOT_READY/UNCERTIFIED、sealed data closed；不得用更多 synthetic 参数格升级物理结论。2026-12-02 在当前 PR #5 checkout 重跑四个定向文件共 **43 passed**；同日整套 `tests/` 为 **436 passed**。这些均是软件回归，不是链假设、覆盖率或物理输入证明。
 
 ### 2026-12-02 单尾 Markov LCB 定理与随机 target-interval IUT 复核
 
@@ -1466,9 +1466,27 @@ P(S-E[S]≥u)≤exp[-u²γ/(8V_sum+20uCM/k_ps)]；因此从证明中的单尾事
 冻结固定目标 θ*、score schedule 与有限支持
   -> 真实链 source receipt 给出 γps / 初态 TV / block 与 stationarity 依据
   -> 对固定 θ* 的每个 IUT component 用单尾上界（不跨 IUT component Bonferroni）
-  -> anchor interval 独立按其边际覆盖账评估；用 union bound 合并错误事件
+  -> anchor interval 单独按其边际覆盖账评估；用 union bound 合并错误事件
   -> 在覆盖事件内取区间 concave-LCB 最小值；拒绝任何 score-path 后选 target
   -> 真实 anchor/common-bias 与 receipts 到位后才可接 production adapter
 ```
 
 验证范围：本轮复核为源文/公式/实现审阅，没有改动 Pion 算法文件。现有测试检查双尾仍为默认、单尾 `log_tail` 恰少 `log(2)`、半径和 LCB 顺序、目标区间凹包络端点，以及有限态 toy-DP 阈值；PR #5 整套 `tests/` 在 2026-12-02 为 **436 passed**。它们不检验真实链的 pseudo-gap、`kps`、stationarity/TV、真实 anchor coverage、`C/R` 共偏差，也不证明 production 适配器已接通。Pion 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed；若无可审真实 source package，本理论线到此停止继续加 synthetic coverage 格子。
+
+### 2026-12-02 单尾 decision-contract 的 source snapshot 往返回归
+
+实现复核确认，目标区间 adaptive IUT 不是完全没有 immutable binding：独立的 `iut_adaptive_support_receipt.py` 已将完整 `decision_contract` 纳入规范化 payload。本轮再收紧 schema：`deviation_tail` 必须显式取 `two_sided` 或 `upper`，不再允许 receipt 依赖可变的函数默认值；若 runtime tail 与 captured contract 不同，wrapper fail-closed。往返回归验证：`two_sided` 和 `upper` 各自只有与匹配 receipt 一起提供才会运行，upper 实际半径的 `log_tail` 相对双尾恰少 `log(2)`。
+
+文字流：
+
+```text
+captured source bytes + ordered config/block IDs + arrays/mask + frozen schedule + full decision contract
+  -> canonical immutable binding receipt (requires explicit two_sided or upper)
+  -> exact runtime comparison; any mismatch -> ABSTAIN
+  -> matching upper-tail contract -> decision-only adaptive IUT reducer
+  -> certified=false, physical_score=null; no production evidence gate crossed
+```
+
+边界：该 wrapper 的返回明确标记 `authority_authenticated=false`、`reader_derivation_authenticated=false`；它分别绑定 source 与数组的字节身份，但不证明 source-specific reader 确实由该 source 生成了这些数组。`apply_pion_statistical_evidence_gate` 仍是独立的统计证据元数据 gate，不执行此 reducer，也没有将 upper-tail decision route 变成 production certification。因此本地实现边界已补齐为“有 receipt-bound decision-only wrapper；无经认证的 source derivation / production gate integration”，不是生产工作流完成。
+
+新增回归覆盖合法 upper-tail 往返、two-sided/upper receipt 错配、缺失 tail 与不支持 tail 拒绝。reader-wrapper 两个定向文件 **17 passed in 0.11 s**；PR #5 全套 `tests/` **439 passed in 9.04 s**。这些只证明软件绑定和转发行为；Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
