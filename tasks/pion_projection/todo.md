@@ -1312,3 +1312,10 @@ A(a)=[[r1-a*r0, r2-a*r1], [r2-a*r1, r3-a*r2]]
 诊断文字流：`每个 source/config/trajectory 与 block ID -> 分别导出 score/anchor 的 updater、平稳 law、burn-in 与 TV -> 对多个初律组合 TV -> source-bound anchor joint box 与 candidate-blind E-reference -> A* coverage / C-R gate -> score IUT -> 任一依赖/coverage/桥界未证即 ABSTAIN`。Paulin 的非可逆伪谱隙 Bernstein 结果明确以平稳链为前提，非平稳路径需另用该文 Proposition 3.15 的 TV 修正；不得把近似平稳误差隐去在 `gamma_ps` 内。[Paulin, arXiv:1212.2015v5](https://arxiv.org/html/1212.2015v5)
 
 这些理论关系可冻结为后续 reader/reviewer 的验收规则，但没有补出真实 `gamma_ps`、各链 TV、`A*`、`eta`、E-reference 或 `C` 收据。物理 denominator 保持 `0/0/0/0`，Pion=`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+
+### 2026-12-01 Public Zenodo Nt=32 subset is not the required S16T16 input
+
+补查到 [Zenodo record 17494830](https://zenodo.org/records/17494830)：公开 metadata 是 quenched Wilson plaquette `beta=6.0`、`16^3×32`，但标题/说明明确为 `ens_004_selected`、机器学习用途选出的子集，单个 archive 为 755 MB；页面没有给选中配置的 ordered trajectory/configuration IDs、Nt=16 counterpart、fermion solves、anchor/reference correlators 或 task-specific checksums。它与 Pion 固定数据合同的 `16^3×16`、Wilson valence `kappa=0.14`、局域源/反周期时间边界不匹配。
+
+因此该记录只增加了一个可追踪的公开 Nt=32 lead，不产生 Pion raw-source receipt，也不能用于当前 Pion anchor/E-reference 或 score denominator。未完成 archive 下载、未解析 bytes；如后续另行作为几何变更的探索项目使用，须先核 MD5/文件清单和选择规则，再独立记录它与目标 ensemble 不可互换。文字流：`Zenodo selected Nt=32 metadata -> geometry/selection/valence 对不上 S16T16 contract -> 不代入 Pion reader -> source/anchor/E-reference gate 不变`。这项记录只说明已查的公开候选，不证明全球范围内没有别的开放 S16T16 数据。Pion 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
