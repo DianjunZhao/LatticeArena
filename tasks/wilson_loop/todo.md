@@ -2044,3 +2044,31 @@ Nakamura–Schierholz 的[2021 论文](https://arxiv.org/abs/2106.11369)报告 W
 可接入的语义有两种，不能混用：①若所报告的是有限精度 producer 本身的 loop，Markov/support 备选路线必须用扩展后的逐角支持重新计算 projection 与平方矩；②若目标是 canonical loop，已有同路径、同时覆盖的 computed-mean box `[l_i,u_i]` 可在逐点 deterministic `|Wcomputed−Wcanonical|≤η_i` receipt 下扩成 `[l_i−η_i,u_i+η_i]`，这是同一覆盖事件的蕴含，不额外支付 alpha 或 TV；扩展后每个均值下端必须严格大于零再取对数。主选 paired MBB 及其独立 coverage receipt 保持原状。不能把两个分别覆盖的随机区间取交或择窄，除非预先给出联合覆盖账。
 
 **不能误读的边界：**极分解比较到的是构造出的 `Q_i`，不保证它等于合同所指 canonical spatial-stout 输出；一个错误但精确酉的 kernel 可有 `η=0`，仍测错 observable。要用于 canonical estimator，必须另有绑定同一 source bytes 与 reviewed kernel 的逐因子误差证书，或证明 canonical factors 到 `Q_i` 的复合误差界。`ε,θ` 必须覆盖全部生产 temporal/post-stout factors 与完整测量规则，不能以 Q0 或几个公开配置的观察最大值代替统一上界；浮点乘积、迹和平均误差也必须另行 outward-bound。当前屏仅实现条件 helper，未扩展主 MBB reader/evaluator，也不改变 C finite-`T` Creutz、F ground-state-force 两条 lane 的门限或数据状态。下一步只有在获准的 `N_t=16` source 与 kernel receipt 到位后，才将 outward support 接入对应 reader 并用四角 positive mean boxes 重算 `.02` 精度；此前 C/F 仍 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-02 F-lane 四时正谱矩的完整 Hausdorff 可行性候选
+
+现有 `T=4..7` force helper 只检查矩阵 PSD 必要条件；`NOT_DISPROVED_BY_HAUSDORFF_TEST` 不能解释成存在一个正谱。下一条值得实现的 CPU 方法是对每个半径固定候选 ground node `x=exp(-U0)∈(0,1]` 和 `T=4` 归一化 ground weight `w>0`，定义
+
+```text
+m_j = C(R,T=4+j)/C(R,T=4),   j=0,1,2,3
+nu_j = m_j - w*x^j
+A(nu) = [[nu0,nu1],[nu1,nu2]]
+B(nu) = [[nu1,nu2],[nu2,nu3]]
+```
+
+余下激发态是支撑于 `[0,x]` 的正测度。对固定 `x,w`，三阶截断 Hausdorff 条件要求 `A⪰0`、`B⪰0`、`xA-B⪰0`；`A` 奇异时还须满足截断矩定理的 range/recursiveness 条件，不能只看主子式。若 `nu0=0`，单独处理零剩余测度（其余 `nu_j` 必须为零）。这里依照 [Curto–Fialkow (1991), Theorem 4.1（奇数阶截断 Hausdorff moment problem）](https://hjm.math.uzh.ch/v017n4/0603CURTO.pdf)：该定理给出区间支撑正测度存在性的条件，证明也明确列出 Hankel 矩阵、支撑 pencil 与奇异 range 条件。
+
+若现有 `q_U(T=5)` 定义为 T=5 的 excited/ground 比上界，则还要联合施加 `m_1 <= (1+q_U) w x`；`w` 必须为正，并按同一 T=4 normalization 定义。对固定 `x`，moment-box 变量和 `w` 进入 PSD pencils/该不等式是仿射约束，因此非奇异情形可形成小型 SDP feasibility screen；奇异边界需另作 rank/range 分支。要排除一个 `x` 区间，需对整个 joint moment confidence set 给出 directed infeasibility/dual certificate；在 `x` 轴做分支定界时，所有未排除与秩不明单元都应继续进入 ground-node outer interval。
+
+可审计流程：
+
+```text
+同 source 的 C4..C7 joint outward moment box + q_U(T=5) receipt
+  -> 选候选 x 区间、w>0 -> residual moments nu0..nu3
+  -> Hausdorff PSD pencils + singular range condition + q_U inequality
+  -> directed dual/interval infeasibility 才排除 x；未决 x 保留
+  -> R=2,3 分别得 ground-node sets -> U0=-log(x) -> 离散 force outer interval
+  -> 共同 alpha / matched-Nt / 热态、mixed、归一化、依赖与污染账本 -> primary force gate
+```
+
+这只是未来可执行的 identified-set 方案，不是本轮实现或数据结果。当前矩输入来自 synthetic caller box；真实 `C4..C7` joint coverage、T=5 q_U 覆盖所有遗漏态、正谱/transfer convention、matched-`N_t` 修正、独立 Markov/gap/TV、热与 mixed contamination 仍缺。除非获得合格源矩阵与授权，不得以新的 moment feasibility screen 重复合成格点并声称 F 通过；静态力仍为 `GROUND_STATE_FORCE_UNCERTIFIED`，C finite-T Creutz lane 不变，双 lane 保持 `NOT_READY/UNCERTIFIED`。

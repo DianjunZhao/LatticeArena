@@ -1723,4 +1723,41 @@ seed=313 的 6 个 paired blocks, q~Uniform[0.65,1.9], F0_t=[0.72,1.28]
   -> synthetic reader 可以诊断更少的保守性，不能宣告 joint pass 或物理优势
 ```
 
-这是针对旧 reducer 过度保守的 CPU 方法改进，不改变 D06 的 bounded block-risk estimand、alpha ledger、same-budget SLSQP 与 degree-4 Chebyshev 两个 comparator，也没有把失败格点改成成功。定向 `tests/test_optimize_d06_reference_f0_robust.py tests/test_optimize_evidence_adapter.py tests/test_optimize_snapshot_reader.py` **46 passed**。后续应跑全仓 CPU 回归并在新 reducer 源 hash 下重建/复审数值误差 receipt；旧 receipt 绑定旧 robust-reducer hash 时必须弃权。生产门仍需真实 source-authorized E-chain、joint F0 coverage/model envelope、独立性、Markov/TV 与 whole-box `epsilon_num`，不可把此 synthetic 屏当校准证据。
+这是针对旧 reducer 过度保守的 CPU 方法改进，不改变 D06 的 bounded block-risk estimand、alpha ledger、same-budget SLSQP 与 degree-4 Chebyshev 两个 comparator，也没有把失败格点改成成功。定向 `tests/test_optimize_d06_reference_f0_robust.py tests/test_optimize_evidence_adapter.py tests/test_optimize_snapshot_reader.py` **47 passed**。后续应跑全仓 CPU 回归并在新 reducer 源 hash 下重建/复审数值误差 receipt；旧 receipt 绑定旧 robust-reducer hash 时必须弃权。生产门仍需真实 source-authorized E-chain、joint F0 coverage/model envelope、独立性、Markov/TV 与 whole-box `epsilon_num`，不可把此 synthetic 屏当校准证据。
+
+本节后续回归更新：增加交叉 block reference 冲突负控与 O(N log N) breakpoint sweep 精确交叉测试；定向组三文件为 **47 passed**，本工作树完整 `python -m pytest -q tests` 为 **873 passed in 174.66 s**。第一次全套曾因新增测试漏导入 `TIMES` 得 872/1；导入修正后复跑全套通过。D06 新代码提交 `c2f2cd9` 并已推送 PR #6。该全套数字验证代码接口/CPU 回归，不验证 F0 coverage 或物理输入。
+
+### 2026-12-02 D04 budget-terminated outer projection 与 GOF compatibility gate
+
+D04 的 `p>=0.01` 仅是合同中的模型/窗口兼容性筛选门；它不界定谱截断偏差、candidate/reference 选择偏差或 E-chain 失配。上一节已指出 exact known-`Sigma` 条件与 unknown/shrinkage `R` 的区别。若 interval branch-and-bound 触及预算上限，可保持保守 coverage 的算法合同是：仅当某盒有向外认证的 `Q_lower > q_(1-alpha)` 时才剪除；任何局部 feasible point 只能证明该点属于候选集合，不能排除其它质量；未排除或数值秩无法证实的盒在停止时全部并入质量外投影。结果可能很宽、无有限正下界或达不到 5% precision，但不能因此删去未决区域或把局部最优点称为 exact profile endpoint。
+
+文字诊断：
+
+```text
+固定 E-reference 模型 / Sigma / rank / alpha -> 质量域初始盒
+  -> certified Q_lower > chi-square cutoff: prune
+  -> otherwise subdivide while budget remains
+  -> budget stop: feasible witness 保留；所有未排除/秩退化盒并入 outer mass projection
+  -> 报告 excluded / retained / unresolved boxes、projection width 与失败分母
+```
+
+只有 source-defined fixed model、已知 covariance/支持 rank，或独立 nested calibration 能支撑目标覆盖。现在已有的 D04 negative screens 不值得在同一 toy generator 上再细分；若以后新增 source/model，则用上面规则重建并明确 `p>=.01` 只是 compatibility gate。真实 D04 E-reference、model discrepancy 与独立 coverage 仍缺，维持 `NOT_READY/UNCERTIFIED`。
+
+### 2026-12-02 D11 canonical-to-stored-to-computed 两段算符误差合同
+
+D11 已证明 pinned Q0 stored links 上的部分 exact-dyadic CPU 算术，不等于 canonical source/kernel 到 stored links 的误差。后续若构造逐方向、对所有 site/configuration 同时成立的 link operator-norm boxes `delta_mu`，对当前 `H=sum_mu(T_mu+T_mu†-2I)` 的粗上界为
+
+```text
+||H_canonical - H_stored||_2 <= 2 * sum_mu delta_mu
+Y = I + H/12,  ||Y||,||Y_tilde|| <= M
+||P4(Y)-P4(Y_tilde)|| <= [sum_{k=1}^4 k |a_k| M^(k-1)] * ||Delta H||/12
+```
+
+最后一行用非对易矩阵恒等式 `A^k-B^k=Σ_j A^j(A-B)B^(k-1-j)`，因此不要求 `Y` 与 `Y_tilde` 可交换。若 `G=1.6I+0.1H` 且两个实例满足 `||G||<=M_G`、`||P4||<=M_P`，则
+
+```text
+||G²P4(Y)G² - G_tilde²P4(Y_tilde)G_tilde²||
+  <= M_G^4 ||Delta P4|| + 0.4 M_G^3 M_P ||Delta H||.
+```
+
+这只是 canonical→stored / stored→computed transfer 的确定性项；同一 captured RunSpec 上的 Clenshaw、`G` 应用和 backend rounding 仍须另给同时向外的 arithmetic receipt，不能由 `||U†U-I||` 推出 kernel canonicality。逐文件 source/map/kernel identity、完整 link coverage、两方向误差 receipts、现有 160-call 限额及 setup/solve/total cost 需要分开绑定。文字流：`canonical source -> reviewed kernel -> stored links -> H/Y/P4/G application -> final outward operator budget -> same-source 3-arm paired cost/risk`。没有 source-bound 的 `delta_mu` 时，继续使用已有 exact replay 作 stored-input arithmetic screen，不再扩 Q0 时间片或 rhs synthetic patterns。
