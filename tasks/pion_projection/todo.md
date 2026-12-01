@@ -1297,3 +1297,18 @@ A(a)=[[r1-a*r0, r2-a*r1], [r2-a*r1, r3-a*r2]]
 能量间隔使用不依赖浮点 `acosh` 相减的有理下界：正 Taylor 项加几何尾界给出 `cosh(0.9)<3/2`，因此 base ground energy `>0.9`；`cosh(0.15)` 的前三个正项已大于 `101/100`，因此低态 energy `<0.15`。二者 identified-set 直径严格 `>0.75 a_t m_pi`，超过当前 `2C=0.058 a_t m_pi` 预算。另以有理 Taylor 夹逼证明 `cosh(0.1)<101/100`、`cosh(3)>71/8>8`，显式复核全部谱节点落在冻结 `[0.1,3.0]` 支持内。图左按 eta/半径逐格标出 witness 保留；右图将严格 gap 下界与冻结 `2C` 横线对比。定向 `tests/test_pion_ground_overlap_moment_box_screen.py` **5 passed**；PR #5 全仓 CPU suite **429 passed in 8.12 s**；报告 source snapshot/artifact hashes 由测试逐项复核，`py_compile`、`git diff --check` 与图的目视检查均通过。
 
 这**替代**在同一 synthetic center 上对每个盒子重复二维/多维 B&B：包含一个已知精确中心的盒不可能排除该中心的精确 alias，故无需用区间分枝来重新发现这一 lower bound。它没有求任意 off-center moment box 的全局端点，也没有真实 sampling coverage。下一步仅在获准的 immutable reader 提供**不包含该 synthetic center** 的生产联合 moment box 后，才对其实际 box 做 Hausdorff feasibility B&B，绑定 source/reader hash 并逐盒保留 unresolved；若生产盒含有任一宽度超过 `2C` 的正谱对，则停止该 estimand 校准并保留 score-set/abstain。独立 eta/anchor 覆盖、依赖、E-reference bridge 与 common-bias 收据仍未到位；Pion 状态维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+
+### 2026-12-01 理论约束补全：独立来源与 TV 预算的组合规则
+
+本节是理论输入复核，不改变已冻结的目标、分数或 alpha。已冻结合同仍为 `m*=a_t m_pi`、合同域 `[0.1,3.0]`、`R=2.9`、`delta_star=0.4205`、`C<=0.029`；这些是评分和精度设计，不是从 raw data 得到的目标质量、anchor 偏差或测量证据。
+
+**依赖收据必须按真实来源路径计算。** 若以同一实际 Markov updater `P` 的 m-step 收缩 `||P^m-Pi||_2<=beta<1` 推导长度 `L` 的连续路径块，可用 `k=1+ceil((m-1)/L)` 得 `gamma_ps(block-chain)>=(1-beta^2)/k`；收据需绑定 `P/pi`、保存间隔、m、beta、L、配置顺序与 source hash。已有 D0–99 的 20 个长度 5 区块只是在图上定义的候选块，不能证明链平稳、非重叠区块独立或 `gamma_ps>=0.20`。score-chain 与 anchor-chain 各自需要独立身份及起始 law/burn-in/TV 收据。
+
+**多个独立来源的初始 TV 要合并。** 若第 i 个独立流的 scored-path law 相对其声明的平稳路径 law 有 TV 误差 `epsilon_i`，则这些流的联合路径 law TV 至多 `1-product_i(1-epsilon_i) <= sum_i epsilon_i`。所以不能对 4000 个各付 `.001` 的独立起点只记一次 `.001`；必须证明各流已精确平稳、以一个联合初律给出单一 TV 事件，或按联合乘积界支付全部误差。单条同源路径上多个预注册 score function 共享同一个完整 scored-path TV 事件时，才可对此路径的 measurables 共用一次 TV 扣减；anchor/source 与 scoring path 的目标集合覆盖不能因此自动免付其独立误差。
+
+**anchor / score 目标桥。** `m_eff(4)` 只是源上标量时，仍需证明逐配置/状态 anchor map 对同一个 `m*` 的支持和 bridge。当前 exact 三阶 moment 反例已在冻结 overlap-floor 压力范围内保留 ground-energy gap `>0.75`，大于 `2C=0.058`；因此在包含该合成中心的箱上继续缩半径或重复 B&B 不会识别目标。有效下一步是获准的 candidate-blind anchor source 导出联合 outward moment boxes，并与独立 E-reference/目标集合 `A*` 对接；若 `A*` 以至少 `.99` 的边际覆盖包住目标，可按现有 `.04 + .01` IUT 只做联合 pass/abstain，不输出逐点质量 CI。只要 `A*` 含 `m=1.55`，当前 `N=4000` 的最好情形 LCB ceiling `0.0487356<0.05`，所以该预算不能通过严格门；这是必要条件止损，不是建议把 `4036` 当生产预算。
+
+诊断文字流：`每个 source/config/trajectory 与 block ID -> 分别导出 score/anchor 的 updater、平稳 law、burn-in 与 TV -> 对多个初律组合 TV -> source-bound anchor joint box 与 candidate-blind E-reference -> A* coverage / C-R gate -> score IUT -> 任一依赖/coverage/桥界未证即 ABSTAIN`。Paulin 的非可逆伪谱隙 Bernstein 结果明确以平稳链为前提，非平稳路径需另用该文 Proposition 3.15 的 TV 修正；不得把近似平稳误差隐去在 `gamma_ps` 内。[Paulin, arXiv:1212.2015v5](https://arxiv.org/html/1212.2015v5)
+
+这些理论关系可冻结为后续 reader/reviewer 的验收规则，但没有补出真实 `gamma_ps`、各链 TV、`A*`、`eta`、E-reference 或 `C` 收据。物理 denominator 保持 `0/0/0/0`，Pion=`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
