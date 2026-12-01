@@ -1402,6 +1402,7 @@ q = ||G0^-1|| ||G-G0|| < 1
 | 4500 | 4499 | 39.1267% | 60.8733% | 0.4375 | [v19](d04_continuous_profile_taylor_20261201_v19/README.md) |
 | 4800 | 4799 | 39.3241% | 60.6759% | 0.428125 | [v20](d04_continuous_profile_taylor_20261201_v20/README.md) |
 | 5100 | 5100 | 41.1724% | 58.8276% | 0.425 | [v21](d04_continuous_profile_taylor_20261201_v21/README.md) |
+| 5400 | 5399 | 41.3504% | 58.6496% | 0.41875 | [v22](d04_continuous_profile_taylor_20261201_v22/README.md) |
 
 v8、v9、v10 的 terminal leaf P/V/F/A 分别为 `617/522/0/95`、`760/683/0/77`、`905/836/0/69`；节点分母分别 `1200/1200/0/0`、`1500/1499/0/0`、`1800/1799/0/0`，可行面积 `1.056` 的分区误差均为 0。v9 相比 v8 多排除 `2.9617` 个百分点，最高未决 `m0_hi` 从 `.7000` 降至 `.6625`；v10 相比 v9 多排除 `4.4380` 个百分点，最高未决 `m0_hi` 再降至 `.6250`。两档单次运行在本机均约 9 分钟。所有 v3–v10 的 source snapshot hashes 均 `6/6`、artifact hashes 均 `13/13` 匹配；生成图经目视确认，高质量外侧的绿色排除区随预算推进，黄色 unresolved 区完整保留。
 
@@ -1409,8 +1410,10 @@ v8、v9、v10 的 terminal leaf P/V/F/A 分别为 `617/522/0/95`、`760/683/0/77
 
 **v21 更新（5100 nodes）：**P/V/F/A=`2510/2415/0/95`，5100 次节点评估全部有效，77 个 root rectangle，分区误差 0，wall time `1699.73 s`；excluded/unresolved feasible-area fraction=`41.1724%/58.8276%`，最高未决 `m0_hi=.425`。相对 v20，排除面积增加 `1.8483` 个百分点，最高未决边界下降 `.003125`；source hashes **6/6**、artifact hashes **13/13** 匹配，图经目视检查。因面积增益仍 `≥1.0` 个百分点，v20→v21 不满足联合低收益规则。
 
-因此，在**这个固定 synthetic Hotelling 区域及给定参数域**上，当前已得单侧连续投影外包 `0≤m0≤0.425`；仍有 95 个 feasible leaf 未决，所以不能把 `.425` 称为精确 profile endpoint。`m0=0` 由此前 directed-interval witness 支持。最新已完成覆盖图见[5100-node 图](d04_continuous_profile_taylor_20261201_v21/taylor_bnb_coverage.png)。
+**v22 更新（5400-node budget）：**P/V/F/A=`2657/2565/0/92`，5399 次评估均有效，预算余 1；77 个 root rectangles，分区绝对误差 `2.22e−16`，wall time `2065.33 s`。排除/未决面积=`41.3504%/58.6496%`，最高 unresolved `m0_hi=.41875`。相对 v21 的排除增益仅 `0.1781` pp，最高未决边界下降 `.00625`；source hashes **6/6**、artifact hashes **13/13** 匹配，图经目视确认继续完整保留黄色 unresolved leaves。
 
-全域 exact-profile 分类 gate 仍为 P/V/F/A=`1/0/0/1`，因为仍有 95 个未决盒；上面只报告由完整覆盖推得的单侧 outer bound。该 toy 结果仍条件于 known-`R`、matrix-normal、固定存储 ellipsoid 与两态模型/支持域；没有 E-chain reference、独立依赖审查或物理 coverage receipt。因此 D04/D06/D11 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+因此，在**这个固定 synthetic Hotelling 区域及给定参数域**上，当前已得单侧连续投影外包 `0≤m0≤0.41875`；仍有 92 个 feasible leaf 未决，所以不能把 `.41875` 称为精确 profile endpoint。`m0=0` 由此前 directed-interval witness 支持。最新已完成覆盖图见[5400-node 图](d04_continuous_profile_taylor_20261201_v22/taylor_bnb_coverage.png)。
 
-**下一步 CPU 研究：**当前 5400-node 档按相同列平衡、高 `m0` 优先排程与 interval 证书运行；之后按相同 `+300` 预算继续对照。停止规则预先固定为：连续两档每增加 300 节点评估时，若排除面积增益都 `<1.0` 个百分点且最高未决 `m0_hi` 的下降都 `<0.01`，就停止扩容并保留完整 unresolved area。4500→4800 首次同时满足两阈值（`.1974` pp、`.009375`）；4800→5100 的边界降幅 `.003125` 很小，但面积仍增 `1.8483` pp，故 5400 档继续判定所需规则。真实 candidate-blind E-reference、`R`/依赖结构及有限样本 coverage 独立审阅仍是物理 reference gate，CPU synthetic B&B 不能代替。
+全域 exact-profile 分类 gate 仍为 P/V/F/A=`1/0/0/1`，因为仍有 92 个未决盒；上面只报告由完整覆盖推得的单侧 outer bound。该 toy 结果仍条件于 known-`R`、matrix-normal、固定存储 ellipsoid 与两态模型/支持域；没有 E-chain reference、独立依赖审查或物理 coverage receipt。因此 D04/D06/D11 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+**下一步 CPU 研究：**v21→v22 首次连续地达到联合低收益（`0.1781` pp、`.00625`），但前一档 v20→v21 面积仍增加 `1.8483` pp，故还不能按“连续两档”停止规则终止；已启动 5700-node v23。若 v22→v23 也同时低于两阈值，就停止继续扩容并保留所有 unresolved area；否则按相同规则再看下一档。4500→4800 是更早的低收益档，但被 4800→5100 的非低收益中断。真实 candidate-blind E-reference、`R`/依赖结构及有限样本 coverage 独立审阅仍是物理 reference gate，CPU synthetic B&B 不能代替。

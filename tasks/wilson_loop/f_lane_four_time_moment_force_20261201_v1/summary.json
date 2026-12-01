@@ -1,0 +1,589 @@
+{
+  "data_access": "No Wilson measurement, sealed input, GPU or QUDA was read.",
+  "denominators": {
+    "physical_evidence": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    },
+    "synthetic_cases": {
+      "abstained": 2,
+      "failed": 0,
+      "planned": 10,
+      "valid": 8
+    }
+  },
+  "formula": {
+    "four_time_lower": "use a centre-selected fixed z, then interval-evaluate its Rayleigh quotient over the full moment box",
+    "moments": "m_j=C(4+j)/C4=E_T4[X^j], j=0..3, X=exp(-U_n)",
+    "pencil": "M0=[[1,m1],[m1,m2]], M1=[[m1,m2],[m2,m3]], x0 >= z^T M1 z/(z^T M0 z) for every fixed z",
+    "upper_and_force": "retain existing T=5 q_U three-time upper x0 bound; U0=-log(x0); F0=U0(R=3)-U0(R=2)"
+  },
+  "lane_status": "GROUND_STATE_FORCE_UNCERTIFIED",
+  "negative_controls": {
+    "out_of_order_moments": "ABSTAIN_NONPOSITIVE_OR_OUT_OF_SUPPORT_MOMENT",
+    "rank_one_single_state_rayleigh_fallback": {
+      "denominator": "1/1/0/0 if the baseline remains valid; centre-matrix singularity must use the fallback",
+      "rayleigh_statuses": [
+        "ABSTAIN_RANK_DEFICIENT_OR_NONFINITE_CENTRE",
+        "ABSTAIN_RANK_DEFICIENT_OR_NONFINITE_CENTRE"
+      ],
+      "status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL"
+    },
+    "wrong_time_stencil": "REJECTED_WRONG_TIME_STENCIL"
+  },
+  "physical_score": null,
+  "q_upper_scan": [
+    {
+      "contains_two_state_truth": true,
+      "four_time_force_interval": [
+        0.10999447162009522,
+        0.11000538508106734
+      ],
+      "four_time_width": 1.0913460972122868e-05,
+      "ground_node_intervals": [
+        [
+          0.7046854481889514,
+          0.7046891774378262
+        ],
+        [
+          0.6312812204131354,
+          0.6312847691067804
+        ]
+      ],
+      "q_upper_at_t5": 0.05,
+      "rayleigh_bounds": [
+        {
+          "baseline_lower": 0.696092727775945,
+          "denominator_interval": [
+            0.1143354508704707,
+            0.1143357908455703
+          ],
+          "numerator_interval": [
+            0.0805707680160489,
+            0.08057113248243422
+          ],
+          "radius": 2,
+          "rayleigh_lower": 0.7046854481889514,
+          "status": "APPLIED_INTERVAL_RAYLEIGH_LOWER_BOUND",
+          "vector": [
+            0.34993774911115555,
+            -1.0
+          ]
+        },
+        {
+          "baseline_lower": 0.6236445983690384,
+          "denominator_interval": [
+            0.10874531983587392,
+            0.10874563329748449
+          ],
+          "numerator_interval": [
+            0.06864907610263529,
+            0.06864940565616727
+          ],
+          "radius": 3,
+          "rayleigh_lower": 0.6312812204131354,
+          "status": "APPLIED_INTERVAL_RAYLEIGH_LOWER_BOUND",
+          "vector": [
+            0.2836540264997743,
+            -1.0
+          ]
+        }
+      ],
+      "status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL",
+      "three_time_force_interval": [
+        0.09772582217743674,
+        0.12217617031161755
+      ],
+      "three_time_ground_node_intervals": [
+        [
+          0.696092727775945,
+          0.7046891774378262
+        ],
+        [
+          0.6236445983690384,
+          0.6312847691067804
+        ]
+      ],
+      "three_time_width": 0.024450348134180816
+    },
+    {
+      "contains_two_state_truth": true,
+      "four_time_force_interval": [
+        0.0991908153043982,
+        0.11988646318962161
+      ],
+      "four_time_width": 0.020695647885223406,
+      "ground_node_intervals": [
+        [
+          0.7046854481889514,
+          0.7116867812426542
+        ],
+        [
+          0.6312812204131354,
+          0.638141927283079
+        ]
+      ],
+      "q_upper_at_t5": 0.1,
+      "rayleigh_bounds": [
+        {
+          "baseline_lower": 0.696092727775945,
+          "denominator_interval": [
+            0.1143354508704707,
+            0.1143357908455703
+          ],
+          "numerator_interval": [
+            0.0805707680160489,
+            0.08057113248243422
+          ],
+          "radius": 2,
+          "rayleigh_lower": 0.7046854481889514,
+          "status": "APPLIED_INTERVAL_RAYLEIGH_LOWER_BOUND",
+          "vector": [
+            0.34993774911115555,
+            -1.0
+          ]
+        },
+        {
+          "baseline_lower": 0.6236445983690384,
+          "denominator_interval": [
+            0.10874531983587392,
+            0.10874563329748449
+          ],
+          "numerator_interval": [
+            0.06864907610263529,
+            0.06864940565616727
+          ],
+          "radius": 3,
+          "rayleigh_lower": 0.6312812204131354,
+          "status": "APPLIED_INTERVAL_RAYLEIGH_LOWER_BOUND",
+          "vector": [
+            0.2836540264997743,
+            -1.0
+          ]
+        }
+      ],
+      "status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL",
+      "three_time_force_interval": [
+        0.08692216586173972,
+        0.13205724842017183
+      ],
+      "three_time_ground_node_intervals": [
+        [
+          0.696092727775945,
+          0.7116867812426542
+        ],
+        [
+          0.6236445983690384,
+          0.638141927283079
+        ]
+      ],
+      "three_time_width": 0.04513508255843211
+    },
+    {
+      "contains_two_state_truth": true,
+      "four_time_force_interval": [
+        0.07809441357715967,
+        0.1392074266525827
+      ],
+      "four_time_width": 0.06111301307542304,
+      "ground_node_intervals": [
+        [
+          0.7046854481889514,
+          0.7255709514020201
+        ],
+        [
+          0.6312812204131354,
+          0.6517474347660446
+        ]
+      ],
+      "q_upper_at_t5": 0.25,
+      "rayleigh_bounds": [
+        {
+          "baseline_lower": 0.696092727775945,
+          "denominator_interval": [
+            0.1143354508704707,
+            0.1143357908455703
+          ],
+          "numerator_interval": [
+            0.0805707680160489,
+            0.08057113248243422
+          ],
+          "radius": 2,
+          "rayleigh_lower": 0.7046854481889514,
+          "status": "APPLIED_INTERVAL_RAYLEIGH_LOWER_BOUND",
+          "vector": [
+            0.34993774911115555,
+            -1.0
+          ]
+        },
+        {
+          "baseline_lower": 0.6236445983690384,
+          "denominator_interval": [
+            0.10874531983587392,
+            0.10874563329748449
+          ],
+          "numerator_interval": [
+            0.06864907610263529,
+            0.06864940565616727
+          ],
+          "radius": 3,
+          "rayleigh_lower": 0.6312812204131354,
+          "status": "APPLIED_INTERVAL_RAYLEIGH_LOWER_BOUND",
+          "vector": [
+            0.2836540264997743,
+            -1.0
+          ]
+        }
+      ],
+      "status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL",
+      "three_time_force_interval": [
+        0.06582576413450118,
+        0.1513782118831329
+      ],
+      "three_time_ground_node_intervals": [
+        [
+          0.696092727775945,
+          0.7255709514020201
+        ],
+        [
+          0.6236445983690384,
+          0.6517474347660446
+        ]
+      ],
+      "three_time_width": 0.08555244774863173
+    },
+    {
+      "contains_two_state_truth": true,
+      "four_time_force_interval": [
+        0.022851762323989052,
+        0.18996053453405856
+      ],
+      "four_time_width": 0.1671087722100695,
+      "ground_node_intervals": [
+        [
+          0.7046854481889514,
+          0.763346435375943
+        ],
+        [
+          0.6312812204131354,
+          0.6887647446938662
+        ]
+      ],
+      "q_upper_at_t5": 1.0,
+      "rayleigh_bounds": [
+        {
+          "baseline_lower": 0.696092727775945,
+          "denominator_interval": [
+            0.1143354508704707,
+            0.1143357908455703
+          ],
+          "numerator_interval": [
+            0.0805707680160489,
+            0.08057113248243422
+          ],
+          "radius": 2,
+          "rayleigh_lower": 0.7046854481889514,
+          "status": "APPLIED_INTERVAL_RAYLEIGH_LOWER_BOUND",
+          "vector": [
+            0.34993774911115555,
+            -1.0
+          ]
+        },
+        {
+          "baseline_lower": 0.6236445983690384,
+          "denominator_interval": [
+            0.10874531983587392,
+            0.10874563329748449
+          ],
+          "numerator_interval": [
+            0.06864907610263529,
+            0.06864940565616727
+          ],
+          "radius": 3,
+          "rayleigh_lower": 0.6312812204131354,
+          "status": "APPLIED_INTERVAL_RAYLEIGH_LOWER_BOUND",
+          "vector": [
+            0.2836540264997743,
+            -1.0
+          ]
+        }
+      ],
+      "status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL",
+      "three_time_force_interval": [
+        0.010583112881330568,
+        0.20213131976460877
+      ],
+      "three_time_ground_node_intervals": [
+        [
+          0.696092727775945,
+          0.763346435375943
+        ],
+        [
+          0.6236445983690384,
+          0.6887647446938662
+        ]
+      ],
+      "three_time_width": 0.1915482068832782
+    },
+    {
+      "contains_two_state_truth": true,
+      "four_time_force_interval": [
+        -0.07924351021003441,
+        0.28433697706606703
+      ],
+      "four_time_width": 0.3635804872761014,
+      "ground_node_intervals": [
+        [
+          0.7046854481889514,
+          0.838897403323789
+        ],
+        [
+          0.6312812204131354,
+          0.7627993645495094
+        ]
+      ],
+      "q_upper_at_t5": 4.0,
+      "rayleigh_bounds": [
+        {
+          "baseline_lower": 0.696092727775945,
+          "denominator_interval": [
+            0.1143354508704707,
+            0.1143357908455703
+          ],
+          "numerator_interval": [
+            0.0805707680160489,
+            0.08057113248243422
+          ],
+          "radius": 2,
+          "rayleigh_lower": 0.7046854481889514,
+          "status": "APPLIED_INTERVAL_RAYLEIGH_LOWER_BOUND",
+          "vector": [
+            0.34993774911115555,
+            -1.0
+          ]
+        },
+        {
+          "baseline_lower": 0.6236445983690384,
+          "denominator_interval": [
+            0.10874531983587392,
+            0.10874563329748449
+          ],
+          "numerator_interval": [
+            0.06864907610263529,
+            0.06864940565616727
+          ],
+          "radius": 3,
+          "rayleigh_lower": 0.6312812204131354,
+          "status": "APPLIED_INTERVAL_RAYLEIGH_LOWER_BOUND",
+          "vector": [
+            0.2836540264997743,
+            -1.0
+          ]
+        }
+      ],
+      "status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL",
+      "three_time_force_interval": [
+        -0.0915121596526929,
+        0.29650776229661724
+      ],
+      "three_time_ground_node_intervals": [
+        [
+          0.696092727775945,
+          0.838897403323789
+        ],
+        [
+          0.6236445983690384,
+          0.7627993645495094
+        ]
+      ],
+      "three_time_width": 0.3880199219493101
+    },
+    {
+      "contains_two_state_truth": true,
+      "four_time_force_interval": [
+        -0.2943039282799555,
+        0.4600038415353636
+      ],
+      "four_time_width": 0.7543077698153191,
+      "ground_node_intervals": [
+        [
+          0.7046854481889514,
+          1.0
+        ],
+        [
+          0.6312812204131354,
+          0.9458230102093705
+        ]
+      ],
+      "q_upper_at_t5": 20.0,
+      "rayleigh_bounds": [
+        {
+          "baseline_lower": 0.696092727775945,
+          "denominator_interval": [
+            0.1143354508704707,
+            0.1143357908455703
+          ],
+          "numerator_interval": [
+            0.0805707680160489,
+            0.08057113248243422
+          ],
+          "radius": 2,
+          "rayleigh_lower": 0.7046854481889514,
+          "status": "APPLIED_INTERVAL_RAYLEIGH_LOWER_BOUND",
+          "vector": [
+            0.34993774911115555,
+            -1.0
+          ]
+        },
+        {
+          "baseline_lower": 0.6236445983690384,
+          "denominator_interval": [
+            0.10874531983587392,
+            0.10874563329748449
+          ],
+          "numerator_interval": [
+            0.06864907610263529,
+            0.06864940565616727
+          ],
+          "radius": 3,
+          "rayleigh_lower": 0.6312812204131354,
+          "status": "APPLIED_INTERVAL_RAYLEIGH_LOWER_BOUND",
+          "vector": [
+            0.2836540264997743,
+            -1.0
+          ]
+        }
+      ],
+      "status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL",
+      "three_time_force_interval": [
+        -0.306572577722614,
+        0.4721746267659138
+      ],
+      "three_time_ground_node_intervals": [
+        [
+          0.696092727775945,
+          1.0
+        ],
+        [
+          0.6236445983690384,
+          0.9458230102093705
+        ]
+      ],
+      "three_time_width": 0.7787472044885277
+    }
+  ],
+  "schema": "wilson-f-four-time-moment-force-diagnostic-v1",
+  "status": "SYNTHETIC_METHOD_DIAGNOSTIC_ONLY",
+  "three_state_weak_overlap_control": {
+    "contains_truth": true,
+    "force_interval": [
+      -0.09707967875230418,
+      0.33389337688170545
+    ],
+    "q_upper_at_t5": [
+      4.0,
+      4.0
+    ],
+    "radius_fixtures": [
+      {
+        "C4_C5_C6_C7": [
+          2.077140080340749,
+          0.8688697172522257,
+          0.40175062864999905,
+          0.20322521577230102
+        ],
+        "excited_energies": [
+          0.8,
+          1.35
+        ],
+        "excited_to_ground_ratios_at_t5": [
+          3.0,
+          1.0
+        ],
+        "ground_energy": 0.35,
+        "m1_m2_m3": [
+          0.4183009732832703,
+          0.1934152792353287,
+          0.0978389554444313
+        ],
+        "radius": 2
+      },
+      {
+        "C4_C5_C6_C7": [
+          1.4862058444422335,
+          0.5012942186140188,
+          0.19288079068254585,
+          0.08386055683007564
+        ],
+        "excited_energies": [
+          1.01,
+          1.6099999999999999
+        ],
+        "excited_to_ground_ratios_at_t5": [
+          3.0,
+          1.0
+        ],
+        "ground_energy": 0.46,
+        "m1_m2_m3": [
+          0.33729797288083757,
+          0.12978067029129006,
+          0.0564259366518291
+        ],
+        "radius": 3
+      }
+    ],
+    "status": "CONDITIONAL_POSITIVE_SPECTRUM_FORCE_INTERVAL"
+  },
+  "two_state_fixture": {
+    "input_semantics": "deterministic +/- boxes around analytic synthetic C4..C7 ratios, not statistical intervals or matched-Nt-corrected data",
+    "q_true_at_t5": 0.05,
+    "radius_fixtures": [
+      {
+        "C4_C5_C6_C7": [
+          0.271426229131177,
+          0.1824626406229674,
+          0.12549693138424284,
+          0.08735757332128939
+        ],
+        "excited_energies": [
+          1.0499999999999998
+        ],
+        "excited_to_ground_ratios_at_t5": [
+          0.05
+        ],
+        "ground_energy": 0.35,
+        "m1_m2_m3": [
+          0.672236582319336,
+          0.4623611055790474,
+          0.32184646856317833
+        ],
+        "radius": 2
+      },
+      {
+        "C4_C5_C6_C7": [
+          0.1764901602048597,
+          0.1052717859089439,
+          0.06471370959534993,
+          0.04035839761760888
+        ],
+        "excited_energies": [
+          1.26
+        ],
+        "excited_to_ground_ratios_at_t5": [
+          0.05
+        ],
+        "ground_energy": 0.46,
+        "m1_m2_m3": [
+          0.5964739665188724,
+          0.366670354427884,
+          0.22867222496009498
+        ],
+        "radius": 3
+      }
+    ],
+    "ratio_box_half_width": 1e-07,
+    "true_force_R3_minus_R2": 0.11000000000000004
+  }
+}

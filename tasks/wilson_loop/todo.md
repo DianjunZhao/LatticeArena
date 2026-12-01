@@ -1834,3 +1834,23 @@ F0(Rmid=2.5) = U0(R=3)-U0(R=2)
 新增参数化负控覆盖文本 pilot、`2^53+1` pilot 与文本 `projected_second_moment_upper`。Wilson 所选 C/F lane 聚焦回归 `tests/test_wilson_c_lane_projection_taylor.py tests/test_wilson_lane_contract.py tests/test_wilson_f_lane_three_time_moment_force.py tests/test_wilson_f_lane_three_time_moment_force_interval.py tests/test_wilson_source_snapshot_reader.py` **43 passed**；随后 PR #6 全仓 `tests` **767 passed in 135.11 s**，本 helper `py_compile` 和 `git diff --check` 通过。该测试证明软件与输入转换拒绝行为，不证明 C/F 物理数据的来源、覆盖、谱条件或污染界。C 公式约定另由代码复核：`(W25,W26,W35,W36)` 权重 `(-,+,+,-)`；对 `W(R,T)=exp[-σRT−μ(R+T)]` 精确代入得 `χ(2,5)=σ>0`，常数边界项抵消。用现有 `creutz()` 对 `σ=.4, μ=.2` 的合成面积律数值计算返回 `.40000000000000036`，与预期差 `3.33e−16`；因此 C 继续是绝对有限-T `χ(2,5)`，不改成 F 的基态力。
 
 文字数据流：`raw pilot / four mean boxes -> shared strict numeric conversion -> exact shape + finite check -> SU(3) support/positivity -> projection/log-box intersection -> valid conditional interval; malformed or lossy input -> reject`。接下来只需将此修正纳入 PR #6 并做全仓 CPU 回归；production C 仍需获准 calibration transaction、独立 dependence/coverage/review，F 仍需 matched-`N_t=32` 的 GEVP/thermal/mixed 与正 reference-force / error-budget receipts。两 lane 保持 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-01 F-lane 四时刻 Hausdorff pencil 力界（合成 CPU）
+
+为了检验现有 `T=5,6,7` 正谱矩界是否还能在同一统计量内收紧，新增 [`f_lane_four_time_moment_force.py`](f_lane_four_time_moment_force.py) 与[图文报告](f_lane_four_time_moment_force_20261201_v1/README.md)。令同一正向谱 `C^f(T)=Σ A_n exp(−U_n T)`、`X=exp(−U_n)`，以 `T=4` 权重定义 `m_j=C(4+j)/C(4)=E[X^j]`。对任意固定 `z=(a,b)`，有
+
+```text
+0 <= E[(x0-X)(a+bX)^2] = zᵀ(x0 M0-M1)z
+M0=[[1,m1],[m1,m2]], M1=[[m1,m2],[m2,m3]], x0=exp(-U0)
+therefore x0 >= zᵀM1z/(zᵀM0z).
+```
+
+实现用 moment-box 中心只挑一个 Rayleigh 向量；**是否改进下界**由 `mpmath.iv` 在整个存储 binary64 dyadic 区间上包住分子与分母决定。分母区间不严格为正、向量不稳定或结果不比旧 `max(r,v/r)` 下界强时，保留旧三时刻界或 fail-closed；现有 `q_U(T=5)` 仍独立给出 `x0` 上界。随后逐半径传播 `−log(x0)` 并形成 `U0(R=3)-U0(R=2)` 区间，没有改动 primary joint fit 或 F estimand。
+
+![F-lane 三时刻与四时刻力界对比](f_lane_four_time_moment_force_20261201_v1/three_vs_four_time_force_bounds.png)
+
+在已存两态 toy 的 `q_U={.05,.1,.25,1,4,20}` 扫描里，新的区间宽度依次为 `1.09e−5, .02070, .06111, .16711, .36358, .75431`；旧三时刻宽度为 `.02445, .04514, .08555, .19155, .38802, .77875`。六档均覆盖输入的 `0.11` toy force；`q_U=.05` 下最明显的收紧来自两态有限矩数据使 Rayleigh quotient 接近最大节点。另一个总 `q_U=4` 的三态弱 overlap toy 也覆盖真值；精确单节点/秩一控制确认中心矩阵近秩亏时退回旧界；错时间 stencil 与无序矩控制均拒绝。合成分母=`10/8/0/2`，生产物理分母仍=`1/0/0/1`。
+
+定向 `tests/test_wilson_f_lane_four_time_moment_force.py` **5 passed**；报告保存了公式、完整 toy source/config、P/V/F/A、逐 `q_U` 区间、图和 SHA-256。文字流程：`同 estimator 的正向 C4…C7 -> 联合矩区间 -> 中心仅挑固定 z -> 全区间 Rayleigh 算术 -> max(旧下界,新下界) + q_U 上界 -> 两个 ground energies -> 绝对离散静态力 -> 与 primary fit 作描述性交叉检查`。
+
+这是理论约束的合成传播屏，不是统计 CI 或 coverage 证据；它假设四个时刻来自同一 estimator、同一正谱与 matched `N_t` 修正，并要求两半径 moments 和 `q_U` 在 F 的 frozen family alpha ledger 下共同覆盖。尚需真实 `N_t=16/32` 正向 raw matrices/IDs、热与 mixed 校正、独立谱/overlap receipt、正 reference-force 下界、精度预算和独立审阅。当前不能用此 toy 关闭 F gate：F=`GROUND_STATE_FORCE_UNCERTIFIED`，C/F=`NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。生产输入到位后，可将该界作为 primary nonlinear joint-fit 的独立描述性 cross-check；若矩阵近奇异或共同 coverage 不成立，则保留 abstain，不再扩相同 synthetic 网格。

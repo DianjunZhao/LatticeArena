@@ -1,0 +1,25 @@
+{
+  "assumptions_not_established": [
+    "positive transfer-matrix spectral weights and nonnegative energies for the production observable",
+    "matched Nt=16/32 thermal and mixed correction on the same estimator",
+    "joint coverage of all C4..C7 moment boxes and q_U at both radii",
+    "independent positive reference-force lower bound and frozen force error budget"
+  ],
+  "data_access": "No measurement files, sealed inputs, GPU or QUDA were read.",
+  "input_interpretation": "stored binary64 endpoints are exact dyadic values for mpmath.iv arithmetic",
+  "precision_dps": 80,
+  "schema": "wilson-f-four-time-moment-force-protocol-v1",
+  "source_hashes": {
+    "tasks/wilson_loop/f_lane_four_time_moment_force.py": "1e7554403510162377a4040a458375ebd1c1ea001cbe9009de98da6256ebd8ae",
+    "tasks/wilson_loop/f_lane_four_time_moment_force_diagnostic.py": "6a461e8e8a574d2c9b811968d8fae02d095a2e49fe3694a155a1f7082b0ae533",
+    "tasks/wilson_loop/f_lane_three_time_moment_force.py": "5f22bd04fa797ad746efc61e6c3180f92bae57a3b2c7ff857c476d5b7f5beef5",
+    "tasks/wilson_loop/f_lane_three_time_moment_force_diagnostic.py": "c2d53d6b530367cc71aa146b51f43efa5b227f1e4b575f22385d798040918e3e",
+    "tasks/wilson_loop/f_lane_three_time_moment_force_interval.py": "62efd48938ce7c404ccee7caa3c224d3569af1692ab78947d29f02e9566e7292",
+    "tests/test_wilson_f_lane_four_time_moment_force.py": "ca6ee3d12cd29ce0bf03299c79d287bfbe88f16d7ed8f57f1303d16558a7fee0"
+  },
+  "what_this_diagnostic_tests": [
+    "fixed-vector Rayleigh inequality on positive two-state and weak-overlap three-state toys",
+    "interval enclosure of the Rayleigh quotient over deterministic input boxes",
+    "safe fallback when centre moment matrix is rank deficient"
+  ]
+}
