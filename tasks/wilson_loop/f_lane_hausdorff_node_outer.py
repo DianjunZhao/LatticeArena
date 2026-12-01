@@ -1,10 +1,13 @@
 """Conservative ground-node outer projection from four positive moments.
 
-This helper uses the necessary degree-three Hausdorff PSD pencils and a
-T=5 excited-to-ground ratio upper bound. It prunes an (x, w) box only when
-outward interval arithmetic proves infeasibility. Singular range consistency
-is deliberately not used to prune, so the returned x projection is an outer
-set, not a sufficiency certificate or a production force interval.
+This helper uses the degree-three Hausdorff PSD pencils and a T=5
+excited-to-ground ratio upper bound. It prunes an (x, w) box only when outward
+interval arithmetic proves infeasibility. For an exact point with x>0, the
+theorem's range condition follows from 0 <= B <= xA: ker(A) is contained in
+ker(B), so Range(B) is contained in Range(A), including the required final
+column [nu2, nu3]. The interval box screen still does not prove that the
+coupled constraints have a common feasible point; its x projection is only an
+outer set, not a production force interval.
 """
 from __future__ import annotations
 
@@ -117,10 +120,14 @@ def ground_node_outer_projection(
     negative/positive in the wrong direction. Budget-exhausted boxes remain
     in the returned outer projection.
 
-    The result checks necessary Hausdorff conditions only. In particular,
-    singular Hankel pencils require the range/recursiveness condition from the
-    truncated moment theorem; that condition can shrink the true feasible set
-    but is not used here to exclude boxes.
+    For an exact point with x>0, 0 <= B <= x*A implies
+    ``range([nu2, nu3]) subset range(A)``: if z is in ker(A), then
+    ``z.T B z`` and ``z.T (x*A-B) z`` are nonnegative and sum to zero, so
+    ``B z=0``. This is the singular range condition in the odd truncated
+    Hausdorff theorem. However, passing interval tests means only that no
+    individual necessary condition has been proved to fail over the complete
+    box. It does not provide a joint feasible witness or a sufficient test for
+    every box point, so unresolved boxes remain in the returned outer set.
     """
     from mpmath.ctx_iv import MPIntervalContext
 
@@ -259,7 +266,10 @@ def ground_node_outer_projection(
             "x*A(nu)-B(nu) positive semidefinite principal minors",
             "m1 <= (1+q_U(T=5))*w*x",
         ],
-        "hausdorff_range_condition": "not used to prune; singular boxes are retained conservatively",
+        "hausdorff_range_condition": (
+            "for exact x>0 points, implied by 0<=B<=x*A; interval boxes still "
+            "need a joint feasibility certificate and remain outer when unresolved"
+        ),
         "arithmetic": "mpmath.iv outward interval tests over stored binary64 input endpoints",
         "interpretation": "only proven-infeasible boxes are removed; all possible and unresolved boxes remain in the outer set",
         "certified": False,

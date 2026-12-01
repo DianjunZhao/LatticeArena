@@ -2056,15 +2056,15 @@ A(nu) = [[nu0,nu1],[nu1,nu2]]
 B(nu) = [[nu1,nu2],[nu2,nu3]]
 ```
 
-余下激发态是支撑于 `[0,x]` 的正测度。对固定 `x,w`，三阶截断 Hausdorff 条件要求 `A⪰0`、`B⪰0`、`xA-B⪰0`；`A` 奇异时还须满足截断矩定理的 range/recursiveness 条件，不能只看主子式。若 `nu0=0`，单独处理零剩余测度（其余 `nu_j` 必须为零）。这里依照 [Curto–Fialkow (1991), Theorem 4.1（奇数阶截断 Hausdorff moment problem）](https://hjm.math.uzh.ch/v017n4/0603CURTO.pdf)：该定理给出区间支撑正测度存在性的条件，证明也明确列出 Hankel 矩阵、支撑 pencil 与奇异 range 条件。
+余下激发态是支撑于 `[0,x]` 的正测度。对固定 `x,w`，三阶截断 Hausdorff 定理要求 `A⪰0`、`B⪰0`、`xA-B⪰0`，并显式列出 `[nu2,nu3]^T∈Range(A)` 的 range 条件；见 [Curto–Fialkow (1991), Theorem 4.1（奇数阶截断 Hausdorff moment problem）](https://hjm.math.uzh.ch/v017n4/0603CURTO.pdf)。在本问题 `x>0` 下，若 `0⪯B⪯xA`，则对 `z∈ker(A)` 有 `0<=z^T B z<=x z^T A z=0`，由 `B⪰0` 得 `Bz=0`；因此 `ker(A)⊆ker(B)`、`Range(B)⊆Range(A)`，而 `[nu2,nu3]^T` 是 B 的最后一列，range 条件由两个 PSD pencil 自动蕴含。若 `nu0=0`，PSD 夹逼也强制 `nu1=nu2=nu3=0`，对应零剩余测度。真正的算法缺口不是另做秩亏 range 分支，而是区间盒中多项式约束的联合可行性认证。
 
-若现有 `q_U(T=5)` 定义为 T=5 的 excited/ground 比上界，则还要联合施加 `m_1 <= (1+q_U) w x`；`w` 必须为正，并按同一 T=4 normalization 定义。对固定 `x`，moment-box 变量和 `w` 进入 PSD pencils/该不等式是仿射约束，因此非奇异情形可形成小型 SDP feasibility screen；奇异边界需另作 rank/range 分支。要排除一个 `x` 区间，需对整个 joint moment confidence set 给出 directed infeasibility/dual certificate；在 `x` 轴做分支定界时，所有未排除与秩不明单元都应继续进入 ground-node outer interval。
+若现有 `q_U(T=5)` 定义为 T=5 的 excited/ground 比上界，则还要联合施加 `m_1 <= (1+q_U) w x`；`w` 必须为正，并按同一 T=4 normalization 定义。对固定 `x`，moment-box 变量和 `w` 进入 PSD pencils/该不等式是仿射约束，可形成小型 SDP feasibility screen。对 exact `x>0` 点，range 条件由 PSD sandwich 推出，无需单独秩亏分支；对有宽度的 joint moment/`(x,w)` box，逐项 interval pass 仍不证明共同可行。要排除一个 `x` 区间，需对整个 joint moment confidence set 给出 directed infeasibility/dual certificate；所有未排除盒继续进入 ground-node outer interval。
 
 #### CPU 方法已实现：必要条件的区间分支定界外包
 
-新增 [`f_lane_hausdorff_node_outer.py`](f_lane_hausdorff_node_outer.py)，对 `(x,w)` 盒使用 `mpmath.iv` 向外区间算术。只在某个 `A`、`B`、`xA-B` 的对角元/行列式被证明严格为负，或 `m1-(1+q_U)wx` 被证明严格为正时，才排除整个盒。由 `w<=1` 推出的 `x>=m1_lower/(1+q_U)` 作为安全初始下界。盒预算耗尽时，所有未检查盒都并入 `outer_x_intervals`；输出另报 `budget_exhausted`、已检查数和 terminal-box 分母。奇异 range/recursiveness 条件仍不用于剪枝，所以即使输出集合窄，也只表示**条件外包**，不能声称矩表示存在或物理静态力已认证。
+新增 [`f_lane_hausdorff_node_outer.py`](f_lane_hausdorff_node_outer.py)，对 `(x,w)` 盒使用 `mpmath.iv` 向外区间算术。只在某个 `A`、`B`、`xA-B` 的对角元/行列式被证明严格为负，或 `m1-(1+q_U)wx` 被证明严格为正时，才排除整个盒。由 `w<=1` 推出的 `x>=m1_lower/(1+q_U)` 作为安全初始下界。盒预算耗尽时，所有未检查盒都并入 `outer_x_intervals`；输出另报 `budget_exhausted`、已检查数和 terminal-box 分母。range 条件对每个 exact `x>0` 可由 `0⪯B⪯xA` 推出，但逐项区间判定不能证明这些多项式约束在某个共同 `(x,w,m)` 点上同时可行；因此该结果仍只是**外包**，不能声称找到矩表示或物理静态力已认证。
 
-定向测试 [`test_wilson_f_lane_hausdorff_node_outer.py`](../../tests/test_wilson_f_lane_hausdorff_node_outer.py) 为 **8 passed**；再用固定 seed `20261202`、40 组 2–5 点正谱混合做了外包保留 smoke，40/40 的最大节点都留在输出区间。该 smoke 只检查已知合成见证的包含性，不是覆盖率或一般性证明。PR #6 当前全仓 `python -m pytest -q tests` 为 **881 passed in 177.46 s**；另 `py_compile` 与 `git diff --check` 通过。文字诊断如下：
+定向测试 [`test_wilson_f_lane_hausdorff_node_outer.py`](../../tests/test_wilson_f_lane_hausdorff_node_outer.py) 为 **8 passed**；再用固定 seed `20261202`、40 组 2–5 点正谱混合做了外包保留 smoke，40/40 的最大节点都留在输出区间。该 smoke 只检查已知合成见证的包含性，不是覆盖率或一般性证明。PR #6 当前全仓 `python -m pytest -q tests` 为 **881 passed in 176.03 s**；另 `py_compile` 与 `git diff --check` 通过。文字诊断如下：
 
 ```text
 输入：C4..C7/C4 的 joint outward moment box + q_U(T=5)
@@ -2079,14 +2079,14 @@ B(nu) = [[nu1,nu2],[nu2,nu3]]
 
 #### 仍未闭合的理论与生产门
 
-这个 helper 只加速“安全排除”搜索，不是完整 Hausdorff 可行性判定。进一步收紧需要：对非奇异 `(x,w)` 候选加入经验证的 SDP/对偶不可行证书；对秩亏边界实现并测试 range/recursiveness 条件；对每个被排除的整个 joint moment confidence set 证明 uniform infeasibility，不能只测中心值。完整闭合前，所有 rank 不明与数值未决盒继续进入外包。
+这个 helper 只做“安全排除”，不做完整 Hausdorff 联合可行性判定。进一步收紧应对同一 `(x,w)` 与 joint moment box 加入经验证的 SDP/对偶不可行证书，或实现能覆盖输入盒的 interval feasibility contractor；对每个排除区间必须证明整个 joint moment confidence set uniform infeasibility，不能只测中心值。PSD sandwich 已覆盖 exact-point range 条件；秩接近奇异的数值不确定盒依旧不确定，应继续进入外包。
 
 可审计流程：
 
 ```text
 同 source 的 C4..C7 joint outward moment box + q_U(T=5) receipt
   -> 选候选 x 区间、w>0 -> residual moments nu0..nu3
-  -> Hausdorff PSD pencils + singular range condition + q_U inequality
+  -> Hausdorff PSD pencils (imply exact-point range for x>0) + q_U inequality
   -> directed dual/interval infeasibility 才排除 x；未决 x 保留
   -> R=2,3 分别得 ground-node sets -> U0=-log(x) -> 离散 force outer interval
   -> 共同 alpha / matched-Nt / 热态、mixed、归一化、依赖与污染账本 -> primary force gate

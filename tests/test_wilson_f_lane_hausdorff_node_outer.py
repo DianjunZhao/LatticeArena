@@ -33,7 +33,7 @@ def test_outer_projection_retains_known_feasible_ground_node():
     assert any(lo <= true_x <= hi for lo, hi in result["outer_x_intervals"])
     counts = result["terminal_box_denominator"]
     assert counts["planned"] == counts["valid"] + counts["failed"] + counts["abstained"]
-    assert result["hausdorff_range_condition"].startswith("not used to prune")
+    assert "implied by 0<=B<=x*A" in result["hausdorff_range_condition"]
     assert result["certified"] is False
     assert result["physical_score"] is None
 
