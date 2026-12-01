@@ -1,0 +1,15 @@
+{
+  "README.md": "827446f40ed655b8f43f065aab48665bd9f628ec44832ba81322580321fb4759",
+  "leaf_boxes.csv": "0dd24564ae1d04497ab3e7a3286c72975fd26805ce98d91897b2374d256507d0",
+  "nodes.csv": "6d76962a8ef450388ba31352152567354dcf296c6331110ecef35bb170ffe3cd",
+  "protocol.json": "04b8e151902da12e7bb70eedfac9e7656c7f362156502e1841b638a9d2e7ef01",
+  "source_hashes.json": "19f9ce9450cd8d5de385fa89b941ef1a4004ba527e8667103889936b02878dd8",
+  "source_snapshot/comparison_diagnostic.py": "dfe77d45d9705ad74f8a2a0c9d5c718d17c3d37911eedb61467386faa93af983",
+  "source_snapshot/diagnostic.py": "e2139a7594683aa8b4161d7a6ec1eb3cc82f74c7cd288010831c1123d9af3339",
+  "source_snapshot/hotelling.py": "26fb319f166909684665bc6f911289d21535558fc8d4c1cc50a40889bd96326a",
+  "source_snapshot/interval_bound.py": "27d87433a77b07e545059cef0e81325b8fe034be1bf9e2df32dc616b215f05e5",
+  "source_snapshot/raw_reader.py": "2901d0e4c317e23136c8102807cbd59145b9340a29d5a51fd6a64ba294189651",
+  "source_snapshot/tests.py": "3ef3f7795e25dbfa54b72372b2fae825cb43bb421ce36a4d643321aa62657747",
+  "summary.json": "c256a60d15961a92f9c170fd88fd546a66779e98034b5568a241c2b89c1d8bad",
+  "taylor_bnb_coverage.png": "4bef8948e2c0cd20128413186210776ce4f0583e7bf646a19dd75f78d9f813c0"
+}
