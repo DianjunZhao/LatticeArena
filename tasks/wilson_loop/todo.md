@@ -1878,3 +1878,11 @@ C-focused、lane contract、snapshot reader 和 evidence adapter 合计 **101 pa
 文字诊断：`TIFR 当前公开列表 -> 只显示 N_f=2, N_t=4 staggered -> 与 quenched Wilson 16^3×16/32 不匹配 -> 没有 raw bytes/manifest/IDs/checksums -> 不进入 C/F measurement -> source gate 仍 P/V/F/A=1/0/0/1`。这只描述该页面所列出的配置；不证明该组没有未列出的其他数据。本次没有下载数据或发起外部联系，故没有产生 source receipt。
 
 此检查排除的是“把该公开列表直接当作目标输入”这一执行路径；它没有解决数据获取。若后续存在获准的申请回复或其他 exact-match package，先记录 owner/source、action/β、`N_s×N_t`、BC、ordered configuration IDs、raw-byte checksums 和数据授权，再核验 reader 与 estimator。任何字段不符或文件仍不可得时，保留 C finite-`T` Creutz 与 F ground-state static force 两条 lane 的 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed；不以 `N_f=2,N_t=4` 数据或论文均值替代目标 ensemble。
+
+### 2026-12-01 JLDG/ILDG live facet 查询：公开目录无目标 quenched ensemble
+
+从官方 [JLDG catalog 页面](https://www.jldg.org/ildg-data/index.html)进入其 [QCDml Faceted Navigation](https://www.jldg.org/facetnavi/)，按该页面脚本调用的 live `getfacet.php` / `getensemble.php` 做只读查询。完整 POST filters 和原始 JSON responses 保存在[审计报告](jldg_quenched_catalog_audit_20261201_v1/README.md)及 [`responses.json`](jldg_quenched_catalog_audit_20261201_v1/responses.json)，每项产物另有 SHA-256 清单。
+
+`rgrid=ldg` 返回 247 个 ensemble；`numberOfFlavours` 只有 `2:85, 2+1:104, 2+2:58`，没有 `0`，exact `numberOfFlavours=0` 查询返回 0 个 ensemble。`size` facet 有 `16/16/16/32` 的 41 项，没有 `16/16/16/16`。再限制到 `size=16/16/16/32` 与 `gluon=plaquetteGluonAction`，beta facets 只有 `2.1, 2.10, 5.2, 5.25, 5.29, 7.2`；追加精确 `beta=6.0` 或 `6.00` 均返回 0。图文数据流为：`ILDG catalog -> flavor facets have no Nf=0 -> target 16^3×16 absent -> 16^3×32 + plaquette has no beta=6.0 -> no matching public metadata -> C/F source gate abstains`。
+
+因此当前 **公开 ILDG facet catalog** 不是目标 quenched Wilson source；这不排除 catalog 之外未公开、申请制或私有数据。本轮仅查 ensemble metadata，没有下载 gauge bytes 或 measurements，也未改变 C/F 生产分母 `1/0/0/1`。后续若 exact-match package 出现，仍需独立验证 owner/source、action/β、geometry/BC、ordered configuration IDs、byte checksums、reader hash、授权，以及 lane-specific estimator、覆盖与 contamination receipts；否则维持 C finite-`T` Creutz、F ground-state static force 分轨并保持 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
