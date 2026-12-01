@@ -1,0 +1,192 @@
+{
+  "algorithm": {
+    "candidate": "np.roll spatial staples + Hermitian eigh exponential",
+    "comparison_tolerance": 5e-12,
+    "planned_link_step_comparisons": 122880,
+    "reference": "nested-coordinate staple paths + scipy.linalg.expm",
+    "repository_scipy_pin": "1.18.1",
+    "rho": 0.1,
+    "scipy_runtime": "1.18.0",
+    "steps": 5,
+    "updated_spatial_links_per_step": 24576
+  },
+  "classification": "PUBLIC_SELECTED_CONFIGURATION_CPU_CROSSCHECK_ONLY",
+  "denominators": {
+    "link_step_comparisons_planned_valid_failed_abstained": [
+      122880,
+      122880,
+      0,
+      0
+    ],
+    "production_source_or_kernel_authorization": [
+      1,
+      0,
+      0,
+      1
+    ],
+    "step_comparisons_planned_valid_failed_abstained": [
+      5,
+      5,
+      0,
+      0
+    ]
+  },
+  "input_stored_link_residual": {
+    "determinant_su3_certified": false,
+    "epsilon_binary64_upper": 3.113436260207099e-08,
+    "epsilon_upper_fraction": "97716780759808978090858546999856258501150349199875/3138550867693340381917894711603833208051177722232017256448",
+    "planned_valid_failed_abstained": [
+      24576,
+      24576,
+      0,
+      0
+    ]
+  },
+  "limits": [
+    "Q0 is a topology-selected public quenched gauge-only development fixture, not the ordered target Markov chain",
+    "agreement with an independent mathematical reference does not establish equivalence to the production exporter or production stout kernel",
+    "two neighboring time slices are spatially updated independently and do not count as independent samples",
+    "measured Gram and determinant residuals inherit input stored-link imperfections; this diagnostic does not assert exact SU(3) provenance",
+    "no ensemble estimator, MBB coverage, precision gate, F spectral/thermal/mixed contamination, or physical score is produced"
+  ],
+  "schema": "wilson-public-q0-spatial-stout-expm-crosscheck-v1",
+  "selection": {
+    "configuration": "LATTICE2025 Q0 / configuration 282 / Q=0",
+    "gauge_only": true,
+    "selected_times": [
+      10,
+      11
+    ],
+    "shape_xyzt": [
+      16,
+      16,
+      16,
+      2
+    ],
+    "tensor_axes": "U[direction,x,y,z,t,color,color]",
+    "time_slices_are_not_independent_samples": true,
+    "topology_selected": true
+  },
+  "source": {
+    "configuration_id": 282,
+    "dtype": "little-endian complex128",
+    "github_git_blob_sha1": "dc5778fa09672311ec52d11af0b6e66b3b36c29f",
+    "input_bytes": 75498627,
+    "input_path": "data/wilson/lattice2025_16c32/Q0.pt",
+    "input_sha256": "de765fdf1cd7cfe310f5ac1c82a18da98606ce0f4170b1b142378e2ceb0c1bc9",
+    "label": "Q0",
+    "tensor_payload_sha256": "71a0aa76d2b8a482c57b8caabf2be9e1b40854623c15d86da25ccfdd8c0fe3c3",
+    "tensor_shape": [
+      4,
+      16,
+      16,
+      16,
+      32,
+      3,
+      3
+    ],
+    "tensor_strides": [
+      1179648,
+      73728,
+      4608,
+      288,
+      9,
+      3,
+      1
+    ],
+    "topological_charge": 0,
+    "torch_pickle_executed": false,
+    "zip_crc_check": "passed"
+  },
+  "status": "PASS_IMPLEMENTATION_CROSSCHECK_NOT_PHYSICS",
+  "status_boundary": {
+    "C_estimand": "finite-T Creutz",
+    "F": "GROUND_STATE_FORCE_UNCERTIFIED",
+    "F_estimand": "ground-state static force",
+    "physical_score": null,
+    "sealed_data_access": "none",
+    "task": "NOT_READY/UNCERTIFIED"
+  },
+  "steps": [
+    {
+      "abstained": 0,
+      "failed": 0,
+      "max_determinant_residual_candidate": 1.5629110175116722e-08,
+      "max_determinant_residual_reference": 1.5629110179511897e-08,
+      "max_gram_residual_candidate": 3.1134362666436353e-08,
+      "max_gram_residual_reference": 3.1134362705704755e-08,
+      "max_link_frobenius_difference": 2.588570157927359e-15,
+      "max_matrix_entry_difference": 2.0471501066083613e-15,
+      "max_temporal_change_candidate": 0.0,
+      "max_temporal_change_reference": 0.0,
+      "pass_comparison_tolerance": true,
+      "planned": 1,
+      "step": 1,
+      "valid": 1
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "max_determinant_residual_candidate": 1.5629109078468112e-08,
+      "max_determinant_residual_reference": 1.5629110372468123e-08,
+      "max_gram_residual_candidate": 3.1134362729228196e-08,
+      "max_gram_residual_reference": 3.1134362537575074e-08,
+      "max_link_frobenius_difference": 3.6455353145310125e-15,
+      "max_matrix_entry_difference": 2.677370212168891e-15,
+      "max_temporal_change_candidate": 0.0,
+      "max_temporal_change_reference": 0.0,
+      "pass_comparison_tolerance": true,
+      "planned": 1,
+      "step": 2,
+      "valid": 1
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "max_determinant_residual_candidate": 1.5629109512812764e-08,
+      "max_determinant_residual_reference": 1.5629110399786226e-08,
+      "max_gram_residual_candidate": 3.1134362849230404e-08,
+      "max_gram_residual_reference": 3.113436253142382e-08,
+      "max_link_frobenius_difference": 4.5548963024323065e-15,
+      "max_matrix_entry_difference": 3.2652638748082427e-15,
+      "max_temporal_change_candidate": 0.0,
+      "max_temporal_change_reference": 0.0,
+      "pass_comparison_tolerance": true,
+      "planned": 1,
+      "step": 3,
+      "valid": 1
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "max_determinant_residual_candidate": 1.5629110181183424e-08,
+      "max_determinant_residual_reference": 1.5629109955349713e-08,
+      "max_gram_residual_candidate": 3.113436368645541e-08,
+      "max_gram_residual_reference": 3.113436244380849e-08,
+      "max_link_frobenius_difference": 5.814297287195224e-15,
+      "max_matrix_entry_difference": 3.5287806177814612e-15,
+      "max_temporal_change_candidate": 0.0,
+      "max_temporal_change_reference": 0.0,
+      "pass_comparison_tolerance": true,
+      "planned": 1,
+      "step": 4,
+      "valid": 1
+    },
+    {
+      "abstained": 0,
+      "failed": 0,
+      "max_determinant_residual_candidate": 1.5629110412794753e-08,
+      "max_determinant_residual_reference": 1.562910974154909e-08,
+      "max_gram_residual_candidate": 3.1134363589047404e-08,
+      "max_gram_residual_reference": 3.113436233816262e-08,
+      "max_link_frobenius_difference": 6.049490908110696e-15,
+      "max_matrix_entry_difference": 4.3920512659784106e-15,
+      "max_temporal_change_candidate": 0.0,
+      "max_temporal_change_reference": 0.0,
+      "pass_comparison_tolerance": true,
+      "planned": 1,
+      "step": 5,
+      "valid": 1
+    }
+  ]
+}

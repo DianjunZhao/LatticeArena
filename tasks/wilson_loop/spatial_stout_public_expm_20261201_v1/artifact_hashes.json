@@ -1,0 +1,14 @@
+{
+  "README.md": "a93c128d39b9aa232d1bf4d1e8478ac1ecc160f60bc30f9e1ece1127be4bc24d",
+  "protocol.json": "5a38582f37792358ef9801cafaa8f33899e2b7b30d7caf606f78133559acd9fd",
+  "public_q0_expm_crosscheck.png": "ba374d9894dea294fc8ad01d7386f046b62e55684b431029297f7a58345cac95",
+  "source_hashes.json": "2d4fd4b0d5e54b7069e81bea1f7c27a3d5ad80381e039388d09b821d3e7791ba",
+  "source_snapshot/candidate.py": "7ee95e69f95da4c642d5d39a7cfd6bca0b7b21048ae20468f544d55ccf5ec414",
+  "source_snapshot/coordinate_expm_reference.py": "1dbb4918a54c93495b077f16d02382704a645693a750bdac2756ab9c49cff58b",
+  "source_snapshot/diagnostic.py": "aad7f7f9c73094ebed705ffff906cb3ac3f786ecc82791b2e4f300b7ad5d4474",
+  "source_snapshot/lane_contract.json": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+  "source_snapshot/public_reader.py": "c904fbe7d40fbbd7af6baa305b648b56d5504ab022b50175bc5b876f03dea838",
+  "source_snapshot/residual_certificate.py": "5c827cbfb6eb12b512e9fb93d248c2341dc41f0dd9b73eaba06105a447db9f1a",
+  "step_diagnostics.csv": "b335bdb38af7c8bed4015e996e91c86b03502279a018aba72ee76b84d9c65e33",
+  "summary.json": "e5c9765801fd553e75c9944ea85acdbcb05546d40cc834035a235ccd3aa7cf2a"
+}

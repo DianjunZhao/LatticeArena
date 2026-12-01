@@ -1,0 +1,8 @@
+{
+  "tasks/optimize_gaussian/d11_spectral_fraction_certificate.py": "5c827cbfb6eb12b512e9fb93d248c2341dc41f0dd9b73eaba06105a447db9f1a",
+  "tasks/wilson_loop/lane_contract_v2.json": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+  "tasks/wilson_loop/public_selected_config_audit.py": "c904fbe7d40fbbd7af6baa305b648b56d5504ab022b50175bc5b876f03dea838",
+  "tasks/wilson_loop/spatial_stout_cpu.py": "7ee95e69f95da4c642d5d39a7cfd6bca0b7b21048ae20468f544d55ccf5ec414",
+  "tasks/wilson_loop/spatial_stout_expm_reference_diagnostic.py": "1dbb4918a54c93495b077f16d02382704a645693a750bdac2756ab9c49cff58b",
+  "tasks/wilson_loop/spatial_stout_public_expm_diagnostic.py": "aad7f7f9c73094ebed705ffff906cb3ac3f786ecc82791b2e4f300b7ad5d4474"
+}

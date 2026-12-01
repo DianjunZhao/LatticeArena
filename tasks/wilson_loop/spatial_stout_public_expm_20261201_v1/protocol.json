@@ -1,0 +1,22 @@
+{
+  "boundary": "periodic spatial shifts as implemented by candidate; time slices are not shifted",
+  "candidate": "tasks/wilson_loop/spatial_stout_cpu.py",
+  "production_inference": "forbidden by evidence class",
+  "reference": "explicit_expm_step in tasks/wilson_loop/spatial_stout_expm_reference_diagnostic.py",
+  "rho": 0.1,
+  "selected_times": [
+    10,
+    11
+  ],
+  "shape_xyzt": [
+    16,
+    16,
+    16,
+    2
+  ],
+  "source_axes_to_candidate_axes": "already (direction,x,y,z,t,color,color); no permutation",
+  "source_path": "data/wilson/lattice2025_16c32/Q0.pt",
+  "source_sha256": "de765fdf1cd7cfe310f5ac1c82a18da98606ce0f4170b1b142378e2ceb0c1bc9",
+  "steps": 5,
+  "tolerance": 5e-12
+}
