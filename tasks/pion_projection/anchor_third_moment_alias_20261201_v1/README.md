@@ -14,7 +14,7 @@ For ground node `x0=cosh(m_ground)` and any fixed `z=(a,b)`, positivity gives
 
 ![Added third-moment sensitivity for the known alias pair](third_moment_alias_sensitivity.png)
 
-For the saved alias pair, `m1` and `m2` match to floating precision, while `m3` differs by `0.0039312691` and `h3` differs by `0.015725076`. Symmetric `m3` boxes remain disjoint only while each deterministic half-width is below `0.0019656346`. The exact `lambda_min` mass ceilings are `0.6576` and `0.6900`, far above the actual ground masses `0.15` and `0.45`. Thus the added moment can distinguish this constructed pair under a sufficiently narrow box, but this screen does not solve general ground-mass identification.
+For the saved alias pair, `m1` and `m2` match to floating precision, while `m3` differs by `0.0039312691` and `h3` differs by `0.015725076`. Symmetric `m3` boxes remain disjoint only while each deterministic half-width is below `0.0019656346`. The ordinary binary64 generalized-eigenvalue diagnostic maps to mass values `0.6576` and `0.6900`, far above the actual ground masses `0.15` and `0.45`. These values have no outward error enclosure and must not be read as certified ceilings. Thus the added moment can distinguish this constructed pair under a sufficiently narrow box, but this screen does not solve general ground-mass identification.
 
 Text flow: `same positive PP spectrum -> candidate-independent C1..C7 mean box -> compute m1,m2,m3 -> test higher-moment alias separation and conditional mass ceiling -> propagate an identified set only if joint coverage and target bridge are separately certified`. `C1/C7` tail noise, thermal corrections and high-order moment coverage need their own budget. No production schema or score path is changed.
 

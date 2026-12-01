@@ -59,8 +59,8 @@ def _moment_rows() -> list[dict[str, Any]]:
             "h3_from_C1_C7": h3,
             "m3_from_h3_identity": m3_from_h3,
             "m3_identity_abs_error": abs(m3 - m3_from_h3),
-            "lambda_min_upper_on_ground_cosh": lambda_min,
-            "mass_upper_from_lambda_min": float(np.arccosh(lambda_min)),
+            "lambda_min_float64_diagnostic": lambda_min,
+            "mass_from_lambda_min_float64_diagnostic": float(np.arccosh(lambda_min)),
         })
     return rows
 
@@ -94,7 +94,7 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
 
     centers = [row["moments_m1_m2_m3"][2] for row in rows]
     masses = [row["ground_mass"] for row in rows]
-    upper = [row["mass_upper_from_lambda_min"] for row in rows]
+    upper = [row["mass_from_lambda_min_float64_diagnostic"] for row in rows]
     xloc = np.arange(2)
     axes[1].errorbar(xloc, centers, yerr=[np.full(2, 1.0e-3), np.full(2, 1.0e-3)],
                      fmt="o", capsize=4, color="#24588a", label=r"$m_3\pm 0.001$ (toy box)")
@@ -106,7 +106,7 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
     mass_axis.scatter(xloc, masses, marker="D", color="#bd4e2c", s=38,
                       label="known toy ground mass")
     mass_axis.scatter(xloc, upper, marker="v", color="#777777", s=48,
-                      label=r"$\lambda_{min}$ mass ceiling")
+                      label=r"float64 $\lambda_{min}$ diagnostic")
     mass_axis.set_ylabel(r"mass $a_t m_\pi$")
     handles1, labels1 = axes[1].get_legend_handles_labels()
     handles2, labels2 = mass_axis.get_legend_handles_labels()
@@ -128,6 +128,7 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
             "m3": "(h3+3*m1)/4 = E[X^3]",
             "ground_cosh_bound": "for fixed z, E[(X-x0)(a+bX)^2]>=0, so x0<=z^T M1 z/(z^T M0 z); the minimum generalized eigenvalue is a tight-pencil limit, not automatically a confidence bound",
             "moment_matrices": "M0=[[1,m1],[m1,m2]], M1=[[m1,m2],[m2,m3]]",
+            "numerical_method": "binary64 NumPy Cholesky/solve/eigvalsh and arccosh; diagnostic values only, no outward error enclosure or interval certification",
         },
         "known_alias_pair": rows,
         "comparison": {
@@ -144,7 +145,7 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
         },
         "limitations": [
             "The current four-feature alias was constructed to match C2,C3,C5,C6; adding C1/C7 can separate this one pair but does not prove injectivity over the admissible positive-spectral class.",
-            "The generalized-eigenvalue mass ceiling is loose for these multi-state examples and does not supply a positive ground-mass lower endpoint.",
+            "The generalized-eigenvalue mass value is loose for these multi-state examples, has no outward error enclosure and is not a numerically certified upper bound; it also supplies no positive ground-mass lower endpoint.",
             "C1 and C7 have no calibrated noise/thermal/systematic budget here; normalized m3 is a high-order moment sensitive to excited-state tails.",
             "No anchor-chain dependence, ground-weight floor, target bridge, common-bias C/R receipt, production reader, or sealed split was evaluated.",
         ],
@@ -158,7 +159,7 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
         "schema": "pion-anchor-third-moment-alias-protocol-v1",
         "source_hashes": {path: _sha(ROOT / path) for path in SOURCE_PATHS},
         "input_source": "the frozen synthetic two-spectrum alias generator; its output is a method fixture, not a measurement",
-        "numerical_note": "binary64 synthetic moment calculation; differences are many orders above ordinary rounding here, but no interval confidence or coverage claim is made",
+        "numerical_note": "binary64 synthetic moment calculation; generalized-eigenvalue and mass values are ordinary diagnostics without outward error enclosure; differences are many orders above ordinary rounding here, but no interval confidence or coverage claim is made",
         "independent_review": "not performed",
     }
     (out / "protocol.json").write_text(json.dumps(protocol, indent=2, sort_keys=True) + "\n",
@@ -179,7 +180,7 @@ For ground node `x0=cosh(m_ground)` and any fixed `z=(a,b)`, positivity gives
 
 ![Added third-moment sensitivity for the known alias pair](third_moment_alias_sensitivity.png)
 
-For the saved alias pair, `m1` and `m2` match to floating precision, while `m3` differs by `{m3_gap:.8g}` and `h3` differs by `{h3_gap:.8g}`. Symmetric `m3` boxes remain disjoint only while each deterministic half-width is below `{critical_halfwidth:.8g}`. The exact `lambda_min` mass ceilings are `{rows[0]['mass_upper_from_lambda_min']:.4f}` and `{rows[1]['mass_upper_from_lambda_min']:.4f}`, far above the actual ground masses `{rows[0]['ground_mass']:.2f}` and `{rows[1]['ground_mass']:.2f}`. Thus the added moment can distinguish this constructed pair under a sufficiently narrow box, but this screen does not solve general ground-mass identification.
+For the saved alias pair, `m1` and `m2` match to floating precision, while `m3` differs by `{m3_gap:.8g}` and `h3` differs by `{h3_gap:.8g}`. Symmetric `m3` boxes remain disjoint only while each deterministic half-width is below `{critical_halfwidth:.8g}`. The ordinary binary64 generalized-eigenvalue diagnostic maps to mass values `{rows[0]['mass_from_lambda_min_float64_diagnostic']:.4f}` and `{rows[1]['mass_from_lambda_min_float64_diagnostic']:.4f}`, far above the actual ground masses `{rows[0]['ground_mass']:.2f}` and `{rows[1]['ground_mass']:.2f}`. These values have no outward error enclosure and must not be read as certified ceilings. Thus the added moment can distinguish this constructed pair under a sufficiently narrow box, but this screen does not solve general ground-mass identification.
 
 Text flow: `same positive PP spectrum -> candidate-independent C1..C7 mean box -> compute m1,m2,m3 -> test higher-moment alias separation and conditional mass ceiling -> propagate an identified set only if joint coverage and target bridge are separately certified`. `C1/C7` tail noise, thermal corrections and high-order moment coverage need their own budget. No production schema or score path is changed.
 

@@ -27,10 +27,10 @@
       "ground_cosh": 1.0112711095766704,
       "ground_mass": 0.15,
       "h3_from_C1_C7": 9.37539218900355,
-      "lambda_min_upper_on_ground_cosh": 1.2241274222235394,
+      "lambda_min_float64_diagnostic": 1.2241274222235394,
       "m3_from_h3_identity": 3.440684386187601,
       "m3_identity_abs_error": 4.440892098500626e-16,
-      "mass_upper_from_lambda_min": 0.657605082252551,
+      "mass_from_lambda_min_float64_diagnostic": 0.657605082252551,
       "model_id": "ground_mass_0p15",
       "moments_m1_m2_m3": [
         1.462448451915618,
@@ -48,10 +48,10 @@
       "ground_cosh": 1.102970168555971,
       "ground_mass": 0.45,
       "h3_from_C1_C7": 9.39111726542622,
-      "lambda_min_upper_on_ground_cosh": 1.247640528069311,
+      "lambda_min_float64_diagnostic": 1.247640528069311,
       "m3_from_h3_identity": 3.4446156552932683,
       "m3_identity_abs_error": 1.3322676295501878e-15,
-      "mass_upper_from_lambda_min": 0.6899929321399946,
+      "mass_from_lambda_min_float64_diagnostic": 0.6899929321399946,
       "model_id": "ground_mass_0p45",
       "moments_m1_m2_m3": [
         1.462448451915618,
@@ -69,7 +69,7 @@
   ],
   "limitations": [
     "The current four-feature alias was constructed to match C2,C3,C5,C6; adding C1/C7 can separate this one pair but does not prove injectivity over the admissible positive-spectral class.",
-    "The generalized-eigenvalue mass ceiling is loose for these multi-state examples and does not supply a positive ground-mass lower endpoint.",
+    "The generalized-eigenvalue mass value is loose for these multi-state examples, has no outward error enclosure and is not a numerically certified upper bound; it also supplies no positive ground-mass lower endpoint.",
     "C1 and C7 have no calibrated noise/thermal/systematic budget here; normalized m3 is a high-order moment sensitive to excited-state tails.",
     "No anchor-chain dependence, ground-weight floor, target bridge, common-bias C/R receipt, production reader, or sealed split was evaluated."
   ],
@@ -80,6 +80,7 @@
     "m2": "(C_fold(2)+2*C_fold(4)+C_fold(6))/(4*C_fold(4)) = E[X^2]",
     "m3": "(h3+3*m1)/4 = E[X^3]",
     "moment_matrices": "M0=[[1,m1],[m1,m2]], M1=[[m1,m2],[m2,m3]]",
+    "numerical_method": "binary64 NumPy Cholesky/solve/eigvalsh and arccosh; diagnostic values only, no outward error enclosure or interval certification",
     "periodic_extent": 16,
     "spectral_variable": "X=cosh(E) under positive normalized t=4 folded-PP weights"
   },

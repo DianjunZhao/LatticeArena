@@ -21,13 +21,16 @@ def test_added_third_moment_separates_the_saved_alias_pair_conditionally():
     gap = abs(rows[0]["moments_m1_m2_m3"][2] - rows[1]["moments_m1_m2_m3"][2])
     assert gap > 0.0039
     assert all(row["m3_identity_abs_error"] < 1e-12 for row in rows)
-    assert all(row["ground_cosh"] <= row["lambda_min_upper_on_ground_cosh"] for row in rows)
+    assert all(row["lambda_min_float64_diagnostic"] > 1.0 for row in rows)
+    assert all(row["mass_from_lambda_min_float64_diagnostic"] > 0.0 for row in rows)
 
 
 def test_higher_moment_report_hashes_graph_and_physical_boundary(tmp_path):
     output = tmp_path / "third-moment-alias"
     summary = build(output)
     assert summary["status"] == "SYNTHETIC_ALIAS_SENSITIVITY_ONLY"
+    assert "no outward error enclosure" in summary["method"]["numerical_method"]
+    assert any("not a numerically certified upper bound" in item for item in summary["limitations"])
     assert summary["denominators"]["synthetic_spectra"] == {
         "planned": 2, "valid": 2, "failed": 0, "abstained": 0,
     }

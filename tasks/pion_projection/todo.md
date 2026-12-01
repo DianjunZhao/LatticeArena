@@ -1224,9 +1224,9 @@ m3 = (h3+3 m1)/4 = E[X³]
 
 对 ground node `x0=cosh(m_ground)`，有 `X≥x0`，故任意固定 `z=(a,b)` 满足 `E[(X−x0)(a+bX)²]≥0`。于是 `x0≤zᵀM1z/(zᵀM0z)`，其中 `M0=[[1,m1],[m1,m2]]`、`M1=[[m1,m2],[m2,m3]]`；精确矩阵时最小广义特征值给出该 2 阶多项式族的上界，最后以 `acosh` 转质量。它可收紧质量**上界**，并为 alias 检查提供新 feature；不会自动提供正的质量下界或有限样本覆盖。
 
-新增 [`anchor_third_moment_alias_diagnostic.py`](anchor_third_moment_alias_diagnostic.py) 与[图文报告](anchor_third_moment_alias_20261201_v1/README.md)，直接从既有冻结 alias 的正权重重算 moments：两谱的 `m1/m2` 仍分别只差浮点数值量级，而 `m3` 差 `0.00393127`、`h3` 差 `0.01572508`。若对两个模型各自的 normalized `m3` 只作确定性 `±ε` 包络，这一对区间在 `ε<0.00196563` 时不重叠；该门槛是 toy 间隔的一半，绝不是测量误差或置信区间。第三矩 pencil 给的精确质量上限约为 `0.6576` 与 `0.6900`，远高于真值 `0.15` 与 `0.45`，所以矩阵上界本身仍很松。图左给出可区分窗口随 `ε` 收缩至零的过程，图右同时显示第三矩分离与过松的质量上界。
+新增 [`anchor_third_moment_alias_diagnostic.py`](anchor_third_moment_alias_diagnostic.py) 与[图文报告](anchor_third_moment_alias_20261201_v1/README.md)，直接从既有冻结 alias 的正权重重算 moments：两谱的 `m1/m2` 仍分别只差浮点数值量级，而 `m3` 差 `0.00393127`、`h3` 差 `0.01572508`。若对两个模型各自的 normalized `m3` 只作确定性 `±ε` 包络，这一对区间在 `ε<0.00196563` 时不重叠；该门槛是 toy 间隔的一半，绝不是测量误差或置信区间。普通 float64 广义特征值诊断映射到质量值约 `0.6576` 与 `0.6900`，远高于真值 `0.15` 与 `0.45`；没有 outward error enclosure，不能称作数值认证的上界，说明该矩阵路线在 toy 上即使按诊断值也很松。图左给出可区分窗口随 `ε` 收缩至零的过程，图右同时显示第三矩分离与松的特征值诊断值。
 
-![额外三阶矩对已知 alias 的灵敏度与质量上界](anchor_third_moment_alias_20261201_v1/third_moment_alias_sensitivity.png)
+![额外三阶矩对已知 alias 的灵敏度与 float64 质量诊断值](anchor_third_moment_alias_20261201_v1/third_moment_alias_sensitivity.png)
 
 定向 `tests/test_pion_anchor_third_moment_alias.py` **2 passed**；报告保存输入 alias 生成器、公式、完整 `m1/m2/m3/h3`、P/V/F/A、图与 source/artifact SHA-256。文字流程：`candidate-blind same-ensemble C1…C7 -> folded-PP periodic convention -> joint C1..C7 mean box -> (m1,m2,m3) -> Hausdorff/Rayleigh upper + direct alias-separation check -> identified set; any missing coverage/bridge -> ABSTAIN`。
 
