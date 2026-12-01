@@ -1,0 +1,13 @@
+{
+  "files": {
+    "README.md": "4dfa8c4c06f788b814c3374a747ee485844633336890719d8d08ba3bf78ff981",
+    "independent_expm_crosscheck.png": "bb9cadbb346edec9de262a3add177f4a0c03a8393936fe89e952600d4ccf48ed",
+    "protocol.json": "58b4f47a311f59be22a3d251421c62602689146faf599ed8a8e8d58f716ad424",
+    "source_snapshot/requirements.txt": "b93221173f419817baca60103ede0470bbf88db3ec9077bba29f7e7f40bfdaaf",
+    "source_snapshot/spatial_stout_cpu.py": "7ee95e69f95da4c642d5d39a7cfd6bca0b7b21048ae20468f544d55ccf5ec414",
+    "source_snapshot/spatial_stout_expm_reference_diagnostic.py": "1dbb4918a54c93495b077f16d02382704a645693a750bdac2756ab9c49cff58b",
+    "step_diagnostics.csv": "d1ce38515af4fb5cf0c89fd2c53085c2832869acdc503f4c2b05d8086ce6efc3",
+    "summary.json": "fdf1939907016e9eecd311f966e0a9d88891e3924e4e2f75d276f70680430f49"
+  },
+  "schema": "wilson-spatial-stout-explicit-expm-reference-v1-artifact-hashes-v1"
+}

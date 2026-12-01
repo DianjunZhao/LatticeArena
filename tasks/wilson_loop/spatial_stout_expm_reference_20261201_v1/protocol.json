@@ -1,0 +1,22 @@
+{
+  "boundary": "periodic in x,y,z,t",
+  "candidate": "np.roll staples + Hermitian eigh matrix exponential",
+  "estimand_scope": "implementation equivalence only; no C/F physics inference",
+  "input": "deterministic random SU(3) links; no gauge files read",
+  "pinned_scipy_requirement": "1.18.1 (repository requirements.txt)",
+  "reference": "nested scalar-coordinate staples + scipy.linalg.expm",
+  "rho_spatial": 0.1,
+  "schema": "wilson-spatial-stout-explicit-expm-reference-v1-protocol-v1",
+  "scipy_runtime": "1.18.0",
+  "seed": 20261201,
+  "shape_xyzt": [
+    2,
+    3,
+    2,
+    2
+  ],
+  "spatial_only": true,
+  "steps": 5,
+  "temporal_links": "copied unchanged",
+  "tolerance": 5e-12
+}

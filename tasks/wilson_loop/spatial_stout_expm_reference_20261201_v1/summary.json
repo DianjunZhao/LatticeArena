@@ -1,0 +1,54 @@
+{
+  "classification": "CPU_IMPLEMENTATION_CROSSCHECK_ONLY",
+  "denominators": {
+    "per_step": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 5,
+      "valid": 5
+    },
+    "physical_source_or_kernel_authorization": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    }
+  },
+  "max_link_frobenius_difference": 3.481214874007558e-15,
+  "max_matrix_entry_difference": 2.3636280550624905e-15,
+  "max_spatial_determinant_residual_expm": 1.345970027740386e-15,
+  "max_spatial_gram_residual_expm": 1.5152628344038363e-15,
+  "max_temporal_change": 0.0,
+  "rho": 0.1,
+  "schema": "wilson-spatial-stout-explicit-expm-reference-v1",
+  "scipy_runtime": "1.18.0",
+  "seed": 20261201,
+  "shape_xyzt": [
+    2,
+    3,
+    2,
+    2
+  ],
+  "source_hashes_sha256": {
+    "requirements.txt": "b93221173f419817baca60103ede0470bbf88db3ec9077bba29f7e7f40bfdaaf",
+    "spatial_stout_cpu.py": "7ee95e69f95da4c642d5d39a7cfd6bca0b7b21048ae20468f544d55ccf5ec414",
+    "spatial_stout_expm_reference_diagnostic.py": "1dbb4918a54c93495b077f16d02382704a645693a750bdac2756ab9c49cff58b"
+  },
+  "status": {
+    "C_estimand": "finite-T Creutz chi(2,5)",
+    "F": "GROUND_STATE_FORCE_UNCERTIFIED",
+    "F_estimand": "absolute ground-state static force",
+    "physical_score": null,
+    "sealed_data_access": "none",
+    "task": "NOT_READY/UNCERTIFIED"
+  },
+  "steps": 5,
+  "tolerance": 5e-12,
+  "validity": [
+    "This checks the same Morningstar-Peardon update formula using distinct coordinate and matrix-exponential implementations.",
+    "The synthetic 2x3x2x2 periodic SU(3) field is not production data.",
+    "It does not establish equivalence to the production exporter/kernel, target Nt=16 chain, MBB coverage, or C precision gate.",
+    "It does not supply F-lane Nt=16/32 correlation matrices, contamination bounds, positive force reference, or error budget.",
+    "Runtime SciPy version is recorded; requirements.txt pins 1.18.1."
+  ]
+}
