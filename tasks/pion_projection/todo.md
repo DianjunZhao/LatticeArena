@@ -1613,3 +1613,15 @@ LCB = sum_k w_k V_k - sqrt(2 log(1/alpha_score) * sum_k w_k^2)
 | 论文 `16^4, β=6.0` 元数据 | 1 条文献线索 | 只能作为未来追 raw links 的候选；不是 JLDG QCDml/LFN record，也不提供独立块、anchor 或 `C/R` bridge |
 
 这是对 JLDG 当前 facet catalog 的可重复筛查，不证明其它目录/持有人没有该 ensemble。API 的 QCDml/LFN 元数据也不是 gauge payload。原始 bytes、ordered IDs/checksums、价夸克观测量、依赖/TV、anchor 覆盖及 common-bias 仍缺；没有新增物理输入或 measurement denominator，Pion 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+
+### 2026-12-02 NERSC 几何相似 benchmark lattice 的排除诊断
+
+检查了 [NERSC 公共 MILC_lattices 目录](https://portal.nersc.gov/project/m888/apex/MILC_lattices/)的 [README](https://portal.nersc.gov/project/m888/apex/MILC_lattices/README) 与两个小型 metadata 文件：[16⁴](https://portal.nersc.gov/project/m888/apex/MILC_lattices/16x16x16x16.chklat.info) 和 [16³×32](https://portal.nersc.gov/project/m888/apex/MILC_lattices/16x16x16x32.chklat.info)。README 将目录定义为 Crossroads/NERSC-9 benchmark restart lattices；metadata 报告 Gauge-plus-fermion、Symanzik 1×1+1×2+1×1×1 gauge action、HISQ dynamical quark loops、β₁₁=6.3、flavors 2+1。虽然含 16⁴ 几何，仍不是目标 quenched Wilson β=6.0 / valence κ=.14 source。
+
+| inspected metadata | size | observed contract | Pion disposition |
+|---|---:|---|---|
+| 16⁴ `.info` | 566 B | Symanzik + HISQ, β₁₁=6.3, dynamical 2+1 | exclude: wrong action/sea content/coupling; no κ=.14 PP/A4P or anchor receipt |
+| 16³×32 `.info` | 567 B | same action family/β/flavors | exclude: wrong geometry for Pion plus same physics mismatch |
+
+只读了 README 与 metadata，没有下载 18/36 MB binary lattices，也没有新增生产分母。文字流：`NERSC benchmark index -> metadata confirms HISQ dynamical β=6.3 -> exact-size resemblance but target action/flavor/β mismatch -> no Pion chain/anchor evidence -> remain NOT_READY/UNCERTIFIED`。
