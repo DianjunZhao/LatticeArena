@@ -1,0 +1,42 @@
+{
+  "arithmetic": "All finite decimal outputs are directed outward from exact Fraction values; epsilon and alpha are exact binary64 dyadics.",
+  "input_hashes": {
+    "cases.json": "1247a26bddabe19bcd13c2bd7aee864a4dc1982662e4c349844177e48aebee20"
+  },
+  "not_certified": [
+    "the provenance or truth of epsilon for production links",
+    "SU(3) determinant constraint",
+    "floating-point H construction and Clenshaw application error",
+    "same-budget optimizer comparison or production score"
+  ],
+  "proof_chain": [
+    "epsilon -> exact upper bound on ||U^dagger U-I||_2",
+    "integer sqrt bracket -> outward link norm and d",
+    "operator norm triangle bound -> H and y intervals",
+    "exact Bernstein derivative/positivity and response bounds",
+    "affine G(y) endpoint bound -> positive sandwich norm bound"
+  ],
+  "schema": "d11-spectral-fraction-protocol-v1",
+  "source_hashes": {
+    "baseline": {
+      "path": "tasks/optimize_gaussian/chebyshev_baseline.py",
+      "sha256": "8330f8ae1cb4788af8784c9c3cb6857f236415702d8097a40c67274b52fb6f5e",
+      "snapshot": "source_snapshot/baseline.py"
+    },
+    "certificate": {
+      "path": "tasks/optimize_gaussian/d11_spectral_fraction_certificate.py",
+      "sha256": "8dbb400249a6d8996f8201edc46eaa7b76bb6e4a3de265abfd949afc23135b0c",
+      "snapshot": "source_snapshot/certificate.py"
+    },
+    "diagnostic": {
+      "path": "tasks/optimize_gaussian/d11_spectral_fraction_diagnostic.py",
+      "sha256": "0e808573cebdb2df445e9f04bec2b818435f1f829329b552d51d23dfec617cb5",
+      "snapshot": "source_snapshot/diagnostic.py"
+    },
+    "test": {
+      "path": "tests/test_optimize_d11_spectral_fraction_certificate.py",
+      "sha256": "1aab62ab5bd273e7154b08fe6d1623bc54eb7d9d9cd32b514a7380072c6d5b87",
+      "snapshot": "source_snapshot/test.py"
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "README.md": "f05620e69de27f65f5787adedf830bdb7d69671030fe5cf1f573f1cc6a798588",
+  "case_results.jsonl": "a9860077ad684e1779b035eaba74736207a20f778247271b1f8295af79cef44a",
+  "cases.json": "1247a26bddabe19bcd13c2bd7aee864a4dc1982662e4c349844177e48aebee20",
+  "protocol.json": "e2d03747200e1689efc1be6264a37819b4aeeac124251a0e58a9ff92e5d1fc29",
+  "source_snapshot/baseline.py": "8330f8ae1cb4788af8784c9c3cb6857f236415702d8097a40c67274b52fb6f5e",
+  "source_snapshot/certificate.py": "8dbb400249a6d8996f8201edc46eaa7b76bb6e4a3de265abfd949afc23135b0c",
+  "source_snapshot/diagnostic.py": "0e808573cebdb2df445e9f04bec2b818435f1f829329b552d51d23dfec617cb5",
+  "source_snapshot/test.py": "1aab62ab5bd273e7154b08fe6d1623bc54eb7d9d9cd32b514a7380072c6d5b87",
+  "spectral_fraction_certificate.png": "6f717e21e6bc718e74a3c43f4146611598c229ae74a8f78a2b37f43608536146",
+  "summary.json": "4e84fa09412ba9f89f3d09c9c138ab659b424209b16f227ebcd7575621af8eb2"
+}

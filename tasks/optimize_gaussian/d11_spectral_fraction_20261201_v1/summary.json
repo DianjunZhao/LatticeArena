@@ -1,0 +1,217 @@
+{
+  "assumption": "The supplied epsilon is a true operator-norm residual upper bound for every spatial link.",
+  "cases": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 6,
+    "valid": 6
+  },
+  "epsilon_source_residual_certified": false,
+  "method": "exact Fraction propagation with integer-square-root dyadic bracket for sqrt(1+epsilon)",
+  "operator_roundoff_certified": false,
+  "physical_evidence": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "physical_status": "NOT_READY/UNCERTIFIED",
+  "rows": [
+    {
+      "assumption": "exact binary64 dyadic upper bound, not measured source evidence",
+      "bernstein_response_float_outward_interval": [
+        0.0,
+        1.0
+      ],
+      "controls": [
+        0.0,
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "d_float_outward_interval": [
+        0.0,
+        0.0
+      ],
+      "epsilon": 0.0,
+      "float_helper_b0": 0.0,
+      "float_helper_response_upper": 1.0,
+      "float_helper_sandwich_upper": 6.553600000000001,
+      "float_helper_y_interval": [
+        0.0,
+        1.0
+      ],
+      "minimum_b0_binary64_ceiling": 0.0,
+      "sandwich_operator_norm_binary64_upper": 6.553600000000001,
+      "y_float_outward_interval": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "assumption": "exact binary64 dyadic upper bound, not measured source evidence",
+      "bernstein_response_float_outward_interval": [
+        3.0092405381050558e-36,
+        1.0000000000000002
+      ],
+      "controls": [
+        1.0000000000000002e-20,
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "d_float_outward_interval": [
+        2.4999999999999995e-21,
+        2.5e-21
+      ],
+      "epsilon": 1e-20,
+      "float_helper_b0": 1.0000000000000002e-20,
+      "float_helper_response_upper": 1.0,
+      "float_helper_sandwich_upper": 6.553600000000005,
+      "float_helper_y_interval": [
+        -2.5000000000000006e-21,
+        1.0000000000000002
+      ],
+      "minimum_b0_binary64_ceiling": 1.0000000000000001e-20,
+      "sandwich_operator_norm_binary64_upper": 6.553600000000001,
+      "y_float_outward_interval": [
+        -2.5e-21,
+        1.0000000000000002
+      ]
+    },
+    {
+      "assumption": "exact binary64 dyadic upper bound, not measured source evidence",
+      "bernstein_response_float_outward_interval": [
+        4.25930755747687e-21,
+        1.0000100000249987
+      ],
+      "controls": [
+        1.0000024998625014e-05,
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "d_float_outward_interval": [
+        2.4999937500312498e-06,
+        2.49999375003125e-06
+      ],
+      "epsilon": 1e-05,
+      "float_helper_b0": 1.0000024998625014e-05,
+      "float_helper_response_upper": 1.0000100000249987,
+      "float_helper_sandwich_upper": 6.553714688670717,
+      "float_helper_y_interval": [
+        -2.499993750031251e-06,
+        1.0000024999937502
+      ],
+      "minimum_b0_binary64_ceiling": 1.000002499862501e-05,
+      "sandwich_operator_norm_binary64_upper": 6.553714688670714,
+      "y_float_outward_interval": [
+        -2.49999375003125e-06,
+        1.0000024999937502
+      ]
+    },
+    {
+      "assumption": "exact binary64 dyadic upper bound, not measured source evidence",
+      "bernstein_response_float_outward_interval": [
+        4.1002855529902565e-19,
+        1.0010002486258915
+      ],
+      "controls": [
+        0.0010002486258914908,
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "d_float_outward_interval": [
+        0.0002499375312304824,
+        0.00024993753123048244
+      ],
+      "epsilon": 0.001,
+      "float_helper_b0": 0.0010002486258914908,
+      "float_helper_response_upper": 1.0010002486258915,
+      "float_helper_sandwich_upper": 6.565075499666356,
+      "float_helper_y_interval": [
+        -0.0002499375312304825,
+        1.0002499375312308
+      ],
+      "minimum_b0_binary64_ceiling": 0.0010002486258914906,
+      "sandwich_operator_norm_binary64_upper": 6.56507549966635,
+      "y_float_outward_interval": [
+        -0.00024993753123048244,
+        1.0002499375312306
+      ]
+    },
+    {
+      "assumption": "exact binary64 dyadic upper bound, not measured source evidence",
+      "bernstein_response_float_outward_interval": [
+        8.93803224810883e-19,
+        1.010023633991141
+      ],
+      "controls": [
+        0.010023633991140838,
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "d_float_outward_interval": [
+        0.0024937810560445133,
+        0.0024937810560445137
+      ],
+      "epsilon": 0.01,
+      "float_helper_b0": 0.010023633991140838,
+      "float_helper_response_upper": 1.0100236339911408,
+      "float_helper_sandwich_upper": 6.668951179570761,
+      "float_helper_y_interval": [
+        -0.002493781056044514,
+        1.0024937810560448
+      ],
+      "minimum_b0_binary64_ceiling": 0.010023633991140838,
+      "sandwich_operator_norm_binary64_upper": 6.668951179570756,
+      "y_float_outward_interval": [
+        -0.0024937810560445137,
+        1.0024937810560446
+      ]
+    },
+    {
+      "assumption": "exact binary64 dyadic upper bound, not measured source evidence",
+      "bernstein_response_float_outward_interval": [
+        5.345341344396394e-17,
+        1.1012209738914172
+      ],
+      "controls": [
+        0.1012209738914172,
+        0.25,
+        0.5,
+        0.75,
+        1.0
+      ],
+      "d_float_outward_interval": [
+        0.024404424085075774,
+        0.024404424085075777
+      ],
+      "epsilon": 0.1,
+      "float_helper_b0": 0.1012209738914172,
+      "float_helper_response_upper": 1.1012209738914172,
+      "float_helper_sandwich_upper": 7.760023573266036,
+      "float_helper_y_interval": [
+        -0.02440442408507578,
+        1.024404424085076
+      ],
+      "minimum_b0_binary64_ceiling": 0.10122097389141715,
+      "sandwich_operator_norm_binary64_upper": 7.760023573266029,
+      "y_float_outward_interval": [
+        -0.024404424085075777,
+        1.0244044240850758
+      ]
+    }
+  ],
+  "schema": "d11-spectral-fraction-diagnostic-v1",
+  "sealed_inputs": "closed",
+  "status": "CONDITIONAL_SCALAR_GUARD_CERTIFIED"
+}

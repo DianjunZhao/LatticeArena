@@ -1,0 +1,15 @@
+{
+  "control_rule": "[b0_floor,max(b0_floor,.25),max(b0_floor,.5),max(b0_floor,.75),1]",
+  "epsilon_binary64_values": [
+    0.0,
+    1e-20,
+    1e-05,
+    0.001,
+    0.01,
+    0.1
+  ],
+  "gaussian_alpha": 0.1,
+  "schema": "d11-spectral-fraction-cases-v1",
+  "scope": "scalar mathematical propagation only; no production link or operator bytes",
+  "sqrt_bits": 192
+}
