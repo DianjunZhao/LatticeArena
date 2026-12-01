@@ -1,0 +1,55 @@
+{
+  "data_access": "Exact Fraction synthetic moments only; no raw/sealed Pion data, GPU, or QUDA were read.",
+  "etas": [
+    "1/32",
+    "17/512",
+    "83/1000",
+    "21/250"
+  ],
+  "global_cone_derivation": "For a degree-three truncated Hausdorff sequence on [a,U], positivity is equivalent to PSD of the (x-a) and (U-x) 2x2 localizing matrices. The first is independent of the subtracted atom weight. The second is B0-w(U-a)vv^T with v=(1,a); for B0 positive definite, the matrix determinant lemma gives feasibility iff w<=1/[(U-a)v^T B0^-1 v].",
+  "limitations": [
+    "The complete point-moment feasible node interval is solved for the conservative rational x support [201/200,101/10], which contains the frozen physical support.",
+    "The relaxed-cone upper endpoint is an outer bound for physical support; moment-box uncertainty is not optimized globally.",
+    "Independent in-support positive spectra prove the actual synthetic moment set remains wider than 2C for all four eta floors.",
+    "No finite-sample coverage, dependence, anchor/reference bridge, production eta receipt, source package or independent review is supplied."
+  ],
+  "moment_center": [
+    "1/1",
+    "15/8",
+    "115/32",
+    "225/32"
+  ],
+  "point_moment_feasible_interval": [
+    "201/200",
+    [
+      "(15-sqrt(5))/8",
+      "3190983005625052575897706582817180941/2000000000000000000000000000000000000",
+      "2552786404500042060718165266253744753/1600000000000000000000000000000000000"
+    ]
+  ],
+  "schema": "pion-global-ground-overlap-moment-cone-protocol-v1",
+  "source_hashes": {
+    "tasks/pion_projection/bounded_block_risk_contract_v1.json": "7394380e264690e6166294e68112dbbf118ec46423e35c16d2fe984ef7bf77f8",
+    "tasks/pion_projection/ground_overlap_moment_cone_diagnostic.py": "1e245aa102b91270783d37c9b29cf5955164c1eacdce9fcc594a63de07857bd8",
+    "tasks/pion_projection/ground_overlap_moment_cone_global_diagnostic.py": "48a7022ee747d736a369213cfbc8b4acc2aed7e5b3227673191a11f595efa1ac",
+    "tasks/pion_projection/third_moment_nonidentifiability_diagnostic.py": "b8fadb70f5cd1978a973b78bec33aa4902c93705107cf5963873129e18dcd1df",
+    "tests/test_pion_ground_overlap_moment_cone_global.py": "9cef90623e1d0db9953618647f949ef8dcd942245225be2af583901c333d7954"
+  },
+  "support_envelope_certificate": {
+    "cosh_lower_endpoint_lower": "201/200",
+    "cosh_lower_endpoint_strict_gap": "1/240000",
+    "cosh_upper_endpoint_upper": "1716625091/170508800",
+    "cosh_upper_series_partial": "450979/44800",
+    "cosh_upper_tail_ratio": "9/182",
+    "mass_support": [
+      "1/10",
+      "3/1"
+    ],
+    "proof_text": "cosh(0.1)>1+0.1^2/2=201/200. For cosh(3), retain Taylor terms k=0..5 and bound the tail from k=6 by its first term divided by 1-9/182; the resulting exact rational upper bound is below 101/10.",
+    "x_envelope": [
+      "201/200",
+      "101/10"
+    ]
+  },
+  "witness_construction": "For normalized residual central moments (mu,v,kappa), d^2=kappa^2+4v^3, nodes mu+(kappa\u00b1d)/(2v) and weights (d\u00b1kappa)/(2d) reproduce centered moments 0,v,kappa exactly; adding the eta atom therefore reproduces m0..m3."
+}

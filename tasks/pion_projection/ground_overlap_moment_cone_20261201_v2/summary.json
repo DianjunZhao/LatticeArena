@@ -1,0 +1,323 @@
+{
+  "C_budget": {
+    "C_max": "29/1000",
+    "C_over_R_max": "1/100",
+    "R": "29/10",
+    "two_sided_width": 0.058,
+    "units": "a_t m_pi"
+  },
+  "base_spectrum": {
+    "ground_energy": 0.9624236501192069,
+    "ground_weight": "1/4",
+    "nodes": [
+      "3/2",
+      "7/4",
+      "2/1",
+      "9/4"
+    ],
+    "weights": [
+      "1/4",
+      "1/4",
+      "1/4",
+      "1/4"
+    ]
+  },
+  "conservative_x_support_envelope": [
+    "201/200",
+    "101/10"
+  ],
+  "data_access": "Exact Fraction synthetic moments only; no raw/sealed Pion data, GPU, or QUDA were read.",
+  "denominators": [
+    {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 4,
+      "unit": "exact overlap-floor global point-moment cases",
+      "valid": 4
+    },
+    {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "unit": "physical Pion anchor/score evidence",
+      "valid": 0
+    }
+  ],
+  "global_point_moment_solution": {
+    "det_a_coefficients_quadratic_linear_constant": [
+      "5/64",
+      "-75/256",
+      "275/1024"
+    ],
+    "eta_rows": [
+      {
+        "eta_floor": "1/32",
+        "every_ground_node_in_interval_feasible_in_rational_envelope": true,
+        "full_relaxed_ground_energy_interval": [
+          0.09995838013869626,
+          1.0433498516774018
+        ],
+        "full_relaxed_ground_node_interval": [
+          "201/200",
+          [
+            "(15-sqrt(5))/8",
+            "3190983005625052575897706582817180941/2000000000000000000000000000000000000",
+            "2552786404500042060718165266253744753/1600000000000000000000000000000000000"
+          ]
+        ],
+        "status": "FULL_INTERVAL_FEASIBLE_IN_CONSERVATIVE_SUPPORT_ENVELOPE",
+        "wmax_at_lower_envelope": "1689312500/19593229351"
+      },
+      {
+        "eta_floor": "17/512",
+        "every_ground_node_in_interval_feasible_in_rational_envelope": true,
+        "full_relaxed_ground_energy_interval": [
+          0.09995838013869626,
+          1.0433498516774018
+        ],
+        "full_relaxed_ground_node_interval": [
+          "201/200",
+          [
+            "(15-sqrt(5))/8",
+            "3190983005625052575897706582817180941/2000000000000000000000000000000000000",
+            "2552786404500042060718165266253744753/1600000000000000000000000000000000000"
+          ]
+        ],
+        "status": "FULL_INTERVAL_FEASIBLE_IN_CONSERVATIVE_SUPPORT_ENVELOPE",
+        "wmax_at_lower_envelope": "1689312500/19593229351"
+      },
+      {
+        "eta_floor": "83/1000",
+        "every_ground_node_in_interval_feasible_in_rational_envelope": true,
+        "full_relaxed_ground_energy_interval": [
+          0.09995838013869626,
+          1.0433498516774018
+        ],
+        "full_relaxed_ground_node_interval": [
+          "201/200",
+          [
+            "(15-sqrt(5))/8",
+            "3190983005625052575897706582817180941/2000000000000000000000000000000000000",
+            "2552786404500042060718165266253744753/1600000000000000000000000000000000000"
+          ]
+        ],
+        "status": "FULL_INTERVAL_FEASIBLE_IN_CONSERVATIVE_SUPPORT_ENVELOPE",
+        "wmax_at_lower_envelope": "1689312500/19593229351"
+      },
+      {
+        "eta_floor": "21/250",
+        "every_ground_node_in_interval_feasible_in_rational_envelope": true,
+        "full_relaxed_ground_energy_interval": [
+          0.09995838013869626,
+          1.0433498516774018
+        ],
+        "full_relaxed_ground_node_interval": [
+          "201/200",
+          [
+            "(15-sqrt(5))/8",
+            "3190983005625052575897706582817180941/2000000000000000000000000000000000000",
+            "2552786404500042060718165266253744753/1600000000000000000000000000000000000"
+          ]
+        ],
+        "status": "FULL_INTERVAL_FEASIBLE_IN_CONSERVATIVE_SUPPORT_ENVELOPE",
+        "wmax_at_lower_envelope": "1689312500/19593229351"
+      }
+    ],
+    "ground_node_upper_root_exact": "(15-sqrt(5))/8",
+    "ground_node_upper_root_interval": [
+      "3190983005625052575897706582817180941/2000000000000000000000000000000000000",
+      "2552786404500042060718165266253744753/1600000000000000000000000000000000000"
+    ],
+    "other_determinant_root_lower": "3447213595499957939281834733746255247/1600000000000000000000000000000000000",
+    "theorem": "For a degree-three truncated Hausdorff sequence on [a,U], positivity is equivalent to PSD of the (x-a) and (U-x) 2x2 localizing matrices. The first is independent of the subtracted atom weight. The second is B0-w(U-a)vv^T with v=(1,a); for B0 positive definite, the matrix determinant lemma gives feasibility iff w<=1/[(U-a)v^T B0^-1 v].",
+    "upper_localizing_matrix": {
+      "b00": "329/40",
+      "b01": "491/32",
+      "b11": "1873/64",
+      "det_b0": "27029/5120"
+    },
+    "wmax_at_lower_envelope": "1689312500/19593229351",
+    "wmax_monotonicity_certificate": {
+      "F_at_8_over_5": "306763/8000",
+      "F_coefficients": [
+        "108547/320",
+        "-5688/25",
+        "987/40"
+      ],
+      "F_derivative_at_8_over_5": "-3714/25",
+      "conclusion": "wmax'(a)=det(B0)*F(a)/[(U-a)^2*c(a)^2] > 0 on [L,(15-sqrt(5))/8]"
+    }
+  },
+  "limitations": [
+    "The complete point-moment feasible node interval is solved for the conservative rational x support [201/200,101/10], which contains the frozen physical support.",
+    "The relaxed-cone upper endpoint is an outer bound for physical support; moment-box uncertainty is not optimized globally.",
+    "Independent in-support positive spectra prove the actual synthetic moment set remains wider than 2C for all four eta floors.",
+    "No finite-sample coverage, dependence, anchor/reference bridge, production eta receipt, source package or independent review is supplied."
+  ],
+  "moment_box_screen": {
+    "both_witnesses_at_exact_center": true,
+    "center": [
+      "1/1",
+      "15/8",
+      "115/32",
+      "225/32"
+    ],
+    "interpretation": "Any outward moment box containing this exact center retains the base and each low-ground witness; this deterministic box is not a statistical confidence set.",
+    "radii": [
+      "0/1",
+      "1/1000000000000",
+      "1/1000000000000",
+      "1/1000000000000"
+    ]
+  },
+  "moments_m0_to_m3_exact": [
+    "1/1",
+    "15/8",
+    "115/32",
+    "225/32"
+  ],
+  "physical_alias_witness": {
+    "gap_over_two_sided_C": 14.157239321268245,
+    "gap_to_base": 0.8211198806335582,
+    "ground_energy": 0.14130376948564866,
+    "ground_node": "101/100",
+    "weight_sweep": [
+      {
+        "all_nodes_inside_physical_mass_support": true,
+        "eta": "1/32",
+        "exact_m0_to_m3_match": true,
+        "ground_weight": "1/32",
+        "residual_absolute_weight_intervals": [
+          [
+            "350686009626455529968887562318320083139/475044074583650126387380773818467268416",
+            "93516269233721474658370016618218686851/126678419888973367036634873018257934144"
+          ],
+          [
+            "29203450033721474658370016618218686851/126678419888973367036634873018257934144",
+            "109512937626455529968887562318320083139/475044074583650126387380773818467268416"
+          ]
+        ],
+        "residual_node_intervals_x": [
+          [
+            "47424028334630466775197175409086448931/26778400000000000000000000000000000000",
+            "37939222667704373420157740327269159337/21422720000000000000000000000000000000"
+          ],
+          [
+            "49815324532295626579842259672730840663/21422720000000000000000000000000000000",
+            "62269155665369533224802824590913551069/26778400000000000000000000000000000000"
+          ]
+        ]
+      },
+      {
+        "all_nodes_inside_physical_mass_support": true,
+        "eta": "17/512",
+        "exact_m0_to_m3_match": true,
+        "ground_weight": "17/512",
+        "residual_absolute_weight_intervals": [
+          [
+            "58243046437603418836999059189495633423805/76908322008722708866842498202108138638336",
+            "46594437150082735069599247351596505768745/61526657606978167093473998561686508903424"
+          ],
+          [
+            "12889343153538735069599247351596505768745/61526657606978167093473998561686508903424",
+            "16111678941923418836999059189495633423805/76908322008722708866842498202108138638336"
+          ]
+        ],
+        "residual_node_intervals_x": [
+          [
+            "473625137748356729622224122849503770861/265748992000000000000000000000000000000",
+            "378900110198685383697779298279603018649/212599193600000000000000000000000000000"
+          ],
+          [
+            "499069363337314616302220701720396981351/212599193600000000000000000000000000000",
+            "623836704171643270377775877150496229139/265748992000000000000000000000000000000"
+          ]
+        ]
+      },
+      {
+        "all_nodes_inside_physical_mass_support": true,
+        "eta": "83/1000",
+        "exact_m0_to_m3_match": true,
+        "ground_weight": "83/1000",
+        "residual_absolute_weight_intervals": [
+          [
+            "5345930999672441375525189568242655020902799/5832570417633459924809573758435452608294000",
+            "28511631998253020669467677697294159854449857/31107042227378452932317726711655746683642000"
+          ],
+          [
+            "13525724253020669467677697294159854449857/31107042227378452932317726711655746683642000",
+            "2536073297441375525189568242655020902799/5832570417633459924809573758435452608294000"
+          ]
+        ],
+        "residual_node_intervals_x": [
+          [
+            "2326036166183270037595213120782273695853/1192243750000000000000000000000000000000",
+            "37216578658932320601523409932516379974537/19075900000000000000000000000000000000000"
+          ],
+          [
+            "130537705341067679398476590067483620025463/19075900000000000000000000000000000000000",
+            "8158606583816729962404786879217726304147/1192243750000000000000000000000000000000"
+          ]
+        ]
+      },
+      {
+        "all_nodes_inside_physical_mass_support": true,
+        "eta": "21/250",
+        "exact_m0_to_m3_match": true,
+        "ground_weight": "21/250",
+        "residual_absolute_weight_intervals": [
+          [
+            "225775170717995683940650876806639480979903/246566164094968742228495364206636421353500",
+            "193521574901139157663415037262833839124347/211342426367116064767281740748545500271500"
+          ],
+          [
+            "68087651139157663415037262833839124347/211342426367116064767281740748545500271500",
+            "79435592995683940650876806639480979903/246566164094968742228495364206636421353500"
+          ]
+        ],
+        "residual_node_intervals_x": [
+          [
+            "1063039452930187546629027814760181471879/544475000000000000000000000000000000000",
+            "2126078905860375093258055629520362996199/1088950000000000000000000000000000000000"
+          ],
+          [
+            "8043666844139624906741944370479637003801/1088950000000000000000000000000000000000",
+            "4021833422069812453370972185239818528121/544475000000000000000000000000000000000"
+          ]
+        ]
+      }
+    ]
+  },
+  "physical_mass_support": [
+    "1/10",
+    "3/1"
+  ],
+  "physical_score": null,
+  "physical_status": "NOT_READY/UNCERTIFIED",
+  "schema": "pion-global-ground-overlap-moment-cone-v1",
+  "sealed_inputs_opened": false,
+  "source_hashes": {
+    "tasks/pion_projection/bounded_block_risk_contract_v1.json": "7394380e264690e6166294e68112dbbf118ec46423e35c16d2fe984ef7bf77f8",
+    "tasks/pion_projection/ground_overlap_moment_cone_diagnostic.py": "1e245aa102b91270783d37c9b29cf5955164c1eacdce9fcc594a63de07857bd8",
+    "tasks/pion_projection/ground_overlap_moment_cone_global_diagnostic.py": "48a7022ee747d736a369213cfbc8b4acc2aed7e5b3227673191a11f595efa1ac",
+    "tasks/pion_projection/third_moment_nonidentifiability_diagnostic.py": "b8fadb70f5cd1978a973b78bec33aa4902c93705107cf5963873129e18dcd1df",
+    "tests/test_pion_ground_overlap_moment_cone_global.py": "9cef90623e1d0db9953618647f949ef8dcd942245225be2af583901c333d7954"
+  },
+  "status": "EXACT_POINT_MOMENT_CONE_SOLVED_ON_CONSERVATIVE_RATIONAL_SUPPORT",
+  "support_envelope_certificate": {
+    "cosh_lower_endpoint_lower": "201/200",
+    "cosh_lower_endpoint_strict_gap": "1/240000",
+    "cosh_upper_endpoint_upper": "1716625091/170508800",
+    "cosh_upper_series_partial": "450979/44800",
+    "cosh_upper_tail_ratio": "9/182",
+    "mass_support": [
+      "1/10",
+      "3/1"
+    ],
+    "proof_text": "cosh(0.1)>1+0.1^2/2=201/200. For cosh(3), retain Taylor terms k=0..5 and bound the tail from k=6 by its first term divided by 1-9/182; the resulting exact rational upper bound is below 101/10.",
+    "x_envelope": [
+      "201/200",
+      "101/10"
+    ]
+  }
+}

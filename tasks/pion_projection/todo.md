@@ -1271,3 +1271,21 @@ m3 = (h3+3 m1)/4 = E[X³]
 `tests/test_pion_ground_overlap_moment_cone.py` **5 passed**，`py_compile` 通过，图已目视检查。分母：谱/floor 配对 `18/12/0/0`、物理 anchor/score evidence `1/0/0/1`；生成的报告含 source snapshot 与 artifact hashes。此处“精确”只指保存的有理数矩和按闭式 Gaussian quadrature 构造的 synthetic 谱，不是带有限样本的统计测量，也没有完整优化所有正谱可行集合。Pion 仍为 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed；`N=4000` 的独立 score-chain ceiling `<0.05` 仍是单独的停止门。
 
 **下一位 agent 的明确任务：**继续实现全局部分识别，不要再重复上述三点 witness。以真实冻结范围 `x∈[cosh(0.1),cosh(3.0)]`（或明确写出更保守的有理包络）和 `w0>=eta` 为约束，令 `r_j=m_j-w0*x0^j`，用三阶 Hausdorff 两个 `2×2` 局部化矩阵 `[[r1-x0*r0,r2-x0*r1],[r2-x0*r1,r3-x0*r2]]` 与 `[[U*r0-r1,U*r1-r2],[U*r1-r2,U*r2-r3]]` 的半正定条件检查残余测度是否存在。对 outward moment boxes 在 `(x0,w0)` 上做区间分枝/排除，保留无法判定盒并逐盒计数；通过节点/权重构造或独立 SDP 核验 feasible witnesses。至少覆盖 `eta=1/32,17/512,83/1000,84/1000`，输出 ground-mass identified-set 上下界/未决盒和与 `2C` 的比较。除非每个排除盒都可审计，否则结果标为外包/未认证而不能称全局界。物理 `eta`、anchor coverage、依赖与 E-reference/common-bias receipts 继续是独立缺口，不允许由 synthetic moment 集合推断。
+
+### 2026-12-01 三阶矩锥的闭式全局解与四档 overlap-floor 压力例
+
+上一节提出的“二维区间分枝”可对 exact point moments 进一步化简，新增 [`ground_overlap_moment_cone_global_diagnostic.py`](ground_overlap_moment_cone_global_diagnostic.py) 与[全局图文报告](ground_overlap_moment_cone_20261201_v2/README.md)。冻结质量支持 `[0.1,3.0]` 被有理区间包进 `x=cosh(E)∈[L,U]=[201/200,101/10]`；下端用 `cosh(0.1)>1+0.1²/2=L`，上端用到 `k=5` 的 cosh Taylor 部分和及 `9/182` 几何尾界证明 `cosh(3)<U`。
+
+对 exact synthetic `m0…m3=(1,15/8,115/32,225/32)`，扣掉候选 ground atom `(a,w)` 后，三阶 Hausdorff 的下端矩阵
+
+```text
+A(a)=[[r1-a*r0, r2-a*r1], [r2-a*r1, r3-a*r2]]
+```
+
+不依赖 `w`；其 determinant 是 `5a²/64−75a/256+275/1024`。结合对角约束，ground node 精确上端为 `a_max=(15−√5)/8≈1.5954915`。上端局部化矩阵写成 rank-one downdate `B(a,w)=B0−w(U−a)(1,a)^T(1,a)`，其中 `B0` 正定；matrix determinant lemma 给出 `w≤w_max(a)=det(B0)/[(U−a)(B0_11−2aB0_12+a²B0_00)]`。全程使用 Fraction；导数正号由精确二次多项式在 `8/5` 的正值和负导数证明，故 `w_max` 在 `[L,a_max]` 单调增加。最低端 `w_max(L)=1689312500/19593229351≈0.0862192`，大于四档 `eta=1/32,17/512,83/1000,84/1000`。按三阶截断 Hausdorff 矩定理，两局部化矩阵 PSD 既必要又充分，因此每档 eta 的**保守有理支持 point-moment 可行集**均为全区间 `[L,a_max]`；这不是统计误差盒或物理质量区间估计。
+
+为把 no-go 落到冻结的实际 `[0.1,3.0]` 支持内，对四个 eta 各构造一个 ground node `x0=1.01`、weight `w0=eta` 的正三原子谱；剩余两节点/权重由残余矩的 Gaussian 二点规则给出，并用 36 位十进有理 sqrt 包络验证严格正权重和支撑。四个 witness 都与 base 的 `m0…m3` 完全相同，ground energy 仍相差 `0.821119880634 a_t m_pi`，超过 `2C=0.058` 预算约 `14.16` 倍。因此 `eta` 提至 `0.084` 仍不能让三阶 moment score 满足当前全局 bias 宽度；有限半径 outward box 包住同一 exact center 时也保留这些谱对。报告图左显示四条 floor 低于 `w_max` 曲线，图右对比实际支持内的低 ground 与 base witness。
+
+专题 `tests/test_pion_ground_overlap_moment_cone_global.py` **8 passed**，本轮 Pion worktree 全仓 CPU suite **424 passed in 8.57 s**，`py_compile`、`git diff --check` 通过，图已目视检查；报告含 exact source snapshots 与 artifact hashes。证据分母：四档 exact cone case `4/4/0/0`，物理 anchor/score evidence `1/0/0/1`。**本节替代上一节对 exact point moments 的区间 BnB 计划**；仍未解的是带非零统计 moment boxes 的全局端点优化/同时覆盖、真实 `eta` 与 anchor/source receipt、Markov/TV/独立性、E-reference bridge 及 common-bias `C/R`。Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+**下一步：**将已闭合的 point-moment cone 作为内核，对获准开发数据导出的联合 outward moment boxes 做区间分枝，记录每个排除/未决盒及真实 source/reader hash；若有限盒仍包含超过 `2C` 的正谱 witness，保留 abstain 并停止此 estimand 的校准。不要用 coarse rational point cone 宣称已求解非零测量误差下的物理 identified set，也不要从 synthetic `eta` 推出 anchor coverage。
