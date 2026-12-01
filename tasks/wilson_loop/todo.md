@@ -1915,7 +1915,9 @@ Wilson C 仍是 finite-T Creutz，F 仍是 ground-state static force；两 lane 
 
 **三配置跨 Q reader 扩展：**同一脚本通过三个不同 public file 的 pinned SHA-256/Git-blob SHA-1、ZIP CRC、严格 pickle opcode allow-list、共同 shape/stride 与非有限值检查。三个配置合计 1,572,864 条 link；Q0/Q2/Q8 的 unitary Frobenius p99 分别为 `2.5224e-11`、`2.4326e-11`、`2.3820e-11`，最大分别为 `3.1134e-8`、`3.1133e-8`、`3.1133e-8`；determinant 最大误差分别 `1.5629e-8`、`1.5628e-8`、`1.5627e-8`。三个文件的最大 Gram/determinant 尾值均落在 `(mu,x,y,z,t)=(1,3,14,12,10)`。该跨文件一致性支持 parser/轴映射的开发判断，但重复的最大位置和相近尾值仍是应单独审查的数据特征；不得把数值接近解释为独立性。图文报告的文件/格式分母为 `3/3/0/0`，不代表物理覆盖或 Markov 样本数。
 
-### 2026-12-01 spatial stout CPU candidate 与有限-T Creutz 几何交叉核对
+### 2026-12-01 spatial stout CPU candidate 与有限-T Creutz 几何交叉核对（v1 已作废）
+
+**重要更正：**本节后续的 v1 stout 数值已失效，见下方 2026-12-01 v2。独立 nested-coordinate staple reference 揭示 `spatial_stout_cpu.py` 先取 `current[mu]` 移除了 direction 轴，却仍以 `axis=1+mu/1+nu` 做 periodic roll，导致空间轴错一位；旧 gauge-covariance 自检也用了相同错位，因此不能发现错误。v1 报告目录保留为审计轨迹，并已在 README/summary 标记 `INVALIDATED`；不得引用其 stout `chi` 数值或 smearing 变化。
 
 新增 [`spatial_stout_cpu.py`](spatial_stout_cpu.py) 和 [`spatial_stout_public_selected_diagnostic.py`](spatial_stout_public_selected_diagnostic.py)，并生成[图文报告](spatial_stout_public_diagnostic_20261201_v1/README.md)。CPU candidate 按 Morningstar–Peardon analytic stout 约定，对三个空间方向同时更新，`rho=.10`、5 个全场步骤，时间方向权重为零且 temporal links 原样保留；输入轴 `(mu,x,y,z,t,color,color)`，周期边界，矩阵指数经 Hermitian eigendecomposition。几何 observable 仍选定有限-T Creutz `chi(2,5)=-log W36-log W25+log W35+log W26`，四个 loop 使用 smoothed spatial legs 与未 smoothed temporal legs，对三空间取向和全 translations 平均。该 stout 约定参照 [Morningstar–Peardon](https://arxiv.org/abs/hep-lat/0311018)，但本地 candidate 尚未与独立 production kernel 做逐位/容差等价认证。
 
@@ -1924,3 +1926,13 @@ Wilson C 仍是 finite-T Creutz，F 仍是 ground-state static force；两 lane 
 manifest source/artifact hashes **8/8** 匹配，脚本 `py_compile` 通过。该工作关闭了主选空间 stout 和有限-T Creutz 路径在公开 link bytes 上的一个 CPU geometry development gap；未证明生产 kernel 一致性、目标 `Nt=16` 有序 ensemble、MBB coverage、`0.02` precision gate，也未做 F lane 的 matched-`Nt=16/32` loop matrix、q/h/x 污染界、positive-force lower bound 或误差预算。报告使用的配置按拓扑标签挑选，不能用于链推断。C 仍是 finite-T Creutz；F 仍是 ground-state static force；两 lane 保持 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 
 诊断流：`pinned public gauge bytes -> CPU spatial stout rho=.10 x 5 -> W(2,5),W(2,6),W(3,5),W(3,6) -> finite-T chi(2,5) -> explicit contour checks -> stop before MBB/physics inference`。下一步先对 kernel 做独立实现交叉核对并把 target `Nt=16` raw config/trajectory IDs、ordered chain 和同配置四角 loop means 绑定到 source receipt，再跑冻结的 MBB/coverage/precision procedure。F lane 继续单独从 matched-geometry correlation matrices 建立正谱与 thermal/mixed contamination upper bounds；不得用这次 Nt=32 C-geometry smoke 替代 F 的 ground-state force evidence。
+
+### 2026-12-01 spatial stout axis 修正后的独立路径参考与有限-T Creutz 重算
+
+修正 `spatial_stout_cpu.py`：每个 `u_mu=current[mu]` 已移除方向轴，因此链接数组的 `x/y/z` 轴是 `0/1/2`，staple shifts 现用 `mu/nu`；gauge transformation 自检也对去方向轴的 `gauge` field 使用正确空间轴。新增独立 nested-coordinate reference，显式构造两种 staples：`U_nu(x) U_mu(x+nu) U_nu†(x+mu)` 和 `U_nu†(x−nu) U_mu(x−nu) U_nu(x−nu+mu)`，不调用 `np.roll`。在 deterministic `2×3×2×2` random SU(3) patch 上，roll candidate 与 direct-coordinate reference 的最大 link 差为 **0**；identity fixed-point 改变 `0`、temporal links 精确不变、正确 gauge transformation covariance residual `1.8611e-15`，四项自检 P/V/F/A=`4/4/0/0`，阈值 `2e-12`。
+
+随后在相同 Q0/282、Q2/472、Q8/591 topology-selected public `16^3×32` gauge bytes 上重跑 `rho=.10,n=5`、四种 loop shapes、三个空间取向及所有 translations：矩形 **4,718,592/4,718,592** 有效，显式 contour crosscheck **108/108** 有效、最大单配置 `|ΔTr/3|` 为 `2.831e-16 / 3.377e-16 / 3.686e-16`。正确实现的有限-T 单配置结果：Q0 `chi_id=0.227018789`, `chi_stout=0.137302528`; Q2 `0.308248260`, `0.145545008`; Q8 `0.048481590`, `0.056817105`。修正前的 stout 值 `0.474580 / 0.689362 / 0.253829` 由错轴实现产生，现已作废；新旧差值不得当作物理 smearing 结论。图左对照所有四个 loop means，右图并列各配置有限-T `chi(2,5)`；仍没有统计误差。
+
+有效的[图文报告 v2](spatial_stout_public_diagnostic_20261201_v2/README.md) 保存 corrected source snapshots、summary、protocol 与 SHA-256 manifest，artifact hashes **8/8**。报告明确将该 kernel 限定为 CPU development candidate；仍未与独立 production kernel 逐位/容差认证，也没有目标 `Nt=16` ordered chain、MBB coverage、`0.02` precision gate，或 F lane matched `Nt=16/32` matrices、正力界和污染预算。C 仍是 finite-T Creutz，F 仍是 ground-state static force；两 lane 维持 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+修正后的诊断流：`pinned public gauge bytes -> correct (mu,nu) spatial axes -> independent explicit-coordinate staple reference -> Q0/Q2/Q8 stout loops + contour crosschecks -> finite-T chi(2,5) -> stop before chain inference`。下一步应将正确轴/方向合同与另一套独立生产实现对照，然后绑定 target `Nt=16` raw IDs 与 ordered chain，执行冻结 MBB/coverage/precision 程序；不得回用 v1 数值。

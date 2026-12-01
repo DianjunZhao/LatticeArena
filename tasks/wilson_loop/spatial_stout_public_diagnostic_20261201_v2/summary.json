@@ -1,0 +1,1411 @@
+{
+  "configurations": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 3,
+    "valid": 3
+  },
+  "kernel_id": "spatial_stout_rho0.10_n5",
+  "kernel_parameters": {
+    "rho": 0.1,
+    "smear_directions": [
+      0,
+      1,
+      2
+    ],
+    "steps": 5,
+    "temporal_direction": 3,
+    "temporal_links_smeared": false
+  },
+  "limitations": [
+    "all reported Creutz values are single-configuration geometry outputs without statistical errors",
+    "topology-selected files do not establish Markov ordering, representative sampling, or an effective sample size",
+    "the inputs have Nt=32 and are not the selected Nt=16 ensemble in the lane contract",
+    "this CPU eigen-decomposition implementation is a development candidate and is not independently reviewed against a production stout implementation",
+    "no stout-kernel performance, MBB coverage, 0.02 precision gate, F-lane matrix, q/h/x contamination, or ground-state force was certified"
+  ],
+  "loop_geometry": {
+    "abstained_rectangles": 0,
+    "failed_rectangles": 0,
+    "orientation_count": 3,
+    "path_crosschecks": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 108,
+      "valid": 108
+    },
+    "planned_rectangles": 4718592,
+    "shapes": [
+      [
+        2,
+        5
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        3,
+        5
+      ],
+      [
+        3,
+        6
+      ]
+    ],
+    "translations_per_orientation": 131072,
+    "valid_rectangles": 4718592
+  },
+  "physical_score": null,
+  "physical_status": "NOT_READY/UNCERTIFIED",
+  "records": [
+    {
+      "configuration_id": 282,
+      "geometry": {
+        "Nt": 32,
+        "spatial": [
+          16,
+          16,
+          16
+        ],
+        "tensor_axes": "U[mu,x,y,z,t,color,color]"
+      },
+      "identity_kernel": {
+        "absolute_delta_vs_previous_report": 0.0,
+        "chi_2_5": 0.22701878917161533,
+        "loops": {
+          "W25": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 0.0,
+              "planned": 0,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 0
+            },
+            "mean_ImTr_over_3": -0.00014325849586432711,
+            "mean_ReTr_over_3": 0.029731527379981682,
+            "mean_complex_ReTr_over_3": [
+              0.029731527379981682,
+              -0.00014325849586432711
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.028512229506594735,
+              0.02958644202370251,
+              0.031095910609647802
+            ],
+            "translation_count_per_orientation": 131072
+          },
+          "W26": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 0.0,
+              "planned": 0,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 0
+            },
+            "mean_ImTr_over_3": 0.0001826468317561111,
+            "mean_ReTr_over_3": 0.015852574313685235,
+            "mean_complex_ReTr_over_3": [
+              0.015852574313685235,
+              0.0001826468317561111
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.01630486919876383,
+              0.015208341482064023,
+              0.01604451226022785
+            ],
+            "translation_count_per_orientation": 131072
+          },
+          "W35": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 0.0,
+              "planned": 0,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 0
+            },
+            "mean_ImTr_over_3": -0.00022479976204290648,
+            "mean_ReTr_over_3": 0.010624532093771661,
+            "mean_complex_ReTr_over_3": [
+              0.010624532093771661,
+              -0.00022479976204290648
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.010506951890088635,
+              0.01078711945277554,
+              0.010579524938450808
+            ],
+            "translation_count_per_orientation": 131072
+          },
+          "W36": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 0.0,
+              "planned": 0,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 0
+            },
+            "mean_ImTr_over_3": 0.0007280136867712773,
+            "mean_ReTr_over_3": 0.004514393194247199,
+            "mean_complex_ReTr_over_3": [
+              0.004514393194247199,
+              0.0007280136867712773
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.0031788477365336425,
+              0.005440344033924353,
+              0.004923987812283603
+            ],
+            "translation_count_per_orientation": 131072
+          }
+        },
+        "pinned_previous_report_chi_2_5": 0.22701878917161533
+      },
+      "interpretation": "one topology-selected public configuration; no chain inference or ensemble error bar",
+      "kernel": {
+        "formula_source": "Morningstar-Peardon spatially isotropic 3D stout, rho_jk=rho; temporal weights zero",
+        "id": "spatial_stout_rho0.10_n5",
+        "periodic_shift_convention": true,
+        "rho": 0.1,
+        "steps": 5,
+        "temporal_links_smeared": false
+      },
+      "label": "Q0",
+      "paired_kernel_delta_single_config_chi": -0.089716261033566,
+      "selected_stout_kernel": {
+        "chi_2_5": 0.13730252813804933,
+        "loops": {
+          "W25": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 2.220446049250313e-16,
+              "planned": 9,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 9
+            },
+            "mean_ImTr_over_3": -0.0001614327569918994,
+            "mean_ReTr_over_3": 0.04719372793814002,
+            "mean_complex_ReTr_over_3": [
+              0.04719372793814002,
+              -0.0001614327569918994
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.04579870776803776,
+              0.04688071957769052,
+              0.04890175646869177
+            ],
+            "translation_count_per_orientation": 131072
+          },
+          "W26": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 2.7755575615628914e-16,
+              "planned": 9,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 9
+            },
+            "mean_ImTr_over_3": -8.32908499782134e-05,
+            "mean_ReTr_over_3": 0.025886015780135597,
+            "mean_complex_ReTr_over_3": [
+              0.025886015780135597,
+              -8.32908499782134e-05
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.02601167264144595,
+              0.025006301498316612,
+              0.026640073200644227
+            ],
+            "translation_count_per_orientation": 131072
+          },
+          "W35": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 2.830524433501838e-16,
+              "planned": 9,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 9
+            },
+            "mean_ImTr_over_3": 0.0008614105301715497,
+            "mean_ReTr_over_3": 0.02495737543773961,
+            "mean_complex_ReTr_over_3": [
+              0.02495737543773961,
+              0.0008614105301715497
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.02472500466609996,
+              0.025452436468105244,
+              0.024694685179013617
+            ],
+            "translation_count_per_orientation": 131072
+          },
+          "W36": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 2.0502053808399642e-16,
+              "planned": 9,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 9
+            },
+            "mean_ImTr_over_3": 0.0011861789060552122,
+            "mean_ReTr_over_3": 0.011933012866659959,
+            "mean_complex_ReTr_over_3": [
+              0.011933012866659959,
+              0.0011861789060552122
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.011574703564315844,
+              0.012252298428971556,
+              0.011972036606692472
+            ],
+            "translation_count_per_orientation": 131072
+          }
+        }
+      },
+      "source_receipt": {
+        "configuration_id": 282,
+        "dtype": "little-endian complex128",
+        "github_git_blob_sha1": "dc5778fa09672311ec52d11af0b6e66b3b36c29f",
+        "input_bytes": 75498627,
+        "input_path": "data/wilson/lattice2025_16c32/Q0.pt",
+        "input_sha256": "de765fdf1cd7cfe310f5ac1c82a18da98606ce0f4170b1b142378e2ceb0c1bc9",
+        "label": "Q0",
+        "tensor_payload_sha256": "71a0aa76d2b8a482c57b8caabf2be9e1b40854623c15d86da25ccfdd8c0fe3c3",
+        "tensor_shape": [
+          4,
+          16,
+          16,
+          16,
+          32,
+          3,
+          3
+        ],
+        "tensor_strides": [
+          1179648,
+          73728,
+          4608,
+          288,
+          9,
+          3,
+          1
+        ],
+        "topological_charge": 0,
+        "torch_pickle_executed": false,
+        "zip_crc_check": "passed"
+      },
+      "spatial_link_metrics_by_step": [
+        {
+          "max_spatial_abs_det_minus_one": 1.562911017083206e-08,
+          "max_spatial_unitarity_frobenius": 3.1134362513528874e-08,
+          "step": 0
+        },
+        {
+          "max_spatial_abs_det_minus_one": 1.5629110175116722e-08,
+          "max_spatial_unitarity_frobenius": 3.1134362666436353e-08,
+          "step": 1
+        },
+        {
+          "max_spatial_abs_det_minus_one": 1.5629109078468112e-08,
+          "max_spatial_unitarity_frobenius": 3.11343627292282e-08,
+          "step": 2
+        },
+        {
+          "max_spatial_abs_det_minus_one": 1.5629109512812764e-08,
+          "max_spatial_unitarity_frobenius": 3.1134362849230404e-08,
+          "step": 3
+        },
+        {
+          "max_spatial_abs_det_minus_one": 1.5629110181183424e-08,
+          "max_spatial_unitarity_frobenius": 3.113436368645541e-08,
+          "step": 4
+        },
+        {
+          "max_spatial_abs_det_minus_one": 1.5629110412794753e-08,
+          "max_spatial_unitarity_frobenius": 3.1134363589047404e-08,
+          "step": 5
+        }
+      ],
+      "topological_charge": 0
+    },
+    {
+      "configuration_id": 472,
+      "geometry": {
+        "Nt": 32,
+        "spatial": [
+          16,
+          16,
+          16
+        ],
+        "tensor_axes": "U[mu,x,y,z,t,color,color]"
+      },
+      "identity_kernel": {
+        "absolute_delta_vs_previous_report": 0.0,
+        "chi_2_5": 0.30824825996465055,
+        "loops": {
+          "W25": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 0.0,
+              "planned": 0,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 0
+            },
+            "mean_ImTr_over_3": -0.0005213626529217379,
+            "mean_ReTr_over_3": 0.02992777900794365,
+            "mean_complex_ReTr_over_3": [
+              0.02992777900794365,
+              -0.0005213626529217379
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.028692396859635795,
+              0.030702028415384407,
+              0.030388911748810747
+            ],
+            "translation_count_per_orientation": 131072
+          },
+          "W26": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 0.0,
+              "planned": 0,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 0
+            },
+            "mean_ImTr_over_3": -0.0007846737959144806,
+            "mean_ReTr_over_3": 0.016266322342777823,
+            "mean_complex_ReTr_over_3": [
+              0.016266322342777823,
+              -0.0007846737959144806
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.01495432494328246,
+              0.01696118470178882,
+              0.016883457383262183
+            ],
+            "translation_count_per_orientation": 131072
+          },
+          "W35": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 0.0,
+              "planned": 0,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 0
+            },
+            "mean_ImTr_over_3": 0.00012872970223075828,
+            "mean_ReTr_over_3": 0.010963665770670308,
+            "mean_complex_ReTr_over_3": [
+              0.010963665770670308,
+              0.00012872970223075828
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.010623507901422913,
+              0.010772504345399177,
+              0.011494985065188831
+            ],
+            "translation_count_per_orientation": 131072
+          },
+          "W36": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 0.0,
+              "planned": 0,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 0
+            },
+            "mean_ImTr_over_3": 9.679594786280246e-05,
+            "mean_ReTr_over_3": 0.004378245955415709,
+            "mean_complex_ReTr_over_3": [
+              0.004378245955415709,
+              9.679594786280246e-05
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.004559815803581483,
+              0.003986623479094295,
+              0.004588298583571347
+            ],
+            "translation_count_per_orientation": 131072
+          }
+        },
+        "pinned_previous_report_chi_2_5": 0.30824825996465055
+      },
+      "interpretation": "one topology-selected public configuration; no chain inference or ensemble error bar",
+      "kernel": {
+        "formula_source": "Morningstar-Peardon spatially isotropic 3D stout, rho_jk=rho; temporal weights zero",
+        "id": "spatial_stout_rho0.10_n5",
+        "periodic_shift_convention": true,
+        "rho": 0.1,
+        "steps": 5,
+        "temporal_links_smeared": false
+      },
+      "label": "Q2",
+      "paired_kernel_delta_single_config_chi": -0.16270325157108756,
+      "selected_stout_kernel": {
+        "chi_2_5": 0.145545008393563,
+        "loops": {
+          "W25": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 2.237726045655905e-16,
+              "planned": 9,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 9
+            },
+            "mean_ImTr_over_3": -0.0005388479914832661,
+            "mean_ReTr_over_3": 0.04712472722604268,
+            "mean_complex_ReTr_over_3": [
+              0.04712472722604268,
+              -0.0005388479914832661
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.04539941268797136,
+              0.04800294621258592,
+              0.04797182277757074
+            ],
+            "translation_count_per_orientation": 131072
+          },
+          "W26": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 2.2247786310271853e-16,
+              "planned": 9,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 9
+            },
+            "mean_ImTr_over_3": -0.0011793130436186345,
+            "mean_ReTr_over_3": 0.02569030409038131,
+            "mean_complex_ReTr_over_3": [
+              0.02569030409038131,
+              -0.0011793130436186345
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.02456014370378695,
+              0.026305788054303197,
+              0.02620498051305379
+            ],
+            "translation_count_per_orientation": 131072
+          },
+          "W35": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 1.8619006149354548e-16,
+              "planned": 9,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 9
+            },
+            "mean_ImTr_over_3": -0.000272909499205361,
+            "mean_ReTr_over_3": 0.025855131500391315,
+            "mean_complex_ReTr_over_3": [
+              0.025855131500391315,
+              -0.000272909499205361
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.026065630941309162,
+              0.025588184414893213,
+              0.025911579144971567
+            ],
+            "translation_count_per_orientation": 131072
+          },
+          "W36": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 3.3766115072321297e-16,
+              "planned": 9,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 9
+            },
+            "mean_ImTr_over_3": 9.986154362292056e-05,
+            "mean_ReTr_over_3": 0.012185904001639403,
+            "mean_complex_ReTr_over_3": [
+              0.012185904001639403,
+              9.986154362292056e-05
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.012077542216972527,
+              0.012141138964337186,
+              0.012339030823608495
+            ],
+            "translation_count_per_orientation": 131072
+          }
+        }
+      },
+      "source_receipt": {
+        "configuration_id": 472,
+        "dtype": "little-endian complex128",
+        "github_git_blob_sha1": "cdde7db641c7521388a9ededae6bed20aebc0aec",
+        "input_bytes": 75498627,
+        "input_path": "data/wilson/lattice2025_16c32/Q2.pt",
+        "input_sha256": "c3bc0ae666947032129bdb4a0904aab263584b3ba5b6a4731f5dbb219f6fc0bd",
+        "label": "Q2",
+        "tensor_payload_sha256": "7b71e6c20596785ed0caee131f54c22adf15d1a676837157d6874a1156b939cb",
+        "tensor_shape": [
+          4,
+          16,
+          16,
+          16,
+          32,
+          3,
+          3
+        ],
+        "tensor_strides": [
+          1179648,
+          73728,
+          4608,
+          288,
+          9,
+          3,
+          1
+        ],
+        "topological_charge": 2,
+        "torch_pickle_executed": false,
+        "zip_crc_check": "passed"
+      },
+      "spatial_link_metrics_by_step": [
+        {
+          "max_spatial_abs_det_minus_one": 1.562760158863931e-08,
+          "max_spatial_unitarity_frobenius": 3.1133359867233436e-08,
+          "step": 0
+        },
+        {
+          "max_spatial_abs_det_minus_one": 1.5627601344092425e-08,
+          "max_spatial_unitarity_frobenius": 3.113335910731028e-08,
+          "step": 1
+        },
+        {
+          "max_spatial_abs_det_minus_one": 1.5627601784453383e-08,
+          "max_spatial_unitarity_frobenius": 3.11333592375151e-08,
+          "step": 2
+        },
+        {
+          "max_spatial_abs_det_minus_one": 1.562760134538922e-08,
+          "max_spatial_unitarity_frobenius": 3.113335910006674e-08,
+          "step": 3
+        },
+        {
+          "max_spatial_abs_det_minus_one": 1.562759978151886e-08,
+          "max_spatial_unitarity_frobenius": 3.1133358424482766e-08,
+          "step": 4
+        },
+        {
+          "max_spatial_abs_det_minus_one": 1.5627599129456503e-08,
+          "max_spatial_unitarity_frobenius": 3.113335881512224e-08,
+          "step": 5
+        }
+      ],
+      "topological_charge": 2
+    },
+    {
+      "configuration_id": 591,
+      "geometry": {
+        "Nt": 32,
+        "spatial": [
+          16,
+          16,
+          16
+        ],
+        "tensor_axes": "U[mu,x,y,z,t,color,color]"
+      },
+      "identity_kernel": {
+        "absolute_delta_vs_previous_report": 0.0,
+        "chi_2_5": 0.04848159008459074,
+        "loops": {
+          "W25": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 0.0,
+              "planned": 0,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 0
+            },
+            "mean_ImTr_over_3": -0.000310226428928493,
+            "mean_ReTr_over_3": 0.029899330762553977,
+            "mean_complex_ReTr_over_3": [
+              0.029899330762553977,
+              -0.000310226428928493
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.029421849474128785,
+              0.029763172963039087,
+              0.03051296985049405
+            ],
+            "translation_count_per_orientation": 131072
+          },
+          "W26": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 0.0,
+              "planned": 0,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 0
+            },
+            "mean_ImTr_over_3": 0.0005055667289365655,
+            "mean_ReTr_over_3": 0.016303595296564652,
+            "mean_complex_ReTr_over_3": [
+              0.016303595296564652,
+              0.0005055667289365655
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.01594751995763344,
+              0.017183207133059646,
+              0.01578005879900087
+            ],
+            "translation_count_per_orientation": 131072
+          },
+          "W35": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 0.0,
+              "planned": 0,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 0
+            },
+            "mean_ImTr_over_3": -6.716898631108923e-05,
+            "mean_ReTr_over_3": 0.01119626609749997,
+            "mean_complex_ReTr_over_3": [
+              0.01119626609749997,
+              -6.716898631108923e-05
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.011225470729747555,
+              0.011211608777837423,
+              0.01115171878491493
+            ],
+            "translation_count_per_orientation": 131072
+          },
+          "W36": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 0.0,
+              "planned": 0,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 0
+            },
+            "mean_ImTr_over_3": 0.00013211003539333134,
+            "mean_ReTr_over_3": 0.00581620684656459,
+            "mean_complex_ReTr_over_3": [
+              0.00581620684656459,
+              0.00013211003539333134
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.005724853533073565,
+              0.005238367871383787,
+              0.006485399135236419
+            ],
+            "translation_count_per_orientation": 131072
+          }
+        },
+        "pinned_previous_report_chi_2_5": 0.04848159008459074
+      },
+      "interpretation": "one topology-selected public configuration; no chain inference or ensemble error bar",
+      "kernel": {
+        "formula_source": "Morningstar-Peardon spatially isotropic 3D stout, rho_jk=rho; temporal weights zero",
+        "id": "spatial_stout_rho0.10_n5",
+        "periodic_shift_convention": true,
+        "rho": 0.1,
+        "steps": 5,
+        "temporal_links_smeared": false
+      },
+      "label": "Q8",
+      "paired_kernel_delta_single_config_chi": 0.008335514517936904,
+      "selected_stout_kernel": {
+        "chi_2_5": 0.056817104602527646,
+        "loops": {
+          "W25": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 2.482534153247273e-16,
+              "planned": 9,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 9
+            },
+            "mean_ImTr_over_3": -0.00010645451592355077,
+            "mean_ReTr_over_3": 0.047035599301008126,
+            "mean_complex_ReTr_over_3": [
+              0.047035599301008126,
+              -0.00010645451592355077
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.04678547725271657,
+              0.04692484517730314,
+              0.047396475473004684
+            ],
+            "translation_count_per_orientation": 131072
+          },
+          "W26": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 1.6653345369377348e-16,
+              "planned": 9,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 9
+            },
+            "mean_ImTr_over_3": 0.0005509219008171391,
+            "mean_ReTr_over_3": 0.025327820092561005,
+            "mean_complex_ReTr_over_3": [
+              0.025327820092561005,
+              0.0005509219008171391
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.025049062513537848,
+              0.02552622037094772,
+              0.025408177393197458
+            ],
+            "translation_count_per_orientation": 131072
+          },
+          "W35": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 3.685828166338642e-16,
+              "planned": 9,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 9
+            },
+            "mean_ImTr_over_3": -0.00010006712474101186,
+            "mean_ReTr_over_3": 0.02575977337006592,
+            "mean_complex_ReTr_over_3": [
+              0.02575977337006592,
+              -0.00010006712474101186
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.026054085488315434,
+              0.025090616467106523,
+              0.026134618154775795
+            ],
+            "translation_count_per_orientation": 131072
+          },
+          "W36": {
+            "direct_path_crosscheck": {
+              "abstained": 0,
+              "failed": 0,
+              "max_normalized_complex_trace_difference": 3.151090695224662e-16,
+              "planned": 9,
+              "start_coordinates_x_y_z_t": [
+                [
+                  0,
+                  0,
+                  0,
+                  0
+                ],
+                [
+                  3,
+                  14,
+                  12,
+                  10
+                ],
+                [
+                  15,
+                  2,
+                  5,
+                  31
+                ]
+              ],
+              "valid": 9
+            },
+            "mean_ImTr_over_3": -0.0004912372519775937,
+            "mean_ReTr_over_3": 0.01310502378746633,
+            "mean_complex_ReTr_over_3": [
+              0.01310502378746633,
+              -0.0004912372519775937
+            ],
+            "orientation_count": 3,
+            "orientation_means_ReTr_over_3": [
+              0.012546568293026885,
+              0.01278581529287685,
+              0.013982687776495256
+            ],
+            "translation_count_per_orientation": 131072
+          }
+        }
+      },
+      "source_receipt": {
+        "configuration_id": 591,
+        "dtype": "little-endian complex128",
+        "github_git_blob_sha1": "382b46c0bd024837f5b60437a24af7098ddcfc22",
+        "input_bytes": 75498627,
+        "input_path": "data/wilson/lattice2025_16c32/Q8.pt",
+        "input_sha256": "021f309df6fb14ed9a32bba95ad92a18c697a371aa883542ca9b6c7c8c992470",
+        "label": "Q8",
+        "tensor_payload_sha256": "da71cfb8b79ea5d9aed854014eec66defd5dfc93cf2fd337163e6cc33eaf6c41",
+        "tensor_shape": [
+          4,
+          16,
+          16,
+          16,
+          32,
+          3,
+          3
+        ],
+        "tensor_strides": [
+          1179648,
+          73728,
+          4608,
+          288,
+          9,
+          3,
+          1
+        ],
+        "topological_charge": 8,
+        "torch_pickle_executed": false,
+        "zip_crc_check": "passed"
+      },
+      "spatial_link_metrics_by_step": [
+        {
+          "max_spatial_abs_det_minus_one": 1.562663981308867e-08,
+          "max_spatial_unitarity_frobenius": 3.113270487915802e-08,
+          "step": 0
+        },
+        {
+          "max_spatial_abs_det_minus_one": 1.5626640454639263e-08,
+          "max_spatial_unitarity_frobenius": 3.1132705571695796e-08,
+          "step": 1
+        },
+        {
+          "max_spatial_abs_det_minus_one": 1.562664045101858e-08,
+          "max_spatial_unitarity_frobenius": 3.11327052499802e-08,
+          "step": 2
+        },
+        {
+          "max_spatial_abs_det_minus_one": 1.5626640233591857e-08,
+          "max_spatial_unitarity_frobenius": 3.1132704868710145e-08,
+          "step": 3
+        },
+        {
+          "max_spatial_abs_det_minus_one": 1.5626639335552392e-08,
+          "max_spatial_unitarity_frobenius": 3.113270422797647e-08,
+          "step": 4
+        },
+        {
+          "max_spatial_abs_det_minus_one": 1.5626641328759903e-08,
+          "max_spatial_unitarity_frobenius": 3.113270589185063e-08,
+          "step": 5
+        }
+      ],
+      "topological_charge": 8
+    }
+  ],
+  "schema": "wilson-spatial-stout-public-selected-diagnostic-v2",
+  "sealed_inputs": "closed",
+  "self_checks": {
+    "abstained": 0,
+    "explicit_path_reference_max_abs_residual": 0.0,
+    "explicit_path_reference_shape_xyzt": [
+      2,
+      3,
+      2,
+      2
+    ],
+    "failed": 0,
+    "gauge_covariance_max_abs_residual": 1.8610729195778454e-15,
+    "identity_field_max_abs_change": 0.0,
+    "planned": 4,
+    "temporal_links_exactly_unchanged": true,
+    "tolerance": 2e-12,
+    "valid": 4
+  },
+  "source_code_hashes": {
+    "diagnostic": {
+      "path": "tasks/wilson_loop/spatial_stout_public_selected_diagnostic.py",
+      "sha256": "656b94147f07e1a1a7275f2000d59de58d0362bac857caa43e65bfeaa797844c",
+      "snapshot": "source_snapshot/spatial_stout_public_selected_diagnostic.py"
+    },
+    "lane_contract": {
+      "path": "tasks/wilson_loop/lane_contract_v2.json",
+      "sha256": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+      "snapshot": "source_snapshot/lane_contract_v2.json"
+    },
+    "public_reader": {
+      "path": "tasks/wilson_loop/public_selected_config_audit.py",
+      "sha256": "c904fbe7d40fbbd7af6baa305b648b56d5504ab022b50175bc5b876f03dea838",
+      "snapshot": "source_snapshot/public_selected_config_audit.py"
+    },
+    "stout_cpu": {
+      "path": "tasks/wilson_loop/spatial_stout_cpu.py",
+      "sha256": "7ee95e69f95da4c642d5d39a7cfd6bca0b7b21048ae20468f544d55ccf5ec414",
+      "snapshot": "source_snapshot/spatial_stout_cpu.py"
+    }
+  },
+  "source_design": "three topology-selected public 16^3x32 gauge-only files, not an ordered Markov chain",
+  "status": "PUBLIC_SINGLE_CONFIG_KERNEL_AND_FINITE_T_GEOMETRY_DIAGNOSTIC"
+}

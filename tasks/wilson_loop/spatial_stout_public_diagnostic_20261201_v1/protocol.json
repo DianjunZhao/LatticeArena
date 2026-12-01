@@ -1,4 +1,5 @@
 {
+  "invalidated_reason": "The candidate used axes 1+mu/1+nu after indexing out the direction dimension; the old covariance self-check repeated the same offset and did not detect the mismatch.",
   "method_reference": "Morningstar and Peardon, Phys. Rev. D 69, 054501 (2004), https://arxiv.org/abs/hep-lat/0311018, Eqs. (1)-(5)",
   "not_established": [
     "target Nt=16 source identity or ensemble representativeness",
@@ -59,5 +60,7 @@
     "temporal_weights": "rho_4mu=rho_mu4=0",
     "update": "U_mu^(n+1)=exp(i Q_mu^(n)) U_mu^(n)"
   },
-  "validation": "small-lattice identity-field, temporal-link invariance, random-SU(3) gauge-covariance self-checks; actual three-config stout-loop path-walker cross-checks"
+  "superseded_by": "tasks/wilson_loop/spatial_stout_public_diagnostic_20261201_v2/README.md",
+  "validation": "small-lattice identity-field, temporal-link invariance, random-SU(3) gauge-covariance self-checks; actual three-config stout-loop path-walker cross-checks",
+  "validity": "INVALIDATED_BY_SPATIAL_AXIS_INDEXING_BUG"
 }

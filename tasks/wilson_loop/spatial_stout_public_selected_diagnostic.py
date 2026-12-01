@@ -31,7 +31,7 @@ from tasks.wilson_loop.spatial_stout_cpu import (
 
 ROOT = Path(__file__).resolve().parents[2]
 TASK_DIR = Path(__file__).resolve().parent
-DEFAULT_OUT = TASK_DIR / "spatial_stout_public_diagnostic_20261201_v1"
+DEFAULT_OUT = TASK_DIR / "spatial_stout_public_diagnostic_20261201_v2"
 RHO = 0.10
 STEPS = 5
 R_VALUES = (2, 3)
@@ -179,6 +179,54 @@ def _random_su3(rng: np.random.Generator, shape: tuple[int, ...]) -> np.ndarray:
     return unitary
 
 
+def _explicit_path_reference_step(links: np.ndarray, rho: float) -> np.ndarray:
+    """Small-lattice stout step using explicit coordinates, not periodic rolls."""
+    current = np.asarray(links, dtype=np.complex128)
+    if current.ndim != 7 or current.shape[0] != 4 or current.shape[-2:] != (3, 3):
+        raise ValueError("reference links must have shape (4,Nx,Ny,Nz,Nt,3,3)")
+    dims = current.shape[1:5]
+    identity = np.eye(3, dtype=np.complex128)
+    output = current.copy()
+
+    def shifted(site: tuple[int, int, int], direction: int, amount: int) -> tuple[int, int, int]:
+        result = list(site)
+        result[direction] = (result[direction] + amount) % dims[direction]
+        return tuple(result)
+
+    for mu in range(3):
+        for site in np.ndindex(dims[:3]):
+            for time in range(dims[3]):
+                staple_sum = np.zeros((3, 3), dtype=np.complex128)
+                for nu in range(3):
+                    if nu == mu:
+                        continue
+                    plus_nu = shifted(site, nu, 1)
+                    plus_mu = shifted(site, mu, 1)
+                    minus_nu = shifted(site, nu, -1)
+                    minus_nu_plus_mu = shifted(minus_nu, mu, 1)
+                    forward = (
+                        current[nu, *site, time]
+                        @ current[mu, *plus_nu, time]
+                        @ current[nu, *plus_mu, time].conj().T
+                    )
+                    backward = (
+                        current[nu, *minus_nu, time].conj().T
+                        @ current[mu, *minus_nu, time]
+                        @ current[nu, *minus_nu_plus_mu, time]
+                    )
+                    staple_sum += rho * (forward + backward)
+                omega = staple_sum @ current[mu, *site, time].conj().T
+                anti = omega.conj().T - omega
+                anti_trace = np.trace(anti) / 3.0
+                q = 0.5j * (anti - anti_trace * identity)
+                q = 0.5 * (q + q.conj().T)
+                q -= (np.trace(q) / 3.0) * identity
+                eigenvalues, eigenvectors = np.linalg.eigh(q)
+                exp_iq = (eigenvectors * np.exp(1j * eigenvalues)[None, :]) @ eigenvectors.conj().T
+                output[mu, *site, time] = exp_iq @ current[mu, *site, time]
+    return output
+
+
 def _self_checks() -> dict[str, Any]:
     shape = (4, 4, 4, 4)
     identity = np.broadcast_to(np.eye(3, dtype=np.complex128),
@@ -192,27 +240,36 @@ def _self_checks() -> dict[str, Any]:
     gauge = _random_su3(rng, shape)
     transformed = np.empty_like(original)
     for mu in range(4):
-        gauge_plus = np.roll(gauge, -1, axis=1 + mu)
+        gauge_plus = np.roll(gauge, -1, axis=mu)
         transformed[mu] = gauge @ original[mu] @ _adjoint(gauge_plus)
     smeared = apply_spatial_stout_step(original, RHO)
     smeared_transformed = apply_spatial_stout_step(transformed, RHO)
     covariance_residual = 0.0
     for mu in range(3):
-        gauge_plus = np.roll(gauge, -1, axis=1 + mu)
+        gauge_plus = np.roll(gauge, -1, axis=mu)
         expected = gauge @ smeared[mu] @ _adjoint(gauge_plus)
         covariance_residual = max(covariance_residual,
                                   float(np.max(np.abs(expected - smeared_transformed[mu]))))
 
+    reference_shape = (2, 3, 2, 2)
+    reference_input = _random_su3(rng, (4, *reference_shape))
+    roll_result = apply_spatial_stout_step(reference_input, RHO)
+    path_result = _explicit_path_reference_step(reference_input, RHO)
+    direct_path_residual = float(np.max(np.abs(roll_result - path_result)))
+
     tolerance = 2e-12
-    if identity_error > tolerance or temporal_error != 0.0 or covariance_residual > tolerance:
+    if (identity_error > tolerance or temporal_error != 0.0
+            or covariance_residual > tolerance or direct_path_residual > tolerance):
         raise ArithmeticError("spatial stout CPU self-check failed")
     return {
         "identity_field_max_abs_change": identity_error,
         "temporal_links_exactly_unchanged": temporal_error == 0.0,
         "gauge_covariance_max_abs_residual": covariance_residual,
+        "explicit_path_reference_max_abs_residual": direct_path_residual,
+        "explicit_path_reference_shape_xyzt": list(reference_shape),
         "tolerance": tolerance,
-        "planned": 3,
-        "valid": 3,
+        "planned": 4,
+        "valid": 4,
         "failed": 0,
         "abstained": 0,
     }
@@ -352,7 +409,7 @@ def build(output: Path = DEFAULT_OUT) -> dict[str, Any]:
         }
 
     summary = {
-        "schema": "wilson-spatial-stout-public-selected-diagnostic-v1",
+        "schema": "wilson-spatial-stout-public-selected-diagnostic-v2",
         "status": "PUBLIC_SINGLE_CONFIG_KERNEL_AND_FINITE_T_GEOMETRY_DIAGNOSTIC",
         "physical_status": "NOT_READY/UNCERTIFIED",
         "physical_score": None,
@@ -387,7 +444,7 @@ def build(output: Path = DEFAULT_OUT) -> dict[str, Any]:
     }
     _write_json(output / "summary.json", summary)
     protocol = {
-        "schema": "wilson-spatial-stout-public-selected-protocol-v1",
+        "schema": "wilson-spatial-stout-public-selected-protocol-v2",
         "source_commit": "032520642d25c3570300168ee6312823b8934550",
         "source_hashes": {r["label"]: r["source_receipt"]["input_sha256"] for r in records},
         "source_code_hashes": source_hashes,
@@ -409,7 +466,7 @@ def build(output: Path = DEFAULT_OUT) -> dict[str, Any]:
             "Creutz": "-log W36 - log W25 + log W35 + log W26",
             "R": list(R_VALUES), "T": list(T_VALUES),
         },
-        "validation": "small-lattice identity-field, temporal-link invariance, random-SU(3) gauge-covariance self-checks; actual three-config stout-loop path-walker cross-checks",
+        "validation": "small-lattice identity-field, temporal-link invariance, random-SU(3) gauge-covariance, and independent explicit-coordinate stout-staple reference checks; actual three-config stout-loop path-walker cross-checks",
         "not_established": [
             "target Nt=16 source identity or ensemble representativeness",
             "production-kernel binary equivalence, independently approved convention, GPU/MPI arithmetic",
@@ -451,7 +508,7 @@ The tensor axes are `(direction,x,y,z,t,color,color)`. Periodic rolls are used f
 
 ## Checks and reading the figure
 
-Before reading configurations, the CPU candidate checks that the identity field is unchanged, temporal links are copied exactly, and one stout step is gauge covariant on deterministic random SU(3) links on a small periodic lattice. On each public configuration, the unsmeared identity-kernel `chi(2,5)` is compared to the previously audited explicit-path/vectorized result. For the stout kernel, an explicit path walker checks 36 starts/orientations/rectangle shapes per configuration against the vectorized contour. Link unitarity and determinant residuals are summarized after each of the five steps.
+Before reading configurations, the CPU candidate checks that the identity field is unchanged, temporal links are copied exactly, and one stout step is gauge covariant on deterministic random SU(3) links on a small periodic lattice. A second small `2×3×2×2` random SU(3) field compares the roll-based staple construction against an independent nested-coordinate implementation of both forward and backward staples; the maximum link difference is stored in `summary.json` and must be below `2e-12`. On each public configuration, the unsmeared identity-kernel `chi(2,5)` is compared to the previously audited explicit-path/vectorized result. For the stout kernel, an explicit path walker checks 36 starts/orientations/rectangle shapes per configuration against the vectorized contour. Link unitarity and determinant residuals are summarized after each of the five steps.
 
 Left panel: all four loop means for identity and stout, shown separately for Q0/Q2/Q8. Right panel: each pair of single-configuration `chi(2,5)` values. There are no error bars because these files were selected by topology and do not form an ordered representative Markov chain.
 

@@ -5,6 +5,8 @@
     "planned": 3,
     "valid": 3
   },
+  "invalidated": true,
+  "invalidated_reason": "The candidate used axes 1+mu/1+nu after indexing out the direction dimension; the old covariance self-check repeated the same offset and did not detect the mismatch.",
   "kernel_id": "spatial_stout_rho0.10_n5",
   "kernel_parameters": {
     "rho": 0.1,
@@ -58,6 +60,7 @@
   },
   "physical_score": null,
   "physical_status": "NOT_READY/UNCERTIFIED",
+  "previous_status": "PUBLIC_SINGLE_CONFIG_KERNEL_AND_FINITE_T_GEOMETRY_DIAGNOSTIC",
   "records": [
     {
       "configuration_id": 282,
@@ -1400,5 +1403,6 @@
     }
   },
   "source_design": "three topology-selected public 16^3x32 gauge-only files, not an ordered Markov chain",
-  "status": "PUBLIC_SINGLE_CONFIG_KERNEL_AND_FINITE_T_GEOMETRY_DIAGNOSTIC"
+  "status": "INVALIDATED_BY_SPATIAL_AXIS_INDEXING_BUG",
+  "superseded_by": "tasks/wilson_loop/spatial_stout_public_diagnostic_20261201_v2/README.md"
 }

@@ -55,8 +55,9 @@ def apply_spatial_stout_step(links: Any, rho: float = 0.1) -> np.ndarray:
                 continue
             u_nu = current[nu]
             u_nu_dag = _adjoint(u_nu)
-            axis_mu = 1 + mu
-            axis_nu = 1 + nu
+            # ``current[mu]`` removes the direction axis, so x/y/z are 0/1/2.
+            axis_mu = mu
+            axis_nu = nu
 
             # U_nu(x) U_mu(x+nu) U_nu^dagger(x+mu)
             forward = (u_nu

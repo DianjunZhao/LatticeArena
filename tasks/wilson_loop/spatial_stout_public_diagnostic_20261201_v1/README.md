@@ -1,4 +1,6 @@
-# Spatial stout and finite-T Creutz: public development diagnostic
+# INVALIDATED: spatial stout and finite-T Creutz public diagnostic
+
+> **This v1 report is invalid and is retained only as an audit trail.** On 2026-12-01 an independent nested-coordinate staple calculation showed that `spatial_stout_cpu.py` used `1+mu`/`1+nu` as the shift axes after indexing out the direction dimension. That displaced spatial axes and changed the stout kernel. The previous gauge-covariance check had the same offset and was not an independent axis check. Do not use any v1 stout loop values or infer a smearing effect from them. The corrected implementation, independent path reference, and rerun are in [`spatial_stout_public_diagnostic_20261201_v2`](../spatial_stout_public_diagnostic_20261201_v2/README.md).
 
 **This is a CPU kernel/geometry development diagnostic, not a C-lane measurement.** It evaluates three topology-selected public `16^3×32` gauge-only files. Each file contributes one single-configuration result; no ensemble error bar or chain inference is reported.
 
