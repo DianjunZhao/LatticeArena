@@ -1,0 +1,28 @@
+{
+  "controls": [
+    0.2,
+    0.4,
+    0.6,
+    0.8,
+    1.0
+  ],
+  "cpu_consumer_residual_cap": 1e-07,
+  "field_seed": 20261202,
+  "operator": "X=(apply_kernel(I)-I)/6; exact target X assembled from the same selected stored link values; local (z,y,x) periodic shifts",
+  "patch_origin_xyzt": [
+    2,
+    13,
+    11,
+    10
+  ],
+  "patch_shape_zyx": [
+    2,
+    2,
+    2
+  ],
+  "physical_score": null,
+  "pinned_configuration": "LATTICE2025 Q0 / configuration 282 / Q=0",
+  "rounding_semantics": "stored binary64 complex components interpreted as exact dyadic real/imaginary parts; per-step residuals measured against exact Fraction recurrence",
+  "source_path": "data/wilson/lattice2025_16c32/Q0.pt",
+  "source_sha256": "de765fdf1cd7cfe310f5ac1c82a18da98606ce0f4170b1b142378e2ceb0c1bc9"
+}

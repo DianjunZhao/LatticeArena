@@ -1,0 +1,14 @@
+{
+  "README.md": "2c2b8e4757ca79a22ee5fc94389dba8b57d7610070774685a4bc633abe9e5bd2",
+  "matrix_free_clenshaw_error.png": "cc100ff1a4115dd47a7e64dcb1f5b44394807b76f58303ce17d2a23139ebaab2",
+  "protocol.json": "1cc9626357ac78625fa31c76622bcfb7d6e9c89ad52c8144a27867baa91d6573",
+  "source_snapshot/chebyshev_baseline.py": "317f5a3436ba3ef88763bccf433ce8553ea419c38381b0c5f7894428c6457fcb",
+  "source_snapshot/clenshaw_bound.py": "bb0408031f9b1d49a7dc93fb884f28c5b3243a6a434dc14c5a63a2c8e498734b",
+  "source_snapshot/diagnostic.py": "2bd0dec20606b19652feabd67548097f70cadd85d6af8031fbc864174cc041e5",
+  "source_snapshot/features.py": "2c2f7d37fedbd101ed67377545f737580c88c61be84a7498cc8cfa464af33cf0",
+  "source_snapshot/kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
+  "source_snapshot/matrix_free_audit.py": "2c164194e83ec0f6791d39b35afd4f2e002895c91ac5564531ccfad29e592d7b",
+  "source_snapshot/public_reader.py": "c904fbe7d40fbbd7af6baa305b648b56d5504ab022b50175bc5b876f03dea838",
+  "source_snapshot/spectral_certificate.py": "5c827cbfb6eb12b512e9fb93d248c2341dc41f0dd9b73eaba06105a447db9f1a",
+  "summary.json": "bdaa1bdf79c660084aa7a3e144a52a636ad5ab30c641a9ac90566c8e8210b032"
+}

@@ -191,8 +191,16 @@ def audit_matrix_free_hopping_clenshaw(
     controls: Any,
     links: Any,
     field: Any,
+    *,
+    unitarity_residual_bound: float | None = None,
 ) -> dict[str, Any]:
-    """Audit actual complex periodic CPU stencil Clenshaw against exact dyadics."""
+    """Audit complex periodic CPU stencil Clenshaw against exact dyadics.
+
+    ``unitarity_residual_bound`` is forwarded to the CPU consumer when the
+    caller has a separate link-residual receipt. The exact arithmetic audit
+    still treats the stored links as operator inputs; it does not authenticate
+    their source or turn a local check into a production whole-lattice proof.
+    """
     b = validate_control_points(controls)
     raw_field = np.asarray(field)
     if (raw_field.ndim != 5 or raw_field.shape[-2] != 3 or raw_field.shape[-1] < 1
@@ -201,7 +209,10 @@ def audit_matrix_free_hopping_clenshaw(
             or not np.isfinite(raw_field).all()):
         raise ValueError("field must be finite complex64/complex128 with layout (z,y,x,3,nrhs)")
     operator = exact_periodic_hopping_x(links)
-    u, psi = _prepare_hopping_cpu(links, raw_field, 1e-10)
+    u, psi = _prepare_hopping_cpu(
+        links, raw_field, 1e-10,
+        unitarity_residual_bound=unitarity_residual_bound,
+    )
     if psi.shape[:3] != operator["spatial_shape"]:
         raise ValueError("field and link lattice shapes do not agree")
     if psi.shape[-1] != 1:
@@ -240,7 +251,10 @@ def audit_matrix_free_hopping_clenshaw(
         b_plus_2, b_plus_1 = b_plus_1, computed
 
     computed_output = x_apply(b_plus_1) - b_plus_2 + coefficients[0] * psi
-    baseline_output = apply_hopping_filter_cpu(b, links, raw_field)
+    baseline_output = apply_hopping_filter_cpu(
+        b, links, raw_field,
+        unitarity_residual_bound=unitarity_residual_bound,
+    )
     helper_output = _clenshaw_apply(coefficients, x_apply, psi)
     if not np.array_equal(computed_output, baseline_output) or not np.array_equal(
         computed_output, helper_output,
@@ -317,11 +331,12 @@ def audit_matrix_free_hopping_clenshaw(
         "actual_error_squared": error_squared,
         "error_identity_verified": True,
         "bound_contains_exact_output": True,
+        "cpu_link_residual_cap": unitarity_residual_bound,
         "assumptions": [
             "all stored complex128 links and field components are interpreted as exact dyadic real/imaginary parts",
             "periodic (z,y,x) shifts and one right-hand side follow the current CPU apply_kernel path",
             "the exact hopping X=S/6 is assembled from the same link values and periodic stencil",
-            "links are synthetic SU(3) fixtures; no source provenance or production reader is authenticated",
+            "the supplied CPU link residual cap is a consumer threshold; source identity remains outside this arithmetic helper",
             "GPU/MPI kernels and the outer G sandwich are excluded",
         ],
     }
