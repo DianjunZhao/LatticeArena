@@ -1613,3 +1613,11 @@ computed − G²P₄(X)G²ψ = G²P₄(X)d_pre + G²d_filter + d_post
 另查 Parrinello et al. 的[原始论文](https://arxiv.org/abs/hep-lat/9605033)：它报告 `beta=6.0, 16^4` 的 150 个配置、1000 sweeps thermalization、每 150 sweeps 保存一次，并说明分析所需保存的是选定动量范围的 Fourier-space `A_mu(p)`。这是一条方法/ensemble 记录，不是可直接输入当前 reader 的 per-configuration link/correlator package。
 
 文字数据流：`16^4,beta=6.0 paper metadata -> link/correlator bytes + ordered IDs/hash absent from inspected paper/repository results -> D04 candidate-blind E-reference=ABSTAIN; D11 source-bound link receipt=ABSTAIN -> no synthetic substitute`。metadata leads `2/2/0/0`，task-compatible raw-package intake `2/0/0/2`（planned/valid/failed/abstained）。发现的只是几何/采样元数据，不改变 D04、D06、D11 分母或状态，也不证明公开网页之外不存在 archive。不要继续把文献曲线或 selected-momentum `A_mu(p)` 当成原始 link bytes；下一步只在公开数据目录出现可核验 manifest 时，读取其许可与文件清单并验证目标 action/IDs，随后复用现有 source-bound reader。否则停止这条重复文献线，保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-01 `16^4, beta=6.0` 高统计 Wilson gauge lead：D04/D11 可行但未有 bytes
+
+Boucaud 等人的[原始论文](https://arxiv.org/abs/hep-lat/0506031)报告 quenched Wilson SU(3)、`16^4, beta=6.0`、1000 个配置；先丢弃 10,000 updates，随后在 16⁴ 上每 100 sweeps 分析一次，并做 Landau gauge fixing。这是目前搜索到的最接近目标几何/作用量的高统计公开 metadata。若找到完整 link files，它可能供 D11 source-bound operator replay；重新在同一 snapshot 上求 Wilson-valence `kappa=0.14` 的 PP/A4P 则可能形成 candidate-blind D04 参考的原始材料。
+
+论文和本轮定向检索没有给出 per-configuration links、ordered update/config IDs、checksums 或 PP/A4P correlators；ghost-propagator 数值不能代替 D04 E-reference，也不能提供 D06 三臂 paired score。文字流：`1000-config exact-geometry metadata -> no raw link/correlator manifest located -> D04 E-reference=ABSTAIN; D11 source-bound receipt=ABSTAIN; D06 paired risk=NOT RUN`。本节 metadata lead `1/1/0/0`，合格 raw-package intake `1/0/0/1`（planned/valid/failed/abstained）。该 1000-config 文章可能与上一节或其他 Landau-gauge 文献共享配置来源；在找到 IDs/hash 前，不将不同论文的 counts 相加或假定它是独立 chain。
+
+下一步只查可访问的 supplemental/repository manifest；若没有 raw bytes，就停止对该文献系列的重复搜索。若文件出现，先锁定其 source identity、gauge transform/link layout 与 ordered IDs，再形成 PP/A4P E-chain/reference receipt及 D11 outward operator receipt；GPU/MPI 三臂优化仍需同 RunSpec、macroblocks、同预算 SLSQP 与 degree-4 Chebyshev 对照及全成本。未完成前 D04/D06/D11 维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。

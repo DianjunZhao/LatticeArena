@@ -1976,3 +1976,11 @@ manifest source/artifact hashes **8/8** 匹配，脚本 `py_compile` 通过。�
 文字诊断：`paper reports exact geometry/config count -> no raw-link manifest in inspected public records -> do not substitute center-projected summary or selected A(p) -> C/F raw-source gate remains abstained`。metadata lead rows `2/2/0/0`；task-compatible raw-package intake `2/0/0/2`（planned/valid/failed/abstained）。这是有限范围检索结果，不是全球不存在的断言；没有下载数据、联系数据所有者或打开 sealed inputs。此项不增加物理 measurement denominator，C/F 仍 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
 
 **下一步与停止条件：**下一位执行者只需查这两篇论文的公开 supplemental/data links 或对应 archive manifest；若目录中没有逐配置 link payload 和 IDs，就停止追这两条文献，转向新的公开 ensemble 或获准 source receipt。发现文件名或参数相似仍不够，必须先逐项核对 geometry、action、BC、ordered IDs、hash、split 与许可，再进入现有 stout/loop 或 F producer→reader。不要重跑这些论文上的 synthetic coverage，也不要用发表曲线填充任何 P/V/F/A 物理分母。
+
+### 2026-12-01 C-lane 可用的高统计 `N_t=16` 文献候选：原始链接尚不可取
+
+Boucaud 等人的[原始论文](https://arxiv.org/abs/hep-lat/0506031)报告 quenched SU(3) Wilson action、`16^4`、`beta=6.0`、1000 个配置；丢弃 10,000 lattice updates 后，16⁴ 配置每 100 sweeps 取样，并用 Landau gauge 研究 ghost propagator。它在几何、耦合、纯规范作用量和统计量上，是潜在 C-lane calibration source 的强 metadata lead；如果完整 gauge links 仍可取得，Wilson loop 是 gauge invariant，可在同一 ordered path 上重新测空间 stout 的 `(W25,W26,W35,W36)`。
+
+但本轮在论文和定向公开检索中没有找到 raw-link files、per-config IDs/checksums 或已输出的四角 loop means；ghost propagator 与 Landau-gauge summary 不能填 C source/coverage 分母。它也没有 matched `N_t=32` 的 `3x3` static-sector matrices，不能支持 F 的 thermal/mixed contamination 或正 force 下界。文字流：`16^4 beta6 1000-config article -> no gauge-link manifest found -> C quartet can be recomputed only if links are recovered; F matched-Nt matrix absent -> C/F gates abstain`。本节 metadata lead `1/1/0/0`，task-compatible raw-package intake `1/0/0/1`（planned/valid/failed/abstained）。它可能与其他 Landau-gauge 文章复用同一批 links，未见 IDs/hash 前不把论文计数相加或视为独立链。
+
+**下一步：**仅查此论文的公开 supplementary/data link 或 manifest；无逐配置 links/IDs 时停止该文献线。文件一旦出现，先做 byte/provenance/BC/action 与链序校验，再由现有 producer→reader 输出四角同路径 C 输入；F 仍必须另有匹配的 `N_t=32` matrices、q/h/x 同时界、正 reference-force 和 coverage/error-budget receipts。原始输入未到位前 C/F 继续 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
