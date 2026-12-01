@@ -1,0 +1,24 @@
+{
+  "alpha": 0.1,
+  "controls": [
+    0.2,
+    0.4,
+    0.6,
+    0.8,
+    1.0
+  ],
+  "exact_stage_identity": "computed - G^2 P4(X) G^2 psi = G^2 P4(X) d_pre + G^2 d_filter + d_post",
+  "field_seed": 20261203,
+  "operator_contract": "X=sum(T_i+T_i^dag)/6; G=I+alpha*sum(T_i+T_i^dag)=I+6*alpha*X; P4 is the exact rational Bernstein degree-4 target",
+  "physical_score": null,
+  "residual_cap": 1e-07,
+  "selected_time_slice": 10,
+  "source_path": "data/wilson/lattice2025_16c32/Q0.pt",
+  "source_sha256": "de765fdf1cd7cfe310f5ac1c82a18da98606ce0f4170b1b142378e2ceb0c1bc9",
+  "spatial_shape_zyx": [
+    16,
+    16,
+    16
+  ],
+  "steps_each_side": 2
+}

@@ -1,0 +1,10 @@
+{
+  "tasks/optimize_gaussian/chebyshev_baseline.py": "317f5a3436ba3ef88763bccf433ce8553ea419c38381b0c5f7894428c6457fcb",
+  "tasks/optimize_gaussian/d11_clenshaw_rounding_bound.py": "bb0408031f9b1d49a7dc93fb884f28c5b3243a6a434dc14c5a63a2c8e498734b",
+  "tasks/optimize_gaussian/d11_matrix_free_clenshaw_rounding.py": "2c164194e83ec0f6791d39b35afd4f2e002895c91ac5564531ccfad29e592d7b",
+  "tasks/optimize_gaussian/d11_public_fullslice_matrix_free_diagnostic.py": "b58bc8d86c1244fb326cca736f41014d7e158fe06188128a8689b74df7f581e3",
+  "tasks/optimize_gaussian/d11_spectral_fraction_certificate.py": "5c827cbfb6eb12b512e9fb93d248c2341dc41f0dd9b73eaba06105a447db9f1a",
+  "tasks/optimize_gaussian/features.py": "2c2f7d37fedbd101ed67377545f737580c88c61be84a7498cc8cfa464af33cf0",
+  "tasks/optimize_gaussian/kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
+  "tasks/wilson_loop/public_selected_config_audit.py": "c904fbe7d40fbbd7af6baa305b648b56d5504ab022b50175bc5b876f03dea838"
+}

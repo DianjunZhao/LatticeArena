@@ -1,0 +1,15 @@
+{
+  "README.md": "f056c4fa39f64ebbe0562a45fdfac44c12f7819d3c0ccc7ce790e46582f602f6",
+  "error_budget.csv": "707709714c03fd1f19cb086fc7975b32648b937ead66226cb68876fdee2128a7",
+  "fullslice_clenshaw_error.png": "def8098292ee7801203c0196e6c2d822b1e47e720acbb597f386d53b50263552",
+  "source_hashes.json": "4762e783b865c8160b56a6636840f0a6e066785c848736c49a130982d0aef287",
+  "source_snapshot/chebyshev_baseline.py": "317f5a3436ba3ef88763bccf433ce8553ea419c38381b0c5f7894428c6457fcb",
+  "source_snapshot/clenshaw_bound.py": "bb0408031f9b1d49a7dc93fb884f28c5b3243a6a434dc14c5a63a2c8e498734b",
+  "source_snapshot/diagnostic.py": "b58bc8d86c1244fb326cca736f41014d7e158fe06188128a8689b74df7f581e3",
+  "source_snapshot/features.py": "2c2f7d37fedbd101ed67377545f737580c88c61be84a7498cc8cfa464af33cf0",
+  "source_snapshot/kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
+  "source_snapshot/matrix_free_audit.py": "2c164194e83ec0f6791d39b35afd4f2e002895c91ac5564531ccfad29e592d7b",
+  "source_snapshot/public_reader.py": "c904fbe7d40fbbd7af6baa305b648b56d5504ab022b50175bc5b876f03dea838",
+  "source_snapshot/spectral_certificate.py": "5c827cbfb6eb12b512e9fb93d248c2341dc41f0dd9b73eaba06105a447db9f1a",
+  "summary.json": "b61c642df6616873b3b9700f8ffdbd56b54f3f4dc7d4ffc267187d7752322dc5"
+}

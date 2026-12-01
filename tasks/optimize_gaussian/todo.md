@@ -1536,7 +1536,7 @@ z_computed − G²P₄(X)G²ψ = G²P₄(X)d_pre + G²d_filter + d_post
 
 **D06 estimand / 联合决策。** `r_star=10/9` 等价于严格要求 `R_W/R_c < 0.90`，两个 comparator 分别是 same-budget SLSQP 与固定 degree-4 Chebyshev。raw-risk ratio 与 bounded block-risk 是不同 estimand；如两者都可触发同一确认性主张，必须事前规定 gatekeeping 或共享总 alpha，不得看到结果后择一。bounded route 中，有明确 RunSpec 证据的 solver failure 对该臂记 loss `1` 并留在 planned denominator；缺文件、坏数据或来源错绑是 `ABSTAIN`，不能伪装成 solver failure，也不能 drop block。decision-only IUT 的数值误差若由独立 receipt 给出，contrast LCB 至少扣 `(1+r_star)*epsilon_num`；该 IUT 联合放行/弃权，不产生风险 ratio 的置信区间。文字流：`同 macroblock IDs / 三臂同预算 -> planned outcomes -> 算法失败记 1；数据缺失弃权 -> 两个固定 contrast 各自过 LCB -> gatekeeping / TV / 数值误差同时满足才联合放行`。
 
-**D11 算符 / 生产误差。** 保持已冻结 `H=sum_i(T_i+T_i†-2I)`、`y=I+H/12`、`G=1.6I+0.1H` 与 `G²P₄(H)G²`；SLSQP 和 trainable-W 都须在相同 source、RunSpec、calls 与总成本口径下比较。exact-dyadic CPU sandwich 仅证明 synthetic CPU 路径。真实 receipt 还需绑定 canonical dtype/shape、site/direction/link 顺序、完整覆盖和 snapshot hash，独立验证 SU(3) determinant 与 worst-link Gram residual，并给 operator application、Clenshaw、两次外侧 G² 的误差项。若引入近酉扩谱 guard，epsilon 必须来自相同 captured links 的可审上界；不得以当前 binary64 Gram probe 充当该上界。诊断顺序：`captured links -> exact source/order receipt -> SU(3)/residual enclosure -> pre/filter/post error budget -> 同 RunSpec 三臂 paired score/cost -> 独立 review`。
+**D11 算符 / 生产误差。** 保持已冻结 `H=sum_i(T_i+T_i†-2I)`、`y=I+H/12`、`G=1.6I+0.1H` 与 `G²P₄(H)G²`；SLSQP 和 trainable-W 都须在相同 source、RunSpec、calls 与总成本口径下比较。此前 exact-dyadic CPU sandwich 只覆盖 synthetic operator；现已补充 pinned public Q0 单个完整 `16³` spatial slice 的 exact-dyadic `G²P₄G²` CPU replay。它仍是 topology-selected gauge-only arithmetic fixture，不能替代 production receipt。正式 receipt 还需绑定获准 RunSpec source 的 canonical dtype/shape、site/direction/link 顺序、完整覆盖和 snapshot hash，独立验证 SU(3) determinant 与 worst-link Gram residual，并提供 production operator/Clenshaw/outer-G² 的误差项。若使用近酉扩谱 guard，epsilon 必须来自同一 captured links 的可审上界；不得以普通 binary64 Gram probe 充当该上界。诊断顺序：`captured links -> exact source/order receipt -> SU(3)/residual enclosure -> pre/filter/post error budget -> 同 RunSpec 三臂 paired score/cost -> 独立 review`。
 
 图文诊断的判读统一使用 planned/valid/failed/abstained 分母；所有公式路线若因假设缺证而启用，只能标 conditional/synthetic。D04/D06/D11 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed，直到相应 reference、coverage、生产来源、全成本和审阅收据齐备。
 
@@ -1569,3 +1569,21 @@ z_computed − G²P₄(X)G²ψ = G²P₄(X)d_pre + G²d_filter + d_post
 这补的是一个公开 bytes 上的局部 CPU arithmetic 屏，不是原始 `16³` operator 的限制：截出的 patch 在小格点上局部 periodic wrap，因此 patch 边界邻接不同于完整 source。也未覆盖其他 links、全格点 operator、outer `G²`、GPU/MPI、RunSpec source authorization、同预算三臂比较或风险统计。不得把 `~1e-15` 外推为生产误差预算；D11/D04/D06 与 Optimize 总状态仍 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
 
 诊断流：`pinned Q0 bytes/hash -> 选取含最坏 link 邻域的 24-link patch -> exact residual cap -> matrix-free CPU Clenshaw -> exact Fraction identity 和 propagation bound -> 标记局部周期边界并停止`。下一步只有在获准的完整 production snapshot 与真实边界/ordered-link contract 到手后，才做全 source 的 operator 与 Clenshaw outward replay，并把 pre/post `G²` 误差加入预算；再以同一 RunSpec、source IDs 与 macroblocks 比较 trainable-W、same-budget SLSQP 和固定 degree-4 Chebyshev。缺少该 snapshot 时不以扩大 synthetic patch 数替代生产证据。
+
+### 2026-12-01 D11 pinned public Q0 full-slice exact `G²P₄G²` CPU replay
+
+为避免继续增加 synthetic link pattern，新增 [`d11_public_fullslice_matrix_free_diagnostic.py`](d11_public_fullslice_matrix_free_diagnostic.py) 与[完整空间切片 Clenshaw 图文包](d11_public_fullslice_matrix_free_20261201_v1/README.md)，再新增 [`d11_public_fullslice_sandwich_diagnostic.py`](d11_public_fullslice_sandwich_diagnostic.py) 与[含外侧 `G²` 的 full-slice 图文包](d11_public_fullslice_sandwich_20261201_v1/README.md)。两者都由 allow-listed reader 读取 pinned LATTICE2025 Q0；archive SHA-256=`de765fdf1cd7cfe310f5ac1c82a18da98606ce0f4170b1b142378e2ceb0c1bc9`。取 `t=10` 的完整 `16³` slice，轴转换为当前 helper 的 `(direction,z,y,x,color,color)`；不是 patch，未改变 slice 内周期邻接。
+
+exact-dyadic `U†U−I` receipt 覆盖 **12,288/12,288** spatial links，planned/valid/failed/abstained=`12,288/12,288/0/0`，epsilon outward upper=`3.113436260207099e−8`。稀疏 exact operator `X=Σ(T+T†)/6` 维数 `12,288`，`221,184` 个非零项与 `221,184` 个 Hermiticity 对照全部精确匹配，row-sum norm upper=`1.7118344423520104`。固定 RHS seed=`20261203`、controls=`[0.2,0.4,0.6,0.8,1.0]`、`alpha=0.1`、左右各两步；按现有 CPU helper，`G=I+alpha Σ(T+T†)=I+6 alpha X`，也与冻结 `1.6I+0.1H` 且 `H=Σ(T+T†−2I)` 一致。
+
+**本次结果：** instrumented full-slice `G²P₄G²` 与 `apply_gaussian_sandwich_cpu` 字节一致；complex Fraction stage identity
+
+```text
+computed − G²P₄(X)G²ψ = G²P₄(X)d_pre + G²d_filter + d_post
+```
+
+精确成立。实际 exact-output error norm upper=`4.7205404392e−14`，总传播上界=`2.3673515755e−13`。分项图左并列实际误差与总界；图右显示 pre-G² 误差经 P₄ 与 post-G² 传播贡献 `1.5202307184e−13`、filter 误差经 post-G² 贡献 `5.3371166081e−14`、post-G² residual `3.1340919637e−14`。对应未传播的 pre/filter/post error norm upper 分别为 `2.8796899391e−14`、`1.2988412088e−14`、`3.1340919637e−14`。Clenshaw-only full-slice report 另显示 actual `9.3887541564e−15` 对总界 `6.4656263194e−14`。两个图已目视检查；sandwich package 的 source snapshots **10/10**、artifact manifest **16/16** 匹配。诊断脚本完整退出码为 0；按本轮工作规则未运行 pytest。
+
+**它关闭的边界：**现在有公开 canonical bytes 上完整空间切片、真实链接 layout、exact stored-link residual、periodic sparse X、Clenshaw 及两侧 G² 的 CPU arithmetic 闭环；不再只依赖人工 link fixture 或局部周期 patch。**它没有关闭的边界：**Q0 仍是 topology-selected quenched gauge-only development fixture，不是授权 Optimize RunSpec、独立 Markov blocks 或物理 risk sample。stored-value Gram certificate 不证明 determinant-one SU(3)、生产 reader 部署/来源授权；只覆盖一个 t slice 和单 RHS；CPU Fraction replay 不覆盖 GPU/MPI 后端、D04 reference、D06 bounded block-risk calibration、训练 W、same-budget SLSQP/degree-4 Chebyshev paired scores 或全成本。图中的随机场与 controls 是算术探针，不是 smear-quality 分数。继续保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+下一步只走生产 evidence gap：拿到明确获准的 Optimize source/RunSpec 后，绑定 canonical bytes、dtype/axes/ordered IDs 和完整 planned denominator；独立审阅 SU(3) 与 runtime reader identity、确认 GPU/MPI 后端误差预算；同 source/macroblock/成本规则并行比较 trainable-W、same-budget SLSQP 与 degree-4 Chebyshev。没有该授权输入时，应继续记录 production gate 为 `ABSTAIN`；不再通过增加 Q0 时间片、配置或 synthetic pattern 来暗示生产结论。

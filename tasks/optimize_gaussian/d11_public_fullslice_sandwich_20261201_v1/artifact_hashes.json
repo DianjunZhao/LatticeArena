@@ -1,0 +1,18 @@
+{
+  "README.md": "23be100fe7dd429f75d555bcfb0765a870ce48885b44d23d5ab731279f219f5d",
+  "error_budget.csv": "be1071da996f4516a23d8d43a347a7700350ee1bdf59e96c34fee1054bd33749",
+  "fullslice_sandwich_error.png": "e52a23dc3d34f89de8b083aeb0f94459df061d0ad1f4b8194b789b7c6d0af999",
+  "protocol.json": "897def35b5072ad15dc2455420cd6eee8331746e41ae57a873df6d92067d6d3b",
+  "source_hashes.json": "6783d7cc1897ac6d1a7d7cdd42d30f09d215fa02841fc90bbe99eccc063fcc3c",
+  "source_snapshot/chebyshev_baseline.py": "317f5a3436ba3ef88763bccf433ce8553ea419c38381b0c5f7894428c6457fcb",
+  "source_snapshot/clenshaw_bound.py": "bb0408031f9b1d49a7dc93fb884f28c5b3243a6a434dc14c5a63a2c8e498734b",
+  "source_snapshot/diagnostic.py": "b58bc8d86c1244fb326cca736f41014d7e158fe06188128a8689b74df7f581e3",
+  "source_snapshot/features.py": "2c2f7d37fedbd101ed67377545f737580c88c61be84a7498cc8cfa464af33cf0",
+  "source_snapshot/kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
+  "source_snapshot/matrix_free_audit.py": "2c164194e83ec0f6791d39b35afd4f2e002895c91ac5564531ccfad29e592d7b",
+  "source_snapshot/public_reader.py": "c904fbe7d40fbbd7af6baa305b648b56d5504ab022b50175bc5b876f03dea838",
+  "source_snapshot/sandwich_contract.py": "317f5a3436ba3ef88763bccf433ce8553ea419c38381b0c5f7894428c6457fcb",
+  "source_snapshot/sandwich_diagnostic.py": "9639541bffe14be72d7ca02aa7ad6671935f7c9e0905c21866aa1ecd534ad5ff",
+  "source_snapshot/spectral_certificate.py": "5c827cbfb6eb12b512e9fb93d248c2341dc41f0dd9b73eaba06105a447db9f1a",
+  "summary.json": "c1167100d379a129d7d70f2a918f84a9d2eedce1468690983f7c11ef247d5a68"
+}
