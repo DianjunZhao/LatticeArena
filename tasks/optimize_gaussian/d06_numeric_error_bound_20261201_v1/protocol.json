@@ -1,0 +1,1916 @@
+{
+  "certified": false,
+  "data_access": "constructed operand boxes only; no gauge data, solver output, GPU, or sealed IDs",
+  "denominator_crossing_probe": {
+    "a_bounds": [
+      [
+        [
+          [
+            0.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0
+          ],
+          [
+            1.0,
+            1.0
+          ]
+        ],
+        [
+          [
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.5
+          ],
+          [
+            0.5,
+            0.5
+          ]
+        ],
+        [
+          [
+            2.0,
+            2.0
+          ],
+          [
+            2.0,
+            2.0
+          ],
+          [
+            2.0,
+            2.0
+          ],
+          [
+            2.0,
+            2.0
+          ]
+        ]
+      ]
+    ],
+    "abstained_ratio_entries": 12,
+    "epsilon_num": null,
+    "failed_ratio_entries": 0,
+    "name": "denominator_box_crosses_zero",
+    "planned_ratio_entries": 12,
+    "status": "ABSTAIN_DENOMINATOR_BOX_NOT_STRICTLY_POSITIVE",
+    "valid_ratio_entries": 0
+  },
+  "denominators": {
+    "denominator_probe_ratio_entries": {
+      "abstained": 12,
+      "failed": 0,
+      "planned": 12,
+      "unit": "one q ratio operand box",
+      "valid": 0
+    },
+    "physical_measurements": 0,
+    "q_operand_cells": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 48,
+      "unit": "one arm-by-time C/A/f0 operand box across non-abstaining scenarios",
+      "valid": 48
+    },
+    "scenario_calls": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 5,
+      "unit": "one constructed method-diagnostic scenario",
+      "valid": 4
+    },
+    "score_cells": {
+      "abstained": 0,
+      "failed_score_overrides": 1,
+      "planned": 12,
+      "scored": 12,
+      "unit": "one arm-by-macroblock bounded score; failed optimizer outcomes are valid scored outcomes fixed to 1"
+    }
+  },
+  "formula": [
+    "For A-,f0->0, D=[A-*f0-, A+*f0+] and q endpoints are extrema of the four exact Fraction corners C\u00b1/D\u00b1.",
+    "For q interval [l,u], ell lower is 0 if l<=1<=u, else min(ell(l),ell(u)); ell upper is 1 if l<=0 or u>=2, else max(ell(l),ell(u)).",
+    "Average exact per-time loss intervals within each planned block; epsilon_num is the maximum outward-rounded absolute distance from the stored binary64 score to its exact interval.",
+    "The independent check uses ell's global 2-Lipschitz bound: 0.5*sum_t max(|q-l|,|u-q|) plus the observed score-evaluation error."
+  ],
+  "physical_score": null,
+  "premises_and_limits": [
+    "The exact q and score image is valid only if each supplied C/A/f0 box encloses the exact operands used for the target observation.",
+    "Independent boxes deliberately ignore operand correlations and can be conservative; no source bytes or interval-generation receipt is authenticated here.",
+    "The nominal q matrix must be the exact matrix passed to bounded_block_scores; the source and map hashes identify code but do not prove runtime provenance.",
+    "This epsilon_num covers the q-to-bounded-block-score map only; IUT contrast/reduction float64 margins and statistical coverage remain separate.",
+    "The diagnostic does not construct or authorize a production numerical-error receipt; all physical scores remain null."
+  ],
+  "ratio_map": "q=C/(A*f0), matching risk_statistics.py and contract.py; operand boxes are synthetic",
+  "scenarios": [
+    {
+      "denominators": {
+        "abstained": 0,
+        "failed_score_overrides": 0,
+        "planned_arm_block_scores": 3,
+        "valid": 3
+      },
+      "epsilon_num": 4.4008130473116834e-16,
+      "epsilon_num_exact_fraction": "142814548503472089/324518553658426726783156020576256",
+      "failure_arms": [],
+      "failure_mask": [
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      "global_lipschitz_plus_evaluation_error_upper": 3.1090574559300423e-15,
+      "input_bytes_authenticated": false,
+      "input_hashes": {
+        "computed_scores": "4025ec6a15ea377c9385f4d9038123614b75aa6ea1e6d873a01f3befcbb66472",
+        "failure_mask": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+        "nominal_q": "4114bfab9979c3c8000993e889650a3e107963d23b069c68f3818edccc6ca01c",
+        "q_interval_bounds": "c46e58c18da0cbaf8f6855bb4540ad5f54a1d5f6f663e8576f1aab7eabd091a6"
+      },
+      "inputs": {
+        "a_bounds": [
+          [
+            [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                1.0,
+                1.0
+              ],
+              [
+                1.0,
+                1.0
+              ],
+              [
+                1.0,
+                1.0
+              ]
+            ],
+            [
+              [
+                0.5,
+                0.5
+              ],
+              [
+                0.5,
+                0.5
+              ],
+              [
+                0.5,
+                0.5
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ],
+            [
+              [
+                2.0,
+                2.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                2.0,
+                2.0
+              ]
+            ]
+          ]
+        ],
+        "c_bounds": [
+          [
+            [
+              [
+                1.0499999999999983,
+                1.0500000000000018
+              ],
+              [
+                2.1999999999999966,
+                2.2000000000000037
+              ],
+              [
+                0.23749999999999977,
+                0.2375000000000002
+              ],
+              [
+                0.5999999999999991,
+                0.6000000000000009
+              ]
+            ],
+            [
+              [
+                0.5149999999999991,
+                0.5150000000000009
+              ],
+              [
+                1.0899999999999983,
+                1.0900000000000019
+              ],
+              [
+                0.12249999999999989,
+                0.12250000000000011
+              ],
+              [
+                0.29249999999999954,
+                0.2925000000000004
+              ]
+            ],
+            [
+              [
+                2.1599999999999966,
+                2.1600000000000037
+              ],
+              [
+                4.5199999999999925,
+                4.520000000000007
+              ],
+              [
+                0.4649999999999996,
+                0.46500000000000047
+              ],
+              [
+                1.2499999999999982,
+                1.2500000000000018
+              ]
+            ]
+          ]
+        ],
+        "f0_bounds": [
+          [
+            [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                0.25,
+                0.25
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ],
+            [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                0.25,
+                0.25
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ],
+            [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                0.25,
+                0.25
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ]
+          ]
+        ],
+        "nominal_q": [
+          [
+            [
+              1.05,
+              1.1,
+              0.95,
+              1.2
+            ],
+            [
+              1.03,
+              1.09,
+              0.98,
+              1.17
+            ],
+            [
+              1.08,
+              1.13,
+              0.93,
+              1.25
+            ]
+          ]
+        ]
+      },
+      "name": "smooth_interior",
+      "q_interval_bounds": [
+        [
+          [
+            [
+              1.0499999999999983,
+              1.0500000000000018
+            ],
+            [
+              1.0999999999999983,
+              1.1000000000000019
+            ],
+            [
+              0.9499999999999991,
+              0.9500000000000008
+            ],
+            [
+              1.1999999999999982,
+              1.2000000000000017
+            ]
+          ],
+          [
+            [
+              1.0299999999999983,
+              1.0300000000000018
+            ],
+            [
+              1.0899999999999983,
+              1.0900000000000019
+            ],
+            [
+              0.9799999999999991,
+              0.9800000000000009
+            ],
+            [
+              1.1699999999999982,
+              1.1700000000000017
+            ]
+          ],
+          [
+            [
+              1.0799999999999983,
+              1.0800000000000018
+            ],
+            [
+              1.1299999999999981,
+              1.1300000000000017
+            ],
+            [
+              0.9299999999999992,
+              0.9300000000000009
+            ],
+            [
+              1.2499999999999982,
+              1.2500000000000018
+            ]
+          ]
+        ]
+      ],
+      "q_interval_enclosure_verified": false,
+      "q_interval_exact_fractions": [
+        {
+          "index": [
+            0,
+            0,
+            0
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "4728779608739013/4503599627370496",
+          "q_upper_fraction": "4728779608739029/4503599627370496"
+        },
+        {
+          "index": [
+            0,
+            0,
+            1
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "2476979795053769/2251799813685248",
+          "q_upper_fraction": "2476979795053777/2251799813685248"
+        },
+        {
+          "index": [
+            0,
+            0,
+            2
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "4278419646001967/4503599627370496",
+          "q_upper_fraction": "4278419646001975/4503599627370496"
+        },
+        {
+          "index": [
+            0,
+            0,
+            3
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "5404319552844587/4503599627370496",
+          "q_upper_fraction": "5404319552844603/4503599627370496"
+        },
+        {
+          "index": [
+            0,
+            1,
+            0
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "4638707616191603/4503599627370496",
+          "q_upper_fraction": "4638707616191619/4503599627370496"
+        },
+        {
+          "index": [
+            0,
+            1,
+            1
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "4908923593833833/4503599627370496",
+          "q_upper_fraction": "4908923593833849/4503599627370496"
+        },
+        {
+          "index": [
+            0,
+            1,
+            2
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "2206763817411541/2251799813685248",
+          "q_upper_fraction": "2206763817411545/2251799813685248"
+        },
+        {
+          "index": [
+            0,
+            1,
+            3
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "329325722751467/281474976710656",
+          "q_upper_fraction": "82331430687867/70368744177664"
+        },
+        {
+          "index": [
+            0,
+            2,
+            0
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "75998243711877/70368744177664",
+          "q_upper_fraction": "303992974847509/281474976710656"
+        },
+        {
+          "index": [
+            0,
+            2,
+            1
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "1272266894732163/1125899906842624",
+          "q_upper_fraction": "1272266894732167/1125899906842624"
+        },
+        {
+          "index": [
+            0,
+            2,
+            2
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "8376695306909115/9007199254740992",
+          "q_upper_fraction": "8376695306909131/9007199254740992"
+        },
+        {
+          "index": [
+            0,
+            2,
+            3
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "703687441776639/562949953421312",
+          "q_upper_fraction": "703687441776641/562949953421312"
+        }
+      ],
+      "score_interval_rows": [
+        {
+          "absolute_error_upper_fraction": "27055374761428471/81129638414606681695789005144064",
+          "arm": "trainable_w",
+          "block_index": 0,
+          "computed_score_binary64": 0.013750000000000002,
+          "exact_score_lower_fraction": "1115532528200815031863319692775/81129638414606681695789005144064",
+          "exact_score_upper_fraction": "1115532528200869075058848138743/81129638414606681695789005144064",
+          "failure_override": false
+        },
+        {
+          "absolute_error_upper_fraction": "10821136594655041/40564819207303340847894502572032",
+          "arm": "same_budget_slsqp",
+          "block_index": 0,
+          "computed_score_binary64": 0.009574999999999998,
+          "exact_score_lower_fraction": "388408143909918604319010433215/40564819207303340847894502572032",
+          "exact_score_upper_fraction": "388408143909940221597221811599/40564819207303340847894502572032",
+          "failure_override": false
+        },
+        {
+          "absolute_error_upper_fraction": "142814548503472089/324518553658426726783156020576256",
+          "arm": "degree4_chebyshev",
+          "block_index": 0,
+          "computed_score_binary64": 0.022674999999999994,
+          "exact_score_lower_fraction": "7358458204204681475068663280185/324518553658426726783156020576256",
+          "exact_score_upper_fraction": "7358458204204966823141053474777/324518553658426726783156020576256",
+          "failure_override": false
+        }
+      ],
+      "source_hashes": {
+        "bounded_block_risk.py": "604f88194a8639878205b48467e94f44b6cbb3344a1d4c7d25010eb475e40959",
+        "bounded_block_risk_iut.py": "1b073cacabfb7ee841386abced6d358bb391ba582c7951dfe71cc8990f7cb023",
+        "contract.py": "bc3a1a97e3dd255f83f12f0932d8d4f9c43e5959ea7225f559855c02c4c5d541",
+        "d06_numeric_error_bound.py": "8dfd1d437dbe09b4686d5d0e7d55db2d35a9939400ed4285176f4fb01804611b",
+        "risk_statistics.py": "1f5f84e0a7b24c79d6270ea7c65b80d6e257bd202280c31dec74a156b687fc32"
+      },
+      "status": "CONDITIONAL_Q_TO_SCORE_ERROR_BOUND_DERIVED",
+      "ulps_each_side_on_c": 8,
+      "worst_arm": "degree4_chebyshev",
+      "worst_block_index": 0
+    },
+    {
+      "denominators": {
+        "abstained": 0,
+        "failed_score_overrides": 0,
+        "planned_arm_block_scores": 3,
+        "valid": 3
+      },
+      "epsilon_num": 5.865161108795592e-26,
+      "epsilon_num_exact_fraction": "297399/5070602400912917605986812821504",
+      "failure_arms": [],
+      "failure_mask": [
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      "global_lipschitz_plus_evaluation_error_upper": 1.0658141036401503e-14,
+      "input_bytes_authenticated": false,
+      "input_hashes": {
+        "computed_scores": "6e48d50fb945a0e4d07bdfbbc2c4cc163bc0bd200e06999e6774f34ce27bf721",
+        "failure_mask": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+        "nominal_q": "cfcd0e2893b888099439b8931cc538278cf43e9e0ea9c84bfb07ea71319db258",
+        "q_interval_bounds": "9e75d3634c5ecedb7485dbb3b7e702d3ae28a36aac01d8c1bc47d2f9da3ee6e5"
+      },
+      "inputs": {
+        "a_bounds": [
+          [
+            [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                1.0,
+                1.0
+              ],
+              [
+                1.0,
+                1.0
+              ],
+              [
+                1.0,
+                1.0
+              ]
+            ],
+            [
+              [
+                0.5,
+                0.5
+              ],
+              [
+                0.5,
+                0.5
+              ],
+              [
+                0.5,
+                0.5
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ],
+            [
+              [
+                2.0,
+                2.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                2.0,
+                2.0
+              ]
+            ]
+          ]
+        ],
+        "c_bounds": [
+          [
+            [
+              [
+                1.000000000000993,
+                1.0000000000010072
+              ],
+              [
+                1.999999999997993,
+                1.9999999999980071
+              ],
+              [
+                0.2500000000004982,
+                0.25000000000050177
+              ],
+              [
+                0.49999999999899825,
+                0.4999999999990018
+              ]
+            ],
+            [
+              [
+                0.5000000000014965,
+                0.5000000000015036
+              ],
+              [
+                0.9999999999969964,
+                0.9999999999970035
+              ],
+              [
+                0.1250000000004991,
+                0.12500000000050088
+              ],
+              [
+                0.2499999999989991,
+                0.24999999999900088
+              ]
+            ],
+            [
+              [
+                2.000000000009986,
+                2.000000000010014
+              ],
+              [
+                3.999999999979986,
+                3.999999999980014
+              ],
+              [
+                0.5000000000029965,
+                0.5000000000030036
+              ],
+              [
+                0.9999999999939965,
+                0.9999999999940036
+              ]
+            ]
+          ]
+        ],
+        "f0_bounds": [
+          [
+            [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                0.25,
+                0.25
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ],
+            [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                0.25,
+                0.25
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ],
+            [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                0.25,
+                0.25
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ]
+          ]
+        ],
+        "nominal_q": [
+          [
+            [
+              1.000000000001,
+              0.999999999999,
+              1.000000000002,
+              0.999999999998
+            ],
+            [
+              1.000000000003,
+              0.999999999997,
+              1.000000000004,
+              0.999999999996
+            ],
+            [
+              1.000000000005,
+              0.999999999995,
+              1.000000000006,
+              0.999999999994
+            ]
+          ]
+        ]
+      },
+      "name": "near_one",
+      "q_interval_bounds": [
+        [
+          [
+            [
+              1.000000000000993,
+              1.0000000000010072
+            ],
+            [
+              0.9999999999989965,
+              0.9999999999990036
+            ],
+            [
+              1.0000000000019929,
+              1.000000000002007
+            ],
+            [
+              0.9999999999979965,
+              0.9999999999980036
+            ]
+          ],
+          [
+            [
+              1.000000000002993,
+              1.0000000000030072
+            ],
+            [
+              0.9999999999969964,
+              0.9999999999970035
+            ],
+            [
+              1.0000000000039928,
+              1.000000000004007
+            ],
+            [
+              0.9999999999959964,
+              0.9999999999960035
+            ]
+          ],
+          [
+            [
+              1.000000000004993,
+              1.000000000005007
+            ],
+            [
+              0.9999999999949964,
+              0.9999999999950036
+            ],
+            [
+              1.000000000005993,
+              1.0000000000060072
+            ],
+            [
+              0.9999999999939965,
+              0.9999999999940036
+            ]
+          ]
+        ]
+      ],
+      "q_interval_enclosure_verified": false,
+      "q_interval_exact_fractions": [
+        {
+          "index": [
+            0,
+            0,
+            0
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "562949953421871/562949953421312",
+          "q_upper_fraction": "562949953421879/562949953421312"
+        },
+        {
+          "index": [
+            0,
+            0,
+            1
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "9007199254731953/9007199254740992",
+          "q_upper_fraction": "9007199254732017/9007199254740992"
+        },
+        {
+          "index": [
+            0,
+            0,
+            2
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "4503599627379471/4503599627370496",
+          "q_upper_fraction": "4503599627379535/4503599627370496"
+        },
+        {
+          "index": [
+            0,
+            0,
+            3
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "4503599627361473/4503599627370496",
+          "q_upper_fraction": "4503599627361505/4503599627370496"
+        },
+        {
+          "index": [
+            0,
+            1,
+            0
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "4503599627383975/4503599627370496",
+          "q_upper_fraction": "4503599627384039/4503599627370496"
+        },
+        {
+          "index": [
+            0,
+            1,
+            1
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "4503599627356969/4503599627370496",
+          "q_upper_fraction": "4503599627357001/4503599627370496"
+        },
+        {
+          "index": [
+            0,
+            1,
+            2
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "2251799813694239/2251799813685248",
+          "q_upper_fraction": "2251799813694271/2251799813685248"
+        },
+        {
+          "index": [
+            0,
+            1,
+            3
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "9007199254704931/9007199254740992",
+          "q_upper_fraction": "9007199254704995/9007199254740992"
+        },
+        {
+          "index": [
+            0,
+            2,
+            0
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "2251799813696491/2251799813685248",
+          "q_upper_fraction": "2251799813696523/2251799813685248"
+        },
+        {
+          "index": [
+            0,
+            2,
+            1
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "2251799813673981/2251799813685248",
+          "q_upper_fraction": "2251799813673997/2251799813685248"
+        },
+        {
+          "index": [
+            0,
+            2,
+            2
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "2251799813698743/2251799813685248",
+          "q_upper_fraction": "2251799813698775/2251799813685248"
+        },
+        {
+          "index": [
+            0,
+            2,
+            3
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "9007199254686917/9007199254740992",
+          "q_upper_fraction": "9007199254686981/9007199254740992"
+        }
+      ],
+      "score_interval_rows": [
+        {
+          "absolute_error_upper_fraction": "81225/5070602400912917605986812821504",
+          "arm": "trainable_w",
+          "block_index": 0,
+          "computed_score_binary64": 2.4999449056275358e-24,
+          "exact_score_lower_fraction": "806100585/324518553658426726783156020576256",
+          "exact_score_upper_fraction": "816476905/324518553658426726783156020576256",
+          "failure_override": false
+        },
+        {
+          "absolute_error_upper_fraction": "189311/5070602400912917605986812821504",
+          "arm": "same_budget_slsqp",
+          "block_index": 0,
+          "computed_score_binary64": 1.2500002071590848e-23,
+          "exact_score_lower_fraction": "4044387169/324518553658426726783156020576256",
+          "exact_score_upper_fraction": "4068598497/324518553658426726783156020576256",
+          "failure_override": false
+        },
+        {
+          "absolute_error_upper_fraction": "297399/5070602400912917605986812821504",
+          "arm": "degree4_chebyshev",
+          "block_index": 0,
+          "computed_score_binary64": 3.050020488941922e-23,
+          "exact_score_lower_fraction": "9878869321/324518553658426726783156020576256",
+          "exact_score_upper_fraction": "9916915913/324518553658426726783156020576256",
+          "failure_override": false
+        }
+      ],
+      "source_hashes": {
+        "bounded_block_risk.py": "604f88194a8639878205b48467e94f44b6cbb3344a1d4c7d25010eb475e40959",
+        "bounded_block_risk_iut.py": "1b073cacabfb7ee841386abced6d358bb391ba582c7951dfe71cc8990f7cb023",
+        "contract.py": "bc3a1a97e3dd255f83f12f0932d8d4f9c43e5959ea7225f559855c02c4c5d541",
+        "d06_numeric_error_bound.py": "8dfd1d437dbe09b4686d5d0e7d55db2d35a9939400ed4285176f4fb01804611b",
+        "risk_statistics.py": "1f5f84e0a7b24c79d6270ea7c65b80d6e257bd202280c31dec74a156b687fc32"
+      },
+      "status": "CONDITIONAL_Q_TO_SCORE_ERROR_BOUND_DERIVED",
+      "ulps_each_side_on_c": 32,
+      "worst_arm": "degree4_chebyshev",
+      "worst_block_index": 0
+    },
+    {
+      "denominators": {
+        "abstained": 0,
+        "failed_score_overrides": 0,
+        "planned_arm_block_scores": 3,
+        "valid": 3
+      },
+      "epsilon_num": 0.0,
+      "epsilon_num_exact_fraction": "0/1",
+      "failure_arms": [],
+      "failure_mask": [
+        [
+          false,
+          false,
+          false
+        ]
+      ],
+      "global_lipschitz_plus_evaluation_error_upper": 2.1316282072803006e-14,
+      "input_bytes_authenticated": false,
+      "input_hashes": {
+        "computed_scores": "cc143326a2646c605ea66139d7b440df7cbde18c050f1f8cf4dd30f42cfe7123",
+        "failure_mask": "709e80c88487a2411e1ee4dfb9f22a861492d20c4765150c0c794abd70f8147c",
+        "nominal_q": "add9aa7fd00d711a878565feedd27598dfc386ee59171645204cd11dc182ad58",
+        "q_interval_bounds": "d2628a318ba33626db6a8290452b99aa3d349b8e261d34365aaf12fc80d58bbd"
+      },
+      "inputs": {
+        "a_bounds": [
+          [
+            [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                1.0,
+                1.0
+              ],
+              [
+                1.0,
+                1.0
+              ],
+              [
+                1.0,
+                1.0
+              ]
+            ],
+            [
+              [
+                0.5,
+                0.5
+              ],
+              [
+                0.5,
+                0.5
+              ],
+              [
+                0.5,
+                0.5
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ],
+            [
+              [
+                2.0,
+                2.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                2.0,
+                2.0
+              ]
+            ]
+          ]
+        ],
+        "c_bounds": [
+          [
+            [
+              [
+                2.499999999999993,
+                2.500000000000007
+              ],
+              [
+                5.999999999999986,
+                6.000000000000014
+              ],
+              [
+                0.5624999999999982,
+                0.5625000000000018
+              ],
+              [
+                1.9999999999999964,
+                2.000000000000007
+              ]
+            ],
+            [
+              [
+                1.0624999999999964,
+                1.0625000000000036
+              ],
+              [
+                2.499999999999993,
+                2.500000000000007
+              ],
+              [
+                0.4374999999999991,
+                0.4375000000000009
+              ],
+              [
+                1.2499999999999964,
+                1.2500000000000036
+              ]
+            ],
+            [
+              [
+                5.499999999999986,
+                5.500000000000014
+              ],
+              [
+                9.499999999999972,
+                9.500000000000028
+              ],
+              [
+                2.249999999999993,
+                2.250000000000007
+              ],
+              [
+                5.999999999999986,
+                6.000000000000014
+              ]
+            ]
+          ]
+        ],
+        "f0_bounds": [
+          [
+            [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                0.25,
+                0.25
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ],
+            [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                0.25,
+                0.25
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ],
+            [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                0.25,
+                0.25
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ]
+          ]
+        ],
+        "nominal_q": [
+          [
+            [
+              2.5,
+              3.0,
+              2.25,
+              4.0
+            ],
+            [
+              2.125,
+              2.5,
+              3.5,
+              5.0
+            ],
+            [
+              2.75,
+              2.375,
+              4.5,
+              6.0
+            ]
+          ]
+        ]
+      },
+      "name": "clipping_plateau",
+      "q_interval_bounds": [
+        [
+          [
+            [
+              2.499999999999993,
+              2.500000000000007
+            ],
+            [
+              2.999999999999993,
+              3.000000000000007
+            ],
+            [
+              2.249999999999993,
+              2.250000000000007
+            ],
+            [
+              3.999999999999993,
+              4.000000000000014
+            ]
+          ],
+          [
+            [
+              2.124999999999993,
+              2.125000000000007
+            ],
+            [
+              2.499999999999993,
+              2.500000000000007
+            ],
+            [
+              3.499999999999993,
+              3.500000000000007
+            ],
+            [
+              4.999999999999986,
+              5.000000000000014
+            ]
+          ],
+          [
+            [
+              2.749999999999993,
+              2.750000000000007
+            ],
+            [
+              2.374999999999993,
+              2.375000000000007
+            ],
+            [
+              4.499999999999986,
+              4.500000000000014
+            ],
+            [
+              5.999999999999986,
+              6.000000000000014
+            ]
+          ]
+        ]
+      ],
+      "q_interval_enclosure_verified": false,
+      "q_interval_exact_fractions": [
+        {
+          "index": [
+            0,
+            0,
+            0
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "351843720888319/140737488355328",
+          "q_upper_fraction": "351843720888321/140737488355328"
+        },
+        {
+          "index": [
+            0,
+            0,
+            1
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "422212465065983/140737488355328",
+          "q_upper_fraction": "422212465065985/140737488355328"
+        },
+        {
+          "index": [
+            0,
+            0,
+            2
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "316659348799487/140737488355328",
+          "q_upper_fraction": "316659348799489/140737488355328"
+        },
+        {
+          "index": [
+            0,
+            0,
+            3
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "562949953421311/140737488355328",
+          "q_upper_fraction": "281474976710657/70368744177664"
+        },
+        {
+          "index": [
+            0,
+            1,
+            0
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "299067162755071/140737488355328",
+          "q_upper_fraction": "299067162755073/140737488355328"
+        },
+        {
+          "index": [
+            0,
+            1,
+            1
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "351843720888319/140737488355328",
+          "q_upper_fraction": "351843720888321/140737488355328"
+        },
+        {
+          "index": [
+            0,
+            1,
+            2
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "492581209243647/140737488355328",
+          "q_upper_fraction": "492581209243649/140737488355328"
+        },
+        {
+          "index": [
+            0,
+            1,
+            3
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "351843720888319/70368744177664",
+          "q_upper_fraction": "351843720888321/70368744177664"
+        },
+        {
+          "index": [
+            0,
+            2,
+            0
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "387028092977151/140737488355328",
+          "q_upper_fraction": "387028092977153/140737488355328"
+        },
+        {
+          "index": [
+            0,
+            2,
+            1
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "334251534843903/140737488355328",
+          "q_upper_fraction": "334251534843905/140737488355328"
+        },
+        {
+          "index": [
+            0,
+            2,
+            2
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "316659348799487/70368744177664",
+          "q_upper_fraction": "316659348799489/70368744177664"
+        },
+        {
+          "index": [
+            0,
+            2,
+            3
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "422212465065983/70368744177664",
+          "q_upper_fraction": "422212465065985/70368744177664"
+        }
+      ],
+      "score_interval_rows": [
+        {
+          "absolute_error_upper_fraction": "0/1",
+          "arm": "trainable_w",
+          "block_index": 0,
+          "computed_score_binary64": 1.0,
+          "exact_score_lower_fraction": "1/1",
+          "exact_score_upper_fraction": "1/1",
+          "failure_override": false
+        },
+        {
+          "absolute_error_upper_fraction": "0/1",
+          "arm": "same_budget_slsqp",
+          "block_index": 0,
+          "computed_score_binary64": 1.0,
+          "exact_score_lower_fraction": "1/1",
+          "exact_score_upper_fraction": "1/1",
+          "failure_override": false
+        },
+        {
+          "absolute_error_upper_fraction": "0/1",
+          "arm": "degree4_chebyshev",
+          "block_index": 0,
+          "computed_score_binary64": 1.0,
+          "exact_score_lower_fraction": "1/1",
+          "exact_score_upper_fraction": "1/1",
+          "failure_override": false
+        }
+      ],
+      "source_hashes": {
+        "bounded_block_risk.py": "604f88194a8639878205b48467e94f44b6cbb3344a1d4c7d25010eb475e40959",
+        "bounded_block_risk_iut.py": "1b073cacabfb7ee841386abced6d358bb391ba582c7951dfe71cc8990f7cb023",
+        "contract.py": "bc3a1a97e3dd255f83f12f0932d8d4f9c43e5959ea7225f559855c02c4c5d541",
+        "d06_numeric_error_bound.py": "8dfd1d437dbe09b4686d5d0e7d55db2d35a9939400ed4285176f4fb01804611b",
+        "risk_statistics.py": "1f5f84e0a7b24c79d6270ea7c65b80d6e257bd202280c31dec74a156b687fc32"
+      },
+      "status": "CONDITIONAL_Q_TO_SCORE_ERROR_BOUND_DERIVED",
+      "ulps_each_side_on_c": 16,
+      "worst_arm": null,
+      "worst_block_index": null
+    },
+    {
+      "denominators": {
+        "abstained": 0,
+        "failed_score_overrides": 1,
+        "planned_arm_block_scores": 3,
+        "valid": 3
+      },
+      "epsilon_num": 4.4008130473116834e-16,
+      "epsilon_num_exact_fraction": "142814548503472089/324518553658426726783156020576256",
+      "failure_arms": [
+        "trainable_w"
+      ],
+      "failure_mask": [
+        [
+          true,
+          false,
+          false
+        ]
+      ],
+      "global_lipschitz_plus_evaluation_error_upper": 3.1090574559300423e-15,
+      "input_bytes_authenticated": false,
+      "input_hashes": {
+        "computed_scores": "0dd1550d2a067fad5e5d4672934d199fc9fa17b747dc8425b3e8606e77bcc8eb",
+        "failure_mask": "fb50dc0717ff266cf9baf82b1ce7a1c2ef6d9247859680b11a19fb7077f5f222",
+        "nominal_q": "4114bfab9979c3c8000993e889650a3e107963d23b069c68f3818edccc6ca01c",
+        "q_interval_bounds": "c46e58c18da0cbaf8f6855bb4540ad5f54a1d5f6f663e8576f1aab7eabd091a6"
+      },
+      "inputs": {
+        "a_bounds": [
+          [
+            [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                1.0,
+                1.0
+              ],
+              [
+                1.0,
+                1.0
+              ],
+              [
+                1.0,
+                1.0
+              ]
+            ],
+            [
+              [
+                0.5,
+                0.5
+              ],
+              [
+                0.5,
+                0.5
+              ],
+              [
+                0.5,
+                0.5
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ],
+            [
+              [
+                2.0,
+                2.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                2.0,
+                2.0
+              ]
+            ]
+          ]
+        ],
+        "c_bounds": [
+          [
+            [
+              [
+                1.0499999999999983,
+                1.0500000000000018
+              ],
+              [
+                2.1999999999999966,
+                2.2000000000000037
+              ],
+              [
+                0.23749999999999977,
+                0.2375000000000002
+              ],
+              [
+                0.5999999999999991,
+                0.6000000000000009
+              ]
+            ],
+            [
+              [
+                0.5149999999999991,
+                0.5150000000000009
+              ],
+              [
+                1.0899999999999983,
+                1.0900000000000019
+              ],
+              [
+                0.12249999999999989,
+                0.12250000000000011
+              ],
+              [
+                0.29249999999999954,
+                0.2925000000000004
+              ]
+            ],
+            [
+              [
+                2.1599999999999966,
+                2.1600000000000037
+              ],
+              [
+                4.5199999999999925,
+                4.520000000000007
+              ],
+              [
+                0.4649999999999996,
+                0.46500000000000047
+              ],
+              [
+                1.2499999999999982,
+                1.2500000000000018
+              ]
+            ]
+          ]
+        ],
+        "f0_bounds": [
+          [
+            [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                0.25,
+                0.25
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ],
+            [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                0.25,
+                0.25
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ],
+            [
+              [
+                1.0,
+                1.0
+              ],
+              [
+                2.0,
+                2.0
+              ],
+              [
+                0.25,
+                0.25
+              ],
+              [
+                0.5,
+                0.5
+              ]
+            ]
+          ]
+        ],
+        "nominal_q": [
+          [
+            [
+              1.05,
+              1.1,
+              0.95,
+              1.2
+            ],
+            [
+              1.03,
+              1.09,
+              0.98,
+              1.17
+            ],
+            [
+              1.08,
+              1.13,
+              0.93,
+              1.25
+            ]
+          ]
+        ]
+      },
+      "name": "failure_override",
+      "q_interval_bounds": [
+        [
+          [
+            [
+              1.0499999999999983,
+              1.0500000000000018
+            ],
+            [
+              1.0999999999999983,
+              1.1000000000000019
+            ],
+            [
+              0.9499999999999991,
+              0.9500000000000008
+            ],
+            [
+              1.1999999999999982,
+              1.2000000000000017
+            ]
+          ],
+          [
+            [
+              1.0299999999999983,
+              1.0300000000000018
+            ],
+            [
+              1.0899999999999983,
+              1.0900000000000019
+            ],
+            [
+              0.9799999999999991,
+              0.9800000000000009
+            ],
+            [
+              1.1699999999999982,
+              1.1700000000000017
+            ]
+          ],
+          [
+            [
+              1.0799999999999983,
+              1.0800000000000018
+            ],
+            [
+              1.1299999999999981,
+              1.1300000000000017
+            ],
+            [
+              0.9299999999999992,
+              0.9300000000000009
+            ],
+            [
+              1.2499999999999982,
+              1.2500000000000018
+            ]
+          ]
+        ]
+      ],
+      "q_interval_enclosure_verified": false,
+      "q_interval_exact_fractions": [
+        {
+          "index": [
+            0,
+            0,
+            0
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "4728779608739013/4503599627370496",
+          "q_upper_fraction": "4728779608739029/4503599627370496"
+        },
+        {
+          "index": [
+            0,
+            0,
+            1
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "2476979795053769/2251799813685248",
+          "q_upper_fraction": "2476979795053777/2251799813685248"
+        },
+        {
+          "index": [
+            0,
+            0,
+            2
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "4278419646001967/4503599627370496",
+          "q_upper_fraction": "4278419646001975/4503599627370496"
+        },
+        {
+          "index": [
+            0,
+            0,
+            3
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "5404319552844587/4503599627370496",
+          "q_upper_fraction": "5404319552844603/4503599627370496"
+        },
+        {
+          "index": [
+            0,
+            1,
+            0
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "4638707616191603/4503599627370496",
+          "q_upper_fraction": "4638707616191619/4503599627370496"
+        },
+        {
+          "index": [
+            0,
+            1,
+            1
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "4908923593833833/4503599627370496",
+          "q_upper_fraction": "4908923593833849/4503599627370496"
+        },
+        {
+          "index": [
+            0,
+            1,
+            2
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "2206763817411541/2251799813685248",
+          "q_upper_fraction": "2206763817411545/2251799813685248"
+        },
+        {
+          "index": [
+            0,
+            1,
+            3
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "329325722751467/281474976710656",
+          "q_upper_fraction": "82331430687867/70368744177664"
+        },
+        {
+          "index": [
+            0,
+            2,
+            0
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "75998243711877/70368744177664",
+          "q_upper_fraction": "303992974847509/281474976710656"
+        },
+        {
+          "index": [
+            0,
+            2,
+            1
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "1272266894732163/1125899906842624",
+          "q_upper_fraction": "1272266894732167/1125899906842624"
+        },
+        {
+          "index": [
+            0,
+            2,
+            2
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "8376695306909115/9007199254740992",
+          "q_upper_fraction": "8376695306909131/9007199254740992"
+        },
+        {
+          "index": [
+            0,
+            2,
+            3
+          ],
+          "observed_q_added_to_box": false,
+          "q_lower_fraction": "703687441776639/562949953421312",
+          "q_upper_fraction": "703687441776641/562949953421312"
+        }
+      ],
+      "score_interval_rows": [
+        {
+          "absolute_error_upper_fraction": "0/1",
+          "arm": "trainable_w",
+          "block_index": 0,
+          "computed_score_binary64": 1.0,
+          "exact_score_lower_fraction": "1/1",
+          "exact_score_upper_fraction": "1/1",
+          "failure_override": true
+        },
+        {
+          "absolute_error_upper_fraction": "10821136594655041/40564819207303340847894502572032",
+          "arm": "same_budget_slsqp",
+          "block_index": 0,
+          "computed_score_binary64": 0.009574999999999998,
+          "exact_score_lower_fraction": "388408143909918604319010433215/40564819207303340847894502572032",
+          "exact_score_upper_fraction": "388408143909940221597221811599/40564819207303340847894502572032",
+          "failure_override": false
+        },
+        {
+          "absolute_error_upper_fraction": "142814548503472089/324518553658426726783156020576256",
+          "arm": "degree4_chebyshev",
+          "block_index": 0,
+          "computed_score_binary64": 0.022674999999999994,
+          "exact_score_lower_fraction": "7358458204204681475068663280185/324518553658426726783156020576256",
+          "exact_score_upper_fraction": "7358458204204966823141053474777/324518553658426726783156020576256",
+          "failure_override": false
+        }
+      ],
+      "source_hashes": {
+        "bounded_block_risk.py": "604f88194a8639878205b48467e94f44b6cbb3344a1d4c7d25010eb475e40959",
+        "bounded_block_risk_iut.py": "1b073cacabfb7ee841386abced6d358bb391ba582c7951dfe71cc8990f7cb023",
+        "contract.py": "bc3a1a97e3dd255f83f12f0932d8d4f9c43e5959ea7225f559855c02c4c5d541",
+        "d06_numeric_error_bound.py": "8dfd1d437dbe09b4686d5d0e7d55db2d35a9939400ed4285176f4fb01804611b",
+        "risk_statistics.py": "1f5f84e0a7b24c79d6270ea7c65b80d6e257bd202280c31dec74a156b687fc32"
+      },
+      "status": "CONDITIONAL_Q_TO_SCORE_ERROR_BOUND_DERIVED",
+      "ulps_each_side_on_c": 8,
+      "worst_arm": "degree4_chebyshev",
+      "worst_block_index": 0
+    }
+  ],
+  "schema": "optimize-d06-numeric-error-bound-diagnostic-v1",
+  "score_map": "ell(q)=min((q-1)^2,1); one block averages t=(2,3,4,5); algorithm failure score is exactly 1",
+  "source_hashes": {
+    "tasks/optimize_gaussian/bounded_block_risk.py": "604f88194a8639878205b48467e94f44b6cbb3344a1d4c7d25010eb475e40959",
+    "tasks/optimize_gaussian/bounded_block_risk_iut.py": "1b073cacabfb7ee841386abced6d358bb391ba582c7951dfe71cc8990f7cb023",
+    "tasks/optimize_gaussian/contract.py": "bc3a1a97e3dd255f83f12f0932d8d4f9c43e5959ea7225f559855c02c4c5d541",
+    "tasks/optimize_gaussian/d06_numeric_error_bound.py": "8dfd1d437dbe09b4686d5d0e7d55db2d35a9939400ed4285176f4fb01804611b",
+    "tasks/optimize_gaussian/d06_numeric_error_bound_diagnostic.py": "57ecc0e840ed332cf9531256ef615ec70612d4b1745ee75c2950b6dd47584f9d",
+    "tasks/optimize_gaussian/risk_statistics.py": "1f5f84e0a7b24c79d6270ea7c65b80d6e257bd202280c31dec74a156b687fc32"
+  },
+  "status": "SYNTHETIC_CONDITIONAL_CPU_DIAGNOSTIC_ONLY"
+}

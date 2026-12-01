@@ -1,0 +1,12 @@
+{
+  "README.md": "7130e1eceb48c70fb5ebb95e8fb8de222dd861e8e8a286aa6d7f9e8ca0b1f153",
+  "numeric_error_bound_diagnostic.png": "17969d4f1ab73fede8520462f81e4d493ead174d6311c67812bc50194510a4b8",
+  "protocol.json": "dc1b53bf404f075ee554eaec6656c58616bdaa18fa7d2e369f7652edb29be97b",
+  "scenario_results.csv": "7ebb2523c23ef0d1159b9125de6e61f5c54f6a1b03fd5f46db2a657831f08ee6",
+  "snapshot_bounded_block_risk.py": "604f88194a8639878205b48467e94f44b6cbb3344a1d4c7d25010eb475e40959",
+  "snapshot_bounded_block_risk_iut.py": "1b073cacabfb7ee841386abced6d358bb391ba582c7951dfe71cc8990f7cb023",
+  "snapshot_contract.py": "bc3a1a97e3dd255f83f12f0932d8d4f9c43e5959ea7225f559855c02c4c5d541",
+  "snapshot_d06_numeric_error_bound.py": "8dfd1d437dbe09b4686d5d0e7d55db2d35a9939400ed4285176f4fb01804611b",
+  "snapshot_d06_numeric_error_bound_diagnostic.py": "57ecc0e840ed332cf9531256ef615ec70612d4b1745ee75c2950b6dd47584f9d",
+  "snapshot_risk_statistics.py": "1f5f84e0a7b24c79d6270ea7c65b80d6e257bd202280c31dec74a156b687fc32"
+}
