@@ -1485,3 +1485,18 @@ Optimize D11/相关 Wilson 定向集合 **76 passed**；PR #6 全仓 CPU suite *
 **它关闭了什么：**在前提成立时，从已审核的 `C/A/f0` 外向 operand boxes 到 bounded block-score 绝对数值误差上限的数学/代码映射，不再必须任意填入 `epsilon_num`。**它没有关闭什么：**合成 box 不证明包含生产 evaluator 实际使用的 `C/A/f0`；本轮也未从不可变配置级 raw bytes 构造并独立审阅这些 boxes。生产 receipt 仍须绑定原始 `C/A/f0`、reference `f0` 版本、配置/时间/三臂与 macroblock IDs、失败/恢复完整分母、q-map/score/IUT 源和运行 dtype，并由独立 reviewer 认可 enclosure-generation。IUT 后续 contrast/reduction 的 float64 margin 仍单独处理；数值误差界不提供统计 coverage。若任何 `A` 或 `f0` 的外向下界非正，必须 fail-closed，不得输出 epsilon。Optimize D06/D04/D11 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 
 **后续工作：**先由独立审阅者用公开、可重新计算的 operand byte fixtures 检查生成 boxes 的 completeness 和关联性；再为真实 `C/A/f0` 生产 reader 形成 source-bound outward interval receipt，并用现有 evidence adapter 验证 IUT 只接受绑定同一 score matrix/map/IDs 的 reviewed receipt。任何合成测试通过不能升级为生产资格；没有不可变来源与 review receipt 时必须保留弃权。
+
+### 2026-12-01 D11 Clenshaw recurrence 的 exact-dyadic local-error bound
+
+对上一节仍缺的 Clenshaw CPU 算术边界新增 [`d11_clenshaw_rounding_bound.py`](d11_clenshaw_rounding_bound.py) 与[诊断报告](d11_clenshaw_rounding_20261201_v1/README.md)。helper 对三个确定性、小型、稠密、实对称 synthetic `X` 逐项运行现有 degree-4 NumPy Clenshaw 运算，把存储的 binary64 `X`、`psi`、controls 和系数解释成精确 dyadic 输入；每步以 `Fraction` 重放同一存储操作数上的精确更新，记录实际浮点更新的局部 residual `e_k`。再精确核验
+
+```text
+computed_output − Σ_k a_k T_k(X) psi
+  = Σ_k T_k(X)e_k + Σ_k (a_k,float − a_k,exact)T_k(X)psi
+```
+
+对完全对称的存储 `X`，用最大绝对行和给 `||X||₂≤s`；`s=max(1,row_sum_bound)` 时 `||T_k(X)||₂≤T_k(s)`。逐残差范数与 control-transform rounding contribution 均向外包络，并再次检查输出误差的 exact-rational norm 被总界覆盖。合约收缩矩阵、`||X||` 略大于 1 的矩阵、含 `−1/+1` 端点的对角矩阵三个 case 均通过恒等式与包含检查。实际误差上界约为 `6.24e−17, 9.99e−17, 6.34e−18`；对应总界分别为 `1.39e−16, 2.83e−16, 1.28e−16`。图左并列 exact-dyadic 误差与传播总界，图右按 Clenshaw recurrence residual 和 Bernstein→Chebyshev 系数舍入拆分；完整有理数、分步 residual、source snapshot 与 SHA-256 在报告包中。
+
+定向测试 **8 passed**；PR #6 全仓 CPU suite **818 passed in 161.90 s**。报告 source snapshot 和 artifact hash 在构建测试中逐项复核，拒绝非对称/非有限/复数/形状不符输入，且输出目录拒绝覆盖；图已目视检查。此证据只涵盖当前 NumPy 更新顺序作用于这些 stored 小型 dense 数组。它没有认证 production sparse/matrix-free `H` application、真实 links 与 reader 字节/顺序完整性、GPU/MPI/backend reduction、`G` sandwich 运算误差，也不提供物理风险分数或 SLSQP/Chebyshev/trainable-W 同预算优劣结论。D11 与整个 Optimize 仍为 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+**下一步必须接真实执行链而非继续加 toy 矩阵：**在不打开未授权 sealed data 的前提下，先为 RunSpec 定义一个 source-bound operator-application receipt：绑定 canonical dtype/shape、site/direction/link 顺序、完整覆盖计数及 snapshot hash；把真实 `H` 的 application residual/rounding enclosure 与本节 Clenshaw identity 合成 end-to-end filter bound，并补 `G²P₄G²` 的应用误差项。之后将同一 source snapshot 和 RunSpec 下的 degree-4 Chebyshev、SLSQP 与 trainable-W 配对，记录 setup/solve/total cost、失败臂和 bounded block-risk receipt。真实 source 或有界误差输入缺席时按弃权记录，不能由本报告推定生产误差小于 `1e−16`。

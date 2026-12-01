@@ -1,0 +1,92 @@
+{
+  "cases": [
+    {
+      "field": [
+        0.123456789,
+        -0.7,
+        1.2
+      ],
+      "meaning": "symmetric dense operator with ||X||_infinity <= 1",
+      "name": "contractive_dense",
+      "operator": [
+        [
+          0.9,
+          0.05,
+          0.0
+        ],
+        [
+          0.05,
+          0.5,
+          0.05
+        ],
+        [
+          0.0,
+          0.05,
+          0.3
+        ]
+      ]
+    },
+    {
+      "field": [
+        0.14285714285714285,
+        -1.4142135623730951,
+        0.3333333333333333
+      ],
+      "meaning": "symmetric operator whose row-sum bound exceeds one",
+      "name": "mild_norm_expansion",
+      "operator": [
+        [
+          1.02,
+          0.01,
+          0.0
+        ],
+        [
+          0.01,
+          0.65,
+          0.04
+        ],
+        [
+          0.0,
+          0.04,
+          -0.4
+        ]
+      ]
+    },
+    {
+      "field": [
+        0.5,
+        -0.125,
+        1.25
+      ],
+      "meaning": "diagonal endpoint spectrum, operator norm exactly one",
+      "name": "spectral_endpoints",
+      "operator": [
+        [
+          -1.0,
+          0.0,
+          0.0
+        ],
+        [
+          0.0,
+          0.25,
+          0.0
+        ],
+        [
+          0.0,
+          0.0,
+          1.0
+        ]
+      ]
+    }
+  ],
+  "controls_binary64": [
+    0.2,
+    0.35,
+    0.6,
+    0.8,
+    1.0
+  ],
+  "input_interpretation": "each stored binary64 entry is an exact dyadic rational for the audit",
+  "schema": "d11-clenshaw-rounding-cases-v1",
+  "scope": "synthetic small dense matrices only; no production gauge or sparse operator bytes"
+}

@@ -1,0 +1,54 @@
+{
+  "cases": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 3,
+    "valid": 3
+  },
+  "physical_evidence": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "physical_status": "NOT_READY/UNCERTIFIED",
+  "rows": [
+    {
+      "actual_error_norm_upper": 6.236582970097206e-17,
+      "actual_error_norm_upper_exact_fraction": "62365829700972052049273257307561/1000000000000000000000000000000000000000000000000",
+      "bound_contains_exact_output": true,
+      "case": "contractive_dense",
+      "coefficient_error_bound": 6.653493264786102e-17,
+      "identity_verified": true,
+      "local_error_bound": 7.201073860568475e-17,
+      "operator_norm_upper": 1.0,
+      "total_error_bound": 1.3854567125354578e-16
+    },
+    {
+      "actual_error_norm_upper": 9.981084471501955e-17,
+      "actual_error_norm_upper_exact_fraction": "24952711178754885842311346132687/250000000000000000000000000000000000000000000000",
+      "bound_contains_exact_output": true,
+      "case": "mild_norm_expansion",
+      "coefficient_error_bound": 7.486691620809412e-17,
+      "identity_verified": true,
+      "local_error_bound": 2.0839542593126682e-16,
+      "operator_norm_upper": 1.03,
+      "total_error_bound": 2.832623421393609e-16
+    },
+    {
+      "actual_error_norm_upper": 6.330724247778641e-18,
+      "actual_error_norm_upper_exact_fraction": "39567026548616504588729014813/6250000000000000000000000000000000000000000000",
+      "bound_contains_exact_output": true,
+      "case": "spectral_endpoints",
+      "coefficient_error_bound": 6.450091767678799e-17,
+      "identity_verified": true,
+      "local_error_bound": 6.379516592019306e-17,
+      "operator_norm_upper": 1.0,
+      "total_error_bound": 1.2829608359698105e-16
+    }
+  ],
+  "schema": "d11-clenshaw-rounding-diagnostic-v1",
+  "sealed_inputs": "closed",
+  "status": "CONDITIONAL_DYADIC_CLENSHAW_ROUNDING_SCREEN"
+}

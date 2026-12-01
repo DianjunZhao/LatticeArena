@@ -1,0 +1,31 @@
+{
+  "arithmetic": [
+    "stored binary64 matrix, field, controls, and coefficients are exact dyadic inputs",
+    "each NumPy recurrence update residual is measured against exact Fraction arithmetic",
+    "the recurrence error identity is checked exactly: e_out=sum_k T_k(X)e_k + sum_k delta_a_k T_k(X)psi",
+    "||X||_2 is upper bounded by max(1, maximum absolute row sum) for the exactly symmetric stored matrix",
+    "||T_k(X)||_2 is bounded by T_k(s), s=max(1, row-sum upper bound), and all norm uppers round outward"
+  ],
+  "input_hashes": {
+    "cases.json": "1fc97092b3459612d2b9a68f62fadf6a9495fa900f2191c534eb1f9b5002b12f"
+  },
+  "not_certified": [
+    "matrix-free production H/link construction error or completeness of production link input",
+    "sparse/GPU/MPI kernels, backend-specific reductions, or different operation ordering",
+    "the gauge ensemble, bounded-risk score, statistical coverage, or Optimize D11 same-budget comparison",
+    "physical objective or score; no sealed inputs were read"
+  ],
+  "proof_chain": [
+    "capture each actual degree-four CPU Clenshaw update",
+    "subtract exact-rational recurrence on the same stored operands to obtain local residual vectors",
+    "propagate local residuals through T_k(X) and include coefficient-transform rounding",
+    "verify the exact vector identity and enclose the output error norm"
+  ],
+  "schema": "d11-clenshaw-rounding-protocol-v1",
+  "source_hashes": {
+    "tasks/optimize_gaussian/chebyshev_baseline.py": "317f5a3436ba3ef88763bccf433ce8553ea419c38381b0c5f7894428c6457fcb",
+    "tasks/optimize_gaussian/d11_clenshaw_rounding_bound.py": "bb0408031f9b1d49a7dc93fb884f28c5b3243a6a434dc14c5a63a2c8e498734b",
+    "tasks/optimize_gaussian/d11_clenshaw_rounding_diagnostic.py": "e83575fecb8e01dd2b97e5b79b48c19374521bfc80ddeadb2cc7753b0bd302b9",
+    "tests/test_optimize_d11_clenshaw_rounding_bound.py": "0a1f47a6e01969c3b3caeed8e3597ad1d92daee4e3923ac446934552b01cbd61"
+  }
+}

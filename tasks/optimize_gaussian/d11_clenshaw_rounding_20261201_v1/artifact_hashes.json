@@ -1,0 +1,13 @@
+{
+  "README.md": "40c86c562d8f80819bd4756c5e8ccbc0ba9ef0474c53b6c4f5edc3562d244e90",
+  "audit_details.json": "cb2b2532be4795cc79edfa7ab9d9e8fc6cba2d199f245f9be93572628aac75c5",
+  "cases.json": "1fc97092b3459612d2b9a68f62fadf6a9495fa900f2191c534eb1f9b5002b12f",
+  "clenshaw_error_budget.png": "e56b0e3b396aaed2b232aaaf993891bf2c83eb7856b9bdf2de7ab4150b6b5bf0",
+  "protocol.json": "bcca3b0736870281a8f7f97a6288752713eece1795cd961fccfc2c2ce938f6e0",
+  "source_snapshot/tasks/optimize_gaussian/chebyshev_baseline.py": "317f5a3436ba3ef88763bccf433ce8553ea419c38381b0c5f7894428c6457fcb",
+  "source_snapshot/tasks/optimize_gaussian/d11_clenshaw_rounding_bound.py": "bb0408031f9b1d49a7dc93fb884f28c5b3243a6a434dc14c5a63a2c8e498734b",
+  "source_snapshot/tasks/optimize_gaussian/d11_clenshaw_rounding_diagnostic.py": "e83575fecb8e01dd2b97e5b79b48c19374521bfc80ddeadb2cc7753b0bd302b9",
+  "source_snapshot/tests/test_optimize_d11_clenshaw_rounding_bound.py": "0a1f47a6e01969c3b3caeed8e3597ad1d92daee4e3923ac446934552b01cbd61",
+  "source_snapshot_manifest": "046831e927034043bf9dbf543effdfb21dbbd900bbc28cce9edecf47040649ac",
+  "summary.json": "1fb523b2a69c45e0a745ce9a6cdff108837d4c201da54fceea916b21fa5579ca"
+}
