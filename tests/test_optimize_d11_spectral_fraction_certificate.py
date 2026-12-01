@@ -4,6 +4,7 @@ import hashlib
 import json
 from fractions import Fraction
 
+import numpy as np
 import pytest
 
 from tasks.optimize_gaussian.chebyshev_baseline import (
@@ -12,6 +13,10 @@ from tasks.optimize_gaussian.chebyshev_baseline import (
 from tasks.optimize_gaussian.d11_spectral_fraction_certificate import (
     _sqrt_fraction_bounds,
     build_d11_fraction_certificate,
+    certify_stored_link_residuals,
+)
+from tasks.optimize_gaussian.d11_link_residual_pipeline_diagnostic import (
+    build as build_link_pipeline,
 )
 from tasks.optimize_gaussian.d11_spectral_fraction_diagnostic import build
 
@@ -48,6 +53,63 @@ def test_integer_sqrt_bracket_encloses_exact_dyadic_input_and_keeps_sub_ulp_delt
     assert lower * lower <= value <= upper * upper
     assert upper - lower <= Fraction(1, 1 << 192)
     assert lower > 1
+
+
+def test_exact_link_gram_receipt_is_zero_for_identity_and_permutation_links():
+    identity = np.eye(3, dtype=np.complex128)
+    permutation = np.array(
+        [[0, 1, 0], [-1, 0, 0], [0, 0, 1]], dtype=np.complex128,
+    )
+    result = certify_stored_link_residuals(np.stack((identity, permutation)))
+    assert result["link_count"] == 2
+    assert result["worst_link_index"] == 0
+    assert result["epsilon_upper_fraction"] == "0/1"
+    assert result["epsilon_binary64_upper"] == 0.0
+    assert result["stored_value_residual_arithmetic_certified"] is True
+    assert result["source_bytes_authenticated"] is False
+    assert result["su3_determinant_certified"] is False
+
+
+def test_complex_link_residual_uses_tighter_induced_bound_and_covers_exact_norm():
+    shear = 1e-3
+    link = np.eye(3, dtype=np.complex128)
+    link[0, 1] = 1j * shear
+    result = certify_stored_link_residuals(link)
+    row = result["per_link"][0]
+    selected = _frac(row["spectral_norm_upper_fraction"])
+    frobenius = _frac(row["frobenius_norm_upper_fraction"])
+    induced = _frac(row["induced_norm_upper_fraction"])
+    a = Fraction.from_float(shear)
+    discriminant = a**4 + 4 * a**2
+    lambda_upper = (a**2 + _sqrt_fraction_bounds(discriminant, 192)[1]) / 2
+
+    assert selected == induced
+    assert selected <= frobenius
+    assert selected >= lambda_upper
+    assert result["epsilon_binary64_upper"] >= float(selected)
+    assert result["link_count"] == 1
+
+
+def test_diagonal_link_residual_receipt_covers_stored_binary64_scaling():
+    scale = np.sqrt(1.001)
+    link = np.diag([scale, 1.0, 1.0]).astype(np.complex128)
+    result = certify_stored_link_residuals(link)
+    exact_residual = Fraction.from_float(float(scale)) ** 2 - 1
+    assert _frac(result["epsilon_upper_fraction"]) >= exact_residual
+    assert result["epsilon_binary64_upper"] >= float(exact_residual)
+    assert result["worst_link_index"] == 0
+
+
+@pytest.mark.parametrize("links", [
+    np.ones((2, 2)),
+    np.ones((1, 3, 2)),
+    np.ones((1, 3, 3), dtype=int),
+    np.array([[["1", "0", "0"], ["0", "1", "0"], ["0", "0", "1"]]]),
+    np.full((1, 3, 3), np.nan, dtype=np.float64),
+])
+def test_link_residual_receipt_rejects_malformed_or_nonfinite_arrays(links):
+    with pytest.raises(ValueError):
+        certify_stored_link_residuals(links)
 
 
 @pytest.mark.parametrize("epsilon", [0.0, 1e-20, 1e-5, 1e-3, 1e-2, 1e-1])
@@ -126,3 +188,31 @@ def test_report_records_theorem_scope_plot_and_hashes(tmp_path):
     readme = (output / "README.md").read_text()
     assert "does **not** show that any production link satisfies epsilon" in readme
     assert len((output / "case_results.jsonl").read_text().splitlines()) == 6
+
+
+def test_link_pipeline_report_binds_fixtures_and_keeps_production_abstained(tmp_path):
+    output = tmp_path / "d11-link-pipeline"
+    summary = build_link_pipeline(output)
+    assert summary["status"] == "STORED_LINK_ARITHMETIC_CERTIFIED_SYNTHETIC_ONLY"
+    assert summary["link_cases"] == {"planned": 4, "valid": 4, "failed": 0, "abstained": 0}
+    assert summary["physical_evidence"] == {
+        "planned": 1, "valid": 0, "failed": 0, "abstained": 1,
+    }
+    assert summary["epsilon_is_source_authenticated"] is False
+    assert summary["su3_determinant_certified"] is False
+    assert summary["operator_roundoff_certified"] is False
+    protocol = json.loads((output / "protocol.json").read_text())
+    for source in protocol["source_hashes"].values():
+        live = hashlib.sha256((ROOT / source["path"]).read_bytes()).hexdigest()
+        snap = hashlib.sha256((output / source["snapshot"]).read_bytes()).hexdigest()
+        assert live == snap == source["sha256"]
+    for relative, expected in protocol["input_hashes"].items():
+        assert hashlib.sha256((output / relative).read_bytes()).hexdigest() == expected
+    artifacts = json.loads((output / "artifact_hashes.json").read_text())
+    for relative, expected in artifacts.items():
+        assert hashlib.sha256((output / relative).read_bytes()).hexdigest() == expected
+    assert (output / "link_residual_to_guard.png").is_file()
+    rows = list(__import__("csv").DictReader((output / "case_results.csv").open()))
+    assert len(rows) == 4
+    assert rows[0]["epsilon_binary64_upper"] == "0.0"
+    assert float(rows[2]["epsilon_binary64_upper"]) > 0.0

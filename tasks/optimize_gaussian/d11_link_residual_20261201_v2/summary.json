@@ -1,0 +1,89 @@
+{
+  "epsilon_is_source_authenticated": false,
+  "link_cases": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 4,
+    "valid": 4
+  },
+  "operator_roundoff_certified": false,
+  "physical_evidence": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "physical_status": "NOT_READY/UNCERTIFIED",
+  "residual_method": "exact rational U^dagger U-I; min(Frobenius, induced 1/infinity norm upper bounds)",
+  "rows": [
+    {
+      "case": "identity_exact",
+      "epsilon_binary64_upper": 0.0,
+      "epsilon_upper_fraction": "0/1",
+      "frobenius_norm_upper_fraction": "0/1",
+      "induced_norm_upper_fraction": "0/1",
+      "link_count": 1,
+      "link_index": 0,
+      "minimum_b0_binary64_ceiling": 0.0,
+      "sandwich_operator_norm_binary64_upper": 6.553600000000001,
+      "selected_norm_bound": "min(Frobenius, sqrt(induced_1_norm_upper * induced_infinity_norm_upper))",
+      "y_float_outward_interval": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "case": "permutation_exact",
+      "epsilon_binary64_upper": 0.0,
+      "epsilon_upper_fraction": "0/1",
+      "frobenius_norm_upper_fraction": "0/1",
+      "induced_norm_upper_fraction": "0/1",
+      "link_count": 1,
+      "link_index": 0,
+      "minimum_b0_binary64_ceiling": 0.0,
+      "sandwich_operator_norm_binary64_upper": 6.553600000000001,
+      "selected_norm_bound": "min(Frobenius, sqrt(induced_1_norm_upper * induced_infinity_norm_upper))",
+      "y_float_outward_interval": [
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "case": "complex_shear_binary64",
+      "epsilon_binary64_upper": 0.0010010000000000002,
+      "epsilon_upper_fraction": "1330557223780700816502167210126081/1329227995784915872903807060280344576",
+      "frobenius_norm_upper_fraction": "4438582312934929623549704233973470814726353771678061301/3138550867693340381917894711603833208051177722232017256448",
+      "induced_norm_upper_fraction": "1330557223780700816502167210126081/1329227995784915872903807060280344576",
+      "link_count": 1,
+      "link_index": 0,
+      "minimum_b0_binary64_ceiling": 0.0010012491220159365,
+      "sandwich_operator_norm_binary64_upper": 6.565086981864833,
+      "selected_norm_bound": "min(Frobenius, sqrt(induced_1_norm_upper * induced_infinity_norm_upper))",
+      "y_float_outward_interval": [
+        -0.00025018740626174806,
+        1.000250187406262
+      ]
+    },
+    {
+      "case": "diagonal_scale_binary64",
+      "epsilon_binary64_upper": 0.000999999999999998,
+      "epsilon_upper_fraction": "20282409603651629049172801713/20282409603651670423947251286016",
+      "frobenius_norm_upper_fraction": "20282409603651629049172801713/20282409603651670423947251286016",
+      "induced_norm_upper_fraction": "20282409603651629049172801713/20282409603651670423947251286016",
+      "link_count": 1,
+      "link_index": 0,
+      "minimum_b0_binary64_ceiling": 0.0010002486258914886,
+      "sandwich_operator_norm_binary64_upper": 6.56507549966635,
+      "selected_norm_bound": "min(Frobenius, sqrt(induced_1_norm_upper * induced_infinity_norm_upper))",
+      "y_float_outward_interval": [
+        -0.00024993753123048196,
+        1.0002499375312306
+      ]
+    }
+  ],
+  "schema": "d11-link-residual-pipeline-diagnostic-v1",
+  "sealed_inputs": "closed",
+  "status": "STORED_LINK_ARITHMETIC_CERTIFIED_SYNTHETIC_ONLY",
+  "su3_determinant_certified": false
+}

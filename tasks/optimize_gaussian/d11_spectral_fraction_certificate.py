@@ -11,6 +11,8 @@ import math
 from fractions import Fraction
 from typing import Any
 
+import numpy as np
+
 from core.numerics import as_finite_real
 
 from .chebyshev_baseline import validate_control_points
@@ -54,6 +56,106 @@ def _sqrt_fraction_bounds(value: Fraction, bits: int) -> tuple[Fraction, Fractio
     if root_floor * root_floor * value.denominator == scaled_numerator:
         return lower, lower
     return lower, Fraction(root_floor + 1, denominator)
+
+
+def certify_stored_link_residuals(links: Any, *, sqrt_bits: int = 192) -> dict[str, Any]:
+    """Exactly bound ``||U†U-I||₂`` for each stored 3x3 link matrix.
+
+    The input must be a finite real/complex floating array ending in shape
+    ``(3, 3)``. Its values are promoted exactly to binary64 dyadics, then Gram
+    residuals are formed with rational arithmetic. The spectral norm is
+    bounded by the minimum of a Frobenius bound and the induced
+    ``sqrt(||R||₁ ||R||∞)`` bound. This authenticates arithmetic for the stored
+    values only; it does not authenticate the source bytes or establish SU(3).
+    """
+    array = np.asarray(links)
+    if array.ndim < 2 or array.shape[-2:] != (3, 3) or array.size == 0:
+        raise ValueError("links must be a nonempty array ending in shape (3,3)")
+    if array.dtype.kind not in {"f", "c"}:
+        raise ValueError("links must have real or complex floating dtype")
+    maximum_itemsize = 8 if array.dtype.kind == "f" else 16
+    if array.dtype.itemsize > maximum_itemsize:
+        raise ValueError("extended-precision links are unsupported")
+    if not np.isfinite(array).all():
+        raise ValueError("links must contain only finite values")
+    matrices = np.asarray(array, dtype=np.complex128).reshape(-1, 3, 3)
+
+    def exact_complex(value: complex) -> tuple[Fraction, Fraction]:
+        return Fraction.from_float(float(value.real)), Fraction.from_float(float(value.imag))
+
+    rows: list[dict[str, Any]] = []
+    for link_index, matrix in enumerate(matrices):
+        exact = [[exact_complex(matrix[i, j]) for j in range(3)] for i in range(3)]
+        residual: list[list[tuple[Fraction, Fraction]]] = [
+            [(Fraction(0), Fraction(0)) for _ in range(3)] for _ in range(3)
+        ]
+        for i in range(3):
+            for j in range(3):
+                real = Fraction(0)
+                imag = Fraction(0)
+                for k in range(3):
+                    left_real, left_imag = exact[k][i]
+                    right_real, right_imag = exact[k][j]
+                    real += left_real * right_real + left_imag * right_imag
+                    imag += left_real * right_imag - left_imag * right_real
+                if i == j:
+                    real -= 1
+                residual[i][j] = (real, imag)
+
+        frobenius_squared = sum(
+            real * real + imag * imag
+            for row in residual for real, imag in row
+        )
+        frobenius_upper = _sqrt_fraction_bounds(frobenius_squared, sqrt_bits)[1]
+        row_sum_upper = []
+        column_sum_upper = []
+        for i in range(3):
+            row_sum_upper.append(sum(
+                _sqrt_fraction_bounds(
+                    residual[i][j][0] ** 2 + residual[i][j][1] ** 2,
+                    sqrt_bits,
+                )[1]
+                for j in range(3)
+            ))
+            column_sum_upper.append(sum(
+                _sqrt_fraction_bounds(
+                    residual[j][i][0] ** 2 + residual[j][i][1] ** 2,
+                    sqrt_bits,
+                )[1]
+                for j in range(3)
+            ))
+        induced_upper = _sqrt_fraction_bounds(
+            max(row_sum_upper) * max(column_sum_upper), sqrt_bits,
+        )[1]
+        selected_upper = min(frobenius_upper, induced_upper)
+        rows.append({
+            "link_index": link_index,
+            "gram_residual_frobenius_squared_fraction": _fraction_string(frobenius_squared),
+            "frobenius_norm_upper_fraction": _fraction_string(frobenius_upper),
+            "induced_norm_upper_fraction": _fraction_string(induced_upper),
+            "spectral_norm_upper_fraction": _fraction_string(selected_upper),
+            "spectral_norm_upper_binary64": _float_outward(selected_upper, upward=True),
+        })
+
+    worst = max(rows, key=lambda row: Fraction(row["spectral_norm_upper_fraction"]))
+    epsilon_fraction = Fraction(worst["spectral_norm_upper_fraction"])
+    return {
+        "schema": "d11-stored-link-residual-fraction-certificate-v1",
+        "input_shape": list(array.shape),
+        "input_dtype": str(array.dtype),
+        "exact_interpretation": "each promoted binary64 real and imaginary component is its exact dyadic rational",
+        "gram_residual_arithmetic": "exact rational U^dagger U-I",
+        "norm_bound": "min(Frobenius, sqrt(induced_1_norm_upper * induced_infinity_norm_upper))",
+        "sqrt_bits": sqrt_bits,
+        "link_count": len(rows),
+        "per_link": rows,
+        "worst_link_index": worst["link_index"],
+        "epsilon_binary64_upper": _float_outward(epsilon_fraction, upward=True),
+        "epsilon_upper_fraction": _fraction_string(epsilon_fraction),
+        "stored_value_residual_arithmetic_certified": True,
+        "source_bytes_authenticated": False,
+        "su3_determinant_certified": False,
+    }
 
 
 def build_d11_fraction_certificate(

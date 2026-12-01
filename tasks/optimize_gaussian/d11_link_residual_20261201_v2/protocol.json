@@ -1,0 +1,46 @@
+{
+  "assumptions": [
+    "the listed matrices are method fixtures, not production gauge links",
+    "the input arrays are the exact stored values intended for certification",
+    "the D11 scalar derivation is conditional on epsilon bounding every link"
+  ],
+  "dataflow": [
+    "capture stored 3x3 real/imaginary binary64 link components",
+    "form U^dagger U-I with exact Fraction arithmetic",
+    "bound spectral norm by min(Frobenius, induced 1/infinity)",
+    "round epsilon upward and pass it to the exact-rational D11 guard",
+    "preserve source-authentication and production denominators as open"
+  ],
+  "input_hashes": {
+    "cases.json": "6f05e1b4f886448f8d703ea8f74514eacdb253cee10d6d7f733e2e0a2f8cdf6f"
+  },
+  "not_certified": [
+    "production file identity, bytes, authorization, or per-link coverage",
+    "det(U)=1 or production SU(3) provenance",
+    "operator construction and Clenshaw floating-point errors",
+    "same-budget solver comparison or physical score"
+  ],
+  "schema": "d11-link-residual-pipeline-protocol-v1",
+  "source_hashes": {
+    "baseline": {
+      "path": "tasks/optimize_gaussian/chebyshev_baseline.py",
+      "sha256": "8330f8ae1cb4788af8784c9c3cb6857f236415702d8097a40c67274b52fb6f5e",
+      "snapshot": "source_snapshot/baseline.py"
+    },
+    "certificate": {
+      "path": "tasks/optimize_gaussian/d11_spectral_fraction_certificate.py",
+      "sha256": "5c827cbfb6eb12b512e9fb93d248c2341dc41f0dd9b73eaba06105a447db9f1a",
+      "snapshot": "source_snapshot/certificate.py"
+    },
+    "diagnostic": {
+      "path": "tasks/optimize_gaussian/d11_link_residual_pipeline_diagnostic.py",
+      "sha256": "62204e61a3ef2174758a8a990989a67fd8a718346a249f6e93cce71aa7a7884c",
+      "snapshot": "source_snapshot/diagnostic.py"
+    },
+    "test": {
+      "path": "tests/test_optimize_d11_spectral_fraction_certificate.py",
+      "sha256": "51f5461c6bdbc9a695c0f92fad16fe73f0568860a0e51f695d1612fdb3543dbd",
+      "snapshot": "source_snapshot/test.py"
+    }
+  }
+}
