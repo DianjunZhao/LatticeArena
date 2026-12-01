@@ -1415,3 +1415,9 @@ README 原称旧实现、数据集和 benchmark 保存在 `legacy` 分支，并�
 又核对了 Becirevic 等人的[早期纯规范格点论文](https://arxiv.org/abs/hep-ph/9810322)：正文报告 `beta=6.0` 的 `16^4` 与 `24^4` 计算各有 1000 configs，并采用 Metropolis/overrelaxation。2005 年 Boucaud 等人的论文则报告 `16^4, beta=6.0`、10000 updates 热化、此后每 100 sweeps 分析。两条记录的几何和配置数相符，但现有公开 metadata 没有 ordered configuration/update IDs、byte hashes 或源链交叉表；因此既不能认定为同一链，也不能认定为独立链，更不能把两篇的 1000+1000 计成 2000 个独立样本。
 
 文字流：`1998 / 2005 exact-geometry literature metadata -> no shared or distinct IDs/hash -> do not pool counts or infer block independence -> neither source supplies S16T16 kappa=.14 PP/A4P, anchor, or E-reference -> Pion source gate remains abstained`。本节 metadata lineage screen `1/1/0/0`；匹配的 valence/raw-package intake `1/0/0/1`（planned/valid/failed/abstained）。下一步只有在出现可核验 archive manifest 时才做来源谱系比对；否则停止对这两篇文献重复检索。Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-01 DESY `beta=6.0, 16^4` 高统计纯规范候选：配置数未对齐且无 raw links
+
+进一步找到 Nakamura–Schierholz 的[2021 原始论文](https://arxiv.org/abs/2106.11369)：它明示 Wilson plaquette 纯 Yang–Mills、`beta=6.0`、`16^4`，当时报告 4,000 configs。作者 2025 年的[gradient-flow 文章](https://link.springer.com/article/10.1140/epjc/s10052-025-14743-4)则称 `16^4/24^4/32^4` 每个几何有 5,000 configs，同时声明该文没有新数据。DESY PUBDB 当前可见的该记录文件列表只有论文 PDF，没有逐配置 gauge-link payload/manifest；本轮未发现 IDs、sweeps、hashes 或许可信息。
+
+这可能是后续增加的样本，也可能涉及版本/计数口径差异；现有材料不能判别。不得将 4,000 与 5,000 相加、与前述其他 `beta=6.0` 文献计数合并，或假设配置链独立。即使以后取得纯规范 links，它们也只可能帮助重建 gauge-side 几何诊断；本任务仍缺 `S16T16, kappa=.14` valence PP/A4P、独立 anchor、candidate-blind E-reference 及共同偏差/依赖收据。文字流：`2021 count=4000; 2025 count=5000 -> no raw-link manifest/IDs -> count and lineage unresolved -> no Pion valence/reference input -> abstain`。metadata discrepancy screen `1/1/0/0`，合格 Pion package intake `1/0/0/1`。除非出现可核验的配置 manifest，停止该条纯规范文献线；Pion 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
