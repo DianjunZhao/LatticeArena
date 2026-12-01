@@ -1,0 +1,27 @@
+{
+  "baseline_excluded_area": 0.4432968749999998,
+  "baseline_unresolved_area": 0.6127031250000001,
+  "boxes": {
+    "failed": 0,
+    "newly_excluded": 0,
+    "planned": 56,
+    "rank_abstained": 55,
+    "rank_certified": 1,
+    "stronger_than_existing": 0
+  },
+  "domain_area": 1.056,
+  "errors": [],
+  "global_profile_status": "CONTINUOUS_DOMAIN_COVERED_WITH_UNRESOLVED_BOXES",
+  "inputs": "all unresolved feasible leaves from fixed synthetic v23 report; no production or sealed data",
+  "maximum_quadratic_lower_gain": 0.0,
+  "method": "per-channel (f(m0), divided_difference) for PP; (f(m0)/m0 analytic_limit, divided_difference) for A4P; exact column-space match for m0>0 and conservative span enlargement at m0=0",
+  "minimum_newly_excluded_fraction_to_justify_global_replay": 0.01,
+  "newly_excluded_area": 0,
+  "newly_excluded_domain_fraction": 0.0,
+  "physical_score": null,
+  "physical_status": "NOT_READY/UNCERTIFIED",
+  "remaining_unresolved_area": 0.6127031250000001,
+  "schema": "optimize-d04-divided-difference-unresolved-screen-v1",
+  "sealed_inputs": "closed",
+  "status": "NO_GO_FOR_GLOBAL_BNB"
+}

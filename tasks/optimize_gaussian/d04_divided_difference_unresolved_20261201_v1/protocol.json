@@ -1,0 +1,50 @@
+{
+  "basis_mode": "state_divided_difference",
+  "bound_scope": "fixed synthetic known-R Hotelling region and all v23 unresolved feasible leaves; arithmetic method screen only",
+  "column_scale_mode": "center_unit_norm",
+  "decision_rule": "global replay only if new exclusions cover at least 1.0% of full feasible domain",
+  "input_hashes": {
+    "v23_leaf_boxes": {
+      "path": "tasks/optimize_gaussian/d04_continuous_profile_taylor_20261201_v23/leaf_boxes.csv",
+      "sha256": "c4daba494d6a4386525e102a341a601cef4c5255f2de79e4a7a22ec82f5ddd29",
+      "snapshot": "input_snapshot/leaf_boxes.csv"
+    },
+    "v23_summary": {
+      "path": "tasks/optimize_gaussian/d04_continuous_profile_taylor_20261201_v23/summary.json",
+      "sha256": "4e9a933cd6ac2ee527a0e95318396a1e3a6262c24e08e9cb177de99ad9856d8a",
+      "snapshot": "input_snapshot/summary.json"
+    }
+  },
+  "precision_dps": 45,
+  "projector_gap_mode": "taylor_tangent_wedin_1x",
+  "rank_policy": "if interval method cannot certify full rank for the transformed enclosing design, the leaf remains unresolved",
+  "reparameterization": "per-point fitted column spaces are equal for m0>0; at m0=0 the analytic A4P limit adds a direction, enlarging the model span and making exclusion conservative",
+  "schema": "optimize-d04-divided-difference-unresolved-protocol-v1",
+  "source_hashes": {
+    "diagnostic": {
+      "path": "tasks/optimize_gaussian/d04_divided_difference_diagnostic.py",
+      "sha256": "b57fa0fa834be8f38d52dd12f6043c9b652b3da48a84c2943f29d48ef9e20672",
+      "snapshot": "source_snapshot/diagnostic.py"
+    },
+    "hotelling": {
+      "path": "tasks/optimize_gaussian/d04_matrix_normal_hotelling.py",
+      "sha256": "26fb319f166909684665bc6f911289d21535558fc8d4c1cc50a40889bd96326a",
+      "snapshot": "source_snapshot/hotelling.py"
+    },
+    "interval_bound": {
+      "path": "tasks/optimize_gaussian/d04_continuous_profile_interval.py",
+      "sha256": "a697bbddb14787022aebbc55fc920db103025e00e6d0a27335c2990096fa250e",
+      "snapshot": "source_snapshot/interval_bound.py"
+    },
+    "raw_reader": {
+      "path": "tasks/optimize_gaussian/d04_raw_reference.py",
+      "sha256": "2901d0e4c317e23136c8102807cbd59145b9340a29d5a51fd6a64ba294189651",
+      "snapshot": "source_snapshot/raw_reader.py"
+    },
+    "test": {
+      "path": "tests/test_optimize_d04_continuous_profile_gap_bound.py",
+      "sha256": "235062f0f00da20a6c0d3f58f9d0b929407545f8d1d631a97226afb622b85a0f",
+      "snapshot": "source_snapshot/test.py"
+    }
+  }
+}

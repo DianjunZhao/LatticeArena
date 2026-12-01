@@ -1,0 +1,14 @@
+{
+  "README.md": "f9156dbe57204a5b9bb095cdc535ae80231eaae623d106777657ba89e4b69918",
+  "divided_difference_unresolved_screen.png": "e21a0209852ac16d77aad31bbd2a8f36f3b9949bbe1bbb6cb748e6708ea8f743",
+  "input_snapshot/leaf_boxes.csv": "c4daba494d6a4386525e102a341a601cef4c5255f2de79e4a7a22ec82f5ddd29",
+  "input_snapshot/summary.json": "4e9a933cd6ac2ee527a0e95318396a1e3a6262c24e08e9cb177de99ad9856d8a",
+  "protocol.json": "5c689a626629275db2760ff71e0a14610e72d2edbb930b9f919b33a90052f3b8",
+  "source_snapshot/diagnostic.py": "b57fa0fa834be8f38d52dd12f6043c9b652b3da48a84c2943f29d48ef9e20672",
+  "source_snapshot/hotelling.py": "26fb319f166909684665bc6f911289d21535558fc8d4c1cc50a40889bd96326a",
+  "source_snapshot/interval_bound.py": "a697bbddb14787022aebbc55fc920db103025e00e6d0a27335c2990096fa250e",
+  "source_snapshot/raw_reader.py": "2901d0e4c317e23136c8102807cbd59145b9340a29d5a51fd6a64ba294189651",
+  "source_snapshot/test.py": "235062f0f00da20a6c0d3f58f9d0b929407545f8d1d631a97226afb622b85a0f",
+  "summary.json": "20ab4cc4c11d37e9ef1a09192b03d423425af578f1fa3bc4ce3c6a7de74ce8e6",
+  "unresolved_leaf_comparison.csv": "4c98d0634b36ef43d1446e2f6944c64a9799cb4b7156c5bd96263d35eb6f0c1e"
+}

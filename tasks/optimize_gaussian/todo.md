@@ -1595,3 +1595,13 @@ computed − G²P₄(X)G²ψ = G²P₄(X)d_pre + G²d_filter + d_post
 新的参考实现直接对 `Y=(I+X)/2` 作 exact-Fraction de Casteljau 递推 `p_i ← p_i+(I+X)(p_{i+1}−p_i)/2`，用 10 次 exact sparse vector update 计算 degree-4 Bernstein 多项式；它与精确有理 Bernstein→Chebyshev 转换再算出的 filter 向量逐分量相等，左右 `G²` 后也逐分量相等。新鲜运行的 binary64 `G²P₄G²` 输出与 exact Bernstein 目标之误差平方再次精确匹配前一报告，范数 outward upper=`4.7205404392e−14`，低于之前 stage-propagated bound=`2.3673515755e−13`。图中精确零只用 `1e−18` 绘图底线显示；数值表和 JSON 保存精确分数。`python -m tasks.optimize_gaussian.d11_public_fullslice_bernstein_diagnostic` 返回 0；`py_compile`、`git diff --check` 通过；source snapshots **10/10**、artifact hashes **16/16** 全匹配，CSV 为 LF，图已目视检查。本轮未运行 pytest。
 
 文字流：`pinned Q0 bytes -> full-slice exact sparse X -> 直接 Bernstein de Casteljau -> 精确 Chebyshev 变换路径 -> filter 与 G² sandwich 均逐项相等 -> 新鲜 CPU 输出落在既有 outward bound 内`。这关闭的是同一公开 source/operator 下控制点多项式基底转换的独立算术交叉核对；不认证 SU(3) determinant、生产 reader/kernel、GPU/MPI、D04 E-reference、D06 bounded block-risk、trainable-W 对 same-budget SLSQP 或固定 degree-4 baseline 的风险优势与全成本。Optimize 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。下一步只有在获准 RunSpec 与独立 Markov blocks 到位后，按相同 source/macroblock/调用数与 walltime 对 trainable-W、SLSQP、Chebyshev 三臂配对比较；缺该输入时继续 `ABSTAIN`，不再扩充 Q0 单配置算术屏。
+
+### 2026-12-01 D04 divided-difference 局部重参数化无全域收益，停止该分支
+
+在 Taylor/Wedin continuous B&B 的 v23 未决叶盒上，做了一个仅用于区间条件数的可逆换基屏查：每个 PP channel 将 `(f(m0), f(m1))` 换成 `(f(m0), [f(m1)-f(m0)]/(m1-m0))`；A4P 第一列用 `f(m0)/m0` 及 `m0=0` 的解析导数极限。正质量间隔上是等列空间换基；`m0=0` 时允许保守扩大 span，不能误作等号。完整逐叶结果见[图文报告和 CSV](d04_divided_difference_unresolved_20261201_v1/README.md)：
+
+![D04 divided-difference 换基在旧未决叶盒上的秩门与面积结果](d04_divided_difference_unresolved_20261201_v1/divided_difference_unresolved_screen.png)
+
+诊断复核了原 56 个 feasible unresolved boxes：`rank_certified=1`、`rank_abstained=55`、错误 `0`；新界严格强于旧界的盒数为 `0/56`，新增排除面积为 `0`（全域 `0.000000%`），仍未决面积 `0.612703125`。预先设定只有新排除面积达到全域 `1%` 才值得全域重跑，因此结论为 `NO_GO_FOR_GLOBAL_BNB`。文字流：`v23 unresolved leaves -> divided-difference basis + analytic A4P limit -> interval rank gate -> 1/56 rank-certified, no stronger Q bound -> 0 newly excluded area -> stop this basis route`。
+
+这关闭的是“先用该换基重跑全域 B&B 是否可能达到预定收益门槛”的方法筛查；它没有缩小 D04 的物理 identified set，也没有验证 known-`R`/matrix-normal 假设、独立 E-chain、reference coverage 或任何 production source。该负结果是合成算术诊断，不改 D04/D06/D11 的 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。后续不要重复此换基或把 1 个秩通过盒解释成 coverage；真正可继续的是取得 candidate-blind E-reference bytes/IDs 与独立 covariance/coverage 依据，再按已冻结 reference 规则做三臂共同核验。若该 source 仍无效，保持 D04 abstain。
