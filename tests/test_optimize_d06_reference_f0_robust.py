@@ -5,12 +5,14 @@ from fractions import Fraction
 import numpy as np
 import pytest
 
-from tasks.optimize_gaussian.bounded_block_risk import ARMS, R_STAR
+from tasks.optimize_gaussian.bounded_block_risk import ARMS, R_STAR, TIMES
 from tasks.optimize_gaussian.bounded_block_risk import bounded_block_scores
 from tasks.optimize_gaussian.d06_reference_f0_robust import (
     _extreme_loss_sum,
+    _sweep_loss_sum_extreme,
     _loss,
     reference_box_block_lower_envelopes,
+    reference_box_shared_mean_envelopes,
     reference_robust_iut_decision,
 )
 
@@ -50,6 +52,73 @@ def test_piecewise_fraction_extremum_matches_dense_reference():
     exact_float = float(exact_min)
     assert exact_float <= grid_min + 2e-15
     assert grid_min - exact_float < 2e-8
+
+
+def test_breakpoint_sweep_matches_exact_partition_solver_for_min_and_max():
+    rng = np.random.default_rng(20261203)
+    terms = tuple(
+        (Fraction.from_float(float(rng.uniform(0.2, 2.8))),
+         Fraction(int(rng.integers(-4, 5)), 3))
+        for _ in range(32)
+    )
+    lower = Fraction(1, 3)
+    upper = Fraction(7, 4)
+    for sense in ("min", "max"):
+        swept = _sweep_loss_sum_extreme(
+            terms, x_lower=lower, x_upper=upper, sense=sense,
+        )
+        partitioned = _extreme_loss_sum(
+            terms, x_lower=lower, x_upper=upper, sense=sense,
+        )
+        assert swept == partitioned
+
+
+def test_shared_reference_mean_envelope_matches_dense_separable_scan():
+    q, bounds = _fixture()
+    shared = reference_box_shared_mean_envelopes(q, f0_scale_bounds=bounds)
+    blockwise = reference_box_block_lower_envelopes(q, f0_scale_bounds=bounds)
+    grid = np.linspace(0.0, 1.0, 1001)
+    for arm in (ARMS[1], ARMS[2]):
+        shared_lower = shared["shared_reference_contrast_lower"][arm]
+        blockwise_lower = blockwise["empirical_contrast_lower"][arm]
+        # One common scale per time is minimized after summing every paired
+        # macroblock; separate block minima can only be more conservative.
+        assert shared_lower >= blockwise_lower - 2e-15
+        grid_sum = 0.0
+        for t in range(4):
+            scales = bounds[t, 0] + grid * (bounds[t, 1] - bounds[t, 0])
+            per_scale = []
+            for scale in scales:
+                per_scale.append(sum(
+                    _loss_float(q[b, ARMS.index(arm), t], float(scale))
+                    - R_STAR * _loss_float(q[b, 0, t], float(scale))
+                    for b in range(q.shape[0])
+                ))
+            grid_sum += min(per_scale)
+        grid_lower = grid_sum / (q.shape[0] * 4)
+        assert shared_lower <= grid_lower + 2e-15
+        assert grid_lower - shared_lower < 2e-5
+
+
+def test_shared_reference_envelope_preserves_cross_block_cancellation():
+    rng = np.random.default_rng(313)
+    q = rng.uniform(0.65, 1.9, size=(6, len(ARMS), len(TIMES)))
+    bounds = np.tile([0.72, 1.28], (len(TIMES), 1))
+    blockwise = reference_box_block_lower_envelopes(
+        q, f0_scale_bounds=bounds,
+    )
+    shared = reference_box_shared_mean_envelopes(
+        q, f0_scale_bounds=bounds,
+    )
+    gains = {
+        arm: (shared["shared_reference_contrast_lower"][arm]
+              - blockwise["empirical_contrast_lower"][arm])
+        for arm in (ARMS[1], ARMS[2])
+    }
+    assert gains[ARMS[1]] == pytest.approx(0.22829088381717286, abs=3e-12)
+    assert gains[ARMS[2]] == pytest.approx(0.11142281549199767, abs=3e-12)
+    # The tighter empirical envelope alone does not create a release.
+    assert max(shared["shared_reference_contrast_lower"].values()) < 0.0
 
 
 def test_blockwise_box_envelope_is_below_every_shared_reference_draw():
@@ -142,9 +211,17 @@ def test_reference_alpha_and_iut_denominators_are_separate():
     assert decision["alpha_ledger"]["path_tv_once"] == pytest.approx(0.002)
     assert decision["alpha_ledger"]["total"] == pytest.approx(0.05)
     assert decision["alpha_ledger"]["IUT_comparator_multiplicity_division"] == 1
+    assert decision["decision_envelope_scope"] == (
+        "one shared f0 vector across every paired macroblock"
+    )
+    for arm in (ARMS[1], ARMS[2]):
+        test = decision["contrast_tests"][arm]
+        assert test["sample_mean_shared_reference_lower_envelope"] >= (
+            test["sample_mean_blockwise_lower_envelope"] - 2e-15
+        )
     assert decision["physical_score"] is None
     assert decision["certified"] is False
-    assert len(decision["assumptions"]) == 7
+    assert len(decision["assumptions"]) == 8
     assert decision["status"].startswith("CONDITIONAL_F0_ROBUST_IUT_")
 
 

@@ -875,6 +875,9 @@ def apply_optimize_bounded_block_risk_gate(
                 if (iut_decision.get("schema") != "optimize-d06-reference-f0-robust-iut-v1"
                         or iut_decision.get("status") != "CONDITIONAL_F0_ROBUST_IUT_PASS"):
                     reasons.append("D06 F0-box IUT decision must use the supported schema and pass jointly")
+                if iut_decision.get("decision_envelope_scope") != (
+                        "one shared f0 vector across every paired macroblock"):
+                    reasons.append("D06 F0-box IUT must minimize the aggregate over one shared F0 reference")
                 if (iut_decision.get("certified") is not False
                         or iut_decision.get("physical_score") is not None
                         or iut_decision.get("ratio_interval") is not None):

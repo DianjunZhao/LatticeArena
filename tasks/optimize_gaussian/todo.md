@@ -1698,3 +1698,29 @@ Nakamura–Schierholz 的[2021 原始论文](https://arxiv.org/abs/2106.11369)�
 定向命令 `python -m pytest -q tests/test_optimize_evidence_adapter.py tests/test_optimize_d06_reference_f0_robust.py tests/test_optimize_d06_reference_f0_sensitivity.py tests/test_optimize_snapshot_reader.py` 结果 **47 passed in 6.07 s**；完整 Optimize 集 `python -m pytest -q tests/test_optimize*.py` **323 passed in 119.11 s**。覆盖 synthetic 完整绑定 pass、alpha/reference identity mismatch、坏链独立声明、point-only numeric bound、无效 effect、过大 uniform error、adapter 绕过拒绝，以及旧 point-IUT/simultaneous reader 回归。该数字是 CPU fixture/软件合同测试，不是覆盖率或生产数据测试。
 
 **后续真实物理输入仍未闭合：**需要 source-authorized、candidate-blind 且与 score chain 独立的 E-chain reference bytes/IDs；真实同时覆盖四个 `t` 且包含跨时相关的正值 F0 confidence set；对模型偏差有独立支持的确定性 outward envelope；D04 stage hash 与 raw reference 之间的完整 provenance；针对真实生产 reader 的两链独立性审阅；真实 macroblock `gamma_ps`、burn-in、path-TV receipts；覆盖整个 combined F0 box 的 q/score outward error proof；以及三臂同配置配对生产 scores。现有 integration 只检查 receipt 结构和 binding，不会拟合/校准该置信集合、不验证 chain independence，也不启动 GPU。不得以 synthetic success 关闭任何这些边界；Optimize 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-02 D06 shared-reference aggregate envelope IUT 收紧
+
+按前节 reader 接线后的待办，新增 `reference_box_shared_mean_envelopes`：旧 reducer 允许每个 block 独立选择最不利 `f0`，而真实 E-chain 的 `f0(t)` 是所有 scored macroblock 共用的一条 reference。对固定 null comparator `j`，当前 q-only frozen-map estimand 的下界改为
+
+```text
+L_j(F0) = (1 / (4N)) * sum_{t=2..5} inf_{x_t in [1/u_t, 1/l_t]}
+                   sum_{b=1..N} [ell(q_bjt*x_t) - (10/9)*ell(q_bWt*x_t)]
+ell(z)=min((z-1)^2, 1),  x_t=f0_hat(t)/f0_true(t),  F0_t=[l_t,u_t].
+```
+
+由于 `F0` 是四时 product box，四个坐标可以分别求 `N` 个 paired block 累加后的分段二次全局最小值；按全部 `2/q` clipping breakpoints 排序并扫过各段，端点与区间内驻点用 `Fraction` 对存储 binary64 精确求值，复杂度每个时间坐标 `O(N log N)`。失败 arm 仍按 bounded loss `1` 进入 planned denominator。旧逐 block 最坏 envelope、正分母 block witness 和 `10/9` 两个比较臂均保留；共享 reference 下界另列并实际用于固定-null IUT。
+
+**推断理由与限制：**在 E-chain 独立、预先冻结 score map 且真实固定 `f0*` 落入 joint `F0` 的事件上，`L_j(F0) <= mean_b d_bj(f0*)`。因此要求 `L_j(F0) - MarkovRadius - (1+10/9)*epsilon_num - reduction_margin > 0` 会蕴含固定真实 `f0*` 分量的误拒事件；IUT 仍对两个 comparator 各自使用同一个固定-null alpha，不需对连续 `f0` 或两个 IUT 分量另作 Bonferroni。这个论证不产生 F0 覆盖、模型偏差或 E/score 链独立性的证据。q-only 扰动合同还限定分子 `C` 与每臂 training-frozen amplitude `A_theta` 不随 `f0` 重拟；若生产端对每个 `f0` 重做振幅/协方差拟合，必须捕获拟合窗口、covariance、原始 operands 并联合优化 `A_theta(f0) f0(t)`，当前 reader 要弃权。
+
+合成冲突 fixture 的流程和结果：
+
+```text
+seed=313 的 6 个 paired blocks, q~Uniform[0.65,1.9], F0_t=[0.72,1.28]
+  -> blockwise F0: SLSQP=-0.423963, Chebyshev=-0.346066
+  -> 一个跨全部 blocks 共用的 F0 向量: SLSQP=-0.195672, Chebyshev=-0.234644
+  -> 下界分别收紧 0.228291 / 0.111423，但仍未越过 0
+  -> synthetic reader 可以诊断更少的保守性，不能宣告 joint pass 或物理优势
+```
+
+这是针对旧 reducer 过度保守的 CPU 方法改进，不改变 D06 的 bounded block-risk estimand、alpha ledger、same-budget SLSQP 与 degree-4 Chebyshev 两个 comparator，也没有把失败格点改成成功。定向 `tests/test_optimize_d06_reference_f0_robust.py tests/test_optimize_evidence_adapter.py tests/test_optimize_snapshot_reader.py` **46 passed**。后续应跑全仓 CPU 回归并在新 reducer 源 hash 下重建/复审数值误差 receipt；旧 receipt 绑定旧 robust-reducer hash 时必须弃权。生产门仍需真实 source-authorized E-chain、joint F0 coverage/model envelope、独立性、Markov/TV 与 whole-box `epsilon_num`，不可把此 synthetic 屏当校准证据。

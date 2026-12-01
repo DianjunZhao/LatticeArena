@@ -1,16 +1,21 @@
 """Conservative D06 inference over a positive joint-reference f0 box.
 
 The caller supplies q values computed with a frozen reference ``f0_hat`` and
-an outward box for ``f0_true(t) / f0_hat(t)``.  For each paired macroblock we
-take a separate infimum over that box.  This relaxes the shared reference
-across macroblocks, so the resulting risks/contrasts are lower envelopes and
-can be conservative; unlike pointwise confidence intervals, they are fixed
-bounded functions to which the existing Markov concentration bound applies.
+an outward box for ``f0_true(t) / f0_hat(t)``.  The audit output retains the
+older blockwise infimum.  The decision statistic now minimizes the aggregate
+planned mean over one shared reference vector, as required by the independent
+E-chain estimand.  Under the fixed-truth IUT, the confidence-set event implies
+that this infimum is no larger than the empirical contrast at the fixed true
+``f0``; therefore the fixed-null Markov radius needs no continuum-wide alpha
+adjustment.  This is not valid if ``f0`` or the score maps are selected from
+the scored chain or if amplitudes are refit as ``f0`` varies without including
+those fit operands in the captured uncertainty set.
 
-All one-dimensional extrema are solved exactly over the stored binary64
-inputs by partitioning at the clipping points of ell(q)=min((q-1)^2, 1) and
-checking interval endpoints plus any quadratic stationary point.  This is a
-CPU helper, not a producer or a certification of f0 coverage/independence.
+One-dimensional extrema are solved exactly over the stored binary64 inputs by
+partitioning at clipping points of ell(q)=min((q-1)^2, 1) and checking interval
+endpoints plus quadratic stationary points.  The shared-mean route sweeps
+sorted breakpoints in O(N log N) exact Fraction work per time coordinate.  It
+is a CPU helper, not a producer or a certification of f0 coverage/independence.
 """
 from __future__ import annotations
 
@@ -114,6 +119,70 @@ def _extreme_loss_sum(
         for x in candidates
     ]
     return min(values) if sense == "min" else max(values)
+
+
+def _sweep_loss_sum_extreme(
+    terms: Iterable[tuple[Fraction, Fraction]],
+    *,
+    x_lower: Fraction,
+    x_upper: Fraction,
+    sense: str,
+) -> Fraction:
+    """Find an exact clipped-loss extremum with a sorted breakpoint sweep.
+
+    Each term is ``weight * min((q*x - 1)**2, 1)``.  Between breakpoints
+    ``x=2/q`` the sum is quadratic.  Coefficients are updated when a term
+    moves from its quadratic branch to its clipped constant, giving
+    O(n log n) exact Fraction work rather than reevaluating all n terms in
+    every interval.
+    """
+    terms = tuple(terms)
+    if not terms:
+        return Fraction(0)
+    if x_lower <= 0 or x_upper < x_lower:
+        raise ValueError("inverse-scale interval must be positive and ordered")
+    if sense not in {"min", "max"}:
+        raise ValueError("sense must be 'min' or 'max'")
+
+    # For x just above the lower endpoint, positive-q terms with a later
+    # clipping point are on their quadratic branch.  The constant coefficient
+    # is the sum of all weights on either branch.
+    a = Fraction(0)
+    b = Fraction(0)
+    c = sum((weight for _, weight in terms), Fraction(0))
+    events: dict[Fraction, tuple[Fraction, Fraction]] = {}
+    for q, weight in terms:
+        if q <= 0:
+            continue
+        cutoff = Fraction(2, 1) / q
+        if cutoff > x_lower:
+            a += weight * q * q
+            b -= 2 * weight * q
+        if x_lower < cutoff < x_upper:
+            removed_a, added_b = events.get(cutoff, (Fraction(0), Fraction(0)))
+            events[cutoff] = (removed_a + weight * q * q,
+                              added_b + 2 * weight * q)
+
+    def value(x: Fraction, aa: Fraction, bb: Fraction) -> Fraction:
+        return aa * x * x + bb * x + c
+
+    extrema: list[Fraction] = []
+    left = x_lower
+    for right in (*sorted(events), x_upper):
+        left_value = value(left, a, b)
+        right_value = value(right, a, b)
+        extrema.extend((left_value, right_value))
+        if ((sense == "min" and a > 0)
+                or (sense == "max" and a < 0)):
+            vertex = -b / (2 * a)
+            if left < vertex < right:
+                extrema.append(value(vertex, a, b))
+        if right != x_upper:
+            removed_a, added_b = events[right]
+            a -= removed_a
+            b += added_b
+        left = right
+    return min(extrema) if sense == "min" else max(extrema)
 
 
 def _validate_inputs(
@@ -279,6 +348,82 @@ def reference_box_block_lower_envelopes(
     }
 
 
+def reference_box_shared_mean_envelopes(
+    q_snapshot: object,
+    *,
+    f0_scale_bounds: object,
+    arm_failure_mask: object | None = None,
+) -> dict[str, Any]:
+    """Minimize the *aggregate* planned mean over one shared F0 vector.
+
+    The same four scale coordinates apply to every paired block.  Because the
+    product box is separable by time, each coordinate minimizes a single
+    weighted piecewise-quadratic sum over all blocks.  The exact result is
+    less conservative than allowing each block to choose its own scale.
+
+    In the fixed-truth IUT, on the event ``f0_true in F0`` the shared-box
+    infimum is no larger than the empirical contrast at the fixed true
+    ``f0_true``.  Thus a joint release still implies rejection of any true
+    null component, with the existing single fixed-null Markov alpha.  This
+    implication requires the independently captured reference set and frozen
+    score maps already enforced by the source reader.
+    """
+    q, bounds, failures = _validate_inputs(q_snapshot, f0_scale_bounds, arm_failure_mask)
+    n = int(q.shape[0])
+    x_intervals = [
+        (Fraction(1, 1) / _as_fraction(float(bounds[t, 1])),
+         Fraction(1, 1) / _as_fraction(float(bounds[t, 0])))
+        for t in range(len(TIMES))
+    ]
+
+    trainable_by_time: list[Fraction] = []
+    contrast_by_time: dict[str, list[Fraction]] = {
+        ARMS[1]: [], ARMS[2]: [],
+    }
+    for t, (x_lower, x_upper) in enumerate(x_intervals):
+        trainable_terms = []
+        for block in range(n):
+            q_w = (Fraction(0) if failures[block, 0]
+                   else _as_fraction(float(q[block, 0, t])))
+            trainable_terms.append((q_w, Fraction(1)))
+        trainable_by_time.append(_sweep_loss_sum_extreme(
+            trainable_terms, x_lower=x_lower, x_upper=x_upper, sense="min",
+        ))
+
+        for arm in (ARMS[1], ARMS[2]):
+            arm_index = ARMS.index(arm)
+            terms: list[tuple[Fraction, Fraction]] = []
+            for block in range(n):
+                q_c = (Fraction(0) if failures[block, arm_index]
+                       else _as_fraction(float(q[block, arm_index, t])))
+                q_w = (Fraction(0) if failures[block, 0]
+                       else _as_fraction(float(q[block, 0, t])))
+                terms.extend(((q_c, Fraction(1)), (q_w, -_R_STAR_EXACT)))
+            contrast_by_time[arm].append(_sweep_loss_sum_extreme(
+                terms, x_lower=x_lower, x_upper=x_upper, sense="min",
+            ))
+
+    denominator = Fraction(n * len(TIMES))
+    trainable_mean = sum(trainable_by_time, Fraction(0)) / denominator
+    contrast_means = {
+        arm: sum(values, Fraction(0)) / denominator
+        for arm, values in contrast_by_time.items()
+    }
+    return {
+        "schema": "optimize-d06-reference-f0-shared-mean-envelope-v1",
+        "envelope_scope": "one shared f0 vector across every paired macroblock",
+        "shared_reference_trainable_risk_lower": max(
+            0.0, _directed_float(trainable_mean, direction="down"),
+        ),
+        "shared_reference_contrast_lower": {
+            arm: _directed_float(value, direction="down")
+            for arm, value in contrast_means.items()
+        },
+        "extremum_method": (
+            "exact Fraction breakpoint sweep; O(N log N) per time coordinate; "
+            "all planned blocks share the same f0 vector"
+        ),
+    }
 def reference_robust_iut_decision(
     q_snapshot: object,
     *,
@@ -295,14 +440,16 @@ def reference_robust_iut_decision(
     alpha_total: float = 0.05,
     arm_failure_mask: object | None = None,
 ) -> dict[str, Any]:
-    """Apply a reference-aware Markov IUT to the blockwise robust envelopes.
+    """Apply a reference-aware Markov IUT to shared-reference mean envelopes.
 
     The union event is ``f0_true in F0`` plus one fixed-null Markov failure
     plus the path-level TV event.  Conditional on the independent reference
-    chain, the lower-envelope block functions are fixed; the same
-    concentration alpha is valid for both alternatives under IUT logic (no
-    two-comparator Bonferroni).  The reference miss probability is charged
-    separately as ``alpha_reference``.
+    chain, ``f0_true`` is fixed.  If it lies in F0, the shared-box empirical
+    infimum is at most the empirical contrast at that true reference.  Thus a
+    joint release implies rejection of each fixed true null component, and
+    the same concentration alpha is valid for both alternatives under IUT
+    logic (no two-comparator Bonferroni).  The reference miss probability is
+    charged separately as ``alpha_reference``.
 
     Receipt hashes bind caller-supplied evidence but are not validated for
     scientific content here.  A missing gap, receipt, or exhausted alpha
@@ -370,6 +517,7 @@ def reference_robust_iut_decision(
             "each q_snapshot row is one planned paired macroblock shared by all three arms and four times",
             "the candidate-blind reference receipt supplies a joint positive f0(t) confidence set with miss probability at most alpha_reference",
             "any reference-model discrepancy envelope is included in the outward f0 scale bounds",
+            "q(f0) is the frozen score-map rescaling q(f0_hat)*f0_hat/f0; amplitude and numerator fits are not refit over F0",
             "the reference chain and the scored macroblock chain are independent",
             "gamma_ps_lower and path-level TV receipts apply to the frozen paired macroblock score chain after upstream burn-in exclusion",
             "epsilon_num uniformly bounds each arm's score evaluation error over every f0 value in the supplied box",
@@ -414,7 +562,14 @@ def reference_robust_iut_decision(
     score_error_fraction = (1 + _R_STAR_EXACT) * _as_fraction(float(epsilon))
     score_error_margin = _directed_float(score_error_fraction, direction="up")
     contrast_tests: dict[str, Any] = {}
-    exact_by_arm = envelopes["empirical_contrast_lower"]
+    shared_envelopes = reference_box_shared_mean_envelopes(
+        q_snapshot, f0_scale_bounds=f0_scale_bounds,
+        arm_failure_mask=arm_failure_mask,
+    )
+    shared_envelopes["blockwise_contrast_lower_for_audit"] = envelopes[
+        "empirical_contrast_lower"
+    ]
+    exact_by_arm = shared_envelopes["shared_reference_contrast_lower"]
     for arm in (ARMS[1], ARMS[2]):
         mean_lower = float(exact_by_arm[arm])
         lower_fraction = (
@@ -425,7 +580,10 @@ def reference_robust_iut_decision(
         )
         lower_bound = _directed_float(lower_fraction, direction="down")
         contrast_tests[arm] = {
-            "sample_mean_blockwise_lower_envelope": mean_lower,
+            "sample_mean_blockwise_lower_envelope": envelopes[
+                "empirical_contrast_lower"
+            ][arm],
+            "sample_mean_shared_reference_lower_envelope": mean_lower,
             "support": [support_lower, 1.0],
             "stationary_alpha_for_fixed_null_component": alpha_markov,
             "family_size_for_fixed_null_component": 1,
@@ -448,6 +606,8 @@ def reference_robust_iut_decision(
         result["pass"] for result in contrast_tests.values()
     )
     common.update({
+        "decision_envelope_scope": shared_envelopes["envelope_scope"],
+        "shared_reference_envelopes": shared_envelopes,
         "status": "CONDITIONAL_F0_ROBUST_IUT_PASS" if joint_pass
         else "CONDITIONAL_F0_ROBUST_IUT_ABSTAIN",
         "markov_radius": radius,

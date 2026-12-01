@@ -1223,6 +1223,12 @@ def apply_bounded_block_risk_snapshot_gate(
         result["reader_summary"] = _reader_summary(parsed)
         result["markov_receipt_denominator"] = markov_receipt_denominator
         return result
+        if iut_decision.get("decision_envelope_scope") != (
+                "one shared f0 vector across every paired macroblock"):
+            return abstain(
+                "D06 F0-box reducer did not use the frozen shared-reference envelope",
+                route_denominator=reader_denominator(parsed),
+            )
 
     result = apply_optimize_bounded_block_risk_gate(
         run_state, envelopes, receipt,
