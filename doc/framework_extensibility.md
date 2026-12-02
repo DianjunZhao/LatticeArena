@@ -507,3 +507,66 @@ Historical report
 packages remain immutable snapshots and should not be regenerated just to match
 new source maps. This audit improves code provenance only; source hashes do not
 establish data authority, independence, estimator validity, or calibration.
+
+## Extension updates: 2026-12-02
+
+The current PR #5/#6 follow-up adds three more examples of reusable framework
+seams. They share byte identity and reason-accounted state, but keep the
+mathematical claim and acceptance rule in each task:
+
+1. **Pion: separate finite-plan mean bias from path-event risk.** The Pion v3
+   per-block receipt may use a single global score-oscillation bound `c` for
+   the frozen score map, including its failure encoding, to tighten only the
+   finite-plan expectation shift to `c/N * sum_i(delta_i)`. This is distinct
+   from the whole-path event-TV correction, which retains its existing
+   familywise alpha cost. A future shared receipt model could type both claims
+   separately (`finite_plan_mean_shift` versus `path_event_probability`) so a
+   marginal-TV bound cannot be reused as a path-TV bound. The [Pion v3
+   implementation](https://github.com/Greyyy-HJC/LatticeArena/pull/5/files)
+   is in PR #5; the real score map, `c`, block-law receipts and independent
+   anchor/reference bridge remain absent.
+
+2. **Optimize D04: represent selected-fit diagnostics as bound intervals.**
+   The adapter now requires one ordered `p_lower/p_upper` interval for each of
+   six frozen `(tmin,nstates)` fit IDs, with a calibration receipt binding the
+   fit diagnostics, fit map, calibration sample, coverage receipt and
+   independence receipt. This replaces a scalar minimum-p field and makes fit
+   multiplicity and provenance explicit. The shared layer could later support
+   a general `fit_id -> interval + calibration provenance` record, while the
+   task continues to define its null, resampling, simultaneous coverage and
+   failure policy. [`evidence_adapter.py`](../tasks/optimize_gaussian/evidence_adapter.py)
+   implements the structural gate. It checks structure and byte/hash consistency only;
+   it cannot establish coverage or reviewer independence. Production E-chain
+   data and validated GOF calibration remain missing.
+
+3. **Wilson C: propagate exact input means through a nonlinear estimator.**
+   The v4 reader encloses the exact mean of stored binary64 loop samples using
+   dyadic integer sums, expands it by the source-bound arithmetic allowance,
+   classifies the sign before taking logarithms, and carries invalid planned
+   draws as `-inf/+inf` endpoints into the linear quantiles. The reusable
+   shape is `captured samples -> outward mean box -> task transform -> planned
+   denominator completion -> interval hull`; the signed Creutz map, positivity
+   rules and quantile choices stay task-owned. The implementation is in
+   [`c_lane_snapshot_reader.py`](../tasks/wilson_loop/c_lane_snapshot_reader.py)
+   and [`c_lane_finite_precision_support.py`](../tasks/wilson_loop/c_lane_finite_precision_support.py).
+   This is not yet a generic interval-arithmetic runtime, and the external arithmetic/coverage receipts
+   remain unverified.
+
+```text
+captured bytes + typed task contract
+  -> task parser / exact estimator inputs
+  -> task-specific claim (Pion mean/path bounds; Optimize fit intervals;
+     Wilson mean boxes and nonlinear transform)
+  -> shared hash and planned/valid/failed/abstained accounting
+  -> draft or abstain until independent statistical/physics receipts arrive
+```
+
+The next cross-task implementation candidate is a small typed claim interface
+with explicit scope, estimator ID, units, support/error semantics, source
+hashes and denominator unit. It should not absorb graph coloring, Markov
+concentration, GOF calibration or spectral positivity into one generic
+statistical routine. Promote it only after at least two task consumers can use
+the exact same claim semantics and tests show that missing, ambiguous and
+failed inputs still abstain. Current physical states remain
+`NOT_READY/UNCERTIFIED`, `physical_score=null`; no production or sealed inputs
+were read for these extension updates.
