@@ -1889,3 +1889,17 @@ Regression: `python -m pytest -q tests/test_pion_*.py --tb=short` **447 passed i
 ![Pion bounded block-risk finite-rho-family coverage and width](robust_score_markov_family_20261203_v1/finite_rho_family_coverage.png)
 
 **后续执行要求：**若继续采用有限-family合同，需由独立 dependence receipt 预先证明/约定实际 Markov persistence 只能属于该有限集合，并对 rho 候选集合选取方式做候选盲审阅；不能从数据挑出“最有利 rho”后仍声称上述覆盖。若物理链允许连续 rho，则转做连续范围的解析包络或带证明的网格余项，不得把 off-grid 0.7 的观察覆盖当成保证。下一步仍应从 open immutable PP/A4P snapshot 重算每块 q(t;f)/amplitude bounded loss，保留全部拟合失败，并联合检验 rho family misspecification、signed/near-zero overlap 和独立 calibration/score split。该有限-family toy 不校准 v1 非线性风险、独立 block、真实 dependence 或 PP/A4P joint coverage；生产 gate 保持 NOT_READY/UNCERTIFIED，sealed inputs closed。
+
+### 2026-12-03 连续 rho：TV 网格余项与规模弃权
+
+为补足有限 `{0,0.5,0.9}` family 对 off-grid `rho` 无覆盖保证的问题，新增 `robust_score_markov.py` 中的 `markov_mean_interval_over_continuous_rho_tv_grid`、runner `continuous_rho_tv_grid_diagnostic.py`、回归 `tests/test_pion_continuous_rho_tv_grid.py` 与图文报告 `continuous_rho_tv_grid_20261203_v1/`。这是同一 bounded block-risk 次级 estimand 的 model-theory extension，没有改 v1 score 或封存数据。
+
+两链从同一 stationary 初态出发时，固定 `theta` 下每行转移的 TV 距离满足 `TV(P_{theta,rho},P_{theta,rho_j}) <= c |rho-rho_j|`，`c=(1+|theta|)/2`。若真 `rho` 位于事前声明的闭区间，网格最大最近点距离为 `h`，顺序 maximal coupling 给长度 `n` 路径界 `d=1-(1-c h)^(n-1)`。每个 rho knot 上把等尾检验的总水平降为 `alpha_grid=alpha-d`，再取 knot 区间 hull；最近 knot 的区间失败率至多 `alpha_grid+d=alpha`，故 hull 在连续 rho 区间内有条件覆盖。函数按 `|theta|<=theta_abs_bound` 取统一 `c`；rho 越界、模型错设或 theta 超出该界不在定理内。当前端点反演为 float64、未向外舍入，返回状态标为 conditional，不是 certified reader。
+
+合成 off-grid 例子用 `n=8, theta=.2, rho=.37, alpha=.10`、`rho∈[0,.9]`，63 个 knot 的路径 TV 预算为 `.0497135`，每 knot 剩余 `alpha_grid=.0502865`。离格真实 rho 下精确 count-law coverage 为 `1.0000`，真 rho 已知的比较区间 coverage 为 `.9856`；加权中位区间宽由 `1.3898` 增至 `1.9024`。这些是一个小样本模型 fixture，不表示实际链校准。
+
+![连续 rho 的 TV 校正覆盖、区间宽度和网格规模](continuous_rho_tv_grid_20261203_v1/continuous_rho_tv_tradeoff.png)
+
+右图采用 Pion 每 cell `alpha=.04/3`、把一半 alpha 留给 TV 余项及最多 512 knots：`n=8` 需 473 knots 可运行；`n=16/64/128` 分别需 `1,011/4,240/8,546` knots，reader 对超限配置返回全域 `[-1,1]` 并 `ABSTAIN_GRID_BUDGET`。文字流为 `冻结连续 rho 区间 -> TV 距离决定 knot 间距 -> alpha 扣除路径 TV -> hull -> 网格预算不足时全域弃权`。
+
+**下一执行者：**先把连续 rho nuisance maximization 改为 exact rational / outward-rounded Bernstein polynomial bound 或证明有效的自适应 subdivision，以避免 `n=64` 需要数千 rho knots；测试每个未决子区间保留、rho 区间端点、`theta_abs_bound` 端点、`alpha_grid<=0` 和 knot-budget negative controls。随后从 open immutable PP/A4P snapshot 实际重算 block-level `q(t;f)`/amplitude 与失败分母，并由独立 receipt 证明真实 Markov/TV 依赖范围、候选盲 alpha 账本、reference family coverage 与 calibration/score split。当前报告的离格精确覆盖只验了 toy count law，端点不是 outward-rounded，不能转成物理保证；Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。

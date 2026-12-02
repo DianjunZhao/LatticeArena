@@ -184,6 +184,126 @@ def markov_mean_interval_over_rho_family(
     return _rho_family_interval_table(n_value, rhos, alpha_value)[int(positive_count)]
 
 
+def markov_mean_interval_over_continuous_rho_tv_grid(
+    positive_count: int,
+    n: int,
+    rho_lower: float,
+    rho_upper: float,
+    *,
+    alpha: float,
+    target_tv_fraction: float = 0.5,
+    theta_abs_bound: float = 1.0,
+    max_rho_knots: int = 512,
+) -> dict[str, Any]:
+    """Invert a TV-adjusted grid hull for a continuous persistence interval.
+
+    For fixed ``theta``, each transition row changes by at most
+    ``c*|rho-rho0|`` in total variation, where
+    ``c=(1+|theta|)/2``. The common stationary initial law is unchanged, so a
+    sequential maximal coupling gives path TV at most
+    ``1-(1-c*h)**(n-1)`` when every true rho is within ``h`` of a grid knot.
+    At every knot, construct the usual exact-law interval using
+    ``alpha_grid=alpha-TV``; the hull then has noncoverage at most alpha for
+    every rho in the covered continuous interval.
+
+    This helper uses float64 endpoint inversion without outward rounding, so
+    the theorem is conditional theory and not a certified production reader.
+    If the required mesh exceeds ``max_rho_knots`` or leaves no alpha for the
+    grid tests, it returns the full theta range with an explicit abstention.
+    """
+    n_value, _, _ = _parameters(n, 0.0, rho_lower)
+    lo, hi = float(rho_lower), float(rho_upper)
+    if not np.isfinite(lo) or not np.isfinite(hi) or not 0.0 <= lo < hi < 1.0:
+        raise ValueError("rho interval must satisfy 0 <= lower < upper < 1")
+    if isinstance(positive_count, (bool, np.bool_)) or not isinstance(
+        positive_count, (int, np.integer)
+    ) or not 0 <= int(positive_count) <= n_value:
+        raise ValueError("positive_count must be an integer in [0, n]")
+    if isinstance(alpha, (bool, np.bool_)) or not isinstance(alpha, (int, float, np.number)):
+        raise ValueError("alpha must be a finite probability in (0, 1)")
+    alpha_value = float(alpha)
+    if not np.isfinite(alpha_value) or not 0.0 < alpha_value < 1.0:
+        raise ValueError("alpha must be a finite probability in (0, 1)")
+    if isinstance(target_tv_fraction, (bool, np.bool_)) or not isinstance(
+        target_tv_fraction, (int, float, np.number)
+    ):
+        raise ValueError("target_tv_fraction must be a finite value in (0, 1)")
+    tv_fraction = float(target_tv_fraction)
+    if not np.isfinite(tv_fraction) or not 0.0 < tv_fraction < 1.0:
+        raise ValueError("target_tv_fraction must be a finite value in (0, 1)")
+    if isinstance(theta_abs_bound, (bool, np.bool_)) or not isinstance(
+        theta_abs_bound, (int, float, np.number)
+    ):
+        raise ValueError("theta_abs_bound must be a finite value in [0, 1]")
+    theta_bound = float(theta_abs_bound)
+    if not np.isfinite(theta_bound) or not 0.0 <= theta_bound <= 1.0:
+        raise ValueError("theta_abs_bound must be a finite value in [0, 1]")
+    if isinstance(max_rho_knots, (bool, np.bool_)) or not isinstance(
+        max_rho_knots, (int, np.integer)
+    ) or int(max_rho_knots) < 2:
+        raise ValueError("max_rho_knots must be an integer >= 2")
+    if theta_bound < -1.0 or theta_bound > 1.0:
+        raise ValueError("theta_abs_bound must lie in [0,1]")
+
+    row_tv_slope = (1.0 + theta_bound) / 2.0
+    target_tv = alpha_value * tv_fraction
+    radius = (1.0 - (1.0 - target_tv) ** (1.0 / (n_value - 1))) / row_tv_slope
+    required_knots = int(np.ceil((hi - lo) / (2.0 * radius))) + 1
+    if required_knots > int(max_rho_knots):
+        return {
+            "interval": [-1.0, 1.0],
+            "status": "ABSTAIN_GRID_BUDGET",
+            "rho_interval": [lo, hi],
+            "required_rho_knots": required_knots,
+            "max_rho_knots": int(max_rho_knots),
+            "tv_bound": None,
+            "alpha_grid": None,
+            "theoretical_coverage_lower_bound": None,
+            "numerical_status": "NO_ENDPOINTS_COMPUTED",
+        }
+    grid = np.linspace(lo, hi, required_knots, dtype=np.float64)
+    max_gap = float(np.max(np.diff(grid)))
+    actual_radius = max_gap / 2.0
+    tv_bound = 1.0 - (1.0 - row_tv_slope * actual_radius) ** (n_value - 1)
+    alpha_grid = alpha_value - tv_bound
+    if alpha_grid <= 0.0:
+        return {
+            "interval": [-1.0, 1.0],
+            "status": "ABSTAIN_TV_BUDGET_EXHAUSTED",
+            "rho_interval": [lo, hi],
+            "required_rho_knots": required_knots,
+            "max_rho_knots": int(max_rho_knots),
+            "tv_bound": tv_bound,
+            "alpha_grid": alpha_grid,
+            "theoretical_coverage_lower_bound": None,
+            "numerical_status": "NO_ENDPOINTS_COMPUTED",
+        }
+    rhos = tuple(float(value) for value in grid)
+    interval = _rho_family_interval_table(n_value, rhos, alpha_grid)[int(positive_count)]
+    return {
+        "interval": list(interval),
+        "status": "CONDITIONAL_CONTINUOUS_RHO_TV_GRID",
+        "rho_interval": [lo, hi],
+        "rho_grid": list(rhos),
+        "rho_knot_count": len(rhos),
+        "max_rho_knots": int(max_rho_knots),
+        "maximum_grid_gap": max_gap,
+        "maximum_nearest_knot_distance": actual_radius,
+        "row_tv_slope_bound": row_tv_slope,
+        "tv_bound": tv_bound,
+        "alpha": alpha_value,
+        "alpha_grid": alpha_grid,
+        "theoretical_coverage_lower_bound": 1.0 - alpha_value,
+        "coverage_conditions": [
+            "true rho lies in the declared closed interval",
+            "the true theta satisfies |theta| <= theta_abs_bound",
+            "the two-state stationary Markov model is correct",
+            "the fixed-theta path TV bound and equal-tail test are applied",
+        ],
+        "numerical_status": "FLOAT64_ENDPOINTS_NOT_OUTWARD_ROUNDED",
+    }
+
+
 def exact_family_coverage(
     n: int,
     theta: float,

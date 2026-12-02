@@ -1,0 +1,84 @@
+{
+  "classification": "SYNTHETIC_CONTINUOUS_RHO_TV_GRID_METHOD_DIAGNOSTIC",
+  "denominators": {
+    "physical_score_cases": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    },
+    "synthetic_count_values": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 9,
+      "valid": 9
+    }
+  },
+  "estimand": "E[L_local-L_candidate] for block losses in [0,1]",
+  "n64_resource_screen": [
+    {
+      "max_rho_knots": 512,
+      "n_blocks": 8,
+      "reader_status": "CONDITIONAL_CONTINUOUS_RHO_TV_GRID",
+      "required_knots": 473
+    },
+    {
+      "max_rho_knots": 512,
+      "n_blocks": 16,
+      "reader_status": "ABSTAIN_GRID_BUDGET",
+      "required_knots": 1011
+    },
+    {
+      "max_rho_knots": 512,
+      "n_blocks": 64,
+      "reader_status": "ABSTAIN_GRID_BUDGET",
+      "required_knots": 4240
+    },
+    {
+      "max_rho_knots": 512,
+      "n_blocks": 128,
+      "reader_status": "ABSTAIN_GRID_BUDGET",
+      "required_knots": 8546
+    }
+  ],
+  "physical_score": null,
+  "source_hashes": {
+    "tasks/pion_projection/continuous_rho_tv_grid_diagnostic.py": "2b45fef380b2ea3dc2b7e8f95a1d11f4fcdf29d4bbeaa94b5fe5bac843b99d9f",
+    "tasks/pion_projection/robust_score_markov.py": "ff89d1047fbe33f07ca04cef4aaaed6ccf7930fe0ed02f8550ce879153da274d",
+    "tests/test_pion_continuous_rho_tv_grid.py": "84b575ae1a61b654619e823aa68a5847d4402cc0fcddb049a7efe86703b03018"
+  },
+  "synthetic_fixture": {
+    "alpha": 0.1,
+    "alpha_at_grid_knots": 0.05028653231313254,
+    "continuous_rho_theoretical_lower_bound": 0.9,
+    "exact_law_coverage_at_off_grid_rho": 0.9999999999999999,
+    "grid_knot_count": 63,
+    "known_rho_exact_law_coverage": 0.9855923654465967,
+    "maximum_grid_gap": 0.014516129032258074,
+    "n_blocks": 8,
+    "numerical_status": "FLOAT64_ENDPOINTS_NOT_OUTWARD_ROUNDED",
+    "path_tv_bound": 0.04971346768686746,
+    "rho_interval": [
+      0.0,
+      0.9
+    ],
+    "rho_true": 0.37,
+    "row_tv_slope_bound": 1.0,
+    "theta": 0.2,
+    "weighted_median_grid_hull_width": 1.9023803368279957,
+    "weighted_median_known_rho_width": 1.3898378733596595
+  },
+  "text_flow": [
+    "declare continuous rho interval before observing the score",
+    "choose grid radius from a preallocated TV-error share",
+    "subtract path-TV bound from alpha at each knot",
+    "take hull of all knot-specific confidence intervals",
+    "grid over budget or alpha exhausted -> return full theta range and abstain"
+  ],
+  "theorem": {
+    "alpha_split": "alpha_grid=alpha-path_tv; grid interval hull noncoverage <= alpha_grid+path_tv",
+    "path_tv": "<= 1-(1-c*h)^(n-1), h=maximum nearest-grid distance",
+    "row_transition_tv": "<= c*|rho-rho_grid|, c=(1+|theta|)/2",
+    "scope": "the true rho must lie in the declared interval; two-state stationary Markov law assumed"
+  }
+}
