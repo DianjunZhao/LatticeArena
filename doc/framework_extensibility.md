@@ -582,17 +582,23 @@ denominators. A metadata lead can be `valid` as a search result while its raw
 source intake is still `abstained`; it must not increase a measurement,
 independent-block, or calibration sample count.
 
-The Wilson literature cross-check in this update makes the need concrete:
-three candidate families are named by historical records with compatible
-action/geometry metadata, while the Kilcup producer paper reports 221
-configurations and two later NERSC consumers report 220. A separate Bielefeld
-paper reports 500 quenched `16^3×32, beta=6.0` configurations but does not state
-the gauge action in the inspected text, so it remains an action-unresolved
-lead. The counts do not establish whether a NERSC consumer omitted a
-configuration, whether the reads are subsets, or whether the candidate chains
-are identical. Similarly, Pion and Optimize catalog screens identify nearby
-geometries and actions but do not create their required correlator, anchor, or
-paired-solver inputs.
+The Wilson cross-check now covers both historical papers and a public archive.
+Three historical candidate families have compatible action/geometry metadata;
+the Kilcup producer paper reports 221 configurations and two later NERSC
+consumers report 220. A Bielefeld paper reports 500 quenched
+`16^3×32, beta=6.0` configurations but does not state the gauge action, so it
+remains action-unresolved. Zenodo `ens_004_selected` directly records a quenched
+`16^3×32` plaquette action at beta 6.0 and exposes ten selected configuration
+filenames. A bounded Range inspection confirmed the first file's tensor shape
+and sampled SU(3) links, but did not verify the full archive hash, boundary
+conditions, ordered chain identity, or a matched `N_t=16` arm. The reproduction
+repository identifies some files by topological-charge sector, so these are a
+development fixture lead, not a representative chain. The [range diagnostic](../tasks/wilson_loop/zenodo_ens004_selected_range_diagnostic_20261202.md)
+records which bytes were actually inspected. Neither bibliographic counts nor
+partially inspected bytes establish independent production samples.
+Similarly, Pion and Optimize catalog screens identify nearby geometries and
+actions but do not create their required correlator, anchor, or paired-solver
+inputs.
 
 A future shared metadata-ledger record should represent each supported claim
 and relation explicitly:
@@ -601,18 +607,37 @@ and relation explicitly:
 LeadClaim = (lead_id, source_url, locator, claim_type, value, citation_hash)
 Candidate = (candidate_id, action, beta, Nf, geometry, BC, updater, role)
 Relation = same_as | subset_of | derived_from | conflicts_with | unresolved
+ArchiveInspection = (URI, requested byte ranges, observed members, parser/version,
+                    partial/full status, whole-archive hash status)
 SourceReceipt = (authorized URI, ordered IDs, per-file hashes, header checks,
                  estimator payload, parser/version, capture time)
+ExecutionBudgetReceipt = (RunSpec hash, scope, per-arm cap, ordered call events,
+                          replayed objective/gradient totals, decision)
+CostLedger = (RunSpec hash, setup/training/solve/inference/I-O/recovery seconds,
+              failures, environment, task-batch totals)
 ```
 
 The relation graph must allow uncertainty. Matching ensemble labels, nominal
-parameters, or counts cannot create `same_as` or `subset_of`; those edges need
-shared IDs or byte-level/authoritative manifest evidence. Conflicting counts
+parameters, counts, or a partial `ArchiveInspection` cannot create `same_as` or
+`subset_of`; those edges need shared IDs or byte-level/authoritative manifest
+evidence. An inspection of selected archive members can support parser and
+format diagnostics only within the observed byte ranges. Conflicting counts
 remain separate claims linked by `unresolved`, not averaged or added. Keep
 separate ledgers for (1) literature/catalog lead screening, (2) source-package
 intake, and (3) task measurement/coverage denominators. A source receipt still
 does not prove Markov independence, statistical coverage, operator equivalence,
 or physical validity; those remain task-owned claims.
+
+Optimize exposes a second reusable seam: an execution budget and a cost ledger
+answer different questions. The cost reducer may show complete, comparable
+setup/training/solve/inference time while the per-arm objective/gradient cap is
+still exceeded or unverified. A generic budget receipt should therefore replay
+the immutable RunSpec's call events and evaluate its cap separately from
+walltime accounting; it must also bind restart policy and say whether finite
+difference probes count. See the concrete D06 handoff in
+[`optimize_gaussian/todo.md`](../tasks/optimize_gaussian/todo.md). This contract
+can later serve other optimizers only if their call units and cap scope are
+explicitly mapped, rather than inferred from elapsed time.
 
 Text flow:
 

@@ -6,6 +6,14 @@
 
 2026-11-28 跨任务复核补充：Pion 除 `m_eff(4)` 正两态谱不可识别性反例外，又构造出两组 ground mass 相差 `0.30`、振幅全正且在四个预选时间比值内约 `1.8e-15` 重合的周期谱；这仍只是方法反例，不是 Optimize 数据，也不替代其 D04 reference。Pion 另有仅在 per-unit positivity/质量上界成立时的充分污染阈值；Wilson F lane 的 24 个遗漏静态态重复面板显示固定 2×2 GLS delta 上界在该失配 toy 下 familywise 为 `0/24`。这些结论都不是 Optimize 的 reference 或 solver 数据，不能替代 D04 E-reference、D06 paired macroblocks 或 D11 SU(3) receipt。本轮不重跑已有 Optimize synthetic 网格；在新授权输入之前，不再用 seed-only 扩样来制造“推进”。
 
+### 2026-12-02 D06 objective/gradient call cap 的独立预算收据
+
+代码复核发现一个合同/reader 接缝：`research_contract_v1.json` 写有每个比较臂最多 `160` 次 objective/gradient evaluations、每臂一个预先冻结的 start；`paired_cost_accounting.py` 能汇总 objective/gradient calls 与全批次时间，但 `COST_LEDGER_COMPLETE` 只代表成本行完整且环境可比，当前不判断调用是否超出 160。`source_reader.py` 目前只要求三个 D06 路线共用 `budget_receipt` hash，尚未解析并重算该收据内容。故不得把成本账本完整误读成调用预算合格。
+
+**冻结的理论/接口约束：**预算单位为一个配对 D06 `RunSpec` 的整臂调用总数，三臂分别计算，不按 macroblock 重置 cap。每臂一个冻结 initialization/start；所有 objective 调用、analytic-gradient 评估、有限差分 probe、模型/窗口选择期间调用、失败后的 recovery/retry 中实际发生的 objective/gradient 调用都计入同一 `160` cap。固定候选生成后对 paired macroblocks 的 score inference 单独记入 cost ledger；若该流程实际再次调用 objective/gradient，仍须计数。任何额外 start、缺失调用记录、事件顺序缺口，或日志重算与 solver 原生 `nfev/njev` 不一致均 `ABSTAIN`。这一定义不改变 `trainable-W` 对 same-budget SLSQP 及 fixed degree-4 Chebyshev 的两项比较，也不把 inference 秒数误称为优化调用数。
+
+下一步实现 source-snapshot 版 `budget_receipt` reader：receipt 绑定 RunSpec SHA、arm ID、cap=160、唯一 start ID、单调事件序号和每事件的阶段/调用类别/objective_calls/gradient_calls；reader 从已捕获 bytes 重算每臂总数，并与 solver 汇总收据对账。`COST_LEDGER_COMPLETE` 与 `CALL_BUDGET_PASS` 保持两个状态字段，三臂的 budget denominator 单独报告 planned/valid/failed/abstained。定向负控必须证明：160 接受、161 拒绝；一条被漏记的 finite-difference objective probe、重复/跳号 event、第二个 start、recovery 未计数和 `nfev/njev` 不一致都拒绝；失败 run 的已发生调用仍计入 assigned-arm denominator。文字诊断输出按臂并列 cap、objective/gradient 分项、有限差分/recovery 调用数、总调用与完整成本；此实现只验证预算合同，不证明 solver 收敛、总成本公平或物理 score。
+
 ### 2026-11-30 D06 两种 estimand 的事件计数与 D04/D11 理论边界
 
 本补充把两个并列风险 estimand 的多重性分开冻结，防止把研究合同中的 family_size=2 套到另一条推断器。

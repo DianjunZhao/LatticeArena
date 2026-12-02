@@ -1729,7 +1729,7 @@ C lane 新增 moment 一致性守门：若输入违反 `mean(f²)>=mean(f)^2`，
 
 与上一节的 Kogut/149-config 条目相比，这是**第二个历史来源线索**，不能先验合并为同一 ensemble 或独立 ensemble。`OSU-Q60a` 的 80/100-config 论文可能描述同一存档数据集的不同读取子集，但现无逐配置 ID、trajectory/update 数、archive manifest 或 checksum，故连首批 80 是否逐字节包含于首批 100 也没有在本任务中验证。不能从名称、样本数或论文重复引用推断逐配置配对。
 
-历史 archive endpoint 是论文里的 `http://qcd.nersc.gov/`；本机当前无法解析该旧主机，且本轮没有获得公开 mirror、raw file URL、checksum 或边界条件 receipt。因此候选清单更新为：`explicitly compatible Nt32 candidate families=3 (Kogut/149; OSU-Q60a/80-or-100; Kilcup producer/221, with later 220-config uses; cross-family identity unresolved); additional Nt32 metadata lead=1 (Bielefeld/500, gauge action unspecified); geometry-confounded Nt32=1 (32^4); exact JLDG Nt32 records=61, all action/flavor-incompatible; current-host verified raw packages=0; per-file periodic-boundary receipts=0`。这些是文献/目录记录，不是独立 ensemble 数或生产样本数；不得把不同论文的 80/100/149/220/221/500 相加作 `N_cfg`。
+历史 archive endpoint 是论文里的 `http://qcd.nersc.gov/`；本机当前无法解析该旧主机，且没有获得该 archive 的 manifest 或逐文件边界条件 receipt。因此候选清单更新为：`explicitly compatible Nt32 candidate families=3 (Kogut/149; OSU-Q60a/80-or-100; Kilcup producer/221, with later 220-config uses; cross-family identity unresolved); additional Nt32 leads=2 (Bielefeld/500, gauge action unspecified; Zenodo ens_004_selected, Wilson-plaquette metadata and ten selected files, but no ordered-chain/BC identity); geometry-confounded Nt32=1 (32^4); exact JLDG Nt32 records=61, all action/flavor-incompatible; current-host fully verified raw packages=0; per-file periodic-boundary receipts=0`。这些是文献/目录记录，不是独立 ensemble 数或生产样本数；不得把不同论文的 80/100/149/220/221/500 相加作 `N_cfg`。Zenodo 的有限 Range 检查只提升了一个可公开取得的 Nt32 **selected-data lead**，不能把它升级为统计上可用的 Markov chain 或 production denominator。
 
 文本诊断：
 
@@ -2181,11 +2181,48 @@ CCS 的[当前数据库索引](https://www2.ccs.tsukuba.ac.jp/ccs/databases/inde
 
 ### 2026-12-02 Zenodo qcdML 公开数据的 C/F geometry 交叉筛查
 
-在已记录的 [Zenodo `ens_004_selected`](https://zenodo.org/records/17494830) 之外，又核对了 [Zenodo `ens_001`](https://zenodo.org/records/15018324) 页面和 REST API 搜索结果。`ens_001` 元数据为 quenched plaquette `beta=6.0`、`8^3×16`，文件标注 22.6 GB、CC BY 4.0；algorithm 字段写 `SU(2) heat bath`，此处只视为生成算法元数据。它的空间几何不满足 C 的 `16^4` 或 F 的固定 `16^3` matched pair。`ens_004_selected` 是 `16^3×32`、Wilson plaquette `beta=6.0`、HMC/OMF4 的 selected-for-ML 子集；tar 为 755,005,440 bytes、CC BY 4.0，但页面没有列配置数、ordered IDs、边界条件或 Nt=16 配对映射。
+在已记录的 [Zenodo `ens_004_selected`](https://zenodo.org/records/17494830) 之外，又核对了 [Zenodo `ens_001`](https://zenodo.org/records/15018324) 页面和 REST API 搜索结果。`ens_001` 元数据为 quenched plaquette `beta=6.0`、`8^3×16`，文件标注 22.6 GB、CC BY 4.0；algorithm 字段写 `SU(2) heat bath`，此处只视为生成算法元数据。它的空间几何不满足 C 的 `16^4` 或 F 的固定 `16^3` matched pair。`ens_004_selected` 是 `16^3×32`、QCDml `plaquetteGluonAction beta=6.0`（该 schema 项定义 Wilson plaquette）、HMC/OMF4 的 selected-for-ML 子集；Zenodo 页面给出 755,005,440-byte tar 与 CC BY 4.0。页面本身没有配置数、ordered IDs、边界条件或 Nt=16 配对映射；后续 Range 诊断只从 tar 头部读到十个具名 `.pt` 文件，详见 [有限 Range 诊断](zenodo_ens004_selected_range_diagnostic_20261202.md)。
 
-因此，`ens_004_selected` 仍只是未来 F-lane `N_t=32` arm 的 raw-data lead，不是已核验链，也不含本合同的 `R={2,3}`、identity/APE/stout `3×3 C_ij`、共同谱、q/h/x simultaneous receipts；没有 compatible `N_t=16` source 时不能作 matched pair。`ens_001` 的 `8^3×16` 即便 temporal extent 是 16，也不是 C 的 `16^4` gauge geometry 或 F 的 `16^3×16` spatial volume。Zenodo API 本次 `rqcd qcdML` 查询返回 8 项，当前只识别出以上两个 gauge-data records；对 `ens_002/ens_003/ens_005` 的字面查询未命中。这是有界 catalog search，不是“公开世界不存在其它数据”的断言。
+因此，`ens_004_selected` 是一个 metadata 与十个选取文件名均已核对的 F-lane `N_t=32` **selected-data lead**，不是已核验的有序链；有限抽样显示其中一份文件的张量形状/部分链接符合预期 SU(3) 结构，但没有完成全包校验或完整数据验证。它不含本合同的 `R={2,3}`、identity/APE/stout `3×3 C_ij`、共同谱、q/h/x simultaneous receipts；没有 compatible `N_t=16` source 时不能作 matched pair。`ens_001` 的 `8^3×16` 即便 temporal extent 是 16，也不是 C 的 `16^4` gauge geometry 或 F 的 `16^3×16` spatial volume。Zenodo API 本次 `rqcd qcdML` 查询返回 8 项，当前只识别出以上两个 gauge-data records；对 `ens_002/ens_003/ens_005` 的字面查询未命中。这是有界 catalog search，不是“公开世界不存在其它数据”的断言。
 
-文字流程：`Zenodo qcdML records -> ens_001: 8^3x16, beta6; ens_004_selected: ML-selected 16^3x32, beta6 -> C target Nt16 four-loop package absent; F target Nt16/32 matched matrices and IDs absent -> C exact-source intake=1/0/0/1; F matched-pair intake=1/0/0/1 -> no measurement denominator change`。metadata lead screen=`2/2/0/0`。本轮只读记录页/API metadata，没有下载 22.6-GB 或 755-MB payload，也没有增加 raw `C_ij`、loop mean、MBB、coverage 或 force evidence。
+文字流程：`Zenodo qcdML records -> ens_001: 8^3x16, beta6; ens_004_selected: ML-selected 16^3x32, beta6 -> C target Nt16 four-loop package absent; F target Nt16/32 matched matrices and IDs absent -> C exact-source intake=1/0/0/1; F matched-pair intake=1/0/0/1 -> no measurement denominator change`。metadata lead screen=`2/2/0/0`。后续对 `ens_004_selected` 做了有界 Range/头部/128-link 抽样检查，但没有完成全包下载或 MD5、没有生成 raw `C_ij`、loop mean、MBB、coverage 或 force evidence。
+
+### 2026-12-02 `ens_004_selected` 有界 tar/张量 Range 诊断
+
+为了判断这个 lead 是否能作为可重复的 F parser/kernel fixture，对 Zenodo 文件执行了 HTTP Range 读取，没有将完整 755-MB archive 留在工作区。tar 头部显示十个 `.pt` 成员：`config_{282,329,300,472,180,420,402,399,587,591}.pt`，每个 tar 成员大小为 75,498,731 bytes；另有 973-byte `metadata.yml`。报告中的公开 `LATTICE2025` reproduction repo 单独列出 `282/329/472/591` 分别作 `Q=0/4/2/8` 测试配置，说明这些具名文件是按拓扑扇区选出的开发样本，不应当作连续、代表性的 Markov-chain 序列。tar 内 `config_282.pt` 的 ZIP 元数据包含 `data.pkl`、`byteorder`、`data/0`、`version` 与 serialization ID；对 pickle 仅用非执行式 `pickletools` 检视。其 tensor metadata 为 `ComplexDoubleStorage` 与 shape `(4,16,16,16,32,3,3)`。
+
+从该文件只抽查 `x=y=z=0`、`t=0..31`、四个方向共 128 个链接矩阵：最大 `||U†U-I||_F=1.2562e-11`，最大 `|det(U)-1|=9.9064e-12`。这是抽样 SU(3) 结构 sanity check，不是 524,288 个链接的完整检验，也不是 plaquette、Wilson loop、链平衡或 physics validation。读取 tar/ZIP headers 与这些链接数据总计使用有界 Range 请求；另一个慢速顺序下载在约 16 MiB 后停止，临时文件已删。未得到或验证 Zenodo 页面 MD5 `dd7812a832c7b1101195a8210ad2fc9e`，未执行 pickle、未保存 payload、未访问 sealed input。
+
+文字诊断：
+
+```text
+Zenodo record: quenched / 16^3x32 / plaquetteGluonAction beta=6 / HMC metadata
+  -> CC-BY tar: ten selected config filenames + metadata.yml (not a full-chain manifest)
+  -> config_282 header: complex-double tensor (4,16,16,16,32,3,3)
+  -> 128 sampled link matrices: SU(3) residuals ~1e-11
+  -> parser/kernel development fixture is plausible after full-file hash + parser review
+  -> selected topological-sector files do not establish chain order, BC, independence,
+     matched Nt=16 arm, target 3x3 loops, or F contamination bounds
+  -> no physical source denominator / force / C_ij / coverage increment
+```
+
+可继续的工作是用这类公开文件做**单配置 CPU parser 与 loop-convention 的开发 smoke diagnostic**：先下载单个具名文件并核对 Zenodo archive manifest/许可，记录格式 parser、维度顺序、周期索引假设和单位矩阵/plaquette convention，再生成一张单配置逐向 plaquette histogram 或纯文本 residual 摘要；不得把它送入 F 的统计估计、与 Nt16 配对或声称代表物理链。若完整文件哈希、BC、维度/索引约定无法确认，就把产物标记为开发夹具且停止物理解释。F/C 仍 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-02 C-lane ratio-of-means 与配对不变性的 dyadic regression proposal
+
+当前 C 主估计量仍按同一配置/同一 MBB draw 对四角分别求均值，再计算
+`chi(2,5)=-log(W36)-log(W25)+log(W35)+log(W26)`；不能先逐配置算 Creutz 后再平均。建议加入不依赖 gauge data 的精确 dyadic fixture，corner 顺序固定为 `(W25,W26,W35,W36)`，两行取
+`(.5,.25,.375,.09375)` 与 `(.75,.375,.5,.25)`。两行先均值后代入得到 `log(14/11)`；逐行 Creutz 后平均得到 `log(2)/2`，形成能抓住聚合顺序错误的负控。再对每个角按可分离的正因子 `a_R b_T` 变换，复用同一组 paired MBB index rows；精确 ratio 对这类因子不变，故每个 draw 的 Creutz 差应为零、符号分类一致。改动任一角的因子应破坏这一不变性，确认负控有效。
+
+诊断输出应逐 draw 保存四角 sampled means、exact-dyadic positive/sign class、primary ratio-of-means 值、错误 mean-of-log 值、差值和共同 MBB index hash；摘要列出全部 planned/valid/failed/abstained draw 数。测试输入是两行、两种因子变换和单角篡改，图可用一张逐 draw `delta chi` 点图，文本至少标出 `log(14/11)`、`log(2)/2` 与零差异判据。它只检验 estimator wiring、corner order、ratio/log 聚合和配对重采样约定，不校准 MBB coverage，也不改变有限温 Creutz primary 或 `.02` 半宽门；真实 loop bytes、source dependence 与覆盖校准依然未就绪。
+
+### 2026-12-02 F-lane 一维 Hausdorff 外包的可验 rational PSD dual certificate
+
+在现有 `f_lane_hausdorff_node_reduced.py` 的安全 necessary-condition 外包上，可增加可选的严格剪枝证书。对固定 `q>0` 与 moment box，令
+`B_min = B_m - m1/(1+q) vv^T`、`C=x A_m-B_m`、`v=(1,x)`。任何真实兼容节点都必须满足 `B_min⪰0` 且 `C⪰0`。候选 rational PSD 矩阵 `Z_B,Z_C` 若满足
+`max_{x∈I,m∈box} [<Z_B,B_min>+<Z_C,C>] < 0`，则该整个 `(x,m)` 区域不可能含合法节点，可以安全排除。`Z` 的来源可由数值 SDP proposer 给出，但最终 reader 只接受有理 Gram/Cholesky 表示并自行精确验证半正定与严格负上界；浮点 solver 的“infeasible”标签不能作为证书。
+
+对固定 `x` 目标关于 `(m1,m2,m3)` 仿射，故只需检查矩盒八角；每个角上关于 `x` 至多二次，可用有理数精确检查区间端点及其内部驻点来求最大值。若任一角上界非严格为负、输入区间不是已绑定的有理/dyadic 端点、Gram 证书不 PSD 或预算耗尽，则不剪除对应 `x` 区间并保留在外包中。回归要包含：已知正谱 ground node 必须保留；已知不可能矩盒可被证书排除；轻微伪造的 `Z`、负特征值/非对称矩阵和最大 pairing `>=0` 均被拒；预算截断仍返回包含全部未决节点的外包。文字图输出 `joint C4..C7 box -> rational dual candidate -> exact PSD/max check -> certified exclusion | unresolved retained -> R=2,3 force hull`，并列出 certificate/undecided/budget-stop 分母。此证书仅收紧数学外包；真实矩阵的共同覆盖、遗漏态 `q/h/x` 界、matched-`N_t` 热污染、正 reference-force 下界与误差预算仍是独立生产门。
 
 下一位执行者不应为这次 catalog search 下载两个 archive。若未来要将 `ens_004_selected` 用作 Nt32 code-development fixture，需先有具体可复核问题；并且必须按 selected subset 处理，不声称它是有序/代表性 Markov chain。进入 F primary 前仍要取得匹配空间体积、action/source identity 的 Nt16/32 arm、完整 `3×3 C_ij`、q/h/x 污染界、正 reference-force simultaneous lower bound 和已冻结误差预算。C lane 继续 finite-T Creutz，F lane 继续 ground-state absolute static force；状态保持 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 ### 2026-12-02 SESAM/TχL 论文中的 quenched `16^4, beta=6.0` 计数核对
