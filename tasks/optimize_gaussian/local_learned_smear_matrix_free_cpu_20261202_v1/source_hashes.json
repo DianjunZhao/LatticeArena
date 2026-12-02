@@ -1,0 +1,11 @@
+{
+  "sources": {
+    "tasks/optimize_gaussian/features.py": "2c2f7d37fedbd101ed67377545f737580c88c61be84a7498cc8cfa464af33cf0",
+    "tasks/optimize_gaussian/kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
+    "tasks/optimize_gaussian/local_learned_smear.py": "fea13902fcf63c4e7447c802f681fc28198666a6fb1ce02fd6410ffc6a4755cb",
+    "tasks/optimize_gaussian/local_learned_smear_diagnostic.py": "d1d218ce42180330d9b8278c090af03502cdd651db8e9e3ccb25f0a8d41eeb68",
+    "tasks/optimize_gaussian/local_learned_smear_matrix_free.py": "bc916a7e7443805f1d1f69176724a35ed2206887b01d007803a4802bb3daa4a9",
+    "tasks/optimize_gaussian/local_learned_smear_matrix_free_diagnostic.py": "cdf906ac812f69de937f47ae46c35ce648308184f92fcb10c4d7134b5727fad2",
+    "tests/test_optimize_local_learned_smear_matrix_free.py": "60bdd82f20e702b8105aac1248a39243d99df64944de2ec000c49d1d8d2de551"
+  }
+}

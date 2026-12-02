@@ -1,0 +1,205 @@
+{
+  "certified": false,
+  "classification": "SYNTHETIC_CPU_POLYNOMIAL_MATRIX_FREE_MECHANISM_ONLY",
+  "color": "SU(3)",
+  "degrees": [
+    {
+      "degree": 1,
+      "dense_multi_rhs_P_seconds": 0.00023837480694055557,
+      "dense_multi_rhs_sandwich_seconds": 0.0002371668815612793,
+      "endpoint_mode_present": false,
+      "endpoint_mode_residual": null,
+      "gaussian_sandwich_error_observed": 1.5638919405888971,
+      "gaussian_sandwich_error_upper": 463409.5001184158,
+      "p_eigenvalue_range_observed": [
+        0.11106627136921887,
+        0.29958423626496744
+      ],
+      "sandwich_eigenvalue_range_observed": [
+        0.02251701256335977,
+        1.0980851488054393
+      ],
+      "smear_operator_error_observed": 0.4306069382174248,
+      "smear_operator_error_upper": 7.0710678118654755,
+      "sqrt_sup_error_upper": 0.7071067811865476,
+      "y_matvecs_per_gaussian_sandwich_vector": 44,
+      "y_matvecs_per_smear_vector": 40,
+      "y_operator_calls_for_dense_multi_rhs_P": 40,
+      "y_operator_calls_for_dense_multi_rhs_sandwich": 44
+    },
+    {
+      "degree": 2,
+      "dense_multi_rhs_P_seconds": 0.0005332082509994507,
+      "dense_multi_rhs_sandwich_seconds": 0.0005403328686952591,
+      "endpoint_mode_present": false,
+      "endpoint_mode_residual": null,
+      "gaussian_sandwich_error_observed": 0.9835398164337239,
+      "gaussian_sandwich_error_upper": 327680.0,
+      "p_eigenvalue_range_observed": [
+        0.1856740055356727,
+        0.45793638010296883
+      ],
+      "sandwich_eigenvalue_range_observed": [
+        0.034814693153198385,
+        1.678492632844279
+      ],
+      "smear_operator_error_observed": 0.3018492270840693,
+      "smear_operator_error_upper": 5.0,
+      "sqrt_sup_error_upper": 0.5,
+      "y_matvecs_per_gaussian_sandwich_vector": 124,
+      "y_matvecs_per_smear_vector": 120,
+      "y_operator_calls_for_dense_multi_rhs_P": 120,
+      "y_operator_calls_for_dense_multi_rhs_sandwich": 124
+    },
+    {
+      "degree": 4,
+      "dense_multi_rhs_P_seconds": 0.0016182074323296547,
+      "dense_multi_rhs_sandwich_seconds": 0.001572958193719387,
+      "endpoint_mode_present": false,
+      "endpoint_mode_residual": null,
+      "gaussian_sandwich_error_observed": 0.4795978625251291,
+      "gaussian_sandwich_error_upper": 231704.7500592079,
+      "p_eigenvalue_range_observed": [
+        0.273345175629486,
+        0.5961746848916695
+      ],
+      "sandwich_eigenvalue_range_observed": [
+        0.04604989289244196,
+        2.1851510345543907
+      ],
+      "smear_operator_error_observed": 0.19098023516446394,
+      "smear_operator_error_upper": 3.5355339059327378,
+      "sqrt_sup_error_upper": 0.3535533905932738,
+      "y_matvecs_per_gaussian_sandwich_vector": 404,
+      "y_matvecs_per_smear_vector": 400,
+      "y_operator_calls_for_dense_multi_rhs_P": 400,
+      "y_operator_calls_for_dense_multi_rhs_sandwich": 404
+    },
+    {
+      "degree": 8,
+      "dense_multi_rhs_P_seconds": 0.005403708666563034,
+      "dense_multi_rhs_sandwich_seconds": 0.005442500114440918,
+      "endpoint_mode_present": false,
+      "endpoint_mode_residual": null,
+      "gaussian_sandwich_error_observed": 0.21194681675080407,
+      "gaussian_sandwich_error_upper": 163840.0,
+      "p_eigenvalue_range_observed": [
+        0.34461515800686066,
+        0.6691311452248501
+      ],
+      "sandwich_eigenvalue_range_observed": [
+        0.05252063301547542,
+        2.4524962353755986
+      ],
+      "smear_operator_error_observed": 0.10356343701049953,
+      "smear_operator_error_upper": 2.5,
+      "sqrt_sup_error_upper": 0.25,
+      "y_matvecs_per_gaussian_sandwich_vector": 1444,
+      "y_matvecs_per_smear_vector": 1440,
+      "y_operator_calls_for_dense_multi_rhs_P": 1440,
+      "y_operator_calls_for_dense_multi_rhs_sandwich": 1444
+    },
+    {
+      "degree": 16,
+      "dense_multi_rhs_P_seconds": 0.020383458584547043,
+      "dense_multi_rhs_sandwich_seconds": 0.020612625405192375,
+      "endpoint_mode_present": false,
+      "endpoint_mode_residual": null,
+      "gaussian_sandwich_error_observed": 0.10482667822064308,
+      "gaussian_sandwich_error_upper": 115852.37502960395,
+      "p_eigenvalue_range_observed": [
+        0.38215823340961536,
+        0.697697828290008
+      ],
+      "sandwich_eigenvalue_range_observed": [
+        0.05539426008729484,
+        2.5571509027936394
+      ],
+      "smear_operator_error_observed": 0.051093047160628166,
+      "smear_operator_error_upper": 1.7677669529663689,
+      "sqrt_sup_error_upper": 0.1767766952966369,
+      "y_matvecs_per_gaussian_sandwich_vector": 5444,
+      "y_matvecs_per_smear_vector": 5440,
+      "y_operator_calls_for_dense_multi_rhs_P": 5440,
+      "y_operator_calls_for_dense_multi_rhs_sandwich": 5444
+    },
+    {
+      "degree": 32,
+      "dense_multi_rhs_P_seconds": 0.07968541700392962,
+      "dense_multi_rhs_sandwich_seconds": 0.08085470739752054,
+      "endpoint_mode_present": false,
+      "endpoint_mode_residual": null,
+      "gaussian_sandwich_error_observed": 0.05621952200473968,
+      "gaussian_sandwich_error_upper": 81920.0,
+      "p_eigenvalue_range_observed": [
+        0.392685576835245,
+        0.7109691814607858
+      ],
+      "sandwich_eigenvalue_range_observed": [
+        0.05684125980718159,
+        2.6057812015081483
+      ],
+      "smear_operator_error_observed": 0.02418491908699822,
+      "smear_operator_error_upper": 1.25,
+      "sqrt_sup_error_upper": 0.125,
+      "y_matvecs_per_gaussian_sandwich_vector": 21124,
+      "y_matvecs_per_smear_vector": 21120,
+      "y_operator_calls_for_dense_multi_rhs_P": 21120,
+      "y_operator_calls_for_dense_multi_rhs_sandwich": 21124
+    },
+    {
+      "degree": 64,
+      "dense_multi_rhs_P_seconds": 0.3129811668768525,
+      "dense_multi_rhs_sandwich_seconds": 0.31263495795428753,
+      "endpoint_mode_present": false,
+      "endpoint_mode_residual": null,
+      "gaussian_sandwich_error_observed": 0.029936756391137555,
+      "gaussian_sandwich_error_upper": 57926.187514801975,
+      "p_eigenvalue_range_observed": [
+        0.39872372633924175,
+        0.7181270755553844
+      ],
+      "sandwich_eigenvalue_range_observed": [
+        0.05767888853587005,
+        2.632022905143762
+      ],
+      "smear_operator_error_observed": 0.011615860115273654,
+      "smear_operator_error_upper": 0.8838834764831844,
+      "sqrt_sup_error_upper": 0.08838834764831845,
+      "y_matvecs_per_gaussian_sandwich_vector": 83204,
+      "y_matvecs_per_smear_vector": 83200,
+      "y_operator_calls_for_dense_multi_rhs_P": 83200,
+      "y_operator_calls_for_dense_multi_rhs_sandwich": 83204
+    }
+  ],
+  "denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 7,
+    "valid": 7
+  },
+  "exact_reference": "dense eigendecomposition on the same synthetic Y and controls",
+  "grid": [
+    2,
+    2,
+    2
+  ],
+  "limitations": [
+    "all links and controls are synthetic; no D11 RunSpec or held-out objective was used",
+    "the uniform scalar approximation and operator bounds assume exact arithmetic and 0<=Y<=I",
+    "the matrix-free toy uses dense Y multiplication and its wall times are not GPU or stencil benchmarks",
+    "the general uniform error bound is conservative; observed errors on this single toy do not certify production error",
+    "floating-point recurrence, link provenance, source/kernel error and positivity margins lack outward receipts",
+    "no D06 same-budget optimizer comparison or physical score was produced"
+  ],
+  "matrix_free_cost_model": "de Casteljau d(d+1)/2 Bernstein-block actions per sqrt(B_i); four Y actions per block; ten root actions per P vector; four extra Y actions for G^2 P G^2",
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "schema": "optimize-local-learned-smear-matrix-free-diagnostic-v1",
+  "text_flow": "synthetic links -> dense toy Y -> exact sqrt(B_i) baseline -> matrix-free de Casteljau sqrt action -> sandwich each D_i -> measure operator error, spectrum, endpoint and Y-call count -> plot error/cost"
+}

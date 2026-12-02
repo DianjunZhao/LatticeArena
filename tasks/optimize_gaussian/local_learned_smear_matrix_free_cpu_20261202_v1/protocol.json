@@ -1,0 +1,32 @@
+{
+  "bernstein_sqrt": "b_d(x)=sum_k sqrt(k/d) C(d,k) x^k (1-x)^(d-k)",
+  "controls": "same frozen local plaquette sigmoid coefficients and D4=I as dense toy",
+  "cost": "20 d(d+1) Y applications per P vector; +4 for Gaussian sandwich",
+  "data_class": "generated synthetic links only; no external, production or sealed source",
+  "degrees": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64
+  ],
+  "grid": [
+    2,
+    2,
+    2
+  ],
+  "recurrence": "de Casteljau: b_k <- b_k + B_i(Y)(b_{k+1}-b_k)",
+  "rounding": "NumPy float64/complex128 recurrence; no outward numerical-error receipt",
+  "schema": "optimize-local-learned-smear-matrix-free-protocol-v1",
+  "source_paths": [
+    "tasks/optimize_gaussian/local_learned_smear_matrix_free_diagnostic.py",
+    "tasks/optimize_gaussian/local_learned_smear_matrix_free.py",
+    "tasks/optimize_gaussian/local_learned_smear.py",
+    "tasks/optimize_gaussian/local_learned_smear_diagnostic.py",
+    "tasks/optimize_gaussian/features.py",
+    "tasks/optimize_gaussian/kernels.py",
+    "tests/test_optimize_local_learned_smear_matrix_free.py"
+  ]
+}
