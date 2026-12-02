@@ -1641,3 +1641,14 @@ LCB = sum_k w_k V_k - sqrt(2 log(1/alpha_score) * sum_k w_k^2)
 [JLDG 当前目录](https://www.jldg.org/ildg-data/index.html)列出七组 two-flavor 或 2+1-flavor full-QCD 数据。[CP-PACS N_f=2 详情](https://www.jldg.org/ildg-data/CPPACSconfig.html)明确为 RG-improved gauge + mean-field improved clover、HMC 生成；β=1.95 条目是 16³×32、c_SW=1.53，κ=.1400 的 series A/B 分别列 294/305 个配置。旧 LQA 截图里的 788 configurations 未与当前 CP-PACS QCDml/LFN 或 A/B series 绑定，不能据此推断几何、当前可下载数或独立样本数。这不是 Pion 所需 quenched Wilson S16T16 (16³×16), β=6.0, κ=.14 PP/A4P E-chain，也不提供 score/anchor block independence、gamma/TV、anchor-map 或 C bridge。
 
 文字诊断：JLDG inventory (7 full-QCD datasets) → CP-PACS β=1.95 / 16³×32 / κ=.1400 A/B=294/305 → flavor/action/N_t mismatch → 788-count lineage unresolved → 无目标 PP/A4P、gap/TV 与 anchor/C 收据 → Pion package intake 1/0/0/1。无生产数据或 denominator 增量，封存门不变。
+
+
+### 2026-12-02 Zenodo qcdML 记录的 S16T16 来源筛查
+
+直接核对 [Zenodo `ens_001`](https://zenodo.org/records/15018324) 与 [Zenodo `ens_004_selected`](https://zenodo.org/records/17494830) 的公开记录页及 QCDML metadata。`ens_001` 页面将其描述为 quenched QCD machine-learning ensemble，几何是 `8^3×16`、plaquette gauge action `beta=6.0`；algorithm 字段原文为 `SU(2) heat bath`，这里只记录该元数据标签，不据此推断 gauge group。文件 `ens_001_pt.zip` 页面标为 22.6 GB，许可 CC BY 4.0。它的空间几何不符目标 `16^3×16`，也未提供本任务所需 `kappa=.14` 的 PP-even/A4P-odd correlators、candidate-blind E-reference 或 anchor receipt。
+
+`ens_004_selected` 明确标为 machine-learning purposes 的 selected configurations，几何为 `16^3×32`、plaquette `beta=6.0`，也不是本任务 `N_t=16` 的输入。Zenodo REST API 此次 `rqcd qcdML` 查询返回 8 条，其中本次识别到两个相关 gauge-data 记录（以上两条）；字面 `ens_002/ens_003/ens_005` 查询没有返回记录。这是当前 Zenodo API 搜索结果，不代表其它 archive 或非索引对象不存在。
+
+文字流程：`Zenodo qcdML catalog -> ens_001: 8^3x16 / beta6 / 22.6-GB record; ens_004_selected: selected 16^3x32 / beta6 -> geometry/role 不满足 S16T16 PP/A4P + candidate-blind reference -> 两个 task-source intake 均 abstain -> 不下载 payload、不新增 score/reference/chain denominator`。metadata lead screen=`2/2/0/0`；与当前 Pion 合同匹配的 package intake=`2/0/0/2`（planned/valid/failed/abstained）。没有读取 gauge payload 或 sealed split。
+
+后续执行规则：不重复查询这两个 Zenodo ID，也不下载仅因 `beta=6` 相同的 `ens_001`/`ens_004_selected` 来填 source gate。只有新出现的明确许可、`16^3×16` quenched Wilson QCDML/LFN record 与完整 manifest/ordered IDs，才重新审查；即便取得 raw links，仍须单独生成 `kappa=.14` PP/A4P 原始 correlators、reference coverage、gap/TV、anchor 与 common-bias `C/R` receipts。状态保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
