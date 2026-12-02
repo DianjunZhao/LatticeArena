@@ -1,0 +1,16 @@
+{
+  "artifacts": {
+    "README.md": "c145d7473744062c0b3d35bd101cb4d50094b4bff7710726fbd49313aac3860d",
+    "bias_decomposition.png": "56516985d7ddb890eb0725032da7ce42922531b125f5664d449e61a9cb7f9771",
+    "component_decomposition.csv": "a9ba5b3e058d7c8b52205216f993de7bdb621575b6c1a4d19417eea7e6b3ccc4",
+    "protocol.json": "eaf5a7bf79314bab92d264ab98fc48fd79b9cdb3df29917c5ce5724193914e76",
+    "source_hashes.json": "1ca392a4868e053488c2852a882ee95980c77164f29a55ecbbf865e79f4f6b24",
+    "source_snapshot/anchor_scalar_reader": "feb5a93f059c8a270c229c843addbfe4ce5dff82077ab8dd6c5c742c98130e57",
+    "source_snapshot/anchor_vector_box": "245f9d0bf39724abf07e07569069c43f53d79b61900316d7e54bef5de48b26a3",
+    "source_snapshot/bridge_reducer": "4f3807fb2cc0f040e683bdf37b1f01867004c3d2bcf949e8761c8fbc5dd7702a",
+    "source_snapshot/diagnostic": "498f9793505c35ecbbb65daa84ffa9d4e0e0aa7b209a8fddc0903fec61bfafd6",
+    "source_snapshot/risk_contract": "7394380e264690e6166294e68112dbbf118ec46423e35c16d2fe984ef7bf77f8",
+    "summary.json": "8ef2aa078fcd1c69238328eb3b9cd79b3b7263589f7a228e5be472c27cfc8b54"
+  },
+  "schema": "pion-anchor-nonlinear-bridge-artifact-hashes-v1"
+}
