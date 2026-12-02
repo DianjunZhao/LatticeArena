@@ -1,0 +1,826 @@
+{
+  "aggregate_candidate_denominator": {
+    "abstained": 2,
+    "budget_stop": 1,
+    "early_certificate_stop": 1,
+    "evaluated": 6,
+    "failed": 1,
+    "planned": 8,
+    "valid": 5
+  },
+  "cases": {
+    "budget_stop": {
+      "best_admissible_candidate": {
+        "candidate_id": "cross_channel_rank1",
+        "lambdas": [
+          "0",
+          "0",
+          "0"
+        ],
+        "z_b": [
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        ],
+        "z_c": [
+          [
+            "1",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        ]
+      },
+      "best_admissible_phi_upper_exact": "3/8",
+      "candidate_denominator": {
+        "abstained": 1,
+        "budget_stop": 1,
+        "early_certificate_stop": 0,
+        "evaluated": 1,
+        "failed": 0,
+        "planned": 2,
+        "valid": 1
+      },
+      "certified": false,
+      "certified_exclusion": false,
+      "interpretation": "no strict-negative admissible witness found; retain the entire x-cell",
+      "mathematical_exclusion_verified": false,
+      "physical_score": null,
+      "schema": "wilson-f-matrix-rational-dual-v1",
+      "status": "UNRESOLVED_REGION_RETAINED"
+    },
+    "cross_channel": {
+      "candidate_denominator": {
+        "abstained": 1,
+        "budget_stop": 0,
+        "early_certificate_stop": 1,
+        "evaluated": 1,
+        "failed": 0,
+        "planned": 2,
+        "valid": 1
+      },
+      "certificate": {
+        "candidate_id": "cross_channel_rank1",
+        "lambdas": [
+          "0",
+          "0",
+          "0"
+        ],
+        "z_b": [
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        ],
+        "z_c": [
+          [
+            "1",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        ]
+      },
+      "certificate_check": {
+        "certificate_admissible": true,
+        "certified": false,
+        "certified_exclusion": true,
+        "max_phi_upper_exact": "-3/16",
+        "moment_box_corners_checked_by_sign": "independent coefficient-sign endpoint selection at x endpoints",
+        "phi_at_x_lower_exact": "-17/80",
+        "phi_at_x_upper_exact": "-3/16",
+        "physical_score": null,
+        "q_matrix_bernstein_check": {
+          "minimum_bernstein_coefficient_exact": "0/1",
+          "principal_minors": [
+            {
+              "bernstein_coefficients": [
+                "0/1"
+              ],
+              "indices": [
+                0
+              ],
+              "nonnegative_proved": true,
+              "power_coefficients": [
+                "0/1"
+              ]
+            },
+            {
+              "bernstein_coefficients": [
+                "0/1"
+              ],
+              "indices": [
+                1
+              ],
+              "nonnegative_proved": true,
+              "power_coefficients": [
+                "0/1"
+              ]
+            },
+            {
+              "bernstein_coefficients": [
+                "0/1"
+              ],
+              "indices": [
+                2
+              ],
+              "nonnegative_proved": true,
+              "power_coefficients": [
+                "0/1"
+              ]
+            },
+            {
+              "bernstein_coefficients": [
+                "0/1"
+              ],
+              "indices": [
+                0,
+                1
+              ],
+              "nonnegative_proved": true,
+              "power_coefficients": [
+                "0/1"
+              ]
+            },
+            {
+              "bernstein_coefficients": [
+                "0/1"
+              ],
+              "indices": [
+                0,
+                2
+              ],
+              "nonnegative_proved": true,
+              "power_coefficients": [
+                "0/1"
+              ]
+            },
+            {
+              "bernstein_coefficients": [
+                "0/1"
+              ],
+              "indices": [
+                1,
+                2
+              ],
+              "nonnegative_proved": true,
+              "power_coefficients": [
+                "0/1"
+              ]
+            },
+            {
+              "bernstein_coefficients": [
+                "0/1"
+              ],
+              "indices": [
+                0,
+                1,
+                2
+              ],
+              "nonnegative_proved": true,
+              "power_coefficients": [
+                "0/1"
+              ]
+            }
+          ],
+          "psd_proved_on_interval": true
+        },
+        "schema": "wilson-f-matrix-rational-dual-v1",
+        "status": "CERTIFIED_EXCLUSION",
+        "text_flow": "exact rational moment outer box -> exact PSD Z_B,Z_C -> Bernstein principal-minor proof for V^T Z_B V-D over the whole x-cell -> exact multi-affine sup Phi -> strict negative excludes; otherwise retain the cell"
+      },
+      "certified": false,
+      "certified_exclusion": true,
+      "mathematical_exclusion_verified": true,
+      "physical_evidence_certified": false,
+      "physical_score": null,
+      "schema": "wilson-f-matrix-rational-dual-v1",
+      "status": "CERTIFIED_EXCLUSION"
+    },
+    "positive_node": {
+      "best_admissible_candidate": {
+        "candidate_id": "cross_channel_rank1",
+        "lambdas": [
+          "0",
+          "0",
+          "0"
+        ],
+        "z_b": [
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        ],
+        "z_c": [
+          [
+            "1",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "1",
+            "0",
+            "0",
+            "0",
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        ]
+      },
+      "best_admissible_phi_upper_exact": "1/16",
+      "candidate_denominator": {
+        "abstained": 0,
+        "budget_stop": 0,
+        "early_certificate_stop": 0,
+        "evaluated": 2,
+        "failed": 1,
+        "planned": 2,
+        "valid": 1
+      },
+      "certified": false,
+      "certified_exclusion": false,
+      "interpretation": "no strict-negative admissible witness found; retain the entire x-cell",
+      "mathematical_exclusion_verified": false,
+      "physical_score": null,
+      "schema": "wilson-f-matrix-rational-dual-v1",
+      "status": "UNRESOLVED_REGION_RETAINED"
+    },
+    "q_multiplier": {
+      "candidate_denominator": {
+        "abstained": 0,
+        "budget_stop": 0,
+        "early_certificate_stop": 0,
+        "evaluated": 2,
+        "failed": 0,
+        "planned": 2,
+        "valid": 2
+      },
+      "certificate": {
+        "candidate_id": "kernel1_q_multiplier",
+        "lambdas": [
+          "49/100",
+          "0",
+          "0"
+        ],
+        "z_b": [
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "1",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        ],
+        "z_c": [
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0",
+            "0",
+            "0",
+            "0",
+            "0"
+          ]
+        ]
+      },
+      "certificate_check": {
+        "certificate_admissible": true,
+        "certified": false,
+        "certified_exclusion": true,
+        "max_phi_upper_exact": "-3/25",
+        "moment_box_corners_checked_by_sign": "independent coefficient-sign endpoint selection at x endpoints",
+        "phi_at_x_lower_exact": "-3/25",
+        "phi_at_x_upper_exact": "-3/25",
+        "physical_score": null,
+        "q_matrix_bernstein_check": {
+          "minimum_bernstein_coefficient_exact": "0/1",
+          "principal_minors": [
+            {
+              "bernstein_coefficients": [
+                "0/1",
+                "7/100",
+                "3/20"
+              ],
+              "indices": [
+                0
+              ],
+              "nonnegative_proved": true,
+              "power_coefficients": [
+                "-49/100",
+                "0/1",
+                "1/1"
+              ]
+            },
+            {
+              "bernstein_coefficients": [
+                "0/1"
+              ],
+              "indices": [
+                1
+              ],
+              "nonnegative_proved": true,
+              "power_coefficients": [
+                "0/1"
+              ]
+            },
+            {
+              "bernstein_coefficients": [
+                "0/1"
+              ],
+              "indices": [
+                2
+              ],
+              "nonnegative_proved": true,
+              "power_coefficients": [
+                "0/1"
+              ]
+            },
+            {
+              "bernstein_coefficients": [
+                "0/1"
+              ],
+              "indices": [
+                0,
+                1
+              ],
+              "nonnegative_proved": true,
+              "power_coefficients": [
+                "0/1"
+              ]
+            },
+            {
+              "bernstein_coefficients": [
+                "0/1"
+              ],
+              "indices": [
+                0,
+                2
+              ],
+              "nonnegative_proved": true,
+              "power_coefficients": [
+                "0/1"
+              ]
+            },
+            {
+              "bernstein_coefficients": [
+                "0/1"
+              ],
+              "indices": [
+                1,
+                2
+              ],
+              "nonnegative_proved": true,
+              "power_coefficients": [
+                "0/1"
+              ]
+            },
+            {
+              "bernstein_coefficients": [
+                "0/1"
+              ],
+              "indices": [
+                0,
+                1,
+                2
+              ],
+              "nonnegative_proved": true,
+              "power_coefficients": [
+                "0/1"
+              ]
+            }
+          ],
+          "psd_proved_on_interval": true
+        },
+        "schema": "wilson-f-matrix-rational-dual-v1",
+        "status": "CERTIFIED_EXCLUSION",
+        "text_flow": "exact rational moment outer box -> exact PSD Z_B,Z_C -> Bernstein principal-minor proof for V^T Z_B V-D over the whole x-cell -> exact multi-affine sup Phi -> strict negative excludes; otherwise retain the cell"
+      },
+      "certified": false,
+      "certified_exclusion": true,
+      "mathematical_exclusion_verified": true,
+      "physical_evidence_certified": false,
+      "physical_score": null,
+      "schema": "wilson-f-matrix-rational-dual-v1",
+      "status": "CERTIFIED_EXCLUSION"
+    }
+  },
+  "classification": "SYNTHETIC_EXACT_REAL_RATIONAL_MATRIX_DUAL_ONLY",
+  "limitations": [
+    "the finite dictionary contains only two predeclared rank-one patterns and is not complete",
+    "the Bernstein PSD test is sufficient but not necessary; failure retains the cell",
+    "only real-symmetric rational moments and duals are supported, not complex-Hermitian intervals",
+    "no production Wilson matrices, joint coverage, contamination bounds, matched Nt pair, or force budget were used"
+  ],
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "scenario_rows": [
+    {
+      "candidate_denominator": {
+        "abstained": 1,
+        "budget_stop": 0,
+        "early_certificate_stop": 1,
+        "evaluated": 1,
+        "failed": 0,
+        "planned": 2,
+        "valid": 1
+      },
+      "case_id": "cross_channel",
+      "certified_exclusion": true,
+      "phi_upper_exact": "-3/16",
+      "phi_upper_float_for_plot": -0.1875,
+      "status": "CERTIFIED_EXCLUSION"
+    },
+    {
+      "candidate_denominator": {
+        "abstained": 0,
+        "budget_stop": 0,
+        "early_certificate_stop": 0,
+        "evaluated": 2,
+        "failed": 0,
+        "planned": 2,
+        "valid": 2
+      },
+      "case_id": "q_multiplier",
+      "certified_exclusion": true,
+      "phi_upper_exact": "-3/25",
+      "phi_upper_float_for_plot": -0.12,
+      "status": "CERTIFIED_EXCLUSION"
+    },
+    {
+      "candidate_denominator": {
+        "abstained": 0,
+        "budget_stop": 0,
+        "early_certificate_stop": 0,
+        "evaluated": 2,
+        "failed": 1,
+        "planned": 2,
+        "valid": 1
+      },
+      "case_id": "positive_node",
+      "certified_exclusion": false,
+      "phi_upper_exact": "1/16",
+      "phi_upper_float_for_plot": 0.0625,
+      "status": "UNRESOLVED_REGION_RETAINED"
+    },
+    {
+      "candidate_denominator": {
+        "abstained": 1,
+        "budget_stop": 1,
+        "early_certificate_stop": 0,
+        "evaluated": 1,
+        "failed": 0,
+        "planned": 2,
+        "valid": 1
+      },
+      "case_id": "budget_stop",
+      "certified_exclusion": false,
+      "phi_upper_exact": "3/8",
+      "phi_upper_float_for_plot": 0.375,
+      "status": "UNRESOLVED_REGION_RETAINED"
+    }
+  ],
+  "schema": "wilson-f-matrix-rational-dual-diagnostic-v1",
+  "source_paths": [
+    "tasks/wilson_loop/f_lane_matrix_rational_dual.py",
+    "tasks/wilson_loop/f_lane_matrix_rational_dual_diagnostic.py",
+    "tests/test_wilson_f_lane_matrix_rational_dual.py"
+  ],
+  "text_flow": "synthetic real-symmetric 3x3 moment outer box -> finite rank-one dual dictionary -> exact PSD checks and full-cell Bernstein q proof -> exact multi-affine Phi supremum -> strict negative excludes; all other cells retained"
+}

@@ -1,0 +1,9 @@
+{
+  "dual_dictionary": "cross-channel rank-one and kernel-1 q-multiplier rank-one patterns",
+  "exclusion_rule": "exact multi-affine outer-box supremum of Phi is strictly negative",
+  "failure_rule": "any unproved PSD or nonnegative pairing retains the full x cell",
+  "matrix_size": 3,
+  "number_domain": "exact rational strings or integers",
+  "q_psd_check": "all exact principal-minor Bernstein coefficients nonnegative on x interval",
+  "schema": "wilson-f-matrix-rational-dual-protocol-v1"
+}

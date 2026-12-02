@@ -2389,15 +2389,17 @@ simultaneously covered rational moment box + q_U(5)
   -> early-certificate-stop and budget-stop stay separate; no physical score
 ```
 
-#### 下一步：三算符矩阵 dual proposer 与整段 `x` outward checker
+#### 2026-12-03 三算符矩阵 dual exact CPU 原型及后续
 
-矩阵层可先用**精确合成样例**实现。保持固定 `3×3` bare basis，令 `M_j=C(T=4+j)`、`V(x)=col(I,xI)`、`B_M=[[M1,M2],[M2,M3]]`、`A_M=[[M0,M1],[M1,M2]]`。对 ground weight `G⪰0`，其余正谱要求 `B_M−xVGV†⪰0` 与 `C=xA_M−B_M⪰0`。逐 kernel `q_{U,k}(5)` 界给 `(M1)kk≤(1+q_{U,k})xGkk`。选 `λ_k≥0`、`D=diag(λ_k(1+q_{U,k}))` 与 `Z_B,Z_C⪰0`；若整段满足 `V†Z_BV−D⪰0`，则每个合法点必有
+已经实现 [`f_lane_matrix_rational_dual.py`](f_lane_matrix_rational_dual.py)：固定实对称 `3×3` moment outer box、exact rational `6×6` dual；以所有主子式和 exact Bernstein 系数证明整段 q 矩阵 PSD，再以矩元系数符号和 `x` 两端精确求 `sup Φ`。其足够性逻辑如下：令 `M_j=C(T=4+j)`、`V(x)=col(I,xI)`、`B_M=[[M1,M2],[M2,M3]]`、`A_M=[[M0,M1],[M1,M2]]`。对 ground weight `G⪰0`，其余正谱要求 `B_M−xVGV†⪰0` 与 `C=xA_M−B_M⪰0`。逐 kernel `q_{U,k}(5)` 界给 `(M1)kk≤(1+q_{U,k})xGkk`。取 `λ_k≥0`、`D=diag(λ_k(1+q_{U,k}))`、`Z_B,Z_C⪰0`；若整段满足 `V†Z_BV−D⪰0`，则每个合法点必有
 `Φ=⟨Z_B,B_M⟩+⟨Z_C,C⟩−Σ_k λ_k(M1)kk ≥0`。
-因此只有在同时覆盖的矩阵外盒与整个正 `x` cell 上 `sup Φ<0` 才可排除整段。固定 dual 后 `Φ` 对 `x` 和矩元坐标多仿射，矩盒 extremum 可按系数符号选端点；`V†Z_BV−D` 为二次矩阵多项式，可用 exact rational/complex-rational Gram witness 或 outward interval Bernstein 系数 PSD 证明覆盖整段。若 checker 未能证明 PSD 或严格负上界，整个 cell 必须 retained。
+因此只有在同时覆盖的矩阵外盒与整个正 `x` cell 上 `sup Φ<0` 才可排除整段。当前 Bernstein 检查以全部主子式多项式的 Bernstein 系数非负作为整段 PSD 的**充分条件**；系数有负值时并不宣称矩阵非 PSD，而是 retained。实对称 exact fixture 验证了 `Φ=-3/16` 的跨 kernel 排除、`Φ=-3/25` 的 q-multiplier 排除、含 `x=1/2` 的正谱保留、`Φ=0` 的严格负边界保留及 cap 截断保留。实现与图文报告见 [`f_lane_matrix_rational_dual_20261203_v1/`](f_lane_matrix_rational_dual_20261203_v1/)；测试 `6 passed`，scenario planned/valid/failed/abstained=`8/5/1/2`，`early_certificate_stop=1`、`budget_stop=1`，物理证据分母 `1/0/0/1`。这些是合成方法学验证，不含真实 loops 或覆盖收据。
 
-首批两个 exact rational fixtures：
+![3x3 F-lane synthetic dual outcomes](f_lane_matrix_rational_dual_20261203_v1/matrix_dual_outcomes.png)
+
+两项 exact rational fixtures：
 
 1. 交叉通道负控：`M=(I,I/2,I/4+(E12+E21)/10,I/8)`，`x∈[49/100,51/100]`，取 `Z_B=0, λ=0, Z_C=zz†`、`z=col(e1,e2)`。直接得到 `Φ=(5/4)x−33/40`，全区间 `sup Φ=−3/16`，矩阵 dual 可排除该 cell；逐对角 scalar 条件仍允许 `x=1/2`。把 off-diagonal 置零后，同一个 dual 不应再通过严格负检查。
 2. `q` 约束负控：`M=(I,I/2,I/4,I/8)`，`x∈[7/10,4/5]`，只对 kernel 1 设 `q_U=0, λ_1=49/100`，取 `Z_B=(0,e1)(0,e1)†, Z_C=0`。则 `V†Z_BV−D=(x²−49/100)E11⪰0`、`Φ=−3/25`，故整段排除；同一纯谱在含 `x=1/2` 的 cell 必须保留。
 
-下一执行者先落地 real-symmetric exact reader，再扩到 complex-Hermitian rational witness。测试上述两个排除例、含 `x=1/2` 正控、半正定边界等号只 retained、非 Hermitian/非 PSD dual 弃权、矩元和 `q` 外盒端点扰动、`x` cell 外推失败与预算停止保留整段。诊断图画各合成 cell 的 `sup Φ`、`min eig(V†Z_BV−D)` outward enclosure 和 dual 结果；报告 source/artifact hashes 与 planned/valid/failed/abstained，图注明确这是 synthetic 数值而非物理证据。矩阵 proposer 仍不能弥补 matched `N_t=16/32` raw matrices、联合统计覆盖、q/thermal/mixed 污染界及 force error budget。C/F 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
+下一位执行者的可执行范围：先将有限字典从两个 pattern 扩为可配置的六维 integer Gram directions 与稀疏 `λ` dyadic/rational grid，记录“未访问/命中后早停/候选上限”三种分母；然后以 realification `H=A+iB ↦ [[A,−B],[B,A]]` 扩到 exact complex-Hermitian rational witness 和复数矩元的同步 Re/Im boxes。对 Bernstein 过度保守的 cell 可做有预算的 de Casteljau subdivision；任何未证明 PSD 的子 cell都 retained；q-matrix 半正定边界等号允许通过，dual pairing 上界等于零仍须 retained。图中列 `x` 子区间、min Bernstein coefficient、dual margin 与 budget stops。依旧不允许把 synthetic pass 当 coverage 或污染证明。回归需包括含 `x=1/2` 正谱保留、`Φ=0` 严格负门保留、非 Hermitian/非 PSD dual 弃权、矩元和 `q` 外盒端点扰动、`x` cell 外推失败与预算停止保留整段。矩阵 proposer 仍不能弥补 matched `N_t=16/32` raw matrices、联合统计覆盖、q/thermal/mixed 污染界及 force error budget；两 lane 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。

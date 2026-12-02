@@ -1,0 +1,462 @@
+"""Exact real-rational dual checker and finite proposer for 3x3 F-lane moments.
+
+This module works on rational outer boxes and exact real-symmetric witnesses.
+It is a synthetic method prototype: it does not certify Wilson data coverage,
+complex-Hermitian production matrices, or a physical force.
+"""
+from __future__ import annotations
+
+from fractions import Fraction
+from itertools import combinations, permutations
+from math import comb
+from typing import Any
+
+
+SCHEMA = "wilson-f-matrix-rational-dual-v1"
+_N = 3
+_BLOCK = 6
+
+
+def _fraction(value: object, name: str) -> Fraction:
+    if isinstance(value, bool):
+        raise ValueError(f"{name} must be an exact rational, not bool")
+    if isinstance(value, Fraction):
+        return value
+    if isinstance(value, int):
+        return Fraction(value)
+    if isinstance(value, str):
+        try:
+            return Fraction(value)
+        except (ValueError, ZeroDivisionError) as exc:
+            raise ValueError(f"{name} must be a finite rational string") from exc
+    raise ValueError(f"{name} must be an integer or rational string; floats are not accepted")
+
+
+def _interval(value: object, name: str) -> tuple[Fraction, Fraction]:
+    if isinstance(value, (list, tuple)):
+        if len(value) != 2:
+            raise ValueError(f"{name} interval must have two exact endpoints")
+        lo = _fraction(value[0], f"{name}.lower")
+        hi = _fraction(value[1], f"{name}.upper")
+    else:
+        lo = hi = _fraction(value, name)
+    if lo > hi:
+        raise ValueError(f"{name} interval is reversed")
+    return lo, hi
+
+
+def _determinant(matrix: list[list[Fraction]]) -> Fraction:
+    n = len(matrix)
+    if n == 0:
+        return Fraction(1)
+    work = [row[:] for row in matrix]
+    determinant = Fraction(1)
+    sign = 1
+    for column in range(n):
+        pivot = next((row for row in range(column, n) if work[row][column] != 0), None)
+        if pivot is None:
+            return Fraction(0)
+        if pivot != column:
+            work[column], work[pivot] = work[pivot], work[column]
+            sign = -sign
+        pivot_value = work[column][column]
+        determinant *= pivot_value
+        for row in range(column + 1, n):
+            if work[row][column] == 0:
+                continue
+            factor = work[row][column] / pivot_value
+            for col in range(column + 1, n):
+                work[row][col] -= factor * work[column][col]
+            work[row][column] = Fraction(0)
+    return sign * determinant
+
+
+def _symmetric_matrix(value: object, size: int, name: str) -> list[list[Fraction]]:
+    if not isinstance(value, (list, tuple)) or len(value) != size:
+        raise ValueError(f"{name} must be a {size}x{size} matrix")
+    matrix = []
+    for row_index, row in enumerate(value):
+        if not isinstance(row, (list, tuple)) or len(row) != size:
+            raise ValueError(f"{name} must be a {size}x{size} matrix")
+        matrix.append([_fraction(item, f"{name}[{row_index}]") for item in row])
+    for i in range(size):
+        for j in range(i + 1, size):
+            if matrix[i][j] != matrix[j][i]:
+                raise ValueError(f"{name} must be real symmetric")
+    return matrix
+
+
+def _is_psd_exact(matrix: list[list[Fraction]]) -> bool:
+    size = len(matrix)
+    for order in range(1, size + 1):
+        for indices in combinations(range(size), order):
+            principal = [[matrix[i][j] for j in indices] for i in indices]
+            if _determinant(principal) < 0:
+                return False
+    return True
+
+
+def _parse_moment_box(value: object) -> list[list[list[tuple[Fraction, Fraction]]]]:
+    if not isinstance(value, (list, tuple)) or len(value) != 4:
+        raise ValueError("moment_box must contain M0, M1, M2, M3")
+    parsed = []
+    for time_index, matrix in enumerate(value):
+        if not isinstance(matrix, (list, tuple)) or len(matrix) != _N:
+            raise ValueError("each moment must be a 3x3 real-symmetric matrix box")
+        rows = []
+        for row_index, row in enumerate(matrix):
+            if not isinstance(row, (list, tuple)) or len(row) != _N:
+                raise ValueError("each moment must be a 3x3 real-symmetric matrix box")
+            rows.append([
+                _interval(item, f"M{time_index}[{row_index},{col_index}]")
+                for col_index, item in enumerate(row)
+            ])
+        for i in range(_N):
+            for j in range(i + 1, _N):
+                if rows[i][j] != rows[j][i]:
+                    raise ValueError(f"M{time_index} interval box must be symmetric")
+        parsed.append(rows)
+    return parsed
+
+
+def _poly_trim(poly: list[Fraction]) -> list[Fraction]:
+    while len(poly) > 1 and poly[-1] == 0:
+        poly.pop()
+    return poly
+
+
+def _poly_add(left: list[Fraction], right: list[Fraction]) -> list[Fraction]:
+    result = [Fraction(0)] * max(len(left), len(right))
+    for index, value in enumerate(left):
+        result[index] += value
+    for index, value in enumerate(right):
+        result[index] += value
+    return _poly_trim(result)
+
+
+def _poly_mul(left: list[Fraction], right: list[Fraction]) -> list[Fraction]:
+    result = [Fraction(0)] * (len(left) + len(right) - 1)
+    for i, left_value in enumerate(left):
+        for j, right_value in enumerate(right):
+            result[i + j] += left_value * right_value
+    return _poly_trim(result)
+
+
+def _poly_scale(poly: list[Fraction], scale: Fraction) -> list[Fraction]:
+    return _poly_trim([scale * value for value in poly])
+
+
+def _poly_determinant(matrix: list[list[list[Fraction]]]) -> list[Fraction]:
+    size = len(matrix)
+    total = [Fraction(0)]
+    for permutation in permutations(range(size)):
+        inversions = sum(
+            permutation[i] > permutation[j]
+            for i in range(size) for j in range(i + 1, size)
+        )
+        term = [Fraction(1)]
+        for row, column in enumerate(permutation):
+            term = _poly_mul(term, matrix[row][column])
+        total = _poly_add(total, _poly_scale(term, Fraction(-1 if inversions % 2 else 1)))
+    return _poly_trim(total)
+
+
+def _bernstein_coefficients(poly: list[Fraction], lo: Fraction, hi: Fraction) -> tuple[Fraction, ...]:
+    """Return exact degree-n Bernstein coefficients after mapping x in [lo,hi]."""
+    degree = len(poly) - 1
+    width = hi - lo
+    power_t = [Fraction(0)] * (degree + 1)
+    for x_power, coefficient in enumerate(poly):
+        for t_power in range(x_power + 1):
+            power_t[t_power] += (
+                coefficient * comb(x_power, t_power)
+                * lo ** (x_power - t_power) * width ** t_power
+            )
+    bernstein = []
+    for index in range(degree + 1):
+        bernstein.append(sum(
+            power_t[t_power] * Fraction(comb(index, t_power), comb(degree, t_power))
+            for t_power in range(index + 1)
+        ))
+    return tuple(bernstein)
+
+
+def _q_matrix_bernstein(
+    z_b: list[list[Fraction]],
+    lambdas: list[Fraction],
+    q_upper: list[Fraction],
+    x_lo: Fraction,
+    x_hi: Fraction,
+) -> dict[str, Any]:
+    w_polys: list[list[list[Fraction]]] = []
+    for i in range(_N):
+        row = []
+        for j in range(_N):
+            row.append([
+                z_b[i][j],
+                z_b[i][j + _N] + z_b[i + _N][j],
+                z_b[i + _N][j + _N],
+            ])
+        w_polys.append(row)
+    for i in range(_N):
+        w_polys[i][i][0] -= lambdas[i] * (1 + q_upper[i])
+
+    all_coefficients: list[Fraction] = []
+    minors = []
+    for order in range(1, _N + 1):
+        for indices in combinations(range(_N), order):
+            submatrix = [[w_polys[i][j] for j in indices] for i in indices]
+            polynomial = _poly_determinant(submatrix)
+            coefficients = _bernstein_coefficients(polynomial, x_lo, x_hi)
+            all_coefficients.extend(coefficients)
+            minors.append({
+                "indices": list(indices),
+                "power_coefficients": [f"{x.numerator}/{x.denominator}" for x in polynomial],
+                "bernstein_coefficients": [f"{x.numerator}/{x.denominator}" for x in coefficients],
+                "nonnegative_proved": all(item >= 0 for item in coefficients),
+            })
+    return {
+        "psd_proved_on_interval": all(value >= 0 for value in all_coefficients),
+        "minimum_bernstein_coefficient_exact": (
+            f"{min(all_coefficients).numerator}/{min(all_coefficients).denominator}"
+        ),
+        "principal_minors": minors,
+    }
+
+
+def _coefficient_matrices(
+    z_b: list[list[Fraction]], z_c: list[list[Fraction]], lambdas: list[Fraction], x: Fraction,
+) -> list[list[list[Fraction]]]:
+    def block(matrix, row_block: int, column_block: int):
+        return [[matrix[row_block * _N + i][column_block * _N + j]
+                 for j in range(_N)] for i in range(_N)]
+
+    zb00, zb01, zb10, zb11 = (block(z_b, r, c) for r, c in ((0, 0), (0, 1), (1, 0), (1, 1)))
+    zc00, zc01, zc10, zc11 = (block(z_c, r, c) for r, c in ((0, 0), (0, 1), (1, 0), (1, 1)))
+    coeff_m0 = [[x * zc00[i][j] for j in range(_N)] for i in range(_N)]
+    coeff_m1 = [[
+        -zc00[i][j] + x * (zc01[i][j] + zc10[i][j]) + zb00[i][j]
+        for j in range(_N)
+    ] for i in range(_N)]
+    coeff_m2 = [[
+        -(zc01[i][j] + zc10[i][j]) + x * zc11[i][j] + zb01[i][j] + zb10[i][j]
+        for j in range(_N)
+    ] for i in range(_N)]
+    coeff_m3 = [[-zc11[i][j] + zb11[i][j] for j in range(_N)] for i in range(_N)]
+    for index in range(_N):
+        coeff_m1[index][index] -= lambdas[index]
+    return [coeff_m0, coeff_m1, coeff_m2, coeff_m3]
+
+
+def _pairing_sup_at_x(
+    moment_box: list[list[list[tuple[Fraction, Fraction]]]],
+    z_b: list[list[Fraction]], z_c: list[list[Fraction]],
+    lambdas: list[Fraction], x: Fraction,
+) -> Fraction:
+    matrices = _coefficient_matrices(z_b, z_c, lambdas, x)
+    total = Fraction(0)
+    for moment_index, coefficient in enumerate(matrices):
+        for i in range(_N):
+            for j in range(i, _N):
+                factor = coefficient[i][i] if i == j else 2 * coefficient[i][j]
+                lo, hi = moment_box[moment_index][i][j]
+                total += factor * (hi if factor >= 0 else lo)
+    return total
+
+
+def verify_matrix_rational_dual(
+    moment_box: object,
+    *,
+    x_interval: object,
+    q_upper_by_kernel: object,
+    z_b: object,
+    z_c: object,
+    lambdas: object,
+) -> dict[str, Any]:
+    """Prove a 3x3 real-symmetric moment-cell exclusion, or retain the cell.
+
+    Moment entries may be rational points or rational ``[lo, hi]`` intervals.
+    For q-constraint PSD, every principal-minor polynomial is mapped to exact
+    Bernstein coefficients; nonnegative coefficients prove PSD on the full
+    x-cell. Failure of that sufficient check never excludes the cell.
+    """
+    try:
+        if not isinstance(x_interval, (list, tuple)) or len(x_interval) != 2:
+            raise ValueError("x_interval must contain two exact endpoints")
+        x_lo = _fraction(x_interval[0], "x_interval.lower")
+        x_hi = _fraction(x_interval[1], "x_interval.upper")
+        if x_lo <= 0 or x_hi > 1 or x_lo > x_hi:
+            raise ValueError("x interval must satisfy 0 < lower <= upper <= 1")
+        moments = _parse_moment_box(moment_box)
+        if not isinstance(q_upper_by_kernel, (list, tuple)) or len(q_upper_by_kernel) != _N:
+            raise ValueError("q_upper_by_kernel must contain three nonnegative exact rationals")
+        q = [_fraction(v, f"q_upper_by_kernel[{i}]") for i, v in enumerate(q_upper_by_kernel)]
+        if any(value < 0 for value in q):
+            raise ValueError("q_upper_by_kernel must contain three nonnegative exact rationals")
+        if not isinstance(lambdas, (list, tuple)) or len(lambdas) != _N:
+            raise ValueError("lambdas must contain three nonnegative exact rationals")
+        lam = [_fraction(v, f"lambda[{i}]") for i, v in enumerate(lambdas)]
+        if any(value < 0 for value in lam):
+            raise ValueError("dual multipliers must be nonnegative")
+        zb = _symmetric_matrix(z_b, _BLOCK, "Z_B")
+        zc = _symmetric_matrix(z_c, _BLOCK, "Z_C")
+        if not _is_psd_exact(zb) or not _is_psd_exact(zc):
+            raise ValueError("Z_B and Z_C must be positive semidefinite")
+    except (ValueError, TypeError) as exc:
+        return {
+            "schema": SCHEMA,
+            "status": "ABSTAIN_MATRIX_DUAL_INPUT",
+            "certificate_admissible": False,
+            "certified_exclusion": False,
+            "reasons": [str(exc)],
+            "certified": False,
+            "physical_score": None,
+        }
+
+    q_check = _q_matrix_bernstein(zb, lam, q, x_lo, x_hi)
+    phi_lo = _pairing_sup_at_x(moments, zb, zc, lam, x_lo)
+    phi_hi = _pairing_sup_at_x(moments, zb, zc, lam, x_hi)
+    phi_sup = max(phi_lo, phi_hi)
+    admissible = q_check["psd_proved_on_interval"]
+    excluded = admissible and phi_sup < 0
+    if excluded:
+        status = "CERTIFIED_EXCLUSION"
+    elif not admissible:
+        status = "UNRESOLVED_Q_PSD_NOT_PROVED"
+    else:
+        status = "UNRESOLVED_REGION_RETAINED"
+    return {
+        "schema": SCHEMA,
+        "status": status,
+        "certificate_admissible": admissible,
+        "certified_exclusion": excluded,
+        "q_matrix_bernstein_check": q_check,
+        "phi_at_x_lower_exact": f"{phi_lo.numerator}/{phi_lo.denominator}",
+        "phi_at_x_upper_exact": f"{phi_hi.numerator}/{phi_hi.denominator}",
+        "max_phi_upper_exact": f"{phi_sup.numerator}/{phi_sup.denominator}",
+        "moment_box_corners_checked_by_sign": "independent coefficient-sign endpoint selection at x endpoints",
+        "text_flow": (
+            "exact rational moment outer box -> exact PSD Z_B,Z_C -> Bernstein principal-minor proof for "
+            "V^T Z_B V-D over the whole x-cell -> exact multi-affine sup Phi -> strict negative excludes; "
+            "otherwise retain the cell"
+        ),
+        "certified": False,
+        "physical_score": None,
+    }
+
+
+def _rank_one(vector: tuple[int, ...]) -> list[list[str]]:
+    return [[str(a * b) for b in vector] for a in vector]
+
+
+def finite_matrix_dual_dictionary() -> tuple[dict[str, Any], ...]:
+    """Small exact Gram dictionary used for reproducible synthetic checks."""
+    zero = [["0" for _ in range(_BLOCK)] for _ in range(_BLOCK)]
+    # First block e1, second block e2: this couples distinct bare kernels.
+    cross = _rank_one((1, 0, 0, 0, 1, 0))
+    q_weight = _rank_one((0, 0, 0, 1, 0, 0))
+    return (
+        {
+            "candidate_id": "cross_channel_rank1",
+            "z_b": zero,
+            "z_c": cross,
+            "lambdas": ["0", "0", "0"],
+        },
+        {
+            "candidate_id": "kernel1_q_multiplier",
+            "z_b": q_weight,
+            "z_c": zero,
+            "lambdas": ["49/100", "0", "0"],
+        },
+    )
+
+
+def propose_matrix_rational_dual_exclusion(
+    moment_box: object,
+    *,
+    x_interval: object,
+    q_upper_by_kernel: object,
+    max_candidates: int | None = None,
+) -> dict[str, Any]:
+    """Search a finite rank-one witness dictionary with exact checking."""
+    dictionary = finite_matrix_dual_dictionary()
+    planned = len(dictionary)
+    if (max_candidates is not None
+            and (isinstance(max_candidates, bool) or not isinstance(max_candidates, int)
+                 or max_candidates < 1)):
+        return {
+            "schema": SCHEMA,
+            "status": "ABSTAIN_MATRIX_PROPOSER_BUDGET",
+            "candidate_denominator": {
+                "planned": planned, "valid": 0, "failed": 0, "abstained": planned,
+                "evaluated": 0, "early_certificate_stop": 0, "budget_stop": 0,
+                "unvisited_due_to_invalid_request": planned,
+            },
+            "certified_exclusion": False,
+            "certified": False,
+            "physical_score": None,
+        }
+    budget = planned if max_candidates is None else min(planned, max_candidates)
+    valid = failed = evaluated = 0
+    best = None
+    for candidate in dictionary[:budget]:
+        result = verify_matrix_rational_dual(
+            moment_box,
+            x_interval=x_interval,
+            q_upper_by_kernel=q_upper_by_kernel,
+            z_b=candidate["z_b"], z_c=candidate["z_c"], lambdas=candidate["lambdas"],
+        )
+        evaluated += 1
+        if result["status"] == "ABSTAIN_MATRIX_DUAL_INPUT":
+            failed += 1
+            continue
+        if not result["certificate_admissible"]:
+            failed += 1
+            continue
+        valid += 1
+        phi = Fraction(result["max_phi_upper_exact"])
+        if best is None or phi < Fraction(best["result"]["max_phi_upper_exact"]):
+            best = {"candidate": candidate, "result": result}
+        if result["certified_exclusion"]:
+            return {
+                "schema": SCHEMA,
+                "status": "CERTIFIED_EXCLUSION",
+                "certified_exclusion": True,
+                "certificate": candidate,
+                "certificate_check": result,
+                "candidate_denominator": {
+                    "planned": planned, "valid": valid, "failed": failed,
+                    "abstained": planned - evaluated, "evaluated": evaluated,
+                    "early_certificate_stop": budget - evaluated,
+                    "budget_stop": planned - budget,
+                },
+                "mathematical_exclusion_verified": True,
+                "physical_evidence_certified": False,
+                "certified": False,
+                "physical_score": None,
+            }
+    if best is None:
+        status = "ABSTAIN_MATRIX_PROPOSER_INPUT"
+        best_upper = None
+        best_candidate = None
+    else:
+        status = "UNRESOLVED_REGION_RETAINED"
+        best_upper = best["result"]["max_phi_upper_exact"]
+        best_candidate = best["candidate"]
+    return {
+        "schema": SCHEMA,
+        "status": status,
+        "certified_exclusion": False,
+        "best_admissible_candidate": best_candidate,
+        "best_admissible_phi_upper_exact": best_upper,
+        "candidate_denominator": {
+            "planned": planned, "valid": valid, "failed": failed,
+            "abstained": planned - evaluated, "evaluated": evaluated,
+            "early_certificate_stop": 0,
+            "budget_stop": planned - budget if budget < planned else 0,
+        },
+        "mathematical_exclusion_verified": False,
+        "interpretation": "no strict-negative admissible witness found; retain the entire x-cell",
+        "certified": False,
+        "physical_score": None,
+    }
