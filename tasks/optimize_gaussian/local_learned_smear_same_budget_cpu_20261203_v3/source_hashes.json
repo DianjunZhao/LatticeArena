@@ -1,0 +1,9 @@
+{
+  "tasks/optimize_gaussian/chebyshev_baseline.py": "317f5a3436ba3ef88763bccf433ce8553ea419c38381b0c5f7894428c6457fcb",
+  "tasks/optimize_gaussian/features.py": "2c2f7d37fedbd101ed67377545f737580c88c61be84a7498cc8cfa464af33cf0",
+  "tasks/optimize_gaussian/kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
+  "tasks/optimize_gaussian/local_learned_smear.py": "fea13902fcf63c4e7447c802f681fc28198666a6fb1ce02fd6410ffc6a4755cb",
+  "tasks/optimize_gaussian/local_learned_smear_training_diagnostic.py": "1fe8256129d0799236a7ab6e74821c47de4f2a088165c074ef829595775ade32",
+  "tasks/optimize_gaussian/research_contract_v1.json": "79c2b8715a256d4ad02665d4d6af904dd2f80eced295639215e19b57f1c5cad3",
+  "tests/test_optimize_local_learned_smear_training.py": "b7acb1b58182c2a6af2606efb40831f007f4094677ae529e8f7b8ab91bf1431d"
+}

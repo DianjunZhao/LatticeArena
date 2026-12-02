@@ -5,16 +5,29 @@ from pathlib import Path
 
 import numpy as np
 
-from tasks.optimize_gaussian.local_learned_smear_training_diagnostic import run
+from tasks.optimize_gaussian.local_learned_smear_training_diagnostic import (
+    TEACHER,
+    _feature_standardization,
+    _fit_global_slsqp,
+    _fit_local_slsqp,
+    _local_objective,
+    _local_objective_and_gradient,
+    _make_links,
+    _prepare,
+    _project_monotone_controls,
+    run,
+)
 
 
 def test_same_budget_local_smear_vs_global_slsqp_report(tmp_path):
     output = tmp_path / "learned-smear-comparison"
     summary = run(output)
 
+    assert summary["schema"] == "optimize-local-learned-smear-training-diagnostic-v3"
     assert summary["classification"] == "SYNTHETIC_SUPERVISED_OPERATOR_MIMIC_ONLY"
     assert summary["physical_score"] is None
     assert summary["protocol"]["objective_callback_budget_per_optimized_arm"] == 160
+    assert summary["protocol"]["budget_unit"].startswith("objective callbacks")
     assert summary["protocol"]["train_count"] == 12
     assert summary["protocol"]["heldout_count"] == 64
     assert summary["denominators"] == {
@@ -29,21 +42,28 @@ def test_same_budget_local_smear_vs_global_slsqp_report(tmp_path):
     learned = rows["local_learned_sigmoid"]
     slsqp = rows["same_budget_global_slsqp"]
     fixed = rows["fixed_degree4_chebyshev"]
-    assert learned["objective_calls"] <= 160
-    assert slsqp["objective_calls"] <= 160
+    assert learned["total_optimizer_calls"] <= 160
+    assert slsqp["total_optimizer_calls"] <= 160
+    assert learned["objective_calls"] == learned["solver_nfev"]
+    assert learned["gradient_calls"] == learned["solver_njev"]
+    assert learned["total_optimizer_calls"] == learned["objective_calls"] + learned["gradient_calls"]
+    assert slsqp["objective_calls"] == slsqp["solver_nfev"]
+    assert slsqp["native_counter_reconciled"] is True
     assert learned["parameter_count"] == 8
     assert slsqp["parameter_count"] == 4
     assert np.isfinite([learned["heldout_loss_mean"], slsqp["heldout_loss_mean"],
                         fixed["heldout_loss_mean"]]).all()
     # This is the fixed synthetic in-family teacher check, not a physical GO.
     assert learned["heldout_loss_mean"] < slsqp["heldout_loss_mean"] < fixed["heldout_loss_mean"]
-    assert learned["status"] == "OBJECTIVE_CALL_BUDGET_EXHAUSTED"
+    assert learned["status"] == "SLSQP_SUCCESS"
     assert slsqp["status"] == "SLSQP_SUCCESS"
+    assert learned["projected_gradient_inf_norm"] < 1e-5
+    assert slsqp["projected_gradient_inf_norm"] < 1e-4
     assert summary["solver_outcome_denominators"] == {
         "local_slsqp": {
-            "planned": 1, "valid": 0, "failed": 1, "abstained": 0,
-            "status": "OBJECTIVE_CALL_BUDGET_EXHAUSTED",
-            "selected_point_role": "best_evaluated_point_after_failed_fit",
+            "planned": 1, "valid": 1, "failed": 0, "abstained": 0,
+            "status": "SLSQP_SUCCESS",
+            "selected_point_role": "converged_slsqp_solution",
         },
         "global_slsqp": {
             "planned": 1, "valid": 1, "failed": 0, "abstained": 0,
@@ -51,7 +71,10 @@ def test_same_budget_local_smear_vs_global_slsqp_report(tmp_path):
             "selected_point_role": "converged_slsqp_solution",
         },
     }
-    assert "failed fit" in (output / "README.md").read_text()
+    assert summary["optimizer_call_denominator"]["local_slsqp"]["valid"] == 132
+    assert len(summary["heldout_loss_by_configuration"]["local_learned_sigmoid"]) == 64
+    assert len(summary["heldout_loss_by_configuration"]["same_budget_global_slsqp"]) == 64
+    assert "analytic-gradient" in (output / "README.md").read_text()
 
     local_ranges = summary["heldout_local_control_ranges"]
     assert len(local_ranges) == 64
@@ -94,3 +117,31 @@ def test_control_field_recipe_matches_operator_helper_on_same_links():
     expected = local_control_fields(links, TEACHER)
     observed = _stable_controls(feature, TEACHER)
     np.testing.assert_allclose(observed, expected, rtol=0.0, atol=2e-15)
+
+
+def test_analytic_local_gradient_matches_central_difference_on_fixed_toy():
+    links = _make_links(3451, 3)
+    center, scale = _feature_standardization(links)
+    items = _prepare(
+        links, teacher=TEACHER, feature_center=center, feature_scale=scale,
+    )
+    parameters = np.asarray([-0.2, 0.35, 0.1, -0.25, -0.4, 0.2, 0.3, -0.1])
+    value, gradient = _local_objective_and_gradient(items, parameters)
+    assert value == _local_objective(items, parameters)
+    finite_difference = np.empty_like(gradient)
+    step = 1e-6
+    for index in range(len(parameters)):
+        direction = np.zeros_like(parameters)
+        direction[index] = step
+        finite_difference[index] = (
+            _local_objective(items, parameters + direction)
+            - _local_objective(items, parameters - direction)
+        ) / (2.0 * step)
+    np.testing.assert_allclose(gradient, finite_difference, rtol=4e-4, atol=2e-8)
+
+
+def test_isotonic_projection_enforces_the_global_control_polytope():
+    projected = _project_monotone_controls(np.asarray([0.5, 0.2, 0.8, 1.4]))
+    np.testing.assert_allclose(projected, [0.35, 0.35, 0.8, 1.0])
+    assert np.all(np.diff(projected) >= 0.0)
+    assert projected.min() >= 0.0 and projected.max() <= 1.0

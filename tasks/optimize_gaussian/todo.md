@@ -2023,3 +2023,16 @@ D04-reviewed joint F0 confidence bytes (one box or finite union)
 文字流程：`预先固定的局域教师 -> 独立生成 train / held-out SU(3) panels -> 同一 dense P_U mimic loss -> local 8 参数 SLSQP 与 global 4 控制 SLSQP（各自单起点、160 callback cap）+ fixed degree-4 control -> 保留失败/收敛状态与 held-out loss/cost -> 仅作函数类表达性诊断`。
 
 **下一步：**先在同一 160 objective/gradient 总调用合同下改进局域模型的单起点收敛（参数尺度、稳定特征标准化、受约束参数化和可审解析/自动微分梯度；每次有限差分 probe 均计一次调用），同时补充实际收敛残差/KKT 和 solver-native `nfev/njev` 对账。每一轮必须给 local / global SLSQP / fixed degree-4 Chebyshev 三臂图、held-out 配置分布、完整训练/solve/inference/setup 成本和 `planned/valid/failed/abstained`，不得删掉失败臂。不要只换 seed 扩 synthetic panel；下一次有信息量的执行应等冻结的 D04 reference objective / RunSpec 与相同 paired macroblocks，之后才用 source-bound SU(3) data 训练并评估 `D_i`。同时继续要求 D11 outward arithmetic / `epsilon_num`、canonical operator review 和真实生产成本 receipt；D04/D06/D11 生产门仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。
+
+### 2026-12-03 同预算 local learned-smear 解析梯度复核（synthetic only）
+
+按上项先修单起点数值条件，没有扩 seed/panel，也没有改 D04 objective。训练集的局域 plaquette feature 只用训练行计算均值/标准差，held-out 行沿用该变换，避免 validation 泄漏。对 $P_U=\sum_{i=0}^3R_iD_iR_i+R_4D_4R_4$、$D_i=\operatorname{diag}(\sigma(a_i+b_i z))$，解析梯度用
+$$
+\partial_{a_i}P_U=R_i\operatorname{diag}(\sigma_i(1-\sigma_i))R_i,\qquad
+\partial_{b_i}P_U=R_i\operatorname{diag}(\sigma_i(1-\sigma_i)z)R_i,
+$$
+再对归一化 Frobenius loss $\|P_U-P_{teacher}\|_F^2/\|P_{teacher}\|_F^2$ 用 $2\operatorname{Re}\langle P_U-P_{teacher},\partial P_U\rangle/\|P_{teacher}\|_F^2$。新增 central finite-difference 对账与单调控制 PAVA 投影测试；**5 个定向测试通过**。Local 的 160 预算按 objective callback + analytic-gradient callback 计数；global SLSQP 的 finite-difference probes 均通过 `nfev` 进入同一预算，不将 `njev` 重复加算。若 cap 中断，OptimizeResult 原生计数不存在时输出 `null`，但 wrapper 已发生调用仍留在分母。
+
+图文报告 [`local_learned_smear_same_budget_cpu_20261203_v3/README.md`](local_learned_smear_same_budget_cpu_20261203_v3/README.md) 与 [`learned_vs_global_slsqp.png`](local_learned_smear_same_budget_cpu_20261203_v3/learned_vs_global_slsqp.png) 保留 local / same-budget global SLSQP / fixed degree-4 Chebyshev 三臂、每配置 held-out box plot、完整成本分层与分母。图左是两优化臂训练/held-out mean 及 solver 残差；中图把固定强基线放在 log scale；右图是 64 个 held-out 配置的 loss 分布。Local `66 nfev + 66 njev = 132/160`，native counters 对账成功，盒约束 projected-gradient residual `6.92e-7`；global finite-difference `61/160` objective probes，native `nfev/njev=61/12`，单调多面体 projected residual `2.04e-6`。两臂均 SLSQP_SUCCESS、solver denominator 各 `1/1/0/0`。held-out operator-mimic mean 分别为 local `2.96e-11`、global `7.83e-4`、fixed degree-4 `6.31e-2`；该巨大差异符合**局域教师和候选同族**这个预先固定的表达能力负载，不能外推为格点物理收益，且 local 有 8 个参数、global 有 4 个。
+
+报告 hash 检查 source `7/7`、artifacts `6/6` 通过。该机制试验关闭“local toy optimizer 是否可在受限 call budget 下收敛、解析梯度是否与 finite difference 一致”的 CPU 边界；不关闭 D11 的 outward arithmetic、`epsilon_num`、canonical kernel review、真实设备 cost，也不回答真实 D04 风险。下一步停止增加同族模拟面板；要判断学习型 smear 是否能改善物理任务，必须接获准且 source-bound 的 SU(3) 输入、冻结 D04 objective/RunSpec 和 paired macroblocks，给 D06 trainable-W / 同预算 SLSQP / degree-4 Chebyshev bounded-risk 三臂及全成本/失败分母，另做独立 held-out coverage。所有生产门继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。

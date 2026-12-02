@@ -1,0 +1,10 @@
+{
+  "artifacts": {
+    "README.md": "b0bebd6ad0ad14c1d630972602538bf3375e45934beaba688200fb27eacefbce",
+    "arm_results.csv": "7f70f366363f644a6730a7f6c1e6f88855aae99979f2aaf3e20883271df296c4",
+    "learned_vs_global_slsqp.png": "6c2aa53e6ada88d08da10b011056db111633949c22af43dbbaff5f380c39104c",
+    "protocol.json": "c63577531cf41c5ff6ef0a3830a37cf777ebf8ddfa1a2e81c778a9a4bf098cb8",
+    "source_hashes.json": "fbf3e898c83fa2df38c5fd6f2b09e38481bd778a958e93c410eee564ebf29cee",
+    "summary.json": "9645200e78c5ec8f6f8dde6c42e1c149fa2103b24cacb37aeb36736f5614058b"
+  }
+}

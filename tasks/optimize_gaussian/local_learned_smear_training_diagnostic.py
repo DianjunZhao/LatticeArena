@@ -17,14 +17,13 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from tasks.optimize_gaussian.chebyshev_baseline import fit_control_points_slsqp
 from tasks.optimize_gaussian.features import plaquettes
 from tasks.optimize_gaussian.kernels import apply_kernel
 from tasks.optimize_gaussian.local_learned_smear import bernstein_blocks_dense, local_control_fields
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUT = ROOT / "tasks/optimize_gaussian/local_learned_smear_same_budget_cpu_20261203_v2"
+DEFAULT_OUT = ROOT / "tasks/optimize_gaussian/local_learned_smear_same_budget_cpu_20261203_v3"
 SEED_TRAIN = 20261203
 SEED_HELDOUT = 20261204
 GRID = (2, 2, 2)
@@ -90,7 +89,18 @@ def _apply_controls(roots: tuple[np.ndarray, ...], controls: np.ndarray) -> np.n
     return 0.5 * (out + out.conj().T)
 
 
-def _prepare(links: list[np.ndarray], *, teacher: np.ndarray) -> list[dict[str, object]]:
+def _feature_standardization(links: list[np.ndarray]) -> tuple[float, float]:
+    features = [np.mean(plaquettes(item), axis=-1).reshape(-1) for item in links]
+    combined = np.concatenate(features)
+    center = float(np.mean(combined))
+    scale = float(np.std(combined))
+    if not np.isfinite(center) or not np.isfinite(scale) or scale <= 1e-8:
+        raise ValueError("synthetic training features have unresolved scale")
+    return center, scale
+
+
+def _prepare(links: list[np.ndarray], *, teacher: np.ndarray,
+             feature_center: float, feature_scale: float) -> list[dict[str, object]]:
     prepared = []
     for item in links:
         feature = np.mean(plaquettes(item), axis=-1)
@@ -102,6 +112,7 @@ def _prepare(links: list[np.ndarray], *, teacher: np.ndarray) -> list[dict[str, 
         prepared.append({
             "links": item,
             "feature": feature,
+            "feature_standardized": (feature - feature_center) / feature_scale,
             "y": y,
             "roots": roots,
             "target": target,
@@ -122,9 +133,40 @@ def _local_objective(items: list[dict[str, object]], flat_parameters: np.ndarray
     if not np.isfinite(coefficients).all() or np.any(np.abs(coefficients) > 8.0):
         return float("inf")
     return float(np.mean([
-        _loss_one(item, _stable_controls(item["feature"], coefficients))
+        _loss_one(item, _stable_controls(item["feature_standardized"], coefficients))
         for item in items
     ]))
+
+
+def _local_objective_and_gradient(
+    items: list[dict[str, object]], flat_parameters: np.ndarray,
+) -> tuple[float, np.ndarray]:
+    """Return exact dense-matrix derivative for the eight sigmoid parameters."""
+    coefficients = np.asarray(flat_parameters, dtype=np.float64).reshape(4, 2)
+    if not np.isfinite(coefficients).all() or np.any(np.abs(coefficients) > 8.0):
+        return float("inf"), np.zeros(8, dtype=np.float64)
+    value = 0.0
+    gradient = np.zeros((4, 2), dtype=np.float64)
+    count = len(items)
+    for item in items:
+        feature = np.asarray(item["feature_standardized"], dtype=np.float64)
+        roots = item["roots"]
+        controls = _stable_controls(feature, coefficients)
+        prediction = _apply_controls(roots, controls)
+        residual = prediction - item["target"]
+        denominator = max(float(item["target_norm2"]), np.finfo(float).tiny)
+        value += float(np.linalg.norm(residual, ord="fro") ** 2 / denominator) / count
+        for degree, root in enumerate(roots[:4]):
+            sigmoid = controls[degree]
+            derivative = sigmoid * (1.0 - sigmoid)
+            for parameter, basis in enumerate((np.ones_like(feature), feature)):
+                diagonal = np.repeat((derivative * basis).reshape(-1), 3)
+                d_prediction = root @ (diagonal[:, None] * root)
+                gradient[degree, parameter] += (
+                    2.0 * float(np.vdot(residual, d_prediction).real)
+                    / denominator / count
+                )
+    return float(value), gradient.reshape(-1)
 
 
 def _global_objective(items: list[dict[str, object]], controls: np.ndarray) -> float:
@@ -139,73 +181,205 @@ class _BudgetExceeded(Exception):
 def _fit_local_slsqp(items: list[dict[str, object]]) -> dict[str, object]:
     from scipy.optimize import minimize
 
-    calls = 0
+    objective_calls = 0
+    gradient_calls = 0
     best_value = None
     best_parameters = None
+    best_gradient = None
+    cached_parameters = None
+    cached_value = None
+    cached_gradient = None
     start_time = time.perf_counter()
 
+    def evaluate(flat: np.ndarray) -> tuple[float, np.ndarray]:
+        nonlocal cached_parameters, cached_value, cached_gradient
+        values = np.asarray(flat, dtype=np.float64)
+        if cached_parameters is None or not np.array_equal(values, cached_parameters):
+            cached_value, cached_gradient = _local_objective_and_gradient(items, values)
+            cached_parameters = values.copy()
+        return float(cached_value), np.asarray(cached_gradient, dtype=np.float64)
+
     def objective(flat: np.ndarray) -> float:
-        nonlocal calls, best_value, best_parameters
-        if calls >= CALL_CAP:
+        nonlocal objective_calls, best_value, best_parameters, best_gradient
+        if objective_calls + gradient_calls >= CALL_CAP:
             raise _BudgetExceeded
-        calls += 1
-        value = _local_objective(items, flat)
+        objective_calls += 1
+        value, gradient = evaluate(flat)
         if np.isfinite(value) and (best_value is None or value < best_value):
             best_value = value
             best_parameters = np.asarray(flat, dtype=np.float64).copy()
+            best_gradient = gradient.copy()
         return value
+
+    def analytic_gradient(flat: np.ndarray) -> np.ndarray:
+        nonlocal gradient_calls, best_value, best_parameters, best_gradient
+        if objective_calls + gradient_calls >= CALL_CAP:
+            raise _BudgetExceeded
+        gradient_calls += 1
+        value, gradient = evaluate(flat)
+        if np.isfinite(value) and (best_value is None or value < best_value):
+            best_value = value
+            best_parameters = np.asarray(flat, dtype=np.float64).copy()
+            best_gradient = gradient.copy()
+        return gradient
 
     status = "SLSQP_SUCCESS"
     message = ""
     try:
         result = minimize(
             objective, INITIAL_LOCAL.reshape(-1), method="SLSQP",
+            jac=analytic_gradient,
             bounds=[(-8.0, 8.0)] * 8,
             options={"maxiter": CALL_CAP, "ftol": 1e-10, "disp": False},
         )
         message = str(result.message)
+        solver_nfev = int(result.nfev)
+        solver_njev = int(result.njev)
         if not result.success:
             status = "SLSQP_NON_SUCCESS"
     except _BudgetExceeded:
-        status = "OBJECTIVE_CALL_BUDGET_EXHAUSTED"
-        message = "objective-call cap reached; best evaluated point retained"
+        status = "OBJECTIVE_GRADIENT_CALL_BUDGET_EXHAUSTED"
+        message = "combined objective/analytic-gradient cap reached; best evaluated point retained"
+        solver_nfev = None
+        solver_njev = None
     seconds = time.perf_counter() - start_time
     if best_parameters is None:
-        return {"status": "FAILED_NO_FEASIBLE_EVALUATION", "objective_calls": calls,
+        return {"status": "FAILED_NO_FEASIBLE_EVALUATION", "objective_calls": objective_calls,
+                "gradient_calls": gradient_calls,
+                "total_optimizer_calls": objective_calls + gradient_calls,
                 "solve_seconds": seconds, "message": message}
+    projected_gradient = best_parameters - np.clip(
+        best_parameters - best_gradient, -8.0, 8.0,
+    )
     return {
         "status": status,
         "message": message,
         "parameters": best_parameters.reshape(4, 2).tolist(),
         "train_loss": best_value,
-        "objective_calls": calls,
+        "objective_calls": objective_calls,
+        "gradient_calls": gradient_calls,
+        "total_optimizer_calls": objective_calls + gradient_calls,
+        "solver_nfev": solver_nfev,
+        "solver_njev": solver_njev,
+        "native_counter_reconciled": (
+            solver_nfev == objective_calls and solver_njev == gradient_calls
+            if solver_nfev is not None and solver_njev is not None else None
+        ),
+        "projected_gradient_inf_norm": float(np.max(np.abs(projected_gradient))),
         "solve_seconds": seconds,
         "parameter_count": 8,
     }
 
 
 def _fit_global_slsqp(items: list[dict[str, object]]) -> dict[str, object]:
+    from scipy.optimize import minimize
+
     start_time = time.perf_counter()
-    result = fit_control_points_slsqp(
-        lambda controls: _global_objective(items, controls),
-        max_objective_calls=CALL_CAP,
-        max_iterations=CALL_CAP,
-        initial_free_controls=[0.05, 0.2, 0.45, 0.75],
-        ftol=1e-10,
-    )
+    calls = 0
+    best_controls = None
+    best_value = None
+    initial = np.asarray([0.05, 0.2, 0.45, 0.75], dtype=np.float64)
+
+    def constraint_residual(free):
+        controls = np.concatenate((np.asarray(free, dtype=np.float64), [1.0]))
+        violations = np.maximum(0.0, -controls)
+        upper = np.maximum(0.0, controls - 1.0)
+        monotonicity = np.maximum(0.0, -np.diff(controls))
+        return float(max(violations.max(), upper.max(), monotonicity.max()))
+
+    def objective(free):
+        nonlocal calls, best_controls, best_value
+        if calls >= CALL_CAP:
+            raise _BudgetExceeded
+        calls += 1
+        controls = np.concatenate((np.asarray(free, dtype=np.float64), [1.0]))
+        value = _global_objective(items, controls)
+        if (np.isfinite(value) and constraint_residual(free) == 0.0
+                and (best_value is None or value < best_value)):
+            best_value = value
+            best_controls = controls.copy()
+        return value
+
+    constraints = [{
+        "type": "ineq",
+        "fun": lambda free: np.diff(np.concatenate((np.asarray(free, dtype=float), [1.0]))),
+    }]
+    status = "SLSQP_SUCCESS"
+    message = ""
+    native_nfev = native_njev = None
+    solver_kkt_residual = None
+    try:
+        result = minimize(
+            objective, initial, method="SLSQP",
+            bounds=[(0.0, 1.0)] * 4,
+            constraints=constraints,
+            options={"maxiter": CALL_CAP, "ftol": 1e-10, "disp": False},
+        )
+        message = str(result.message)
+        native_nfev, native_njev = int(result.nfev), int(result.njev)
+        final_controls = np.concatenate((np.asarray(result.x, dtype=np.float64), [1.0]))
+        final_residual = constraint_residual(result.x)
+        if not result.success or final_residual != 0.0:
+            status = "SLSQP_NON_SUCCESS"
+        if np.asarray(result.jac).shape == (4,) and np.isfinite(result.jac).all():
+            projected = _project_monotone_controls(
+                np.asarray(result.x, dtype=np.float64) - np.asarray(result.jac),
+            )
+            solver_kkt_residual = float(np.max(np.abs(np.asarray(result.x) - projected)))
+    except _BudgetExceeded:
+        status = "OBJECTIVE_CALL_BUDGET_EXHAUSTED"
+        message = "finite-difference objective-probe cap reached; best evaluated point retained"
+        native_nfev = native_njev = None
+    seconds = time.perf_counter() - start_time
+    if best_controls is None:
+        return {
+            "status": "FAILED_NO_FEASIBLE_EVALUATION", "message": message,
+            "control_points": None, "train_loss": None,
+            "objective_calls": calls, "gradient_calls": 0,
+            "total_optimizer_calls": calls,
+            "solver_nfev": native_nfev, "solver_njev": native_njev,
+            "native_counter_reconciled": None,
+            "projected_gradient_inf_norm": solver_kkt_residual,
+            "solve_seconds": seconds, "parameter_count": 4,
+        }
     return {
-        "status": result["status"],
-        "message": result["message"],
-        "control_points": result["control_points"],
-        "train_loss": result["objective"],
-        "objective_calls": result["objective_calls"],
-        "solve_seconds": time.perf_counter() - start_time,
+        "status": status,
+        "message": message,
+        "control_points": best_controls.tolist(),
+        "train_loss": best_value,
+        "objective_calls": calls,
+        "gradient_calls": 0,
+        "total_optimizer_calls": calls,
+        "solver_nfev": native_nfev,
+        "solver_njev": native_njev,
+        "native_counter_reconciled": (
+            native_nfev == calls if native_nfev is not None else None
+        ),
+        "projected_gradient_inf_norm": solver_kkt_residual,
+        "solve_seconds": seconds,
         "parameter_count": 4,
     }
 
 
+def _project_monotone_controls(values: np.ndarray) -> np.ndarray:
+    """Euclidean projection onto 0 <= b0 <= ... <= b3 <= 1 (PAVA)."""
+    blocks: list[list[float]] = []
+    for value in np.asarray(values, dtype=np.float64):
+        blocks.append([float(value), 1.0])
+        while len(blocks) >= 2 and blocks[-2][0] > blocks[-1][0]:
+            left, right = blocks[-2], blocks[-1]
+            count = left[1] + right[1]
+            blocks[-2:] = [[(left[0] * left[1] + right[0] * right[1]) / count, count]]
+    expanded = np.concatenate([
+        np.full(int(count), mean, dtype=np.float64) for mean, count in blocks
+    ])
+    return np.clip(expanded, 0.0, 1.0)
+
+
 def _local_controls_for(parameters: list[list[float]], item: dict[str, object]) -> np.ndarray:
-    return _stable_controls(item["feature"], np.asarray(parameters, dtype=np.float64))
+    return _stable_controls(
+        item["feature_standardized"], np.asarray(parameters, dtype=np.float64),
+    )
 
 
 def run(out_dir: Path = DEFAULT_OUT, *, train_count: int = 12, heldout_count: int = 64) -> dict:
@@ -215,8 +389,17 @@ def run(out_dir: Path = DEFAULT_OUT, *, train_count: int = 12, heldout_count: in
             or isinstance(heldout_count, bool) or not isinstance(heldout_count, int) or heldout_count < 2):
         raise ValueError("train_count and heldout_count must be integers >= 2")
     setup_started = time.perf_counter()
-    train = _prepare(_make_links(SEED_TRAIN, train_count), teacher=TEACHER)
-    heldout = _prepare(_make_links(SEED_HELDOUT, heldout_count), teacher=TEACHER)
+    train_links = _make_links(SEED_TRAIN, train_count)
+    heldout_links = _make_links(SEED_HELDOUT, heldout_count)
+    feature_center, feature_scale = _feature_standardization(train_links)
+    train = _prepare(
+        train_links, teacher=TEACHER,
+        feature_center=feature_center, feature_scale=feature_scale,
+    )
+    heldout = _prepare(
+        heldout_links, teacher=TEACHER,
+        feature_center=feature_center, feature_scale=feature_scale,
+    )
     setup_seconds = time.perf_counter() - setup_started
 
     local_fit = _fit_local_slsqp(train)
@@ -224,7 +407,10 @@ def run(out_dir: Path = DEFAULT_OUT, *, train_count: int = 12, heldout_count: in
     local_parameters = local_fit.get("parameters")
     global_controls = global_fit.get("control_points")
     rows = []
+    heldout_loss_by_arm = {}
+    inference_seconds_by_arm = {}
     for arm, fit in (("local_learned_sigmoid", local_fit), ("same_budget_global_slsqp", global_fit)):
+        inference_started = time.perf_counter()
         if arm == "local_learned_sigmoid" and local_parameters is not None:
             train_scores = [
                 _loss_one(item, _local_controls_for(local_parameters, item)) for item in train
@@ -242,31 +428,52 @@ def run(out_dir: Path = DEFAULT_OUT, *, train_count: int = 12, heldout_count: in
         else:
             train_scores = [float("nan")] * len(train)
             test_scores = [float("nan")] * len(heldout)
+        inference_seconds = time.perf_counter() - inference_started
+        heldout_loss_by_arm[arm] = [float(value) for value in test_scores]
+        inference_seconds_by_arm[arm] = inference_seconds
         rows.append({
             "arm": arm,
             "status": fit["status"],
             "objective_calls": fit["objective_calls"],
+            "gradient_calls": fit.get("gradient_calls", 0),
+            "total_optimizer_calls": fit.get("total_optimizer_calls", fit["objective_calls"]),
+            "solver_nfev": fit.get("solver_nfev"),
+            "solver_njev": fit.get("solver_njev"),
+            "native_counter_reconciled": fit.get("native_counter_reconciled"),
+            "projected_gradient_inf_norm": fit.get("projected_gradient_inf_norm"),
             "parameter_count": fit["parameter_count"],
             "train_loss_mean": float(np.mean(train_scores)),
             "heldout_loss_mean": float(np.mean(test_scores)),
             "heldout_loss_sd": float(np.std(test_scores, ddof=1)),
             "solve_seconds": fit["solve_seconds"],
+            "inference_seconds": inference_seconds,
             "training_score_count": len(train),
             "heldout_score_count": len(heldout),
         })
 
+    inference_started = time.perf_counter()
     fixed_controls = np.broadcast_to(FIXED_CHEBYSHEV_CONTROLS[:, None, None, None], (5, *GRID))
     fixed_train = [_loss_one(item, fixed_controls) for item in train]
     fixed_test = [_loss_one(item, fixed_controls) for item in heldout]
+    fixed_inference_seconds = time.perf_counter() - inference_started
+    heldout_loss_by_arm["fixed_degree4_chebyshev"] = [float(value) for value in fixed_test]
+    inference_seconds_by_arm["fixed_degree4_chebyshev"] = fixed_inference_seconds
     fixed_row = {
         "arm": "fixed_degree4_chebyshev",
         "status": "FIXED_NO_TRAINING",
         "objective_calls": 0,
+        "gradient_calls": 0,
+        "total_optimizer_calls": 0,
+        "solver_nfev": None,
+        "solver_njev": None,
+        "native_counter_reconciled": None,
+        "projected_gradient_inf_norm": None,
         "parameter_count": 0,
         "train_loss_mean": float(np.mean(fixed_train)),
         "heldout_loss_mean": float(np.mean(fixed_test)),
         "heldout_loss_sd": float(np.std(fixed_test, ddof=1)),
         "solve_seconds": 0.0,
+        "inference_seconds": fixed_inference_seconds,
         "training_score_count": len(train),
         "heldout_score_count": len(heldout),
     }
@@ -288,7 +495,7 @@ def run(out_dir: Path = DEFAULT_OUT, *, train_count: int = 12, heldout_count: in
     heldout_values = [row["heldout_loss_mean"] for row in rows]
     labels = ["local learned\n(8 parameters)", "global SLSQP\n(4 parameters)",
               "fixed degree-4\ncontrol"]
-    fig, axes = plt.subplots(1, 2, figsize=(12.4, 4.9), constrained_layout=True)
+    fig, axes = plt.subplots(1, 3, figsize=(16.2, 5.1), constrained_layout=True)
     width = 0.34
     local_x = np.arange(2)
     axes[0].bar(local_x - width / 2, train_values[:2], width,
@@ -305,10 +512,16 @@ def run(out_dir: Path = DEFAULT_OUT, *, train_count: int = 12, heldout_count: in
                      f"{train_values[index]:.2g}", ha="center", va="bottom", fontsize=8)
         axes[0].text(index + width / 2, heldout_values[index] + 0.000025,
                      f"{heldout_values[index]:.2g}", ha="center", va="bottom", fontsize=8)
+    local_kkt = rows[0]["projected_gradient_inf_norm"]
+    global_kkt = rows[1]["projected_gradient_inf_norm"]
+    local_kkt_text = "NA" if local_kkt is None else f"{local_kkt:.1e}"
+    global_kkt_text = "NA" if global_kkt is None else f"{global_kkt:.1e}"
     axes[0].text(
         0.02, 0.97,
-        f"local: {rows[0]['status']} ({rows[0]['objective_calls']} calls)\n"
-        f"global: {rows[1]['status']} ({rows[1]['objective_calls']} calls)",
+        f"local: {rows[0]['status']} ({rows[0]['total_optimizer_calls']} total; "
+        f"KKT={local_kkt_text})\n"
+        f"global: {rows[1]['status']} ({rows[1]['total_optimizer_calls']} total; "
+        f"KKT={global_kkt_text})",
         transform=axes[0].transAxes, ha="left", va="top", fontsize=8,
         bbox={"boxstyle": "round", "facecolor": "white", "alpha": 0.85},
     )
@@ -324,13 +537,22 @@ def run(out_dir: Path = DEFAULT_OUT, *, train_count: int = 12, heldout_count: in
     axes[1].legend(fontsize=8)
     for index, row in enumerate(rows):
         axes[1].text(index, max(train_values[index], heldout_values[index]) * 1.15,
-                     f"calls={row['objective_calls']}", ha="center", fontsize=8)
+                     f"calls={row['total_optimizer_calls']}", ha="center", fontsize=8)
+    axes[2].boxplot(
+        [heldout_loss_by_arm[row["arm"]] for row in rows],
+        tick_labels=["local", "global\nSLSQP", "fixed\nChebyshev"],
+        showfliers=True,
+    )
+    axes[2].set_yscale("log")
+    axes[2].set_ylabel("per-configuration held-out mimic loss")
+    axes[2].set_title(f"Held-out spread (n={heldout_count})")
+    axes[2].grid(axis="y", which="both", alpha=0.2)
     fig.suptitle("Synthetic operator mimic only — not D04 risk")
     fig.savefig(out_dir / "learned_vs_global_slsqp.png", dpi=160)
     plt.close(fig)
 
     summary = {
-        "schema": "optimize-local-learned-smear-training-diagnostic-v2",
+        "schema": "optimize-local-learned-smear-training-diagnostic-v3",
         "classification": "SYNTHETIC_SUPERVISED_OPERATOR_MIMIC_ONLY",
         "physical_score": None,
         "certified": False,
@@ -348,9 +570,11 @@ def run(out_dir: Path = DEFAULT_OUT, *, train_count: int = 12, heldout_count: in
             "heldout_count": heldout_count,
             "objective": "mean over configurations of ||P_candidate(U)-P_teacher(U)||_F^2 / ||P_teacher(U)||_F^2",
             "objective_callback_budget_per_optimized_arm": CALL_CAP,
+            "budget_unit": "objective callbacks + analytic-gradient callbacks + finite-difference objective probes",
             "one_start": True,
-            "local_model": "four sigmoid affine maps of local normalized plaquette trace; D4=I; 8 fitted parameters",
-            "global_slsqp": "monotone degree-4 Bernstein controls with fixed b4=1; 4 fitted parameters; existing capped SLSQP helper",
+            "local_model": "four sigmoid affine maps of standardized local plaquette trace; D4=I; 8 fitted parameters; analytic matrix derivative; feature center/scale estimated from training panel only",
+            "global_slsqp": "monotone degree-4 Bernstein controls with fixed b4=1; 4 fitted parameters; finite-difference objective probes counted toward the same cap",
+            "local_feature_standardization": {"training_mean": feature_center, "training_std": feature_scale},
             "fixed_strong_control": FIXED_CHEBYSHEV_CONTROLS.tolist(),
             "training_batch": "full fixed synthetic training panel at every objective callback",
         },
@@ -358,11 +582,13 @@ def run(out_dir: Path = DEFAULT_OUT, *, train_count: int = 12, heldout_count: in
             "prepare_synthetic_links_and_targets": setup_seconds,
             "local_slsqp_solve": local_fit["solve_seconds"],
             "global_slsqp_solve": global_fit["solve_seconds"],
+            "heldout_and_training_score_inference_by_arm": inference_seconds_by_arm,
             "total_walltime": time.perf_counter() - setup_started,
         },
         "fits": {"local_slsqp": local_fit, "global_slsqp": global_fit},
         "arm_rows": rows,
         "heldout_local_control_ranges": control_variation,
+        "heldout_loss_by_configuration": heldout_loss_by_arm,
         "denominators": {
             "planned": train_count + heldout_count,
             "valid": train_count + heldout_count,
@@ -370,10 +596,13 @@ def run(out_dir: Path = DEFAULT_OUT, *, train_count: int = 12, heldout_count: in
             "abstained": 0,
             "unit": "synthetic gauge configuration; optimizer callback counts are separately recorded per arm",
         },
-        "objective_call_denominator": {
-            arm: {"planned": CALL_CAP, "valid": fit["objective_calls"],
+        "optimizer_call_denominator": {
+            arm: {"planned": CALL_CAP,
+                  "valid": fit.get("total_optimizer_calls", fit["objective_calls"]),
                   "failed": 0, "abstained": 0,
-                  "unused_budget": CALL_CAP - fit["objective_calls"]}
+                  "objective_calls": fit["objective_calls"],
+                  "gradient_calls": fit.get("gradient_calls", 0),
+                  "unused_budget": CALL_CAP - fit.get("total_optimizer_calls", fit["objective_calls"])}
             for arm, fit in (("local_slsqp", local_fit), ("global_slsqp", global_fit))
         },
         "solver_outcome_denominators": {
@@ -399,30 +628,32 @@ def run(out_dir: Path = DEFAULT_OUT, *, train_count: int = 12, heldout_count: in
             "no D04 reference, D06 risk, Markov coverage, or physical performance claim is made",
         ],
         "text_flow": (
-            "fixed local teacher -> independent synthetic training/held-out SU3 fields -> exact same small dense P_U objective "
-            "-> local sigmoid SLSQP vs global monotone degree4 SLSQP under the same 160 callback cap plus fixed Chebyshev "
-            "-> compare train/held-out loss and stage costs -> mechanism-only conclusion"
+            "fixed local teacher -> training-only feature standardization -> analytic local matrix gradient / global SLSQP finite differences "
+            "under a shared 160 objective-plus-gradient call ledger -> same dense P_U loss -> held-out and fixed Chebyshev comparison -> residual/cost report"
         ),
     }
     (out_dir / "summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True) + "\n")
     (out_dir / "arm_results.csv").write_text(
-        "arm,status,objective_calls,parameter_count,train_loss_mean,heldout_loss_mean,heldout_loss_sd,solve_seconds\n"
+        "arm,status,objective_calls,gradient_calls,total_optimizer_calls,solver_nfev,solver_njev,native_counter_reconciled,projected_gradient_inf_norm,parameter_count,train_loss_mean,heldout_loss_mean,heldout_loss_sd,solve_seconds,inference_seconds\n"
         + "".join(
-            f"{row['arm']},{row['status']},{row['objective_calls']},{row['parameter_count']},"
+            f"{row['arm']},{row['status']},{row['objective_calls']},{row['gradient_calls']},"
+            f"{row['total_optimizer_calls']},{row['solver_nfev']},{row['solver_njev']},"
+            f"{row['native_counter_reconciled']},{row['projected_gradient_inf_norm']},{row['parameter_count']},"
             f"{row['train_loss_mean']:.17g},{row['heldout_loss_mean']:.17g},"
-            f"{row['heldout_loss_sd']:.17g},{row['solve_seconds']:.17g}\n"
+            f"{row['heldout_loss_sd']:.17g},{row['solve_seconds']:.17g},{row['inference_seconds']:.17g}\n"
             for row in rows
         ),
         encoding="utf-8",
     )
     protocol = {
-        "schema": "optimize-local-learned-smear-training-protocol-v2",
+        "schema": "optimize-local-learned-smear-training-protocol-v3",
         "source_paths": list(SOURCE_PATHS),
         "teacher": TEACHER.tolist(),
         "training_seed": SEED_TRAIN,
         "heldout_seed": SEED_HELDOUT,
         "grid": list(GRID),
         "call_cap": CALL_CAP,
+        "budget_unit": "objective callbacks + analytic-gradient callbacks + finite-difference objective probes",
         "same_callback_objective": "normalized Frobenius operator-mimic loss against a fixed teacher P_U",
         "physical_score": None,
         "interpretation": "can demonstrate local function-class expressivity only; not D04 risk or QCD evidence",
@@ -442,41 +673,54 @@ controls are sigmoid functions of local normalized plaquette trace. It is
 generated from synthetic `2^3` SU(3) links. Both optimized methods minimize
 the same normalized Frobenius mismatch between their dense `P_U` operator and
 the teacher over a fixed training panel. The local model fits eight affine
-sigmoid parameters; the global SLSQP arm fits four monotone degree-4 Bernstein
-controls with `b4=1`. Both stop at 160 objective-callback evaluations. A fixed
-degree-4 Chebyshev curve is included as the selected non-trained strong
+sigmoid parameters on a feature standardized using training rows only; its
+analytic derivative propagates through the dense matrix sandwich. The global
+SLSQP arm fits four monotone degree-4 Bernstein controls with `b4=1` and uses
+finite-difference objective probes. Both obey the same 160-unit budget: local
+objective plus analytic-gradient callbacks, or global objective probes. A
+fixed degree-4 Chebyshev curve is included as the selected non-trained strong
 reference.
 
-The figure has a linear close-up of the two optimized arms and a log-scale panel
-including the fixed curve, so the optimized losses remain visible. The local
-SLSQP reached its 160-callback cap without convergence; its reported point is
-the best evaluated point after a failed fit. Under the frozen failure policy,
-that optimizer outcome is failed, even though its descriptive held-out loss is
-lower than the converged global SLSQP fit in this one toy run.
+The figure shows a linear close-up of the two optimized arms, a log-scale
+training/held-out mean comparison including the fixed curve, and a per-configuration
+held-out box plot. Both fits
+converged in this rerun. Local native `nfev/njev` were
+`{local_fit['solver_nfev']}/{local_fit['solver_njev']}` and its projected
+box-KKT residual was `{local_fit['projected_gradient_inf_norm']:.3g}`; global
+native `nfev/njev` were `{global_fit['solver_nfev']}/{global_fit['solver_njev']}`
+and its projected monotone-polytope residual was
+`{global_fit['projected_gradient_inf_norm']:.3g}`. Global finite-difference
+probes are charged through `nfev`; `njev` is reported as a solver diagnostic,
+not double-counted as extra objective probes. On budget interruption the
+OptimizeResult counters are unavailable and are recorded as null, while every
+wrapper callback stays counted.
 
 Observed means: local best-so-far train/held-out
 `{local_row['train_loss_mean']:.6g}` / `{local_row['heldout_loss_mean']:.6g}`;
 global SLSQP `{global_row['train_loss_mean']:.6g}` /
 `{global_row['heldout_loss_mean']:.6g}`; fixed degree-4 control
 `{fixed_row['train_loss_mean']:.6g}` / `{fixed_row['heldout_loss_mean']:.6g}`.
-The held-out SDs are descriptive configuration variation, not uncertainty
-intervals. Callback counts, fit outcome denominators, setup/solve/total time,
-and held-out control variation are in `summary.json` and `arm_results.csv`.
+The held-out SDs and box plots are descriptive configuration variation, not
+uncertainty intervals. Objective/gradient call counts, solver-native `nfev/njev`,
+projected residuals, fit outcome denominators, setup/solve/inference/total time,
+per-configuration held-out losses, and held-out control variation are in
+`summary.json` and `arm_results.csv`.
 
 ![Learned local smear vs global SLSQP](learned_vs_global_slsqp.png)
 
-Text flow: `fixed in-family local teacher -> generated train/held-out links ->
-same P_U operator-mimic objective -> local SLSQP and global SLSQP with 160-call
-caps + fixed Chebyshev control -> held-out loss/cost comparison -> synthetic
-expressivity result only`.
+Text flow: `fixed in-family local teacher -> training-only feature standardization
+-> analytic local matrix gradient / global finite-difference SLSQP under one
+160-call ledger -> same P_U objective -> held-out loss + strong fixed Chebyshev
+control + nfev/njev/projected-residual checks -> synthetic result only`.
 
-The best-so-far local point has lower descriptive held-out mimic loss here, but
-the failed local optimizer means this is not a successful same-budget method
-comparison. At most, the toy suggests that the local gauge-invariant function
-class can represent a feature-correlated target that one global spectral curve
-cannot match as closely. It does not show that the physical D04 objective has
-such a target, that it survives sampling, or that a converged local method
-beats the frozen D06 SLSQP/Chebyshev arms under bounded block-risk.
+The local fit has lower descriptive held-out mimic loss than global SLSQP in
+this toy, and both optimization status and native counters pass the synthetic
+contract. This is a successful same-budget operator-mimic mechanism check, not
+evidence that learned smear improves D04/D06. It only shows that this local
+gauge-invariant function class can represent this feature-correlated synthetic
+teacher more closely than one global spectral curve under the stated setup.
+It does not establish improvement for the physical objective or under bounded
+block-risk.
 The teacher and held-out generator are both synthetic, and the local arm has
 twice as many fitted parameters. Production comparison still needs the frozen
 D04 reference, paired macroblocks, full D06 call/cost receipts, independent
