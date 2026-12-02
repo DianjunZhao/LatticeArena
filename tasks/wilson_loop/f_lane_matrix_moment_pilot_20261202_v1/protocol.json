@@ -1,0 +1,191 @@
+{
+  "command": "python -m tasks.wilson_loop.f_lane_matrix_moment_pilot_diagnostic",
+  "common_unitary_parameters": {
+    "phi_radians": -0.73,
+    "theta": 0.41
+  },
+  "exact_rational_excited_nodes": [
+    "1/2",
+    "1/5"
+  ],
+  "exact_rational_positive_node": "4/5",
+  "matplotlib_version": "3.11.1",
+  "negative_control": {
+    "M0": "I",
+    "M1": "I/2",
+    "M2": "I/4+E, E12=E21=1/10",
+    "M3": "I/8"
+  },
+  "numpy_version": "2.5.1",
+  "positive_models": {
+    "R2": {
+      "excited_weights": [
+        {
+          "imag": [
+            [
+              0.0,
+              0.15
+            ],
+            [
+              -0.15,
+              0.0
+            ]
+          ],
+          "real": [
+            [
+              0.8,
+              0.0
+            ],
+            [
+              -0.0,
+              0.5
+            ]
+          ]
+        },
+        {
+          "imag": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "real": [
+            [
+              0.4,
+              0.08
+            ],
+            [
+              0.08,
+              0.7
+            ]
+          ]
+        }
+      ],
+      "ground_weight": {
+        "imag": [
+          [
+            0.0,
+            -0.06999999999999999
+          ],
+          [
+            0.06999999999999999,
+            0.0
+          ]
+        ],
+        "real": [
+          [
+            0.2,
+            0.0
+          ],
+          [
+            0.0,
+            0.024499999999999997
+          ]
+        ]
+      }
+    },
+    "R3": {
+      "excited_weights": [
+        {
+          "imag": [
+            [
+              0.0,
+              0.12
+            ],
+            [
+              -0.12,
+              0.0
+            ]
+          ],
+          "real": [
+            [
+              0.6400000000000001,
+              0.0
+            ],
+            [
+              0.0,
+              0.4
+            ]
+          ]
+        },
+        {
+          "imag": [
+            [
+              0.0,
+              0.0
+            ],
+            [
+              0.0,
+              0.0
+            ]
+          ],
+          "real": [
+            [
+              0.2,
+              0.04
+            ],
+            [
+              0.04,
+              0.35
+            ]
+          ]
+        }
+      ],
+      "ground_weight": {
+        "imag": [
+          [
+            7.993605777301127e-19,
+            0.024
+          ],
+          [
+            -0.024,
+            0.0
+          ]
+        ],
+        "real": [
+          [
+            0.024000000000000004,
+            0.048
+          ],
+          [
+            0.048,
+            0.12
+          ]
+        ]
+      }
+    }
+  },
+  "positive_nodes": {
+    "R2": [
+      0.78,
+      0.51,
+      0.19
+    ],
+    "R3": [
+      0.71,
+      0.4,
+      0.12
+    ]
+  },
+  "protocol": "fixed synthetic spectral fixtures; no data-dependent fit",
+  "seed": null,
+  "source_files": [
+    {
+      "path": "tasks/wilson_loop/f_lane_matrix_moment_pilot_diagnostic.py",
+      "sha256": "2b79b280d138709a0b8b0e0ae8101ced9e5701d8bf865d371f8ff9a81a213e8a"
+    },
+    {
+      "path": "tasks/wilson_loop/f_lane_matrix_moment_pilot.py",
+      "sha256": "507e33b0515fad5d7032efe43d4a36d674b3b03da7439778e7ead93b5f6cfd92"
+    },
+    {
+      "path": "tasks/wilson_loop/f_lane_matrix_moment_exact.py",
+      "sha256": "a585bde68782f5bd8562e1779a6f72b5fcab874fb69e2a1203b059be89a4d1da"
+    }
+  ],
+  "tolerance": 1e-10
+}

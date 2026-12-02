@@ -2337,8 +2337,8 @@ hep-lat/9710037 -> generated 500 quenched configurations / 16^3x32 / beta=6.0
   同一矩阵值正测度的其余节点 $y\in[0,x]$ 蕴含 $B\succeq0$、$xA-B\succeq0$，因二次型分别是 $(v_0+yv_1)^\dagger\,d\Sigma(y)\,(v_0+yv_1)$ 乘以 $y$ 或 $x-y$ 的积分。对已获覆盖的 bare kernel $k$，同时约束 $(M_1)_{kk}\le(1+q_{U,k}(5))xG_{kk}$。给定固定 $x$ 时，上述条件对 Hermitian $G$ 和 $M_j$ 为仿射 SDP 约束。为求区间可采用包含原 joint set 的矩阵外盒和向外的逐段 SDP dual 排除。单点不可行无法排除整段；非严格、不通过独立复算或预算未访问的盒均保留。分别外包 $x_2,x_3$ 并应用 $\log(x_2/x_3)$，用同源全局 joint set 可再收紧。
 - 【理论定义】在合同的正 transfer trace 约定下，归一到同一固定 $N_t$ 的整块 thermal/mixed 余项 $K=C-M$ 也是 PSD。若同一时刻所有 bare kernel 的对角上界同时成立，$K_{ii}\le\tau_i$，则所有非对角项同步满足 $|K_{ij}|\le\sqrt{\tau_i\tau_j}$。例如已覆盖总污染比 $\Gamma_i=(h_i+x_i)_U$ 时，$K_{ii}\le[\Gamma_i/(1+\Gamma_i)]\,(C_{ii})_U$，因为 $q_i\ge0$。可据此向外包住 $M$ 的复矩阵项，无需为每个非对角热项再拟合独立区间。固定 $N_t$ 的共同正因子 $Z_0(N_t)^{-1}$ 可留在所有矩内而不改变节点；跨 $N_t$ 推导对角上界仍须满足既有归一化条件。
 - 【假设】矩阵外包以同一 $R$ 的所有时刻使用同一固定 bare $\{\mathrm{identity},\mathrm{APE},\mathrm{stout}\}$ 基，真空扇区抽取后仍有共同正 transfer representation，允许 ground degeneracy 而仅要求 $G\succeq0$。用于基态时 $\log x$ 必须在审过的正节点域上计算。对所有矩阵元素和所有 $T=4,\ldots,7$ 均需有包含 thermal/mixed 真值的同步误差集合；四个 $T=5,6$ 对角分量既有收据不能给完整矩阵 $M_j$。逐时更新 GEVP basis 会改变矩序列；只有同一固定基的共同共轭保留上述约束。
-- 【由现有合成证据支持】现有 [F scalar rational dual checker](f_lane_rational_dual_certificate_20261202_v1/README.md) 展示 strict negative dual certificate 可排除整盒，以及正谱保留和 indefinite dual 弃权。新增矩阵约束仅作理论候选，尚未实现或生产验证。
-- 【理论定义】矩阵负控可取 $M_0=I,\ M_1=I/2,\ M_2=I/4+E,\ M_3=I/8$，$E_{12}=E_{21}=1/10$、其余为零。每个对角时序均为单一节点 $1/2$，逐时矩阵均正定；全矩阵 $B$ 在 $(1,1,0)/\sqrt2$ 扇区的 $2\times2$ 主限制行列式为 $1/16-(7/20)^2<0$，减去任意候选 ground 的 PSD 项也无法修复。配对正控由共同 nodes 与复振幅外积构造，再施加一次全时共同 unitary 基变换；rank-deficient、弱 ground overlap、热项错配和早停保留未决盒分别校验。产出文件字段用 `ensemble_id, config_id, R, Nt, t, op_i, op_j, Re, Im, status` 与同源污染盒、joint coverage receipt。图并列 diagonal-only / matrix joint outer nodes、最小 pencil eigenvalue、retained boxes、$R=2,3$ 力区间与正 reference-force 下界。
+- 【由现有合成证据支持】现有 F scalar rational dual checker 检验 strict-negative dual exclusion、正谱保留与不定 dual 弃权。新增 matrix-moment CPU pilot 已检查固定 x,G 下的 N0、A、B、xA-B 必要条件；它不求解 G、不遍历 x 盒，也不是充分条件或向外证书。详见 f_lane_matrix_moment_pilot_20261202_v1/README.md 与 tests/test_wilson_f_lane_matrix_moment_pilot.py。
+- 【矩阵负控】取 M0=I, M1=I/2, M2=I/4+E, M3=I/8，E12=E21=1/10。各 Mj 最小本征值为 (1,0.5,0.15,0.125)，两个逐分量标量序列在 x=1/2、G=I 下通过且残差 B 最小本征值为 0；完整矩阵 ground-subtracted B 的最小本征值为 -0.1，未减 ground 时为 -0.08456。B_ground=x [I;xI] G [I,xI] 为 PSD，减去任意 PSD ground 项不会移除 raw B 的负 Rayleigh 方向。这说明逐时 PSD 与逐通道 scalar fit 不足以验证共同矩阵谱。
 - 【需生产验证】F 的缺项仍包括 matched $N_t=16/32$ 原始矩阵及真实跨链协方差/独立性、共同端点及时间起点约定、完整 $q/h/x$/遗漏谱/模型覆盖、矩阵前向扇区的统计与数值区间、正 reference-force 及 estimator-matched 力预算。矩阵外包用于交叉核对，主预算仍按冻结的绝对 stout 四角及独立审阅执行。两 lane 维持 `NOT_READY/UNCERTIFIED`，F 为 `GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，封存数据关闭。
 
 ### 2026-12-02 C fixed-midpoint pilot 的合成精度代价
@@ -2348,3 +2348,22 @@ hep-lat/9710037 -> generated 500 quenched configurations / 16^3x32 / beta=6.0
 诊断文字流：`protocol 固定 p=(1/4)^4 -> 相同 synthetic loop-mean/projection/U2 输入 -> 六事件误差预算仍标 coverage_verified=false -> Taylor/log-box 交集 -> 记录区间宽度与 .02 门 -> 无真实 source/dependence/calibration receipt，C 维持 NOT_READY/UNCERTIFIED`。scenario denominator 为 `2/2/0/0`，但 physical-evidence denominator 仍为 `1/0/0/1`；无真实 loop bytes、MBB coverage 或封存输入。`python -m pytest -q tests/test_wilson_*.py --tb=short` 全套 **481 passed in 54.84 s**；这验证软件回归，不是 coverage 校准。
 
 **下一执行者：**先用允许的 C-loop source bytes 计算同一四角 mean box，再按此协议默认值作 Taylor 交叉区间；将其与 frozen v4 paired-MBB primary interval、各自误差预算及 `.02` 门并列绘图。若固定默认值不够窄，不能从同一批 scored loops 事后挑 pilot；需另行预注册有限 pilot family 并同时覆盖每个投影事件，或使用确有独立性证明的 pilot split。无生产 source/coverage/reviewer receipts 时必须保留弃权，C lane 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-02 F-lane 矩阵正谱必要条件 CPU pilot
+
+新增 [f_lane_matrix_moment_pilot.py](f_lane_matrix_moment_pilot.py)、[f_lane_matrix_moment_exact.py](f_lane_matrix_moment_exact.py)、[f_lane_matrix_moment_pilot_diagnostic.py](f_lane_matrix_moment_pilot_diagnostic.py) 与 [f_lane_matrix_moment_pilot_20261202_v1/](f_lane_matrix_moment_pilot_20261202_v1/)。输入为四个 Hermitian Mj、固定候选 ground node x in (0,1] 与 PSD 权重 G；先构造 Nj=Mj-x^j G，再用 dense float64/complex128 eigensolver 检查 N0、A、B、xA-B。任一最小本征值低于 -1e-10 就拒绝这个固定候选；全部通过只表示必要条件通过，不能证明 full matrix moment feasibility。算法没有 G proposer、x 网格或 outward-rounded eigenvalue/dual enclosure。
+
+![Wilson F-lane synthetic matrix moment pencil checks](f_lane_matrix_moment_pilot_20261202_v1/matrix_moment_pencil.png)
+
+图中左栏是两个满秩 synthetic excited spectra 与一个 matrix negative control 的必要矩约束最小本征值；中栏显示负控各 Mj 仍正定、两个 diagonal-only scalar residual B 为 0，但 joint residual B 为 -0.1；右栏 0.09403 仅由人为节点 0.78、0.71 算出，没有区间且不是物理力。完整 complex moment entries、summary、source/artifact hashes 和文字数据流见上述 report。synthetic scenario denominator=3/3/0/0，生产证据 denominator=1/0/0/1。聚焦回归 python -m pytest -q tests/test_wilson_f_lane_matrix_moment_pilot.py --tb=short 为 9 passed；覆盖 rank-deficient weak ground weight、共同 unitary congruence、逐通道可行但矩阵不定的负控、非 Hermitian/非 PSD 输入拒绝及报告 hash 完整性。
+
+精确算术交叉检查已加入 f_lane_matrix_moment_exact.py：对 real-symmetric rational fixed candidate 枚举全部主子式并用 Fraction 精确计算；独立正谱样例通过，负控的 ground-subtracted B 在索引 [0,3] 给出精确主子式 -1/100，两个逐分量 scalar controls 仍精确通过。此项只排除固定候选的浮点误判，不支持 complex-valued measurement intervals，不搜索未知 x/G，也不产生整段外包证书。focused exact tests 为 7 passed。图和 README 已说明该范围，summary.json 含 exact witness 与 positive-fixture 的最小主子式。
+
+下一位执行者的工作边界：
+
+1. 先取得同一授权 calibration snapshot 的 R=2,3、Nt=16,32、固定 bare {identity, APE, stout} 基、t=4,...,7 完整 cross-correlator 矩阵，锁定 configuration/trajectory IDs、指标顺序、边界/归一化、时间起点与 bytes hashes；每个 T 都必须在同一固定 basis 中表达，逐时 GEVP 基变换不得拼成一组矩。
+2. 对每个 R,Nt 从同一 paired configurations 建立所有矩阵元素的 joint interval/covariance 与 simultaneous coverage receipt；给出同源 full-block thermal/mixed PSD 上界和每个 bare kernel 的 kernel-indexed q_U，连同遗漏谱、浮点误差和独立 reviewer 收据。现有四个 T=5,6 对角 q/h/x bounds 不足以推出这些矩阵界。
+3. 在以上外包到位后实现 SDP candidate proposer 加独立 outward checker：对整个正 x cell 和共同 G PSD 约束 residual pencils 与 q inequalities；仅当独立 checker 对整 cell 得到严格负 dual 上界才排除，否则记录 retained/undecided，含边界、早停与预算未访问 cell。固定 x,G 的 pilot pass 不能替代此步骤。
+4. 分别得到 R=2,3 的共同覆盖 ground-node 外包后，传播 a_s a_t F=log(x2/x3)，报告 retained node cells、force interval、正 reference-force 下界及冻结的 absolute-stout 四角统计/系统误差预算；任何缺失都保留 full force region，不以点估计或对角拟合补齐。
+
+下一诊断须附图：按 R 标出 retained/excluded x cells 与 dual margin；画出每个 cell 的最小 N0/A/B/xA-B 本征值、joint matrix outer-box 与 q-bound；最后并列 x2,x3 联合区域、log(x2/x3) 力区间和正 reference-force/error-budget gate。图注列明 source hashes、joint coverage denominator、planned/valid/failed/abstained 及人工/生产来源。现阶段没有真实矩阵 bytes、联合覆盖、污染界或力预算，故 F 仍 GROUND_STATE_FORCE_UNCERTIFIED，两 lane 为 NOT_READY/UNCERTIFIED，physical_score=null，sealed data 保持关闭。

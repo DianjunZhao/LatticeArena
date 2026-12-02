@@ -1,0 +1,203 @@
+{
+  "arithmetic": "float64/complex128 eigensolver, tolerance=1e-10; no outward enclosure",
+  "case_count": 3,
+  "common_unitary_congruence_max_eigenvalue_deltas": {
+    "A_eigenvalues": 6.661338147750939e-16,
+    "B_eigenvalues": 2.220446049250313e-16,
+    "xA_minus_B_eigenvalues": 1.1102230246251565e-16
+  },
+  "exact_rational_crosscheck": {
+    "negative_control": {
+      "arithmetic": "exact Fraction principal minors; real symmetric only",
+      "certified": false,
+      "constraints": {
+        "A": {
+          "minimum_principal_minor": "-1/100",
+          "minimum_principal_minor_indices": [
+            2,
+            3
+          ],
+          "negative_principal_minor_count": 1,
+          "principal_minor_count": 15,
+          "psd": false
+        },
+        "B": {
+          "minimum_principal_minor": "-1/100",
+          "minimum_principal_minor_indices": [
+            0,
+            3
+          ],
+          "negative_principal_minor_count": 2,
+          "principal_minor_count": 15,
+          "psd": false
+        },
+        "N0": {
+          "minimum_principal_minor": "0",
+          "minimum_principal_minor_indices": [
+            0
+          ],
+          "negative_principal_minor_count": 0,
+          "principal_minor_count": 3,
+          "psd": true
+        },
+        "xA_minus_B": {
+          "minimum_principal_minor": "-1/100",
+          "minimum_principal_minor_indices": [
+            0,
+            3
+          ],
+          "negative_principal_minor_count": 3,
+          "principal_minor_count": 15,
+          "psd": false
+        }
+      },
+      "dimension": 2,
+      "ground_node": "1/2",
+      "ground_weight_psd": true,
+      "necessary_conditions_only": true,
+      "physical_score": null,
+      "schema": "wilson-f-lane-matrix-moment-exact-v1",
+      "status": "EXACT_FIXED_GROUND_PENCIL_FAIL"
+    },
+    "positive": {
+      "arithmetic": "exact Fraction principal minors; real symmetric only",
+      "certified": false,
+      "constraints": {
+        "A": {
+          "minimum_principal_minor": "206901/400000000",
+          "minimum_principal_minor_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "negative_principal_minor_count": 0,
+          "principal_minor_count": 15,
+          "psd": true
+        },
+        "B": {
+          "minimum_principal_minor": "206901/40000000000",
+          "minimum_principal_minor_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "negative_principal_minor_count": 0,
+          "principal_minor_count": 15,
+          "psd": true
+        },
+        "N0": {
+          "minimum_principal_minor": "9/10",
+          "minimum_principal_minor_indices": [
+            1
+          ],
+          "negative_principal_minor_count": 0,
+          "principal_minor_count": 3,
+          "psd": true
+        },
+        "xA_minus_B": {
+          "minimum_principal_minor": "16758981/1000000000000",
+          "minimum_principal_minor_indices": [
+            0,
+            1,
+            2,
+            3
+          ],
+          "negative_principal_minor_count": 0,
+          "principal_minor_count": 15,
+          "psd": true
+        }
+      },
+      "dimension": 2,
+      "ground_node": "4/5",
+      "ground_weight_psd": true,
+      "necessary_conditions_only": true,
+      "physical_score": null,
+      "schema": "wilson-f-lane-matrix-moment-exact-v1",
+      "status": "EXACT_NECESSARY_FIXED_GROUND_PENCIL_PASS"
+    }
+  },
+  "limitations": [
+    "The fixtures are deterministic synthetic positive spectral measures.",
+    "The fixed-node PSD checks are necessary, not sufficient, for full matrix moment feasibility.",
+    "The exact rational checker covers real-symmetric fixed candidates only; it does not handle complex matrix intervals.",
+    "No joint matrix interval, covariance, coverage, q/h/x contamination receipt, or real Nt=16/32 matrix input was read.",
+    "The toy log(x_R2/x_R3) is not a physical force estimate or uncertainty interval.",
+    "No production score or gate is changed."
+  ],
+  "negative_control": {
+    "case": "matrix negative control",
+    "constraint_min_eigenvalues": {
+      "A": -0.1,
+      "B": -0.1,
+      "N0": 0.0,
+      "xA_minus_B": -0.12807764064044155
+    },
+    "diagonal_scalar_B_min_eigenvalues": [
+      0.0,
+      0.0
+    ],
+    "diagonal_scalar_statuses": [
+      "NECESSARY_FIXED_GROUND_PENCIL_PASS",
+      "NECESSARY_FIXED_GROUND_PENCIL_PASS"
+    ],
+    "ground_node": 0.5,
+    "moment_min_eigenvalues": [
+      1.0,
+      0.5,
+      0.15,
+      0.125
+    ],
+    "raw_B_min_eigenvalue": -0.08455950435671482,
+    "status": "FIXED_GROUND_PENCIL_FAIL",
+    "subtraction_cannot_repair_negative_B": true
+  },
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "positive_cases": [
+    {
+      "case": "R=2 positive common spectrum",
+      "constraint_min_eigenvalues": {
+        "A": 0.02111906057753639,
+        "B": 0.005081026784195527,
+        "N0": 1.03,
+        "xA_minus_B": 0.00827674675032234
+      },
+      "ground_node": 0.78,
+      "status": "NECESSARY_FIXED_GROUND_PENCIL_PASS"
+    },
+    {
+      "case": "R=3 positive common spectrum",
+      "constraint_min_eigenvalues": {
+        "A": 0.009936794447802929,
+        "B": 0.0014244980063490814,
+        "N0": 0.6607427841790245,
+        "xA_minus_B": 0.004683531467130024
+      },
+      "ground_node": 0.71,
+      "status": "NECESSARY_FIXED_GROUND_PENCIL_PASS"
+    }
+  ],
+  "scenario_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 3,
+    "valid": 3
+  },
+  "schema": "wilson-f-lane-matrix-moment-pilot-report-v1",
+  "status": "SYNTHETIC_MATRIX_MOMENT_DIAGNOSTIC_ONLY",
+  "toy_force": {
+    "diagonal_only_negative_control_value": 0.0,
+    "formula": "log(x_R2/x_R3)",
+    "has_uncertainty_interval": false,
+    "physical_estimate": false,
+    "value": 0.09402894964827639,
+    "x_R2": 0.78,
+    "x_R3": 0.71
+  }
+}
