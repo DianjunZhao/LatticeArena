@@ -1,0 +1,232 @@
+{
+  "alpha_ledger": {
+    "alpha_per_risk_cell": 0.013333333333333334,
+    "alpha_reference_reserved": 0.01,
+    "alpha_risk": 0.04,
+    "alpha_total": 0.05,
+    "reason": "the interval is the hull of all model-specific intervals; when the true rho is a family member, it contains that true-rho interval",
+    "rho_family_adjustment": 0.0,
+    "risk_cells": 3
+  },
+  "cells": [
+    {
+      "alpha_cell": 0.013333333333333334,
+      "cell_id": "risk-cell-A",
+      "exact_finite_family": {
+        "count_values_covered": 65,
+        "coverage": 0.9999999999999998,
+        "guaranteed_lower_bound": 0.9866666666666667,
+        "weighted_median_interval_width": 1.851282919547454
+      },
+      "independent_holdout": {
+        "finite_rho_family": {
+          "abstained": 0,
+          "coverage": 1.0,
+          "covered": 10000,
+          "failed": 0,
+          "planned": 10000,
+          "rho_family": [
+            0.0,
+            0.5,
+            0.9
+          ],
+          "unit": "independent synthetic panel; states within each panel are Markov-dependent",
+          "valid": 10000,
+          "wilson_95": [
+            0.9996160016293234,
+            1.0
+          ]
+        },
+        "wrong_iid_assumption": {
+          "abstained": 0,
+          "coverage": 0.9896,
+          "covered": 9896,
+          "failed": 0,
+          "planned": 10000,
+          "unit": "independent synthetic panel; states within each panel are Markov-dependent",
+          "valid": 10000,
+          "wilson_95": [
+            0.9874151479094373,
+            0.9914088408859962
+          ]
+        }
+      },
+      "rho_true": 0.0,
+      "rho_true_in_frozen_family": true,
+      "theta": -0.2,
+      "wrong_iid_assumption": {
+        "coverage_under_true_markov_law": 0.9897580637853334,
+        "weighted_median_interval_width": 0.6206390842989271
+      }
+    },
+    {
+      "alpha_cell": 0.013333333333333334,
+      "cell_id": "risk-cell-B",
+      "exact_finite_family": {
+        "count_values_covered": 65,
+        "coverage": 1.0000000000000002,
+        "guaranteed_lower_bound": 0.9866666666666667,
+        "weighted_median_interval_width": 1.8570162626462348
+      },
+      "independent_holdout": {
+        "finite_rho_family": {
+          "abstained": 0,
+          "coverage": 1.0,
+          "covered": 10000,
+          "failed": 0,
+          "planned": 10000,
+          "rho_family": [
+            0.0,
+            0.5,
+            0.9
+          ],
+          "unit": "independent synthetic panel; states within each panel are Markov-dependent",
+          "valid": 10000,
+          "wilson_95": [
+            0.9996160016293234,
+            1.0
+          ]
+        },
+        "wrong_iid_assumption": {
+          "abstained": 0,
+          "coverage": 0.8661,
+          "covered": 8661,
+          "failed": 0,
+          "planned": 10000,
+          "unit": "independent synthetic panel; states within each panel are Markov-dependent",
+          "valid": 10000,
+          "wilson_95": [
+            0.8592846629463341,
+            0.8726341734466564
+          ]
+        }
+      },
+      "rho_true": 0.5,
+      "rho_true_in_frozen_family": true,
+      "theta": 0.0,
+      "wrong_iid_assumption": {
+        "coverage_under_true_markov_law": 0.8732412988486632,
+        "weighted_median_interval_width": 0.6238275218494911
+      }
+    },
+    {
+      "alpha_cell": 0.013333333333333334,
+      "cell_id": "risk-cell-C",
+      "exact_finite_family": {
+        "count_values_covered": 65,
+        "coverage": 1.0,
+        "guaranteed_lower_bound": 0.9866666666666667,
+        "weighted_median_interval_width": 1.782202195856886
+      },
+      "independent_holdout": {
+        "finite_rho_family": {
+          "abstained": 0,
+          "coverage": 1.0,
+          "covered": 10000,
+          "failed": 0,
+          "planned": 10000,
+          "rho_family": [
+            0.0,
+            0.5,
+            0.9
+          ],
+          "unit": "independent synthetic panel; states within each panel are Markov-dependent",
+          "valid": 10000,
+          "wilson_95": [
+            0.9996160016293234,
+            1.0
+          ]
+        },
+        "wrong_iid_assumption": {
+          "abstained": 0,
+          "coverage": 0.4167,
+          "covered": 4167,
+          "failed": 0,
+          "planned": 10000,
+          "unit": "independent synthetic panel; states within each panel are Markov-dependent",
+          "valid": 10000,
+          "wilson_95": [
+            0.4070709263881856,
+            0.42639304774036907
+          ]
+        }
+      },
+      "rho_true": 0.9,
+      "rho_true_in_frozen_family": true,
+      "theta": 0.15,
+      "wrong_iid_assumption": {
+        "coverage_under_true_markov_law": 0.4252611229172863,
+        "weighted_median_interval_width": 0.580632335664827
+      }
+    }
+  ],
+  "classification": "SYNTHETIC_FINITE_MARKOV_FAMILY_METHOD_STUDY",
+  "coverage_theorem_scope": {
+    "claim": "for every rho_true in the frozen finite family, family-hull coverage is at least the known-rho equal-tail interval coverage at the same alpha",
+    "continuous_rho_range_guarantee": false,
+    "finite_family_only": true,
+    "rho_true_outside_family": "report coverage as descriptive and set guaranteed_lower_bound=null"
+  },
+  "denominators": {
+    "independent_holdout_panels": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 30000,
+      "valid": 30000
+    },
+    "off_family_sensitivity_cells": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 1,
+      "valid": 1
+    },
+    "rho_models": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 3,
+      "valid": 3
+    },
+    "risk_cells": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 3,
+      "valid": 3
+    },
+    "within_panel_states": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 1920000,
+      "valid": 1920000
+    }
+  },
+  "estimand": "E[L_local-L_candidate] for block losses in [0,1]",
+  "holdout_seed": 20261204,
+  "limits": [
+    "rho_true must be known to belong to the frozen finite set for the coverage claim",
+    "stationary two-state Markov law and binary bounded loss are synthetic assumptions",
+    "float64 DP/inversion is not outward-rounded",
+    "this does not calibrate v1 nonlinear amplitude/q risk or physical dependence",
+    "no PP/A4P, validation, confirmation, or sealed data were read"
+  ],
+  "n_blocks_per_panel": 64,
+  "off_family_sensitivity": {
+    "guaranteed_lower_bound": null,
+    "interpretation": "off-family coverage is displayed only as a sensitivity value; the finite-family theorem does not apply",
+    "observed_exact_law_coverage": 1.0000000000000002,
+    "rho_true": 0.7,
+    "rho_true_in_family": false,
+    "theta": 0.0
+  },
+  "physical_score": null,
+  "rho_family": [
+    0.0,
+    0.5,
+    0.9
+  ],
+  "schema": "pion-bounded-block-risk-markov-rho-family-v1",
+  "source_hashes": {
+    "tasks/pion_projection/robust_score_markov.py": "d588b9d173c170f23293f2349c57774febb2d75713ef0225338dfddbed299300",
+    "tasks/pion_projection/robust_score_markov_family_diagnostic.py": "4719765b85f6273587b604697d3c94c78885e9e10ee91ad5114c9649331d5623",
+    "tests/test_pion_robust_score_markov.py": "50d3b7676e332b9d6da62a701d0972fa52c4e9a2396c9473275b6b35eb24f8e5"
+  }
+}

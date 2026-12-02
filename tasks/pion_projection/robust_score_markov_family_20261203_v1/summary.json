@@ -1,0 +1,78 @@
+{
+  "alpha_per_risk_cell": 0.013333333333333334,
+  "classification": "SYNTHETIC_FINITE_MARKOV_FAMILY_METHOD_STUDY",
+  "coverage_by_rho": [
+    {
+      "coverage": 0.9999999999999998,
+      "family_width": 1.851282919547454,
+      "iid_width": 0.6206390842989271,
+      "lower_bound": 0.9866666666666667,
+      "rho_true": 0.0,
+      "wrong_iid_coverage": 0.9897580637853334
+    },
+    {
+      "coverage": 1.0000000000000002,
+      "family_width": 1.8570162626462348,
+      "iid_width": 0.6238275218494911,
+      "lower_bound": 0.9866666666666667,
+      "rho_true": 0.5,
+      "wrong_iid_coverage": 0.8732412988486632
+    },
+    {
+      "coverage": 1.0,
+      "family_width": 1.782202195856886,
+      "iid_width": 0.580632335664827,
+      "lower_bound": 0.9866666666666667,
+      "rho_true": 0.9,
+      "wrong_iid_coverage": 0.4252611229172863
+    }
+  ],
+  "denominators": {
+    "independent_holdout_panels": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 30000,
+      "valid": 30000
+    },
+    "off_family_sensitivity_cells": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 1,
+      "valid": 1
+    },
+    "rho_models": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 3,
+      "valid": 3
+    },
+    "risk_cells": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 3,
+      "valid": 3
+    },
+    "within_panel_states": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 1920000,
+      "valid": 1920000
+    }
+  },
+  "note": "conditional method result only; not a physical dependence calibration",
+  "off_family_sensitivity": {
+    "guaranteed_lower_bound": null,
+    "interpretation": "off-family coverage is displayed only as a sensitivity value; the finite-family theorem does not apply",
+    "observed_exact_law_coverage": 1.0000000000000002,
+    "rho_true": 0.7,
+    "rho_true_in_family": false,
+    "theta": 0.0
+  },
+  "physical_score": null,
+  "rho_family": [
+    0.0,
+    0.5,
+    0.9
+  ],
+  "schema": "pion-bounded-block-risk-markov-rho-family-v1"
+}

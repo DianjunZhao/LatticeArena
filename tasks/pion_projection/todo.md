@@ -1874,3 +1874,18 @@ Independent holdout panels were generated only after fixing the interval rule an
 Regression: `python -m pytest -q tests/test_pion_*.py --tb=short` **447 passed in 10.97 s**. Source and artifact hashes are recorded in the report; no raw correlator, PP/A4P, gauge, propagator, validation or sealed bytes were read. **Boundary:** `rho` is known, the losses are binary and the arithmetic is float64 without outward rounding. This does not calibrate v1's nonlinear amplitude/`q` risk, estimate or bound the actual trajectory persistence, prove independent blocks, or provide physical coverage.
 
 **Next:** first encode the candidate `q(t;f)`/amplitude pipeline into block-level bounded losses from an open, immutable PP/A4P snapshot while retaining every failed fit in its denominator; do not reuse risk draws supplied by an external producer. Then compare this secondary estimand and v1 score on independent calibration/score splits under an independently justified dependence bound (or a frozen finite-state model family), including rho-misspecification and signed/near-zero-overlap controls. For continuous joint reference-shape boxes, use outward interval bounds or subdivision with every unresolved child retained. Until source interpretation, joint coverage, dependence and reviewer receipts are real and bound to bytes, keep `physical_score=null`, task `NOT_READY/UNCERTIFIED`, and sealed inputs closed.
+
+
+### 2026-12-03 bounded block-risk: 冻结有限 rho-family 的 robust interval
+
+在已知 rho 的 exact two-state Markov 校准之后，新增 finite-family method robust_score_markov.py 中的 markov_mean_interval_over_rho_family / exact_family_coverage / holdout_family_coverage，runner robust_score_markov_family_diagnostic.py，测试 tests/test_pion_robust_score_markov.py 和报告 robust_score_markov_family_20261203_v1/。冻结集合为 rho ∈ {0, 0.5, 0.9}，仍是次级 estimand E[L_local-L_candidate]，没有修改 v1 evaluator 或 score。
+
+对每个观测的 +1 状态计数 K，在集合内每个 rho 下反演同 alpha 的 exact-law equal-tail interval，输出这些区间的 hull。若真实 rho 属于预声明有限集合，hull 必包含真实 rho 那一条区间，因此其覆盖至少是已知真 rho 方法的覆盖，无需再将 alpha 除以 rho 候选数；每个三项 risk cell 仍分配 alpha_risk/3=0.0133333，reference-family 预留 0.01 不变。该证明只适用于有限集合成员，不能推出任意连续 rho ∈ [0,0.9] 的 coverage。
+
+图中左栏给 exact family-hull coverage、iid 错设覆盖及独立 holdout 的 Wilson 95% 区间；中栏显示 family hull 的宽度代价；右栏说明“真 rho 属于冻结集合”是定理适用条件，并标出 rho=0.7 集合外案例只有 descriptive coverage、guaranteed lower bound=null。三条 family-member chain 的 exact coverage 均为 1.00000，nominal lower bound 为 0.98667；错用 iid interval 时分别为 0.98976、0.87324、0.42526。family 加权中位宽分别 1.8513、1.8570、1.7822；iid 宽度分别 0.6206、0.6238、0.5806。集合外 rho=0.7、theta=0 的 exact-law observed coverage 也是 1.0，但代码刻意不给 coverage guarantee。独立 holdout 为每个 family-member cell 10,000 panels、每 panel 64 states；总分母 risk cells 3/3/0/0、rho models 3/3/0/0、holdout panels 30000/30000/0/0、panel states 1920000/1920000/0/0、off-family sensitivity 1/1/0/0。全是 synthetic model evidence，不是物理链依赖校准。
+
+图文和协议的 source hashes 3/3、artifact hashes 4/4 复核一致。定向 Markov 测试 25 passed，py_compile 和 git diff --check 通过。所有输出仍 physical_score=null。
+
+![Pion bounded block-risk finite-rho-family coverage and width](robust_score_markov_family_20261203_v1/finite_rho_family_coverage.png)
+
+**后续执行要求：**若继续采用有限-family合同，需由独立 dependence receipt 预先证明/约定实际 Markov persistence 只能属于该有限集合，并对 rho 候选集合选取方式做候选盲审阅；不能从数据挑出“最有利 rho”后仍声称上述覆盖。若物理链允许连续 rho，则转做连续范围的解析包络或带证明的网格余项，不得把 off-grid 0.7 的观察覆盖当成保证。下一步仍应从 open immutable PP/A4P snapshot 重算每块 q(t;f)/amplitude bounded loss，保留全部拟合失败，并联合检验 rho family misspecification、signed/near-zero overlap 和独立 calibration/score split。该有限-family toy 不校准 v1 非线性风险、独立 block、真实 dependence 或 PP/A4P joint coverage；生产 gate 保持 NOT_READY/UNCERTIFIED，sealed inputs closed。

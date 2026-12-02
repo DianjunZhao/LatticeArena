@@ -126,6 +126,92 @@ def _interval_table(n: int, rho: float, alpha: float) -> tuple[tuple[float, floa
     )
 
 
+def _validated_rho_family(rho_family: object) -> tuple[float, ...]:
+    if isinstance(rho_family, (str, bytes)):
+        raise ValueError("rho_family must be a nonempty finite sequence")
+    try:
+        raw = tuple(rho_family)  # type: ignore[arg-type]
+    except TypeError as exc:
+        raise ValueError("rho_family must be a nonempty finite sequence") from exc
+    if not raw:
+        raise ValueError("rho_family must be a nonempty finite sequence")
+    values = []
+    for value in raw:
+        _, _, rho_value = _parameters(2, 0.0, value)
+        values.append(rho_value)
+    if len(set(values)) != len(values):
+        raise ValueError("rho_family values must be unique")
+    return tuple(sorted(values))
+
+
+@lru_cache(maxsize=32)
+def _rho_family_interval_table(
+    n: int, rho_family: tuple[float, ...], alpha: float,
+) -> tuple[tuple[float, float], ...]:
+    tables = [_interval_table(n, rho, alpha) for rho in rho_family]
+    return tuple(
+        (min(table[k][0] for table in tables), max(table[k][1] for table in tables))
+        for k in range(n + 1)
+    )
+
+
+def markov_mean_interval_over_rho_family(
+    positive_count: int,
+    n: int,
+    rho_family: object,
+    *,
+    alpha: float,
+) -> tuple[float, float]:
+    """Return the hull of exact-law intervals over a frozen finite rho family.
+
+    If the true persistence belongs to ``rho_family``, the hull contains the
+    interval constructed with that true rho for every observed count. Its
+    coverage is therefore at least the known-rho procedure's coverage without
+    dividing alpha by the number of rho values. This is not a guarantee for a
+    continuous interval or a true rho outside the declared finite family.
+    """
+    n_value, _, _ = _parameters(n, 0.0, 0.0)
+    if isinstance(positive_count, (bool, np.bool_)) or not isinstance(
+        positive_count, (int, np.integer)
+    ) or not 0 <= int(positive_count) <= n_value:
+        raise ValueError("positive_count must be an integer in [0, n]")
+    rhos = _validated_rho_family(rho_family)
+    if isinstance(alpha, (bool, np.bool_)) or not isinstance(alpha, (int, float, np.number)):
+        raise ValueError("alpha must be a finite probability in (0, 1)")
+    alpha_value = float(alpha)
+    if not np.isfinite(alpha_value) or not 0.0 < alpha_value < 1.0:
+        raise ValueError("alpha must be a finite probability in (0, 1)")
+    return _rho_family_interval_table(n_value, rhos, alpha_value)[int(positive_count)]
+
+
+def exact_family_coverage(
+    n: int,
+    theta: float,
+    rho_true: float,
+    rho_family: object,
+    *,
+    alpha: float,
+) -> dict[str, Any]:
+    """Compute exact count-law coverage and state whether membership holds."""
+    n_value, mean, true_rho = _parameters(n, theta, rho_true)
+    family = _validated_rho_family(rho_family)
+    truth = markov_positive_count_distribution(n_value, mean, true_rho)
+    intervals = _rho_family_interval_table(n_value, family, float(alpha))
+    covered = np.asarray([
+        lo - 2e-10 <= mean <= hi + 2e-10 for lo, hi in intervals
+    ])
+    member = true_rho in family
+    return {
+        "coverage": float(truth[covered].sum()),
+        "covered_count_values": int(covered.sum()),
+        "possible_count_values": n_value + 1,
+        "probability_mass": float(truth.sum()),
+        "rho_true_in_declared_family": member,
+        "guaranteed_lower_bound": 1.0 - float(alpha) if member else None,
+        "intervals": [list(pair) for pair in intervals],
+    }
+
+
 def exact_coverage(
     n: int, theta: float, rho_true: float, rho_assumed: float, *, alpha: float,
 ) -> dict[str, Any]:
@@ -207,5 +293,34 @@ def holdout_coverage(
         "failed": 0, "abstained": 0, "covered": successes,
         "coverage": successes / int(values.shape[0]),
         "wilson_95": _wilson_interval(successes, int(values.shape[0])),
+        "unit": "independent synthetic panel; states within each panel are Markov-dependent",
+    }
+
+
+def holdout_family_coverage(
+    *, panels: np.ndarray, theta: float, rho_family: object, alpha: float,
+) -> dict[str, Any]:
+    """Check a frozen finite-rho-family interval on independent panels."""
+    values = np.asarray(panels)
+    if values.ndim != 2 or values.shape[1] < 2 or values.dtype.kind not in "iu":
+        raise ValueError("panels must be a 2D integer array of -1/+1 states")
+    if not np.all((values == -1) | (values == 1)):
+        raise ValueError("panels must contain only -1 and +1")
+    if not np.isfinite(theta) or not -1.0 <= float(theta) <= 1.0:
+        raise ValueError("theta must be in [-1, 1]")
+    family = _validated_rho_family(rho_family)
+    counts = np.sum(values > 0, axis=1)
+    intervals = _rho_family_interval_table(values.shape[1], family, float(alpha))
+    covered = np.asarray([
+        intervals[int(k)][0] - 2e-10 <= float(theta) <= intervals[int(k)][1] + 2e-10
+        for k in counts
+    ])
+    successes = int(covered.sum())
+    return {
+        "planned": int(values.shape[0]), "valid": int(values.shape[0]),
+        "failed": 0, "abstained": 0, "covered": successes,
+        "coverage": successes / int(values.shape[0]),
+        "wilson_95": _wilson_interval(successes, int(values.shape[0])),
+        "rho_family": list(family),
         "unit": "independent synthetic panel; states within each panel are Markov-dependent",
     }
