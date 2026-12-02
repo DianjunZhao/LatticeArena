@@ -583,11 +583,14 @@ source intake is still `abstained`; it must not increase a measurement,
 independent-block, or calibration sample count.
 
 The Wilson literature cross-check in this update makes the need concrete:
-three candidate families are named by the historical records, while the
-Kilcup producer paper reports 221 configurations and two later NERSC consumers
-report 220. Those counts do not establish whether one consumer omitted a
-configuration, whether the reads are subsets, or whether their chains are
-identical. Similarly, Pion and Optimize catalog screens identify nearby
+three candidate families are named by historical records with compatible
+action/geometry metadata, while the Kilcup producer paper reports 221
+configurations and two later NERSC consumers report 220. A separate Bielefeld
+paper reports 500 quenched `16^3×32, beta=6.0` configurations but does not state
+the gauge action in the inspected text, so it remains an action-unresolved
+lead. The counts do not establish whether a NERSC consumer omitted a
+configuration, whether the reads are subsets, or whether the candidate chains
+are identical. Similarly, Pion and Optimize catalog screens identify nearby
 geometries and actions but do not create their required correlator, anchor, or
 paired-solver inputs.
 

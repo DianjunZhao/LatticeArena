@@ -1729,7 +1729,7 @@ C lane 新增 moment 一致性守门：若输入违反 `mean(f²)>=mean(f)^2`，
 
 与上一节的 Kogut/149-config 条目相比，这是**第二个历史来源线索**，不能先验合并为同一 ensemble 或独立 ensemble。`OSU-Q60a` 的 80/100-config 论文可能描述同一存档数据集的不同读取子集，但现无逐配置 ID、trajectory/update 数、archive manifest 或 checksum，故连首批 80 是否逐字节包含于首批 100 也没有在本任务中验证。不能从名称、样本数或论文重复引用推断逐配置配对。
 
-历史 archive endpoint 是论文里的 `http://qcd.nersc.gov/`；本机当前无法解析该旧主机，且本轮没有获得公开 mirror、raw file URL、checksum 或边界条件 receipt。因此候选清单更新为：`geometry-compatible Nt32 candidate families=3 (Kogut/149; OSU-Q60a/80-or-100; Kilcup producer/221, with later 220-config uses; cross-family identity unresolved); geometry-confounded Nt32=1 (32^4); exact JLDG Nt32 records=61, all action/flavor-incompatible; current-host verified raw packages=0; per-file periodic-boundary receipts=0`。这些是文献/目录记录，不是独立 ensemble 数或生产样本数；不得把不同论文的 80/100/149/220/221 相加作 `N_cfg`。
+历史 archive endpoint 是论文里的 `http://qcd.nersc.gov/`；本机当前无法解析该旧主机，且本轮没有获得公开 mirror、raw file URL、checksum 或边界条件 receipt。因此候选清单更新为：`explicitly compatible Nt32 candidate families=3 (Kogut/149; OSU-Q60a/80-or-100; Kilcup producer/221, with later 220-config uses; cross-family identity unresolved); additional Nt32 metadata lead=1 (Bielefeld/500, gauge action unspecified); geometry-confounded Nt32=1 (32^4); exact JLDG Nt32 records=61, all action/flavor-incompatible; current-host verified raw packages=0; per-file periodic-boundary receipts=0`。这些是文献/目录记录，不是独立 ensemble 数或生产样本数；不得把不同论文的 80/100/149/220/221/500 相加作 `N_cfg`。
 
 文本诊断：
 
@@ -2243,3 +2243,23 @@ hep-lat/0110115 -> another NERSC 220-config measurement at the same nominal geom
 ```
 
 后续执行者可将 `hep-lat/0103029 -> ref. [22] -> hep-lat/9609006` 与 `OSU-Q60a` archive label 作为同一性核查顺序；只有拿到现存可审 manifest/IDs 时才能确认包含关系。文献中的 HYP 或 APE 不能未经 operator-level 映射替代本合同的 spatial-stout kernel。若没有公开且授权可得的 raw package，就停止这一支的重复文献搜索并保留 identity unresolved；不下载 gated archive、不联系作者、不改 production denominator。
+
+### 2026-12-02 Bielefeld 500-config Nt32 论文线索：gauge action 未报告
+
+[Best et al., hep-lat/9710037](https://arxiv.org/abs/hep-lat/9710037) 报告其在 `16^3×32, β=6.0` 上生成了 500 个 quenched gauge configurations，并用 Wilson fermions 计算 π/ρ 结构函数矩阵元；致谢称数值计算运行于 Bielefeld 的 Quadrics parallel computers。该几何、β 和 quenched 元数据使它成为额外的 F `N_t=32` producer lead，但正文没有明确说明 **gauge action**、边界条件、配置输出格式、trajectory/update 间隔或存档 URL。Wilson fermions 是 valence fermion action 的描述，不能代替 gauge-action 字段，也不能据 `β=6.0` 静默假定 Wilson plaquette。
+
+因此把它记录为 `additional Nt32 metadata lead=1, gauge action unresolved`，不并入上文三个 action/geometry-compatible candidate families；其 500 是发表的生成数量，不证明当下存在可取 raw files、500 个可用配置或独立链。该论文的 π/ρ matrix elements 也不是当前 F 所需的 static Wilson-loop `3×3 C_ij`、共同正谱或污染界。
+
+文字诊断：
+
+```text
+hep-lat/9710037 -> generated 500 quenched configurations / 16^3x32 / beta=6.0
+  -> Wilson fermions named for valence calculations; gauge action not stated in inspected text
+  -> Bielefeld Quadrics acknowledgement; no archive URL, ordered IDs, update spacing,
+     BC receipt, checksums, or raw gauge bytes located in this paper
+  -> possible Nt32 producer lead, but action/identity/availability unresolved
+  -> do not merge with Kilcup/OSU-Q60a or treat 500 as N_cfg
+  -> no static-loop matrices or F contamination receipts; source gate and denominator unchanged
+```
+
+**下一执行者：**只追踪这篇报告的后续/同组 publication 是否明确绑定 gauge action、configuration sequence 或公开 archive；需逐条核对引用中的 producer 和数据来源，不从“Wilson fermions”推导 Wilson gauge action，也不把 500 与 220/221 或 80/100 合并。若没有明确 source ID/manifest 和获准 raw package，保留为 action-unresolved metadata lead 并结束该支搜索；F 仍 `GROUND_STATE_FORCE_UNCERTIFIED`，C/F=`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
