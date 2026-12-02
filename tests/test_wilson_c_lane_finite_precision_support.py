@@ -1,15 +1,41 @@
 import math
 
+import numpy as np
 import pytest
 
 from tasks.wilson_loop.c_lane_finite_precision_support import (
     CORNER_LENGTHS,
+    canonical_mean_enclosure,
+    dyadic_mean_enclosures,
     factor_polar_su3_distance,
     rectangle_canonical_transfer_bound,
     rectangle_path_error_bound,
     signed_log_shift_bound,
     transfer_mean_box_to_canonical,
 )
+
+
+def test_exact_dyadic_mean_enclosure_catches_numpy_positive_cancellation_artifact():
+    values = np.asarray([0.5, -(2.0**-55), -0.5, 2.0**-55], dtype=np.float64)
+    assert values.mean() == 2.0**-57
+    lower, upper = dyadic_mean_enclosures(values, np.arange(values.size)[None, :])
+    assert lower.tolist() == [0.0]
+    assert upper.tolist() == [0.0]
+    assert canonical_mean_enclosure(lower[0], upper[0], 0.0) == (0.0, 0.0)
+
+
+def test_exact_dyadic_mean_enclosure_retains_small_positive_cancellation_residual():
+    values = np.asarray([0.5, 2.0**-55, -0.5], dtype=np.float64)
+    assert values.mean() == 0.0
+    lower, upper = dyadic_mean_enclosures(values, np.arange(values.size)[None, :])
+    assert 0.0 < lower[0] <= upper[0]
+
+
+def test_canonical_mean_interval_classifies_positive_negative_and_ambiguous_bounds():
+    assert canonical_mean_enclosure(0.25, 0.25, 0.01)[0] > 0.0
+    assert canonical_mean_enclosure(-0.25, -0.25, 0.01)[1] < 0.0
+    lower, upper = canonical_mean_enclosure(0.005, 0.02, 0.01)
+    assert lower < 0.0 < upper
 
 
 def test_exact_su3_factor_bound_has_zero_path_expansion():

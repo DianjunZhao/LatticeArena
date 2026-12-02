@@ -12,7 +12,7 @@ PR #6 当前 checkout 最新全仓 CPU suite 为 **613 passed in 82.89 s**，包
 
 停止同一 synthetic generator/holdout 上的 block-length、bootstrap 次数或 seed 扫描。下一步只在有 owner/reviewer 审核和授权的 calibration source package 到位后接线；完整 source hashes 只能证明字节身份，不能替代 coverage、污染或物理解释收据。
 
-1. **C：有限-$T$ Creutz。**保持单独主点 `stout_rho0.1_n5, R=2, T=5`，按当前 map `chi=-log(W(3,6) W(2,5)/(W(3,5) W(2,6)))` 组合四个同配置 loop means；source 包绑定 manifest、loop NPZ 与 summary，明确同一 calibration split、configuration/trajectory IDs、kernel/R/T 轴、action、geometry、边界、loop normalization 和 hash。生产 snapshot wrapper 强制 canonical summary v3，并在同一 immutable snapshot 读取 manifest、loop NPZ、loop map、review receipt 与 summary；v2 只保留在 legacy diagnostic reader，不可由生产 wrapper 接受。v3 还须给逐因子 Gram/行列式相位界、polar-to-canonical stout 映射误差、四 corner loop arithmetic error 与 analysis/quantile arithmetic envelope，由读入器传播至四均值 box、正值检查、paired block-bootstrap endpoints 和 hull。细节、数据流图式与限制见 [`c_lane_canonical_transfer_reader_20261202_v1/README.md`](c_lane_canonical_transfer_reader_20261202_v1/README.md)。该 reader 只验证声明、绑定和算术传播，不证明 uniform bound/reviewer independence，也不认证 interval coverage。推断门保持两 lane family `alpha_C=0.025`、paired circular block bootstrap `L={2,5,10}`、每长度 10,000 draws、invalid fraction `<=1%`、hull half-width `<=0.02`；还必须另交独立 Markov gap/TV 或已证明 finite-dependence envelope、coverage receipt 与 C map/sign reviewer。缺任一项就保留 C-lane `ABSTAIN`。
+1. **C：有限-$T$ Creutz。**保持单独主点 `stout_rho0.1_n5, R=2, T=5`，按当前 map `chi=-log(W(3,6) W(2,5)/(W(3,5) W(2,6)))` 组合四个同配置 loop means；source 包绑定 manifest、loop NPZ 与 summary，明确同一 calibration split、configuration/trajectory IDs、kernel/R/T 轴、action、geometry、边界、loop normalization 和 hash。生产 snapshot wrapper 强制 canonical summary v4，并在同一 immutable snapshot 读取 manifest、loop NPZ、loop map、review receipt 与 summary；v2 只保留在 legacy diagnostic reader，不可由生产 wrapper 接受。v4 还须给逐因子 Gram/行列式相位界、polar-to-canonical stout 映射误差、四 corner loop arithmetic error、exact-dyadic mean enclosure 与 analysis/quantile arithmetic envelope，由读入器传播至四均值 box、符号分类、paired block-bootstrap endpoints 和 hull。细节、数据流图式与限制见 [`c_lane_canonical_transfer_reader_20261202_v1/README.md`](c_lane_canonical_transfer_reader_20261202_v1/README.md)。该 reader 只验证声明、绑定和算术传播，不证明 uniform bound/reviewer independence，也不认证 interval coverage。推断门保持两 lane family `alpha_C=0.025`、paired circular block bootstrap `L={2,5,10}`、每长度 10,000 draws、invalid fraction `<=1%`、hull half-width `<=0.02`；planned draw 无效时按 lower=`-inf`/upper=`+inf` 保留完整分母，任何 mean-sign ambiguous 则 abstain。还必须另交独立 Markov gap/TV 或已证明 finite-dependence envelope、coverage receipt 与 C map/sign reviewer。缺任一项就保留 C-lane `ABSTAIN`。
 2. **F：绝对基态离散静态力。**主 estimand 是 `R_mid=2.5` 的 spatial-stout ground-state force，单位按合同记为 `a_s*a_t*F`；`stout-minus-identity` 只保留为共用谱下的 finite-time contamination 一致性诊断，不作为主估计量，也不从主力值中扣除 identity。最小原始输入为同一 paired calibration configurations 上 `R={2,3}`、三个 bare operator `identity / APE(alpha=0.4,n=5) / spatial stout(rho=0.10,n=5)` 的完整 `3x3` cross-correlator matrices；分别提供 `N_t=16` 与 matched `N_t=32` manifest/bytes、`t=1..7`、矩阵指标顺序、trajectory/config IDs、action/geometry/boundary 和 operator/link provenance。当前版本化 raw-matrix reader 只做 schema 检查与 GEVP projection；它没有输出经校准的 kernel-indexed `q` upper bound，也没有 physical F evaluator。下一位应先让 joint fit 从同一 snapshot 读出各 bare operator 的 ground/excited overlap，再单独形成 `q`、matched-`N_t=32` thermal `h`、mixed `x` 与 spectral-model bounds；不能把 GEVP 的单一投影态复制成三个 operator 的 q 证据。
 3. **F force-level 门。**同一 chain 上提供 force interval 与正 reference-force 的 paired draws、reference fit、完整 planned fit/window/family 分母；`q/h/x/model` 四项须给 simultaneous envelopes，并通过四个 stout corners 传播到 `a_s*a_t*F`；八角只用于 stout-minus-identity 对照诊断。固定系统项上限为 `1.5%/1.5%/1.0%/1.0%`、系统合计 `<=5%`、统计 half-width `<=5%`、线性合计 `<=10%`，且 reference-force simultaneous lower bound `>0`；统计/系统 family allocation 按 `evidence_adapter.py` 合同收据，不得将同源误差按独立项平方和缩小。
 
@@ -20,11 +20,11 @@ PR #6 当前 checkout 最新全仓 CPU suite 为 **613 passed in 82.89 s**，包
 
 ### 2026-12-02 C-lane canonical-transfer reader 接线（合成 CPU 测试）
 
-把原先只存在于支持界 helper 的有限精度传播接入 production snapshot wrapper：canonical 模式严格要求完整 C source map、同 snapshot 的 `loop_map` 和 `review_receipt`、summary v3，以及绑定 captured manifest/measurement/map/review bytes、kernel ID 和当前 reader/analyzer SHA-256 的有限精度声明。四个 loop 均值各自得到 `eta_c`；对正值盒使用 Creutz 符号的单调性，逐 draw 形成保守下/上端，再对每个 block length 求相应端点分位数并取外包 hull。reader 同时检查观测值落在 SU(3) normalized-trace support 扩展 `[-1/2-eta_c, 1+eta_c]` 内；正均值不满足则 abstain。legacy transaction bridge 仍使用 v2 只诊断 reader，production wrapper 不接受该 schema。
+把原先只存在于支持界 helper 的有限精度传播接入 production snapshot wrapper：canonical 模式严格要求完整 C source map、同 snapshot 的 `loop_map` 和 `review_receipt`、summary v4，以及绑定 captured manifest/measurement/map/review bytes、kernel ID 和当前 reader/analyzer SHA-256 的有限精度声明。四个 loop 均值各自得到 `eta_c`；对 exact-dyadic outward mean box 使用 Creutz 符号的单调性，逐 draw 形成保守下/上端，再对每个 block length 求 worst-completion 线性分位数并取外包 hull。reader 同时检查观测值落在 SU(3) normalized-trace support 扩展 `[-1/2-eta_c, 1+eta_c]` 内；definite-invalid 保留计数、跨零 ambiguous 拒绝，不能让 `numpy.mean` 的消去误差决定 log-valid mask。legacy transaction bridge 仍使用 v2 只诊断 reader，production wrapper 不接受该 schema。
 
 ```mermaid
 flowchart LR
-  A[同一 snapshot: manifest / loop NPZ / loop map / review receipt / v3 summary] --> B[核对完整 source hashes、split、kernel、R/T 轴与 Creutz map]
+  A[同一 snapshot: manifest / loop NPZ / loop map / review receipt / v4 summary] --> B[核对完整 source hashes、split、kernel、R/T 轴与 Creutz map]
   B --> C[uniform factor + loop arithmetic receipts]
   C --> D[逐角传播 eta_c 并检查 SU(3) support]
   D --> E[四个 paired means 的正值盒]
@@ -2188,8 +2188,6 @@ CCS 的[当前数据库索引](https://www2.ccs.tsukuba.ac.jp/ccs/databases/inde
 文字流程：`Zenodo qcdML records -> ens_001: 8^3x16, beta6; ens_004_selected: ML-selected 16^3x32, beta6 -> C target Nt16 four-loop package absent; F target Nt16/32 matched matrices and IDs absent -> C exact-source intake=1/0/0/1; F matched-pair intake=1/0/0/1 -> no measurement denominator change`。metadata lead screen=`2/2/0/0`。本轮只读记录页/API metadata，没有下载 22.6-GB 或 755-MB payload，也没有增加 raw `C_ij`、loop mean、MBB、coverage 或 force evidence。
 
 下一位执行者不应为这次 catalog search 下载两个 archive。若未来要将 `ens_004_selected` 用作 Nt32 code-development fixture，需先有具体可复核问题；并且必须按 selected subset 处理，不声称它是有序/代表性 Markov chain。进入 F primary 前仍要取得匹配空间体积、action/source identity 的 Nt16/32 arm、完整 `3×3 C_ij`、q/h/x 污染界、正 reference-force simultaneous lower bound 和已冻结误差预算。C lane 继续 finite-T Creutz，F lane 继续 ground-state absolute static force；状态保持 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
-
-
 ### 2026-12-02 SESAM/TχL 论文中的 quenched `16^4, beta=6.0` 计数核对
 
 核对了 SESAM/TχL 原始论文 [arXiv:hep-lat/0102002](https://arxiv.org/abs/hep-lat/0102002) 的 Table I 与采样说明。直接支持的 quenched 元数据是 `L_sigma=16`、`beta=6.0`、`n_meas=320`、每 `10` 条 trajectory 测一次，表列拓扑荷 `tau_int=35`（该文说明表中无误差的 `tau_int` 是 lower estimate）。正文明确这行对应 `16^4` quenched reference；同一段中的 `4,000–5,000` 是 `beta=5.6` dynamical ensembles 每个 κ 的热化 HMC trajectory 数，不是此 `beta=6.0` quenched 样本数。这里的 `tau_int` 是拓扑荷诊断，不是本任务 Wilson-loop/Creutz estimator 的自相关或 block 独立性收据。
@@ -2199,3 +2197,27 @@ CCS 的[当前数据库索引](https://www2.ccs.tsukuba.ac.jp/ccs/databases/inde
 文字诊断：`primary paper Table I -> quenched 16^4 beta6: 320 Q measurements / stride 10 / tau_int lower estimate 35 -> 4000-5000 belongs to beta5.6 dynamical kappa runs -> exact C geometry candidate, but no raw links or target loop bytes -> C raw-source intake=1/0/0/1; F matched-pair intake=1/0/0/1 -> no measurement denominator change`。此处 metadata lead screen=`1/1/0/0`；不得把 320 当作 320 个独立 macroblocks 或 Wilson loops。
 
 若后续找到这组历史 links，先核许可与 source identity，取得 ordered trajectory/configuration IDs、manifest/checksums、action/BC/gauge-group/normalization，并检查它与论文 Table I 的 `320` 项是否一一对应；随后从原 links 重算合同规定四角 loops，再用每配置 paired Creutz quantities 做依赖诊断、MBB/coverage 与 precision 校准。缺任一项就记具体失败字段并 abstain；不从论文表格反推出原始 loops。对 F 还须另找同 spatial volume、action、β 与来源合同一致的 `N_t=32` arm，并独立完成联合谱及污染/误差预算。当前 C/F 仍 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+### 2026-12-02 C-lane v4：精确均值正值分类与 planned-draw 最坏补全
+
+审查 v3 读入顺序时发现一个会改变 log-valid mask 的数值漏洞：先用 NumPy binary64 mean 与 `mean-eta>0` 分类，再将 scalar `analysis_arithmetic_error_upper` 加到最终 log 区间，并不能证明均值的真实符号。合成反例直接复现：`[0.5,-2^-55,-0.5,2^-55]` 的 stored-dyadic 精确均值为 0，而 `numpy.mean` 返回 `2^-57>0`；相反 `[0.5,2^-55,-0.5]` 的精确均值为正，`numpy.mean` 返回 0。旧逻辑分别可能把未定义的 log 当有效、把可表示正均值误当失败。
+
+现已加入 exact-dyadic enclosure：把每个 binary64 sample 写成共同二次幂分母下的整数单位，按同一 bootstrap index row 精确整数求和，再向外舍入精确均值端点；用精确有理运算按 `eta_c` 扩成 canonical interval。所有 `lo_c>0` 才为 definite-valid；任一 `hi_c<=0` 为 definite-invalid；其余为 sign-ambiguous。任何 point 或 draw 处于 ambiguous 都 fail closed。对于其余 invalid/failed slots，v4 线性 quantile 继续使用全部计划 `B` 个位置：lower 端以 `-inf` 补无效值，upper 端以 `+inf` 补，无效比例 `<=1%`、`alpha_C=.025`、block-length hull 和 half-width `.02` 门限未变。线性插值对 binary64 rank 取值后用精确有理权重计算，再向外转回 binary64。v4 receipt SHA 绑定均值包含、sign policy 与 quantile-completion policy；v4 summary 另外记录 `definite_invalid_draws` 与 `ambiguous_draws`，当前 reader 复核同 snapshot 的全部字段。
+
+图文诊断（路径为左到右；仅方法/合成 CPU，不是物理样本）：
+
+```text
+captured binary64 loop samples + same MBB indices
+  -> exact dyadic integer sum / exact n
+  -> outward raw-mean interval
+  -> expand by source-bound eta_c
+  -> all lower > 0: definite-valid; any upper <= 0: definite-invalid;
+     otherwise: ambiguous -> abstain
+  -> same paired signed-log bounds per definite-valid draw
+  -> retain planned B; invalid lower=-inf / upper=+inf
+  -> outward linear quantiles at L=2,5,10 -> hull -> 1% / .02 gates
+  -> snapshot summary mismatch or missing source/review receipt -> abstain
+```
+
+v4 production reader/summary/finite-precision receipt 只完成软件合同层升级。`66 passed` 覆盖精确零、浮点零但精确正、正/负/跨零 mean box、误差盒所有顶点、invalid slots 的计划分母插值、canonical snapshot summary 和 hash/policy 绑定。未读取 open D production package，也未读取 sealed split、未重跑 MBB panel、未启动 GPU/QUDA；这些测试不校准 Markov bootstrap coverage，也不证明外部的 `eta_c`/analysis error 真实或 uniform。继续缺少实际 canonical stout kernel/source receipts、独立分析误差审阅、gap/TV 或 dependence receipt 与覆盖校准，故 C finite-T Creutz、F ground-state absolute force 两 lane 仍 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+后续执行者使用 v4 snapshot/receipt 结构即可；不要用 v3 saved summary、只用 valid-only quantile，或把 ambiguous rows 默认为 invalid 后继续计算 quantile。只有明确 source/reviewer 与依赖覆盖收据到位，才允许报告 interval gate；否则保留 `ABSTAIN`。

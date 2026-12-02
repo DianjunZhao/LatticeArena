@@ -36,7 +36,8 @@ from .evidence_adapter import (
     apply_wilson_creutz_gate,
 )
 from .c_lane_finite_precision_support import (
-    CORNER_LENGTHS, rectangle_canonical_transfer_bound,
+    CORNER_LENGTHS, canonical_mean_enclosure, dyadic_mean_enclosures,
+    rectangle_canonical_transfer_bound,
 )
 from .lane_contract import selected_protocol
 
@@ -44,7 +45,7 @@ from .lane_contract import selected_protocol
 MEASUREMENT_SCHEMA = "wilson-c-calibration-loop-matrix-v1"
 MANIFEST_SCHEMA = "wilson-c-calibration-manifest-v1"
 SUMMARY_SCHEMA = "wilson-c-creutz-interval-summary-v2"
-CANONICAL_SUMMARY_SCHEMA = "wilson-c-creutz-canonical-interval-summary-v3"
+CANONICAL_SUMMARY_SCHEMA = "wilson-c-creutz-canonical-interval-summary-v4"
 _MEASUREMENT_KEYS = frozenset({
     "schema", "split_id", "config_ids", "kernel_ids", "r_values", "t_values",
     "manifest_sha256", "loops",
@@ -62,10 +63,11 @@ _CANONICAL_SUMMARY_KEYS = frozenset({
     "schema", "units", "hull_lower", "hull_upper", "halfwidth",
     "computed_hull_lower", "computed_hull_upper", "computed_halfwidth",
     "max_pointwise_chi_shift_upper", "minimum_canonical_mean_floor",
+    "definite_invalid_draws", "ambiguous_draws",
     "finite_precision_receipt_sha256", "finite_precision_receipt",
     "invalid_draws", "planned_draws", "resampling_protocol",
 })
-_FINITE_PRECISION_RECEIPT_SCHEMA = "wilson-c-canonical-factor-error-receipt-v1"
+_FINITE_PRECISION_RECEIPT_SCHEMA = "wilson-c-canonical-factor-error-receipt-v2"
 _FINITE_PRECISION_RECEIPT_KEYS = frozenset({
     "schema", "target_semantics", "manifest_sha256",
     "loop_measurements_sha256", "loop_map_sha256", "kernel_id",
@@ -74,6 +76,7 @@ _FINITE_PRECISION_RECEIPT_KEYS = frozenset({
     "loop_arithmetic_error_upper_by_corner", "analysis_arithmetic_error_upper",
     "reader_sha256", "analyzer_sha256", "review_receipt_sha256",
     "review_status", "review_scope",
+    "mean_enclosure_schema", "mean_sign_policy", "quantile_policy",
 })
 _NAMES = ("manifest", "loop_measurements", "interval_summary")
 _READER_SOURCE_KEYS = frozenset(_NAMES)
@@ -156,9 +159,17 @@ def _validate_finite_precision_receipt(
             raise ValueError(f"finite-precision receipt {field} does not bind the captured C source")
     if (receipt.get("kernel_id") != kernel_id
             or receipt.get("review_status") != "independently_reviewed"
+            or receipt.get("mean_enclosure_schema") != "c-lane-exact-dyadic-mean-enclosure-v1"
+            or receipt.get("mean_sign_policy") != "definite-valid-only; any ambiguous draw abstains"
+            or receipt.get("quantile_policy") != (
+                "linear empirical quantile; invalid planned slots completed as "
+                "minus-infinity for lower and plus-infinity for upper; exact-rational interpolation"
+            )
             or receipt.get("review_scope") != (
                 "uniform_over_every_factor_configuration_orientation_and_corner; "
-                "includes_canonical_kernel_factor_error_loop_arithmetic_and_bootstrap_analysis_arithmetic"
+                "includes_canonical_kernel_factor_error_loop_arithmetic_and_bootstrap_analysis_arithmetic; "
+                "covers_exact_dyadic_mean_enclosure_and_mean_sign_classification; "
+                "includes_planned_draw_worst_completion_and_linear_quantile_rule"
             )):
         raise ValueError("finite-precision receipt kernel or review scope is not accepted")
     current_reader_sha = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
@@ -306,6 +317,12 @@ def read_creutz_calibration_snapshot(
         "seed_base": seed_base,
         "seed_rule": "seed = seed_base + block_length",
         "interval_level": 0.975,
+        "mean_enclosure": "exact stored-dyadic mean with outward binary64 endpoints",
+        "ambiguous_mean_policy": "fail closed",
+        "quantile_completion": (
+            "linear empirical quantile over all planned draws; invalid lower slots=-inf, "
+            "invalid upper slots=+inf; exact-rational interpolation rounded outward"
+        ),
     }
     if (seed_base != inference.get("block_bootstrap_seed_base")
             or c_lane.get("bootstrap_seed_rule") != inference.get("block_bootstrap_seed_rule")
@@ -435,10 +452,12 @@ def read_creutz_calibration_snapshot(
     planned_draws = len(rows) * N_DRAWS
     invalid_draws = sum(row["invalid_draws"] for row in rows)
     valid_draws = planned_draws - invalid_draws
+    definite_invalid_draws = sum(row["definite_invalid_draws"] for row in rows)
+    ambiguous_draws = sum(row["ambiguous_draws"] for row in rows)
     draw_denominator = {
         "unit": "paired circular-bootstrap draw",
         "planned": planned_draws, "valid": valid_draws,
-        "failed": invalid_draws, "abstained": 0,
+        "failed": definite_invalid_draws, "abstained": ambiguous_draws,
     }
     if not point_valid or hull_low is None or hull_high is None or hull_halfwidth is None:
         return abstain("ABSTAIN_C_NO_VALID_INTERVAL", "one or more required means or all interval endpoints are invalid",
@@ -454,17 +473,27 @@ def read_creutz_calibration_snapshot(
         "summary_sha256": hashlib.sha256(payloads["interval_summary"]).hexdigest(),
     }
     canonical_point_interval = None
+    minimum_canonical_mean_floor = None
     if canonical_mode:
-        corner_means = np.asarray([
-            means[R_VALUES.index(3), T_VALUES.index(6)],
-            means[R_VALUES.index(2), T_VALUES.index(5)],
-            means[R_VALUES.index(3), T_VALUES.index(5)],
-            means[R_VALUES.index(2), T_VALUES.index(6)],
-        ], dtype=np.float64)
         corner_names = ("W36", "W25", "W35", "W26")
         eta = np.asarray([pointwise_error_by_corner[name] for name in corner_names])
-        lower_mean = corner_means - eta
-        upper_mean = corner_means + eta
+        corner_indices = (
+            (R_VALUES.index(3), T_VALUES.index(6)),
+            (R_VALUES.index(2), T_VALUES.index(5)),
+            (R_VALUES.index(3), T_VALUES.index(5)),
+            (R_VALUES.index(2), T_VALUES.index(6)),
+        )
+        point_indices = np.arange(n_config, dtype=np.int64)[None, :]
+        lower_mean = np.empty(4, dtype=np.float64)
+        upper_mean = np.empty(4, dtype=np.float64)
+        for index, (r_index, t_index) in enumerate(corner_indices):
+            mean_lower, mean_upper = dyadic_mean_enclosures(
+                selected_loops[:, r_index, t_index], point_indices,
+            )
+            lower_mean[index], upper_mean[index] = canonical_mean_enclosure(
+                mean_lower[0], mean_upper[0], eta[index],
+            )
+        minimum_canonical_mean_floor = float(np.min(lower_mean))
         canonical_point_lower = (
             -np.log(upper_mean[0]) - np.log(upper_mean[1])
             + np.log(lower_mean[2]) + np.log(lower_mean[3])
@@ -495,7 +524,9 @@ def read_creutz_calibration_snapshot(
             "computed_hull_upper": computed_hull_upper,
             "computed_halfwidth": computed_halfwidth,
             "max_pointwise_chi_shift_upper": max_pointwise_chi_shift_upper,
-            "minimum_canonical_mean_floor": float(np.min(corner_means - eta)),
+            "minimum_canonical_mean_floor": minimum_canonical_mean_floor,
+            "definite_invalid_draws": definite_invalid_draws,
+            "ambiguous_draws": ambiguous_draws,
             "finite_precision_receipt_sha256": finite_precision_receipt_sha256,
             "finite_precision_receipt": finite_precision_receipt,
         })
@@ -507,8 +538,11 @@ def read_creutz_calibration_snapshot(
         for name in (
             "computed_hull_lower", "computed_hull_upper", "computed_halfwidth",
             "max_pointwise_chi_shift_upper", "minimum_canonical_mean_floor",
+            "definite_invalid_draws", "ambiguous_draws",
         ):
-            if (not _finite(saved_summary.get(name))
+            if (type(saved_summary.get(name)) not in (int, float)
+                    or type(saved_summary.get(name)) is bool
+                    or not _finite(saved_summary.get(name))
                     or abs(float(saved_summary[name]) - float(derived[name])) > 1e-12):
                 return abstain(
                     "ABSTAIN_C_SUMMARY_MISMATCH",
@@ -531,7 +565,7 @@ def read_creutz_calibration_snapshot(
     if not empirical_pass:
         # Preserve calculated diagnostics while preventing an invalid block-length
         # interval from being promoted by the aggregate C gate's denominator.
-        return abstain("ABSTAIN_C_NUMERIC_GATE", "point, per-length invalid-draw, or interval-width gate did not pass",
+        return abstain("ABSTAIN_C_NUMERIC_GATE", "point, mean-sign classification, per-length invalid-draw, or interval-width gate did not pass",
                        config_count=n_config, draw_denominator=draw_denominator)
 
     return {

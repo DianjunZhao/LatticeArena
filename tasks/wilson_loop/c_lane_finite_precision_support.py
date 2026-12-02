@@ -10,12 +10,92 @@ kernel-bound factor error receipt.
 from __future__ import annotations
 
 import math
+from fractions import Fraction
 from numbers import Real
 from typing import Any
+
+import numpy as np
 
 
 CORNER_LENGTHS = {"W25": 14, "W26": 16, "W35": 16, "W36": 18}
 SU3_TRACE_SUPPORT = (-0.5, 1.0)
+
+
+def _fraction_to_float_bound(value: Fraction, *, lower: bool) -> float:
+    """Round an exact rational outward to one binary64 endpoint."""
+    try:
+        rounded = float(value)
+    except (OverflowError, ValueError) as exc:
+        raise ValueError("exact mean endpoint is outside binary64 range") from exc
+    if not math.isfinite(rounded):
+        raise ValueError("exact mean endpoint is outside binary64 range")
+    represented = Fraction.from_float(rounded)
+    if lower and represented > value:
+        rounded = math.nextafter(rounded, -math.inf)
+    elif not lower and represented < value:
+        rounded = math.nextafter(rounded, math.inf)
+    return rounded
+
+
+def dyadic_mean_enclosures(values: object, indices: object) -> tuple[np.ndarray, np.ndarray]:
+    """Enclose exact means of stored binary64 samples for each index row.
+
+    The input floats are treated as exact dyadic rationals. Integer scaling and
+    Python integer reductions avoid the cancellation error possible in
+    ``numpy.mean`` when deciding whether a logarithm's argument is positive.
+    ``indices`` may repeat entries, as required by a bootstrap draw.
+    """
+    raw = np.asarray(values)
+    if (raw.ndim != 1 or raw.size < 1 or raw.dtype.kind != "f"
+            or raw.dtype.itemsize > np.dtype(np.float64).itemsize):
+        raise ValueError("values must be a non-empty one-dimensional binary floating array no wider than float64")
+    numeric = raw.astype(np.float64, copy=False)
+    if not np.isfinite(numeric).all():
+        raise ValueError("values must be finite")
+
+    index_rows = np.asarray(indices)
+    if (index_rows.ndim != 2 or index_rows.shape[1] < 1
+            or index_rows.dtype.kind not in "iu"):
+        raise ValueError("indices must be a two-dimensional integer array with non-empty rows")
+    if np.any(index_rows < 0) or np.any(index_rows >= numeric.size):
+        raise ValueError("indices contain an out-of-range sample index")
+
+    ratios = [float(value).as_integer_ratio() for value in numeric]
+    powers = [denominator.bit_length() - 1 for _, denominator in ratios]
+    common_power = max(powers, default=0)
+    units = np.asarray([
+        numerator << (common_power - power)
+        for (numerator, _), power in zip(ratios, powers)
+    ], dtype=object)
+    integer_sums = np.sum(units[index_rows], axis=1, dtype=object)
+    denominator = (1 << common_power) * int(index_rows.shape[1])
+
+    lower = np.empty(index_rows.shape[0], dtype=np.float64)
+    upper = np.empty(index_rows.shape[0], dtype=np.float64)
+    for row, integer_sum in enumerate(integer_sums):
+        exact_mean = Fraction(int(integer_sum), denominator)
+        lower[row] = _fraction_to_float_bound(exact_mean, lower=True)
+        upper[row] = _fraction_to_float_bound(exact_mean, lower=False)
+    return lower, upper
+
+
+def canonical_mean_enclosure(mean_lower: float, mean_upper: float,
+                             pointwise_error: float) -> tuple[float, float]:
+    """Outward-expand a computed-mean interval by an exact dyadic error bound."""
+    lower = _real(mean_lower, "mean_lower")
+    upper = _real(mean_upper, "mean_upper")
+    error = _real(pointwise_error, "pointwise_error")
+    if lower > upper:
+        raise ValueError("mean_upper must be >= mean_lower")
+    if error < 0.0:
+        raise ValueError("pointwise_error must be nonnegative")
+    exact_error = Fraction.from_float(error)
+    lower_exact = Fraction.from_float(lower) - exact_error
+    upper_exact = Fraction.from_float(upper) + exact_error
+    return (
+        _fraction_to_float_bound(lower_exact, lower=True),
+        _fraction_to_float_bound(upper_exact, lower=False),
+    )
 
 
 def _real(value: Any, name: str) -> float:

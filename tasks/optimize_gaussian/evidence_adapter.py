@@ -60,6 +60,10 @@ _D06_DECISION_MODES = {
     },
 }
 _D04_FIT_VARIANTS = 3 * 2
+_D04_FIT_IDS = tuple(
+    f"tmin{tmin}_nstates{nstates}"
+    for tmin in (2, 3, 4) for nstates in (2, 3)
+)
 _D06_ROUTES = ("same_budget_slsqp", "degree4_chebyshev", "trainable_w")
 _D06_SOURCE_KEYS = frozenset({
     "manifest", "score_map", "score_matrix", "block_chain_receipt",
@@ -73,7 +77,9 @@ _D06_F0_BOX_IUT_SOURCE_KEYS = _D06_IUT_SOURCE_KEYS | frozenset({
 })
 _D04_SOURCE_KEYS = frozenset({
     "manifest", "correlator_receipt", "fit_map", "fit_diagnostics",
-    "reference_summary", "dependence_receipt", "review_receipt",
+    "reference_summary", "dependence_receipt", "gof_calibration_receipt",
+    "gof_calibration_sample", "gof_coverage_receipt", "gof_independence_receipt",
+    "review_receipt",
     "authorization_receipt",
 })
 _D11_SOURCE_KEYS = frozenset({
@@ -82,7 +88,8 @@ _D11_SOURCE_KEYS = frozenset({
 })
 _D04_SUMMARY_FIELDS = frozenset({
     "reference_mass", "reference_mass_error", "relative_mass_error_max",
-    "gof_p_min", "max_channel_or_window_shift_paired_se", "fit_variants",
+    "gof_calibration_id", "gof_calibration_receipt_sha256", "gof_p_intervals",
+    "max_channel_or_window_shift_paired_se", "fit_variants",
     "boundary_hit_count", "summary_content_sha256",
 })
 _D11_SUMMARY_FIELDS = frozenset({
@@ -129,6 +136,155 @@ def _check_summary_content(summary: object, *, fields: frozenset[str], label: st
             if digest != observed:
                 reasons.append(f"{label} summary content hash does not match its fields")
     return reasons
+
+
+def _check_d04_gof_intervals(
+    summary: object,
+    *,
+    expected_calibration_receipt_sha256: object,
+    expected_source_hashes: object,
+    calibration_receipt: object | None = None,
+) -> tuple[list[str], float | None]:
+    """Check six fit-indexed GOF intervals and their captured receipt hash.
+
+    This is a structural and byte-binding check. It cannot establish that the
+    declared calibration is statistically valid or independently reviewed.
+    """
+    if not isinstance(summary, dict):
+        return ["D04 calibrated GOF intervals are missing"], None
+    reasons: list[str] = []
+    calibration_id = summary.get("gof_calibration_id")
+    if not isinstance(calibration_id, str) or not calibration_id.strip():
+        reasons.append("D04 GOF calibration ID must be nonempty")
+    calibration_hash = summary.get("gof_calibration_receipt_sha256")
+    if not _valid_hash(calibration_hash):
+        reasons.append("D04 GOF calibration receipt hash must be lowercase SHA-256")
+    if calibration_hash != expected_calibration_receipt_sha256:
+        reasons.append("D04 summary GOF calibration hash differs from the source map")
+    if calibration_receipt is not None:
+        expected_receipt_fields = {
+            "schema", "calibration_id", "method_id", "fit_intervals",
+            "source_hashes", "receipt_content_sha256",
+        }
+        if not isinstance(calibration_receipt, dict) or set(calibration_receipt) != expected_receipt_fields:
+            reasons.append("D04 GOF calibration receipt keys do not match its frozen schema")
+        else:
+            if calibration_receipt.get("schema") != "optimize-d04-gof-calibration-receipt-v1":
+                reasons.append("D04 GOF calibration receipt schema mismatch")
+            if calibration_receipt.get("calibration_id") != calibration_id:
+                reasons.append("D04 summary and GOF receipt calibration IDs differ")
+            method_id = calibration_receipt.get("method_id")
+            if not isinstance(method_id, str) or not method_id.strip():
+                reasons.append("D04 GOF calibration method ID must be nonempty")
+            expected_nested = {
+                "fit_diagnostics": "fit_diagnostics",
+                "fit_map": "fit_map",
+                "calibration_sample": "gof_calibration_sample",
+                "coverage_receipt": "gof_coverage_receipt",
+                "independence_receipt": "gof_independence_receipt",
+            }
+            nested = calibration_receipt.get("source_hashes")
+            if (not isinstance(nested, dict)
+                    or set(nested) != set(expected_nested)):
+                reasons.append("D04 GOF receipt must bind calibration, coverage, and independence sources")
+            else:
+                source_hashes = expected_source_hashes if isinstance(expected_source_hashes, dict) else {}
+                for nested_name, source_name in expected_nested.items():
+                    if not _valid_hash(nested.get(nested_name)):
+                        reasons.append(f"D04 GOF nested source hash {nested_name} is invalid")
+                    elif nested.get(nested_name) != source_hashes.get(source_name):
+                        reasons.append(f"D04 GOF nested source hash {nested_name} differs from the source map")
+            digest = calibration_receipt.get("receipt_content_sha256")
+            if not _valid_hash(digest):
+                reasons.append("D04 GOF receipt content hash must be lowercase SHA-256")
+            else:
+                payload = {key: value for key, value in calibration_receipt.items()
+                           if key != "receipt_content_sha256"}
+                if digest != _canonical_hash(payload):
+                    reasons.append("D04 GOF receipt content hash does not match its fields")
+            if calibration_receipt.get("fit_intervals") != summary.get("gof_p_intervals"):
+                reasons.append("D04 summary GOF intervals differ from the captured calibration receipt")
+    intervals = summary.get("gof_p_intervals")
+    if not isinstance(intervals, list) or len(intervals) != _D04_FIT_VARIANTS:
+        reasons.append("D04 GOF intervals must cover all six planned fit variants")
+        return reasons, None
+    lower_values: list[float] = []
+    observed_ids: list[object] = []
+    for item in intervals:
+        if not isinstance(item, dict) or set(item) != {"fit_id", "p_lower", "p_upper"}:
+            reasons.append("each D04 GOF interval must contain only fit_id, p_lower, and p_upper")
+            continue
+        observed_ids.append(item.get("fit_id"))
+        lower, upper = item.get("p_lower"), item.get("p_upper")
+        if not _finite(lower) or not _finite(upper):
+            reasons.append("D04 GOF interval endpoints must be finite numeric values")
+            continue
+        lower, upper = float(lower), float(upper)
+        if not 0 <= lower <= upper <= 1:
+            reasons.append("D04 GOF intervals must satisfy 0 <= p_lower <= p_upper <= 1")
+            continue
+        lower_values.append(lower)
+    if tuple(observed_ids) != _D04_FIT_IDS:
+        reasons.append("D04 GOF intervals must follow the six frozen fit IDs in order")
+    if len(lower_values) == _D04_FIT_VARIANTS:
+        minimum_lower = min(lower_values)
+        if minimum_lower < 0.01:
+            reasons.append("D04 calibrated GOF lower endpoint is below 0.01")
+        return reasons, minimum_lower
+    return reasons, None
+
+
+def _read_d04_gof_calibration_receipt(
+    *,
+    source_snapshot: SourceByteSnapshot | None,
+    source_root: str | Path | None,
+    source_paths: dict[str, str] | None,
+    expected_hashes: object,
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Read strict JSON calibration receipt bytes already covered by source verification."""
+    try:
+        if source_snapshot is not None:
+            document = read_json_object_snapshot(
+                source_snapshot, source_name="gof_calibration_receipt"
+            )
+            return document, None
+        if source_root is None or not isinstance(source_paths, dict):
+            return None, "D04 GOF calibration receipt bytes were not captured"
+        relative = source_paths.get("gof_calibration_receipt")
+        if not isinstance(relative, str) or not relative.strip():
+            return None, "D04 GOF calibration receipt path is missing"
+        raw = (Path(source_root) / relative).read_bytes()
+        observed = hashlib.sha256(raw).hexdigest()
+        expected = expected_hashes.get("gof_calibration_receipt") if isinstance(expected_hashes, dict) else None
+        if observed != expected:
+            return None, "D04 GOF calibration receipt bytes differ from the expected source hash"
+
+        def unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+            result: dict[str, Any] = {}
+            for key, value in pairs:
+                if key in result:
+                    raise ValueError("duplicate JSON key")
+                result[key] = value
+            return result
+
+        def reject_constant(value: str) -> None:
+            raise ValueError(f"non-finite JSON constant {value}")
+
+        def finite_float(value: str) -> float:
+            number = float(value)
+            if not math.isfinite(number):
+                raise ValueError("non-finite JSON numeric token")
+            return number
+
+        document = json.loads(
+            raw.decode("utf-8"), object_pairs_hook=unique_object,
+            parse_constant=reject_constant, parse_float=finite_float,
+        )
+        if not isinstance(document, dict):
+            return None, "D04 GOF calibration receipt JSON root must be an object"
+        return document, None
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError, ValueError, TypeError) as exc:
+        return None, f"D04 GOF calibration receipt could not be read as strict JSON: {exc}"
 
 
 def d04_reference_map_sha256() -> str:
@@ -374,6 +530,7 @@ def apply_optimize_d04_reference_gate(
     if blocked is not None:
         return blocked
     summary_read_error = None
+    gof_calibration_receipt = None
     if source_snapshot is not None:
         try:
             captured_summary = read_json_object_snapshot(
@@ -388,9 +545,20 @@ def apply_optimize_d04_reference_gate(
                 reference_summary = None
             else:
                 reference_summary = captured_summary
+    if source_snapshot is not None or source_root is not None:
+        gof_calibration_receipt, gof_receipt_read_error = _read_d04_gof_calibration_receipt(
+            source_snapshot=source_snapshot,
+            source_root=source_root,
+            source_paths=source_paths,
+            expected_hashes=hashes,
+        )
+    else:
+        gof_receipt_read_error = None
     reasons = _source_map(hashes, _D04_SOURCE_KEYS, "D04")
     if summary_read_error is not None:
         reasons.append(summary_read_error)
+    if gof_receipt_read_error is not None:
+        reasons.append(gof_receipt_read_error)
     normalized, receipt_reasons = _check_receipt(
         receipt, {"reference_fit_variants": _D04_FIT_VARIANTS}
     )
@@ -405,10 +573,19 @@ def apply_optimize_d04_reference_gate(
     reasons.extend(_check_summary_content(
         reference_summary, fields=_D04_SUMMARY_FIELDS, label="D04",
     ))
+    gof_reasons, _ = _check_d04_gof_intervals(
+        reference_summary,
+        expected_calibration_receipt_sha256=(
+            hashes.get("gof_calibration_receipt") if isinstance(hashes, dict) else None
+        ),
+        expected_source_hashes=hashes,
+        calibration_receipt=gof_calibration_receipt,
+    )
+    reasons.extend(gof_reasons)
     if isinstance(reference_summary, dict):
         numeric = (
             "reference_mass", "reference_mass_error",
-            "relative_mass_error_max", "gof_p_min",
+            "relative_mass_error_max",
             "max_channel_or_window_shift_paired_se", "fit_variants",
             "boundary_hit_count",
         )
@@ -422,10 +599,6 @@ def apply_optimize_d04_reference_gate(
                 reasons.append("D04 reference mass uncertainty must be nonnegative")
             if reference_summary["relative_mass_error_max"] > 0.05:
                 reasons.append("D04 relative mass error exceeds 0.05")
-            if not 0 <= reference_summary["gof_p_min"] <= 1:
-                reasons.append("D04 goodness-of-fit p value must lie in [0, 1]")
-            elif reference_summary["gof_p_min"] < 0.01:
-                reasons.append("D04 minimum goodness-of-fit p value is below 0.01")
             if reference_summary["relative_mass_error_max"] < 0:
                 reasons.append("D04 relative mass error must be nonnegative")
             if reference_summary["max_channel_or_window_shift_paired_se"] < 0:

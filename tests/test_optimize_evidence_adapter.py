@@ -15,6 +15,7 @@ from core.state import RunState
 from tasks.optimize_gaussian.bounded_block_risk import ARMS, TIMES
 from tasks.optimize_gaussian.evidence_adapter import (
     _D06_ROUTES,
+    _read_d04_gof_calibration_receipt,
     apply_optimize_bounded_block_risk_gate,
     apply_optimize_d04_reference_gate,
     apply_optimize_d11_operator_gate,
@@ -57,6 +58,10 @@ def _d04_fixture(*, p_value=0.02):
         "fit_diagnostics": H[2],
         "reference_summary": H[3],
         "dependence_receipt": H[4],
+        "gof_calibration_receipt": H[13],
+        "gof_calibration_sample": H[14],
+        "gof_coverage_receipt": H[15],
+        "gof_independence_receipt": H[16],
         "review_receipt": H[5],
         "authorization_receipt": H[6],
     }
@@ -99,7 +104,16 @@ def _d04_fixture(*, p_value=0.02):
         "reference_mass": 0.31,
         "reference_mass_error": 0.001,
         "relative_mass_error_max": 0.01,
-        "gof_p_min": p_value,
+        "gof_calibration_id": "synthetic-d04-gof-calibration-fixture-v1",
+        "gof_calibration_receipt_sha256": hashes["gof_calibration_receipt"],
+        "gof_p_intervals": [
+            {
+                "fit_id": f"tmin{tmin}_nstates{nstates}",
+                "p_lower": p_value,
+                "p_upper": min(1.0, p_value + 0.01),
+            }
+            for tmin in (2, 3, 4) for nstates in (2, 3)
+        ],
         "max_channel_or_window_shift_paired_se": 1.5,
         "fit_variants": 6,
         "boundary_hit_count": 0,
@@ -185,12 +199,34 @@ def _capture_task_summary(tmp_path, envelope, hashes, summary, *, task):
     else:
         raise ValueError(task)
 
-    summary_payload = json.dumps(summary, sort_keys=True, indent=2, allow_nan=False).encode() + b"\n"
     payloads = {
         role: f"synthetic {task} source bytes for {role}".encode()
         for role in hashes
     }
     payloads[map_role] = _canonical_json_bytes(map_values)
+    if task == "d04":
+        calibration_payload = {
+            "schema": "optimize-d04-gof-calibration-receipt-v1",
+            "calibration_id": summary["gof_calibration_id"],
+            "method_id": "synthetic-unreviewed-gof-calibration-fixture",
+            "fit_intervals": summary["gof_p_intervals"],
+            "source_hashes": {
+                "fit_diagnostics": hashlib.sha256(payloads["fit_diagnostics"]).hexdigest(),
+                "fit_map": hashlib.sha256(payloads["fit_map"]).hexdigest(),
+                "calibration_sample": hashlib.sha256(payloads["gof_calibration_sample"]).hexdigest(),
+                "coverage_receipt": hashlib.sha256(payloads["gof_coverage_receipt"]).hexdigest(),
+                "independence_receipt": hashlib.sha256(payloads["gof_independence_receipt"]).hexdigest(),
+            },
+        }
+        calibration_payload["receipt_content_sha256"] = hashlib.sha256(
+            _canonical_json_bytes(calibration_payload)
+        ).hexdigest()
+        payloads["gof_calibration_receipt"] = _canonical_json_bytes(calibration_payload)
+        summary["gof_calibration_receipt_sha256"] = hashlib.sha256(
+            payloads["gof_calibration_receipt"]
+        ).hexdigest()
+        summary["summary_content_sha256"] = summary_content_sha256(summary)
+    summary_payload = json.dumps(summary, sort_keys=True, indent=2, allow_nan=False).encode() + b"\n"
     payloads[summary_role] = summary_payload
     snapshot_hashes = {
         role: hashlib.sha256(payload).hexdigest()
@@ -600,8 +636,8 @@ def test_d04_reference_gate_requires_explicit_source_bytes_by_default():
     assert state.status["reference"] == "abstained"
     assert any("source-byte verification requires" in reason for reason in result["reasons"])
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 8, "valid": 0,
-        "failed": 0, "abstained": 8, "not_run": 0,
+        "unit": "source_file", "planned": 12, "valid": 0,
+        "failed": 0, "abstained": 12, "not_run": 0,
     }
 
 
@@ -615,8 +651,8 @@ def test_d04_reference_gate_accepts_an_incomplete_read_snapshot_and_abstains(tmp
     )
     assert result["status"] == "ABSTAIN_SOURCE_BYTES"
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 8, "valid": 0,
-        "failed": 0, "abstained": 8, "not_run": 0,
+        "unit": "source_file", "planned": 12, "valid": 0,
+        "failed": 0, "abstained": 12, "not_run": 0,
     }
 
 
@@ -629,9 +665,22 @@ def test_d04_reference_gate_reads_summary_from_the_same_captured_snapshot(tmp_pa
     )
     assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 8, "valid": 8,
+        "unit": "source_file", "planned": 12, "valid": 12,
         "failed": 0, "abstained": 0, "not_run": 0,
     }
+
+
+def test_d04_calibration_receipt_rejects_overflowing_json_float(tmp_path):
+    payload = b'{"schema":"optimize-d04-gof-calibration-receipt-v1","value":1e999}'
+    (tmp_path / "receipt.json").write_bytes(payload)
+    receipt, error = _read_d04_gof_calibration_receipt(
+        source_snapshot=None,
+        source_root=tmp_path,
+        source_paths={"gof_calibration_receipt": "receipt.json"},
+        expected_hashes={"gof_calibration_receipt": hashlib.sha256(payload).hexdigest()},
+    )
+    assert receipt is None
+    assert error is not None and "non-finite JSON numeric token" in error
 
 
 def test_d04_reference_gate_rejects_a_caller_summary_that_differs_from_snapshot(tmp_path):
@@ -665,6 +714,38 @@ def test_d04_reference_gate_abstains_on_failed_fit_criterion_or_stale_summary():
     )
     assert result["status"] == "ABSTAIN_OPTIMIZE_D04_REFERENCE"
     assert any("content hash" in reason for reason in result["reasons"])
+
+
+def test_d04_reference_gate_requires_six_bound_gof_intervals_not_scalar_p_value():
+    envelope, receipt, summary, hashes = _d04_fixture()
+    summary["gof_p_min"] = 0.99
+    summary["summary_content_sha256"] = summary_content_sha256(summary)
+    result = apply_optimize_d04_reference_gate(
+        RunState(), envelope, receipt, summary, required_source_hashes=hashes,
+        require_source_bytes=False,
+    )
+    assert result["status"] == "ABSTAIN_OPTIMIZE_D04_REFERENCE"
+    assert any("summary keys" in reason for reason in result["reasons"])
+
+    envelope, receipt, summary, hashes = _d04_fixture()
+    summary["gof_p_intervals"][4]["fit_id"] = "tmin3_nstates3"
+    summary["summary_content_sha256"] = summary_content_sha256(summary)
+    result = apply_optimize_d04_reference_gate(
+        RunState(), envelope, receipt, summary, required_source_hashes=hashes,
+        require_source_bytes=False,
+    )
+    assert result["status"] == "ABSTAIN_OPTIMIZE_D04_REFERENCE"
+    assert any("six frozen fit IDs" in reason for reason in result["reasons"])
+
+    envelope, receipt, summary, hashes = _d04_fixture()
+    summary["gof_calibration_receipt_sha256"] = H[14]
+    summary["summary_content_sha256"] = summary_content_sha256(summary)
+    result = apply_optimize_d04_reference_gate(
+        RunState(), envelope, receipt, summary, required_source_hashes=hashes,
+        require_source_bytes=False,
+    )
+    assert result["status"] == "ABSTAIN_OPTIMIZE_D04_REFERENCE"
+    assert any("differs from the source map" in reason for reason in result["reasons"])
 
 
 def test_d11_operator_gate_requires_real_su3_scope_and_stops_at_draft():

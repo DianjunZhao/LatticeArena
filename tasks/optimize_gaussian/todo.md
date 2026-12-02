@@ -1879,3 +1879,21 @@ CCS 当前[数据库索引](https://www2.ccs.tsukuba.ac.jp/ccs/databases/index-e
 文字流：`Zenodo beta6 quenched leads -> geometry/selection role mismatch or incomplete raw-byte intake -> no D04 candidate-blind valence E-reference -> no D11 same-source canonical-kernel/operator error receipt -> D04/D11 source intake=2/0/0/2 -> status unchanged`。metadata lead screen=`2/2/0/0`；source/operator package intake=`2/0/0/2`（planned/valid/failed/abstained）。
 
 后续 agent 不重复下载这两个文件来“补齐” Optimize gate。只有当一个确切 S16T16 source 提供可审的 PP/A4P bytes、ordered IDs、candidate-blind split 与许可，或一个与 D11 RunSpec 匹配的 raw-link package 连同 reviewed kernel/source-map/error receipt 到位，才接入现有 readers。Optimize 仍保留 trainable-W 对同预算 SLSQP 与 degree-4 Chebyshev 两个比较、bounded block-risk estimand 和 `r_star=10/9`；真实 D04/D06/D11 evidence 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+### 2026-12-02 D04 GOF gate：从单点近似 p 改为六拟合区间收据
+
+D04 旧 adapter 把一个 gof_p_min 数值直接与 0.01 比较；原始 joint-fit reader 的 chi-square p 明确是 approximate GLS diagnostic，尚未做依赖感知或有限样本校准。已将 draft gate schema 改为六个固定 fit IDs（tmin2/3/4 × nstates2/3）的 p_lower/p_upper 区间，必须完整有序、端点满足 0 <= lower <= upper <= 1、六项最低 lower >= 0.01。Summary 绑定 GOF-calibration receipt 的 SHA-256；receipt schema 再绑定 fit_diagnostics、fit_map、calibration sample、coverage receipt、independence receipt 五项 source hashes，包含六个同序 fit-indexed intervals 和 canonical content digest。reader 在 captured snapshot / source path 中解析 strict JSON，遇重复 key、非有限值、缺 source、fit 顺序不匹配或 bytes/hash 不符时 fail closed。
+
+文字流程：
+
+```text
+six frozen joint fits (tmin=2,3,4 × nstates=2,3)
+  -> fit_diagnostics + frozen fit_map bytes
+  -> independent calibration sample + coverage + independence receipts
+  -> one GOF-calibration receipt binds all five source hashes and six p intervals
+  -> summary repeats calibration ID/hash and is content-hash bound
+  -> adapter checks all six p lower endpoints >= 0.01
+  -> any missing/failed/abstained fit, invalid interval, stale hash, or p_lower < 0.01 -> ABSTAIN
+  -> even a structurally valid receipt only advances to DRAFT; no physical certification
+```
+
+adapter 的 hash 和结构检查无法证明校准覆盖率真的成立、校准样本的来源/独立性真实、或 reviewer 声明可信；synthetic fixture 明确使用 unreviewed 方法标签，只用于检验 contract。当前没有生产 E-chain、GOF calibration bytes 或独立覆盖率报告，因此 D04 仍 NOT_READY/UNCERTIFIED、physical_score=null。下一步不是再造六个模拟 p 值，而是给独立 reviewer 核准一个在未知协方差估计、block dependence、窗口/模型筛选下覆盖正确的 calibration procedure；该程序须对完整 refit pipeline 做外部 null coverage，报告每 fit 的计划/有效/失败/弃权分母及同时区间，并可重算绑定于 observed fit diagnostics 的六个 p brackets。若无法证明所选方法对目标 null 的校准覆盖，就保持 D04 ABSTAIN。

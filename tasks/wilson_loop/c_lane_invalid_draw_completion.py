@@ -14,6 +14,112 @@ from typing import Any
 import numpy as np
 
 
+def worst_completion_linear_quantile(
+    estimates: object, *, quantile: float, invalid_side: str,
+) -> dict[str, Any]:
+    """Compute a linear empirical quantile with invalid slots completed worst-case.
+
+    ``invalid_side='lower'`` inserts invalid planned draws as ``-infinity``;
+    ``'upper'`` inserts them as ``+infinity``. Interpolation is evaluated as
+    exact rational arithmetic over the stored binary64 endpoints and rounded
+    outward once. ``value=None`` means the requested quantile is unbounded.
+    """
+    raw = np.asarray(estimates, dtype=object)
+    if raw.ndim != 1 or raw.size < 1:
+        raise ValueError("estimates must be a non-empty one-dimensional sequence")
+    if (isinstance(quantile, bool) or not isinstance(quantile, Real)
+            or not math.isfinite(float(quantile)) or not 0.0 < float(quantile) < 1.0):
+        raise ValueError("quantile must be finite and in (0, 1)")
+    if invalid_side not in {"lower", "upper"}:
+        raise ValueError("invalid_side must be 'lower' or 'upper'")
+
+    valid: list[float] = []
+    invalid = 0
+    for index, value in enumerate(raw.tolist()):
+        if value is None:
+            invalid += 1
+            continue
+        if not isinstance(value, Real) or isinstance(value, bool):
+            raise ValueError(f"estimates[{index}] must be a real scalar or failed value")
+        try:
+            converted = float(value)
+        except (OverflowError, TypeError, ValueError) as exc:
+            raise ValueError(f"estimates[{index}] must be a real scalar or failed value") from exc
+        if math.isfinite(converted):
+            valid.append(converted)
+        else:
+            invalid += 1
+
+    planned = int(raw.size)
+    valid_count = len(valid)
+    ordered = sorted(valid)
+    # Match NumPy's binary64 linear-quantile rank convention, then perform
+    # interpolation over the resulting exact binary64 fraction.
+    rank_float = float((planned - 1) * float(quantile))
+    exact_rank = Fraction.from_float(rank_float)
+    lower_rank = exact_rank.numerator // exact_rank.denominator
+    fraction = exact_rank - lower_rank
+
+    def outward_float(value: Fraction, *, lower: bool) -> float:
+        try:
+            rounded = float(value)
+        except (OverflowError, ValueError) as exc:
+            raise ValueError("linear quantile is outside binary64 range") from exc
+        if not math.isfinite(rounded):
+            raise ValueError("linear quantile is outside binary64 range")
+        represented = Fraction.from_float(rounded)
+        if lower and represented > value:
+            rounded = math.nextafter(rounded, -math.inf)
+        elif not lower and represented < value:
+            rounded = math.nextafter(rounded, math.inf)
+        return rounded
+
+    result = None
+    lower_index = upper_index = None
+    if invalid_side == "lower":
+        # Invalid values precede all finite values in the completed sample.
+        if lower_rank >= invalid:
+            lower_index = lower_rank - invalid
+            if fraction == 0 or lower_index + 1 < valid_count:
+                if lower_index < valid_count:
+                    if fraction == 0:
+                        exact = Fraction.from_float(ordered[lower_index])
+                    else:
+                        upper_index = lower_index + 1
+                        first = Fraction.from_float(ordered[lower_index])
+                        second = Fraction.from_float(ordered[upper_index])
+                        exact = first + fraction * (second - first)
+                    result = outward_float(exact, lower=True)
+    else:
+        # Invalid values follow all finite values in the completed sample.
+        if lower_rank < valid_count:
+            lower_index = lower_rank
+            if fraction == 0:
+                exact = Fraction.from_float(ordered[lower_index])
+                result = outward_float(exact, lower=False)
+            elif lower_rank + 1 < valid_count:
+                upper_index = lower_rank + 1
+                first = Fraction.from_float(ordered[lower_index])
+                second = Fraction.from_float(ordered[upper_index])
+                exact = first + fraction * (second - first)
+                result = outward_float(exact, lower=False)
+
+    return {
+        "schema": "wilson-c-lane-worst-completion-linear-quantile-v1",
+        "value": result,
+        "quantile": float(quantile),
+        "invalid_side": invalid_side,
+        "planned_draws": planned,
+        "valid_draws": valid_count,
+        "invalid_draws": invalid,
+        "finite": result is not None,
+        "lower_completed_rank_zero_based": lower_rank,
+        "interpolation_fraction": float(fraction),
+        "lower_valid_index_zero_based": lower_index,
+        "upper_valid_index_zero_based": upper_index,
+    }
+
+
 def worst_completion_order_interval(
     estimates: object,
     *,

@@ -51,6 +51,8 @@ from tasks.wilson_loop.c_lane_snapshot_reader import (
 )
 from tasks.wilson_loop.c_lane_finite_precision_support import (
     CORNER_LENGTHS,
+    canonical_mean_enclosure,
+    dyadic_mean_enclosures,
     rectangle_canonical_transfer_bound,
 )
 from tasks.wilson_loop.c_lane_open_development_diagnostic import (
@@ -259,7 +261,7 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
     }
     loop_arithmetic = {name: 1e-12 for name in CORNER_LENGTHS}
     finite_precision_receipt = {
-        "schema": "wilson-c-canonical-factor-error-receipt-v1",
+        "schema": "wilson-c-canonical-factor-error-receipt-v2",
         "target_semantics": "canonical_spatial_stout",
         "manifest_sha256": hashes["manifest"],
         "loop_measurements_sha256": hashes["loop_measurements"],
@@ -278,9 +280,17 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
         ).hexdigest(),
         "review_receipt_sha256": hashes["review_receipt"],
         "review_status": "independently_reviewed",
+        "mean_enclosure_schema": "c-lane-exact-dyadic-mean-enclosure-v1",
+        "mean_sign_policy": "definite-valid-only; any ambiguous draw abstains",
+        "quantile_policy": (
+            "linear empirical quantile; invalid planned slots completed as "
+            "minus-infinity for lower and plus-infinity for upper; exact-rational interpolation"
+        ),
         "review_scope": (
             "uniform_over_every_factor_configuration_orientation_and_corner; "
-            "includes_canonical_kernel_factor_error_loop_arithmetic_and_bootstrap_analysis_arithmetic"
+            "includes_canonical_kernel_factor_error_loop_arithmetic_and_bootstrap_analysis_arithmetic; "
+            "covers_exact_dyadic_mean_enclosure_and_mean_sign_classification; "
+            "includes_planned_draw_worst_completion_and_linear_quantile_rule"
         ),
     }
     if finite_precision_mutation:
@@ -306,8 +316,22 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
     )
     _means, _point, _point_valid, rows, _draws, lower, upper, halfwidth, _passed = analyzed
     invalid = sum(row["invalid_draws"] for row in rows)
+    definite_invalid = sum(row["definite_invalid_draws"] for row in rows)
+    ambiguous = sum(row["ambiguous_draws"] for row in rows)
     computed_hull_lower = min(float(row["computed_lower"]) for row in rows)
     computed_hull_upper = max(float(row["computed_upper"]) for row in rows)
+    corner_indices = ((2, 2), (1, 1), (2, 1), (1, 2))
+    corner_names = ("W36", "W25", "W35", "W26")
+    floors = []
+    point_indices = np.arange(len(stout), dtype=np.int64)[None, :]
+    for corner, name in zip(corner_indices, corner_names):
+        mean_lower, mean_upper = dyadic_mean_enclosures(
+            stout[:, corner[0], corner[1]], point_indices,
+        )
+        lower_mean, _ = canonical_mean_enclosure(
+            mean_lower[0], mean_upper[0], pointwise_error[name],
+        )
+        floors.append(lower_mean)
     summary = {
         "schema": C_CANONICAL_SUMMARY_SCHEMA,
         "units": "dimensionless",
@@ -320,12 +344,9 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
         "max_pointwise_chi_shift_upper": max(
             float(row["max_pointwise_chi_shift_upper"]) for row in rows
         ),
-        "minimum_canonical_mean_floor": min(
-            _means[2, 2] - pointwise_error["W36"],
-            _means[1, 1] - pointwise_error["W25"],
-            _means[2, 1] - pointwise_error["W35"],
-            _means[1, 2] - pointwise_error["W26"],
-        ),
+        "minimum_canonical_mean_floor": min(floors),
+        "definite_invalid_draws": definite_invalid,
+        "ambiguous_draws": ambiguous,
         "finite_precision_receipt_sha256": hashlib.sha256(json.dumps(
             finite_precision_receipt, sort_keys=True, separators=(",", ":"),
             allow_nan=False,
@@ -345,6 +366,12 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
             "seed_base": seed_base if summary_seed_base is None else summary_seed_base,
             "seed_rule": "seed = seed_base + block_length",
             "interval_level": 0.975,
+            "mean_enclosure": "exact stored-dyadic mean with outward binary64 endpoints",
+            "ambiguous_mean_policy": "fail closed",
+            "quantile_completion": (
+                "linear empirical quantile over all planned draws; invalid lower slots=-inf, "
+                "invalid upper slots=+inf; exact-rational interpolation rounded outward"
+            ),
         },
     }
     if legacy_summary:

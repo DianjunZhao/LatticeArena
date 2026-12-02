@@ -26,6 +26,8 @@ from core.io import fingerprint
 from core.source_integrity import SourceByteSnapshot
 from core.npz_safety import validate_npz_payload
 from core import npz_safety as npz_safety_module
+from .c_lane_finite_precision_support import canonical_mean_enclosure, dyadic_mean_enclosures
+from .c_lane_invalid_draw_completion import worst_completion_linear_quantile
 
 
 GENERATION = "dd38c39f21982307c5abc2d5093b93c2aa12ef8848d6f9136519b1f8054b619e"
@@ -214,6 +216,38 @@ def circular_block_indices(n: int, length: int, draws: int, seed: int) -> np.nda
     return ((starts[..., None] + offsets) % n).reshape(draws, -1)[:, :n]
 
 
+_CORNERS = ((2, 2), (1, 1), (2, 1), (1, 2))
+
+
+def _canonical_four_corner_bounds(
+    values: np.ndarray, indices: np.ndarray, pointwise_error: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+    mean_lower = np.empty((indices.shape[0], 4), dtype=np.float64)
+    mean_upper = np.empty((indices.shape[0], 4), dtype=np.float64)
+    canonical_lower = np.empty((indices.shape[0], 4), dtype=np.float64)
+    canonical_upper = np.empty((indices.shape[0], 4), dtype=np.float64)
+    for corner, (r_index, t_index) in enumerate(_CORNERS):
+        raw_lower, raw_upper = dyadic_mean_enclosures(
+            values[:, r_index, t_index], indices,
+        )
+        for row in range(indices.shape[0]):
+            mean_lower[row, corner], mean_upper[row, corner] = raw_lower[row], raw_upper[row]
+            canonical_lower[row, corner], canonical_upper[row, corner] = canonical_mean_enclosure(
+                raw_lower[row], raw_upper[row], pointwise_error[corner],
+            )
+    return mean_lower, mean_upper, canonical_lower, canonical_upper
+
+
+def _worst_completion_endpoints(values: object) -> tuple[float | None, float | None]:
+    lower = worst_completion_linear_quantile(
+        values, quantile=ALPHA_LANE / 2, invalid_side="lower",
+    )
+    upper = worst_completion_linear_quantile(
+        values, quantile=1 - ALPHA_LANE / 2, invalid_side="upper",
+    )
+    return lower["value"], upper["value"]
+
+
 def analyze(
     values: np.ndarray,
     *,
@@ -249,19 +283,37 @@ def analyze(
     robust_mode = bool(np.any(pointwise_error > 0.0) or analysis_error > 0.0)
     means = values.mean(axis=0)
     required_means = np.asarray([means[2, 2], means[1, 1], means[2, 1], means[1, 2]])
-    canonical_mean_floor = required_means - pointwise_error
-    point_valid = bool(np.all(np.isfinite(canonical_mean_floor))
-                       and np.all(canonical_mean_floor > 0.0))
-    point = float(creutz(means)) if point_valid else None
+    point_indices = np.arange(len(values), dtype=np.int64)[None, :]
+    (point_mean_lower, point_mean_upper,
+     point_canonical_lower, point_canonical_upper) = _canonical_four_corner_bounds(
+        values, point_indices, pointwise_error,
+    )
+    canonical_mean_floor = point_canonical_lower[0]
+    point_valid = bool(np.isfinite(point_canonical_lower[0]).all()
+                       and np.all(point_canonical_lower[0] > 0.0))
+    point_definitely_invalid = bool(np.any(point_canonical_upper[0] <= 0.0))
+    point_ambiguous = bool(not point_valid and not point_definitely_invalid)
+    point = None
+    if point_valid:
+        # Use the exact-mean enclosure if NumPy's reduction rounded outside it
+        # (including a positive exact mean rounded to zero by cancellation).
+        point_eval_means = means.copy()
+        for corner, (r_index, t_index) in enumerate(_CORNERS):
+            point_eval_means[r_index, t_index] = min(
+                max(float(point_eval_means[r_index, t_index]),
+                    float(point_mean_lower[0, corner])),
+                float(point_mean_upper[0, corner]),
+            )
+        point = float(creutz(point_eval_means))
     max_pointwise_chi_shift = 0.0
     if robust_mode and point_valid:
-        lower_mean = required_means - pointwise_error
-        upper_mean = required_means + pointwise_error
+        lower_mean = point_canonical_lower[0]
+        upper_mean = point_canonical_upper[0]
         point_lower = (-np.log(upper_mean[0]) - np.log(upper_mean[1])
                        + np.log(lower_mean[2]) + np.log(lower_mean[3]))
         point_upper = (-np.log(lower_mean[0]) - np.log(lower_mean[1])
                        + np.log(upper_mean[2]) + np.log(upper_mean[3]))
-        nominal = float(creutz(means))
+        nominal = point
         max_pointwise_chi_shift = float(np.nextafter(max(
             abs(point_lower - nominal), abs(point_upper - nominal),
         ) + analysis_error, np.inf))
@@ -274,14 +326,26 @@ def analyze(
         indices = circular_block_indices(len(values), length, N_DRAWS, seed)
         sampled = values[indices]
         draw_means = sampled.mean(axis=1)
-        required_draw_means = np.stack([draw_means[:, 2, 2], draw_means[:, 1, 1],
-                                        draw_means[:, 2, 1], draw_means[:, 1, 2]], axis=-1)
-        draw_canonical_floor = required_draw_means - pointwise_error[None, :]
-        valid = np.all(np.isfinite(draw_canonical_floor)
-                        & (draw_canonical_floor > 0.0), axis=1)
+        (_draw_mean_lower, _draw_mean_upper,
+         draw_canonical_lower, draw_canonical_upper) = _canonical_four_corner_bounds(
+            values, indices, pointwise_error,
+        )
+        valid = np.all(np.isfinite(draw_canonical_lower)
+                        & (draw_canonical_lower > 0.0), axis=1)
+        definitely_invalid = np.any(draw_canonical_upper <= 0.0, axis=1)
+        ambiguous = ~valid & ~definitely_invalid
+        draw_eval_means = draw_means.copy()
+        for corner, (r_index, t_index) in enumerate(_CORNERS):
+            draw_eval_means[:, r_index, t_index] = np.minimum(
+                np.maximum(draw_eval_means[:, r_index, t_index],
+                           _draw_mean_lower[:, corner]),
+                _draw_mean_upper[:, corner],
+            )
         estimates = np.full(N_DRAWS, np.nan, dtype=np.float64)
         if np.any(valid):
-            estimates[valid] = creutz(draw_means[valid])
+            estimates[valid] = creutz(draw_eval_means[valid])
+        analysis_failed = valid & ~np.isfinite(estimates)
+        ambiguous |= analysis_failed
         valid &= np.isfinite(estimates)
         estimates[~valid] = np.nan
         computed_lower = computed_upper = None
@@ -289,26 +353,32 @@ def analyze(
         invalid_count = N_DRAWS - valid_count
         invalid_fraction = invalid_count / N_DRAWS
         if valid_count:
-            computed_lower, computed_upper = (
-                float(x) for x in np.quantile(estimates[valid], [qlo, qhi], method="linear")
-            )
+            computed_lower, computed_upper = _worst_completion_endpoints(estimates)
             if robust_mode:
-                mu = required_draw_means[valid]
-                eta = pointwise_error[None, :]
+                mean_lower = draw_canonical_lower[valid]
+                mean_upper = draw_canonical_upper[valid]
                 robust_lower_draws = (
-                    -np.log(mu[:, 0] + eta[:, 0]) - np.log(mu[:, 1] + eta[:, 1])
-                    + np.log(mu[:, 2] - eta[:, 2]) + np.log(mu[:, 3] - eta[:, 3])
+                    -np.log(mean_upper[:, 0]) - np.log(mean_upper[:, 1])
+                    + np.log(mean_lower[:, 2]) + np.log(mean_lower[:, 3])
                     - analysis_error
                 )
                 robust_upper_draws = (
-                    -np.log(mu[:, 0] - eta[:, 0]) - np.log(mu[:, 1] - eta[:, 1])
-                    + np.log(mu[:, 2] + eta[:, 2]) + np.log(mu[:, 3] + eta[:, 3])
+                    -np.log(mean_lower[:, 0]) - np.log(mean_lower[:, 1])
+                    + np.log(mean_upper[:, 2]) + np.log(mean_upper[:, 3])
                     + analysis_error
                 )
                 robust_lower_draws = np.nextafter(robust_lower_draws, -np.inf)
                 robust_upper_draws = np.nextafter(robust_upper_draws, np.inf)
-                lower = float(np.quantile(robust_lower_draws, qlo, method="linear"))
-                upper = float(np.quantile(robust_upper_draws, qhi, method="linear"))
+                lower_completed = np.full(N_DRAWS, None, dtype=object)
+                upper_completed = np.full(N_DRAWS, None, dtype=object)
+                lower_completed[valid] = robust_lower_draws
+                upper_completed[valid] = robust_upper_draws
+                lower = worst_completion_linear_quantile(
+                    lower_completed, quantile=qlo, invalid_side="lower",
+                )["value"]
+                upper = worst_completion_linear_quantile(
+                    upper_completed, quantile=qhi, invalid_side="upper",
+                )["value"]
                 draw_shift = np.maximum(
                     np.abs(robust_lower_draws - estimates[valid]),
                     np.abs(robust_upper_draws - estimates[valid]),
@@ -317,22 +387,26 @@ def analyze(
                     max_pointwise_chi_shift = max(
                         max_pointwise_chi_shift, float(np.max(draw_shift)),
                     )
-                lower = float(np.nextafter(lower, -np.inf))
-                upper = float(np.nextafter(upper, np.inf))
             else:
                 lower, upper = computed_lower, computed_upper
-            halfwidth = (upper - lower) / 2
-            row_halfwidth = (upper - lower) / 2
-            if robust_mode:
-                row_halfwidth = float(np.nextafter(row_halfwidth, np.inf))
+            if lower is not None and upper is not None:
+                halfwidth = (upper - lower) / 2
+                row_halfwidth = (upper - lower) / 2
+                if robust_mode:
+                    row_halfwidth = float(np.nextafter(row_halfwidth, np.inf))
+                intervals.append({"block_length": length, "lower": lower, "upper": upper,
+                                  "halfwidth": row_halfwidth})
+            else:
+                halfwidth = row_halfwidth = None
             interval_row = {"block_length": length, "lower": lower, "upper": upper,
                             "computed_lower": computed_lower,
                             "computed_upper": computed_upper,
                             "halfwidth": row_halfwidth, "seed": seed,
                             "planned_draws": N_DRAWS, "valid_draws": valid_count,
                             "invalid_draws": invalid_count, "invalid_fraction": invalid_fraction,
+                            "definite_invalid_draws": int(np.count_nonzero(definitely_invalid)),
+                            "ambiguous_draws": int(np.count_nonzero(ambiguous)),
                             "max_pointwise_chi_shift_upper": max_pointwise_chi_shift}
-            intervals.append(interval_row)
         else:
             lower = upper = halfwidth = None
             interval_row = {"block_length": length, "lower": None, "upper": None,
@@ -340,6 +414,8 @@ def analyze(
                             "halfwidth": None, "seed": seed,
                             "planned_draws": N_DRAWS, "valid_draws": 0,
                             "invalid_draws": N_DRAWS, "invalid_fraction": 1.0,
+                            "definite_invalid_draws": int(np.count_nonzero(definitely_invalid)),
+                            "ambiguous_draws": int(np.count_nonzero(ambiguous)),
                             "max_pointwise_chi_shift_upper": max_pointwise_chi_shift}
         if not robust_mode:
             interval_row.pop("computed_lower", None)
@@ -357,12 +433,16 @@ def analyze(
     else:
         hull_low = hull_high = hull_halfwidth = None
     invalid_pass = all(row["invalid_fraction"] <= INVALID_LIMIT for row in rows)
+    unambiguous = all(row["ambiguous_draws"] == 0 for row in rows) and not point_ambiguous
     precision_pass = hull_halfwidth is not None and hull_halfwidth <= HALFWIDTH_TARGET
-    empirical_gate_pass = bool(point_valid and invalid_pass and precision_pass)
+    empirical_gate_pass = bool(point_valid and unambiguous and invalid_pass and precision_pass)
     for row in rows:
         row.update({"alpha_lane": ALPHA_LANE,
                     "interval_level": 1 - ALPHA_LANE,
                     "precision_target_halfwidth": HALFWIDTH_TARGET,
+                    "point_definitely_invalid": point_definitely_invalid,
+                    "point_sign_ambiguous": point_ambiguous,
+                    "mean_sign_policy": "exact stored-dyadic mean enclosure; ambiguous sign fails closed",
                     "hull_lower": hull_low,
                     "hull_upper": hull_high,
                     "hull_halfwidth": hull_halfwidth,

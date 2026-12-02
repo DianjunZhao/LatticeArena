@@ -5,6 +5,7 @@ import pytest
 
 from tasks.wilson_loop.c_lane_invalid_draw_completion import (
     worst_completion_order_interval,
+    worst_completion_linear_quantile,
 )
 
 
@@ -84,3 +85,42 @@ def test_nonfinite_numeric_draws_count_as_invalid_and_alpha_is_validated():
     assert result["invalid_draws"] == 2
     with pytest.raises(ValueError, match="alpha"):
         worst_completion_order_interval([0.0, 1.0], alpha=1.0)
+
+
+def test_linear_quantile_uses_planned_denominator_and_outward_rounding():
+    values = [None, 0.0, 1.0, 2.0, 3.0]
+    lower = worst_completion_linear_quantile(
+        values, quantile=0.5, invalid_side="lower",
+    )
+    upper = worst_completion_linear_quantile(
+        values, quantile=0.5, invalid_side="upper",
+    )
+    # h=(5-1)*.5=2. The lower completion places -inf first and selects 1;
+    # the upper completion places +inf last and selects 2.
+    assert lower["value"] <= 1.0 <= upper["value"]
+    assert lower["planned_draws"] == upper["planned_draws"] == 5
+    assert lower["invalid_draws"] == upper["invalid_draws"] == 1
+
+
+def test_linear_quantile_returns_unbounded_when_invalids_cross_requested_tail():
+    values = [None, None, 1.0, 2.0]
+    result = worst_completion_linear_quantile(
+        values, quantile=0.1, invalid_side="lower",
+    )
+    assert result["value"] is None
+    assert not result["finite"]
+
+
+@pytest.mark.parametrize("side", ["lower", "upper"])
+def test_linear_quantile_without_invalids_matches_numpy_linear_quantile_outward(side):
+    values = np.asarray([-0.3, -0.1, 0.0, 0.2, 0.9])
+    quantile = 0.375
+    result = worst_completion_linear_quantile(
+        values, quantile=quantile, invalid_side=side,
+    )
+    target = float(np.quantile(values, quantile, method="linear"))
+    assert result["finite"]
+    if side == "lower":
+        assert result["value"] <= target
+    else:
+        assert result["value"] >= target
