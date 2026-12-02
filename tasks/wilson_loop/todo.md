@@ -2484,3 +2484,17 @@ finite Gaussian-rational complex Gram dictionary 已有两档：support `<=2` �
 文字流：`simultaneous Q5/S5/S6 -> 正谱 q(6)<=q(5) -> 各 R joint log interval -> crossed R-force interval -> 原分项 gate + joint total gate -> 缺覆盖/谱 receipt 则 ABSTAIN`。方法分母 `4096/4096/0/0`，物理 measurement `1/0/0/1`。
 
 **下一执行者：**独立审阅 exporter 的正谱、正 gap、相同 estimator 和 T=5/6 标签；由 simultaneous q/S receipt 证实四角输入同时覆盖并核对同一 alpha ledger。仅在 immutable snapshot 上 shadow 对比旧、新界限与统计/拟合 U0 桥；对 `q` 单调违例、`S` 界未覆盖、正 reference-force 下界缺失或预算超限均保留旧界/弃权。该区间本身只界有限-T contamination，不能替代 fit-U0 transfer、ground-state spectral/thermal/mixed 污染界或误差覆盖。Wilson 两 lane 仍 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
+
+#### 2026-12-03 C-lane 在均值盒与投影 slab 上的 exact Creutz 极值
+
+新增 shadow reducer `c_lane_exact_box_projection.py`、诊断 `c_lane_exact_box_projection_diagnostic.py`、回归和图文报告 `c_lane_exact_box_projection_20261203_v1/`。它不接 C production reader，不替换 frozen v4 paired-MBB primary interval；输入仍是四角均值盒、已构造好的同路径线性投影区间与固定 `g`。
+
+直接在可行集 `L_i<=mu_i<=U_i`, `a<=g·mu<=b`, `mu_i>0` 上优化 `chi(mu)=Σ_i s_i log(mu_i)`, `s=(-,+,+,-)`。四个导数 `s_i/mu_i` 均非零；若 extremum 不在投影 slab 边界，所有自由坐标都必须落在 box 边界，故 extremum 是可行 box vertex。若 slab 边界激活，KKT 条件 `s_i/mu_i=lambda*g_i` 给每个 free coordinate `mu_i=(s_i/g_i) z`。枚举每个坐标的 lower/upper/free 共 `3^4` 个 active faces 和 slab 两端；当 `Σ_free s_i != 0` 时 `z` 由有理数约束唯一决定，当其为零时需检查平衡 remainder 并沿可行 `z` ray 取目标常值。当前实现对存储的 binary64 输入按精确 dyadic `Fraction` 判可行性，对候选 `log(mu_i)` 用 interval arithmetic 向外包络。
+
+固定中点 pilot `p=(.25)^4`、`g=(-4,4,4,-4)`、四个合成均值盒 `[[.24,.29],[.18,.25],[.20,.27],[.17,.23]]` 及投影区间 `[-.075,-.045]` 下，原 Taylor+log-box 交集为 `[-.1432660,.0322425]`，宽 `.1755085`；exact box-projection shadow interval 为 `[-.1218898,.0209582]`，宽 `.1428480`，约为旧宽度的 `81.39%`。`9^4=6,561` 点的离散网格中 441 点满足 slab，全部落入 exact 区间；该网格只是实现 cross-check，global-extremum claim 依赖上面的 active-face/KKT 枚举。empty slab 和 `mu` 下界触零分别 `ABSTAIN_EMPTY_BOX_PROJECTION_INTERSECTION`、`ABSTAIN_NONPOSITIVE_MEAN_LCB`。
+
+![C lane exact box-projection 与 Taylor 区间对照](c_lane_exact_box_projection_20261203_v1/exact_projection_vs_taylor.png)
+
+文字流：`同路径四均值盒 + 同路径 g·mu interval -> 可行盒/投影 slab -> box vertices + 两 slab 面全 active-face KKT -> Fraction feasibility + outward logs -> 与旧 Taylor 交集对照 -> 统计/来源覆盖仍由外部 receipt 决定`。synthetic extremum `1/1/0/0`，物理 measurement `1/0/0/1`；六事件 alpha ledger 沿用现有候选 helper 的条件账本，`coverage_verified=false`。
+
+**下一执行者：**先由独立实现用 interval branch-and-bound 或经验证的全局 solver 在随机低维盒上对照 active-face 公式，特别覆盖 slab 退化、`Σ_free s_i=0`、单 free coordinate、box 平面相切和 feasible set 只有边界的情况。若通过，再把它作为同一 immutable C snapshot 上的 shadow interval 与 frozen MBB primary、旧 Taylor interval、`.02` half-width 门并列；不得从 scored loops 挑 `g`，不得复用占位 hash 或把离散网格检查当证明。真实四角 source、同路径事件覆盖、Markov/gap/TV、invalid-draw coverage 与 reviewer receipt 仍未齐；C 保持有限-T Creutz estimand，Wilson C/F 继续 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。

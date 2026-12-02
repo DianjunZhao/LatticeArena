@@ -1,0 +1,569 @@
+{
+  "classification": "SYNTHETIC_C_LANE_EXACT_BOX_PROJECTION_DIAGNOSTIC",
+  "corner_order": [
+    "W25",
+    "W26",
+    "W35",
+    "W36"
+  ],
+  "denominators": {
+    "physical_measurement_cases": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    },
+    "synthetic_extremum_cases": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 1,
+      "valid": 1
+    }
+  },
+  "dense_grid_crosscheck": {
+    "all_feasible_grid_objectives_enclosed": true,
+    "grid_points_per_axis": 9,
+    "inside_projection_slab": 441,
+    "observed_grid_max": 0.008836201837829405,
+    "observed_grid_min": -0.11989557176990795,
+    "planned": 6561
+  },
+  "estimand": "finite-T Creutz chi(R=2,T=5)",
+  "exact_box_projection_route": {
+    "candidate_count": 30,
+    "candidate_patterns": {
+      "active_slab_kkt": 30
+    },
+    "corner_order": [
+      "W25",
+      "W26",
+      "W35",
+      "W36"
+    ],
+    "coverage_verified": false,
+    "extremizer_candidates": [
+      {
+        "mu": [
+          0.24,
+          0.18,
+          0.27,
+          0.22875000000000004
+        ],
+        "objective_interval": [
+          -0.12188981760903696,
+          -0.12188981760903693
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.07500000000000005
+      },
+      {
+        "mu": [
+          0.24,
+          0.18,
+          0.21125,
+          0.17
+        ],
+        "objective_interval": [
+          -0.07043824326475956,
+          -0.07043824326475953
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.07500000000000005
+      },
+      {
+        "mu": [
+          0.24,
+          0.25,
+          0.2,
+          0.22875000000000004
+        ],
+        "objective_interval": [
+          -0.09349034308733895,
+          -0.09349034308733892
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.07500000000000005
+      },
+      {
+        "mu": [
+          0.24,
+          0.25,
+          0.20124999999999998,
+          0.23
+        ],
+        "objective_interval": [
+          -0.09270939810426757,
+          -0.09270939810426754
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.07500000000000005
+      },
+      {
+        "mu": [
+          0.24,
+          0.19124999999999998,
+          0.2,
+          0.17
+        ],
+        "objective_interval": [
+          -0.06453852113757126,
+          -0.06453852113757123
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.07500000000000005
+      },
+      {
+        "mu": [
+          0.24,
+          0.18124999999999997,
+          0.27,
+          0.23
+        ],
+        "objective_interval": [
+          -0.12041897953202788,
+          -0.12041897953202785
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.07500000000000005
+      },
+      {
+        "mu": [
+          0.24,
+          0.225625,
+          0.225625,
+          0.23
+        ],
+        "objective_interval": [
+          -0.08096957409089602,
+          -0.08096957409089599
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.07500000000000005
+      },
+      {
+        "mu": [
+          0.24,
+          0.22124999999999997,
+          0.22124999999999997,
+          0.22124999999999997
+        ],
+        "objective_interval": [
+          -0.08134563945395247,
+          -0.08134563945395244
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.07500000000000005
+      },
+      {
+        "mu": [
+          0.29,
+          0.18,
+          0.27,
+          0.17875000000000005
+        ],
+        "objective_interval": [
+          -0.06449029466605177,
+          -0.06449029466605175
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.07500000000000005
+      },
+      {
+        "mu": [
+          0.29,
+          0.18,
+          0.26125,
+          0.17
+        ],
+        "objective_interval": [
+          -0.04724470586155044,
+          -0.047244705861550426
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.07500000000000005
+      },
+      {
+        "mu": [
+          0.29,
+          0.25,
+          0.2,
+          0.17875000000000005
+        ],
+        "objective_interval": [
+          -0.03609082014435376,
+          -0.03609082014435375
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.07500000000000005
+      },
+      {
+        "mu": [
+          0.29,
+          0.25,
+          0.25125,
+          0.23
+        ],
+        "objective_interval": [
+          -0.06005085466818322,
+          -0.060050854668183204
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.07500000000000005
+      },
+      {
+        "mu": [
+          0.29,
+          0.24124999999999996,
+          0.2,
+          0.17
+        ],
+        "objective_interval": [
+          -0.02152825326364957,
+          -0.021528253263649565
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.07500000000000005
+      },
+      {
+        "mu": [
+          0.29,
+          0.23124999999999996,
+          0.27,
+          0.23
+        ],
+        "objective_interval": [
+          -0.06603889651280584,
+          -0.06603889651280581
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.07500000000000005
+      },
+      {
+        "mu": [
+          0.29,
+          0.220625,
+          0.220625,
+          0.17
+        ],
+        "objective_interval": [
+          -0.012750504655659146,
+          -0.012750504655659143
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.07500000000000005
+      },
+      {
+        "mu": [
+          0.24,
+          0.18,
+          0.27,
+          0.22125000000000003
+        ],
+        "objective_interval": [
+          -0.08855339734144516,
+          -0.08855339734144513
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.045000000000000054
+      },
+      {
+        "mu": [
+          0.24,
+          0.18,
+          0.21875,
+          0.17
+        ],
+        "objective_interval": [
+          -0.03555098426431897,
+          -0.035550984264318956
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.045000000000000054
+      },
+      {
+        "mu": [
+          0.24,
+          0.25,
+          0.2,
+          0.22125000000000003
+        ],
+        "objective_interval": [
+          -0.06015392281974715,
+          -0.06015392281974714
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.045000000000000054
+      },
+      {
+        "mu": [
+          0.24,
+          0.25,
+          0.20875,
+          0.23
+        ],
+        "objective_interval": [
+          -0.05611995067197545,
+          -0.056119950671975435
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.045000000000000054
+      },
+      {
+        "mu": [
+          0.24,
+          0.19874999999999998,
+          0.2,
+          0.17
+        ],
+        "objective_interval": [
+          -0.0260722403097752,
+          -0.02607224030977519
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.045000000000000054
+      },
+      {
+        "mu": [
+          0.24,
+          0.18874999999999997,
+          0.27,
+          0.23
+        ],
+        "objective_interval": [
+          -0.07987288513767794,
+          -0.07987288513767792
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.045000000000000054
+      },
+      {
+        "mu": [
+          0.24,
+          0.229375,
+          0.229375,
+          0.23
+        ],
+        "objective_interval": [
+          -0.048001794647517304,
+          -0.04800179464751729
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.045000000000000054
+      },
+      {
+        "mu": [
+          0.24,
+          0.22874999999999998,
+          0.22874999999999998,
+          0.22874999999999998
+        ],
+        "objective_interval": [
+          -0.04800921918636067,
+          -0.048009219186360655
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.045000000000000054
+      },
+      {
+        "mu": [
+          0.29,
+          0.18,
+          0.27,
+          0.17125000000000004
+        ],
+        "objective_interval": [
+          -0.02162659023426941,
+          -0.021626590234269404
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.045000000000000054
+      },
+      {
+        "mu": [
+          0.29,
+          0.18,
+          0.26875,
+          0.17
+        ],
+        "objective_interval": [
+          -0.018940929698698643,
+          -0.018940929698698636
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.045000000000000054
+      },
+      {
+        "mu": [
+          0.29,
+          0.25,
+          0.2,
+          0.17125000000000004
+        ],
+        "objective_interval": [
+          0.006772884287428591,
+          0.006772884287428593
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.045000000000000054
+      },
+      {
+        "mu": [
+          0.29,
+          0.25,
+          0.25875,
+          0.23
+        ],
+        "objective_interval": [
+          -0.03063696946188989,
+          -0.030636969461889884
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.045000000000000054
+      },
+      {
+        "mu": [
+          0.29,
+          0.24874999999999997,
+          0.2,
+          0.17
+        ],
+        "objective_interval": [
+          0.009086382555957274,
+          0.009086382555957277
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.045000000000000054
+      },
+      {
+        "mu": [
+          0.29,
+          0.23874999999999996,
+          0.27,
+          0.23
+        ],
+        "objective_interval": [
+          -0.03412129354450078,
+          -0.03412129354450077
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.045000000000000054
+      },
+      {
+        "mu": [
+          0.29,
+          0.224375,
+          0.224375,
+          0.17
+        ],
+        "objective_interval": [
+          0.02095815845430506,
+          0.020958158454305067
+        ],
+        "pattern": "active_slab_kkt",
+        "projected_mean": -0.045000000000000054
+      }
+    ],
+    "input_interpretation": "exact stored binary64 dyadics; Fraction feasibility and mpmath.iv log evaluation",
+    "interval": [
+      -0.12188981760903696,
+      0.020958158454305067
+    ],
+    "status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA"
+  },
+  "exact_over_old_intersection_width": 0.8139092308274904,
+  "g_projection": [
+    -4.0,
+    4.0,
+    4.0,
+    -4.0
+  ],
+  "interval_widths": {
+    "exact_box_projection": 0.142847976063342,
+    "log_box": 1.1201315309338362,
+    "old_intersection": 0.17550848504090613,
+    "projection_taylor": 0.17550848504090613
+  },
+  "legacy_taylor_route": {
+    "intersection_interval": [
+      -0.14326600934719483,
+      0.0322424756937113
+    ],
+    "log_box_interval": [
+      -0.616686014465468,
+      0.5034455164683682
+    ],
+    "projection_taylor_interval": [
+      -0.14326600934719483,
+      0.0322424756937113
+    ],
+    "six_event_ledger": {
+      "coverage_verified": false,
+      "events": 6,
+      "initial_path_tv_cost_once": 0.001,
+      "lane_alpha": 0.025,
+      "one_tail_alpha_if_needed": 0.002,
+      "stationary_family_alpha": 0.024,
+      "two_sided_total_alpha_per_event": 0.004
+    },
+    "status": "CONDITIONAL_PROJECTION_LOGBOX_INTERSECTION"
+  },
+  "limitations": [
+    "synthetic boxes and placeholder hashes do not establish event coverage",
+    "the result is a shadow reducer and is not integrated into the C production reader",
+    "the dense grid is only an implementation cross-check; the active-face argument supplies the extremum candidates",
+    "frozen paired-MBB interval and .02 primary precision gate remain unchanged"
+  ],
+  "loop_mean_bounds": [
+    [
+      0.24,
+      0.29
+    ],
+    [
+      0.18,
+      0.25
+    ],
+    [
+      0.2,
+      0.27
+    ],
+    [
+      0.17,
+      0.23
+    ]
+  ],
+  "negative_controls": {
+    "empty_projection_slab_status": "ABSTAIN_EMPTY_BOX_PROJECTION_INTERSECTION",
+    "nonpositive_mean_status": "ABSTAIN_NONPOSITIVE_MEAN_LCB"
+  },
+  "physical_score": null,
+  "pilot": [
+    0.25,
+    0.25,
+    0.25,
+    0.25
+  ],
+  "projected_mean_interval": [
+    -0.07500000000000005,
+    -0.045000000000000054
+  ],
+  "signs": [
+    -1,
+    1,
+    1,
+    -1
+  ],
+  "source_hashes": {
+    "tasks/wilson_loop/c_lane_exact_box_projection.py": "f474dd467aa32c12fb203be0cfda9f7ce96643e423d7b7fda01f623987684699",
+    "tasks/wilson_loop/c_lane_exact_box_projection_diagnostic.py": "83bf3ce61f17663ad58afd5fa63d6d7e6325a0e9df7c0e01f7959a8377598985",
+    "tasks/wilson_loop/c_lane_projection_taylor.py": "1c0cf68c40a27df953d2c6b8360534811f16331c1c4f762e3943b3100deac659",
+    "tests/test_wilson_c_lane_exact_box_projection.py": "898e64a5fdc37780b4eca041b7a0f003b1469adf97dcee3b33f3773018c1981f"
+  },
+  "text_flow": [
+    "four positive loop-mean boxes plus same-path g dot mu interval",
+    "exact Fraction feasibility over box vertices and all active slab faces",
+    "KKT free coordinates satisfy mu_i=(sign_i/g_i) z",
+    "outward interval logs of all feasible extremizer candidates",
+    "compare direct range with Taylor remainder and log-box intersection",
+    "coverage and source receipts remain external; keep MBB primary unchanged"
+  ]
+}
