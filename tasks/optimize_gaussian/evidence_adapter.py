@@ -1048,9 +1048,22 @@ def apply_optimize_bounded_block_risk_gate(
                 if (iut_decision.get("schema") != "optimize-d06-reference-f0-robust-iut-v1"
                         or iut_decision.get("status") != "CONDITIONAL_F0_ROBUST_IUT_PASS"):
                     reasons.append("D06 F0-box IUT decision must use the supported schema and pass jointly")
-                if iut_decision.get("decision_envelope_scope") != (
-                        "one shared f0 vector across every paired macroblock"):
-                    reasons.append("D06 F0-box IUT must minimize the aggregate over one shared F0 reference")
+                envelope_scope = iut_decision.get("decision_envelope_scope")
+                single_box_scope = "one shared f0 vector across every paired macroblock"
+                union_scope = "minimum over a finite union of positive outer product boxes"
+                if envelope_scope not in {single_box_scope, union_scope}:
+                    reasons.append("D06 F0-box IUT must minimize the aggregate over its shared F0 set")
+                if envelope_scope == union_scope:
+                    box_ids = iut_decision.get("reference_union_box_ids")
+                    if (not isinstance(box_ids, list) or not box_ids
+                            or len(box_ids) != iut_decision.get("reference_union_box_count")
+                            or any(not isinstance(box_id, str) or not box_id.strip()
+                                   for box_id in box_ids)
+                            or len(set(box_ids)) != len(box_ids)
+                            or "one fixed-null Markov radius" not in str(
+                                iut_decision.get("union_inference_rule", "")
+                            )):
+                        reasons.append("D06 F0 union IUT lacks unique box identities or the single-radius rule")
                 if (iut_decision.get("certified") is not False
                         or iut_decision.get("physical_score") is not None
                         or iut_decision.get("ratio_interval") is not None):
@@ -1101,9 +1114,13 @@ def apply_optimize_bounded_block_risk_gate(
                 if not _finite(epsilon) or float(epsilon) < 0.0:
                     reasons.append("D06 F0-box IUT decision has an invalid uniform numerical-error bound")
                 witness = iut_decision.get("positive_denominator_witness")
-                if (not isinstance(witness, dict)
-                        or witness.get("observed_for_every_reference_in_box") is not True):
-                    reasons.append("D06 F0-box IUT lacks a positive-denominator witness uniform over the reference box")
+                witness_key = (
+                    "observed_for_every_reference_in_union"
+                    if envelope_scope == union_scope else
+                    "observed_for_every_reference_in_box"
+                )
+                if not isinstance(witness, dict) or witness.get(witness_key) is not True:
+                    reasons.append("D06 F0-box IUT lacks a positive-denominator witness uniform over the reference set")
                 contrast_tests = iut_decision.get("contrast_tests")
                 required_contrasts = {"same_budget_slsqp", "degree4_chebyshev"}
                 if not isinstance(contrast_tests, dict) or set(contrast_tests) != required_contrasts:

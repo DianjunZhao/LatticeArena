@@ -1,0 +1,17 @@
+{
+  "artifacts": {
+    "README.md": "1db63cecd5abf331edd74cdbba19910eafc17b0dae5db80fe1e5069f1ff36c54",
+    "mass_union_enclosure.png": "99a86ce1a9969e60e713d5ab79984a4a8bc4a986646aefeb96dce3a1de29eac2",
+    "partition_summary.csv": "e63b8cca78b67675126d95290ad4b7301fecd66782408187d8c2b4da6173cc94",
+    "protocol.json": "ff1e6437e36a6d42a4f62e0cdab5dfcf2f468c2bb27b07e1f4e667d2a09e6738",
+    "source_hashes.json": "038f1434ce830c4dcb65724ee36605190e8c0bcab63854cb56a0e5a626bb17bd",
+    "source_snapshot/tasks__optimize_gaussian__d06_reference_f0_robust.py": "9323bc3d1a64ac48bb160a8907ca2a847e5f3f8638315ab7a6afebc845fe8f8a",
+    "source_snapshot/tasks__optimize_gaussian__d06_reference_f0_union.py": "8ab9f9da0d9ccf7a6af12c2456ae0fbb5e4d70678ab14dd106bca9463dfc842f",
+    "source_snapshot/tasks__optimize_gaussian__d06_reference_f0_union_diagnostic.py": "fb562888d81c2792525d0679533743606f53e319c709a26f0b66cbb95788b960",
+    "source_snapshot/tasks__optimize_gaussian__evidence_adapter.py": "77159ea8aa93fe5dc0ffb6591aac36b05b0840d43dc8fcd64179cc4d1d16d196",
+    "source_snapshot/tasks__optimize_gaussian__source_reader.py": "0914e3755e65d50ba84ed0a063ee1179c3e7e460edd34cf0a76991cc08a284bc",
+    "source_snapshot/tests__test_optimize_d06_reference_f0_union.py": "e93d49b8eb7ed75ed7e82db95b6c0c629b9c886660143a7aae205ac30aedf406",
+    "source_snapshot/tests__test_optimize_evidence_adapter.py": "88d2aaa2951336b7b956a0d8e322d52069d7995ed45dbf976d13196afe20ae79",
+    "summary.json": "5e5cd58b921280f4e3c14a874b72844fa9aabc657e4c2d2373b66696bc4f1603"
+  }
+}

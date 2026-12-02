@@ -23,7 +23,11 @@ from core.npz_safety import validate_npz_payload
 from .bounded_block_risk import ARMS, TIMES, bounded_block_scores
 from .bounded_block_risk_iut import bounded_block_risk_iut_decision
 from .bounded_block_risk_markov import bounded_block_risk_markov_decision
-from .d06_reference_f0_robust import reference_robust_iut_decision
+from .d06_reference_f0_robust import (
+    reference_robust_iut_decision,
+    reference_union_robust_iut_decision,
+)
+from .d06_reference_f0_union import multiply_positive_scale_intervals_outward
 from .d06_budget_receipt import (
     CALL_CAP_PER_ARM,
     validate_d06_call_budget_receipt,
@@ -54,6 +58,15 @@ _F0_CONFIDENCE_SET_KEYS = frozenset({
     "time_order", "statistical_scale_bounds_by_time", "joint_coverage_scope",
     "alpha_miss_upper_bound", "candidate_blind", "review_receipt_sha256",
 })
+_F0_UNION_CONFIDENCE_SET_SCHEMA = "optimize-d06-joint-f0-union-confidence-set-v1"
+_F0_UNION_CONFIDENCE_SET_KEYS = frozenset({
+    "schema", "reference_id", "reference_chain_id", "reference_snapshot_sha256",
+    "d04_reference_validation_sha256", "time_order",
+    "statistical_scale_boxes_by_id", "joint_coverage_scope",
+    "alpha_miss_upper_bound", "candidate_blind", "review_receipt_sha256",
+})
+_F0_UNION_BOX_KEYS = frozenset({"box_id", "statistical_scale_bounds_by_time"})
+_MAX_F0_UNION_BOXES = 256
 _MODEL_DISCREPANCY_SCHEMA = "optimize-d06-f0-model-discrepancy-envelope-v1"
 _MODEL_DISCREPANCY_KEYS = frozenset({
     "schema", "reference_id", "reference_snapshot_sha256", "time_order",
@@ -214,8 +227,14 @@ def _read_f0_box_sources(
     independence = read_json_object_snapshot(
         snapshot, source_name="reference_score_independence_receipt",
     )
-    if (set(confidence) != _F0_CONFIDENCE_SET_KEYS
-            or confidence.get("schema") != _F0_CONFIDENCE_SET_SCHEMA):
+    confidence_schema = confidence.get("schema")
+    if (confidence_schema == _F0_CONFIDENCE_SET_SCHEMA
+            and set(confidence) == _F0_CONFIDENCE_SET_KEYS):
+        union_mode = False
+    elif (confidence_schema == _F0_UNION_CONFIDENCE_SET_SCHEMA
+            and set(confidence) == _F0_UNION_CONFIDENCE_SET_KEYS):
+        union_mode = True
+    else:
         raise ValueError("D06 F0 confidence-set receipt has an unsupported schema or field set")
     if (set(discrepancy) != _MODEL_DISCREPANCY_KEYS
             or discrepancy.get("schema") != _MODEL_DISCREPANCY_SCHEMA):
@@ -239,9 +258,13 @@ def _read_f0_box_sources(
             or len(d04_reference_validation_sha256) != 64
             or any(char not in "0123456789abcdef" for char in d04_reference_validation_sha256)):
         raise ValueError("D06 F0-box reader requires a hash-bound validated D04 reference stage")
+    expected_coverage_scope = (
+        "simultaneous_joint_coverage_all_selected_times_by_union_of_outer_product_boxes"
+        if union_mode else "simultaneous_joint_coverage_all_selected_times"
+    )
     if (confidence.get("time_order") != list(TIMES)
-            or confidence.get("joint_coverage_scope") != "simultaneous_joint_coverage_all_selected_times"):
-        raise ValueError("D06 F0 set must cover the frozen four-time vector simultaneously")
+            or confidence.get("joint_coverage_scope") != expected_coverage_scope):
+        raise ValueError("D06 F0 set must cover the frozen four-time vector with its declared geometry")
     alpha_miss = confidence.get("alpha_miss_upper_bound")
     if (not isinstance(alpha_miss, (int, float)) or isinstance(alpha_miss, bool)
             or not np.isfinite(alpha_miss) or not 0.0 <= alpha_miss <= 0.01):
@@ -273,38 +296,74 @@ def _read_f0_box_sources(
             or independence.get("review_status") != "independently_reviewed"):
         raise ValueError("D06 reference-score chain independence declaration failed the frozen reader checks")
 
-    statistical_bounds = np.asarray(confidence.get("statistical_scale_bounds_by_time"))
     discrepancy_bounds = np.asarray(discrepancy.get("multiplicative_scale_bounds_by_time"))
     expected_shape = (len(TIMES), 2)
-    for label, bounds in (("statistical F0", statistical_bounds),
-                          ("model discrepancy", discrepancy_bounds)):
+    if (discrepancy_bounds.shape != expected_shape
+            or discrepancy_bounds.dtype.kind not in "iuf"
+            or not np.isfinite(discrepancy_bounds).all()
+            or np.any(discrepancy_bounds[:, 0] <= 0.0)
+            or np.any(discrepancy_bounds[:, 1] < discrepancy_bounds[:, 0])):
+        raise ValueError("D06 model discrepancy bounds must be positive finite ordered 4-by-2 intervals")
+
+    if union_mode:
+        raw_boxes = confidence.get("statistical_scale_boxes_by_id")
+        if (not isinstance(raw_boxes, list) or not raw_boxes
+                or len(raw_boxes) > _MAX_F0_UNION_BOXES):
+            raise ValueError(
+                f"D06 F0 union must contain between 1 and {_MAX_F0_UNION_BOXES} ordered boxes"
+            )
+        statistical_boxes = []
+        box_ids = []
+        for item in raw_boxes:
+            if not isinstance(item, dict) or set(item) != _F0_UNION_BOX_KEYS:
+                raise ValueError("D06 F0 union box needs exactly box_id and statistical bounds")
+            box_id = item.get("box_id")
+            if not isinstance(box_id, str) or not box_id.strip():
+                raise ValueError("D06 F0 union box IDs must be nonempty strings")
+            bounds = np.asarray(item.get("statistical_scale_bounds_by_time"))
+            if (bounds.shape != expected_shape or bounds.dtype.kind not in "iuf"
+                    or not np.isfinite(bounds).all() or np.any(bounds[:, 0] <= 0.0)
+                    or np.any(bounds[:, 1] < bounds[:, 0])):
+                raise ValueError("D06 statistical F0 union bounds must be positive ordered 4-by-2 intervals")
+            box_ids.append(box_id)
+            statistical_boxes.append(bounds.astype(np.float64, copy=False))
+        if len(set(box_ids)) != len(box_ids):
+            raise ValueError("D06 F0 union box IDs must be unique")
+    else:
+        bounds = np.asarray(confidence.get("statistical_scale_bounds_by_time"))
         if (bounds.shape != expected_shape or bounds.dtype.kind not in "iuf"
                 or not np.isfinite(bounds).all() or np.any(bounds[:, 0] <= 0.0)
                 or np.any(bounds[:, 1] < bounds[:, 0])):
-            raise ValueError(f"D06 {label} bounds must be positive finite ordered 4-by-2 intervals")
-    # The model envelope is deterministic and multiplies the statistical set.
-    # Widen each product by one representable step to preserve outwardness.
-    combined = np.empty(expected_shape, dtype=np.float64)
-    for time_index in range(len(TIMES)):
-        lower = float(statistical_bounds[time_index, 0]) * float(discrepancy_bounds[time_index, 0])
-        upper = float(statistical_bounds[time_index, 1]) * float(discrepancy_bounds[time_index, 1])
-        combined[time_index, 0] = math.nextafter(lower, -math.inf)
-        combined[time_index, 1] = math.nextafter(upper, math.inf)
-    if not np.isfinite(combined).all() or np.any(combined[:, 0] <= 0.0):
-        raise ValueError("D06 combined statistical/model F0 box is not finite and positive")
-    return {
+            raise ValueError("D06 statistical F0 bounds must be positive ordered 4-by-2 intervals")
+        box_ids = ["single-joint-f0-box"]
+        statistical_boxes = [bounds.astype(np.float64, copy=False)]
+
+    combined_boxes = [
+        multiply_positive_scale_intervals_outward(bounds, discrepancy_bounds)
+        for bounds in statistical_boxes
+    ]
+    box_records = [
+        {"box_id": box_id, "bounds_by_time": bounds}
+        for box_id, bounds in zip(box_ids, combined_boxes)
+    ]
+    result = {
         "reference_id": reference_id,
         "reference_chain_id": reference_chain_id,
         "reference_snapshot_sha256": reference_sha,
         "d04_reference_validation_sha256": d04_reference_validation_sha256,
-        "f0_scale_bounds_by_time": combined,
+        "f0_scale_boxes_by_id": box_records,
+        "f0_confidence_set_geometry": "finite_union_of_product_boxes" if union_mode
+        else "single_product_box",
         "alpha_miss_upper_bound": float(alpha_miss),
         "confidence_set_sha256": expected_hashes["f0_confidence_set"],
         "model_discrepancy_sha256": expected_hashes["model_discrepancy_receipt"],
         "independence_receipt_sha256": expected_hashes["reference_score_independence_receipt"],
         "source_verification": verified,
-        "review_scope_limitation": "bytes and declarations checked; reference coverage, model validity, and chain independence still require scientific review",
+        "review_scope_limitation": "bytes and declarations checked; reference coverage, box-union coverage, model validity, and chain independence still require scientific review",
     }
+    if not union_mode:
+        result["f0_scale_bounds_by_time"] = combined_boxes[0]
+    return result
 
 
 def _read_f0_box_numerical_error_receipt(
@@ -317,6 +376,9 @@ def _read_f0_box_numerical_error_receipt(
     model_discrepancy_sha256: str,
     independence_receipt_sha256: str,
     review_receipt_sha256: str,
+    expected_absolute_error_scope: str = (
+        "each_arm_each_paired_macroblock_score_uniform_over_combined_f0_box"
+    ),
 ) -> dict[str, Any]:
     """Validate a numerical-error receipt uniform over the complete F0 box."""
     if not isinstance(snapshot, SourceByteSnapshot):
@@ -336,8 +398,8 @@ def _read_f0_box_numerical_error_receipt(
             or receipt.get("model_discrepancy_receipt_sha256") != model_discrepancy_sha256
             or receipt.get("reference_score_independence_receipt_sha256") != independence_receipt_sha256):
         raise ValueError("D06 F0-box numerical receipt is not bound to all score/reference sources")
-    if receipt.get("absolute_error_scope") != "each_arm_each_paired_macroblock_score_uniform_over_combined_f0_box":
-        raise ValueError("D06 epsilon_num must bound every arm/block score uniformly over the combined F0 box")
+    if receipt.get("absolute_error_scope") != expected_absolute_error_scope:
+        raise ValueError("D06 epsilon_num must bound every arm/block score uniformly over the complete F0 set")
     epsilon_num = receipt.get("epsilon_num")
     if (not isinstance(epsilon_num, (int, float)) or isinstance(epsilon_num, bool)
             or not np.isfinite(epsilon_num) or epsilon_num < 0):
@@ -1233,21 +1295,42 @@ def apply_bounded_block_risk_snapshot_gate(
                 model_discrepancy_sha256=f0_box_sources["model_discrepancy_sha256"],
                 independence_receipt_sha256=f0_box_sources["independence_receipt_sha256"],
                 review_receipt_sha256=next(iter(common_review_hashes)),
+                expected_absolute_error_scope=(
+                    "each_arm_each_paired_macroblock_score_uniform_over_combined_f0_union"
+                    if f0_box_sources["f0_confidence_set_geometry"] == "finite_union_of_product_boxes"
+                    else "each_arm_each_paired_macroblock_score_uniform_over_combined_f0_box"
+                ),
             )
-            iut_decision = reference_robust_iut_decision(
-                reference["q_snapshot"],
-                f0_scale_bounds=f0_box_sources["f0_scale_bounds_by_time"],
-                block_ids=np.asarray(reference["block_ids"], dtype=np.int64),
-                f0_confidence_set_receipt_sha256=f0_box_sources["confidence_set_sha256"],
-                reference_score_independence_receipt_sha256=f0_box_sources["independence_receipt_sha256"],
-                numerical_error_receipt_sha256=numerical_error_receipt["sha256"],
-                alpha_reference=0.01,
-                gamma_ps_lower=receipt_params["gamma_ps_lower"],
-                tv_bound_after_burn_in=receipt_params["tv_bound_after_burn_in"],
-                burn_in_blocks=receipt_params["burn_in_blocks"],
-                epsilon_num=numerical_error_receipt["epsilon_num"],
-                arm_failure_mask=np.asarray(reference["arm_failure_mask"], dtype=bool),
-            )
+            common_iut_inputs = {
+                "block_ids": np.asarray(reference["block_ids"], dtype=np.int64),
+                "f0_confidence_set_receipt_sha256": f0_box_sources["confidence_set_sha256"],
+                "reference_score_independence_receipt_sha256": f0_box_sources[
+                    "independence_receipt_sha256"
+                ],
+                "numerical_error_receipt_sha256": numerical_error_receipt["sha256"],
+                "alpha_reference": 0.01,
+                "gamma_ps_lower": receipt_params["gamma_ps_lower"],
+                "tv_bound_after_burn_in": receipt_params["tv_bound_after_burn_in"],
+                "burn_in_blocks": receipt_params["burn_in_blocks"],
+                "epsilon_num": numerical_error_receipt["epsilon_num"],
+                "arm_failure_mask": np.asarray(reference["arm_failure_mask"], dtype=bool),
+            }
+            if f0_box_sources["f0_confidence_set_geometry"] == "finite_union_of_product_boxes":
+                iut_decision = reference_union_robust_iut_decision(
+                    reference["q_snapshot"],
+                    f0_scale_boxes_by_id=[
+                        {"box_id": item["box_id"],
+                         "bounds_by_time": item["bounds_by_time"].tolist()}
+                        for item in f0_box_sources["f0_scale_boxes_by_id"]
+                    ],
+                    **common_iut_inputs,
+                )
+            else:
+                iut_decision = reference_robust_iut_decision(
+                    reference["q_snapshot"],
+                    f0_scale_bounds=f0_box_sources["f0_scale_bounds_by_time"],
+                    **common_iut_inputs,
+                )
         except (TypeError, ValueError, OverflowError, FloatingPointError, KeyError) as exc:
             result = abstain(
                 f"D06 F0-box source or reducer rejected input: {type(exc).__name__}: {exc}",
@@ -1272,11 +1355,20 @@ def apply_bounded_block_risk_snapshot_gate(
             result["f0_reference_summary"] = {
                 "reference_id": f0_box_sources["reference_id"],
                 "reference_chain_id": f0_box_sources["reference_chain_id"],
-                "f0_scale_bounds_by_time": f0_box_sources["f0_scale_bounds_by_time"].tolist(),
+                "geometry": f0_box_sources["f0_confidence_set_geometry"],
+                "f0_scale_boxes_by_id": [
+                    {"box_id": item["box_id"],
+                     "bounds_by_time": item["bounds_by_time"].tolist()}
+                    for item in f0_box_sources["f0_scale_boxes_by_id"]
+                ],
                 "alpha_miss_upper_bound": f0_box_sources["alpha_miss_upper_bound"],
                 "source_verification": f0_box_sources["source_verification"],
                 "review_scope_limitation": f0_box_sources["review_scope_limitation"],
             }
+            if "f0_scale_bounds_by_time" in f0_box_sources:
+                result["f0_reference_summary"]["f0_scale_bounds_by_time"] = (
+                    f0_box_sources["f0_scale_bounds_by_time"].tolist()
+                )
             result["reader_summary"] = _reader_summary(parsed)
             result["markov_receipt_denominator"] = markov_receipt_denominator
             result["f0_reference_source_denominator"] = {
@@ -1331,11 +1423,20 @@ def apply_bounded_block_risk_snapshot_gate(
         result["f0_reference_summary"] = {
             "reference_id": f0_box_sources["reference_id"],
             "reference_chain_id": f0_box_sources["reference_chain_id"],
-            "f0_scale_bounds_by_time": f0_box_sources["f0_scale_bounds_by_time"].tolist(),
+            "geometry": f0_box_sources["f0_confidence_set_geometry"],
+            "f0_scale_boxes_by_id": [
+                {"box_id": item["box_id"],
+                 "bounds_by_time": item["bounds_by_time"].tolist()}
+                for item in f0_box_sources["f0_scale_boxes_by_id"]
+            ],
             "alpha_miss_upper_bound": f0_box_sources["alpha_miss_upper_bound"],
             "source_verification": f0_box_sources["source_verification"],
             "review_scope_limitation": f0_box_sources["review_scope_limitation"],
         }
+        if "f0_scale_bounds_by_time" in f0_box_sources:
+            result["f0_reference_summary"]["f0_scale_bounds_by_time"] = (
+                f0_box_sources["f0_scale_bounds_by_time"].tolist()
+            )
         result["f0_reference_source_denominator"] = {
             "planned": 4, "valid": 4, "failed": 0, "abstained": 0,
         }

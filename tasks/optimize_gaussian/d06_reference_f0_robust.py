@@ -632,3 +632,199 @@ def reference_robust_iut_decision(
         },
     })
     return common
+
+
+def reference_union_robust_iut_decision(
+    q_snapshot: object,
+    *,
+    f0_scale_boxes_by_id: object,
+    block_ids: object,
+    f0_confidence_set_receipt_sha256: str | None,
+    reference_score_independence_receipt_sha256: str | None,
+    numerical_error_receipt_sha256: str | None,
+    alpha_reference: float = ALPHA_REFERENCE_DEFAULT,
+    gamma_ps_lower: float | None,
+    tv_bound_after_burn_in: float,
+    burn_in_blocks: int,
+    epsilon_num: float,
+    alpha_total: float = 0.05,
+    arm_failure_mask: object | None = None,
+) -> dict[str, Any]:
+    """Apply one fixed-null IUT to a reviewed finite union of F0 boxes.
+
+    The box union is part of the independently reviewed candidate-blind
+    reference receipt. Each box yields a deterministic empirical lower
+    envelope; their minimum is taken before the single fixed-null Markov
+    radius is applied. Conditional on the reference data, the true F0 is
+    fixed and lies in at least one box, so a positive minimum implies a
+    positive empirical contrast at that fixed true F0. No alpha is spent per
+    box. The denominator witness must be the same planned block across every
+    box. This helper validates structure and arithmetic only; it cannot prove
+    the union covers the physical reference.
+    """
+    if not isinstance(f0_scale_boxes_by_id, (list, tuple)) or not f0_scale_boxes_by_id:
+        raise ValueError("f0_scale_boxes_by_id must be a nonempty sequence")
+    box_ids: list[str] = []
+    bounds_by_id: list[object] = []
+    for item in f0_scale_boxes_by_id:
+        if not isinstance(item, dict) or set(item) != {"box_id", "bounds_by_time"}:
+            raise ValueError("each F0 union box needs exactly box_id and bounds_by_time")
+        box_id = item["box_id"]
+        if not isinstance(box_id, str) or not box_id.strip():
+            raise ValueError("F0 union box IDs must be nonempty strings")
+        box_ids.append(box_id)
+        bounds_by_id.append(item["bounds_by_time"])
+    if len(set(box_ids)) != len(box_ids):
+        raise ValueError("F0 union box IDs must be unique")
+
+    decisions = [
+        reference_robust_iut_decision(
+            q_snapshot,
+            f0_scale_bounds=bounds,
+            block_ids=block_ids,
+            f0_confidence_set_receipt_sha256=f0_confidence_set_receipt_sha256,
+            reference_score_independence_receipt_sha256=(
+                reference_score_independence_receipt_sha256
+            ),
+            numerical_error_receipt_sha256=numerical_error_receipt_sha256,
+            alpha_reference=alpha_reference,
+            gamma_ps_lower=gamma_ps_lower,
+            tv_bound_after_burn_in=tv_bound_after_burn_in,
+            burn_in_blocks=burn_in_blocks,
+            epsilon_num=epsilon_num,
+            alpha_total=alpha_total,
+            arm_failure_mask=arm_failure_mask,
+        )
+        for bounds in bounds_by_id
+    ]
+    if any(decision.get("status") != "CONDITIONAL_F0_ROBUST_IUT_PASS"
+           and decision.get("status") != "CONDITIONAL_F0_ROBUST_IUT_ABSTAIN"
+           for decision in decisions):
+        return {
+            **decisions[0],
+            "status": "ABSTAIN_INVALID_UNION_BOX_DECISION",
+            "reference_union_box_ids": box_ids,
+            "reference_union_box_count": len(box_ids),
+            "boxwise_decisions": decisions,
+            "decision_denominators": {
+                "planned_components": 3, "evaluated_components": 0, "abstained": 3,
+            },
+        }
+
+    arm_names = tuple(decisions[0]["contrast_tests"])
+    if any(tuple(decision["contrast_tests"]) != arm_names for decision in decisions):
+        raise ValueError("F0 union boxes produced inconsistent comparator sets")
+    contrast_tests = {}
+    for arm in arm_names:
+        rows = [decision["contrast_tests"][arm] for decision in decisions]
+        lower_bound = min(float(row["lower_bound"]) for row in rows)
+        blockwise_lower = min(
+            float(row["sample_mean_blockwise_lower_envelope"]) for row in rows
+        )
+        sample_lower = min(
+            float(row["sample_mean_shared_reference_lower_envelope"]) for row in rows
+        )
+        contrast_tests[arm] = {
+            **rows[0],
+            "sample_mean_blockwise_lower_envelope": blockwise_lower,
+            "sample_mean_shared_reference_lower_envelope": sample_lower,
+            "lower_bound": lower_bound,
+            "pass": lower_bound > 0.0,
+        }
+
+    witness_sets = [
+        set(decision["positive_denominator_witness"]["witness_block_ids"])
+        for decision in decisions
+    ]
+    witness_ids = sorted(set.intersection(*witness_sets))
+    positive_witness = bool(witness_ids)
+    joint_pass = positive_witness and all(row["pass"] for row in contrast_tests.values())
+
+    # Keep the aggregate result separate from its per-box audit rows. Mutating
+    # decisions[0] here would make boxwise_decisions[0] point back to the
+    # aggregate, creating a recursive object that cannot be serialized.
+    first = dict(decisions[0])
+    first.pop("f0_scale_bounds_by_time", None)
+    boxwise_envelopes = [
+        decision["shared_reference_envelopes"] for decision in decisions
+    ]
+    union_blockwise_trainable = np.min(np.asarray([
+        decision["blockwise_trainable_risk_lower"] for decision in decisions
+    ], dtype=np.float64), axis=0).tolist()
+    union_blockwise_contrasts = {
+        arm: np.min(np.asarray([
+            decision["blockwise_contrast_lower"][arm] for decision in decisions
+        ], dtype=np.float64), axis=0).tolist()
+        for arm in arm_names
+    }
+    union_empirical_contrasts = {
+        arm: min(decision["empirical_contrast_lower"][arm] for decision in decisions)
+        for arm in arm_names
+    }
+    shared_contrasts = {
+        arm: min(
+            item["shared_reference_contrast_lower"][arm]
+            for item in boxwise_envelopes
+        )
+        for arm in arm_names
+    }
+    shared_trainable = min(
+        item["shared_reference_trainable_risk_lower"] for item in boxwise_envelopes
+    )
+    union_envelopes = {
+        "schema": "optimize-d06-reference-f0-union-envelope-v1",
+        "envelope_scope": "minimum over a finite union of positive outer product boxes",
+        "box_count": len(decisions),
+        "box_ids": box_ids,
+        "boxwise_shared_reference_envelopes": boxwise_envelopes,
+        "shared_reference_trainable_risk_lower": shared_trainable,
+        "shared_reference_contrast_lower": shared_contrasts,
+        "union_blockwise_trainable_risk_lower": union_blockwise_trainable,
+        "union_blockwise_contrast_lower": union_blockwise_contrasts,
+        "box_cover_is_reviewed_receipt_claim": True,
+        "certified": False,
+        "physical_score": None,
+    }
+    first.update({
+        "estimand": "finite-union worst-case bounded block risk with one shared F0 per aggregate",
+        "f0_box_geometry": "finite union of positive outer product boxes",
+        "decision_envelope_scope": union_envelopes["envelope_scope"],
+        "shared_reference_envelopes": union_envelopes,
+        "empirical_trainable_risk_lower": min(
+            decision["empirical_trainable_risk_lower"] for decision in decisions
+        ),
+        "blockwise_trainable_risk_lower": union_blockwise_trainable,
+        "blockwise_contrast_lower": union_blockwise_contrasts,
+        "empirical_contrast_lower": union_empirical_contrasts,
+        "reference_union_box_ids": box_ids,
+        "reference_union_box_count": len(decisions),
+        "union_inference_rule": (
+            "take the deterministic minimum of empirical envelopes across boxes, "
+            "then apply one fixed-null Markov radius; no alpha per box"
+        ),
+        "contrast_tests": contrast_tests,
+        "positive_denominator_witness": {
+            "observed_for_every_reference_in_union": positive_witness,
+            "epsilon_num": first["epsilon_num"],
+            "witness_block_ids": witness_ids,
+            "interpretation": (
+                "one planned block has worst-case Trainable-W score above the "
+                "deterministic score-error cap in every union box"
+            ),
+        },
+        "status": "CONDITIONAL_F0_ROBUST_IUT_PASS" if joint_pass
+        else "CONDITIONAL_F0_ROBUST_IUT_ABSTAIN",
+        "false_joint_release_bound_if_receipts_hold": first[
+            "false_joint_release_bound_if_receipts_hold"
+        ],
+        "boxwise_decisions": decisions,
+        "decision_denominators": {
+            "planned_components": 3,
+            "evaluated_components": 3,
+            "positive_denominator_witness": int(positive_witness),
+            "contrast_components_passed": int(sum(row["pass"] for row in contrast_tests.values())),
+            "joint_released": int(joint_pass),
+            "abstained": int(not joint_pass),
+        },
+    })
+    return first

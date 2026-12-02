@@ -1,0 +1,55 @@
+{
+  "Nt": 16,
+  "diagnostic_data": "seed=313 synthetic q values and analytic synthetic PP mass profile",
+  "discrepancy_multipliers": [
+    [
+      0.98,
+      1.02
+    ],
+    [
+      0.98,
+      1.02
+    ],
+    [
+      0.98,
+      1.02
+    ],
+    [
+      0.98,
+      1.02
+    ]
+  ],
+  "estimand": "q-only frozen-map bounded block risk with shared f0 over blocks",
+  "f0_hat_mass": 0.2,
+  "mass_interval": [
+    0.1,
+    0.3
+  ],
+  "mass_partitions": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "monotonicity_domain": "m>0, 0<t<Nt",
+  "outward_arithmetic": "canonical binary64 inputs as exact dyadic rationals; 120-digit Decimal.exp correctly rounded nearest value expanded to adjacent Decimal endpoints; directed quotient/product and outward binary64 conversion",
+  "reference_shape": "f0(t;m)=exp(-m*t)+exp(-m*(Nt-t))",
+  "schema": "optimize-d06-reference-f0-union-protocol-v2",
+  "source_paths": [
+    "tasks/optimize_gaussian/d06_reference_f0_union_diagnostic.py",
+    "tasks/optimize_gaussian/d06_reference_f0_union.py",
+    "tasks/optimize_gaussian/d06_reference_f0_robust.py",
+    "tasks/optimize_gaussian/source_reader.py",
+    "tasks/optimize_gaussian/evidence_adapter.py",
+    "tests/test_optimize_d06_reference_f0_union.py",
+    "tests/test_optimize_evidence_adapter.py"
+  ],
+  "times": [
+    2,
+    3,
+    4,
+    5
+  ]
+}

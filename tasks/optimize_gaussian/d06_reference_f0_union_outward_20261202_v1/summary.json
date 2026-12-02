@@ -1,0 +1,185 @@
+{
+  "alpha_reference": 0.01,
+  "arithmetic_contract": "exact dyadic binary64 inputs; 120-digit Decimal.exp rounded-nearest expanded to adjacent Decimal values; directed quotient/product; outward binary64 endpoints",
+  "certified": false,
+  "classification": "SYNTHETIC_MASS_UNION_OUTER_BOX_ONLY",
+  "dense_coverage_oracle": "201 masses x four times x discrepancy endpoints; 240-digit Decimal",
+  "dense_mass_curve_and_discrepancy_boundary_covered_by_32_boxes": true,
+  "discrepancy_multipliers": [
+    [
+      0.98,
+      1.02
+    ],
+    [
+      0.98,
+      1.02
+    ],
+    [
+      0.98,
+      1.02
+    ],
+    [
+      0.98,
+      1.02
+    ]
+  ],
+  "limitations": [
+    "the mass interval and q matrix are synthetic and do not define a calibrated confidence set",
+    "the arithmetic enclosure does not validate the physical mass set, PP normalization, or discrepancy receipt",
+    "the union boxes are a deterministic geometric cover only; alpha_reference is not earned here",
+    "the immutable reader synthetic schema path is tested, but no production confidence-set bytes or score chain were validated",
+    "no production solver, GPU, sealed input, or physical score was accessed"
+  ],
+  "mass_interval": [
+    0.1,
+    0.3
+  ],
+  "mass_subinterval_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 63,
+    "valid": 63
+  },
+  "nt": 16,
+  "partitions": [
+    {
+      "chebyshev_contrast_lower": -0.2380784511304056,
+      "joint_margin_lower": -0.2380784511304056,
+      "mass_subintervals": 1,
+      "max_scale_box_width_by_time": [
+        0.730517313371259,
+        0.9875722615411665,
+        1.2387756431368817,
+        1.4694010560762405
+      ],
+      "positive_denominator_witness_candidates": [
+        1,
+        2
+      ],
+      "slsqp_contrast_lower": -0.22313258748615294
+    },
+    {
+      "chebyshev_contrast_lower": -0.22066494710854517,
+      "joint_margin_lower": -0.22313258748615294,
+      "mass_subintervals": 2,
+      "max_scale_box_width_by_time": [
+        0.5062392595898789,
+        0.6788694295007227,
+        0.854923061621063,
+        1.0217226011811962
+      ],
+      "positive_denominator_witness_candidates": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "slsqp_contrast_lower": -0.22313258748615294
+    },
+    {
+      "chebyshev_contrast_lower": -0.19718943995015295,
+      "joint_margin_lower": -0.19718943995015295,
+      "mass_subintervals": 4,
+      "max_scale_box_width_by_time": [
+        0.32911394641468794,
+        0.43222472474309614,
+        0.5390572927912827,
+        0.6414723377107576
+      ],
+      "positive_denominator_witness_candidates": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "slsqp_contrast_lower": -0.1817737611193191
+    },
+    {
+      "chebyshev_contrast_lower": -0.17525547349101558,
+      "joint_margin_lower": -0.17525547349101558,
+      "mass_subintervals": 8,
+      "max_scale_box_width_by_time": [
+        0.2094169526802916,
+        0.26818174342375856,
+        0.32937312279670317,
+        0.38825471120671384
+      ],
+      "positive_denominator_witness_candidates": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "slsqp_contrast_lower": -0.14984336337767348
+    },
+    {
+      "chebyshev_contrast_lower": -0.15949354323036105,
+      "joint_margin_lower": -0.15949354323036105,
+      "mass_subintervals": 16,
+      "max_scale_box_width_by_time": [
+        0.13844454516263616,
+        0.172228124372108,
+        0.2074143847026999,
+        0.24127929083432487
+      ],
+      "positive_denominator_witness_candidates": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "slsqp_contrast_lower": -0.13634620955408325
+    },
+    {
+      "chebyshev_contrast_lower": -0.15269546523395647,
+      "joint_margin_lower": -0.15269546523395647,
+      "mass_subintervals": 32,
+      "max_scale_box_width_by_time": [
+        0.09960895371186229,
+        0.12014709444722049,
+        0.1414836421796235,
+        0.16198094317109302
+      ],
+      "positive_denominator_witness_candidates": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "slsqp_contrast_lower": -0.12968822799286586
+    }
+  ],
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "q_shape": [
+    6,
+    3,
+    4
+  ],
+  "reference_mass": 0.2,
+  "schema": "optimize-d06-reference-f0-union-diagnostic-v2",
+  "single_hull_box_contrast_lower": {
+    "degree4_chebyshev": -0.2380784511304056,
+    "same_budget_slsqp": -0.22313258748615294
+  },
+  "times": [
+    2,
+    3,
+    4,
+    5
+  ]
+}

@@ -383,9 +383,9 @@ def _d06_snapshot_bundle(tmp_path, *, release_signal=True, receipt_gamma=1.0,
                          decision_mode="simultaneous", epsilon_num=1e-12,
                          matrix_hash_override=None, f0_half_width=0.01,
                          f0_alpha_miss=0.009, independent_reference=True,
-                         uniform_error_scope=(
-                             "each_arm_each_paired_macroblock_score_uniform_over_combined_f0_box"
-                         )):
+                         f0_union=False, f0_union_box_count=2,
+                         f0_union_duplicate_ids=False,
+                         uniform_error_scope=None):
     envelopes, _, _ = _d06_fixtures(
         gamma=1.0, tv=0.001, decision_mode=decision_mode,
     )
@@ -532,24 +532,54 @@ def _d06_snapshot_bundle(tmp_path, *, release_signal=True, receipt_gamma=1.0,
         reference_bytes = b"synthetic independent candidate-blind f0 reference snapshot"
         reference_sha = hashlib.sha256(reference_bytes).hexdigest()
         review_receipt_sha = hashlib.sha256(shared_payloads["review_receipt"]).hexdigest()
-        confidence_set = {
-            "schema": "optimize-d06-joint-f0-confidence-set-v1",
-            "reference_id": "synthetic-independent-f0-reference",
-            "reference_chain_id": (
-                "synthetic-independent-E-chain" if independent_reference
-                else first["chain"]["chain_id"]
-            ),
-            "reference_snapshot_sha256": reference_sha,
-            "d04_reference_validation_sha256": H[30],
-            "time_order": list(TIMES),
-            "statistical_scale_bounds_by_time": [
-                [1.0 - f0_half_width, 1.0 + f0_half_width]
-            ] * len(TIMES),
-            "joint_coverage_scope": "simultaneous_joint_coverage_all_selected_times",
-            "alpha_miss_upper_bound": f0_alpha_miss,
-            "candidate_blind": True,
-            "review_receipt_sha256": review_receipt_sha,
-        }
+        if f0_union:
+            low, high = 1.0 - f0_half_width, 1.0 + f0_half_width
+            statistical_boxes = [
+                {"box_id": "mass-left-half", "statistical_scale_bounds_by_time": [
+                    [low, 1.0], *([[low, high]] * (len(TIMES) - 1)),
+                ]},
+                {"box_id": "mass-left-half" if f0_union_duplicate_ids else "mass-right-half",
+                 "statistical_scale_bounds_by_time": [
+                    [1.0, high], *([[low, high]] * (len(TIMES) - 1)),
+                ]},
+            ][:f0_union_box_count]
+            confidence_set = {
+                "schema": "optimize-d06-joint-f0-union-confidence-set-v1",
+                "reference_id": "synthetic-independent-f0-reference",
+                "reference_chain_id": (
+                    "synthetic-independent-E-chain" if independent_reference
+                    else first["chain"]["chain_id"]
+                ),
+                "reference_snapshot_sha256": reference_sha,
+                "d04_reference_validation_sha256": H[30],
+                "time_order": list(TIMES),
+                "statistical_scale_boxes_by_id": statistical_boxes,
+                "joint_coverage_scope": (
+                    "simultaneous_joint_coverage_all_selected_times_by_union_of_outer_product_boxes"
+                ),
+                "alpha_miss_upper_bound": f0_alpha_miss,
+                "candidate_blind": True,
+                "review_receipt_sha256": review_receipt_sha,
+            }
+        else:
+            confidence_set = {
+                "schema": "optimize-d06-joint-f0-confidence-set-v1",
+                "reference_id": "synthetic-independent-f0-reference",
+                "reference_chain_id": (
+                    "synthetic-independent-E-chain" if independent_reference
+                    else first["chain"]["chain_id"]
+                ),
+                "reference_snapshot_sha256": reference_sha,
+                "d04_reference_validation_sha256": H[30],
+                "time_order": list(TIMES),
+                "statistical_scale_bounds_by_time": [
+                    [1.0 - f0_half_width, 1.0 + f0_half_width]
+                ] * len(TIMES),
+                "joint_coverage_scope": "simultaneous_joint_coverage_all_selected_times",
+                "alpha_miss_upper_bound": f0_alpha_miss,
+                "candidate_blind": True,
+                "review_receipt_sha256": review_receipt_sha,
+            }
         model_discrepancy = {
             "schema": "optimize-d06-f0-model-discrepancy-envelope-v1",
             "reference_id": confidence_set["reference_id"],
@@ -607,7 +637,11 @@ def _d06_snapshot_bundle(tmp_path, *, release_signal=True, receipt_gamma=1.0,
             "f0_confidence_set_sha256": confidence_sha,
             "model_discrepancy_receipt_sha256": discrepancy_sha,
             "reference_score_independence_receipt_sha256": independence_sha,
-            "absolute_error_scope": uniform_error_scope,
+            "absolute_error_scope": uniform_error_scope or (
+                "each_arm_each_paired_macroblock_score_uniform_over_combined_f0_union"
+                if f0_union else
+                "each_arm_each_paired_macroblock_score_uniform_over_combined_f0_box"
+            ),
             "epsilon_num": epsilon_num,
             "score_reader_sha256": hashlib.sha256(
                 Path(source_reader.__file__).read_bytes()
@@ -1381,6 +1415,75 @@ def test_d06_f0_box_iut_snapshot_gate_binds_reference_model_and_uniform_error(tm
     assert result["physical_score"] is None and result["certified"] is False
 
 
+def test_d06_f0_union_iut_uses_one_markov_budget_and_common_denominator_witness(tmp_path):
+    envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(
+        tmp_path, decision_mode="f0_box_iut", f0_union=True,
+    )
+    result = _apply_d06_snapshot_gate(
+        _upstream_ready(), envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+        decision_mode="f0_box_iut",
+    )
+
+    assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
+    decision = result["reader_decision"]
+    assert decision["status"] == "CONDITIONAL_F0_ROBUST_IUT_PASS"
+    assert decision["reference_union_box_ids"] == ["mass-left-half", "mass-right-half"]
+    assert decision["reference_union_box_count"] == 2
+    assert decision["positive_denominator_witness"][
+        "observed_for_every_reference_in_union"
+    ] is True
+    assert "then apply one fixed-null Markov radius" in decision["union_inference_rule"]
+    assert decision["alpha_ledger"]["total"] == 0.05
+    assert decision["alpha_ledger"]["IUT_comparator_multiplicity_division"] == 1
+    assert result["f0_reference_summary"]["geometry"] == "finite_union_of_product_boxes"
+    assert len(result["f0_reference_summary"]["f0_scale_boxes_by_id"]) == 2
+    assert result["physical_score"] is None and result["certified"] is False
+
+
+def test_d06_single_box_union_keeps_union_scope_and_serializes(tmp_path):
+    envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(
+        tmp_path, decision_mode="f0_box_iut", f0_union=True, f0_union_box_count=1,
+    )
+    result = _apply_d06_snapshot_gate(
+        _upstream_ready(), envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+        decision_mode="f0_box_iut",
+    )
+
+    decision = result["reader_decision"]
+    assert decision["reference_union_box_ids"] == ["mass-left-half"]
+    assert decision["reference_union_box_count"] == 1
+    assert decision["decision_envelope_scope"] == (
+        "minimum over a finite union of positive outer product boxes"
+    )
+    assert decision["positive_denominator_witness"][
+        "observed_for_every_reference_in_union"
+    ] is True
+    assert len(decision["boxwise_decisions"]) == 1
+    assert "then apply one fixed-null Markov radius" in decision["union_inference_rule"]
+    json.dumps(decision, sort_keys=True, allow_nan=False)
+
+
+def test_d06_f0_union_reader_rejects_duplicate_box_ids(tmp_path):
+    envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(
+        tmp_path, decision_mode="f0_box_iut", f0_union=True,
+        f0_union_duplicate_ids=True,
+    )
+    result = _apply_d06_snapshot_gate(
+        _upstream_ready(), envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+        decision_mode="f0_box_iut",
+    )
+
+    assert result["status"] == "ABSTAIN_OPTIMIZE_D06_SNAPSHOT_READER"
+    assert "box IDs must be unique" in result["reasons"][0]
+    assert result["physical_score"] is None
+
+
 def test_d06_f0_box_iut_abstains_on_unfunded_coverage_or_shared_chain_claim(tmp_path):
     bad_coverage_root = tmp_path / "bad-coverage"
     bad_coverage_root.mkdir()
@@ -1425,7 +1528,7 @@ def test_d06_f0_box_iut_abstains_if_uniform_error_or_effect_gate_fails(tmp_path)
         decision_mode="f0_box_iut",
     )
     assert wrong_scope["status"] == "ABSTAIN_OPTIMIZE_D06_SNAPSHOT_READER"
-    assert "uniformly over the combined F0 box" in wrong_scope["reasons"][0]
+    assert "uniformly over the complete F0 set" in wrong_scope["reasons"][0]
 
     no_effect_root = tmp_path / "no-effect"
     no_effect_root.mkdir()

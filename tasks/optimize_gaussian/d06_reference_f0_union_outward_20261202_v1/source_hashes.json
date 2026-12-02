@@ -1,0 +1,11 @@
+{
+  "sources": {
+    "tasks/optimize_gaussian/d06_reference_f0_robust.py": "9323bc3d1a64ac48bb160a8907ca2a847e5f3f8638315ab7a6afebc845fe8f8a",
+    "tasks/optimize_gaussian/d06_reference_f0_union.py": "8ab9f9da0d9ccf7a6af12c2456ae0fbb5e4d70678ab14dd106bca9463dfc842f",
+    "tasks/optimize_gaussian/d06_reference_f0_union_diagnostic.py": "fb562888d81c2792525d0679533743606f53e319c709a26f0b66cbb95788b960",
+    "tasks/optimize_gaussian/evidence_adapter.py": "77159ea8aa93fe5dc0ffb6591aac36b05b0840d43dc8fcd64179cc4d1d16d196",
+    "tasks/optimize_gaussian/source_reader.py": "0914e3755e65d50ba84ed0a063ee1179c3e7e460edd34cf0a76991cc08a284bc",
+    "tests/test_optimize_d06_reference_f0_union.py": "e93d49b8eb7ed75ed7e82db95b6c0c629b9c886660143a7aae205ac30aedf406",
+    "tests/test_optimize_evidence_adapter.py": "88d2aaa2951336b7b956a0d8e322d52069d7995ed45dbf976d13196afe20ae79"
+  }
+}

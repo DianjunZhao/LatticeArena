@@ -6,6 +6,8 @@ import hashlib
 import json
 import math
 import sys
+from decimal import Decimal, localcontext
+from fractions import Fraction
 from pathlib import Path
 
 import matplotlib
@@ -24,11 +26,15 @@ from tasks.optimize_gaussian.d06_reference_f0_union import (
 )
 
 
-DEFAULT_OUT = ROOT / "tasks/optimize_gaussian/d06_reference_f0_union_20261202_v1"
+DEFAULT_OUT = ROOT / "tasks/optimize_gaussian/d06_reference_f0_union_outward_20261202_v1"
 SOURCE_PATHS = (
     "tasks/optimize_gaussian/d06_reference_f0_union_diagnostic.py",
     "tasks/optimize_gaussian/d06_reference_f0_union.py",
     "tasks/optimize_gaussian/d06_reference_f0_robust.py",
+    "tasks/optimize_gaussian/source_reader.py",
+    "tasks/optimize_gaussian/evidence_adapter.py",
+    "tests/test_optimize_d06_reference_f0_union.py",
+    "tests/test_optimize_evidence_adapter.py",
 )
 TIMES = np.asarray([2, 3, 4, 5], dtype=np.int64)
 NT = 16
@@ -40,6 +46,18 @@ PARTITIONS = (1, 2, 4, 8, 16, 32)
 
 def _shape(mass, t):
     return math.exp(-mass * t) + math.exp(-mass * (NT - t))
+
+
+def _decimal_fraction(value: Fraction) -> Decimal:
+    return Decimal(value.numerator) / Decimal(value.denominator)
+
+
+def _shape_decimal(mass: float, t: int) -> Decimal:
+    exact_mass = Fraction.from_float(float(mass))
+    with localcontext() as ctx:
+        ctx.prec = 240
+        mass_decimal = _decimal_fraction(exact_mass)
+        return (-mass_decimal * t).exp() + (-mass_decimal * (NT - t)).exp()
 
 
 def _mass_boxes(partitions):
@@ -91,17 +109,23 @@ def run(out_dir: Path = DEFAULT_OUT):
     ])
     dense_coverage = True
     boxes_32 = all_boxes[32]
-    for mass in np.linspace(*MASS_INTERVAL, 1001):
-        index = min(int((mass - MASS_INTERVAL[0])
-                        / (MASS_INTERVAL[1] - MASS_INTERVAL[0]) * 32), 31)
-        base_scale = np.asarray([
-            _shape(float(mass), int(t)) / reference[j] for j, t in enumerate(TIMES)
-        ])
-        # Probe the entire declared discrepancy interval at both corners.
-        for discrepancy_corner in (DISCREPANCY[:, 0], DISCREPANCY[:, 1]):
-            scale = base_scale * discrepancy_corner
-            dense_coverage &= bool(np.all(scale >= boxes_32[index][:, 0]))
-            dense_coverage &= bool(np.all(scale <= boxes_32[index][:, 1]))
+    mass_edges = np.linspace(*MASS_INTERVAL, 33)
+    with localcontext() as ctx:
+        ctx.prec = 240
+        for mass in np.linspace(*MASS_INTERVAL, 201):
+            index = min(int(np.searchsorted(mass_edges, mass, side="right") - 1), 31)
+            for j, time in enumerate(TIMES):
+                shape = _shape_decimal(float(mass), int(time))
+                denominator = _decimal_fraction(Fraction.from_float(float(reference[j])))
+                for discrepancy in DISCREPANCY[j]:
+                    scale = (
+                        shape / denominator
+                        * _decimal_fraction(Fraction.from_float(float(discrepancy)))
+                    )
+                    dense_coverage &= (
+                        Decimal.from_float(float(boxes_32[index][j, 0])) <= scale
+                        <= Decimal.from_float(float(boxes_32[index][j, 1]))
+                    )
 
     out_dir.mkdir(parents=True, exist_ok=True)
     with (out_dir / "partition_summary.csv").open("w", encoding="utf-8") as stream:
@@ -148,7 +172,7 @@ def run(out_dir: Path = DEFAULT_OUT):
     plt.close(fig)
 
     summary = {
-        "schema": "optimize-d06-reference-f0-union-diagnostic-v1",
+        "schema": "optimize-d06-reference-f0-union-diagnostic-v2",
         "classification": "SYNTHETIC_MASS_UNION_OUTER_BOX_ONLY",
         "nt": NT,
         "times": TIMES.tolist(),
@@ -159,18 +183,24 @@ def run(out_dir: Path = DEFAULT_OUT):
         "partitions": table,
         "single_hull_box_contrast_lower": coarse["shared_reference_contrast_lower"],
         "dense_mass_curve_and_discrepancy_boundary_covered_by_32_boxes": dense_coverage,
+        "dense_coverage_oracle": "201 masses x four times x discrepancy endpoints; 240-digit Decimal",
         "mass_subinterval_denominator": {
             "planned": sum(PARTITIONS), "valid": sum(PARTITIONS), "failed": 0, "abstained": 0,
         },
         "physical_evidence_denominator": {"planned": 1, "valid": 0, "failed": 0, "abstained": 1},
         "alpha_reference": 0.01,
+        "arithmetic_contract": (
+            "exact dyadic binary64 inputs; 120-digit Decimal.exp rounded-nearest "
+            "expanded to adjacent Decimal values; directed quotient/product; "
+            "outward binary64 endpoints"
+        ),
         "physical_score": None,
         "certified": False,
         "limitations": [
             "the mass interval and q matrix are synthetic and do not define a calibrated confidence set",
-            "exp-based intervals use one nextafter step and have no rigorous libm rounding receipt",
+            "the arithmetic enclosure does not validate the physical mass set, PP normalization, or discrepancy receipt",
             "the union boxes are a deterministic geometric cover only; alpha_reference is not earned here",
-            "not wired into immutable source_reader or production f0_box_iut gate",
+            "the immutable reader synthetic schema path is tested, but no production confidence-set bytes or score chain were validated",
             "no production solver, GPU, sealed input, or physical score was accessed",
         ],
     }
@@ -178,7 +208,7 @@ def run(out_dir: Path = DEFAULT_OUT):
         json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8",
     )
     protocol = {
-        "schema": "optimize-d06-reference-f0-union-protocol-v1",
+        "schema": "optimize-d06-reference-f0-union-protocol-v2",
         "reference_shape": "f0(t;m)=exp(-m*t)+exp(-m*(Nt-t))",
         "monotonicity_domain": "m>0, 0<t<Nt",
         "f0_hat_mass": REFERENCE_MASS,
@@ -189,7 +219,11 @@ def run(out_dir: Path = DEFAULT_OUT):
         "discrepancy_multipliers": DISCREPANCY.tolist(),
         "estimand": "q-only frozen-map bounded block risk with shared f0 over blocks",
         "diagnostic_data": "seed=313 synthetic q values and analytic synthetic PP mass profile",
-        "outward_arithmetic": "float64 math.exp plus one nextafter step; not a formal enclosure",
+        "outward_arithmetic": (
+            "canonical binary64 inputs as exact dyadic rationals; 120-digit Decimal.exp "
+            "correctly rounded nearest value expanded to adjacent Decimal endpoints; "
+            "directed quotient/product and outward binary64 conversion"
+        ),
         "source_paths": list(SOURCE_PATHS),
     }
     (out_dir / "protocol.json").write_text(
@@ -212,9 +246,9 @@ def run(out_dir: Path = DEFAULT_OUT):
 
 For positive mass `m` and `0<t<Nt`, the periodic PP shape `exp(-m t)+exp(-m(Nt-t))` decreases with `m`, so each mass subinterval maps to a per-time scale interval. Multiplying by the declared positive discrepancy intervals gives an outer product box for that subinterval. A finite union of these boxes covers the curve plus discrepancy. The reducer runs the existing exact shared-reference `Fraction` envelope in every box and takes the minimum across boxes. Since this union is a superset of the correlated curve, the minimum is a conservative lower bound. Refining the mass partition can shrink the box cover while keeping the union.
 
-Text flow: `synthetic candidate-blind mass interval [0.1,0.3] -> PP profile and multiplicative discrepancy -> 1/2/4/8/16/32 subinterval boxes -> exact shared-f0 robust contrast per box -> minimum over union -> compare with one coarse product-hull box`.
+Text flow: `synthetic candidate-blind mass interval [0.1,0.3] -> outward PP profile and multiplicative discrepancy boxes -> 1/2/4/8/16/32 subinterval union -> 240-digit Decimal dense-curve cross-check -> exact shared-f0 robust contrast per box -> minimum over union -> compare with one coarse product-hull box`.
 
-The current plot uses six synthetic paired rows with `q` generated from seed 313. It shows how a mass-curve union cover can recover some of the conservatism of one four-time product hull. This is not empirical calibration. `math.exp` plus one `nextafter` step is not a rigorous libm enclosure; no coverage, model-validity, or independent-chain claim is made. The helper is not wired into the immutable source reader or D06 pass gate. Keep the task `NOT_READY/UNCERTIFIED`, `physical_score=null`, and sealed inputs closed. Reproduce with `python tasks/optimize_gaussian/d06_reference_f0_union_diagnostic.py`.
+The current plot uses six synthetic paired rows with `q` generated from seed 313. It shows how a mass-curve union cover can recover some of the conservatism of one four-time product hull. This is not empirical calibration. Arithmetic now treats binary64 endpoints as exact dyadic rationals, evaluates `Decimal.exp` at 120 digits in correctly-rounded nearest mode, expands each value to adjacent Decimal endpoints, directs every quotient/product, and rounds returned binary64 endpoints outward. The [Python 3.13 Decimal documentation](https://docs.python.org/3.13/library/decimal.html#decimal.Decimal.exp) specifies correctly-rounded `exp`. This encloses the stated arithmetic operation; it does not establish that the mass interval, PP normalization, or discrepancy model covers the physical reference. The immutable reader accepts a separately reviewed finite union of product boxes and routes it to the one-radius union reducer; tests use synthetic fixture bytes and do not validate any production receipt. Keep the task `NOT_READY/UNCERTIFIED`, `physical_score=null`, and sealed inputs closed. Reproduce with `python tasks/optimize_gaussian/d06_reference_f0_union_diagnostic.py`.
 """
     (out_dir / "README.md").write_text(readme, encoding="utf-8")
     artifact_paths = [
