@@ -23,6 +23,10 @@ from tasks.pion_projection.bounded_block_risk_markov_gap import (
 
 TV_BOUNDS_SOURCE_SCHEMA = "pion.per-block-tv-bounds-source.v1"
 TV_RECEIPT_SCHEMA = "pion.per-block-tv-mean-shift.v2"
+TV_BOUNDS_SCORE_RANGE_SCHEMA = "pion.per-block-tv-bounds-source.v2"
+TV_SCORE_RANGE_RECEIPT_SCHEMA = "pion.per-block-tv-mean-shift.v3"
+_SCORE_SCOPE = "whole_predeclared_coded_score_including_failure_value"
+_HASH_CHARS = frozenset("0123456789abcdef")
 
 
 def _unique_object(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
@@ -100,11 +104,17 @@ def read_per_block_tv_bounds(
             "source_denominator": {"planned": 1, "valid": 0, "failed": 1, "abstained": 0},
         }
 
-    expected_fields = {
+    expected_fields_v1 = {
         "schema", "scope", "target_law_id", "burn_in_blocks",
         "ordered_block_ids", "tv_upper_bounds",
     }
-    if not isinstance(payload, dict) or set(payload) != expected_fields:
+    schema = payload.get("schema") if isinstance(payload, dict) else None
+    expected_fields = (expected_fields_v1 if schema == TV_BOUNDS_SOURCE_SCHEMA else
+                       expected_fields_v1 | {
+                           "score_scope", "score_contract_id", "score_contract_sha256",
+                           "score_oscillation_upper_bound",
+                       } if schema == TV_BOUNDS_SCORE_RANGE_SCHEMA else None)
+    if not isinstance(payload, dict) or expected_fields is None or set(payload) != expected_fields:
         return {
             "status": "ABSTAIN_TV_SOURCE_SCHEMA",
             "reasons": ["tv_bounds_source_fields_invalid"],
@@ -112,7 +122,7 @@ def read_per_block_tv_bounds(
             "source_sha256": source_sha256,
             "source_denominator": {"planned": 1, "valid": 0, "failed": 1, "abstained": 0},
         }
-    if payload["schema"] != TV_BOUNDS_SOURCE_SCHEMA:
+    if schema not in {TV_BOUNDS_SOURCE_SCHEMA, TV_BOUNDS_SCORE_RANGE_SCHEMA}:
         return {"status": "ABSTAIN_TV_SOURCE_SCHEMA", "reasons": ["tv_bounds_source_schema_mismatch"],
                 "source_name": source_name, "source_sha256": source_sha256,
                 "source_denominator": {"planned": 1, "valid": 0, "failed": 1, "abstained": 0}}
@@ -160,8 +170,44 @@ def read_per_block_tv_bounds(
                 "source_name": source_name, "source_sha256": source_sha256,
                 "source_denominator": {"planned": 1, "valid": 0, "failed": 1, "abstained": 0}}
 
+    numeric_oscillation: float | None = None
+    score_contract_id = None
+    score_contract_sha256 = None
+    if schema == TV_BOUNDS_SCORE_RANGE_SCHEMA:
+        score_contract_id = payload["score_contract_id"]
+        score_contract_sha256 = payload["score_contract_sha256"]
+        raw_oscillation = payload["score_oscillation_upper_bound"]
+        valid_score_bounds = (
+            payload["score_scope"] == _SCORE_SCOPE
+            and isinstance(score_contract_id, str) and bool(score_contract_id.strip())
+            and isinstance(score_contract_sha256, str)
+            and len(score_contract_sha256) == 64
+            and set(score_contract_sha256) <= _HASH_CHARS
+            and not isinstance(raw_oscillation, bool)
+            and isinstance(raw_oscillation, numbers.Real)
+        )
+        if valid_score_bounds:
+            try:
+                number = float(raw_oscillation)
+            except (OverflowError, TypeError, ValueError):
+                valid_score_bounds = False
+            else:
+                if not math.isfinite(number) or not 0.0 <= number <= 2.0:
+                    valid_score_bounds = False
+                else:
+                    numeric_oscillation = number
+        if not valid_score_bounds:
+            return {
+                "status": "ABSTAIN_TV_SOURCE_SCORE_BOUNDS",
+                "reasons": ["score_range_contract_or_bounds_invalid"],
+                "source_name": source_name,
+                "source_sha256": source_sha256,
+                "source_denominator": {"planned": 1, "valid": 0, "failed": 1, "abstained": 0},
+            }
+
     receipt_payload = {
-        "schema": TV_RECEIPT_SCHEMA,
+        "schema": (TV_SCORE_RANGE_RECEIPT_SCHEMA if schema == TV_BOUNDS_SCORE_RANGE_SCHEMA
+                   else TV_RECEIPT_SCHEMA),
         "scope": payload["scope"],
         "target_law_id": payload["target_law_id"],
         "burn_in_blocks": burn_in,
@@ -169,6 +215,13 @@ def read_per_block_tv_bounds(
         "tv_upper_bounds": numeric_bounds,
         "bound_source_sha256": source_sha256,
     }
+    if schema == TV_BOUNDS_SCORE_RANGE_SCHEMA:
+        receipt_payload.update({
+            "score_scope": payload["score_scope"],
+            "score_contract_id": score_contract_id,
+            "score_contract_sha256": score_contract_sha256,
+            "score_oscillation_upper_bound": numeric_oscillation,
+        })
     receipt = {
         **receipt_payload,
         "receipt_sha256": _canonical_sha256(receipt_payload),
@@ -180,6 +233,9 @@ def read_per_block_tv_bounds(
         "source_sha256": source_sha256,
         "ordered_block_ids": list(ids),
         "tv_receipt": receipt,
+        "score_contract_id": score_contract_id,
+        "score_contract_sha256": score_contract_sha256,
+        "score_oscillation_upper_bound": numeric_oscillation if schema == TV_BOUNDS_SCORE_RANGE_SCHEMA else None,
         "source_denominator": {"planned": 1, "valid": 1, "failed": 0, "abstained": 0},
         "authority_authenticated": False,
         "tv_bound_derivation_authenticated": False,

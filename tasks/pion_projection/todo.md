@@ -1652,3 +1652,29 @@ LCB = sum_k w_k V_k - sqrt(2 log(1/alpha_score) * sum_k w_k^2)
 文字流程：`Zenodo qcdML catalog -> ens_001: 8^3x16 / beta6 / 22.6-GB record; ens_004_selected: selected 16^3x32 / beta6 -> geometry/role 不满足 S16T16 PP/A4P + candidate-blind reference -> 两个 task-source intake 均 abstain -> 不下载 payload、不新增 score/reference/chain denominator`。metadata lead screen=`2/2/0/0`；与当前 Pion 合同匹配的 package intake=`2/0/0/2`（planned/valid/failed/abstained）。没有读取 gauge payload 或 sealed split。
 
 后续执行规则：不重复查询这两个 Zenodo ID，也不下载仅因 `beta=6` 相同的 `ens_001`/`ens_004_selected` 来填 source gate。只有新出现的明确许可、`16^3×16` quenched Wilson QCDML/LFN record 与完整 manifest/ordered IDs，才重新审查；即便取得 raw links，仍须单独生成 `kappa=.14` PP/A4P 原始 correlators、reference coverage、gap/TV、anchor 与 common-bias `C/R` receipts。状态保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+### 2026-12-02 固定 score 全域振幅收据：收紧有限计划均值偏移
+
+已有 per-block marginal-TV v2 收据只把 score range 固定为 [-1,1]，因此有限计划均值偏移使用 2/N * sum_i delta_i。我补了独立、向后兼容的 v3 分支：它要求一个对同一冻结 score map、覆盖整个状态空间且包括失败编码值的全局振幅界 c in [0,2]，以及 score-contract ID/hash；修正项变为
+
+```text
+|N^-1 sum_i (E_{nu_i} f - E_pi f)| <= c/N * sum_i delta_i
+```
+
+非负乘积和以精确有理数累计，转成 binary64 时向上舍入。v2 仍使用通用 c=2。v3 只是用较紧的同一固定函数全域振幅降低有限计划均值偏移；它没有把逐块 marginal TV 当成整个 block path 的 TV，也没有降低 Markov tail event 的 family * initial_law_tv_bound alpha 扣减或 Bernstein 半径。v3 因此不需要把逐块 c_i 接入时变分数的 residue-MGF 定理；若未来提出各 block 不同的 c_i/score functions，必须先单独推导并审阅适用的时变集中界。
+
+合成算术示例（非 Pion 观测）：四个 planned blocks 取 delta=[0.005,0.003,0.001,0.002]，均值为 0.00275。v2 使用 c=2 得有限均值修正 0.0055；假设一个未来独立证明的全局 c=1，v3 得 0.00275；c=0.5 时得 0.001375。同一示例的 familywise event cost 仍是 2*0.005=0.01，不因 v3 改变。当前真实 score map 尚无这类全域 c<2 证明；该示例只验算公式，不能声称 Pion 界变紧或覆盖率改善。
+
+文字流程：
+
+```text
+冻结的 score-map bytes + failure coding
+  -> 独立证明全状态空间 oscillation <= c (含失败分数)
+  -> TV source bytes 提供每个 planned block 的 delta_i 与完整有序 IDs
+  -> v3 reader 核验 score-map ID/hash、全域 c、目标 law/burn-in/IDs
+  -> exact rational upper sum c * sum(delta_i) / N -> outward binary64
+  -> 只替换 finite-plan mean-shift ledger
+  -> 保留 full-path event-TV alpha cost 与旧 Bernstein tail radius
+  -> 任一边界缺失/版本不符/实际只凭 observed score 估 c -> ABSTAIN
+```
+
+实现位于 [bounded_block_risk_markov_gap.py](bounded_block_risk_markov_gap.py) 与 [per_block_tv_source_reader.py](per_block_tv_source_reader.py)，定向测试 [test_pion_per_block_tv_mean_shift.py](../../tests/test_pion_per_block_tv_mean_shift.py) + [test_pion_per_block_tv_source_reader.py](../../tests/test_pion_per_block_tv_source_reader.py) 为 **22 passed**；覆盖 v2 兼容、v3 精确修正、planned failure 分母、事件 alpha 不变、坏范围/Boolean/错 hash/错序 fail-closed。它们是 schema/公式 CPU 检查，不认证 c、delta_i、stationarity、审阅独立性或 anchor bias。生产 evidence adapter 仍没有 source-authorized score/TV receipt，且完整 E-reference、gap、anchor coverage、C/R bridge 均缺；bounded block-risk 仍是独立 estimand，Pion 继续 NOT_READY/UNCERTIFIED、physical_score=null、sealed inputs closed。

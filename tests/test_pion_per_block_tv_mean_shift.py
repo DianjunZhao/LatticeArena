@@ -32,6 +32,23 @@ def _receipt():
     return receipt
 
 
+def _score_range_receipt():
+    receipt = _receipt()
+    receipt.pop("receipt_sha256")
+    receipt.update({
+        "schema": "pion.per-block-tv-mean-shift.v3",
+        "score_scope": "whole_predeclared_coded_score_including_failure_value",
+        "score_contract_id": "pion-bounded-score-map-v1",
+        "score_contract_sha256": "b" * 64,
+        "score_oscillation_upper_bound": 1.0,
+    })
+    canonical = json.dumps(
+        receipt, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    ).encode("utf-8")
+    receipt["receipt_sha256"] = hashlib.sha256(canonical).hexdigest()
+    return receipt
+
+
 def _calibration():
     return {
         "score_scale_R": 2.0,
@@ -73,6 +90,30 @@ def test_per_block_tv_receipt_only_tightens_finite_plan_mean_ledger():
     }
     assert result["physical_score"] is None
     assert result["certified"] is False
+
+
+def test_predeclared_per_block_score_oscillation_tightens_only_mean_shift():
+    result = conditional_block_risk_markov_lcb(
+        [0.4, -0.1, 0.8, np.nan],
+        valid_blocks=np.asarray([True, True, True, False]),
+        per_block_tv_receipt=_score_range_receipt(),
+        planned_block_ids=BLOCK_IDS,
+        expected_tv_bounds_source_sha256="a" * 64,
+        **_calibration(),
+    )
+    tv = result["finite_plan_tv_mean_shift"]
+    assert tv["mode"] == "per_block_marginal_tv_score_oscillation_opt_in_v3"
+    assert tv["mean_shift_penalty"] == pytest.approx(0.00275)
+    assert tv["score_oscillation_scope"] == (
+        "whole_predeclared_coded_score_including_failure_value"
+    )
+    assert tv["score_contract_sha256"] == "b" * 64
+    # The path-event TV bound remains unchanged.
+    assert result["initial_law"]["familywise_probability_cost"] == pytest.approx(0.01)
+    assert result["initial_law"]["stationary_score_alpha_after_tv"] == pytest.approx(0.03)
+    assert result["denominators"]["planned_blocks"] == 4
+    assert result["denominators"]["failed_blocks"] == 1
+    assert result["physical_score"] is None and result["certified"] is False
 
 
 
@@ -151,5 +192,30 @@ def test_per_block_receipt_requires_external_ordered_block_ids():
             [0.4, -0.1, 0.8, np.nan],
             valid_blocks=np.asarray([True, True, True, False]),
             per_block_tv_receipt=_receipt(),
+            **_calibration(),
+        )
+
+
+@pytest.mark.parametrize("field, value, message", [
+    ("score_oscillation_upper_bound", 2.01, "finite and in \\[0, 2\\]"),
+    ("score_oscillation_upper_bound", True, "finite and in \\[0, 2\\]"),
+    ("score_scope", "observed_score_range", "complete coded score"),
+    ("score_contract_sha256", "x" * 64, "lowercase SHA-256"),
+])
+def test_v3_score_range_receipt_rejects_unbound_or_invalid_widths(field, value, message):
+    receipt = _score_range_receipt()
+    receipt[field] = value
+    receipt.pop("receipt_sha256")
+    canonical = json.dumps(
+        receipt, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    ).encode("utf-8")
+    receipt["receipt_sha256"] = hashlib.sha256(canonical).hexdigest()
+    with pytest.raises(ValueError, match=message):
+        conditional_block_risk_markov_lcb(
+            [0.4, -0.1, 0.8, np.nan],
+            valid_blocks=np.asarray([True, True, True, False]),
+            per_block_tv_receipt=receipt,
+            planned_block_ids=BLOCK_IDS,
+            expected_tv_bounds_source_sha256="a" * 64,
             **_calibration(),
         )

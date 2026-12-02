@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 import shutil
+from fractions import Fraction
 from collections.abc import Mapping
 from numbers import Real
 from pathlib import Path
@@ -130,14 +131,23 @@ def _per_block_tv_mean_shift(
     """
     if not isinstance(receipt, Mapping):
         raise ValueError("per_block_tv_receipt must be a mapping")
-    required = {
+    required_v2 = {
         "schema", "scope", "target_law_id", "burn_in_blocks",
         "ordered_block_ids", "tv_upper_bounds", "bound_source_sha256",
         "receipt_sha256",
     }
-    if set(receipt) != required:
-        raise ValueError("per_block_tv_receipt fields do not match the v2 schema")
-    if receipt.get("schema") != "pion.per-block-tv-mean-shift.v2":
+    required_v3 = required_v2 | {
+        "score_scope", "score_contract_id", "score_contract_sha256",
+        "score_oscillation_upper_bound",
+    }
+    schema = receipt.get("schema")
+    if schema == "pion.per-block-tv-mean-shift.v2":
+        if set(receipt) != required_v2:
+            raise ValueError("per_block_tv_receipt fields do not match the v2 schema")
+    elif schema == "pion.per-block-tv-mean-shift.v3":
+        if set(receipt) != required_v3:
+            raise ValueError("per_block_tv_receipt fields do not match the v3 schema")
+    else:
         raise ValueError("unsupported per-block TV receipt schema")
     if receipt.get("scope") != "each_scored_block_marginal":
         raise ValueError("per-block TV receipt must bound each scored-block marginal")
@@ -178,6 +188,18 @@ def _per_block_tv_mean_shift(
     if not is_sha256(receipt.get("receipt_sha256")):
         raise ValueError("receipt_sha256 must be lowercase SHA-256 hex")
     numeric_bounds = [float(value) for value in bounds]
+    if schema == "pion.per-block-tv-mean-shift.v3":
+        if receipt.get("score_scope") != "whole_predeclared_coded_score_including_failure_value":
+            raise ValueError("v3 score_scope must include the complete coded score and failure value")
+        score_contract_id = receipt.get("score_contract_id")
+        if not isinstance(score_contract_id, str) or not score_contract_id.strip():
+            raise ValueError("v3 score_contract_id must be nonempty")
+        if not is_sha256(receipt.get("score_contract_sha256")):
+            raise ValueError("score_contract_sha256 must be lowercase SHA-256 hex")
+        raw_oscillation = receipt.get("score_oscillation_upper_bound")
+        if not _finite_real(raw_oscillation) or not 0 <= float(raw_oscillation) <= 2:
+            raise ValueError("score_oscillation_upper_bound must be finite and in [0, 2]")
+        score_oscillation = float(raw_oscillation)
     payload = {
         "schema": receipt["schema"],
         "scope": receipt["scope"],
@@ -187,22 +209,57 @@ def _per_block_tv_mean_shift(
         "tv_upper_bounds": numeric_bounds,
         "bound_source_sha256": receipt["bound_source_sha256"],
     }
+    if schema == "pion.per-block-tv-mean-shift.v3":
+        payload.update({
+            "score_scope": receipt["score_scope"],
+            "score_contract_id": receipt["score_contract_id"],
+            "score_contract_sha256": receipt["score_contract_sha256"],
+            "score_oscillation_upper_bound": score_oscillation,
+        })
     canonical = json.dumps(
         payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
     ).encode("utf-8")
     expected_receipt_sha256 = hashlib.sha256(canonical).hexdigest()
     if receipt["receipt_sha256"] != expected_receipt_sha256:
         raise ValueError("receipt_sha256 does not match the canonical receipt payload")
-    # Scores lie in [-1,1], hence each score function has oscillation <=2.
-    # This is a finite-plan mean correction only; stationary tail transfer
-    # continues to use the separately supplied scalar initial-law bound.
-    penalty = 2.0 * math.fsum(numeric_bounds) / planned_blocks
+    # TV controls a marginal expectation shift by oscillation(f)*TV. v2 uses
+    # the universal [-1,1] range; v3 may use a predeclared whole-coded-score
+    # oscillation bound. This never changes the separate whole-path tail cost.
+    if schema == "pion.per-block-tv-mean-shift.v3":
+        score_oscillation = float(receipt["score_oscillation_upper_bound"])
+    else:
+        score_oscillation = 2.0
+    if schema == "pion.per-block-tv-mean-shift.v3":
+        penalty_fraction = Fraction.from_float(score_oscillation) / planned_blocks * sum(
+            (Fraction.from_float(delta) for delta in numeric_bounds), Fraction(0),
+        )
+        mode = "per_block_marginal_tv_score_oscillation_opt_in_v3"
+    else:
+        penalty_fraction = Fraction(2, planned_blocks) * sum(
+            (Fraction.from_float(delta) for delta in numeric_bounds), Fraction(0),
+        )
+        mode = "per_block_marginal_tv_opt_in_v2"
+    penalty = float(penalty_fraction)
+    if Fraction.from_float(penalty) < penalty_fraction:
+        penalty = math.nextafter(penalty, math.inf)
+    mean_tv_fraction = sum((Fraction.from_float(delta) for delta in numeric_bounds),
+                           Fraction(0)) / planned_blocks
+    mean_tv = float(mean_tv_fraction)
+    if Fraction.from_float(mean_tv) < mean_tv_fraction:
+        mean_tv = math.nextafter(mean_tv, math.inf)
     return {
-        "mode": "per_block_marginal_tv_opt_in_v2",
+        "mode": mode,
         "ordered_block_ids": list(ids),
         "tv_upper_bounds": numeric_bounds,
-        "mean_tv_bound": math.fsum(numeric_bounds) / planned_blocks,
-        "score_oscillation_upper_bound": 2.0,
+        "mean_tv_bound": mean_tv,
+        "score_oscillation_upper_bound": score_oscillation,
+        "score_oscillation_scope": (
+            "whole_predeclared_coded_score_including_failure_value"
+            if schema == "pion.per-block-tv-mean-shift.v3"
+            else "universal [-1,1] score support"
+        ),
+        "score_contract_id": receipt.get("score_contract_id"),
+        "score_contract_sha256": receipt.get("score_contract_sha256"),
         "mean_shift_penalty": penalty,
         "target_law_id": target_law_id,
         "burn_in_blocks": burn_in_blocks,
@@ -248,9 +305,11 @@ def conditional_block_risk_markov_lcb(
     The same frozen score function must be applied to every scored block.
     The scalar initial-law TV bound is per comparison after burn-in and always
     pays the familywise event-probability cost. By default it also gives the
-    conservative 2*TV finite-plan mean shift. An optional shape-checked,
-    block-ID-bound receipt can replace only that mean-shift term with
-    ``2/N * sum_i delta_i``; it does not alter the event-probability budget.
+    conservative 2*TV finite-plan mean shift. A v2 receipt replaces this with
+    ``2/N * sum_i delta_i``; a v3 receipt can use a predeclared global
+    oscillation ``c`` for the same frozen score map and replace it with
+    ``c/N * sum_i delta_i``. Neither receipt alters the event-probability
+    budget.
     The reader must also pass its verified TV-bound source digest, which is
     compared with the receipt before the opt-in is used.
     Failed blocks stay in planned N and receive
@@ -359,7 +418,7 @@ def conditional_block_risk_markov_lcb(
             "gamma_ps_lower is a valid auditable lower bound for that block chain",
             "the theorem's range/variance bounds apply to all planned coded scores in [-1, 1]",
             "after the declared burn-in, each comparison's initial block-state law is within the supplied TV bound of stationarity; TV contraction preserves this for later scored blocks",
-            "the finite-plan mean shift uses 2*TV uniformly by default or 2/N*sum_i delta_i under a matching per-block marginal receipt; this does not reduce the tail-event TV charge",
+            "the finite-plan mean shift uses 2*TV uniformly by default, 2/N*sum_i delta_i for a v2 marginal receipt, or c/N*sum_i delta_i for a v3 receipt whose single c bounds the same full coded score including failures over the complete state space; none reduces the tail-event TV charge",
             "the score concentration bound is valid conditional on a frozen anchor, or a valid joint bound accounts for any score-anchor dependence",
             "the supplied anchor bound has coverage at least 1-alpha_anchor",
             "|y_candidate-y_reference| <= score_scale_R for the squared-error correction",

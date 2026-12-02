@@ -15,15 +15,25 @@ from tasks.pion_projection.per_block_tv_source_reader import (
 BLOCK_IDS = ["b01", "b02", "b03", "b04"]
 
 
-def _payload(*, block_ids=BLOCK_IDS, law="stationary-v1", burn_in=8, bounds=None):
-    return {
-        "schema": "pion.per-block-tv-bounds-source.v1",
+def _payload(*, block_ids=BLOCK_IDS, law="stationary-v1", burn_in=8, bounds=None,
+             score_oscillation=None):
+    payload = {
+        "schema": ("pion.per-block-tv-bounds-source.v2" if score_oscillation is not None
+                   else "pion.per-block-tv-bounds-source.v1"),
         "scope": "each_scored_block_marginal",
         "target_law_id": law,
         "burn_in_blocks": burn_in,
         "ordered_block_ids": list(block_ids),
         "tv_upper_bounds": list(bounds if bounds is not None else [0.005, 0.003, 0.001, 0.002]),
     }
+    if score_oscillation is not None:
+        payload.update({
+            "score_scope": "whole_predeclared_coded_score_including_failure_value",
+            "score_contract_id": "pion-bounded-score-map-v1",
+            "score_contract_sha256": "b" * 64,
+            "score_oscillation_upper_bound": score_oscillation,
+        })
+    return payload
 
 
 def _snapshot(tmp_path, payload, *, expected_digest=None):
@@ -66,11 +76,34 @@ def test_snapshot_reader_binds_bytes_order_law_and_lcb_source_digest(tmp_path):
     assert result["tv_source_reader"]["source_denominator"] == {
         "planned": 1, "valid": 1, "failed": 0, "abstained": 0,
     }
-    assert result["finite_plan_tv_mean_shift"]["mean_shift_penalty"] == 0.0055
+    assert result["finite_plan_tv_mean_shift"]["mean_shift_penalty"] == np.nextafter(0.0055, np.inf)
     assert result["initial_law"]["familywise_probability_cost"] == 0.01
     assert result["initial_law"]["stationary_score_alpha_after_tv"] == 0.03
     assert result["tv_source_reader"]["authority_authenticated"] is False
     assert result["tv_source_reader"]["tv_bound_derivation_authenticated"] is False
+    assert result["physical_score"] is None and result["certified"] is False
+
+
+def test_score_range_schema_binds_contract_and_only_tightens_mean_shift(tmp_path):
+    payload = _payload(score_oscillation=1.0)
+    snapshot = _snapshot(tmp_path, payload)
+    result = conditional_block_risk_markov_lcb_from_tv_snapshot(
+        [0.4, -0.1, 0.8, np.nan],
+        valid_blocks=np.asarray([True, True, True, False]),
+        planned_block_ids=BLOCK_IDS,
+        tv_bounds_snapshot=snapshot,
+        tv_bounds_source_name="tv_bounds",
+        target_law_id="stationary-v1",
+        burn_in_blocks=8,
+        **_kwargs(),
+    )
+    reader = result["tv_source_reader"]
+    assert reader["status"] == "VALID_SOURCE_BINDING"
+    assert reader["tv_receipt"]["schema"] == "pion.per-block-tv-mean-shift.v3"
+    assert reader["tv_receipt"]["score_contract_sha256"] == "b" * 64
+    assert reader["tv_receipt"]["score_oscillation_upper_bound"] == 1.0
+    assert result["finite_plan_tv_mean_shift"]["mean_shift_penalty"] == np.nextafter(0.00275, np.inf)
+    assert result["initial_law"]["familywise_probability_cost"] == 0.01
     assert result["physical_score"] is None and result["certified"] is False
 
 
@@ -149,4 +182,23 @@ def test_tv_source_box_rejects_nonfinite_and_boolean_bounds(tmp_path):
             expected_burn_in_blocks=8, expected_ordered_block_ids=BLOCK_IDS,
         )
         assert result["status"] == "ABSTAIN_TV_SOURCE_BOUNDS"
+
+
+def test_source_reader_rejects_observed_or_malformed_score_width_contracts(tmp_path):
+    payload = _payload(score_oscillation=1.0)
+    payload["score_scope"] = "observed_score_range"
+    snapshot = _snapshot(tmp_path / "bad-scope", payload)
+    result = read_per_block_tv_bounds(
+        snapshot, source_name="tv_bounds", expected_target_law_id="stationary-v1",
+        expected_burn_in_blocks=8, expected_ordered_block_ids=BLOCK_IDS,
+    )
+    assert result["status"] == "ABSTAIN_TV_SOURCE_SCORE_BOUNDS"
+
+    payload = _payload(score_oscillation=2.01)
+    snapshot = _snapshot(tmp_path / "bad-width", payload)
+    result = read_per_block_tv_bounds(
+        snapshot, source_name="tv_bounds", expected_target_law_id="stationary-v1",
+        expected_burn_in_blocks=8, expected_ordered_block_ids=BLOCK_IDS,
+    )
+    assert result["status"] == "ABSTAIN_TV_SOURCE_SCORE_BOUNDS"
 
