@@ -1652,6 +1652,23 @@ LCB = sum_k w_k V_k - sqrt(2 log(1/alpha_score) * sum_k w_k^2)
 文字流程：`Zenodo qcdML catalog -> ens_001: 8^3x16 / beta6 / 22.6-GB record; ens_004_selected: selected 16^3x32 / beta6 -> geometry/role 不满足 S16T16 PP/A4P + candidate-blind reference -> 两个 task-source intake 均 abstain -> 不下载 payload、不新增 score/reference/chain denominator`。metadata lead screen=`2/2/0/0`；与当前 Pion 合同匹配的 package intake=`2/0/0/2`（planned/valid/failed/abstained）。没有读取 gauge payload 或 sealed split。
 
 后续执行规则：不重复查询这两个 Zenodo ID，也不下载仅因 `beta=6` 相同的 `ens_001`/`ens_004_selected` 来填 source gate。只有新出现的明确许可、`16^3×16` quenched Wilson QCDML/LFN record 与完整 manifest/ordered IDs，才重新审查；即便取得 raw links，仍须单独生成 `kappa=.14` PP/A4P 原始 correlators、reference coverage、gap/TV、anchor 与 common-bias `C/R` receipts。状态保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-02 target-adaptive support 下的独立完整-run 依赖方案
+
+现有“独立完整运行作 cluster”方案用通用 `[-1,1]` 支持；若 frozen score map 已有可核的 target-specific 支持，可不损失覆盖地收紧 concentration 规划。对固定目标坐标 `t`，若每个计划分数（失败仍按合同记为 `-1`）落在 `[-1,M(t)]`，第 `k` 条相互独立完整 run 的计划块均值为 `V_k(t)`、块数为 `n_k`，并令 `w_k=n_k/N`，则
+
+```text
+theta_N(t) = sum_k w_k E[V_k(t)]
+LCB(t) = sum_k w_k V_k(t)
+          - (1+M(t))*sqrt(log(1/alpha_score) * sum_k w_k^2 / 2)
+          - anchor/common-bias shift(t)
+```
+
+这是 cluster 间独立的加权 Hoeffding 界；每条 run 内可任意相关，无需假定单链 pseudo-gap、ESS 或 bootstrap 的独立块。对应 `N_eff,cluster=1/sum(w_k^2)`；若 score map 使用已有 adaptive support `M(t)=max(t^2,(1-t)^2)`，且 mean-score 项对 `t` 仿射、其余误差扣项固定或凸，则 LCB 对 `t` 为凹，完整的 99% anchor interval 上最小值可由两个端点给出。若实际桥项不满足该凸性，必须对整个区间做向外最小化，不能沿用端点简化。
+
+仅作量级示例：在 `t=0.5`，`M=0.25`；即使把所有计划分数都设在理论最大值 `0.25`、失败率与 anchor/common-bias 额外扣项均为零、`alpha_score=.04`，要使独立-run Hoeffding 半径不超过 `0.25-.05` 也至少需 `N_eff,cluster=63` 个等权独立完整 run。真实均值低于最大值、存在失败或非零桥界都会提高所需数；这是最乐观的必要量级，不是生产样本量建议，也不采用 `t=1.55` 等未先转换到 score-map 坐标的数值代入此例。
+
+图文诊断应把 `N_eff,cluster`、每条 run 的 planned/valid/failed/abstained、失败率、anchor interval 两端的 worst LCB 和 `.05` 门槛画在同一图中；同时做两个来源负控：把一条 run 的 block 切碎并伪装成多个 ID，或让不同 run 共用状态/自适应参数/RNG stream，都必须拒绝独立性声明。该路线只替代 score-chain 的 Markov dependence receipt；不自动满足 anchor 与 score 的跨源依赖条件、不生成 E-reference、不证明 `C/R` common-bias、也不认证 target set coverage。若 run-level source manifest、独立性 review 或其中任一 anchor/reference bridge 缺失，保留原 Markov route/`ABSTAIN`，bounded block-risk 与 `NOT_READY/UNCERTIFIED` 状态不变。
 ### 2026-12-02 固定 score 全域振幅收据：收紧有限计划均值偏移
 
 已有 per-block marginal-TV v2 收据只把 score range 固定为 [-1,1]，因此有限计划均值偏移使用 2/N * sum_i delta_i。我补了独立、向后兼容的 v3 分支：它要求一个对同一冻结 score map、覆盖整个状态空间且包括失败编码值的全局振幅界 c in [0,2]，以及 score-contract ID/hash；修正项变为
