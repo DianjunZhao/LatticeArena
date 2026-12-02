@@ -2177,3 +2177,14 @@ CCS 的[当前数据库索引](https://www2.ccs.tsukuba.ac.jp/ccs/databases/inde
 [JLDG inventory](https://www.jldg.org/ildg-data/index.html)当前列七组 full-QCD 数据；[CP-PACS N_f=2 页面](https://www.jldg.org/ildg-data/CPPACSconfig.html)给出 RG-improved gauge + mean-field improved clover、HMC 生成，并列 β=1.95、16³×32、c_SW=1.53；κ=.1400 的 A/B series 各 294/305 configs。它与 F 的空间尺寸及 N_t=32 有表面几何重合，但它是 dynamical full-QCD、改进作用量，页面未列匹配的 quenched N_t=16 arm、stout/identity 3×3 matrices、共同配置 IDs 或 q/h/x 污染量。故不能作当前 F 的 matched quenched pair；也不符合 C 的 16⁴、β=6.0 finite-T Creutz 输入。旧 LQA 的 788 计数不与当前 A/B series 绑定。
 
 文字流程：CP-PACS 16³×32 metadata → N_f=2 / RG-improved-clover / β=1.95 → F matched quenched Nt16/32 与 C 的 16⁴ β6 条件均不满足 → 无目标 loops/matrices/IDs/污染收据 → C/F source intake 1/0/0/1；production denominators 与状态不变。
+
+
+### 2026-12-02 Zenodo qcdML 公开数据的 C/F geometry 交叉筛查
+
+在已记录的 [Zenodo `ens_004_selected`](https://zenodo.org/records/17494830) 之外，又核对了 [Zenodo `ens_001`](https://zenodo.org/records/15018324) 页面和 REST API 搜索结果。`ens_001` 元数据为 quenched plaquette `beta=6.0`、`8^3×16`，文件标注 22.6 GB、CC BY 4.0；algorithm 字段写 `SU(2) heat bath`，此处只视为生成算法元数据。它的空间几何不满足 C 的 `16^4` 或 F 的固定 `16^3` matched pair。`ens_004_selected` 是 `16^3×32`、Wilson plaquette `beta=6.0`、HMC/OMF4 的 selected-for-ML 子集；tar 为 755,005,440 bytes、CC BY 4.0，但页面没有列配置数、ordered IDs、边界条件或 Nt=16 配对映射。
+
+因此，`ens_004_selected` 仍只是未来 F-lane `N_t=32` arm 的 raw-data lead，不是已核验链，也不含本合同的 `R={2,3}`、identity/APE/stout `3×3 C_ij`、共同谱、q/h/x simultaneous receipts；没有 compatible `N_t=16` source 时不能作 matched pair。`ens_001` 的 `8^3×16` 即便 temporal extent 是 16，也不是 C 的 `16^4` gauge geometry 或 F 的 `16^3×16` spatial volume。Zenodo API 本次 `rqcd qcdML` 查询返回 8 项，当前只识别出以上两个 gauge-data records；对 `ens_002/ens_003/ens_005` 的字面查询未命中。这是有界 catalog search，不是“公开世界不存在其它数据”的断言。
+
+文字流程：`Zenodo qcdML records -> ens_001: 8^3x16, beta6; ens_004_selected: ML-selected 16^3x32, beta6 -> C target Nt16 four-loop package absent; F target Nt16/32 matched matrices and IDs absent -> C exact-source intake=1/0/0/1; F matched-pair intake=1/0/0/1 -> no measurement denominator change`。metadata lead screen=`2/2/0/0`。本轮只读记录页/API metadata，没有下载 22.6-GB 或 755-MB payload，也没有增加 raw `C_ij`、loop mean、MBB、coverage 或 force evidence。
+
+下一位执行者不应为这次 catalog search 下载两个 archive。若未来要将 `ens_004_selected` 用作 Nt32 code-development fixture，需先有具体可复核问题；并且必须按 selected subset 处理，不声称它是有序/代表性 Markov chain。进入 F primary 前仍要取得匹配空间体积、action/source identity 的 Nt16/32 arm、完整 `3×3 C_ij`、q/h/x 污染界、正 reference-force simultaneous lower bound 和已冻结误差预算。C lane 继续 finite-T Creutz，F lane 继续 ground-state absolute static force；状态保持 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
