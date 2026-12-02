@@ -1,0 +1,5 @@
+case_id,status,phi_upper_exact,planned,evaluated,valid,failed,abstained,early_certificate_stop,budget_stop
+cross_channel,CERTIFIED_EXCLUSION,-3/16,1276,1,1,0,1275,1275,0
+q_multiplier,CERTIFIED_EXCLUSION,-3/25,1276,2,2,0,1274,1274,0
+positive_node,UNRESOLVED_REGION_RETAINED,1/80,1276,1276,250,1026,0,0,0
+budget_stop,UNRESOLVED_REGION_RETAINED,3/8,1276,1,1,0,1275,0,1275

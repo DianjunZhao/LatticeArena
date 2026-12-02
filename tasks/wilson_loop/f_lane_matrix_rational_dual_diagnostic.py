@@ -16,7 +16,7 @@ from tasks.wilson_loop.f_lane_matrix_rational_dual import (
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUT = ROOT / "tasks/wilson_loop/f_lane_matrix_rational_dual_20261203_v1"
+DEFAULT_OUT = ROOT / "tasks/wilson_loop/f_lane_matrix_rational_dual_20261203_v2"
 SOURCE_PATHS = (
     "tasks/wilson_loop/f_lane_matrix_rational_dual.py",
     "tasks/wilson_loop/f_lane_matrix_rational_dual_diagnostic.py",
@@ -44,19 +44,20 @@ def run(out_dir: Path = DEFAULT_OUT) -> dict:
     cases = {
         "cross_channel": propose_matrix_rational_dual_exclusion(
             _moment_sequence("1/10"), x_interval=["49/100", "51/100"],
-            q_upper_by_kernel=["0", "0", "0"],
+            q_upper_by_kernel=["0", "0", "0"], dictionary_profile="expanded",
         ),
         "q_multiplier": propose_matrix_rational_dual_exclusion(
             _moment_sequence(), x_interval=["7/10", "4/5"],
-            q_upper_by_kernel=["0", "0", "0"],
+            q_upper_by_kernel=["0", "0", "0"], dictionary_profile="expanded",
         ),
         "positive_node": propose_matrix_rational_dual_exclusion(
             _moment_sequence(), x_interval=["9/20", "11/20"],
-            q_upper_by_kernel=["0", "0", "0"],
+            q_upper_by_kernel=["0", "0", "0"], dictionary_profile="expanded",
         ),
         "budget_stop": propose_matrix_rational_dual_exclusion(
             _moment_sequence(), x_interval=["7/10", "4/5"],
             q_upper_by_kernel=["0", "0", "0"], max_candidates=1,
+            dictionary_profile="expanded",
         ),
     }
     out_dir.mkdir(parents=True, exist_ok=False)
@@ -69,6 +70,7 @@ def run(out_dir: Path = DEFAULT_OUT) -> dict:
         rows.append({
             "case_id": case_id,
             "status": result["status"],
+            "candidate_profile": result["candidate_profile"],
             "certified_exclusion": result["certified_exclusion"],
             "phi_upper_exact": upper,
             "phi_upper_float_for_plot": float(Fraction(upper)) if upper is not None else None,
@@ -82,13 +84,12 @@ def run(out_dir: Path = DEFAULT_OUT) -> dict:
         "budget_stop": "Candidate cap\nRETAINED",
     }
     labels = [
-        f"{names[row['case_id']]}\n"
-        f"{row['candidate_denominator']['evaluated']}/{row['candidate_denominator']['planned']} evaluated"
+        names[row["case_id"]]
         for row in rows
     ]
     values = [row["phi_upper_float_for_plot"] or 0.0 for row in rows]
     colors = ["#4b8f57" if row["certified_exclusion"] else "#c99035" for row in rows]
-    fig, ax = plt.subplots(figsize=(9.4, 5.0))
+    fig, (ax, ax_counts) = plt.subplots(1, 2, figsize=(12.0, 5.1))
     positions = list(range(len(rows)))
     ax.bar(positions, values, color=colors, edgecolor="black", linewidth=0.5, width=0.62)
     ax.axhline(0, color="black", linewidth=1)
@@ -104,7 +105,28 @@ def run(out_dir: Path = DEFAULT_OUT) -> dict:
                         xytext=(0, 7),
                         textcoords="offset points", ha="center",
                         va="bottom", fontsize=8)
-    fig.subplots_adjust(bottom=0.28, top=0.86)
+    count_labels = [
+        f"{label}\n{row['candidate_denominator']['evaluated']} checked"
+        for label, row in zip(("cross", "q", "positive", "cap"), rows)
+    ]
+    bottom = [0] * len(rows)
+    for key, label, color in (
+        ("valid", "admissible checked", "#4b8f57"),
+        ("failed", "not admissible", "#bb5a5a"),
+        ("abstained", "unvisited", "#b8b8b8"),
+    ):
+        counts = [row["candidate_denominator"][key] for row in rows]
+        ax_counts.bar(positions, counts, bottom=bottom, color=color, label=label,
+                      edgecolor="white", linewidth=0.4)
+        bottom = [prior + value for prior, value in zip(bottom, counts)]
+    ax_counts.set_xticks(positions, count_labels)
+    ax_counts.set_ylabel("candidate denominator (all planned=1276)")
+    ax_counts.set_title("Search outcomes by candidate")
+    legend_handles, legend_labels = ax_counts.get_legend_handles_labels()
+    ax_counts.set_ylim(0, max(bottom) * 1.16)
+    fig.legend(legend_handles, legend_labels, fontsize=8, loc="lower center",
+               bbox_to_anchor=(0.5, 0.015), ncol=3)
+    fig.subplots_adjust(left=0.08, right=0.98, bottom=0.22, top=0.86, wspace=0.16)
     fig.savefig(out_dir / "matrix_dual_outcomes.png", dpi=160)
     plt.close(fig)
 
@@ -114,20 +136,20 @@ def run(out_dir: Path = DEFAULT_OUT) -> dict:
                     "early_certificate_stop", "budget_stop")
     }
     summary = {
-        "schema": "wilson-f-matrix-rational-dual-diagnostic-v1",
-        "classification": "SYNTHETIC_EXACT_REAL_RATIONAL_MATRIX_DUAL_ONLY",
+        "schema": "wilson-f-matrix-rational-dual-diagnostic-v2",
+        "classification": "SYNTHETIC_EXACT_REAL_RATIONAL_EXPANDED_GRAM_SEARCH_ONLY",
         "cases": cases,
         "scenario_rows": rows,
         "aggregate_candidate_denominator": aggregate,
         "physical_evidence_denominator": {"planned": 1, "valid": 0, "failed": 0, "abstained": 1},
         "physical_score": None,
         "text_flow": (
-            "synthetic real-symmetric 3x3 moment outer box -> finite rank-one dual dictionary -> exact PSD "
+            "synthetic real-symmetric 3x3 moment outer box -> bounded 1276-candidate six-dimensional integer Gram grid -> exact PSD "
             "checks and full-cell Bernstein q proof -> exact multi-affine Phi supremum -> strict negative "
             "excludes; all other cells retained"
         ),
         "limitations": [
-            "the finite dictionary contains only two predeclared rank-one patterns and is not complete",
+            "the expanded dictionary uses only primitive {-1,0,1} directions with support <=3 and sparse lambda values {0,1/4,49/100,4/5}; it is not complete",
             "the Bernstein PSD test is sufficient but not necessary; failure retains the cell",
             "only real-symmetric rational moments and duals are supported, not complex-Hermitian intervals",
             "no production Wilson matrices, joint coverage, contamination bounds, matched Nt pair, or force budget were used",
@@ -148,16 +170,16 @@ def run(out_dir: Path = DEFAULT_OUT) -> dict:
                 f"{denom['abstained']},{denom['early_certificate_stop']},{denom['budget_stop']}\n"
             )
     protocol = {
-        "schema": "wilson-f-matrix-rational-dual-protocol-v1",
+        "schema": "wilson-f-matrix-rational-dual-protocol-v2",
         "matrix_size": 3,
         "number_domain": "exact rational strings or integers",
-        "dual_dictionary": "cross-channel rank-one and kernel-1 q-multiplier rank-one patterns",
+        "dual_dictionary": "1276 candidates: primitive six-dimensional {-1,0,1} rank-one Gram directions with support <=3; Z_C directions and Z_B directions paired with zero or one sparse lambda from {1/4,49/100,4/5}",
         "q_psd_check": "all exact principal-minor Bernstein coefficients nonnegative on x interval",
         "exclusion_rule": "exact multi-affine outer-box supremum of Phi is strictly negative",
         "failure_rule": "any unproved PSD or nonnegative pairing retains the full x cell",
     }
     (out_dir / "protocol.json").write_text(json.dumps(protocol, indent=2, sort_keys=True) + "\n")
-    readme = """# F-lane 3x3 real-symmetric rational dual prototype
+    readme = """# F-lane 3x3 real-symmetric rational dual: expanded finite proposer
 
 **Synthetic CPU/theory evidence only. No production Wilson matrices or sealed inputs were read. `physical_score=null`; F remains `GROUND_STATE_FORCE_UNCERTIFIED`.**
 
@@ -169,19 +191,28 @@ coefficients are sufficient for PSD on the cell. It then maximizes `Phi` over
 the full interval box using exact coefficient signs and both x endpoints.
 Only a strict negative upper bound excludes the whole supplied cell.
 
-The finite proposer has two declared rank-one Gram patterns. Results:
+The expanded proposer has 1276 deterministic candidates. It enumerates all
+primitive six-dimensional integer vectors with entries in `{-1,0,1}` and
+support at most three. Each direction is tried as a rank-one `Z_C` witness;
+each is also tried as `Z_B` with either zero multipliers or one sparse kernel
+multiplier from `{1/4,49/100,4/5}`. The compact two-pattern profile remains
+available for regression fixtures. This finite search is still not an SDP
+solver and is not complete.
+
+Results:
 
 - Cross-channel fixture: `Phi_sup=-3/16`, excluded on `[49/100,51/100]`.
 - q-multiplier fixture: `Phi_sup=-3/25`; `x^2-49/100` has nonnegative Bernstein
   coefficients on `[7/10,4/5]`, so the whole cell is excluded.
-- Positive spectral control includes `x=1/2`; it remains retained. The q
-  witness fails its full-cell PSD check and is counted as a failed candidate.
+- Positive spectral control includes `x=1/2`; all 1276 candidates are checked,
+  250 are admissible and 1026 fail the sufficient q-PSD checker, and the cell
+  remains retained. Its best admissible upper bound is `1/80`.
 - A one-candidate cap leaves the second candidate unvisited and retains the
   entire cell. Early-certificate and cap counts are kept separately.
 
-![Exact synthetic matrix dual outcomes](matrix_dual_outcomes.png)
+![Exact synthetic matrix dual outcomes and candidate denominators](matrix_dual_outcomes.png)
 
-Text flow: `real-symmetric rational moment box -> finite PSD Gram candidates
+Text flow: `real-symmetric rational moment box -> bounded 1276-direction PSD Gram proposer
 -> exact dual PSD and Bernstein q-cell checks -> exact Phi supremum -> strict
 negative excludes; otherwise retain full cell`. Exact values, denominators,
 and hashes are in the sibling CSV/JSON files.

@@ -1,0 +1,9 @@
+{
+  "dual_dictionary": "1276 candidates: primitive six-dimensional {-1,0,1} rank-one Gram directions with support <=3; Z_C directions and Z_B directions paired with zero or one sparse lambda from {1/4,49/100,4/5}",
+  "exclusion_rule": "exact multi-affine outer-box supremum of Phi is strictly negative",
+  "failure_rule": "any unproved PSD or nonnegative pairing retains the full x cell",
+  "matrix_size": 3,
+  "number_domain": "exact rational strings or integers",
+  "q_psd_check": "all exact principal-minor Bernstein coefficients nonnegative on x interval",
+  "schema": "wilson-f-matrix-rational-dual-protocol-v2"
+}

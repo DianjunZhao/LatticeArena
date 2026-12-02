@@ -7,7 +7,7 @@ complex-Hermitian production matrices, or a physical force.
 from __future__ import annotations
 
 from fractions import Fraction
-from itertools import combinations, permutations
+from itertools import combinations, permutations, product
 from math import comb
 from typing import Any
 
@@ -349,13 +349,46 @@ def _rank_one(vector: tuple[int, ...]) -> list[list[str]]:
     return [[str(a * b) for b in vector] for a in vector]
 
 
-def finite_matrix_dual_dictionary() -> tuple[dict[str, Any], ...]:
-    """Small exact Gram dictionary used for reproducible synthetic checks."""
+def _zero_matrix(size: int) -> list[list[str]]:
+    return [["0" for _ in range(size)] for _ in range(size)]
+
+
+def _gram_signature(candidate: dict[str, Any]) -> tuple[Any, ...]:
+    return (
+        tuple(tuple(row) for row in candidate["z_b"]),
+        tuple(tuple(row) for row in candidate["z_c"]),
+        tuple(candidate["lambdas"]),
+    )
+
+
+def _integer_directions(size: int = _BLOCK, *, max_support: int = 3) -> tuple[tuple[int, ...], ...]:
+    """Enumerate primitive {-1,0,1} integer directions up to fixed support."""
+    directions = []
+    for support in range(1, max_support + 1):
+        for indices in combinations(range(size), support):
+            # Fix the first nonzero component to +1 so v and -v are identical
+            # Gram directions only once.
+            for signs in product((-1, 1), repeat=support - 1):
+                vector = [0] * size
+                vector[indices[0]] = 1
+                for index, sign in zip(indices[1:], signs):
+                    vector[index] = sign
+                directions.append(tuple(vector))
+    return tuple(directions)
+
+
+def finite_matrix_dual_dictionary(profile: str = "compact") -> tuple[dict[str, Any], ...]:
+    """Return compact fixtures or a bounded six-dimensional integer Gram grid.
+
+    The expanded profile uses rank-one PSD directions with support <= 3 and
+    sparse q-multipliers on one of the three original kernel indices. This is
+    a deterministic proposer search space, not a complete SDP solver.
+    """
     zero = [["0" for _ in range(_BLOCK)] for _ in range(_BLOCK)]
     # First block e1, second block e2: this couples distinct bare kernels.
     cross = _rank_one((1, 0, 0, 0, 1, 0))
     q_weight = _rank_one((0, 0, 0, 1, 0, 0))
-    return (
+    compact = (
         {
             "candidate_id": "cross_channel_rank1",
             "z_b": zero,
@@ -369,6 +402,50 @@ def finite_matrix_dual_dictionary() -> tuple[dict[str, Any], ...]:
             "lambdas": ["49/100", "0", "0"],
         },
     )
+    if profile == "compact":
+        return compact
+    if profile != "expanded":
+        raise ValueError("profile must be 'compact' or 'expanded'")
+
+    candidates = list(compact)
+    seen = {_gram_signature(candidate) for candidate in candidates}
+    zero_lambda = ["0", "0", "0"]
+    lambda_grid = ["1/4", "49/100", "4/5"]
+    sparse_lambdas = [zero_lambda]
+    sparse_lambdas.extend([
+        [value if index == kernel else "0" for index in range(_N)]
+        for kernel in range(_N) for value in lambda_grid
+    ])
+    directions = _integer_directions(max_support=3)
+    for vector_index, vector in enumerate(directions):
+        z = _rank_one(vector)
+        candidate = {
+            "candidate_id": f"expanded_zc_{vector_index:03d}",
+            "z_b": zero,
+            "z_c": z,
+            "lambdas": zero_lambda,
+            "gram_vector": list(vector),
+            "support_size": sum(value != 0 for value in vector),
+        }
+        signature = _gram_signature(candidate)
+        if signature not in seen:
+            candidates.append(candidate)
+            seen.add(signature)
+        for lambda_index, lambdas in enumerate(sparse_lambdas):
+            candidate = {
+                "candidate_id": f"expanded_zb_{vector_index:03d}_lambda_{lambda_index:02d}",
+                "z_b": z,
+                "z_c": zero,
+                "lambdas": list(lambdas),
+                "gram_vector": list(vector),
+                "support_size": sum(value != 0 for value in vector),
+                "lambda_grid_index": lambda_index,
+            }
+            signature = _gram_signature(candidate)
+            if signature not in seen:
+                candidates.append(candidate)
+                seen.add(signature)
+    return tuple(candidates)
 
 
 def propose_matrix_rational_dual_exclusion(
@@ -377,9 +454,25 @@ def propose_matrix_rational_dual_exclusion(
     x_interval: object,
     q_upper_by_kernel: object,
     max_candidates: int | None = None,
+    dictionary_profile: str = "compact",
 ) -> dict[str, Any]:
     """Search a finite rank-one witness dictionary with exact checking."""
-    dictionary = finite_matrix_dual_dictionary()
+    try:
+        dictionary = finite_matrix_dual_dictionary(dictionary_profile)
+    except ValueError as exc:
+        return {
+            "schema": SCHEMA,
+            "status": "ABSTAIN_MATRIX_PROPOSER_PROFILE",
+            "candidate_profile": dictionary_profile,
+            "candidate_denominator": {
+                "planned": 0, "valid": 0, "failed": 0, "abstained": 0,
+                "evaluated": 0, "early_certificate_stop": 0, "budget_stop": 0,
+            },
+            "reasons": [str(exc)],
+            "certified_exclusion": False,
+            "certified": False,
+            "physical_score": None,
+        }
     planned = len(dictionary)
     if (max_candidates is not None
             and (isinstance(max_candidates, bool) or not isinstance(max_candidates, int)
@@ -387,6 +480,7 @@ def propose_matrix_rational_dual_exclusion(
         return {
             "schema": SCHEMA,
             "status": "ABSTAIN_MATRIX_PROPOSER_BUDGET",
+                "candidate_profile": dictionary_profile,
             "candidate_denominator": {
                 "planned": planned, "valid": 0, "failed": 0, "abstained": planned,
                 "evaluated": 0, "early_certificate_stop": 0, "budget_stop": 0,
@@ -421,6 +515,7 @@ def propose_matrix_rational_dual_exclusion(
             return {
                 "schema": SCHEMA,
                 "status": "CERTIFIED_EXCLUSION",
+                "candidate_profile": dictionary_profile,
                 "certified_exclusion": True,
                 "certificate": candidate,
                 "certificate_check": result,
@@ -446,6 +541,7 @@ def propose_matrix_rational_dual_exclusion(
     return {
         "schema": SCHEMA,
         "status": status,
+        "candidate_profile": dictionary_profile,
         "certified_exclusion": False,
         "best_admissible_candidate": best_candidate,
         "best_admissible_phi_upper_exact": best_upper,

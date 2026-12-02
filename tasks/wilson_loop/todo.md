@@ -1,8 +1,8 @@
 # wilson_loop：CPU 验收结论与下一阶段
 
-### 最近一次全仓 CPU 验证快照（2026-11-28）
+### 最近 task-scoped CPU 验证（2026-12-03）
 
-PR #6 当前 checkout 最新全仓 CPU suite 为 **613 passed in 82.89 s**，包含 Wilson 最大分量与 per-transition hybrid phase chart、exact-zero 真值/控制新种子屏查、initializer activation 与条件性全拟合诊断、固定 operator-0 零 pivot 的解析 Jacobian 等价回归、matched-`N_t=32` initializer 回归，以及此前的 C-lane capture/hash、D04 helper source-map、profile/continuation 回归。initializer activation 定向测试为 **3 passed**；matched-`N_t=32` initializer 定向测试为 **3 passed in 0.97 s**；单 panel hybrid chart 测试 **2 passed**；fresh boundary/control generator tests **2 passed in 0.88 s**；exact-zero chart 定向测试为 **3 passed in 0.93 s**。这只是 CPU 软件/合成诊断证据，未读取 Wilson 生产测量或 sealed split，也没有 GPU/QUDA 执行。PR #5 Pion TODO 最近记录其全仓 suite **349 passed**；本轮未改或重跑 PR #5。物理状态仍为 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
+当前 Wilson 相关 `tests/test_wilson*.py` **511 passed in 58.03 s**；Optimize 相关 `tests/test_optimize_*.py` 另一次运行 **411 passed in 124.31 s**。这是两个 task-scoped 回归，不是同一次全仓测试；2026-11-28 的全仓 **613 passed** 仅保留作历史快照。本轮未修改 Pion / PR #5，也未重跑其 suite。这些结果都是 CPU 软件/合成诊断证据，未读取 Wilson 生产测量或 sealed split，也没有 GPU/QUDA 执行。物理状态仍为 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
 
 ### 2026-11-26 历史附件链接审计
 
@@ -2403,3 +2403,17 @@ simultaneously covered rational moment box + q_U(5)
 2. `q` 约束负控：`M=(I,I/2,I/4,I/8)`，`x∈[7/10,4/5]`，只对 kernel 1 设 `q_U=0, λ_1=49/100`，取 `Z_B=(0,e1)(0,e1)†, Z_C=0`。则 `V†Z_BV−D=(x²−49/100)E11⪰0`、`Φ=−3/25`，故整段排除；同一纯谱在含 `x=1/2` 的 cell 必须保留。
 
 下一位执行者的可执行范围：先将有限字典从两个 pattern 扩为可配置的六维 integer Gram directions 与稀疏 `λ` dyadic/rational grid，记录“未访问/命中后早停/候选上限”三种分母；然后以 realification `H=A+iB ↦ [[A,−B],[B,A]]` 扩到 exact complex-Hermitian rational witness 和复数矩元的同步 Re/Im boxes。对 Bernstein 过度保守的 cell 可做有预算的 de Casteljau subdivision；任何未证明 PSD 的子 cell都 retained；q-matrix 半正定边界等号允许通过，dual pairing 上界等于零仍须 retained。图中列 `x` 子区间、min Bernstein coefficient、dual margin 与 budget stops。依旧不允许把 synthetic pass 当 coverage 或污染证明。回归需包括含 `x=1/2` 正谱保留、`Φ=0` 严格负门保留、非 Hermitian/非 PSD dual 弃权、矩元和 `q` 外盒端点扰动、`x` cell 外推失败与预算停止保留整段。矩阵 proposer 仍不能弥补 matched `N_t=16/32` raw matrices、联合统计覆盖、q/thermal/mixed 污染界及 force error budget；两 lane 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
+
+#### 2026-12-03 六维 integer Gram proposer 扩展
+
+按上段先完成实对称可封闭部分。`finite_matrix_dual_dictionary("expanded")` 保留 compact 兼容档，并增加一个确定性 1,276 项有限候选集：枚举六维向量 `z∈{-1,0,1}^6`、support `<=3`、首个非零分量固定为 `+1` 的 116 个 primitive directions；每个方向分别作为 rank-one `Z_C=zzᵀ`，以及作为 `Z_B=zzᵀ` 配 zero 或一个 kernel-indexed sparse `λ∈{1/4,49/100,4/5}`。候选身份去重；全程仍由既有 exact Fraction PSD/Bernstein checker 判定，不把 proposer 搜索结果当 SDP 完备性。
+
+图与文本流程见 [`f_lane_matrix_rational_dual_20261203_v2/`](f_lane_matrix_rational_dual_20261203_v2/)；左栏列 dual pairing 的精确上界，右栏逐 scenario 堆叠 admissible / not-admissible / unvisited 数。已知 cross-channel 和 q-multiplier 两个不相容 toy 分别仍以 `−3/16`、`−3/25` 严格排除，分别检查 `1/1276` 和 `2/1276` 项即早停。包含 `x=1/2` 的正谱 cell 完整检查 `1276/1276` 项，`250` 项通过 q-PSD 充分检验、`1026` 项未能证明 q-PSD（候选不 admissible，不是运行时错误）；最优 admissible dual 上界变为 `1/80>0`，故整段仍 retained。cap=1 只检查一项，余下 `1275` 项标为预算未访问并保留整段。合并四个 scenario 的分母 `planned/valid/failed/abstained=5104/254/1026/3824`，`evaluated=1280`、`early_certificate_stop=2549`、`budget_stop=1275`；这里 `failed` 统计未能通过足够性 PSD 证明的候选，不是物理数据或测试失败。生产证据分母保持 `1/0/0/1`。
+
+新增方向/稀疏乘子/去重/边界和输出哈希回归后，Wilson 定向模块 **9 passed**；`python -m pytest -q tests/test_wilson*.py --tb=short` **511 passed in 58.03 s**。v2 只更新该 exact proposer 的 synthetic panel，没有真实矩阵、joint coverage、污染 receipts、matched-`N_t` force 或授权；`physical_score=null` 不变。
+
+**下一步改为 exact complex-Hermitian realification。**对 $H=A+iB$（$A^T=A, B^T=-B$）使用
+$$
+\mathcal R(H)=\begin{pmatrix}A&-B\\B&A\end{pmatrix},\qquad H\succeq0\iff\mathcal R(H)\succeq0,
+$$
+把同步 Re/Im rational outer boxes 映射到 real-symmetric moment boxes；上下三角必须是共轭且对角虚部严格为零。复 trace pairing 与 realified pairing 相差因子 2，dual margin 输出需固定并注明该归一化；逐 kernel q 界在 realification 中对角复制，不能把同一 `q_U` 误计成两个独立物理通道。输入矩盒独立化若丢失 Re/Im 相关性只能扩大外盒、增加保守性，不得缩小覆盖集。测试先用 exact rank-one complex Gram fixtures 验证纯虚跨通道排除、正谱/零 margin 保留、global unitary congruence、共轭/对角约束、q-PSD 整 cell 证明和 budget-stop。再对 Bernstein PSD 过度保守的 cell 加预算受限 de Casteljau subdivision；每个未证子 cell 均 retained，所有子 cell 覆盖父区间且严禁把 `sup Φ=0` 判作排除。若 exact checker、Re/Im box 语义或归一化有任一歧义，先保留现有实对称能力并标出该输入 schema 限制；不得把复杂版本接生产 reader，除非 raw-matrix snapshot、同时覆盖与独立 source/operator review 齐备。

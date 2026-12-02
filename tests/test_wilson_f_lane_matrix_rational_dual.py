@@ -5,6 +5,7 @@ from fractions import Fraction
 from pathlib import Path
 
 from tasks.wilson_loop.f_lane_matrix_rational_dual import (
+    _integer_directions,
     finite_matrix_dual_dictionary,
     propose_matrix_rational_dual_exclusion,
     verify_matrix_rational_dual,
@@ -112,10 +113,11 @@ def test_diagnostic_artifacts_hashes_and_denominators(tmp_path):
     assert summary["cases"]["positive_node"]["status"] == "UNRESOLVED_REGION_RETAINED"
     denominator = summary["aggregate_candidate_denominator"]
     assert denominator["planned"] == denominator["valid"] + denominator["failed"] + denominator["abstained"]
-    assert denominator["planned"] == 8
-    assert denominator["valid"] == 5
-    assert denominator["failed"] == 1
-    assert denominator["abstained"] == 2
+    assert denominator == {
+        "planned": 5104, "valid": 254, "failed": 1026, "abstained": 3824,
+        "evaluated": 1280, "early_certificate_stop": 2549, "budget_stop": 1275,
+    }
+    assert summary["classification"] == "SYNTHETIC_EXACT_REAL_RATIONAL_EXPANDED_GRAM_SEARCH_ONLY"
     assert (output / "matrix_dual_outcomes.png").is_file()
 
     artifact_hashes = json.loads((output / "artifact_hashes.json").read_text())
@@ -140,3 +142,67 @@ def test_fraction_is_exact_and_float_inputs_are_rejected():
         z_c=candidate["z_c"], lambdas=candidate["lambdas"],
     )
     assert float_input["status"] == "ABSTAIN_MATRIX_DUAL_INPUT"
+
+
+def test_expanded_integer_gram_dictionary_is_finite_unique_and_reproducible():
+    directions = _integer_directions(max_support=3)
+    candidates = finite_matrix_dual_dictionary("expanded")
+    assert len(directions) == 116
+    assert len(candidates) == 1276
+    signatures = {
+        (tuple(tuple(row) for row in item["z_b"]),
+         tuple(tuple(row) for row in item["z_c"]), tuple(item["lambdas"]))
+        for item in candidates
+    }
+    assert len(signatures) == len(candidates)
+    assert all(sum(value != 0 for value in vector) <= 3 for vector in directions)
+    assert all(value in (-1, 0, 1) for vector in directions for value in vector)
+    assert finite_matrix_dual_dictionary("expanded") == candidates
+
+
+def test_expanded_dictionary_finds_known_certificates_and_retains_positive_node():
+    cross = propose_matrix_rational_dual_exclusion(
+        _moment_sequence("1/10"), x_interval=["49/100", "51/100"],
+        q_upper_by_kernel=["0", "0", "0"], dictionary_profile="expanded",
+    )
+    assert cross["status"] == "CERTIFIED_EXCLUSION"
+    assert cross["candidate_denominator"]["planned"] == 1276
+    assert cross["candidate_profile"] == "expanded"
+
+    q_bound = propose_matrix_rational_dual_exclusion(
+        _moment_sequence(), x_interval=["7/10", "4/5"],
+        q_upper_by_kernel=["0", "0", "0"], dictionary_profile="expanded",
+    )
+    assert q_bound["status"] == "CERTIFIED_EXCLUSION"
+    assert q_bound["certificate"]["candidate_id"] == "kernel1_q_multiplier"
+
+    retained = propose_matrix_rational_dual_exclusion(
+        _moment_sequence(), x_interval=["9/20", "11/20"],
+        q_upper_by_kernel=["0", "0", "0"], dictionary_profile="expanded",
+    )
+    denominator = retained["candidate_denominator"]
+    assert retained["status"] == "UNRESOLVED_REGION_RETAINED"
+    assert retained["best_admissible_phi_upper_exact"] == "1/80"
+    assert denominator == {
+        "planned": 1276, "valid": 250, "failed": 1026, "abstained": 0,
+        "evaluated": 1276, "early_certificate_stop": 0, "budget_stop": 0,
+    }
+
+
+def test_expanded_candidate_cap_and_bad_profile_fail_closed():
+    capped = propose_matrix_rational_dual_exclusion(
+        _moment_sequence(), x_interval=["7/10", "4/5"],
+        q_upper_by_kernel=["0", "0", "0"], max_candidates=1,
+        dictionary_profile="expanded",
+    )
+    assert capped["status"] == "UNRESOLVED_REGION_RETAINED"
+    assert capped["candidate_denominator"]["planned"] == 1276
+    assert capped["candidate_denominator"]["budget_stop"] == 1275
+    assert capped["candidate_denominator"]["abstained"] == 1275
+
+    invalid = propose_matrix_rational_dual_exclusion(
+        _moment_sequence(), x_interval=["7/10", "4/5"],
+        q_upper_by_kernel=["0", "0", "0"], dictionary_profile="unbounded",
+    )
+    assert invalid["status"] == "ABSTAIN_MATRIX_PROPOSER_PROFILE"
+    assert invalid["certified_exclusion"] is False
