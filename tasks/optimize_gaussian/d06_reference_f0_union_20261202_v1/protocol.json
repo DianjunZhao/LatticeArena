@@ -1,0 +1,51 @@
+{
+  "Nt": 16,
+  "diagnostic_data": "seed=313 synthetic q values and analytic synthetic PP mass profile",
+  "discrepancy_multipliers": [
+    [
+      0.98,
+      1.02
+    ],
+    [
+      0.98,
+      1.02
+    ],
+    [
+      0.98,
+      1.02
+    ],
+    [
+      0.98,
+      1.02
+    ]
+  ],
+  "estimand": "q-only frozen-map bounded block risk with shared f0 over blocks",
+  "f0_hat_mass": 0.2,
+  "mass_interval": [
+    0.1,
+    0.3
+  ],
+  "mass_partitions": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32
+  ],
+  "monotonicity_domain": "m>0, 0<t<Nt",
+  "outward_arithmetic": "float64 math.exp plus one nextafter step; not a formal enclosure",
+  "reference_shape": "f0(t;m)=exp(-m*t)+exp(-m*(Nt-t))",
+  "schema": "optimize-d06-reference-f0-union-protocol-v1",
+  "source_paths": [
+    "tasks/optimize_gaussian/d06_reference_f0_union_diagnostic.py",
+    "tasks/optimize_gaussian/d06_reference_f0_union.py",
+    "tasks/optimize_gaussian/d06_reference_f0_robust.py"
+  ],
+  "times": [
+    2,
+    3,
+    4,
+    5
+  ]
+}

@@ -19,6 +19,7 @@ from core.numerics import as_finite_real, as_real_float_array
 CORNER_ORDER = ("W25", "W26", "W35", "W36")
 SIGNS = np.asarray([-1.0, 1.0, 1.0, -1.0])
 LOOP_SUPPORT = (-0.5, 1.0)
+FIXED_MIDPOINT_PILOT = (0.25, 0.25, 0.25, 0.25)
 _SHA256_RE = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -535,4 +536,27 @@ def creutz_projection_taylor_interval(
             "the pilot was frozen independently of that scored path",
             "the Markov-chain gap, initial TV, and any adaptive variance calibration are independently justified",
         ],
+    }
+
+
+def creutz_projection_taylor_interval_fixed_midpoint_pilot(**kwargs) -> dict[str, Any]:
+    """Use the protocol-fixed midpoint of the normalized loop support as pilot.
+
+    Since ``LOOP_SUPPORT=(-1/2,1)``, its midpoint is ``1/4`` for all four
+    corners. This deterministic convention requires no pilot observations and
+    is independent of the scored path by construction. It does not make the
+    supplied loop/projection/U2 intervals statistically valid.
+    """
+    if "pilot" in kwargs or "pilot_independent_from_scored_path" in kwargs:
+        raise ValueError("the fixed midpoint wrapper does not accept pilot overrides")
+    result = creutz_projection_taylor_interval(
+        pilot=FIXED_MIDPOINT_PILOT,
+        pilot_independent_from_scored_path=True,
+        **kwargs,
+    )
+    return {
+        **result,
+        "pilot_policy": "predeclared_midpoint_of_normalized_SU3_trace_support",
+        "pilot_support": list(LOOP_SUPPORT),
+        "pilot_observations_used": 0,
     }

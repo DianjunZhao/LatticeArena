@@ -1,0 +1,28 @@
+{
+  "controls": "sigmoid(intercept_i+slope_i*feature), i=0..3; D4=I",
+  "data_class": "generated synthetic SU(3) links; no external or sealed input",
+  "feature": "mean of three normalized real plaquette traces at each site",
+  "field_layout_for_dense_operator": "(z,y,x,color,rhs)",
+  "fixed_baseline_controls": [
+    0.05,
+    0.2,
+    0.45,
+    0.75,
+    1.0
+  ],
+  "grid": [
+    2,
+    2,
+    2
+  ],
+  "link_layout": "(direction,z,y,x,color,color)",
+  "operator": "sum_i sqrt(B_i(Y)) D_i(U) sqrt(B_i(Y))",
+  "rounding": "NumPy float64/complex128 eigendecomposition; no outward error receipt",
+  "schema": "optimize-local-learned-smear-protocol-v1",
+  "source_paths": [
+    "tasks/optimize_gaussian/local_learned_smear_diagnostic.py",
+    "tasks/optimize_gaussian/local_learned_smear.py",
+    "tasks/optimize_gaussian/features.py",
+    "tasks/optimize_gaussian/kernels.py"
+  ]
+}

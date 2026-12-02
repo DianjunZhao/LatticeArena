@@ -1,0 +1,14 @@
+{
+  "artifacts": {
+    "README.md": "ab191706b3001c5d45bbcd84af38249bcbfa7a43bc159cb53033687395f6be08",
+    "pilot_comparison.csv": "f3c141daece97af6fa4cd9437f453989979278f3c0ea1e98042b179d680548a5",
+    "pilot_interval_width.png": "bddca96d5226b6a12b3a969b89303e247a3a2530d3965136ae6a04964fd1715e",
+    "protocol.json": "b304ee3ea53a8cf73788db0c022efaf60dc99b038d86e992c0d651b56438bcd4",
+    "source_hashes.json": "51664858f3bc38d92c6cb22bbedad60c3222e1e3bc4794031d8be19d80acbf03",
+    "source_snapshot/tasks_wilson_loop_c_lane_fixed_midpoint_pilot_diagnostic.py": "8ef5e66cf336849fc0ec02dd71b7de1dce1011c5ea82a232c9eca1ed7b0da8ed",
+    "source_snapshot/tasks_wilson_loop_c_lane_markov_support_bound.py": "9123e256e4fe479ff1a43f4c3680c79f33dfd8ea237fe84d5b0cf1511524cad7",
+    "source_snapshot/tasks_wilson_loop_c_lane_projection_taylor.py": "1c0cf68c40a27df953d2c6b8360534811f16331c1c4f762e3943b3100deac659",
+    "source_snapshot/tasks_wilson_loop_c_lane_projection_taylor_diagnostic.py": "835f9c7e96877a0f9809ae7b54600aee7d3e355926b2efb28428215824ee96f9",
+    "summary.json": "7018de383360f1962875d665b7ab3d8b3e35e3f5344cb9414c2f82cfca1c0900"
+  }
+}

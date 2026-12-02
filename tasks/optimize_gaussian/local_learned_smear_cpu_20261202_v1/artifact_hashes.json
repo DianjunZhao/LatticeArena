@@ -1,0 +1,14 @@
+{
+  "artifacts": {
+    "README.md": "c1c4c3a6d51cf256780eb4d5437fe3ca253e91a7917751037f6e99924a683491",
+    "controls.csv": "646e3e0f296139af1b9fb3d6f3701f316500f37a14d0bb49a180b1bb47f8648b",
+    "local_smear_operator.png": "8369268a19b9a9899dc776b8549888226b7f535fe941b1fe172dd7ff0bed5bc9",
+    "protocol.json": "5d6aa9202871bab79d757d9851e4d7e55059786811f41b04f99c4f6170eb9c9c",
+    "source_hashes.json": "4dea4b6d8d62d7b7505a2eca379d102020717429f7f3624452c7056137d8721d",
+    "source_snapshot/tasks__optimize_gaussian__features.py": "2c2f7d37fedbd101ed67377545f737580c88c61be84a7498cc8cfa464af33cf0",
+    "source_snapshot/tasks__optimize_gaussian__kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
+    "source_snapshot/tasks__optimize_gaussian__local_learned_smear.py": "fea13902fcf63c4e7447c802f681fc28198666a6fb1ce02fd6410ffc6a4755cb",
+    "source_snapshot/tasks__optimize_gaussian__local_learned_smear_diagnostic.py": "d1d218ce42180330d9b8278c090af03502cdd651db8e9e3ccb25f0a8d41eeb68",
+    "summary.json": "4dcd4556b75621ab21646c0b74f31a6707e3bd2536c17c2388fa3c725928ba9c"
+  }
+}

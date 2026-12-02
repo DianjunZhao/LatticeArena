@@ -1,0 +1,7 @@
+{
+  "sources": {
+    "tasks/optimize_gaussian/d06_reference_f0_robust.py": "02ad10fbe74e03703b036f741acee931d60602c3de0f158d5ba9a2007943e6f2",
+    "tasks/optimize_gaussian/d06_reference_f0_union.py": "5a458b5f2a82417e0b5ed9ef5a1373942f8eeac50435ad8d06e6eece767f6ca1",
+    "tasks/optimize_gaussian/d06_reference_f0_union_diagnostic.py": "25415f6df74b075401f7f3304725358dfb8102801a1126562355362579cd1b38"
+  }
+}

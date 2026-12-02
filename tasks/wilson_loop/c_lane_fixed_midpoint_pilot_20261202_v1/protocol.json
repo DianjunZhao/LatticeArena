@@ -1,0 +1,185 @@
+{
+  "assumptions": [
+    "pilot p_i=1/4 is fixed as the midpoint of [-1/2,1] before loop bytes are accessed",
+    "mean boxes, signed-projection intervals and U2 upper are constructed synthetic inputs",
+    "the reference pilot is included only to compare interval widths with the existing diagnostic convention",
+    "no Wilson loops, chain, MBB calibration, sealed input, GPU or QUDA was read"
+  ],
+  "cases": [
+    {
+      "g_dot_p_interval": [
+        -5e-324,
+        5e-324
+      ],
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "intersection_interval": [
+        0.009629003470831772,
+        0.04439779497671275
+      ],
+      "intersection_width": 0.034768791505880976,
+      "log_box_interval": [
+        -0.05287099652916829,
+        0.10689779497671281
+      ],
+      "physical_evidence_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 1,
+        "valid": 1
+      },
+      "pilot": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "pilot_observations_used": 0,
+      "pilot_strategy": "predeclared_midpoint_of_normalized_SU3_trace_support",
+      "projected_center": 0.0,
+      "projection_taylor_interval": [
+        0.009629003470831772,
+        0.04439779497671275
+      ],
+      "remainder_interval": [
+        0.011129003470831771,
+        0.04289779497671275
+      ],
+      "six_event_alpha_ledger": {
+        "coverage_verified": false,
+        "events": 6,
+        "initial_path_tv_cost_once": 0.001,
+        "lane_alpha": 0.025,
+        "one_tail_alpha_if_needed": 0.002,
+        "stationary_family_alpha": 0.024,
+        "two_sided_total_alpha_per_event": 0.004
+      },
+      "status": "CONDITIONAL_PROJECTION_LOGBOX_INTERSECTION",
+      "summary_event_input_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 6,
+        "valid": 6
+      }
+    },
+    {
+      "g_dot_p_interval": [
+        1.0902871313037149e-17,
+        1.0902871313037152e-17
+      ],
+      "g_projection": [
+        -4.166666666666667,
+        5.2631578947368425,
+        4.761904761904762,
+        -5.88235294117647
+      ],
+      "intersection_interval": [
+        0.02434245949068499,
+        0.029507281052961788
+      ],
+      "intersection_width": 0.005164821562276798,
+      "log_box_interval": [
+        -0.05287099652916829,
+        0.10689779497671281
+      ],
+      "physical_evidence_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 1,
+        "valid": 1
+      },
+      "pilot": [
+        0.24,
+        0.19,
+        0.21,
+        0.17
+      ],
+      "pilot_observations_used": 1,
+      "pilot_strategy": "synthetic_external_pilot_fixture",
+      "projected_center": 0.04955403213917142,
+      "projection_taylor_interval": [
+        0.02434245949068499,
+        0.029507281052961788
+      ],
+      "remainder_interval": [
+        -0.001405815134188112,
+        0.0007590064280886775
+      ],
+      "six_event_alpha_ledger": {
+        "coverage_verified": false,
+        "events": 6,
+        "initial_path_tv_cost_once": 0.001,
+        "lane_alpha": 0.025,
+        "one_tail_alpha_if_needed": 0.002,
+        "stationary_family_alpha": 0.024,
+        "two_sided_total_alpha_per_event": 0.004
+      },
+      "status": "CONDITIONAL_PROJECTION_LOGBOX_INTERSECTION",
+      "summary_event_input_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 6,
+        "valid": 6
+      }
+    }
+  ],
+  "classification": "SYNTHETIC_FIXED_PILOT_INTERVAL_COMPARISON_NOT_COVERAGE",
+  "construction": "fixed p=(1/4,1/4,1/4,1/4) because each normalized loop mean support is [-1/2,1]; g=s/p and g dot p=0",
+  "corner_order": [
+    "W25",
+    "W26",
+    "W35",
+    "W36"
+  ],
+  "fixed_midpoint_pilot": [
+    0.25,
+    0.25,
+    0.25,
+    0.25
+  ],
+  "lane_status": "NOT_READY_UNCERTIFIED",
+  "loop_support": [
+    -0.5,
+    1.0
+  ],
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "scenario_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 2,
+    "valid": 2
+  },
+  "schema": "wilson-c-fixed-midpoint-pilot-summary-v1",
+  "signs": [
+    -1,
+    1,
+    1,
+    -1
+  ],
+  "six_event_alpha_allocation": "alpha_lane=0.025, initial_path_TV=0.001, stationary_alpha=0.024, six equal two-sided events",
+  "source_hashes": {
+    "tasks/wilson_loop/c_lane_fixed_midpoint_pilot_diagnostic.py": "8ef5e66cf336849fc0ec02dd71b7de1dce1011c5ea82a232c9eca1ed7b0da8ed",
+    "tasks/wilson_loop/c_lane_markov_support_bound.py": "9123e256e4fe479ff1a43f4c3680c79f33dfd8ea237fe84d5b0cf1511524cad7",
+    "tasks/wilson_loop/c_lane_projection_taylor.py": "1c0cf68c40a27df953d2c6b8360534811f16331c1c4f762e3943b3100deac659",
+    "tasks/wilson_loop/c_lane_projection_taylor_diagnostic.py": "835f9c7e96877a0f9809ae7b54600aee7d3e355926b2efb28428215824ee96f9"
+  },
+  "synthetic_U2_upper": 0.018,
+  "synthetic_loop_mean_centers": [
+    0.238,
+    0.194,
+    0.213,
+    0.169
+  ],
+  "synthetic_loop_mean_halfwidth": 0.004,
+  "synthetic_projection_halfwidth": 0.0015
+}

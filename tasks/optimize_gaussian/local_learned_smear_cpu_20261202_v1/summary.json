@@ -1,0 +1,121 @@
+{
+  "G2PG2_eigenvalue_range": [
+    0.05877689524463282,
+    2.6619481409851367
+  ],
+  "P_eigenvalue_ranges": {
+    "constant_same_mean": [
+      0.4069278722367817,
+      0.7259680800072137
+    ],
+    "fixed_degree4": [
+      0.17644284048313214,
+      0.8122619959571004
+    ],
+    "local": [
+      0.4064110532578005,
+      0.7262897080546075
+    ]
+  },
+  "certified": false,
+  "claims": [
+    "finite dense arithmetic on one deterministic synthetic 2^3 SU(3) field",
+    "the sampled local operator is positive and below identity within float64 tolerance",
+    "gauge covariance is checked numerically under one random local gauge transform",
+    "local-vs-constant differences are operator changes, not objective improvement"
+  ],
+  "classification": "SYNTHETIC_CPU_OPERATOR_MECHANISM_ONLY",
+  "coefficients": [
+    [
+      -0.7,
+      1.2
+    ],
+    [
+      0.1,
+      -0.9
+    ],
+    [
+      -1.0,
+      0.5
+    ],
+    [
+      0.3,
+      0.2
+    ]
+  ],
+  "color": "SU(3)",
+  "denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 1,
+    "valid": 1
+  },
+  "fixed_baseline_controls": [
+    0.05,
+    0.2,
+    0.45,
+    0.75,
+    1.0
+  ],
+  "gauge_covariance_residuals": {
+    "G2PG2_gauge_covariance_fro": 2.0236047101710972e-14,
+    "P_gauge_covariance_fro": 1.055633834151792e-14,
+    "Y_gauge_covariance_fro": 1.17387856491491e-15,
+    "plaquette_control_max_abs": 1.1102230246251565e-16
+  },
+  "grid": [
+    2,
+    2,
+    2
+  ],
+  "link_residuals": {
+    "max_abs_determinant_minus_one": 8.200415316462248e-16,
+    "max_unitarity_operator_norm": 1.4011801555336997e-15
+  },
+  "local_control_summary": {
+    "D0": {
+      "max": 0.41144330738867474,
+      "mean": 0.33815150896236645,
+      "min": 0.29924698303450764
+    },
+    "D1": {
+      "max": 0.553090289126228,
+      "mean": 0.5201573160745312,
+      "min": 0.46095503556312706
+    },
+    "D2": {
+      "max": 0.29786175610966464,
+      "mean": 0.27119177163542196,
+      "min": 0.2567615166162566
+    },
+    "D3": {
+      "max": 0.5883139437755467,
+      "mean": 0.5754768318274621,
+      "min": 0.5682837461813413
+    },
+    "D4": {
+      "max": 1.0,
+      "mean": 1.0,
+      "min": 1.0
+    }
+  },
+  "not_established": [
+    "learned coefficients or held-out generalization",
+    "monotone spectral response for spatially varying controls",
+    "outward-rounded matrix square roots or link-source error bounds",
+    "matrix-free implementation, operation count or GPU performance",
+    "physical loss, same-budget D06 comparison or production authorization"
+  ],
+  "physical_score": null,
+  "schema": "optimize-local-learned-smear-diagnostic-v1",
+  "seed": 20261202,
+  "spectral_norm_differences": {
+    "local_vs_constant_same_mean": 0.003946952798257762,
+    "local_vs_fixed_degree4": 0.23115202667357584
+  },
+  "theoretical_G2PG2_norm_bound_for_unitary_links": 6.553600000000001,
+  "unsandwiched_anticommutator_negative_control": {
+    "determinant": -0.0625,
+    "minimum_eigenvalue": -0.10355339059327377
+  }
+}

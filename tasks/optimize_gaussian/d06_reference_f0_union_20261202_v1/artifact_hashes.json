@@ -1,0 +1,13 @@
+{
+  "artifacts": {
+    "README.md": "9dd30ba8953794f3c831758eda1b7b4fa08745cb6c5ab0edfb4ed4cedef4779e",
+    "mass_union_enclosure.png": "99a86ce1a9969e60e713d5ab79984a4a8bc4a986646aefeb96dce3a1de29eac2",
+    "partition_summary.csv": "a5924a085a49325a4d83c861a4997501f0499a9e9904038baa8af46923b3df30",
+    "protocol.json": "64c1865f76d9b8b780b94d9950b3b74c17a4d0498fc0cf46aa3a1701080feb04",
+    "source_hashes.json": "3669ef2b52fbbc681e7ae10007e3832e9f27a255438de61d75d0b5458607a0a8",
+    "source_snapshot/tasks__optimize_gaussian__d06_reference_f0_robust.py": "02ad10fbe74e03703b036f741acee931d60602c3de0f158d5ba9a2007943e6f2",
+    "source_snapshot/tasks__optimize_gaussian__d06_reference_f0_union.py": "5a458b5f2a82417e0b5ed9ef5a1373942f8eeac50435ad8d06e6eece767f6ca1",
+    "source_snapshot/tasks__optimize_gaussian__d06_reference_f0_union_diagnostic.py": "25415f6df74b075401f7f3304725358dfb8102801a1126562355362579cd1b38",
+    "summary.json": "72a76155cd12bb6cb2ee3af5801675622b9f7bb3e5fd675d37d826a9aa289839"
+  }
+}
