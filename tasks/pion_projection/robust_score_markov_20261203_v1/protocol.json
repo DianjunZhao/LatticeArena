@@ -1,0 +1,37 @@
+{
+  "Markov_transition": {
+    "minus_to_plus": "(1-rho)*(1+theta)/2",
+    "plus_to_minus": "(1-rho)*(1-theta)/2"
+  },
+  "alpha_bounded_risk_family": 0.04,
+  "alpha_per_cell": 0.013333333333333334,
+  "alpha_reference_reserved": 0.01,
+  "cells": [
+    {
+      "cell_id": "risk-cell-A",
+      "rho": 0.0,
+      "theta": -0.2
+    },
+    {
+      "cell_id": "risk-cell-B",
+      "rho": 0.5,
+      "theta": 0.0
+    },
+    {
+      "cell_id": "risk-cell-C",
+      "rho": 0.9,
+      "theta": 0.15
+    }
+  ],
+  "holdout_rule": "all interval rules frozen before independent holdout seeds are used; no quantile tuning on holdout",
+  "independent_holdout_replicates_per_cell": 10000,
+  "interval": "inclusive equal-tail inversion of the exact finite-state count law; double precision numerical evaluation",
+  "n_blocks_per_panel": 64,
+  "paired_loss_map": {
+    "candidate": "(1-X)/2",
+    "local": "(1+X)/2"
+  },
+  "schema": "pion-bounded-risk-markov-calibration-protocol-v1",
+  "score_status": "not a v1 score; physical_score=null",
+  "seed": 20261203
+}

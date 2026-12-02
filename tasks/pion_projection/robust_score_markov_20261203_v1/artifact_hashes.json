@@ -1,0 +1,10 @@
+{
+  "artifacts": {
+    "README.md": "79a84175682832c334e5a75c66aa39614a02d10b365bc26316d822459f388605",
+    "coverage_by_cell.csv": "83c6d75dce514ab8b71f5fcf7174aa18dd4debcd0b0fb9df1a6a6ac4de68d14d",
+    "markov_bounded_risk_coverage.png": "35082330b20ec7f9538894fafb4a0d7a38735112dd396eddb3286e6c18fc3b45",
+    "protocol.json": "27aca9dcd77790f51f0effb946dcd4a4931c458fd12fb30159d38bdd121cfc45",
+    "source_hashes.json": "0ee1f0370152814d28d033942fe05a2fa703eb1aad77ef170eecca14681e7ced",
+    "summary.json": "349ae8a0a20516d19901ace3978892f0500fce725237e891b232803c1f29c1bc"
+  }
+}

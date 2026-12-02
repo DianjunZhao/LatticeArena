@@ -1,0 +1,262 @@
+{
+  "alpha_ledger": {
+    "alpha_bounded_risk_family": 0.04,
+    "alpha_per_cell": 0.013333333333333334,
+    "alpha_reference_reserved": 0.01,
+    "conditional_family_coverage_lower_bound": 0.96,
+    "number_of_predeclared_cells": 3,
+    "reference_coverage_event": "fixed known synthetic family; alpha_reference is reserved but not spent"
+  },
+  "cells": [
+    {
+      "alpha_cell": 0.013333333333333334,
+      "cell_id": "risk-cell-A",
+      "exact_markov_law": {
+        "count_values_covered": 20,
+        "coverage": 0.9897580637853334,
+        "interval_width_weighted_median": 0.6206390842989271,
+        "nominal_lower_bound": 0.9866666666666667
+      },
+      "independent_holdout_markov_panels": {
+        "known_markov_law": {
+          "abstained": 0,
+          "coverage": 0.9895,
+          "covered": 9895,
+          "failed": 0,
+          "planned": 10000,
+          "unit": "independent synthetic panel; states within each panel are Markov-dependent",
+          "valid": 10000,
+          "wilson_95": [
+            0.9873057978310227,
+            0.991318267764085
+          ]
+        },
+        "wrong_iid_law": {
+          "abstained": 0,
+          "coverage": 0.9895,
+          "covered": 9895,
+          "failed": 0,
+          "planned": 10000,
+          "unit": "independent synthetic panel; states within each panel are Markov-dependent",
+          "valid": 10000,
+          "wilson_95": [
+            0.9873057978310227,
+            0.991318267764085
+          ]
+        }
+      },
+      "n_blocks_per_panel": 64,
+      "planned_denominator": {
+        "panels": {
+          "abstained": 0,
+          "failed": 0,
+          "planned": 10000,
+          "valid": 10000
+        },
+        "within_panel_states": {
+          "abstained": 0,
+          "failed": 0,
+          "planned": 640000,
+          "valid": 640000
+        }
+      },
+      "rho_true": 0.0,
+      "true_mean_bounded_risk_difference": -0.2,
+      "wrong_iid_law": {
+        "count_values_covered": 20,
+        "coverage_under_true_markov_law": 0.9897580637853334,
+        "interval_width_weighted_median": 0.6206390842989271
+      }
+    },
+    {
+      "alpha_cell": 0.013333333333333334,
+      "cell_id": "risk-cell-B",
+      "exact_markov_law": {
+        "count_values_covered": 35,
+        "coverage": 0.9910473581860004,
+        "interval_width_weighted_median": 1.0259822571990824,
+        "nominal_lower_bound": 0.9866666666666667
+      },
+      "independent_holdout_markov_panels": {
+        "known_markov_law": {
+          "abstained": 0,
+          "coverage": 0.9906,
+          "covered": 9906,
+          "failed": 0,
+          "planned": 10000,
+          "unit": "independent synthetic panel; states within each panel are Markov-dependent",
+          "valid": 10000,
+          "wilson_95": [
+            0.9885113090469386,
+            0.9923119117517536
+          ]
+        },
+        "wrong_iid_law": {
+          "abstained": 0,
+          "coverage": 0.8715,
+          "covered": 8715,
+          "failed": 0,
+          "planned": 10000,
+          "unit": "independent synthetic panel; states within each panel are Markov-dependent",
+          "valid": 10000,
+          "wilson_95": [
+            0.8647981172043434,
+            0.877916572006244
+          ]
+        }
+      },
+      "n_blocks_per_panel": 64,
+      "planned_denominator": {
+        "panels": {
+          "abstained": 0,
+          "failed": 0,
+          "planned": 10000,
+          "valid": 10000
+        },
+        "within_panel_states": {
+          "abstained": 0,
+          "failed": 0,
+          "planned": 640000,
+          "valid": 640000
+        }
+      },
+      "rho_true": 0.5,
+      "true_mean_bounded_risk_difference": 0.0,
+      "wrong_iid_law": {
+        "count_values_covered": 21,
+        "coverage_under_true_markov_law": 0.8732412988486632,
+        "interval_width_weighted_median": 0.6238275218494911
+      }
+    },
+    {
+      "alpha_cell": 0.013333333333333334,
+      "cell_id": "risk-cell-C",
+      "exact_markov_law": {
+        "count_values_covered": 65,
+        "coverage": 1.0,
+        "interval_width_weighted_median": 1.782202195856886,
+        "nominal_lower_bound": 0.9866666666666667
+      },
+      "independent_holdout_markov_panels": {
+        "known_markov_law": {
+          "abstained": 0,
+          "coverage": 1.0,
+          "covered": 10000,
+          "failed": 0,
+          "planned": 10000,
+          "unit": "independent synthetic panel; states within each panel are Markov-dependent",
+          "valid": 10000,
+          "wilson_95": [
+            0.9996160016293234,
+            1.0
+          ]
+        },
+        "wrong_iid_law": {
+          "abstained": 0,
+          "coverage": 0.4243,
+          "covered": 4243,
+          "failed": 0,
+          "planned": 10000,
+          "unit": "independent synthetic panel; states within each panel are Markov-dependent",
+          "valid": 10000,
+          "wilson_95": [
+            0.41464403182417825,
+            0.43401410552914216
+          ]
+        }
+      },
+      "n_blocks_per_panel": 64,
+      "planned_denominator": {
+        "panels": {
+          "abstained": 0,
+          "failed": 0,
+          "planned": 10000,
+          "valid": 10000
+        },
+        "within_panel_states": {
+          "abstained": 0,
+          "failed": 0,
+          "planned": 640000,
+          "valid": 640000
+        }
+      },
+      "rho_true": 0.9,
+      "true_mean_bounded_risk_difference": 0.15,
+      "wrong_iid_law": {
+        "count_values_covered": 20,
+        "coverage_under_true_markov_law": 0.4252611229172863,
+        "interval_width_weighted_median": 0.580632335664827
+      }
+    }
+  ],
+  "certified": false,
+  "chain_model": {
+    "interval": "invert inclusive equal-tail Markov count-law tests; float64 DP and root solve, not outward-rounded",
+    "paired_losses": {
+      "candidate": "(1-X)/2",
+      "local": "(1+X)/2",
+      "target": "E[L_local-L_candidate]=E[X]=theta"
+    },
+    "persistence_eigenvalue": "rho in [0,1)",
+    "states": [
+      -1,
+      1
+    ],
+    "stationary_mean": "theta",
+    "transition_minus_to_plus": "(1-rho)*(1+theta)/2",
+    "transition_plus_to_minus": "(1-rho)*(1-theta)/2"
+  },
+  "classification": "SYNTHETIC_KNOWN_MARKOV_LAW_METHOD_STUDY",
+  "denominators": {
+    "independent_holdout_panels": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 30000,
+      "valid": 30000
+    },
+    "physical_reference_calibration_panels": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 0,
+      "valid": 0
+    },
+    "planned_risk_cells": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 3,
+      "valid": 3
+    },
+    "within_panel_dependent_block_states": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 1920000,
+      "valid": 1920000
+    }
+  },
+  "estimand": "secondary bounded paired block-risk difference, not v1 risk or score",
+  "familywise": {
+    "bonferroni_coverage_lower_bound_under_matched_law": 0.96,
+    "independence_note": "product values describe the diagnostic generator's independent cells; the Bonferroni guarantee needs no cross-cell independence",
+    "independent_cell_exact_markov_coverage": 0.9808971143577455,
+    "independent_cell_wrong_iid_coverage": 0.367552175210681
+  },
+  "independent_holdout_replicates_per_cell": 10000,
+  "limitations": [
+    "the persistence rho is known by construction; estimating or bounding rho from an actual trajectory is not solved",
+    "binary losses and one scalar mean difference do not reproduce the nonlinear Pion q/amplitude/risk pipeline",
+    "the reference cells are synthetic and have no joint PP/A4P coverage receipt",
+    "float64 dynamic programming and root finding are not outward-rounded numerical certificates",
+    "holdout panels verify the frozen method independently but cannot authenticate a real chain law",
+    "the finite-family v1 score, source-bound reader and physical_score remain unchanged"
+  ],
+  "n_blocks_per_panel": 64,
+  "physical_score": null,
+  "schema": "pion-bounded-risk-markov-calibration-v1",
+  "seed": 20261203,
+  "source_paths": [
+    "tasks/pion_projection/robust_score_markov.py",
+    "tasks/pion_projection/robust_score_markov_diagnostic.py",
+    "tests/test_pion_robust_score_markov.py"
+  ],
+  "text_flow": "bounded paired losses -> known stationary Markov transition law -> finite-state count distribution -> equal-tail interval inversion with alpha divided across cells -> independent Markov holdout panels -> compare against wrong iid assumption -> retain diagnostic-only status"
+}

@@ -1,0 +1,5 @@
+{
+  "tasks/pion_projection/robust_score_markov.py": "ad20c9212baee2383d7158cc5ec2ff5664cd9635a3d7e5ac262b9b437f9be3fe",
+  "tasks/pion_projection/robust_score_markov_diagnostic.py": "c89c01cf269850027af0df35cb7f469b03673325a50ea3fa7122735138080609",
+  "tests/test_pion_robust_score_markov.py": "292dcbd7f376e160b93a4cffdd26cc5493f78d478d85c17ecd062676d96dda60"
+}
