@@ -32,7 +32,7 @@ from tasks.pion_projection.anchor_nonlinear_bridge import (
 )
 
 
-DEFAULT_OUT = TASK_DIR / "anchor_nonlinear_bridge_20261202_v1"
+DEFAULT_OUT = TASK_DIR / "anchor_nonlinear_bridge_20261202_v2"
 R_SCALE = 2.9
 TOY_R_SUPPORT = (1.2, 2.0)
 SPECTRAL_BIAS_ASSUMPTION = (0.0, 0.01)
@@ -195,6 +195,9 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
         "assumed_target_alignment_abs_bound": TARGET_ALIGNMENT_ASSUMPTION,
         "score_scale_R": R_SCALE,
         "required_C_over_R": 0.01,
+        "bridge_arithmetic": (
+            "100-digit Decimal floor/ceiling operations; correctly-rounded square roots expanded to adjacent Decimal values; final float conversion directed outward"
+        ),
         "scenarios": rows,
         "denominator": {"unit": "synthetic anchor state", "planned": 6,
                         "valid": 6, "failed": 0, "abstained": 0},
@@ -224,6 +227,7 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
             "equal denominator produces zero weight-shift term",
             "swapping positive denominator weights reverses the sign of h",
             "all planned synthetic states are retained in each scenario denominator",
+            "bridge interval arithmetic uses Decimal floor/ceiling and outward square-root enclosures",
         ],
         "status": "synthetic-only; no confidence coverage or physical bridge established",
         "physical_score": None,
@@ -266,7 +270,7 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
         " -> retain planned/failed denominators; any unsupported row or receipt abstains",
         "```",
         "",
-        "The synthetic cases check the algebra and weight-sign behavior. They do not verify finite support for `u,v`, a Markov pseudo-gap, burn-in/TV, joint coverage, positive-spectrum identification, spectral bias `S`, target alignment `D`, or independence from the score chain. The current binary64 propagation is diagnostic and lacks a complete outward-arithmetic receipt. The real snapshot wrapper therefore records support/chain authentication as false and cannot emit a certified score.",
+        "The synthetic cases check the algebra and weight-sign behavior. The bridge now propagates each supplied binary64 mean-box endpoint through 100-digit Decimal floor/ceiling operations, encloses square roots by adjacent Decimal values, and rounds the final binary64 endpoints outward. This does not verify that the upstream Markov mean box itself is a fully outward arithmetic certificate. It also does not verify finite support for `u,v`, a Markov pseudo-gap, burn-in/TV, joint coverage, positive-spectrum identification, spectral bias `S`, target alignment `D`, or independence from the score chain. The real snapshot wrapper therefore records support/chain authentication as false and cannot emit a certified score.",
         "",
         "Current state remains `NOT_READY/UNCERTIFIED`, `physical_score=null`, and sealed inputs closed. Production closure still needs a permitted same-source anchor snapshot, independently justified `u,v` support or tail receipt, chain receipts, joint four-moment coverage, positive-spectrum/overlap evidence, and an independent E-reference/target-alignment bridge.",
         "",

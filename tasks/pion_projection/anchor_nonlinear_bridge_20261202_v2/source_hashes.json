@@ -1,0 +1,10 @@
+{
+  "schema": "pion-anchor-nonlinear-bridge-source-hashes-v1",
+  "sources": {
+    "anchor_scalar_reader": "feb5a93f059c8a270c229c843addbfe4ce5dff82077ab8dd6c5c742c98130e57",
+    "anchor_vector_box": "245f9d0bf39724abf07e07569069c43f53d79b61900316d7e54bef5de48b26a3",
+    "bridge_reducer": "f74f8989ed294b360030a778e346d7e8cecd381716c762b36eec94fca8cff4b2",
+    "diagnostic": "c91d8312bd84d1a6e2fb4de937424ca2d5e12dcc67b1013c57e7cb79a5a94b88",
+    "risk_contract": "7394380e264690e6166294e68112dbbf118ec46423e35c16d2fe984ef7bf77f8"
+  }
+}

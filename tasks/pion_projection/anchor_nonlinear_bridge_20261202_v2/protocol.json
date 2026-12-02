@@ -1,0 +1,39 @@
+{
+  "classification": "SYNTHETIC_TWO_STATE_FORMULA_DIAGNOSTIC_NOT_COVERAGE",
+  "diagnostic_checks": [
+    "exact statewise acosh mean difference lies in h-J to h",
+    "equal denominator produces zero weight-shift term",
+    "swapping positive denominator weights reverses the sign of h",
+    "all planned synthetic states are retained in each scenario denominator",
+    "bridge interval arithmetic uses Decimal floor/ceiling and outward square-root enclosures"
+  ],
+  "feature_order": [
+    "u=C_fold(4)",
+    "v=(C_fold(3)+C_fold(5))/2",
+    "r=v/u",
+    "r^2"
+  ],
+  "physical_score": null,
+  "r_support": [
+    1.2,
+    2.0
+  ],
+  "scalar_map_full_r_support": [
+    1.0050041680558035,
+    10.067661995777765
+  ],
+  "schema": "pion-anchor-nonlinear-bridge-protocol-v1",
+  "source_hashes": {
+    "anchor_scalar_reader": "feb5a93f059c8a270c229c843addbfe4ce5dff82077ab8dd6c5c742c98130e57",
+    "anchor_vector_box": "245f9d0bf39724abf07e07569069c43f53d79b61900316d7e54bef5de48b26a3",
+    "bridge_reducer": "f74f8989ed294b360030a778e346d7e8cecd381716c762b36eec94fca8cff4b2",
+    "diagnostic": "c91d8312bd84d1a6e2fb4de937424ca2d5e12dcc67b1013c57e7cb79a5a94b88",
+    "risk_contract": "7394380e264690e6166294e68112dbbf118ec46423e35c16d2fe984ef7bf77f8"
+  },
+  "spectral_bias_interval_assumption": [
+    0.0,
+    0.01
+  ],
+  "status": "synthetic-only; no confidence coverage or physical bridge established",
+  "target_alignment_abs_assumption": 0.005
+}

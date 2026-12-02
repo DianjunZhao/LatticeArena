@@ -9,6 +9,14 @@ or target alignment; consequently it never certifies a physical score.
 from __future__ import annotations
 
 from hashlib import sha256
+from decimal import (
+    Context,
+    Decimal,
+    ROUND_CEILING,
+    ROUND_FLOOR,
+    ROUND_HALF_EVEN,
+    localcontext,
+)
 import json
 import math
 from numbers import Real
@@ -54,14 +62,6 @@ def _interval(value: object, label: str, *, allow_point: bool = True) -> tuple[f
     if lower > upper or (not allow_point and lower == upper):
         raise ValueError(f"{label} endpoints are not increasing")
     return lower, upper
-
-
-def _down(value: float) -> float:
-    return math.nextafter(value, -math.inf)
-
-
-def _up(value: float) -> float:
-    return math.nextafter(value, math.inf)
 
 
 def _read_support_receipt(
@@ -128,18 +128,122 @@ def _read_support_receipt(
     r_support = _interval(bounds[2], "support receipt r interval", allow_point=False)
     if r_support[0] < R_SUPPORT[0] or r_support[1] > R_SUPPORT[1]:
         raise ValueError("support receipt r range exceeds the frozen scalar-map support")
-    expected_r2 = np.asarray([[r_support[0] ** 2, r_support[1] ** 2]])
-    if not np.allclose(bounds[3:4], expected_r2, rtol=0.0, atol=0.0):
-        raise ValueError("support receipt r_squared range does not match its r range")
+    if not _r_squared_support_is_outward(r_support, tuple(bounds[3])):
+        raise ValueError("support receipt r_squared range does not outwardly enclose its r range")
     receipt["feature_support_bounds"] = bounds.tolist()
     return receipt, digest
 
 
-def _pair_products(a: tuple[float, float], b: tuple[float, float]) -> tuple[float, float]:
-    products = (a[0] * b[0], a[0] * b[1], a[1] * b[0], a[1] * b[1])
-    if not all(math.isfinite(value) for value in products):
-        raise ValueError("interval product overflowed")
-    return _down(min(products)), _up(max(products))
+_DECIMAL_PRECISION = 100
+
+
+def _decimal_context(rounding: str) -> Context:
+    return Context(prec=_DECIMAL_PRECISION, rounding=rounding)
+
+
+def _decimal_exact(value: float) -> Decimal:
+    """Represent a binary64 endpoint exactly, not through a decimal string."""
+    return Decimal.from_float(float(value))
+
+
+def _decimal_binary(left: Decimal, right: Decimal, operation, rounding: str) -> Decimal:
+    with localcontext(_decimal_context(rounding)) as context:
+        return operation(left, right)
+
+
+def _decimal_add(a: tuple[Decimal, Decimal], b: tuple[Decimal, Decimal]):
+    return (
+        _decimal_binary(a[0], b[0], lambda x, y: x + y, ROUND_FLOOR),
+        _decimal_binary(a[1], b[1], lambda x, y: x + y, ROUND_CEILING),
+    )
+
+
+def _decimal_sub(a: tuple[Decimal, Decimal], b: tuple[Decimal, Decimal]):
+    return (
+        _decimal_binary(a[0], b[1], lambda x, y: x - y, ROUND_FLOOR),
+        _decimal_binary(a[1], b[0], lambda x, y: x - y, ROUND_CEILING),
+    )
+
+
+def _decimal_mul(a: tuple[Decimal, Decimal], b: tuple[Decimal, Decimal]):
+    lower_products = [
+        _decimal_binary(x, y, lambda p, q: p * q, ROUND_FLOOR)
+        for x in a for y in b
+    ]
+    upper_products = [
+        _decimal_binary(x, y, lambda p, q: p * q, ROUND_CEILING)
+        for x in a for y in b
+    ]
+    return min(lower_products), max(upper_products)
+
+
+def _decimal_div(a: tuple[Decimal, Decimal], b: tuple[Decimal, Decimal]):
+    if b[0] <= 0 <= b[1]:
+        raise ValueError("decimal interval denominator must exclude zero")
+    lower_quotients = [
+        _decimal_binary(x, y, lambda p, q: p / q, ROUND_FLOOR)
+        for x in a for y in b
+    ]
+    upper_quotients = [
+        _decimal_binary(x, y, lambda p, q: p / q, ROUND_CEILING)
+        for x in a for y in b
+    ]
+    return min(lower_quotients), max(upper_quotients)
+
+
+def _decimal_sqrt(value: tuple[Decimal, Decimal]):
+    if value[0] < 0:
+        raise ValueError("decimal square-root interval must be nonnegative")
+
+    def one(endpoint: Decimal) -> tuple[Decimal, Decimal]:
+        context = _decimal_context(ROUND_HALF_EVEN)
+        nearest = endpoint.sqrt(context=context)
+        # Decimal.sqrt is correctly rounded to nearest; adjacent context values
+        # therefore enclose the exact root even when the nearest value is exact.
+        return max(Decimal(0), nearest.next_minus(context=context)), nearest.next_plus(context=context)
+
+    return one(value[0])[0], one(value[1])[1]
+
+
+def _float_outward(value: Decimal, *, direction: str) -> float:
+    result = float(value)
+    if math.isinf(result):
+        if direction == "down" and result > 0:
+            return math.nextafter(result, -math.inf)
+        if direction == "up" and result < 0:
+            return math.nextafter(result, math.inf)
+        raise ValueError("decimal interval endpoint overflows binary64")
+    represented = Decimal.from_float(result)
+    if direction == "down" and represented > value:
+        result = math.nextafter(result, -math.inf)
+    elif direction == "up" and represented < value:
+        result = math.nextafter(result, math.inf)
+    elif direction not in {"down", "up"}:
+        raise ValueError("direction must be 'down' or 'up'")
+    return result
+
+
+def _float_interval_outward(value: tuple[Decimal, Decimal]) -> list[float]:
+    return [
+        _float_outward(value[0], direction="down"),
+        _float_outward(value[1], direction="up"),
+    ]
+
+
+def _r_squared_support_bounds(r_support: tuple[float, float]) -> list[float]:
+    interval = (_decimal_exact(r_support[0]), _decimal_exact(r_support[1]))
+    return _float_interval_outward(_decimal_mul(interval, interval))
+
+
+def _r_squared_support_is_outward(
+    r_support: tuple[float, float], squared_support: tuple[float, float],
+) -> bool:
+    exact_outer = _decimal_mul(
+        (_decimal_exact(r_support[0]), _decimal_exact(r_support[1])),
+        (_decimal_exact(r_support[0]), _decimal_exact(r_support[1])),
+    )
+    return (_decimal_exact(squared_support[0]) <= exact_outer[0]
+            and _decimal_exact(squared_support[1]) >= exact_outer[1])
 
 
 def propagate_anchor_bridge_from_mean_box(
@@ -150,109 +254,138 @@ def propagate_anchor_bridge_from_mean_box(
     target_alignment_abs_bound: float,
     score_scale_R: float,
 ) -> dict[str, Any]:
-    """Propagate a simultaneous four-feature box into an anchor/target bias bound.
+    """Outward-propagate a simultaneous four-feature box with Decimal bounds.
 
-    ``u=C_fold(4)``, ``v=(C_fold(3)+C_fold(5))/2`` and ``r=v/u`` are evaluated
-    on each same saved gauge state. The caller supplies simultaneous intervals
-    for the four expectations ``E[u], E[v], E[r], E[r**2]``. The intervals
-    form a (possibly conservative) box enclosing the joint confidence set.
-    A narrower ``r_support_interval`` is accepted only as an explicit caller
-    input backed by an external support receipt; the default is the complete
-    frozen scalar-map support.
-
-    The derived remainder is
-
-    ``h-J <= E[acosh(r)] - acosh(E[v]/E[u]) <= h``
-
-    with ``h=g'(s)(E[r]-s)``, ``s=E[v]/E[u]`` and
-    ``J=r_L E[(r-s)^2]/(2(r_L**2-1)**(3/2))``. The output adds an externally
-    justified positive-spectrum bias interval and a symmetric target-alignment
-    bound. Any confidence interpretation remains conditional on the supplied
-    simultaneous box and all external theorem/model receipts.
+    Every supplied binary64 interval endpoint is treated as its exact dyadic
+    value. The algebraic bridge operations use 100-digit Decimal contexts with
+    floor/ceiling rounding; square roots use Decimal's correctly rounded
+    nearest result expanded by adjacent context values. Final binary64 values
+    are rounded outward after an exact Decimal comparison. Input interval
+    coverage, support receipts, Markov coverage, and scientific bounds remain
+    caller obligations, so ``certified`` remains false.
     """
     if not isinstance(mean_intervals, dict) or set(mean_intervals) != set(_INTERVAL_FIELDS):
         raise ValueError(f"mean_intervals keys must be exactly {list(_INTERVAL_FIELDS)!r}")
     intervals = {name: _interval(mean_intervals[name], name) for name in _INTERVAL_FIELDS}
-    u_lo, u_hi = intervals["u_C4"]
-    v_lo, v_hi = intervals["v_half_C3_plus_C5"]
-    r_mean_raw = intervals["r_v_over_u"]
-    r2_mean_raw = intervals["r_squared"]
-    if u_lo <= 0.0:
+    u_float = intervals["u_C4"]
+    v_float = intervals["v_half_C3_plus_C5"]
+    c_float = intervals["r_v_over_u"]
+    d_float = intervals["r_squared"]
+    if u_float[0] <= 0.0:
         raise ValueError("E[u_C4] lower endpoint must be strictly positive")
-    if v_lo <= 0.0:
+    if v_float[0] <= 0.0:
         raise ValueError("E[v] lower endpoint must be strictly positive")
 
     r_lo, r_hi = _interval(r_support_interval, "r_support_interval", allow_point=False)
     if r_lo < R_SUPPORT[0] or r_hi > R_SUPPORT[1] or r_lo <= 1.0:
         raise ValueError("r_support_interval must be a nontrivial subset of the frozen t=4 map support")
-    c_lo, c_hi = max(r_lo, r_mean_raw[0]), min(r_hi, r_mean_raw[1])
-    d_lo, d_hi = max(r_lo * r_lo, r2_mean_raw[0]), min(r_hi * r_hi, r2_mean_raw[1])
-    if c_lo > c_hi or d_lo > d_hi:
+
+    r_support_d = (_decimal_exact(r_lo), _decimal_exact(r_hi))
+    r2_support_d = _decimal_mul(r_support_d, r_support_d)
+    c = (max(_decimal_exact(r_lo), _decimal_exact(c_float[0])),
+         min(_decimal_exact(r_hi), _decimal_exact(c_float[1])))
+    d = (max(r2_support_d[0], _decimal_exact(d_float[0])),
+         min(r2_support_d[1], _decimal_exact(d_float[1])))
+    if c[0] > c[1] or d[0] > d[1]:
         raise ValueError("mean box is incompatible with the frozen per-state r support")
 
-    # Since u is positive statewise, E[v]/E[u] is a u-weighted mean of r.
-    ratio_lo = _down(v_lo / u_hi)
-    ratio_hi = _up(v_hi / u_lo)
-    s_lo, s_hi = max(r_lo, ratio_lo), min(r_hi, ratio_hi)
-    if not (r_lo <= s_lo <= s_hi <= r_hi) or s_lo <= 1.0:
+    u = (_decimal_exact(u_float[0]), _decimal_exact(u_float[1]))
+    v = (_decimal_exact(v_float[0]), _decimal_exact(v_float[1]))
+    ratio = _decimal_div(v, u)
+    s = (max(_decimal_exact(r_lo), ratio[0]),
+         min(_decimal_exact(r_hi), ratio[1]))
+    if s[0] > s[1] or s[0] <= 1:
         raise ValueError("weighted ratio interval is empty or reaches the acosh singularity")
 
-    gprime = (1.0 / math.sqrt(s_hi * s_hi - 1.0),
-              1.0 / math.sqrt(s_lo * s_lo - 1.0))
-    delta = (_down(c_lo - s_hi), _up(c_hi - s_lo))
-    h_lo, h_hi = _pair_products(gprime, delta)
+    one = (Decimal(1), Decimal(1))
+    two = (Decimal(2), Decimal(2))
+    s_squared = _decimal_mul(s, s)
+    derivative_argument = _decimal_sub(s_squared, one)
+    if derivative_argument[0] <= 0:
+        raise ValueError("weighted ratio interval reaches the acosh singularity")
+    derivative_sqrt = _decimal_sqrt(derivative_argument)
+    gprime = _decimal_div(one, derivative_sqrt)
+    # g'(s) decreases for s>1, so ordered interval arithmetic already gives
+    # the correct monotone enclosure; retain it as an interval for h.
+    delta = _decimal_sub(c, (s[0], s[1]))
+    h = _decimal_mul(gprime, delta)
 
-    # For fixed s, the remainder variance increases with d and decreases with c.
-    # Its dependence on s is convex, so its maximum on [s_lo,s_hi] is at an end.
-    variance_upper = max(
-        d_hi - 2.0 * s * c_lo + s * s for s in (s_lo, s_hi)
-    )
-    variance_upper = max(0.0, _up(variance_upper))
-    curvature_factor = r_lo / (2.0 * (r_lo * r_lo - 1.0) ** 1.5)
-    j_upper = _up(curvature_factor * variance_upper)
-    if not math.isfinite(j_upper):
-        raise ValueError("Jensen remainder bound overflowed")
+    # For a fixed s, d - 2*s*c + s^2 increases with d and decreases with c.
+    # With those endpoints fixed the remaining quadratic is convex in s, so
+    # its maximum on the complete s interval occurs at an endpoint.
+    variance_upper_candidates = []
+    for endpoint in s:
+        s_point = (endpoint, endpoint)
+        product = _decimal_mul(_decimal_mul(two, s_point), (c[0], c[0]))
+        square = _decimal_mul(s_point, s_point)
+        expression = _decimal_add(
+            _decimal_sub((d[1], d[1]), product), square,
+        )
+        variance_upper_candidates.append(expression[1])
+    variance_upper = max(Decimal(0), *variance_upper_candidates)
 
-    spectral_lo, spectral_hi = _interval(spectral_bias_interval, "spectral_bias_interval")
-    if spectral_lo < 0.0:
+    r_point = (_decimal_exact(r_lo), _decimal_exact(r_lo))
+    r_squared = _decimal_mul(r_point, r_point)
+    curvature_argument = _decimal_sub(r_squared, one)
+    if curvature_argument[0] <= 0:
+        raise ValueError("support lower endpoint reaches the acosh curvature singularity")
+    curvature_root = _decimal_sqrt(curvature_argument)
+    curvature_three_halves = _decimal_mul(curvature_argument, curvature_root)
+    denominator = _decimal_mul(two, curvature_three_halves)
+    curvature_factor = _decimal_div(r_point, denominator)
+    j = _decimal_mul(curvature_factor, (Decimal(0), variance_upper))[1]
+
+    spectral_float = _interval(spectral_bias_interval, "spectral_bias_interval")
+    if spectral_float[0] < 0.0:
         raise ValueError("spectral_bias_interval must be nonnegative")
-    alignment = _finite_real(target_alignment_abs_bound, "target_alignment_abs_bound")
-    scale = _finite_real(score_scale_R, "score_scale_R")
-    if alignment < 0.0 or scale <= 0.0:
+    alignment_float = _finite_real(target_alignment_abs_bound, "target_alignment_abs_bound")
+    scale_float = _finite_real(score_scale_R, "score_scale_R")
+    if alignment_float < 0.0 or scale_float <= 0.0:
         raise ValueError("alignment bound must be nonnegative and score scale positive")
+    spectral = (_decimal_exact(spectral_float[0]), _decimal_exact(spectral_float[1]))
+    alignment = _decimal_exact(alignment_float)
+    scale = _decimal_exact(scale_float)
 
-    nonlinear_lo = _down(h_lo - j_upper)
-    nonlinear_hi = h_hi
-    total_lo = _down(nonlinear_lo + spectral_lo - alignment)
-    total_hi = _up(nonlinear_hi + spectral_hi + alignment)
-    common_bias_upper = max(abs(total_lo), abs(total_hi))
+    nonlinear = _decimal_sub((h[0], h[1]), (Decimal(0), j))
+    base_total = _decimal_add(nonlinear, spectral)
+    total = (
+        _decimal_binary(base_total[0], alignment, lambda x, y: x - y, ROUND_FLOOR),
+        _decimal_binary(base_total[1], alignment, lambda x, y: x + y, ROUND_CEILING),
+    )
+    common_bias = max(abs(total[0]), abs(total[1]))
+    ratio_c = _decimal_div((common_bias, common_bias), (scale, scale))[1]
+    passes = ratio_c <= Decimal("0.01")
+
     return {
         "schema": SCHEMA,
-        "status": "CONDITIONAL_BRIDGE_WITHIN_BUDGET" if common_bias_upper / scale <= 0.01
+        "status": "CONDITIONAL_BRIDGE_WITHIN_BUDGET" if passes
                  else "CONDITIONAL_BRIDGE_EXCEEDS_BUDGET",
         "feature_order": list(FEATURE_ORDER),
         "per_state_r_support": [r_lo, r_hi],
         "frozen_scalar_map_r_support": list(R_SUPPORT),
         "mean_intervals": {name: list(intervals[name]) for name in _INTERVAL_FIELDS},
-        "weighted_ratio_interval_s": [s_lo, s_hi],
-        "unweighted_r_mean_interval": [c_lo, c_hi],
-        "r_second_moment_interval": [d_lo, d_hi],
-        "weight_shift_h_interval": [h_lo, h_hi],
-        "jensen_remainder_interval": [-j_upper, 0.0],
-        "nonlinear_map_difference_interval": [nonlinear_lo, nonlinear_hi],
-        "spectral_bias_interval": [spectral_lo, spectral_hi],
-        "target_alignment_interval": [-alignment, alignment],
-        "anchor_to_target_bias_interval": [total_lo, total_hi],
-        "common_bias_upper_C": common_bias_upper,
-        "score_scale_R": scale,
-        "common_bias_over_R": common_bias_upper / scale,
+        "weighted_ratio_interval_s": _float_interval_outward(s),
+        "unweighted_r_mean_interval": _float_interval_outward(c),
+        "r_second_moment_interval": _float_interval_outward(d),
+        "weight_shift_h_interval": _float_interval_outward(h),
+        "jensen_remainder_interval": [
+            _float_outward(-j, direction="down"), 0.0,
+        ],
+        "nonlinear_map_difference_interval": _float_interval_outward(nonlinear),
+        "spectral_bias_interval": list(spectral_float),
+        "target_alignment_interval": [-alignment_float, alignment_float],
+        "anchor_to_target_bias_interval": _float_interval_outward(total),
+        "common_bias_upper_C": _float_outward(common_bias, direction="up"),
+        "score_scale_R": scale_float,
+        "common_bias_over_R": _float_outward(ratio_c, direction="up"),
         "required_C_over_R": 0.01,
         "joint_box_coverage": "conditional; caller must supply simultaneous intervals",
         "additional_bound_coverage_rule": (
             "spectral-bias and target-alignment bounds must be deterministic or included in the same alpha ledger"
         ),
         "arithmetic_status": (
-            "binary64 diagnostic with nextafter expansion at selected operations; not a correctly-rounded interval certificate"
+            "100-digit Decimal floor/ceiling propagation; correctly-rounded sqrt expanded to adjacent Decimal values; "
+            "binary64 output conversion directed outward; input interval coverage remains unauthenticated"
         ),
         "support_authenticated": False,
         "spectral_bias_authenticated": False,
@@ -308,9 +441,9 @@ def analyze_anchor_feature_samples(
     if (r_support[0] < R_SUPPORT[0] or r_support[1] > R_SUPPORT[1]
             or r_support[0] <= 1.0):
         raise ValueError("r_support_interval must be a nontrivial subset of the frozen t=4 map support")
-    expected_fixed = np.asarray([r_support, (r_support[0] ** 2, r_support[1] ** 2)])
-    if not np.allclose(support[2:4], expected_fixed, rtol=0.0, atol=0.0):
-        raise ValueError("r and r_squared support must match the frozen t=4 scalar map")
+    if (not np.array_equal(support[2], np.asarray(r_support))
+            or not _r_squared_support_is_outward(r_support, tuple(support[3]))):
+        raise ValueError("r and r_squared support must outwardly match the frozen t=4 scalar map")
 
     box = markov_anchor_mean_box(
         values,

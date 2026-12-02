@@ -1,8 +1,11 @@
 from __future__ import annotations
 
 from io import BytesIO
+from decimal import Decimal
+from fractions import Fraction
 import hashlib
 import json
+import math
 from pathlib import Path
 
 import numpy as np
@@ -14,6 +17,10 @@ from tasks.pion_projection.anchor_nonlinear_bridge import (
     R_SUPPORT,
     SUPPORT_RECEIPT_NAME,
     SUPPORT_RECEIPT_SCHEMA,
+    _r_squared_support_bounds,
+    _decimal_div,
+    _decimal_sqrt,
+    _float_outward,
     analyze_anchor_feature_samples,
     propagate_anchor_bridge_from_mean_box,
     read_anchor_nonlinear_bridge_snapshot,
@@ -34,7 +41,8 @@ def _point_box(u, v, c, d):
     }
 
 
-def _snapshot(tmp_path: Path, *, n=32, invalid=False, bad_support_binding=False):
+def _snapshot(tmp_path: Path, *, n=32, invalid=False, bad_support_binding=False,
+              bad_r2_support=False):
     digest = lambda payload: hashlib.sha256(payload).hexdigest()
     protocol = (Path(__file__).resolve().parents[1]
                 / "tasks/pion_projection/protocol.json").read_bytes()
@@ -51,6 +59,11 @@ def _snapshot(tmp_path: Path, *, n=32, invalid=False, bad_support_binding=False)
     payload = buffer.getvalue()
     c4 = float(correlator[4])
     v = c4 * float(np.cosh(mass))
+    r2_support = _r_squared_support_bounds(R_SUPPORT)
+    if bad_r2_support:
+        exact_r2_lower = Fraction.from_float(R_SUPPORT[0]) ** 2
+        while Fraction.from_float(r2_support[0]) <= exact_r2_lower:
+            r2_support[0] = math.nextafter(r2_support[0], math.inf)
     support_receipt = {
         "schema": SUPPORT_RECEIPT_SCHEMA,
         "receipt_id": "synthetic-predeclared-anchor-support-v1",
@@ -65,7 +78,7 @@ def _snapshot(tmp_path: Path, *, n=32, invalid=False, bad_support_binding=False)
             [c4 * 0.99, c4 * 1.01],
             [v * 0.99, v * 1.01],
             list(R_SUPPORT),
-            [R_SUPPORT[0] ** 2, R_SUPPORT[1] ** 2],
+            r2_support,
         ],
         "derivation": "analytic one-state periodic cosh fixture; independent of fixture state rows",
         "independent_of_observed_samples": True,
@@ -121,6 +134,24 @@ def test_four_moment_bridge_contains_exact_two_state_nonlinear_difference():
     assert result["weight_shift_h_interval"][0] < 0.0
     assert result["jensen_remainder_interval"][0] < 0.0
     assert result["physical_score"] is None and not result["certified"]
+    assert "Decimal floor/ceiling" in result["arithmetic_status"]
+
+
+def test_decimal_interval_operations_and_binary64_conversion_are_outward():
+    quotient = _decimal_div((Decimal(1), Decimal(1)), (Decimal(3), Decimal(3)))
+    assert Fraction(quotient[0]) <= Fraction(1, 3) <= Fraction(quotient[1])
+    root = _decimal_sqrt((Decimal(2), Decimal(2)))
+    assert Fraction(root[0]) ** 2 <= 2 <= Fraction(root[1]) ** 2
+    exact = Decimal("0.1")
+    lower = _float_outward(exact, direction="down")
+    upper = _float_outward(exact, direction="up")
+    assert Fraction.from_float(lower) <= Fraction(exact) <= Fraction.from_float(upper)
+
+
+def test_squared_support_bounds_are_outward_for_exact_binary64_r_endpoints():
+    lower, upper = _r_squared_support_bounds(R_SUPPORT)
+    assert Fraction.from_float(lower) <= Fraction.from_float(R_SUPPORT[0]) ** 2
+    assert Fraction.from_float(upper) >= Fraction.from_float(R_SUPPORT[1]) ** 2
 
 
 def test_constant_ratio_has_zero_weight_and_jensen_terms_up_to_roundoff():
@@ -135,6 +166,32 @@ def test_constant_ratio_has_zero_weight_and_jensen_terms_up_to_roundoff():
     assert result["weight_shift_h_interval"] == pytest.approx([0.0, 0.0], abs=2e-13)
     assert result["jensen_remainder_interval"] == pytest.approx([0.0, 0.0], abs=2e-13)
     assert result["anchor_to_target_bias_interval"] == pytest.approx([0.0, 0.0], abs=3e-13)
+
+
+def test_target_alignment_bound_expands_both_total_interval_sides():
+    inputs = _point_box(1.0, 1.6, 1.6, 2.72)
+    base = propagate_anchor_bridge_from_mean_box(
+        inputs,
+        r_support_interval=(1.2, 2.0),
+        spectral_bias_interval=(0.0, 0.01),
+        target_alignment_abs_bound=0.0,
+        score_scale_R=2.9,
+    )
+    expanded = propagate_anchor_bridge_from_mean_box(
+        inputs,
+        r_support_interval=(1.2, 2.0),
+        spectral_bias_interval=(0.0, 0.01),
+        target_alignment_abs_bound=0.005,
+        score_scale_R=2.9,
+    )
+    assert expanded["anchor_to_target_bias_interval"][0] < base["anchor_to_target_bias_interval"][0]
+    assert expanded["anchor_to_target_bias_interval"][1] > base["anchor_to_target_bias_interval"][1]
+    assert expanded["anchor_to_target_bias_interval"][0] == pytest.approx(
+        base["anchor_to_target_bias_interval"][0] - 0.005, abs=2e-15,
+    )
+    assert expanded["anchor_to_target_bias_interval"][1] == pytest.approx(
+        base["anchor_to_target_bias_interval"][1] + 0.005, abs=2e-15,
+    )
 
 
 def test_swapping_denominator_weights_reverses_the_weight_shift_term():
@@ -168,7 +225,7 @@ def test_interval_bridge_fails_closed_for_nonpositive_denominator_or_bad_support
 
     support = np.asarray([
         [0.9, 1.1], [1.2, 2.0], [R_SUPPORT[0], R_SUPPORT[1]],
-        [R_SUPPORT[0] ** 2, R_SUPPORT[1] ** 2],
+        _r_squared_support_bounds(R_SUPPORT),
     ])
     bad_rows = np.asarray([[1.0, 0.8, 0.8, 0.64]])
     with pytest.raises(ValueError, match="positive u,v and r>1"):
@@ -191,7 +248,7 @@ def test_markov_feature_route_reports_joint_box_but_never_certifies():
     support = np.asarray([
         [c4 * 0.999, c4 * 1.001], [v * 0.999, v * 1.001],
         [R_SUPPORT[0], R_SUPPORT[1]],
-        [R_SUPPORT[0] ** 2, R_SUPPORT[1] ** 2],
+        _r_squared_support_bounds(R_SUPPORT),
     ])
     result = analyze_anchor_feature_samples(
         rows,
@@ -248,6 +305,20 @@ def test_snapshot_bridge_rejects_support_receipt_bound_to_another_chain(tmp_path
     assert "binding" in result["reason"]
     assert result["state_denominator"]["planned"] == 16
     assert result["physical_score"] is None
+
+
+def test_snapshot_bridge_rejects_inward_rounded_r_squared_support(tmp_path):
+    snapshot = _snapshot(tmp_path, n=16, bad_r2_support=True)
+    result = read_anchor_nonlinear_bridge_snapshot(
+        snapshot,
+        gamma_ps_lower=0.2,
+        alpha_anchor=0.01,
+        spectral_bias_interval=(0.0, 0.01),
+        target_alignment_abs_bound=0.001,
+        expected_states=16,
+    )
+    assert result["status"] == "ABSTAIN_SUPPORT_RECEIPT"
+    assert "outwardly enclose" in result["reason"]
 
 
 def test_snapshot_bridge_uses_immutable_source_and_records_support_receipt(tmp_path):
