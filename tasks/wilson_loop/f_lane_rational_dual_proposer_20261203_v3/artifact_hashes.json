@@ -1,0 +1,10 @@
+{
+  "artifacts": {
+    "README.md": "5d189500743cad137efeae9274da38a6190f654929da737d6d12a6db1dc43145",
+    "proposal_cases.csv": "2eb4866cc188b8117cf46727b565b99820a35bb66da411d7d1d13f3d387865f7",
+    "proposal_outcomes.png": "7fac2b6f234e7a1742e5e806c847fff4ed1d156d14255a098d5706e210f2b17b",
+    "protocol.json": "7606b9f72e8669b9d093acc4ba287123011e4f99cf0638ccc4426c42f7f9702e",
+    "source_hashes.json": "ac1d4b695066167be7e3dda71cb17164deb9124dcef0e1bc3c89f2927303a3a8",
+    "summary.json": "273f4cadaeb02df78794638d7e40288685fa0b84f4214ab317abc6b81eeeb8f8"
+  }
+}

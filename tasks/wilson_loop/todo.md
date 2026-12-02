@@ -2220,7 +2220,7 @@ Zenodo record: quenched / 16^3x32 / plaquetteGluonAction beta=6 / HMC metadata
 
 在现有 `f_lane_hausdorff_node_reduced.py` 的安全 necessary-condition 外包上，可增加可选的严格剪枝证书。对固定 `q>0` 与 moment box，令
 `B_min = B_m - m1/(1+q) vv^T`、`C=x A_m-B_m`、`v=(1,x)`。任何真实兼容节点都必须满足 `B_min⪰0` 且 `C⪰0`。候选 rational PSD 矩阵 `Z_B,Z_C` 若满足
-`max_{x∈I,m∈box} [<Z_B,B_min>+<Z_C,C>] < 0`，则该整个 `(x,m)` 区域不可能含合法节点，可以安全排除。`Z` 的来源可由数值 SDP proposer 给出，但最终 reader 只接受有理 Gram/Cholesky 表示并自行精确验证半正定与严格负上界；浮点 solver 的“infeasible”标签不能作为证书。
+`max_{x∈I,m∈box} [<Z_B,B_min>+<Z_C,C>] < 0`，则该整个 `(x,m)` 区域不可能含合法节点，可以安全排除。`Z` 可由数值 SDP 或有限字典 proposer 给出；当前 reader 接受精确有理对称 `2×2` 矩阵并直接以主子式验证 PSD，Gram/Cholesky 只是候选编码方式，不是 reader 的输入限制。reader 独立精确复核 PSD 与严格负上界；浮点 solver 的“infeasible”标签不能作为证书。
 
 对固定 `x` 目标关于 `(m1,m2,m3)` 仿射，故只需检查矩盒八角；每个角上关于 `x` 至多二次，可用有理数精确检查区间端点及其内部驻点来求最大值。若任一角上界非严格为负、输入区间不是已绑定的有理/dyadic 端点、Gram 证书不 PSD 或预算耗尽，则不剪除对应 `x` 区间并保留在外包中。回归要包含：已知正谱 ground node 必须保留；已知不可能矩盒可被证书排除；轻微伪造的 `Z`、负特征值/非对称矩阵和最大 pairing `>=0` 均被拒；预算截断仍返回包含全部未决节点的外包。文字图输出 `joint C4..C7 box -> rational dual candidate -> exact PSD/max check -> certified exclusion | unresolved retained -> R=2,3 force hull`，并列出 certificate/undecided/budget-stop 分母。此证书仅收紧数学外包；真实矩阵的共同覆盖、遗漏态 `q/h/x` 界、matched-`N_t` 热污染、正 reference-force 下界与误差预算仍是独立生产门。
 
@@ -2316,7 +2316,7 @@ hep-lat/9710037 -> generated 500 quenched configurations / 16^3x32 / beta=6.0
 
 合成文本诊断记录四类输入：已知不相容盒最大值 `−3/10` 并可排除；正 ground-node 算例最大 pairing `26/375`，因此未被排除；驻点算例精确最大值 `1/4`；不定矩阵 negative control 被拒。诊断分母 planned/valid/failed/abstained=`4/3/0/1`（这里 valid 是可完成的有理算术场景，两个非负上界仍被留作未决）；测试 `5 passed`，与 C 测试合计 `8 passed`。文字流程：`C4..C7 rational box -> dual PSD -> 8 moment vertices + exact x extrema -> strict negative excludes / else unresolved -> malformed witness abstains`。
 
-这只实现和验证了**证书读取器**，没有 proposer，也没有真实 `C4..C7` 的共同区间、`q` 上界、coverage receipt、Nt16/Nt32 热污染或 F force error budget；不得把 synthetic `CERTIFIED_EXCLUSION` 解释成 production physics exclusion。后续可以给已有数值 SDP proposer 增加有理候选导出，然后让 reader 独立逐盒复核；候选证书不通过时保留整个节点区间并记录 `undecided/budget-stop` denominator。F 仍 `GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+这只实现和验证了**证书读取器**；2026-12-03 增加的有限有理候选 proposer 见下节。此处仍没有真实 `C4..C7` 的共同区间、`q` 上界、coverage receipt、Nt16/Nt32 热污染或 F force error budget；不得把 synthetic `CERTIFIED_EXCLUSION` 解释成 production physics exclusion。任何候选证书不通过时保留整个节点区间并记录 `undecided` 与各类未访问分母。F 仍 `GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 
 
 ### 2026-12-02 C legacy snapshot adapter 同步 v4 resampling declaration
@@ -2367,3 +2367,37 @@ hep-lat/9710037 -> generated 500 quenched configurations / 16^3x32 / beta=6.0
 4. 分别得到 R=2,3 的共同覆盖 ground-node 外包后，传播 a_s a_t F=log(x2/x3)，报告 retained node cells、force interval、正 reference-force 下界及冻结的 absolute-stout 四角统计/系统误差预算；任何缺失都保留 full force region，不以点估计或对角拟合补齐。
 
 下一诊断须附图：按 R 标出 retained/excluded x cells 与 dual margin；画出每个 cell 的最小 N0/A/B/xA-B 本征值、joint matrix outer-box 与 q-bound；最后并列 x2,x3 联合区域、log(x2/x3) 力区间和正 reference-force/error-budget gate。图注列明 source hashes、joint coverage denominator、planned/valid/failed/abstained 及人工/生产来源。现阶段没有真实矩阵 bytes、联合覆盖、污染界或力预算，故 F 仍 GROUND_STATE_FORCE_UNCERTIFIED，两 lane 为 NOT_READY/UNCERTIFIED，physical_score=null，sealed data 保持关闭。
+
+### 2026-12-03 F-lane 有理 PSD dual 有限字典 proposer
+
+新增 [`f_lane_rational_dual_proposer.py`](f_lane_rational_dual_proposer.py)、诊断脚本与测试，并生成 [`f_lane_rational_dual_proposer_20261203_v3/`](f_lane_rational_dual_proposer_20261203_v3/)。标量排除逻辑是：在给定 `q_U(5)` 下，合法正谱序列满足 `B_min⪰0` 与 `C=xA−B⪰0`；因此对任意精确有理 `Z_B,Z_C⪰0`，每个合法点的迹配对和非负。配对对 `(m1,m2,m3)` 仿射，对固定矩盒顶点关于 `x` 至多二次；reader 精确检查全部八个矩盒角、区间端点及凹二次的内部驻点。只有输入矩盒与 `x` 区间上的最大配对严格 `<0` 才排除该盒。此结论以输入矩盒、`q_U` 及二者对目标数据同时覆盖成立为条件。
+
+Proposer 是**候选搜索器，不是 SDP solver**：枚举非零 primitive rank-one integer Gram 矩阵及 identity，并扫描 `Z_C/Z_B` 的有限 dyadic 相对尺度；零/零的恒等零配对已删除。有限字典不完备，没找到证书只表示 `UNRESOLVED_REGION_RETAINED`。报告列 `planned/valid/failed/abstained`；`abstained` 是未尝试候选总数，并细分为找到证书后的 `early_certificate_stop` 与候选上限导致的 `budget_stop`，两者不混记。图、精确分数、source/artifact hashes、文字诊断流和测试均在上述目录；`5 passed` 只检验软件合同。
+
+![F-lane rational dual proposer synthetic outcomes](f_lane_rational_dual_proposer_20261203_v3/proposal_outcomes.png)
+
+合成已知不相容盒得到精确 `−3/10` 并排除；正 ground-node 点的非零候选均未排除，最小上界为 `0/1`（边界零仍只能 retained）；cap=1 负控只检查一个候选，余下候选因预算截断而保留。预期分母 planned/valid/failed/abstained=`7905/2654/0/5251`，其中 `early_certificate_stop=2617`、`budget_stop=2634`；物理证据分母仍为 `1/0/0/1`。它们都是 synthetic rational boxes，没有 Wilson 数据或统计覆盖收据。
+
+标量方法的诊断流：
+
+```text
+simultaneously covered rational moment box + q_U(5)
+  -> finite nonzero PSD dictionary (Z_B,Z_C)
+  -> exact Fraction reader checks all moment-box vertices and the entire x interval
+  -> sup pairing < 0: exclude this complete box
+  -> otherwise / dictionary miss / cap: retain all unresolved x values
+  -> early-certificate-stop and budget-stop stay separate; no physical score
+```
+
+#### 下一步：三算符矩阵 dual proposer 与整段 `x` outward checker
+
+矩阵层可先用**精确合成样例**实现。保持固定 `3×3` bare basis，令 `M_j=C(T=4+j)`、`V(x)=col(I,xI)`、`B_M=[[M1,M2],[M2,M3]]`、`A_M=[[M0,M1],[M1,M2]]`。对 ground weight `G⪰0`，其余正谱要求 `B_M−xVGV†⪰0` 与 `C=xA_M−B_M⪰0`。逐 kernel `q_{U,k}(5)` 界给 `(M1)kk≤(1+q_{U,k})xGkk`。选 `λ_k≥0`、`D=diag(λ_k(1+q_{U,k}))` 与 `Z_B,Z_C⪰0`；若整段满足 `V†Z_BV−D⪰0`，则每个合法点必有
+`Φ=⟨Z_B,B_M⟩+⟨Z_C,C⟩−Σ_k λ_k(M1)kk ≥0`。
+因此只有在同时覆盖的矩阵外盒与整个正 `x` cell 上 `sup Φ<0` 才可排除整段。固定 dual 后 `Φ` 对 `x` 和矩元坐标多仿射，矩盒 extremum 可按系数符号选端点；`V†Z_BV−D` 为二次矩阵多项式，可用 exact rational/complex-rational Gram witness 或 outward interval Bernstein 系数 PSD 证明覆盖整段。若 checker 未能证明 PSD 或严格负上界，整个 cell 必须 retained。
+
+首批两个 exact rational fixtures：
+
+1. 交叉通道负控：`M=(I,I/2,I/4+(E12+E21)/10,I/8)`，`x∈[49/100,51/100]`，取 `Z_B=0, λ=0, Z_C=zz†`、`z=col(e1,e2)`。直接得到 `Φ=(5/4)x−33/40`，全区间 `sup Φ=−3/16`，矩阵 dual 可排除该 cell；逐对角 scalar 条件仍允许 `x=1/2`。把 off-diagonal 置零后，同一个 dual 不应再通过严格负检查。
+2. `q` 约束负控：`M=(I,I/2,I/4,I/8)`，`x∈[7/10,4/5]`，只对 kernel 1 设 `q_U=0, λ_1=49/100`，取 `Z_B=(0,e1)(0,e1)†, Z_C=0`。则 `V†Z_BV−D=(x²−49/100)E11⪰0`、`Φ=−3/25`，故整段排除；同一纯谱在含 `x=1/2` 的 cell 必须保留。
+
+下一执行者先落地 real-symmetric exact reader，再扩到 complex-Hermitian rational witness。测试上述两个排除例、含 `x=1/2` 正控、半正定边界等号只 retained、非 Hermitian/非 PSD dual 弃权、矩元和 `q` 外盒端点扰动、`x` cell 外推失败与预算停止保留整段。诊断图画各合成 cell 的 `sup Φ`、`min eig(V†Z_BV−D)` outward enclosure 和 dual 结果；报告 source/artifact hashes 与 planned/valid/failed/abstained，图注明确这是 synthetic 数值而非物理证据。矩阵 proposer 仍不能弥补 matched `N_t=16/32` raw matrices、联合统计覆盖、q/thermal/mixed 污染界及 force error budget。C/F 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。

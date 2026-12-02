@@ -1,0 +1,13 @@
+{
+  "acceptance_rule": "only exact reader result with max pairing < 0 excludes",
+  "coefficient_domain": "exact rationals",
+  "dictionary_id": "rank1_integer_gram_plus_identity_relative_dyadics_v1",
+  "schema": "wilson-f-rational-dual-proposer-protocol-v1",
+  "source_paths": [
+    "tasks/wilson_loop/f_lane_rational_dual_proposer.py",
+    "tasks/wilson_loop/f_lane_rational_dual_proposer_diagnostic.py",
+    "tasks/wilson_loop/f_lane_rational_dual_certificate.py",
+    "tests/test_wilson_f_lane_rational_dual_proposer.py"
+  ],
+  "stop_count_rule": "abstained=all untried candidates; early_certificate_stop is the allowed dictionary remainder after a strict certificate; budget_stop is the planned dictionary beyond max_candidates"
+}

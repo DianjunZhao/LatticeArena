@@ -1,0 +1,228 @@
+{
+  "aggregate_candidate_denominator": {
+    "abstained": 5251,
+    "budget_stop": 2634,
+    "early_certificate_stop": 2617,
+    "evaluated": 2654,
+    "failed": 0,
+    "planned": 7905,
+    "valid": 2654
+  },
+  "all_reports_are_physical": false,
+  "candidate_count_semantics": "abstained counts all untried dictionary candidates; early_certificate_stop and budget_stop partition these untried candidates by the observed stop cause",
+  "cases": {
+    "budget_stop": {
+      "best_max_pairing_upper_exact": "3/10",
+      "best_nonexcluding_candidate": {
+        "z_b": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ],
+        "z_c": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ]
+      },
+      "candidate_denominator": {
+        "abstained": 2634,
+        "budget_stop": 2634,
+        "early_certificate_stop": 0,
+        "evaluated": 1,
+        "failed": 0,
+        "planned": 2635,
+        "valid": 1
+      },
+      "certified": false,
+      "certified_exclusion": false,
+      "dictionary_id": "rank1_integer_gram_plus_identity_relative_dyadics_v1",
+      "input_rejected": false,
+      "interpretation": "no strict-negative witness was found in the finite dictionary; this is not a feasibility proof",
+      "mathematical_exclusion_verified": false,
+      "physical_score": null,
+      "schema": "wilson-f-rational-dual-dictionary-proposer-v1",
+      "status": "UNRESOLVED_REGION_RETAINED",
+      "text_flow": "rational outer box -> finite PSD Gram dictionary -> exact reader checks candidates -> strict negative certifies exclusion; no certificate or budget stop retains the full region"
+    },
+    "known_incompatible": {
+      "candidate_denominator": {
+        "abstained": 2617,
+        "budget_stop": 0,
+        "early_certificate_stop": 2617,
+        "evaluated": 18,
+        "failed": 0,
+        "planned": 2635,
+        "valid": 18
+      },
+      "certificate": {
+        "max_pairing_upper_exact": "-3/10",
+        "reader_denominators": {
+          "abstained": 0,
+          "failed": 0,
+          "planned": 1,
+          "valid": 1
+        },
+        "reader_status": "CERTIFIED_EXCLUSION",
+        "z_b": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ],
+        "z_c": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ]
+      },
+      "certified": false,
+      "certified_exclusion": true,
+      "dictionary_id": "rank1_integer_gram_plus_identity_relative_dyadics_v1",
+      "mathematical_exclusion_verified": true,
+      "physical_evidence_certified": false,
+      "physical_score": null,
+      "schema": "wilson-f-rational-dual-dictionary-proposer-v1",
+      "status": "CERTIFIED_EXCLUSION",
+      "text_flow": "rational outer box -> finite PSD Gram dictionary -> exact reader checks each proposed pair -> first strict-negative pairing excludes this supplied box"
+    },
+    "positive_ground_node": {
+      "best_max_pairing_upper_exact": "0/1",
+      "best_nonexcluding_candidate": {
+        "z_b": [
+          [
+            "0",
+            "0"
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ],
+        "z_c": [
+          [
+            "1",
+            "0"
+          ],
+          [
+            "0",
+            "0"
+          ]
+        ]
+      },
+      "candidate_denominator": {
+        "abstained": 0,
+        "budget_stop": 0,
+        "early_certificate_stop": 0,
+        "evaluated": 2635,
+        "failed": 0,
+        "planned": 2635,
+        "valid": 2635
+      },
+      "certified": false,
+      "certified_exclusion": false,
+      "dictionary_id": "rank1_integer_gram_plus_identity_relative_dyadics_v1",
+      "input_rejected": false,
+      "interpretation": "no strict-negative witness was found in the finite dictionary; this is not a feasibility proof",
+      "mathematical_exclusion_verified": false,
+      "physical_score": null,
+      "schema": "wilson-f-rational-dual-dictionary-proposer-v1",
+      "status": "UNRESOLVED_REGION_RETAINED",
+      "text_flow": "rational outer box -> finite PSD Gram dictionary -> exact reader checks candidates -> strict negative certifies exclusion; no certificate or budget stop retains the full region"
+    }
+  },
+  "classification": "SYNTHETIC_EXACT_RATIONAL_PROPOSER_AND_READER_ONLY",
+  "limitations": [
+    "the finite dictionary is incomplete and no-certificate is not a feasibility proof",
+    "the input box and q upper are synthetic and have no joint coverage receipt",
+    "no Wilson measurement, Nt16/Nt32 pairing, contamination receipt, or force budget was used",
+    "this does not construct the 3x3 matrix-moment proposer or outward node-cell checker"
+  ],
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "scenario_rows": [
+    {
+      "best_max_pairing_upper_exact": "-3/10",
+      "best_max_pairing_upper_float_for_plot": -0.3,
+      "candidate_denominator": {
+        "abstained": 2617,
+        "budget_stop": 0,
+        "early_certificate_stop": 2617,
+        "evaluated": 18,
+        "failed": 0,
+        "planned": 2635,
+        "valid": 18
+      },
+      "case_id": "known_incompatible",
+      "certified_exclusion": true,
+      "input_rejected": false,
+      "status": "CERTIFIED_EXCLUSION"
+    },
+    {
+      "best_max_pairing_upper_exact": "0/1",
+      "best_max_pairing_upper_float_for_plot": 0.0,
+      "candidate_denominator": {
+        "abstained": 0,
+        "budget_stop": 0,
+        "early_certificate_stop": 0,
+        "evaluated": 2635,
+        "failed": 0,
+        "planned": 2635,
+        "valid": 2635
+      },
+      "case_id": "positive_ground_node",
+      "certified_exclusion": false,
+      "input_rejected": false,
+      "status": "UNRESOLVED_REGION_RETAINED"
+    },
+    {
+      "best_max_pairing_upper_exact": "3/10",
+      "best_max_pairing_upper_float_for_plot": 0.3,
+      "candidate_denominator": {
+        "abstained": 2634,
+        "budget_stop": 2634,
+        "early_certificate_stop": 0,
+        "evaluated": 1,
+        "failed": 0,
+        "planned": 2635,
+        "valid": 1
+      },
+      "case_id": "budget_stop",
+      "certified_exclusion": false,
+      "input_rejected": false,
+      "status": "UNRESOLVED_REGION_RETAINED"
+    }
+  ],
+  "schema": "wilson-f-rational-dual-proposer-diagnostic-v1",
+  "source_paths": [
+    "tasks/wilson_loop/f_lane_rational_dual_proposer.py",
+    "tasks/wilson_loop/f_lane_rational_dual_proposer_diagnostic.py",
+    "tasks/wilson_loop/f_lane_rational_dual_certificate.py",
+    "tests/test_wilson_f_lane_rational_dual_proposer.py"
+  ],
+  "text_flow": "synthetic rational moment box -> finite rank-one/identity PSD dictionary -> exact verifier -> strict-negative certificate or unresolved retained -> early certificate stop and cap truncation are separately counted"
+}

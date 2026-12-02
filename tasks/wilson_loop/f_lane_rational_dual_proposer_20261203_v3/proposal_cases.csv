@@ -1,0 +1,4 @@
+case_id,status,certified_exclusion,best_max_pairing_upper_exact,planned,evaluated,valid,failed,abstained,early_certificate_stop,budget_stop
+known_incompatible,CERTIFIED_EXCLUSION,true,-3/10,2635,18,18,0,2617,2617,0
+positive_ground_node,UNRESOLVED_REGION_RETAINED,false,0/1,2635,2635,2635,0,0,0,0
+budget_stop,UNRESOLVED_REGION_RETAINED,false,3/10,2635,1,1,0,2634,0,2634
