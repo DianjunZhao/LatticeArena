@@ -570,3 +570,62 @@ the exact same claim semantics and tests show that missing, ambiguous and
 failed inputs still abstain. Current physical states remain
 `NOT_READY/UNCERTIFIED`, `physical_score=null`; no production or sealed inputs
 were read for these extension updates.
+
+## Extension note: separate literature leads from admissible data sources
+
+The three tasks repeatedly encounter the same provenance boundary. A paper or
+catalog can support a metadata claim (geometry, action, coupling, flavor,
+published count, or a historical archive label), while the production gate
+requires a task-compatible, authorized byte source with ordered IDs and
+checksums. These are different evidence types and must have different
+denominators. A metadata lead can be `valid` as a search result while its raw
+source intake is still `abstained`; it must not increase a measurement,
+independent-block, or calibration sample count.
+
+The Wilson literature cross-check in this update makes the need concrete:
+three candidate families are named by the historical records, while the
+Kilcup producer paper reports 221 configurations and two later NERSC consumers
+report 220. Those counts do not establish whether one consumer omitted a
+configuration, whether the reads are subsets, or whether their chains are
+identical. Similarly, Pion and Optimize catalog screens identify nearby
+geometries and actions but do not create their required correlator, anchor, or
+paired-solver inputs.
+
+A future shared metadata-ledger record should represent each supported claim
+and relation explicitly:
+
+```text
+LeadClaim = (lead_id, source_url, locator, claim_type, value, citation_hash)
+Candidate = (candidate_id, action, beta, Nf, geometry, BC, updater, role)
+Relation = same_as | subset_of | derived_from | conflicts_with | unresolved
+SourceReceipt = (authorized URI, ordered IDs, per-file hashes, header checks,
+                 estimator payload, parser/version, capture time)
+```
+
+The relation graph must allow uncertainty. Matching ensemble labels, nominal
+parameters, or counts cannot create `same_as` or `subset_of`; those edges need
+shared IDs or byte-level/authoritative manifest evidence. Conflicting counts
+remain separate claims linked by `unresolved`, not averaged or added. Keep
+separate ledgers for (1) literature/catalog lead screening, (2) source-package
+intake, and (3) task measurement/coverage denominators. A source receipt still
+does not prove Markov independence, statistical coverage, operator equivalence,
+or physical validity; those remain task-owned claims.
+
+Text flow:
+
+```text
+paper/catalog claim -> metadata-lead denominator
+  -> candidate family + explicit identity relation (possibly unresolved)
+  -> authorized raw package + ordered IDs + checksums + header/parser receipts
+  -> task-specific observable and calibration receipts
+  -> measurement/coverage denominator changes only after its own gate validates
+```
+
+This is a framework extension seam, not a new production gate in the current
+checkout. A first implementation should stay metadata-only, retain conflicting
+claims without inferring ensemble identity, and expose task-owned validators
+for the source handoff. It should be adopted only if the three task folders
+converge on the same relation vocabulary and denominator semantics; it must
+not turn citations or archive counts into inferred physical samples. Current
+Pion, Optimize and Wilson gates remain `NOT_READY/UNCERTIFIED`,
+`physical_score=null`; sealed inputs remain closed.
