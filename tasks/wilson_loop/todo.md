@@ -2322,3 +2322,21 @@ hep-lat/9710037 -> generated 500 quenched configurations / 16^3x32 / beta=6.0
 ### 2026-12-02 C legacy snapshot adapter 同步 v4 resampling declaration
 
 本轮 Wilson 全套首跑发现 `test_legacy_calibration_adapter_reads_one_snapshot_and_derives_current_schema` 失败：legacy adapter 从同一批 loop bytes 重算统计量，但写出的 nested `resampling_protocol` 仍停留在 v2 字段，current reader 已要求 exact-dyadic mean enclosure、ambiguous-mean fail-closed policy 和 planned-draw quantile-completion policy，因此 reader 按合同返回 `ABSTAIN_C_SUMMARY_RESAMPLING`。已将当前 reader 的三项 v4 policy 字段加入 adapter 生成的 summary；定向 `tests/test_wilson_c_lane_legacy_transaction.py` **7 passed**，随后 `python -m pytest -q tests/test_wilson_*.py --tb=short` 全套 **478 passed in 52.84 s**。这保持其 diagnostic-only、不可认证状态，并未改变 production bytes 或分母。
+
+
+### 2026-12-02 Wilson 固定投影 pilot 与矩阵正谱交叉外包
+
+- 【理论定义】C 保留 stout $(R,T)=(2,5)$、四角顺序 $(W_{25},W_{26},W_{35},W_{36})$、符号 $(-,+,+,-)$ 和四个总体均值的 signed log。C 的 canonical v4 算术包络、$L=\{2,5,10\}$ 配对 MBB、planned invalid draw 最坏补全及 $.02$ half-width 门照原合同执行。若另做 support/Taylor 交叉区间，pilot 可由协议在任何 loop bytes 读取前直接固定，例如四角 $p_i=1/4$。这是 $[-1/2,1]$ 支持的中点，可删除该交叉诊断对额外 pilot 样本的依赖，实际余项宽度由观测均值盒决定。四个均值、固定 $g\cdot W$ 与同一路径的 $U_2$ 用六事件及既有全路径 TV 账本；若想观察样本后挑选 pilot，只能使用另外的可审条件校准，或预先冻结有限 pilot 族并同时覆盖全部新增投影事件。该交叉区间仍需依赖证明，各图报告各自区间与预算。
+- 【由现有合成证据支持】已有 [C 向外 ratio/Taylor 报告](c_lane_ratio_enclosure_20261201_v1/README.md) 在固定 pilot 和给定盒上核对余项极值与投影交集，并保留均值触及零的弃权。新增的无 pilot 样本默认值还没有用实际 C loops 检查宽度。
+- 【需生产验证】C 需要明确获准的同路径四角 loops、配置/轨迹顺序、stout/SU(3)/axis/BC 与 arithmetic receipts、正均值、依赖或有限依赖证明、独立 MBB coverage 和 reviewer。图用同一 source hash 下的四角均值下界、三个 $L$ 的 bootstrap hull、invalid counts、预固定 pilot Taylor 交叉区间及 $.02$ 目标；near-zero 均值、打乱一个角点 ID、用观测均值事后选未覆盖的 $g$、漏掉失败 draw 是负控。文字行按 planned/valid/failed/abstained 报告。
+- 【理论定义】F 主量为 $R_{\rm mid}=2.5$ 的 absolute stout $a_sa_tF=U_0(3)-U_0(2)$。若匹配 $N_t=16/32$ 的有限时分析能向外给出各 $R$ 纯前向真空扇区的完整矩阵 joint set，记 $M_j=C^{m=0}(R,4+j)$（$j=0,\ldots,3$），在 $T=4$ 吸收振幅及正的归一化。以候选 ground node $x=e^{-U_0}$ 和 Hermitian ground weight $G\succeq0$ 写 $N_j=M_j-x^jG$，构造 $6\times6$ block matrices
+  $$
+  A=\begin{pmatrix}N_0&N_1\\N_1&N_2\end{pmatrix},\qquad
+  B=\begin{pmatrix}N_1&N_2\\N_2&N_3\end{pmatrix}.
+  $$
+  同一矩阵值正测度的其余节点 $y\in[0,x]$ 蕴含 $B\succeq0$、$xA-B\succeq0$，因二次型分别是 $(v_0+yv_1)^\dagger\,d\Sigma(y)\,(v_0+yv_1)$ 乘以 $y$ 或 $x-y$ 的积分。对已获覆盖的 bare kernel $k$，同时约束 $(M_1)_{kk}\le(1+q_{U,k}(5))xG_{kk}$。给定固定 $x$ 时，上述条件对 Hermitian $G$ 和 $M_j$ 为仿射 SDP 约束。为求区间可采用包含原 joint set 的矩阵外盒和向外的逐段 SDP dual 排除。单点不可行无法排除整段；非严格、不通过独立复算或预算未访问的盒均保留。分别外包 $x_2,x_3$ 并应用 $\log(x_2/x_3)$，用同源全局 joint set 可再收紧。
+- 【理论定义】在合同的正 transfer trace 约定下，归一到同一固定 $N_t$ 的整块 thermal/mixed 余项 $K=C-M$ 也是 PSD。若同一时刻所有 bare kernel 的对角上界同时成立，$K_{ii}\le\tau_i$，则所有非对角项同步满足 $|K_{ij}|\le\sqrt{\tau_i\tau_j}$。例如已覆盖总污染比 $\Gamma_i=(h_i+x_i)_U$ 时，$K_{ii}\le[\Gamma_i/(1+\Gamma_i)]\,(C_{ii})_U$，因为 $q_i\ge0$。可据此向外包住 $M$ 的复矩阵项，无需为每个非对角热项再拟合独立区间。固定 $N_t$ 的共同正因子 $Z_0(N_t)^{-1}$ 可留在所有矩内而不改变节点；跨 $N_t$ 推导对角上界仍须满足既有归一化条件。
+- 【假设】矩阵外包以同一 $R$ 的所有时刻使用同一固定 bare $\{\mathrm{identity},\mathrm{APE},\mathrm{stout}\}$ 基，真空扇区抽取后仍有共同正 transfer representation，允许 ground degeneracy 而仅要求 $G\succeq0$。用于基态时 $\log x$ 必须在审过的正节点域上计算。对所有矩阵元素和所有 $T=4,\ldots,7$ 均需有包含 thermal/mixed 真值的同步误差集合；四个 $T=5,6$ 对角分量既有收据不能给完整矩阵 $M_j$。逐时更新 GEVP basis 会改变矩序列；只有同一固定基的共同共轭保留上述约束。
+- 【由现有合成证据支持】现有 [F scalar rational dual checker](f_lane_rational_dual_certificate_20261202_v1/README.md) 展示 strict negative dual certificate 可排除整盒，以及正谱保留和 indefinite dual 弃权。新增矩阵约束仅作理论候选，尚未实现或生产验证。
+- 【理论定义】矩阵负控可取 $M_0=I,\ M_1=I/2,\ M_2=I/4+E,\ M_3=I/8$，$E_{12}=E_{21}=1/10$、其余为零。每个对角时序均为单一节点 $1/2$，逐时矩阵均正定；全矩阵 $B$ 在 $(1,1,0)/\sqrt2$ 扇区的 $2\times2$ 主限制行列式为 $1/16-(7/20)^2<0$，减去任意候选 ground 的 PSD 项也无法修复。配对正控由共同 nodes 与复振幅外积构造，再施加一次全时共同 unitary 基变换；rank-deficient、弱 ground overlap、热项错配和早停保留未决盒分别校验。产出文件字段用 `ensemble_id, config_id, R, Nt, t, op_i, op_j, Re, Im, status` 与同源污染盒、joint coverage receipt。图并列 diagonal-only / matrix joint outer nodes、最小 pencil eigenvalue、retained boxes、$R=2,3$ 力区间与正 reference-force 下界。
+- 【需生产验证】F 的缺项仍包括 matched $N_t=16/32$ 原始矩阵及真实跨链协方差/独立性、共同端点及时间起点约定、完整 $q/h/x$/遗漏谱/模型覆盖、矩阵前向扇区的统计与数值区间、正 reference-force 及 estimator-matched 力预算。矩阵外包用于交叉核对，主预算仍按冻结的绝对 stout 四角及独立审阅执行。两 lane 维持 `NOT_READY/UNCERTIFIED`，F 为 `GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，封存数据关闭。

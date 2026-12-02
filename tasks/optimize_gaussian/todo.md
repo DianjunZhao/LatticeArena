@@ -1917,3 +1917,18 @@ adapter 的 hash 和结构检查无法证明校准覆盖率真的成立、校准
 合成测试覆盖恰好 160 通过、161 失败、finite-difference 计数、三臂身份冲突/重复事件、畸形枚举与 JSON、native counter 不一致、缺 expected RunSpec、合同 cap/schema 同步，以及 solver `failed` 与预算状态分开记录。定向 D06/contract/D11/draft suite **30 passed**。新回归不读取生产、sealed 或 GPU 数据，不改变 trainable-W / 同预算 SLSQP / degree-4 Chebyshev 比较、bounded block-risk estimand 或 `r_star=10/9`。
 
 下一步生产执行端需从实际 objective/gradient callback 原位写不可变 event log，并从 optimizer 原生计数器生成可交叉核对的 totals；冻结 worker 输入和 RunSpec 后由独立 reviewer 绑定 receipt。当前测试 fixture 可以任意自报一致的事件，因此未证明生产日志完整或 reviewer 独立；`RunSpec SHA`、instance/seed manifests、真实 per-arm run、失败样本和 hardware/cost ledger 仍不存在。D06/D04/D11 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。最终在该 checkout 执行 `python -m pytest -q tests/test_optimize_*.py --tb=short`，结果 **368 passed in 110.40 s**；这是 CPU 软件回归，不构成生产或物理证据。
+
+
+### 2026-12-02 Optimize 共享谱形外包与局域 learned-smear 条件
+
+- 【理论定义】D04 以候选盲 E-chain 的 PP-even/A4P-odd Joint Fit 给出共享 ground mass 和参考形状。沿用六个拟合 ID、各 $p_L\ge.01$、5% 相对质量误差、2.5 paired SE 位移及无边界命中的冻结门。若 D06 需要总体基态参考，由已过门的 D04 构造含有跨时相关的参考集合，并另登记谱截断的 deterministic discrepancy。单个 GOF 收据、六窗一致性和 $m_0$ 标准误分别保留原有合同含义。
+- 【理论定义】D06 保留 trainable-$W$ 对 same-budget SLSQP 和 fixed degree-4 Chebyshev 的两个对比，$r_*=10/9$，三臂同一 planned macroblock 分母及已声明失败臂的最大 bounded loss。原始风险比、bounded simultaneous bounds 和 bounded decision-only IUT 的错误预算按各自合同登记。条件 snapshot 路线继续以事前固定的 $\hat f_0$ 定义风险。对总体基态 reference 路线，可把一次覆盖的形状集合写为 $F_0=\bigcup_k B_k$ 的向外外包，以保留多时间点的耦合信息。例如若冻结参考为未重标度的周期 PP 基函数 $f_0(t;m)=e^{-mt}+e^{-m(N_t-t)}$，对包含真实 $m$ 的已覆盖区间作确定性子区间划分，每段以解析端点计算四时 $f_0$ 区间并向外乘上该段的已审 discrepancy。对每个 $B_k$ 用共同 reference 的 aggregate reducer 得 $\ell_j(B_k)$，则 $\min_k\ell_j(B_k)$ 仍是全形状族的合法外下界。固定真 $f_0$ 只落在覆盖事件中的至少一段，各段无需另作 Bonferroni。正分母 witness 必须覆盖整个并集，可使用各段非负风险下界的最小值。所有段需完整覆盖，未评估段使用原外包或弃权。
+- 【假设】上述外包应用于 q-only 冻结扰动，即 $C_\theta$、training amplitude 和 failure mask 遍历 reference 时固定。若 reference 改变训练、选择、复用的协方差或 mask，则须把对应变化写入新估计器及 source receipt。周期 PP 公式只适用于 D04 exporter 明确采用的归一化；若 exporter 以某时刻重标定 $f_0$，需对实际形状取区间极值。
+- 【理论定义】局域学习算符候选可用谱算符和非负对角控制的对称夹积。对 $Y=I+H/12$、$B_i(Y)=\binom4iY^i(I-Y)^{4-i}$ 和各 site 的 gauge-invariant 实系数乘法算符 $0\preceq D_i(U)\preceq I$，定义
+  $$
+  P_U=\sum_{i=0}^4 B_i(Y)^{1/2}D_i(U)B_i(Y)^{1/2}.
+  $$
+  由每项位于 $[0,B_i(Y)]$ 及 $\sum_i B_i(Y)=I$，得 $0\preceq P_U\preceq I$；若 $D_i(U)=b_i I$，精确回到固定 Bernstein 谱核。选择 $D_4=I$ 还可保持 $H=0$ 模的端点归一化（该模存在时）。局域 gauge 变换下 $H$ 按 site-color unitary 共轭，gauge-invariant $D_i$ 与该变换相容，因而整个 $G^2P_U G^2$ 协变并在理想酉链接上保持 $0\preceq G^2P_U G^2\preceq1.6^4I$。位置相关控制的单调谱响应与有界 degree-4 执行成本仍无此推导保证；该算符只列为机制诊断候选，沿用当前三臂身份。
+- 【由现有合成证据支持】[D06 reference reader](d06_reference_f0_source_reader_20261202_v1/README.md) 已检查共同 reference、四时 joint coverage 字段、数值误差的全盒绑定及独立性声明的合成输入；本新增的耦合盒并集与平方根算符尚未实现或测试。当前预算 receipt 的 160/161、finite-difference、失败运行和 native counters 负控见本节之前的 budget reader 记录。
+- 【理论定义】诊断先以 fixed bytes 构造 `mass_subinterval, t, f0_lo, f0_hi, discrepancy_lo, discrepancy_hi, q, arm, block_id, solver_status`，将单大盒与覆盖并集的 contrast 下界、denominator witness 及阈值同图绘制。再对小周期格点输出各 $B_i$、$P_U$、$G^2P_U G^2$ 的极端本征值、协变残差、与常量控制强基线的差及 matrix-free 代价。负控覆盖漏掉端段、错误 normalization、仅 pointwise 的数值误差界、改变 reference 后重训，以及 $D=\mathrm{diag}(1,0), B=\frac12\begin{psmallmatrix}1&1\\1&1\end{psmallmatrix}$ 时 $(DB+BD)/2$ 的负行列式。后一反例约束局域控制的算符乘法顺序。三臂图另外保留 160-call 的阶段回放、setup/training/solve/inference/I/O/recovery 实测时间及 planned/valid/failed/abstained。
+- 【需生产验证】D04 缺真实候选盲 E bytes、六拟合依赖感知/有限样本 GOF 校准、跨时覆盖及谱失配收据。D06 缺获准的独立 reference 与 score 链及生产 q 矩阵、依赖/TV、整个 reference set 的数值误差、真实 paired RunSpec/instance/seed 和同精度残差/硬件成本收据。D11 缺 RunSpec-bound spatial links、SU(3) 来源及 outward 算术收据、独立算符审阅。局域候选的 gauge feature、平方根近似实现/成本、独立 held-out 泛化与生产资源授权也待验证。任何新 arm 或确认性路径替换需要事前版本化及相应授权；状态维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`，封存数据关闭。
