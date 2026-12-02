@@ -2083,4 +2083,14 @@ p_hat(Z)v-p(Z)v = Σ(k=1..d) T_k(Z) r_k + r_out。
 
 文字流：`R1/R3 共用 U -> 不交换局部 D_i、只在两端因子化 -> p_d(U) K p_d(U) -> 误差与 Y-call 对照 -> runtime residual/GPU timing/D04 paired risk 仍独立开放`。本轮 synthetic degree rows `4/4/0/0`；物理 D11 runs `1/0/0/1`。不将 exact-arithmetic positivity 当成 binary64 runtime certificate。
 
-**下一执行者：**先将同一共享根路径接入 canonical matrix-free `Y` kernel 的 CPU path，在非对易 local controls、多 RHS、`Y=0/I` 端点和随机谱边界上对账；用 Clenshaw stage residual ledger 为 `U=4Y(I-Y)` 的组合 action 向外传播 `epsilon_num`，核查 `K` 构造、`sqrt(6)`、算符 hash 与源数据布局。接着只做一次设备计时/调用审计，不再扩充同族模拟面板；GPU stencil、内存、setup/solve/inference 总成本和 outward residual 均须独立记录。物理效能仍必须在冻结 D04 RunSpec 与 paired macroblocks 上，比较 local learned-W、同预算 SLSQP 和 fixed degree-4 Chebyshev 三臂及 bounded block-risk/失败分母。所有物理门继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+**generic callback 的 CPU 数值边界见下节；canonical/source-bound kernel、runtime residual 与设备计时仍未闭合。**下一步将 Clenshaw stage residual ledger 为 `U=4Y(I-Y)` 的组合 action 向外传播 `epsilon_num`，核查 `K` 构造、`sqrt(6)`、算符 hash 与 source layout；只有仓库出现/获准真实 canonical kernel 后才接其 CPU path。随后做一次设备计时/调用审计，不再扩充同族模拟面板。GPU stencil、内存、setup/solve/inference 总成本和 outward residual 均须独立记录。物理效能仍须在冻结 D04 RunSpec 与 paired macroblocks 上比较 local learned-W、同预算 SLSQP 和 fixed degree-4 Chebyshev 三臂及 bounded block-risk/失败分母。所有物理门继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-03 D11 odd-factorization 的谱边界、端点与多 RHS CPU 检查
+
+新增 [`local_learned_smear_odd_boundary_diagnostic.py`](local_learned_smear_odd_boundary_diagnostic.py)、[`../../tests/test_optimize_local_learned_smear_odd_boundary.py`](../../tests/test_optimize_local_learned_smear_odd_boundary.py) 与图文目录 [`local_learned_smear_odd_boundary_cpu_20261203_v1/`](local_learned_smear_odd_boundary_cpu_20261203_v1/)。用 seed `20261203` 构造 unitary-conjugated `Y`，谱为 `[0,1e-8,0.17,0.73,1-1e-8,1]`，site-diagonal `D_i` 因而与非对角 `Y` 不对易，且 `D4=I`。`degree=32` 时 shared-root factorized action 对 dense exact-root target 的谱范数误差为 `0.00153896`，未共享五根的 Clenshaw baseline 为 `0.0308053`；当前系数转换多项式的统一误差界为 `0.265625`，很宽但观测误差在界内。输出特征值为 `[0.207420,0.9999999999999994]`。三 RHS 批量 action 与逐列 action 的 Frobenius 差为 `8.57e-16`。
+
+解析端点测试给出 `Y=0 -> P=D0` 和 `Y=I,D4=I -> P=I`，观测误差都为零。degree 32 每 RHS 的结构成本为 shared-root `144` 次 `Y`、未共享 baseline `1280` 次；三列一起传给 callback 时记录 144 个批量 `apply_y` 调用，按列折算为 432 个 vector actions。图文和 source/artifact hashes 在目录中；定向测试 **3 passed**，覆盖谱边界、多 RHS 一致性、非对易控制和两端点。
+
+![D11 odd-factorization 谱边界误差与调用量](local_learned_smear_odd_boundary_cpu_20261203_v1/spectral_boundary_and_cost.png)
+
+该检查只用 dense 矩阵乘法充当通用 `apply_y` callback，**不是 canonical lattice `Y` stencil 的实现/验证**。误差界没有纳入 binary64 Clenshaw、`U=4Y(I-Y)` 两次 `Y` 应用、局域 `K` sandwich 或 Gaussian 外夹层的运行时 residual；没有 SU(3) source bytes、算符/布局 hash、GPU timing 或 `epsilon_num` receipt。保持 D11/Optimize `NOT_READY/UNCERTIFIED`，并按上段要求继续闭合 stage residual 的 outward 传播与 kernel review。

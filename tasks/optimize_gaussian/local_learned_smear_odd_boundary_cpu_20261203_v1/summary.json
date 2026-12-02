@@ -1,0 +1,80 @@
+{
+  "boundary": [
+    "The fixture uses a dense Hermitian Y matrix behind a matrix-free callback; no canonical application stencil is present in this repo path.",
+    "The finite-dimensional check covers noncommuting controls, multiple RHS, eigenvalues at/near 0 and 1, and exact D0/D4 endpoints.",
+    "The approximation bound excludes binary64 recurrence and apply_y runtime residuals.",
+    "No source-bound SU(3) links, epsilon_num receipt, GPU timing, or D06 paired-risk measurement is established."
+  ],
+  "classification": "SYNTHETIC_D11_MATRIX_FREE_BOUNDARY_DIAGNOSTIC",
+  "degree": 32,
+  "denominators": {
+    "cpu_synthetic_cases": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 3,
+      "valid": 3
+    },
+    "production_d11_runs": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    }
+  },
+  "dimension": 6,
+  "exact_operator_endpoints": {
+    "Y_identity_expected": "P=I from B4=I and D4=I",
+    "Y_identity_observed_frobenius_error": 0.0,
+    "Y_zero_expected": "P=D0 when D4=I and all higher Bernstein blocks vanish",
+    "Y_zero_observed_frobenius_error": 0.0
+  },
+  "n_rhs": 3,
+  "operator_fixture": {
+    "D4_identity": true,
+    "D_shape": [
+      5,
+      6,
+      1,
+      1
+    ],
+    "Y": "dense callback used only as a matrix-free apply_y fixture",
+    "eigenvalues": [
+      0.0,
+      1e-08,
+      0.17,
+      0.73,
+      0.99999999,
+      1.0
+    ],
+    "unitary_conjugation": "seeded complex QR basis; local controls do not commute with Y"
+  },
+  "physical_score": null,
+  "seed": 20261203,
+  "source_hashes": {
+    "tasks/optimize_gaussian/local_learned_smear.py": "fea13902fcf63c4e7447c802f681fc28198666a6fb1ce02fd6410ffc6a4755cb",
+    "tasks/optimize_gaussian/local_learned_smear_clenshaw.py": "c44806f4db8c20d4b8418cf0cd7e4cdb83946a3d8b7122e61a1e6d2129dedb85",
+    "tasks/optimize_gaussian/local_learned_smear_odd_boundary_diagnostic.py": "b9c48fc0dcc8f2eab900f479cf93c6f62c5872d53e889f700e9f167cf19067c7",
+    "tasks/optimize_gaussian/local_learned_smear_odd_factorization.py": "830e79ef513db025d073a47b81c1220a62d6f8672b3287f518f40a9f209d02a6",
+    "tests/test_optimize_local_learned_smear_odd_boundary.py": "8900858e6020cffb6391cd41dcd30980573b5d4c6ab5d870d3d9eb254e8794fe"
+  },
+  "spectral_edge_results": {
+    "baseline_clenshaw_operator_error": 0.030805261809494024,
+    "baseline_y_applications_per_vector": 1280,
+    "batched_apply_y_calls": 144,
+    "coefficient_converted_polynomial_error_bound_before_runtime_rounding": 0.2656250000000001,
+    "equivalent_factorized_y_vector_applications_for_batch": 432,
+    "factorized_eigenvalue_max": 0.9999999999999994,
+    "factorized_eigenvalue_min": 0.20741975824316186,
+    "factorized_operator_error": 0.0015389631634187722,
+    "factorized_y_applications_per_vector": 144,
+    "multi_rhs_batch_vs_separate_frobenius_error": 8.56524876501382e-16
+  },
+  "text_flow": [
+    "freeze a unitary-conjugated Y spectrum including 0, near-zero, near-one and 1",
+    "apply noncommuting site controls through a matrix-free callback",
+    "compare factorized and unshared Clenshaw actions to the dense square-root target",
+    "check three-RHS batched action against separate columns",
+    "check Y=0 -> D0 and Y=I,D4=I -> identity",
+    "report Y-action counts and keep runtime/source/GPU claims open"
+  ]
+}
