@@ -1745,3 +1745,25 @@ reader 要求运行 ID 唯一、每个 run 的每个计划块都有显式记录�
 保留的同一组三个合成两态结果中，`C_U/R` 为 equal denominator `0.1151453`、low-r-heavy `0.0755601`、high-r-heavy `0.1895802`，仍都超过 `0.01`；target alignment `D` 单测验证总区间上下边各扩展 `D`，而不再相消。新增除法 `1/3`、`sqrt(2)`、Decimal→binary64 端点包含性以及 inward `r²` receipt 负控；定向 `tests/test_pion_anchor_nonlinear_bridge.py` **12 passed**，全套 `python -m pytest -q tests/test_pion_*.py --tb=short` **407 passed in 7.48 s**。图文报告更新为 [`anchor_nonlinear_bridge_20261202_v2/README.md`](anchor_nonlinear_bridge_20261202_v2/README.md)，artifact/source manifests 分别 `11/11`、`5/5` 核对匹配。
 
 文字流程：`binary64 joint-box endpoints -> exact dyadic Decimal conversion -> directed algebraic interval operations + adjacent-value sqrt enclosure -> outward binary64 endpoints -> C_U/R conditional gate -> source/support/coverage still unauthenticated`。完整端到端 outward proof 尚未闭合：`markov_anchor_mean_box` 生成的输入区间与 Markov 半径仍需单独审计 directed rounding / overflow / subnormal 行为；`u,v` 全计划支持、`S/D_map` 的来源和共同 alpha 预算、anchor/score 独立性与真实 joint coverage 仍缺。下一执行者先将同样的数值审计应用到上游 Markov mean-box reducer及其 TV/失败分母变换，再提供 `u,v` 的解析全域范围或独立 tail receipt；之后才考虑合并统计覆盖事件和真实 snapshot。当前 Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-02 上游 Markov vector mean-box 的向外算术与分母审计
+
+已将 `bounded_block_risk_anchor_vector.py` 的上游 reducer 改成有向区间计算，并在 [`anchor_vector_outward_20261202_v1/`](anchor_vector_outward_20261202_v1/) 留下可复跑的文本诊断、协议、结果、run receipt 与 SHA-256 清单。文本流程为：
+
+```text
+完整输入矩阵 -> binary64 canonicalization -> exact dyadic Fraction 均值/支持宽度/alpha-TV
+ -> 120-digit directed Decimal log、Bernstein 代数与 sqrt 区间
+ -> outward binary64 半径及 confidence-box 端点
+ -> 单次 joint-path TV 扣减 -> d 维 Bonferroni -> joint mean box
+ -> 仍需 certified fit-range map -> m_star / C bridge
+```
+
+对输入被规范化后的每个 binary64 值，`Fraction.from_float` 保留精确 dyadic 值；坐标均值、支持宽度和 `alpha_anchor - initial_law_tv_bound` 用精确有理数计算。Bernstein 的 `log(2d/alpha)`、平方根和其余代数式由 120 位 `Decimal` interval 向下/向上传播；与当前运行时 Python 3.13 对应的文档说明 `Decimal.ln()` 按 `ROUND_HALF_EVEN` 正确舍入、`sqrt()` 正确舍入，因此代码把最近值扩至相邻 Decimal 值，再做定向 binary64 转换。对外 `stationary_alpha_after_tv` 与 joint-coverage 下界均向下舍入；每坐标另给 mean interval 和 raw-radius outward interval。见 [Python 3.13 Decimal 文档：ln](https://docs.python.org/3.13/library/decimal.html#decimal.Decimal.ln) 与 [sqrt](https://docs.python.org/3.13/library/decimal.html#decimal.Decimal.sqrt)。
+
+依赖处理：`TV` 是一条完整 anchor path 的联合 TV 预算，在 `alpha_anchor` 中只扣一次，随后 Bernstein tail 才按 `d=n_features` 做 Bonferroni；不会把 TV 误乘 `d`。成功结果必须含完整矩阵；任一 NaN、缺失、非有限或超出预先支持的元素使整个调用抛出 `ValueError`，不静默删行、不将缺失改码为失败。成功输出新增 `anchor_state_rows` planned/valid/failed/abstained 分母。这个内存 reducer 对失败调用不产生 box receipt；未来 snapshot adapter 仍必须从计划 ID 清单显式保留 missing/failed/invalid 状态并整体 abstain，不能先过滤再调用。
+
+图文诊断使用 4,000 行确定性的 sine/cosine 数组而非 Markov chain 或物理测量；假设 `gamma_ps=.20`、`alpha_anchor=.01`、path-TV `.001`，展示三坐标 raw 半径约 `.232547, .465095, .232547` 及向外 confidence-box 端点。该表只展示公式的数值流，不是覆盖率检验。定向测试 **14 passed**，包括 exact-fraction 均值包含性、独立 240 位 Decimal 公式对 raw-radius outward interval 的复核、一次 TV 扣减、近耗尽 alpha、最小 subnormal support、binary64 半径 overflow fail-closed 与完整行拒绝；全 Pion suite **410 passed in 8.12 s**，两个相关模块 `py_compile` 通过。Artifact 清单 `4/4`、run receipt 清单 `3/3` 核对匹配。
+
+本节关闭的是**在给定 binary64 数据、支持端点、gap 与 TV 假设下的计算舍入边界**。它不验证函数确实由同一个平稳 anchor chain 产生、不证明 `gamma_ps`/path-TV/feature support，也不证明实际 coverage；因此该 reducer 与诊断继续 `certified=false`、`physical_score=null`。
+
+**下一执行者边界：**(1) 先为四矩桥所需的 `u=C_fold(4)`、`v=[C_fold(3)+C_fold(5)]/2` 及其比值确定全计划非数据依赖有限支持。可研究有限格点/Dirac 算符范数与统一最小奇异值能否给出解析界；若无 uniform inverse bound，则研究预先定义的截断加失败编码，或独立 tail receipt，禁止用观测样本极值收窄支持。(2) 冻结单一 `alpha_A=.01` 账本：若支持/tail、谱项 `S`、目标 map 项 `D_map` 使用随机收据，各自预留 `alpha_support, alpha_S, alpha_D`，连同 vector-box 覆盖概率预算的总和不得超过 `.01`；当前 reducer 传入的 `alpha_anchor` 不能既完整给 mean box 又重复用于这些收据。(3) 为获准的 open anchor snapshot 做 source-bound adapter：绑定有序全计划 state IDs、原始 correlator hashes、map/protocol/support contract；输出 planned/valid/failed/abstained 全分母，任何缺项整体 abstain。(4) 将 score 与 anchor 的 pseudo-gap/初态 TV 或独立完整-run 证明、正谱/overlap `S`、同一 $m_*$ 的 `D_map`、四矩联合区间与 `C_U/R≤.01` 放入同一 coverage/依赖图。上述任一项没有来源或联合错误率账本，就保留当前 `NOT_READY/UNCERTIFIED`，sealed inputs 继续关闭。

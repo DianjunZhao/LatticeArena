@@ -1,0 +1,53 @@
+{
+  "schema": "latticearena-run-receipt-v1",
+  "status": "complete",
+  "scenario": {
+    "schema": "latticearena-scenario-v1",
+    "name": "pion-vector-anchor-box-math-fixture",
+    "unit": "one deterministic vector-mean arithmetic fixture",
+    "description": "Conditional componentwise Markov concentration plus a union bound; no fit propagation.",
+    "assumptions": [
+      "feature support, gamma_ps and TV values are illustrative assumptions",
+      "the fixture is not a Markov chain or a physical measurement"
+    ],
+    "seed": null,
+    "source_hashes": {
+      "bounded_block_risk_anchor_vector_diagnostic.py": "69c625e740bd5f36079449ff87bd738c580200a1a07f5038b5d98917287f36c5",
+      "bounded_block_risk_anchor_vector.py": "43fb544207926f9f6f28d0a429831d41917c6f06051b06b89a30d9d6fe4ff467",
+      "bounded_block_risk_markov_gap.py": "561d72e703d4568177ba3f828f365b82dab0c6f9f9e0fb514f21d1cb7702d52f"
+    }
+  },
+  "denominators": {
+    "vector_box": {
+      "unit": "one conditional arithmetic fixture",
+      "planned": 1,
+      "valid": 1,
+      "failed": 0,
+      "abstained": 0,
+      "not_run": 0
+    },
+    "anchor_state_rows": {
+      "unit": "one supplied feature-vector row",
+      "planned": 4000,
+      "valid": 4000,
+      "failed": 0,
+      "abstained": 0,
+      "not_run": 0
+    },
+    "feature_coordinates": {
+      "unit": "one coordinate in the synthetic feature vector",
+      "planned": 3,
+      "valid": 3,
+      "failed": 0,
+      "abstained": 0,
+      "not_run": 0
+    }
+  },
+  "reason_rows": [],
+  "artifact_hashes": {
+    "README.md": "7df00295dc3c0917af3a4cc532b0cd7b358c09084a5bacb7725f92d4b83093e5",
+    "protocol.json": "67d419d943af71854662cd70ccf417f1c9e72f95061164239df2a7b10ef3910c",
+    "result.json": "bde699cb0b87ca44d949a0c6f868052bdd8cda7f364bf9aaaeeb7d7950b25082"
+  },
+  "text_flow": "complete binary64 row matrix -> exact dyadic Fraction means/support/alpha-TV -> directed Decimal log/Bernstein/sqrt interval -> outward binary64 radius and mean-box endpoints -> one joint path-TV spend -> Bonferroni family=d -> joint mean box -> certified fit-range propagation still required -> otherwise ABSTAIN and keep physical_score=null"
+}
