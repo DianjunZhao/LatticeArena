@@ -574,6 +574,147 @@ def verify_complex_matrix_rational_dual(
     return result
 
 
+def verify_complex_matrix_rational_dual_subdivided(
+    moment_box: object,
+    *,
+    x_interval: object,
+    q_upper_by_kernel: object,
+    z_b: object,
+    z_c: object,
+    lambdas: object,
+    max_cells: int = 64,
+    max_depth: int = 12,
+) -> dict[str, Any]:
+    """Use exact dyadic de Casteljau subdivision when the parent q proof fails.
+
+    Every child interval is either excluded by the same exact dual witness or
+    explicitly retained.  A cell the visit budget cannot reach remains a
+    retained budget-stop cell; no unvisited interval disappears from the
+    partition.
+    """
+    try:
+        if not isinstance(x_interval, (list, tuple)) or len(x_interval) != 2:
+            raise ValueError("x_interval must contain two exact endpoints")
+        x_lo = _fraction(x_interval[0], "x_interval.lower")
+        x_hi = _fraction(x_interval[1], "x_interval.upper")
+        if x_lo <= 0 or x_hi > 1 or x_lo > x_hi:
+            raise ValueError("x interval must satisfy 0 < lower <= upper <= 1")
+        if isinstance(max_cells, bool) or not isinstance(max_cells, int) or max_cells < 1:
+            raise ValueError("max_cells must be a positive integer")
+        if isinstance(max_depth, bool) or not isinstance(max_depth, int) or max_depth < 0:
+            raise ValueError("max_depth must be a nonnegative integer")
+    except (ValueError, TypeError) as exc:
+        return {
+            "schema": COMPLEX_SCHEMA,
+            "status": "ABSTAIN_COMPLEX_SUBDIVISION_INPUT",
+            "certified_exclusion": False,
+            "reasons": [str(exc)],
+            "subdivision_denominator": {
+                "planned_parent_cells": 1, "evaluated_cells": 0,
+                "excluded_leaves": 0, "retained_leaves": 1, "budget_stop": 0,
+            },
+            "certified": False,
+            "physical_score": None,
+        }
+
+    pending = [(x_lo, x_hi, 0)]
+    evaluated = 0
+    excluded_cells = []
+    retained_cells = []
+    subdivision_trace = []
+    while pending:
+        if evaluated >= max_cells:
+            for lo, hi, depth in pending:
+                retained_cells.append({
+                    "x_interval_exact": [_fraction_text(lo), _fraction_text(hi)],
+                    "depth": depth,
+                    "reason": "BUDGET_STOP_UNVISITED",
+                    "q_minimum_bernstein_coefficient_exact": None,
+                    "phi_upper_exact": None,
+                })
+            break
+        lo, hi, depth = pending.pop(0)
+        result = verify_complex_matrix_rational_dual(
+            moment_box,
+            x_interval=[lo, hi],
+            q_upper_by_kernel=q_upper_by_kernel,
+            z_b=z_b, z_c=z_c, lambdas=lambdas,
+        )
+        evaluated += 1
+        if result["status"] == "ABSTAIN_COMPLEX_HERMITIAN_INPUT":
+            return {
+                "schema": COMPLEX_SCHEMA,
+                "status": "ABSTAIN_COMPLEX_SUBDIVISION_INPUT",
+                "certified_exclusion": False,
+                "reasons": result.get("reasons", ["complex verifier abstained"]),
+                "subdivision_denominator": {
+                    "planned_parent_cells": 1, "evaluated_cells": evaluated,
+                    "excluded_leaves": 0, "retained_leaves": 1, "budget_stop": 0,
+                },
+                "certified": False,
+                "physical_score": None,
+            }
+        q_check = result["q_matrix_bernstein_check"]
+        q_minimum = q_check["minimum_bernstein_coefficient_exact"]
+        cell = {
+            "x_interval_exact": [_fraction_text(lo), _fraction_text(hi)],
+            "depth": depth,
+            "q_minimum_bernstein_coefficient_exact": q_minimum,
+            "phi_upper_exact": result["max_phi_upper_exact"],
+            "status": result["status"],
+        }
+        if result["certified_exclusion"]:
+            excluded_cells.append(cell)
+            continue
+        if not q_check["psd_proved_on_interval"] and depth < max_depth and lo < hi:
+            midpoint = (lo + hi) / 2
+            left = (lo, midpoint, depth + 1)
+            right = (midpoint, hi, depth + 1)
+            subdivision_trace.append({
+                "parent_interval_exact": [_fraction_text(lo), _fraction_text(hi)],
+                "children_exact": [
+                    [_fraction_text(left[0]), _fraction_text(left[1])],
+                    [_fraction_text(right[0]), _fraction_text(right[1])],
+                ],
+                "depth": depth,
+                "parent_q_minimum_bernstein_coefficient_exact": q_minimum,
+            })
+            pending.extend((left, right))
+            continue
+        cell["reason"] = (
+            "MAX_DEPTH_Q_PSD_UNPROVED"
+            if not q_check["psd_proved_on_interval"]
+            else "NONNEGATIVE_OR_ZERO_DUAL_MARGIN"
+        )
+        retained_cells.append(cell)
+
+    denominator = {
+        "planned_parent_cells": 1,
+        "evaluated_cells": evaluated,
+        "excluded_leaves": len(excluded_cells),
+        "retained_leaves": len(retained_cells),
+        "budget_stop": sum(cell["reason"] == "BUDGET_STOP_UNVISITED" for cell in retained_cells),
+    }
+    excluded = not retained_cells and bool(excluded_cells)
+    return {
+        "schema": COMPLEX_SCHEMA,
+        "status": "CERTIFIED_EXCLUSION" if excluded else "UNRESOLVED_REGION_RETAINED",
+        "certified_exclusion": excluded,
+        "excluded_cells": excluded_cells,
+        "retained_cells": retained_cells,
+        "subdivision_trace": subdivision_trace,
+        "subdivision_denominator": denominator,
+        "partition_covers_parent": True,
+        "strict_negative_required": True,
+        "text_flow": (
+            "parent x cell -> exact Bernstein check -> split only an unproved q-PSD cell at its rational midpoint "
+            "-> exclude a leaf only with q PSD proved and phi upper < 0 -> retain every zero, unresolved, or unvisited leaf"
+        ),
+        "certified": False,
+        "physical_score": None,
+    }
+
+
 def _rank_one(vector: tuple[int, ...]) -> list[list[str]]:
     return [[str(a * b) for b in vector] for a in vector]
 
@@ -708,19 +849,49 @@ def _complex_witness_signature(candidate: dict[str, Any]) -> tuple[Any, ...]:
     ) + (tuple(candidate["lambdas"]),)
 
 
-def finite_complex_matrix_dual_dictionary() -> tuple[dict[str, Any], ...]:
-    """Return compact real witnesses plus one exact i-phase rotation.
+def _complex_integer_directions(size: int = 2 * _N, *, max_support: int = 2):
+    """Enumerate Gaussian-integer directions with first nonzero entry fixed to 1."""
+    phases = (
+        (Fraction(1), Fraction(0)), (Fraction(-1), Fraction(0)),
+        (Fraction(0), Fraction(1)), (Fraction(0), Fraction(-1)),
+    )
+    directions = []
+    for support in range(1, max_support + 1):
+        for indices in combinations(range(size), support):
+            for remaining_phases in product(phases, repeat=support - 1):
+                vector = [(Fraction(0), Fraction(0)) for _ in range(size)]
+                vector[indices[0]] = (Fraction(1), Fraction(0))
+                for index, phase in zip(indices[1:], remaining_phases):
+                    vector[index] = phase
+                directions.append(tuple(vector))
+    return tuple(directions)
 
-    This deliberately small complex dictionary proves the wrapper can find a
-    pure-imaginary cross-channel certificate; it is not the 1276-point real
-    expanded grid rotated into a complete complex search.
+
+def _complex_rank_one(vector):
+    result = []
+    for left_real, left_imaginary in vector:
+        row = []
+        for right_real, right_imaginary in vector:
+            real = left_real * right_real + left_imaginary * right_imaginary
+            imaginary = left_imaginary * right_real - left_real * right_imaginary
+            row.append(_pair_text(real, imaginary))
+        result.append(row)
+    return result
+
+
+def finite_complex_matrix_dual_dictionary(profile: str = "compact") -> tuple[dict[str, Any], ...]:
+    """Return compact fixtures or finite support-2/support-3 Gaussian grids.
+
+    The expanded support-2 profile has 726 candidates; support-3 has 4246.
+    Both use complex rank-one Gram directions and sparse physical-kernel lambda
+    values. They are deliberately finite and incomplete; no SDP completeness
+    is claimed.
     """
     phases = (
         ((Fraction(1), Fraction(0)), (Fraction(1), Fraction(0)), (Fraction(1), Fraction(0))),
         ((Fraction(1), Fraction(0)), (Fraction(0), Fraction(1)), (Fraction(1), Fraction(0))),
     )
     phase_names = ("real", "kernel2_i")
-    zero_phase = ((Fraction(1), Fraction(0)),) * _N
     candidates = []
     seen = set()
     for base in finite_matrix_dual_dictionary("compact"):
@@ -735,6 +906,44 @@ def finite_complex_matrix_dual_dictionary() -> tuple[dict[str, Any], ...]:
             if signature not in seen:
                 candidates.append(candidate)
                 seen.add(signature)
+    if profile == "compact":
+        return tuple(candidates)
+    if profile not in {"expanded_support2", "expanded_support3"}:
+        raise ValueError("profile must be 'compact', 'expanded_support2', or 'expanded_support3'")
+    max_support = 2 if profile == "expanded_support2" else 3
+
+    zero = [[{"re": "0/1", "im": "0/1"} for _ in range(2 * _N)] for _ in range(2 * _N)]
+    lambda_values = ("1/4", "49/100", "4/5")
+    lambda_grid = [["0", "0", "0"]]
+    lambda_grid.extend([
+        [value if index == kernel else "0" for index in range(_N)]
+        for kernel in range(_N) for value in lambda_values
+    ])
+    for vector_index, vector in enumerate(_complex_integer_directions(max_support=max_support)):
+        gram = _complex_rank_one(vector)
+        candidate = {
+            "candidate_id": f"expanded_complex_zc_{vector_index:03d}",
+            "z_b": zero,
+            "z_c": gram,
+            "lambdas": ["0", "0", "0"],
+            "gram_support": sum(value != (Fraction(0), Fraction(0)) for value in vector),
+        }
+        signature = _complex_witness_signature(candidate)
+        if signature not in seen:
+            candidates.append(candidate)
+            seen.add(signature)
+        for lambda_index, lambdas in enumerate(lambda_grid):
+            candidate = {
+                "candidate_id": f"expanded_complex_zb_{vector_index:03d}_lambda_{lambda_index:02d}",
+                "z_b": gram,
+                "z_c": zero,
+                "lambdas": list(lambdas),
+                "gram_support": sum(value != (Fraction(0), Fraction(0)) for value in vector),
+            }
+            signature = _complex_witness_signature(candidate)
+            if signature not in seen:
+                candidates.append(candidate)
+                seen.add(signature)
     return tuple(candidates)
 
 
@@ -744,9 +953,25 @@ def propose_complex_matrix_rational_dual_exclusion(
     x_interval: object,
     q_upper_by_kernel: object,
     max_candidates: int | None = None,
+    dictionary_profile: str = "compact",
 ) -> dict[str, Any]:
-    """Search the bounded compact complex witness dictionary and fail closed."""
-    dictionary = finite_complex_matrix_dual_dictionary()
+    """Search a bounded complex witness dictionary and fail closed."""
+    try:
+        dictionary = finite_complex_matrix_dual_dictionary(dictionary_profile)
+    except ValueError as exc:
+        return {
+            "schema": COMPLEX_SCHEMA,
+            "status": "ABSTAIN_COMPLEX_PROPOSER_PROFILE",
+            "candidate_profile": dictionary_profile,
+            "candidate_denominator": {
+                "planned": 0, "valid": 0, "failed": 0, "abstained": 0,
+                "evaluated": 0, "early_certificate_stop": 0, "budget_stop": 0,
+            },
+            "reasons": [str(exc)],
+            "certified_exclusion": False,
+            "certified": False,
+            "physical_score": None,
+        }
     planned = len(dictionary)
     if (max_candidates is not None
             and (isinstance(max_candidates, bool) or not isinstance(max_candidates, int)
@@ -789,7 +1014,7 @@ def propose_complex_matrix_rational_dual_exclusion(
             return {
                 "schema": COMPLEX_SCHEMA,
                 "status": "CERTIFIED_EXCLUSION",
-                "candidate_profile": "compact_real_plus_kernel2_i_phase",
+                "candidate_profile": dictionary_profile,
                 "certified_exclusion": True,
                 "certificate": candidate,
                 "certificate_check": result,
@@ -815,7 +1040,7 @@ def propose_complex_matrix_rational_dual_exclusion(
     return {
         "schema": COMPLEX_SCHEMA,
         "status": status,
-        "candidate_profile": "compact_real_plus_kernel2_i_phase",
+        "candidate_profile": dictionary_profile,
         "certified_exclusion": False,
         "best_admissible_candidate": best_candidate,
         "best_admissible_phi_upper_exact": best_upper,

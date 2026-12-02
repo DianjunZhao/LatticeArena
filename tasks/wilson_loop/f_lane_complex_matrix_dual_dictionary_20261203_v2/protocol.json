@@ -1,0 +1,12 @@
+{
+  "candidate_construction": "each direction gives one rank-one Z_C and one rank-one Z_B with zero or one physical-kernel lambda in {1/4,49/100,4/5}",
+  "candidate_counts": {
+    "support2": 726,
+    "support3": 4246
+  },
+  "direction_domain": "six-dimensional Gaussian integers {0,1,-1,i,-i}, support <=2 or <=3, first nonzero component fixed to 1",
+  "duplicate_rule": "exact serialized Z_B/Z_C/lambda signature",
+  "exclusion_rule": "exact complex-Hermitian checker, full-cell q Bernstein sufficient proof, strict negative exact pairing upper bound",
+  "failure_rule": "dictionary misses and unvisited candidates retain the full x cell",
+  "schema": "wilson-f-complex-matrix-dual-dictionary-protocol-v2"
+}

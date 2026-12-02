@@ -1,0 +1,106 @@
+{
+  "cases": {
+    "compact": {
+      "candidate_denominator": {
+        "abstained": 1,
+        "budget_stop": 0,
+        "early_certificate_stop": 1,
+        "evaluated": 2,
+        "failed": 0,
+        "planned": 3,
+        "valid": 2
+      },
+      "candidate_id": "cross_channel_rank1_kernel2_i",
+      "candidate_profile": "compact",
+      "certified_exclusion": true,
+      "phi_upper_exact": "-3/16",
+      "physical_score": null,
+      "status": "CERTIFIED_EXCLUSION"
+    },
+    "expanded_support2": {
+      "candidate_denominator": {
+        "abstained": 724,
+        "budget_stop": 0,
+        "early_certificate_stop": 724,
+        "evaluated": 2,
+        "failed": 0,
+        "planned": 726,
+        "valid": 2
+      },
+      "candidate_id": "cross_channel_rank1_kernel2_i",
+      "candidate_profile": "expanded_support2",
+      "certified_exclusion": true,
+      "phi_upper_exact": "-3/16",
+      "physical_score": null,
+      "status": "CERTIFIED_EXCLUSION"
+    },
+    "expanded_support3": {
+      "candidate_denominator": {
+        "abstained": 4244,
+        "budget_stop": 0,
+        "early_certificate_stop": 4244,
+        "evaluated": 2,
+        "failed": 0,
+        "planned": 4246,
+        "valid": 2
+      },
+      "candidate_id": "cross_channel_rank1_kernel2_i",
+      "candidate_profile": "expanded_support3",
+      "certified_exclusion": true,
+      "phi_upper_exact": "-3/16",
+      "physical_score": null,
+      "status": "CERTIFIED_EXCLUSION"
+    },
+    "support3_cap_1": {
+      "candidate_denominator": {
+        "abstained": 4245,
+        "budget_stop": 4245,
+        "early_certificate_stop": 0,
+        "evaluated": 1,
+        "failed": 0,
+        "planned": 4246,
+        "valid": 1
+      },
+      "candidate_id": null,
+      "candidate_profile": "expanded_support3",
+      "certified_exclusion": false,
+      "phi_upper_exact": "1/80",
+      "physical_score": null,
+      "status": "UNRESOLVED_REGION_RETAINED"
+    }
+  },
+  "classification": "SYNTHETIC_EXACT_GAUSSIAN_RATIONAL_FINITE_SEARCH_ONLY",
+  "direction_counts": {
+    "support2": 66,
+    "support3": 386
+  },
+  "expanded_dictionary_sizes": {
+    "support2": 726,
+    "support3": 4246
+  },
+  "limitations": [
+    "the support-2/3 direction sets are finite subsets of all complex rational Gram witnesses and are not complete",
+    "the comparison uses one synthetic imaginary cross-channel fixture and does not estimate statistical coverage",
+    "a candidate miss or cap leaves the whole x cell unresolved",
+    "no production Wilson matrices, thermal/mixed contamination receipt, matched Nt force, or physical error budget is included"
+  ],
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "scenario_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 4,
+    "valid": 4
+  },
+  "schema": "wilson-f-complex-matrix-dual-dictionary-diagnostic-v2",
+  "source_paths": [
+    "tasks/wilson_loop/f_lane_matrix_rational_dual.py",
+    "tasks/wilson_loop/f_lane_complex_matrix_rational_dual_dictionary_diagnostic.py",
+    "tests/test_wilson_f_lane_complex_matrix_rational_dual_dictionary.py"
+  ],
+  "text_flow": "Gaussian-integer directions with support <=2 or <=3 -> one Z_C and ten Z_B/lambda candidates per direction -> exact complex verifier -> strict negative excludes; cap-unvisited candidates remain counted"
+}

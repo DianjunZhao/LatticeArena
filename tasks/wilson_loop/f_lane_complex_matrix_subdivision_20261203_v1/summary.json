@@ -1,0 +1,1221 @@
+{
+  "cases": {
+    "budget_stop": {
+      "certified": false,
+      "certified_exclusion": false,
+      "excluded_cells": [],
+      "partition_covers_parent": true,
+      "physical_score": null,
+      "retained_cells": [
+        {
+          "depth": 1,
+          "phi_upper_exact": null,
+          "q_minimum_bernstein_coefficient_exact": null,
+          "reason": "BUDGET_STOP_UNVISITED",
+          "x_interval_exact": [
+            "1/5",
+            "1/2"
+          ]
+        },
+        {
+          "depth": 1,
+          "phi_upper_exact": null,
+          "q_minimum_bernstein_coefficient_exact": null,
+          "reason": "BUDGET_STOP_UNVISITED",
+          "x_interval_exact": [
+            "1/2",
+            "4/5"
+          ]
+        }
+      ],
+      "schema": "wilson-f-complex-matrix-rational-dual-v1",
+      "status": "UNRESOLVED_REGION_RETAINED",
+      "strict_negative_required": true,
+      "subdivision_denominator": {
+        "budget_stop": 2,
+        "evaluated_cells": 1,
+        "excluded_leaves": 0,
+        "planned_parent_cells": 1,
+        "retained_leaves": 2
+      },
+      "subdivision_trace": [
+        {
+          "children_exact": [
+            [
+              "1/5",
+              "1/2"
+            ],
+            [
+              "1/2",
+              "4/5"
+            ]
+          ],
+          "depth": 0,
+          "parent_interval_exact": [
+            "1/5",
+            "4/5"
+          ],
+          "parent_q_minimum_bernstein_coefficient_exact": "-9/100"
+        }
+      ],
+      "text_flow": "parent x cell -> exact Bernstein check -> split only an unproved q-PSD cell at its rational midpoint -> exclude a leaf only with q PSD proved and phi upper < 0 -> retain every zero, unresolved, or unvisited leaf"
+    },
+    "depth_cap": {
+      "certified": false,
+      "certified_exclusion": false,
+      "excluded_cells": [],
+      "partition_covers_parent": true,
+      "physical_score": null,
+      "retained_cells": [
+        {
+          "depth": 0,
+          "phi_upper_exact": "-1/1",
+          "q_minimum_bernstein_coefficient_exact": "-9/100",
+          "reason": "MAX_DEPTH_Q_PSD_UNPROVED",
+          "status": "UNRESOLVED_Q_PSD_NOT_PROVED",
+          "x_interval_exact": [
+            "1/5",
+            "4/5"
+          ]
+        }
+      ],
+      "schema": "wilson-f-complex-matrix-rational-dual-v1",
+      "status": "UNRESOLVED_REGION_RETAINED",
+      "strict_negative_required": true,
+      "subdivision_denominator": {
+        "budget_stop": 0,
+        "evaluated_cells": 1,
+        "excluded_leaves": 0,
+        "planned_parent_cells": 1,
+        "retained_leaves": 1
+      },
+      "subdivision_trace": [],
+      "text_flow": "parent x cell -> exact Bernstein check -> split only an unproved q-PSD cell at its rational midpoint -> exclude a leaf only with q PSD proved and phi upper < 0 -> retain every zero, unresolved, or unvisited leaf"
+    },
+    "parent": {
+      "certificate_admissible": false,
+      "certified": false,
+      "certified_exclusion": false,
+      "max_phi_upper_exact": "-1/1",
+      "max_phi_upper_exact_realified": "-2/1",
+      "moment_box_corners_checked_by_sign": "independent coefficient-sign endpoint selection at x endpoints",
+      "pairing_normalization": {
+        "complex_definition": "Re Tr(Z^dagger M)",
+        "q_and_lambda_embedding": "each physical kernel diagonal bound is duplicated in the two realified sectors",
+        "realification_identity": "Tr(R(Z) R(M)) = 2 Re Tr(Z^dagger M)",
+        "reported_phi_is": "complex pairing; realified exact pairing divided by two"
+      },
+      "phi_at_x_lower_exact": "-1/1",
+      "phi_at_x_lower_exact_realified": "-2/1",
+      "phi_at_x_upper_exact": "-1/1",
+      "phi_at_x_upper_exact_realified": "-2/1",
+      "physical_score": null,
+      "q_matrix_bernstein_check": {
+        "minimum_bernstein_coefficient_exact": "-9/100",
+        "principal_minors": [
+          {
+            "bernstein_coefficients": [
+              "9/100",
+              "-9/100",
+              "9/100"
+            ],
+            "indices": [
+              0
+            ],
+            "nonnegative_proved": false,
+            "power_coefficients": [
+              "1/4",
+              "-1/1",
+              "1/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              1
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              2
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "9/100",
+              "-9/100",
+              "9/100"
+            ],
+            "indices": [
+              3
+            ],
+            "nonnegative_proved": false,
+            "power_coefficients": [
+              "1/4",
+              "-1/1",
+              "1/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              4
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              1
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              2
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "81/10000",
+              "-81/10000",
+              "81/10000",
+              "-81/10000",
+              "81/10000"
+            ],
+            "indices": [
+              0,
+              3
+            ],
+            "nonnegative_proved": false,
+            "power_coefficients": [
+              "1/16",
+              "-1/2",
+              "3/2",
+              "-2/1",
+              "1/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              4
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              1,
+              2
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              1,
+              3
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              1,
+              4
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              1,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              2,
+              3
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              2,
+              4
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              2,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              3,
+              4
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              3,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              4,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              1,
+              2
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              1,
+              3
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              1,
+              4
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              1,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              2,
+              3
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              2,
+              4
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              2,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              3,
+              4
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              3,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              4,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              1,
+              2,
+              3
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              1,
+              2,
+              4
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              1,
+              2,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              1,
+              3,
+              4
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              1,
+              3,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              1,
+              4,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              2,
+              3,
+              4
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              2,
+              3,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              2,
+              4,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              3,
+              4,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              1,
+              2,
+              3
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              1,
+              2,
+              4
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              1,
+              2,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              1,
+              3,
+              4
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              1,
+              3,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              1,
+              4,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              2,
+              3,
+              4
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              2,
+              3,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              2,
+              4,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              3,
+              4,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              1,
+              2,
+              3,
+              4
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              1,
+              2,
+              3,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              1,
+              2,
+              4,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              1,
+              3,
+              4,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              2,
+              3,
+              4,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              1,
+              2,
+              3,
+              4
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              1,
+              2,
+              3,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              1,
+              2,
+              4,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              1,
+              3,
+              4,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              2,
+              3,
+              4,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          },
+          {
+            "bernstein_coefficients": [
+              "0/1"
+            ],
+            "indices": [
+              0,
+              1,
+              2,
+              3,
+              4,
+              5
+            ],
+            "nonnegative_proved": true,
+            "power_coefficients": [
+              "0/1"
+            ]
+          }
+        ],
+        "psd_proved_on_interval": false
+      },
+      "schema": "wilson-f-complex-matrix-rational-dual-v1",
+      "status": "UNRESOLVED_Q_PSD_NOT_PROVED",
+      "text_flow": "exact complex-Hermitian Re/Im box -> realification R(H) -> duplicated physical q/lambda diagonals -> exact realified PSD/Bernstein checks -> divide trace pairing by two -> strict complex-pairing negative excludes; otherwise retain"
+    },
+    "subdivided": {
+      "certified": false,
+      "certified_exclusion": true,
+      "excluded_cells": [
+        {
+          "depth": 1,
+          "phi_upper_exact": "-1/1",
+          "q_minimum_bernstein_coefficient_exact": "0/1",
+          "status": "CERTIFIED_EXCLUSION",
+          "x_interval_exact": [
+            "1/5",
+            "1/2"
+          ]
+        },
+        {
+          "depth": 1,
+          "phi_upper_exact": "-1/1",
+          "q_minimum_bernstein_coefficient_exact": "0/1",
+          "status": "CERTIFIED_EXCLUSION",
+          "x_interval_exact": [
+            "1/2",
+            "4/5"
+          ]
+        }
+      ],
+      "partition_covers_parent": true,
+      "physical_score": null,
+      "retained_cells": [],
+      "schema": "wilson-f-complex-matrix-rational-dual-v1",
+      "status": "CERTIFIED_EXCLUSION",
+      "strict_negative_required": true,
+      "subdivision_denominator": {
+        "budget_stop": 0,
+        "evaluated_cells": 3,
+        "excluded_leaves": 2,
+        "planned_parent_cells": 1,
+        "retained_leaves": 0
+      },
+      "subdivision_trace": [
+        {
+          "children_exact": [
+            [
+              "1/5",
+              "1/2"
+            ],
+            [
+              "1/2",
+              "4/5"
+            ]
+          ],
+          "depth": 0,
+          "parent_interval_exact": [
+            "1/5",
+            "4/5"
+          ],
+          "parent_q_minimum_bernstein_coefficient_exact": "-9/100"
+        }
+      ],
+      "text_flow": "parent x cell -> exact Bernstein check -> split only an unproved q-PSD cell at its rational midpoint -> exclude a leaf only with q PSD proved and phi upper < 0 -> retain every zero, unresolved, or unvisited leaf"
+    }
+  },
+  "classification": "SYNTHETIC_EXACT_RATIONAL_SUBDIVISION_ONLY",
+  "fixture_identity": "q(x)=(x-1/2)^2 E11, phi=-1 on the full parent moment box",
+  "limitations": [
+    "only exact midpoint subdivision is implemented; no adaptive split selection",
+    "the synthetic quadratic q fixture does not establish useful coverage for production moment boxes",
+    "unproved cells, zero margins, and budget-unvisited cells are retained",
+    "no production matrices, joint coverage, q/thermal/mixed contamination receipts, or force error budget are used"
+  ],
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "scenario_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 4,
+    "valid": 4
+  },
+  "scenario_rows": [
+    {
+      "case_id": "parent",
+      "phi_upper_exact": "-1/1",
+      "q_minimum_bernstein_coefficient_exact": "-9/100",
+      "reason": "parent interval before subdivision",
+      "status": "UNRESOLVED_Q_PSD_NOT_PROVED",
+      "x_interval_exact": [
+        "1/5",
+        "4/5"
+      ]
+    },
+    {
+      "case_id": "subdivided",
+      "leaves": [
+        {
+          "depth": 1,
+          "phi_upper_exact": "-1/1",
+          "q_minimum_bernstein_coefficient_exact": "0/1",
+          "status": "CERTIFIED_EXCLUSION",
+          "x_interval_exact": [
+            "1/5",
+            "1/2"
+          ]
+        },
+        {
+          "depth": 1,
+          "phi_upper_exact": "-1/1",
+          "q_minimum_bernstein_coefficient_exact": "0/1",
+          "status": "CERTIFIED_EXCLUSION",
+          "x_interval_exact": [
+            "1/2",
+            "4/5"
+          ]
+        }
+      ],
+      "partition_covers_parent": true,
+      "reason": "every output leaf is excluded or explicitly retained",
+      "status": "CERTIFIED_EXCLUSION",
+      "subdivision_denominator": {
+        "budget_stop": 0,
+        "evaluated_cells": 3,
+        "excluded_leaves": 2,
+        "planned_parent_cells": 1,
+        "retained_leaves": 0
+      }
+    },
+    {
+      "case_id": "budget_stop",
+      "leaves": [
+        {
+          "depth": 1,
+          "phi_upper_exact": null,
+          "q_minimum_bernstein_coefficient_exact": null,
+          "reason": "BUDGET_STOP_UNVISITED",
+          "x_interval_exact": [
+            "1/5",
+            "1/2"
+          ]
+        },
+        {
+          "depth": 1,
+          "phi_upper_exact": null,
+          "q_minimum_bernstein_coefficient_exact": null,
+          "reason": "BUDGET_STOP_UNVISITED",
+          "x_interval_exact": [
+            "1/2",
+            "4/5"
+          ]
+        }
+      ],
+      "partition_covers_parent": true,
+      "reason": "every output leaf is excluded or explicitly retained",
+      "status": "UNRESOLVED_REGION_RETAINED",
+      "subdivision_denominator": {
+        "budget_stop": 2,
+        "evaluated_cells": 1,
+        "excluded_leaves": 0,
+        "planned_parent_cells": 1,
+        "retained_leaves": 2
+      }
+    },
+    {
+      "case_id": "depth_cap",
+      "leaves": [
+        {
+          "depth": 0,
+          "phi_upper_exact": "-1/1",
+          "q_minimum_bernstein_coefficient_exact": "-9/100",
+          "reason": "MAX_DEPTH_Q_PSD_UNPROVED",
+          "status": "UNRESOLVED_Q_PSD_NOT_PROVED",
+          "x_interval_exact": [
+            "1/5",
+            "4/5"
+          ]
+        }
+      ],
+      "partition_covers_parent": true,
+      "reason": "every output leaf is excluded or explicitly retained",
+      "status": "UNRESOLVED_REGION_RETAINED",
+      "subdivision_denominator": {
+        "budget_stop": 0,
+        "evaluated_cells": 1,
+        "excluded_leaves": 0,
+        "planned_parent_cells": 1,
+        "retained_leaves": 1
+      }
+    }
+  ],
+  "schema": "wilson-f-complex-matrix-rational-dual-subdivision-diagnostic-v1",
+  "source_paths": [
+    "tasks/wilson_loop/f_lane_matrix_rational_dual.py",
+    "tasks/wilson_loop/f_lane_complex_matrix_rational_dual_subdivision_diagnostic.py",
+    "tests/test_wilson_f_lane_complex_matrix_rational_dual_subdivision.py"
+  ],
+  "text_flow": "[1/5,4/5] Bernstein coefficient is negative -> split at exact midpoint -> both child q polynomials prove PSD and phi=-1 -> exclude both leaves; cap or depth leaves remain explicitly retained"
+}

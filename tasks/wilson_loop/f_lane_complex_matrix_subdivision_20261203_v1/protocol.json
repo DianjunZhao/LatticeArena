@@ -1,0 +1,12 @@
+{
+  "cell_exclusion": "q PSD proven on the entire child and exact complex phi upper bound strictly below zero",
+  "parent_x_interval": [
+    "1/5",
+    "4/5"
+  ],
+  "partition_rule": "all child intervals are closed, adjacent at their common midpoint, and cover the parent interval",
+  "q_matrix": "(x-1/2)^2 E11 with exact rational rank-one Z_B",
+  "schema": "wilson-f-complex-matrix-rational-dual-subdivision-protocol-v1",
+  "split_rule": "exact rational midpoint; only when a principal-minor Bernstein sufficient proof fails",
+  "stop_rule": "unvisited due to max_cells, or unproved at max_depth, stays in retained_cells"
+}
