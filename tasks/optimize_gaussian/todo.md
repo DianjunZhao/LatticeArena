@@ -1868,3 +1868,14 @@ CCS 当前[数据库索引](https://www2.ccs.tsukuba.ac.jp/ccs/databases/index-e
 [JLDG 当前 inventory](https://www.jldg.org/ildg-data/index.html)列出的七组数据均是 two-flavor 或 2+1-flavor full QCD。[CP-PACS N_f=2 页面](https://www.jldg.org/ildg-data/CPPACSconfig.html)给出 RG-improved gauge + mean-field improved clover、HMC 生成；β=1.95 对应 16³×32、c_SW=1.53，κ=.1400 的 series A/B 分别为 294/305 configs。旧 LQA screenshot 的 788 个计数没有与当前 QCDml/LFN 或这些 series 绑定。故该来源不是 quenched Wilson S16T16 / β=6 / κ=.14 candidate-blind D04 PP/A4P reference；它也没有 D06 三臂 paired score/cost 或 D11 目标 operator/source receipts。不得按 294+305 或 788 推导 independent macroblocks。
 
 文字流程：JLDG 7 full-QCD datasets → CP-PACS β=1.95 / 16³×32 / κ=.1400 A/B → action/flavor/geometry mismatch → 无 D04 reference、D06 paired scores 或 D11 target source → intake 1/0/0/1；NOT_READY 与生产分母不变。
+
+
+### 2026-12-02 Zenodo qcdML 记录对 Optimize D04/D11 输入的排除核验
+
+直接读了 [Zenodo `ens_001`](https://zenodo.org/records/15018324) 与 [Zenodo `ens_004_selected`](https://zenodo.org/records/17494830) 的元数据。前者是 quenched、plaquette `beta=6.0`、`8^3×16`，页面 algorithm label 为 `SU(2) heat bath`，文件标注 22.6 GB / CC BY 4.0；后者是为 machine-learning purposes 选出的 quenched configurations，`16^3×32`、Wilson plaquette `beta=6.0`、HMC/OMF4，单一 tar 755,005,440 bytes，CC BY 4.0。Zenodo REST `rqcd qcdML` 查询在本次结果中识别到这两个 gauge-data 记录；没有下载 22.6-GB zip 或 755-MB tar。
+
+两条记录都不能提供 D04 要求的 S16T16、`kappa=.14` PP-even/A4P-odd candidate-blind E-chain correlators：`ens_001` 空间体积不符，`ens_004_selected` 时间长度为 32 且记录明示为 selected ML subset；二者页面也都没有给出本合同的相关函数、ordered E-chain IDs、reference fit/covariance 或独立 coverage receipts。它们也不构成 D11 的 production-link/operator receipt：本轮没有捕获 link bytes、源/格式映射、reviewed canonical kernel 或全链统一 operator-error bounds。页面上的 license 与 file hash 仅是 archive metadata，不是内容读取或 source/operator certification。
+
+文字流：`Zenodo beta6 quenched leads -> geometry/selection role mismatch or incomplete raw-byte intake -> no D04 candidate-blind valence E-reference -> no D11 same-source canonical-kernel/operator error receipt -> D04/D11 source intake=2/0/0/2 -> status unchanged`。metadata lead screen=`2/2/0/0`；source/operator package intake=`2/0/0/2`（planned/valid/failed/abstained）。
+
+后续 agent 不重复下载这两个文件来“补齐” Optimize gate。只有当一个确切 S16T16 source 提供可审的 PP/A4P bytes、ordered IDs、candidate-blind split 与许可，或一个与 D11 RunSpec 匹配的 raw-link package 连同 reviewed kernel/source-map/error receipt 到位，才接入现有 readers。Optimize 仍保留 trainable-W 对同预算 SLSQP 与 degree-4 Chebyshev 两个比较、bounded block-risk estimand 和 `r_star=10/9`；真实 D04/D06/D11 evidence 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
