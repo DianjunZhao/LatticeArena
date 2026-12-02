@@ -131,6 +131,16 @@ def empty_contract() -> dict[str, Any]:
             "stopping_rule": "stop at 160 objective/gradient calls or the prespecified solver tolerance; count all objective and gradient evaluations",
             "hardware_environment": "not yet measured; record CPU/GPU model, thread count, precision, software versions and clock policy",
             "objective_gradient_call_cap_per_arm": 160,
+            "call_budget_scope": "one paired D06 RunSpec task batch per arm",
+            "call_budget_receipt_schema": "optimize-d06-call-budget-receipt-v1",
+            "call_event_policy": {
+                "event_unit": "one objective or gradient callback evaluation",
+                "phases_counted": ["setup", "training", "solve", "selection", "failure_recovery"],
+                "finite_difference_probes": "each objective probe counts as one objective call",
+                "fixed_score_inference": "accounted in the cost ledger; count again only if it invokes an objective or gradient callback",
+                "native_count_reconciliation": "replayed event totals must match objective and gradient counts reported by the solver",
+                "start_policy": "exactly one prespecified start and one solver run per arm",
+            },
             "amortization_task_count": 1,
             "walltime_rule": "charge full training/setup/selection cost to one task until a supported deployment task count and cost ledger exist",
             "costs": {
@@ -275,7 +285,8 @@ def _check_selected_method_defaults(contract: dict[str, Any]) -> list[str]:
         for field in ("objective_id", "initialization_policy", "restart_policy",
                       "stopping_rule", "hardware_environment",
                       "objective_gradient_call_cap_per_arm", "amortization_task_count",
-                      "walltime_rule"):
+                      "walltime_rule", "call_budget_scope", "call_budget_receipt_schema",
+                      "call_event_policy"):
             if budget.get(field) != expected["fair_budget"][field]:
                 issues.append(f"fair_budget.{field}: differs from selected planning rule")
     return issues

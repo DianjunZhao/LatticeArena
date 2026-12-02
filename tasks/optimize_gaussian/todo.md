@@ -1907,3 +1907,13 @@ six frozen joint fits (tmin=2,3,4 × nstates=2,3)
 严格 JSON 解析还显式拒绝浮点 token `1e999` 被 Python 解成 `inf` 的路径；普通 source-root 与 immutable `SourceByteSnapshot` 共用校验，并有双入口负控。`python -m pytest -q tests/test_optimize_evidence_adapter.py tests/test_optimize_snapshot_reader.py` **38 passed**。这只证明解析器拒绝该非有限数值，不是 GOF calibration 覆盖率证据。
 
 adapter 的 hash 和结构检查无法证明校准覆盖率真的成立、校准样本的来源/独立性真实、或 reviewer 声明可信；synthetic fixture 明确使用 unreviewed 方法标签，只用于检验 contract。当前没有生产 E-chain、GOF calibration bytes 或独立覆盖率报告，因此 D04 仍 NOT_READY/UNCERTIFIED、physical_score=null。下一步不是再造六个模拟 p 值，而是给独立 reviewer 核准一个在未知协方差估计、block dependence、窗口/模型筛选下覆盖正确的 calibration procedure；该程序须对完整 refit pipeline 做外部 null coverage，报告每 fit 的计划/有效/失败/弃权分母及同时区间，并可重算绑定于 observed fit diagnostics 的六个 p brackets。若无法证明所选方法对目标 null 的校准覆盖，就保持 D04 ABSTAIN。
+
+### 2026-12-02 D06 objective/gradient call-budget 收据接入 immutable snapshot reader
+
+仅有 `CostLedger COMPLETE` 不能推出每臂满足同预算。现在 [`d06_budget_receipt.py`](d06_budget_receipt.py) 提供严格 JSON/event replay reader，并已接入 [`source_reader.py`](source_reader.py)：三条 route snapshot 必须绑定相同的 `budget_receipt` bytes 与 reviewer receipt；调用方必须提供合同冻结的 expected RunSpec SHA-256；reader 回放 event 数、核对 native objective/gradient counts、每臂限制 `<=160`，并分别报告预算检查与 solver `run_status`。event 顺序必须从 0 连续；`run_id`、`start_id`、`event_id` 跨三臂唯一；`setup/training/solve/selection/failure_recovery` 全计入；有限差分 probe 每次计作 objective call；每臂恰有一个 start/run。预算通过仅表示日志内回放计数不超限，不表示 optimizer 成功或物理结果有效。
+
+合同同步位于 [`research_contract_v1.json`](research_contract_v1.json) 与 [`contract.py`](contract.py)：明确每臂 scope、receipt schema、计数单位、phase、finite-difference、native counter 和 restart policy。`draft_plan.py` 现在 hash-bind reader module 并将仍缺的 RunSpec-bound production receipt 列为未建立项。D11 source audit 保留原 [`20261201_v3`](d11_operator_contract_audit_20261201_v3/) 审计快照，并新增 [`20261202_v1`](d11_operator_contract_audit_20261202_v1/) 绑定新合同/builder 哈希；`9 valid / 0 failed / 2 abstained` 物理义务分母未变。
+
+合成测试覆盖恰好 160 通过、161 失败、finite-difference 计数、三臂身份冲突/重复事件、畸形枚举与 JSON、native counter 不一致、缺 expected RunSpec、合同 cap/schema 同步，以及 solver `failed` 与预算状态分开记录。定向 D06/contract/D11/draft suite **30 passed**。新回归不读取生产、sealed 或 GPU 数据，不改变 trainable-W / 同预算 SLSQP / degree-4 Chebyshev 比较、bounded block-risk estimand 或 `r_star=10/9`。
+
+下一步生产执行端需从实际 objective/gradient callback 原位写不可变 event log，并从 optimizer 原生计数器生成可交叉核对的 totals；冻结 worker 输入和 RunSpec 后由独立 reviewer 绑定 receipt。当前测试 fixture 可以任意自报一致的事件，因此未证明生产日志完整或 reviewer 独立；`RunSpec SHA`、instance/seed manifests、真实 per-arm run、失败样本和 hardware/cost ledger 仍不存在。D06/D04/D11 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。最终在该 checkout 执行 `python -m pytest -q tests/test_optimize_*.py --tb=short`，结果 **368 passed in 110.40 s**；这是 CPU 软件回归，不构成生产或物理证据。

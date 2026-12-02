@@ -511,6 +511,12 @@ def adapt_legacy_calibration_snapshot(
                 "seed_base": seed_base,
                 "seed_rule": "seed = seed_base + block_length",
                 "interval_level": 0.975,
+                "mean_enclosure": "exact stored-dyadic mean with outward binary64 endpoints",
+                "ambiguous_mean_policy": "fail closed",
+                "quantile_completion": (
+                    "linear empirical quantile over all planned draws; invalid lower slots=-inf, "
+                    "invalid upper slots=+inf; exact-rational interpolation rounded outward"
+                ),
             },
         }
         summary_bytes = json.dumps(

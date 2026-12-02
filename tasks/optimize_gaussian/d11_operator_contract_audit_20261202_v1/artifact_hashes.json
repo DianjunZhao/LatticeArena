@@ -1,0 +1,7 @@
+{
+  "README.md": "4adb4159978f9ad464ab4f53614e9598ab75cf2de28f34b35ba5328c65fca205",
+  "audit_checks.csv": "a3f4b63c2bafc87bd3f3805ff6ba97ce15d1314235c568a44a9c6718e8373cf9",
+  "protocol.json": "0fc1400c272262dfa60ead1df091cc2c1f7c0d037c0d33346cc0f2edcb1167f1",
+  "snapshot_d11_operator_contract_audit.py": "d341a42abef2da2b20b52459496b932a4a2918c953d37991f842177d8a46efc3",
+  "snapshot_core_numerics.py": "27631552db9e2fb0879e6dc1c91bfce553f516386bb3a26b405921f33824fe47"
+}

@@ -1,0 +1,89 @@
+{
+  "schema": "wilson-f-rational-hausdorff-dual-v1",
+  "classification": "synthetic_exact_rational_certificate_regression",
+  "source_sha256": "b0de3a9db415d4bea25f1906975a8c5ade8eb3dc7f033437ad3281e6a1b82c9a",
+  "cases": {
+    "known_incompatible_box": {
+      "schema": "wilson-f-rational-hausdorff-dual-v1",
+      "status": "CERTIFIED_EXCLUSION",
+      "certified_exclusion": true,
+      "max_pairing_upper_exact": "-3/10",
+      "moment_box_vertices_checked": 8,
+      "x_quadratic_extrema_checked": 8,
+      "strict_negative_required": true,
+      "text_flow": "rational moment/node box -> verify symmetric PSD Z_B,Z_C -> enumerate all moment-box vertices -> exact quadratic maximum over x including stationary point -> strict negative excludes; otherwise retain region as unresolved",
+      "denominators": {
+        "planned": 1,
+        "valid": 1,
+        "failed": 0,
+        "abstained": 0
+      },
+      "certified": false,
+      "physical_score": null
+    },
+    "positive_ground_node_not_excluded": {
+      "schema": "wilson-f-rational-hausdorff-dual-v1",
+      "status": "UNRESOLVED_REGION_RETAINED",
+      "certified_exclusion": false,
+      "max_pairing_upper_exact": "26/375",
+      "moment_box_vertices_checked": 8,
+      "x_quadratic_extrema_checked": 8,
+      "strict_negative_required": true,
+      "text_flow": "rational moment/node box -> verify symmetric PSD Z_B,Z_C -> enumerate all moment-box vertices -> exact quadratic maximum over x including stationary point -> strict negative excludes; otherwise retain region as unresolved",
+      "denominators": {
+        "planned": 1,
+        "valid": 0,
+        "failed": 0,
+        "abstained": 1
+      },
+      "certified": false,
+      "physical_score": null
+    },
+    "interior_stationary_point": {
+      "schema": "wilson-f-rational-hausdorff-dual-v1",
+      "status": "UNRESOLVED_REGION_RETAINED",
+      "certified_exclusion": false,
+      "max_pairing_upper_exact": "1/4",
+      "moment_box_vertices_checked": 8,
+      "x_quadratic_extrema_checked": 8,
+      "strict_negative_required": true,
+      "text_flow": "rational moment/node box -> verify symmetric PSD Z_B,Z_C -> enumerate all moment-box vertices -> exact quadratic maximum over x including stationary point -> strict negative excludes; otherwise retain region as unresolved",
+      "denominators": {
+        "planned": 1,
+        "valid": 0,
+        "failed": 0,
+        "abstained": 1
+      },
+      "certified": false,
+      "physical_score": null
+    },
+    "non_psd_negative_control": {
+      "schema": "wilson-f-rational-hausdorff-dual-v1",
+      "status": "ABSTAIN_DUAL_CERTIFICATE_INPUT",
+      "certified_exclusion": false,
+      "max_pairing_upper_exact": null,
+      "reasons": [
+        "Z_C must be positive semidefinite"
+      ],
+      "denominators": {
+        "planned": 1,
+        "valid": 0,
+        "failed": 1,
+        "abstained": 0
+      },
+      "certified": false,
+      "physical_score": null
+    }
+  },
+  "scenario_denominators": {
+    "unit": "synthetic rational certificate scenario",
+    "planned": 4,
+    "valid": 3,
+    "failed": 0,
+    "abstained": 1
+  },
+  "certified_exclusions": 1,
+  "unresolved_regions_retained": 2,
+  "physical_score": null,
+  "text_flow": "rational moment/node box -> exact PSD check for Z_B,Z_C -> all moment vertices plus exact quadratic extrema -> strict negative upper pairing excludes one synthetic region; otherwise retain region; malformed PSD witness abstains"
+}

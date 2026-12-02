@@ -1,0 +1,71 @@
+{
+  "schema": "wilson-c-ratio-of-means-regression-v1",
+  "classification": "synthetic_estimator_regression_only",
+  "data_source": "two exact-dyadic rows; no gauge or sealed data",
+  "corner_order": [
+    "W25",
+    "W26",
+    "W35",
+    "W36"
+  ],
+  "primary_estimator": "Creutz ratio of four paired loop means, then logarithm",
+  "primary_ratio_exact": "14/11",
+  "primary_chi": 0.24116205681688804,
+  "mean_of_row_logs": 0.34657359027997264,
+  "wrong_aggregation_delta": -0.1054115334630846,
+  "paired_index_rows": [
+    [
+      0,
+      0
+    ],
+    [
+      1,
+      1
+    ]
+  ],
+  "paired_index_sha256": "b64c0d4ec2af5aba75d0e38754bd4da29669e6bd54220441f3710964fdb4ece3",
+  "source_sha256": "c53988e51fd7469d04f56dc9ba6f4fd5ea6f0a055f9e56d469f50306e256a3a3",
+  "paired_draws": {
+    "planned": 2,
+    "valid": 2,
+    "failed": 0,
+    "abstained": 0
+  },
+  "paired_ratio_exact": [
+    "2/1",
+    "1/1"
+  ],
+  "separable_factor_panel": {
+    "a_R": [
+      1.0,
+      2.0,
+      4.0,
+      1.0
+    ],
+    "b_T": [
+      1.0,
+      2.0,
+      4.0,
+      1.0,
+      1.0
+    ],
+    "ratio_exact": [
+      "2/1",
+      "1/1"
+    ],
+    "all_paired_ratios_unchanged": true
+  },
+  "single_corner_negative_control": {
+    "corner": "W36",
+    "factor": 2.0,
+    "delta_chi_by_paired_draw": [
+      -0.6931471805599453,
+      -0.6931471805599453
+    ],
+    "expected_delta": -0.6931471805599453,
+    "moves_estimator": true
+  },
+  "text_flow": "two exact-dyadic loop rows -> average each corner with shared paired indices -> form ratio-of-means -> log; compare with mean-of-row-logs -> apply separable a_R b_T invariance -> single-corner negative control; synthetic software check only",
+  "certified": false,
+  "physical_score": null
+}

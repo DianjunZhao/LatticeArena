@@ -639,6 +639,16 @@ difference probes count. See the concrete D06 handoff in
 can later serve other optimizers only if their call units and cap scope are
 explicitly mapped, rather than inferred from elapsed time.
 
+The Optimize D06 adapter now has a **task-specific** CPU snapshot reader for
+this boundary: it replays a hash-bound event list, counts finite-difference
+probes as objective evaluations, reconciles event totals with solver-native
+counters, and abstains above 160 calls per arm or when the expected frozen
+RunSpec hash is absent. This does not yet create a shared framework
+`ExecutionBudgetReceipt` implementation or authenticate the event producer,
+reviewer, or completeness of a production log. `CostLedger` walltime evidence
+remains a separate contract. See the implementation and test record in
+[`optimize_gaussian/todo.md`](../tasks/optimize_gaussian/todo.md).
+
 Text flow:
 
 ```text

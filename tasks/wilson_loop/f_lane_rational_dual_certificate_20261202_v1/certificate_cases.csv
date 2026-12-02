@@ -1,0 +1,5 @@
+case,status,exact_max_pairing_upper,certified_exclusion
+known_incompatible_box,CERTIFIED_EXCLUSION,-3/10,true
+positive_ground_node_not_excluded,UNRESOLVED_REGION_RETAINED,26/375,false
+interior_stationary_point,UNRESOLVED_REGION_RETAINED,1/4,false
+non_psd_negative_control,ABSTAIN_DUAL_CERTIFICATE_INPUT,,false

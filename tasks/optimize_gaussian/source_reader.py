@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from hashlib import sha256
 from io import BytesIO
 from collections.abc import Mapping
@@ -23,6 +24,10 @@ from .bounded_block_risk import ARMS, TIMES, bounded_block_scores
 from .bounded_block_risk_iut import bounded_block_risk_iut_decision
 from .bounded_block_risk_markov import bounded_block_risk_markov_decision
 from .d06_reference_f0_robust import reference_robust_iut_decision
+from .d06_budget_receipt import (
+    CALL_CAP_PER_ARM,
+    validate_d06_call_budget_receipt,
+)
 
 
 SCHEMA = "optimize-bounded-block-score-matrix-v1"
@@ -827,6 +832,7 @@ def apply_bounded_block_risk_snapshot_gate(
     *,
     required_source_hashes_by_envelope: object,
     source_snapshots_by_envelope: object,
+    expected_run_spec_sha256: str | None = None,
     method: str = "corrected_markov_pseudo_gap_bernstein",
     decision_mode: str = "simultaneous",
 ) -> dict[str, Any]:
@@ -860,6 +866,8 @@ def apply_bounded_block_risk_snapshot_gate(
             "physical_score": None,
         }
 
+    budget_summary: dict[str, Any] | None = None
+
     def abstain(reason: str, *, route_denominator: dict[str, Any] | None = None):
         run_state.abstain(stage, reason)
         result = {
@@ -870,7 +878,13 @@ def apply_bounded_block_risk_snapshot_gate(
         }
         if route_denominator is not None:
             result["reader_route_denominator"] = route_denominator
+        if budget_summary is not None:
+            result["budget_receipt_summary"] = budget_summary
         return result
+
+    if (not isinstance(expected_run_spec_sha256, str)
+            or re.fullmatch(r"[0-9a-f]{64}", expected_run_spec_sha256) is None):
+        return abstain("D06 snapshot reader requires the expected frozen RunSpec SHA-256")
 
     if decision_mode not in ("simultaneous", "iut", "f0_box_iut"):
         return abstain("D06 decision_mode must be 'simultaneous', 'iut', or 'f0_box_iut'")
@@ -1011,6 +1025,56 @@ def apply_bounded_block_risk_snapshot_gate(
     if receipt_reasons or receipt_params is None:
         result = abstain(
             "; ".join(receipt_reasons) or "D06 Markov receipts could not be parsed",
+            route_denominator=reader_denominator(parsed),
+        )
+        result["markov_receipt_denominator"] = markov_receipt_denominator
+        result["reader_summary"] = _reader_summary(parsed)
+        return result
+
+    budget_payloads: list[bytes] = []
+    budget_read_failed = False
+    for route in _D06_ROUTES:
+        snapshot = source_snapshots_by_envelope.get(route)
+        try:
+            if not isinstance(snapshot, SourceByteSnapshot):
+                raise ValueError("invalid source snapshot")
+            budget_payloads.append(snapshot.read_bytes("budget_receipt"))
+        except (TypeError, ValueError):
+            budget_read_failed = True
+            break
+    budget_hashes = {
+        required_source_hashes_by_envelope[route].get("budget_receipt")
+        for route in _D06_ROUTES
+    }
+    review_hashes = {
+        required_source_hashes_by_envelope[route].get("review_receipt")
+        for route in _D06_ROUTES
+    }
+    envelope_review_hashes = {
+        (envelopes[route].get("review", {}).get("receipt_sha256")
+         if isinstance(envelopes[route], dict)
+         and isinstance(envelopes[route].get("review"), dict) else None)
+        for route in _D06_ROUTES
+    }
+    budget_payload = (
+        budget_payloads[0]
+        if not budget_read_failed and len(budget_payloads) == len(_D06_ROUTES)
+        and len(set(budget_payloads)) == 1 else None
+    )
+    expected_budget_hash = next(iter(budget_hashes)) if len(budget_hashes) == 1 else None
+    expected_review_hash = next(iter(review_hashes)) if len(review_hashes) == 1 else None
+    if len(envelope_review_hashes) != 1 or envelope_review_hashes != review_hashes:
+        expected_review_hash = None
+    budget_summary = validate_d06_call_budget_receipt(
+        budget_payload,
+        expected_source_sha256=expected_budget_hash,
+        expected_run_spec_sha256=expected_run_spec_sha256,
+        expected_review_receipt_sha256=expected_review_hash,
+        expected_call_cap=CALL_CAP_PER_ARM,
+    )
+    if not budget_summary["budget_pass"]:
+        result = abstain(
+            f"D06 call-budget receipt did not pass: {budget_summary['status']}",
             route_denominator=reader_denominator(parsed),
         )
         result["markov_receipt_denominator"] = markov_receipt_denominator
@@ -1277,5 +1341,6 @@ def apply_bounded_block_risk_snapshot_gate(
         }
     result["reader_summary"] = _reader_summary(parsed)
     result["markov_receipt_denominator"] = markov_receipt_denominator
+    result["budget_receipt_summary"] = budget_summary
     result["decision_mode"] = decision_mode
     return result

@@ -2300,3 +2300,25 @@ hep-lat/9710037 -> generated 500 quenched configurations / 16^3x32 / beta=6.0
 ```
 
 **下一执行者：**只追踪这篇报告的后续/同组 publication 是否明确绑定 gauge action、configuration sequence 或公开 archive；需逐条核对引用中的 producer 和数据来源，不从“Wilson fermions”推导 Wilson gauge action，也不把 500 与 220/221 或 80/100 合并。若没有明确 source ID/manifest 和获准 raw package，保留为 action-unresolved metadata lead 并结束该支搜索；F 仍 `GROUND_STATE_FORCE_UNCERTIFIED`，C/F=`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+
+### 2026-12-02 C-lane ratio-of-means 与可分离配对不变性的回归实现
+
+将前述 proposal 落为 [`c_lane_ratio_of_means_regression.py`](c_lane_ratio_of_means_regression.py) 和 [`c_lane_ratio_of_means_regression_20261202_v1/`](c_lane_ratio_of_means_regression_20261202_v1/)。corner 固定为 `(W25,W26,W35,W36)`，两个正 dyadic 样本行先逐角取均值，再作
+`chi=-log(W36)-log(W25)+log(W35)+log(W26)`，精确比值为 `14/11`，`chi=0.24116205681688804`。错误的“逐行算 Creutz 再平均”给 `log(2)/2=0.34657359027997264`，与 primary 差 `-0.1054115334630846`；因此 fixture 能抓住先取 log 再平均的顺序回归。两个 bootstrap rows 分别用同一配置的两个长度-1 block，逐 draw 比值为 `2/1` 与 `1/1`；paired-index SHA-256 写入 JSON。对每角乘正可分离因子 `a_R b_T` 后两 draw 的 ratio 分别仍为 `2/1`、`1/1`；单独将 `W36` 乘 2 的负控使每 draw `Δchi=-log(2)`。
+
+新回归 `3 passed`，合并 F 证书回归共 `8 passed`。C 诊断分母为 planned/valid/failed/abstained=`2/2/0/0`，只代表两个合成 paired rows。text flow：`two exact-dyadic rows -> same paired index rows -> four means -> ratio -> log -> mean-of-log negative control -> a_R b_T invariance -> single-corner negative control`。它验证 estimator wiring、corner order 和配对复用，不校准 MBB coverage、不检验真实 `0.02` 半宽门，也不改变 finite-T Creutz primary。生产 loop bytes、Markov/dependence receipt、coverage calibration 与独立分析误差收据仍缺，C 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-02 F-lane rational PSD dual exclusion checker
+
+将一维 Hausdorff 外包 proposal 落为 [`f_lane_rational_dual_certificate.py`](f_lane_rational_dual_certificate.py) 和 [`f_lane_rational_dual_certificate_20261202_v1/`](f_lane_rational_dual_certificate_20261202_v1/)。reader 只接受整数或有理数字符串，逐项精确检查 `Z_B,Z_C` 对称 PSD；在 moment box 的全部八个顶点上构造
+`<Z_B,B_min> + <Z_C,x A-B>`，对每个顶点精确最大化关于 `x` 的至多二次多项式，包括内部驻点。只有全盒严格最大上界 `<0` 才返回 `CERTIFIED_EXCLUSION`；`>=0` 时保留区域为 `UNRESOLVED_REGION_RETAINED`，错误/非 PSD/非对称/浮点 witness 则 `ABSTAIN`。
+
+合成文本诊断记录四类输入：已知不相容盒最大值 `−3/10` 并可排除；正 ground-node 算例最大 pairing `26/375`，因此未被排除；驻点算例精确最大值 `1/4`；不定矩阵 negative control 被拒。诊断分母 planned/valid/failed/abstained=`4/3/0/1`（这里 valid 是可完成的有理算术场景，两个非负上界仍被留作未决）；测试 `5 passed`，与 C 测试合计 `8 passed`。文字流程：`C4..C7 rational box -> dual PSD -> 8 moment vertices + exact x extrema -> strict negative excludes / else unresolved -> malformed witness abstains`。
+
+这只实现和验证了**证书读取器**，没有 proposer，也没有真实 `C4..C7` 的共同区间、`q` 上界、coverage receipt、Nt16/Nt32 热污染或 F force error budget；不得把 synthetic `CERTIFIED_EXCLUSION` 解释成 production physics exclusion。后续可以给已有数值 SDP proposer 增加有理候选导出，然后让 reader 独立逐盒复核；候选证书不通过时保留整个节点区间并记录 `undecided/budget-stop` denominator。F 仍 `GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+
+### 2026-12-02 C legacy snapshot adapter 同步 v4 resampling declaration
+
+本轮 Wilson 全套首跑发现 `test_legacy_calibration_adapter_reads_one_snapshot_and_derives_current_schema` 失败：legacy adapter 从同一批 loop bytes 重算统计量，但写出的 nested `resampling_protocol` 仍停留在 v2 字段，current reader 已要求 exact-dyadic mean enclosure、ambiguous-mean fail-closed policy 和 planned-draw quantile-completion policy，因此 reader 按合同返回 `ABSTAIN_C_SUMMARY_RESAMPLING`。已将当前 reader 的三项 v4 policy 字段加入 adapter 生成的 summary；定向 `tests/test_wilson_c_lane_legacy_transaction.py` **7 passed**，随后 `python -m pytest -q tests/test_wilson_*.py --tb=short` 全套 **478 passed in 52.84 s**。这保持其 diagnostic-only、不可认证状态，并未改变 production bytes 或分母。

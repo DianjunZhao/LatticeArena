@@ -33,6 +33,7 @@ def test_selected_f2_contrasts_are_bound_to_fail_closed_no_launch_plan():
     assert "core/numerics.py" in plan["source_hashes"]
     assert "bounded_block_risk_markov.py" in plan["source_hashes"]
     assert "paired_cost_accounting.py" in plan["source_hashes"]
+    assert "d06_budget_receipt.py" in plan["source_hashes"]
     assert any("paired_cost_accounting.py" in item for item in plan["text_flow"])
     assert "trainable_w.py" in plan["source_hashes"]
     assert "features.py" in plan["source_hashes"]

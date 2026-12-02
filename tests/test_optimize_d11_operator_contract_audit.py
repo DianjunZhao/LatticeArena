@@ -34,7 +34,7 @@ def test_d11_audit_binds_and_retains_shared_numeric_validation(tmp_path):
 
 def test_d11_refreshed_report_matches_current_sources_and_artifacts():
     repo_root = Path(__file__).resolve().parents[1]
-    report = repo_root / "tasks/optimize_gaussian/d11_operator_contract_audit_20261201_v3"
+    report = repo_root / "tasks/optimize_gaussian/d11_operator_contract_audit_20261202_v1"
     current = audit()
     protocol = json.loads((report / "protocol.json").read_text())
     artifacts = json.loads((report / "artifact_hashes.json").read_text())

@@ -26,11 +26,18 @@ from tasks.optimize_gaussian.evidence_adapter import (
 )
 from tasks.optimize_gaussian.source_reader import (
     SCHEMA as D06_SCORE_SCHEMA,
-    apply_bounded_block_risk_snapshot_gate,
+    apply_bounded_block_risk_snapshot_gate as _raw_apply_d06_snapshot_gate,
 )
 
 
 H = [f"{i:064x}" for i in range(1, 40)]
+D06_RUN_SPEC_SHA256 = H[28]
+
+
+def _apply_d06_snapshot_gate(*args, expected_run_spec_sha256=D06_RUN_SPEC_SHA256, **kwargs):
+    return _raw_apply_d06_snapshot_gate(
+        *args, expected_run_spec_sha256=expected_run_spec_sha256, **kwargs,
+    )
 
 
 def _review(receipt):
@@ -420,10 +427,72 @@ def _d06_snapshot_bundle(tmp_path, *, release_signal=True, receipt_gamma=1.0,
         "block_chain_receipt": json.dumps(block_chain_receipt, sort_keys=True).encode(),
         "gamma_ps_receipt": json.dumps(gamma_receipt, sort_keys=True).encode(),
         "initial_law_tv_receipt": json.dumps(tv_receipt, sort_keys=True).encode(),
-        "budget_receipt": b"synthetic shared budget receipt",
         "review_receipt": b"synthetic independent-review declaration",
         "authorization_receipt": b"synthetic authorization declaration",
     }
+
+    def budget_arm(route, *, objective_calls, gradient_calls, finite_difference=0,
+                   run_status="success"):
+        start_id = f"{route}-start-0"
+        run_id = f"{route}-run-0"
+        events = []
+        for index in range(objective_calls + gradient_calls):
+            is_objective = index < objective_calls
+            origin = (
+                "finite_difference_probe"
+                if is_objective and index < finite_difference
+                else "solver_callback" if is_objective
+                else "analytic_gradient"
+            )
+            phase = (
+                "training" if index < 8 else
+                "solve" if index < objective_calls + gradient_calls - 2 else
+                "failure_recovery" if run_status == "failed" and index >= objective_calls + gradient_calls - 2 else
+                "selection"
+            )
+            events.append({
+                "sequence": index,
+                "event_id": f"{run_id}-call-{index:03d}",
+                "run_id": run_id,
+                "start_id": start_id,
+                "phase": phase,
+                "call_kind": "objective" if is_objective else "gradient",
+                "origin": origin,
+            })
+        return {
+            "run_id": run_id,
+            "start_ids": [start_id],
+            "run_status": run_status,
+            "events": events,
+            "native_counts": {
+                "objective": objective_calls,
+                "gradient": gradient_calls,
+            },
+        }
+
+    budget_receipt = {
+        "schema": "optimize-d06-call-budget-receipt-v1",
+        "scope": "one_paired_D06_RunSpec_per_arm",
+        "run_spec_sha256": D06_RUN_SPEC_SHA256,
+        "review_receipt_sha256": hashlib.sha256(shared_payloads["review_receipt"]).hexdigest(),
+        "call_cap_per_arm": 160,
+        "arms": {
+            "same_budget_slsqp": budget_arm(
+                "same_budget_slsqp", objective_calls=100, gradient_calls=60,
+                finite_difference=4, run_status="failed",
+            ),
+            "degree4_chebyshev": budget_arm(
+                "degree4_chebyshev", objective_calls=0, gradient_calls=0,
+            ),
+            "trainable_w": budget_arm(
+                "trainable_w", objective_calls=130, gradient_calls=30,
+                finite_difference=5,
+            ),
+        },
+    }
+    shared_payloads["budget_receipt"] = json.dumps(
+        budget_receipt, sort_keys=True, separators=(",", ":"), allow_nan=False,
+    ).encode()
     score_maps = {route: _d06_score_map_bytes(route) for route in _D06_ROUTES}
     numerical_error_payload = None
     if decision_mode == "iut":
@@ -1053,7 +1122,7 @@ def test_bounded_d06_bundle_uses_the_captured_source_snapshots_atomically(tmp_pa
 def test_d06_snapshot_reader_reconciles_arrays_receipt_and_atomic_byte_gate(tmp_path):
     envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(tmp_path)
     state = _upstream_ready()
-    result = apply_bounded_block_risk_snapshot_gate(
+    result = _apply_d06_snapshot_gate(
         state, envelopes, receipt,
         required_source_hashes_by_envelope=routes,
         source_snapshots_by_envelope=snapshots,
@@ -1078,17 +1147,86 @@ def test_d06_snapshot_reader_reconciles_arrays_receipt_and_atomic_byte_gate(tmp_
         "unit": "D06_markov_receipt", "planned": 3, "valid": 3,
         "failed": 0, "abstained": 0,
     }
+    assert result["budget_receipt_summary"]["status"] == "CALL_BUDGET_PASS"
+    assert result["budget_receipt_summary"]["denominators"] == {
+        "unit": "D06_optimizer_arm_run", "planned": 3,
+        "valid": 3, "failed": 0, "abstained": 0,
+    }
+    assert result["budget_receipt_summary"]["arms"]["same_budget_slsqp"]["run_status"] == "failed"
     assert result["reader_summary"]["trainable_w"]["gamma_ps_lower_assumed"] == 1.0
     assert result["reader_summary"]["trainable_w"]["trainable_w_lower_bound"] > 0.0
     assert all(value > 0.0 for value in result["reader_summary"]["trainable_w"]["comparison_lower_bounds"].values())
     assert result["physical_score"] is None and result["certified"] is False
 
 
+def _rewrite_d06_budget_receipt(tmp_path, envelopes, routes, snapshots, payload):
+    digest = hashlib.sha256(payload).hexdigest()
+    for route in _D06_ROUTES:
+        root = tmp_path / route
+        (root / "budget_receipt.bin").write_bytes(payload)
+        routes[route]["budget_receipt"] = digest
+        envelopes[route]["source_hashes"] = routes[route]
+        paths = {
+            name: f"{name}.npz" if name == "score_matrix"
+            else f"{name}.json" if name == "score_map"
+            else f"{name}.bin"
+            for name in routes[route]
+        }
+        snapshots[route] = capture_source_snapshot(root, routes[route], paths)
+
+
+def test_d06_snapshot_gate_abstains_when_one_arm_exceeds_call_cap(tmp_path):
+    envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(tmp_path)
+    source = tmp_path / _D06_ROUTES[0] / "budget_receipt.bin"
+    budget = json.loads(source.read_bytes())
+    arm = budget["arms"]["trainable_w"]
+    event = dict(arm["events"][-1])
+    event.update({
+        "sequence": len(arm["events"]),
+        "event_id": f"{arm['run_id']}-over-cap",
+        "call_kind": "objective",
+        "origin": "finite_difference_probe",
+    })
+    arm["events"].append(event)
+    arm["native_counts"]["objective"] += 1
+    payload = json.dumps(budget, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    _rewrite_d06_budget_receipt(tmp_path, envelopes, routes, snapshots, payload)
+
+    state = _upstream_ready()
+    result = _apply_d06_snapshot_gate(
+        state, envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+    )
+
+    assert result["status"] == "ABSTAIN_OPTIMIZE_D06_SNAPSHOT_READER"
+    assert state.status["statistical"] == "abstained"
+    assert result["budget_receipt_summary"]["status"] == "ABSTAIN_CALL_BUDGET_EXCEEDED"
+    assert result["budget_receipt_summary"]["arms"]["trainable_w"]["total_calls"] == 161
+    assert result["budget_receipt_summary"]["denominators"]["failed"] == 1
+    assert result["physical_score"] is None
+
+
+def test_d06_snapshot_gate_requires_external_expected_runspec_hash(tmp_path):
+    envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(tmp_path)
+    state = _upstream_ready()
+
+    result = _raw_apply_d06_snapshot_gate(
+        state, envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+    )
+
+    assert result["status"] == "ABSTAIN_OPTIMIZE_D06_SNAPSHOT_READER"
+    assert state.status["statistical"] == "abstained"
+    assert any("expected frozen RunSpec SHA-256" in reason for reason in result["reasons"])
+
+
 def test_d06_iut_snapshot_gate_is_separate_and_binds_numerical_error_receipt(tmp_path):
     envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(
         tmp_path, decision_mode="iut",
     )
-    result = apply_bounded_block_risk_snapshot_gate(
+    result = _apply_d06_snapshot_gate(
         _upstream_ready(), envelopes, receipt,
         required_source_hashes_by_envelope=routes,
         source_snapshots_by_envelope=snapshots,
@@ -1114,7 +1252,7 @@ def test_d06_iut_snapshot_gate_is_separate_and_binds_numerical_error_receipt(tmp
     high_envelopes, high_receipt, high_routes, high_snapshots = _d06_snapshot_bundle(
         high_root, decision_mode="iut", epsilon_num=0.2,
     )
-    high_error = apply_bounded_block_risk_snapshot_gate(
+    high_error = _apply_d06_snapshot_gate(
         _upstream_ready(), high_envelopes, high_receipt,
         required_source_hashes_by_envelope=high_routes,
         source_snapshots_by_envelope=high_snapshots,
@@ -1130,7 +1268,7 @@ def test_d06_iut_snapshot_gate_is_separate_and_binds_numerical_error_receipt(tmp
         bad_root, decision_mode="iut", matrix_hash_override="f" * 64,
     )
     failed_state = _upstream_ready()
-    rejected = apply_bounded_block_risk_snapshot_gate(
+    rejected = _apply_d06_snapshot_gate(
         failed_state, bad_envelopes, bad_receipt,
         required_source_hashes_by_envelope=bad_routes,
         source_snapshots_by_envelope=bad_snapshots,
@@ -1156,7 +1294,7 @@ def test_d06_iut_snapshot_gate_abstains_when_numerical_receipt_is_missing(tmp_pa
         tmp_path / route, routes[route], paths,
     )
     state = _upstream_ready()
-    result = apply_bounded_block_risk_snapshot_gate(
+    result = _apply_d06_snapshot_gate(
         state, envelopes, receipt,
         required_source_hashes_by_envelope=routes,
         source_snapshots_by_envelope=snapshots,
@@ -1174,7 +1312,7 @@ def test_d06_snapshot_reader_abstains_when_receipt_denominator_disagrees(tmp_pat
     receipt["denominators"]["paired_macroblocks"]["planned"] = 11
     receipt["denominators"]["paired_macroblocks"]["valid"] = 11
     state = _upstream_ready()
-    result = apply_bounded_block_risk_snapshot_gate(
+    result = _apply_d06_snapshot_gate(
         state, envelopes, receipt,
         required_source_hashes_by_envelope=routes,
         source_snapshots_by_envelope=snapshots,
@@ -1190,7 +1328,7 @@ def test_d06_snapshot_reader_abstains_when_observed_effect_thresholds_fail(tmp_p
         tmp_path, release_signal=False,
     )
     state = _upstream_ready()
-    result = apply_bounded_block_risk_snapshot_gate(
+    result = _apply_d06_snapshot_gate(
         state, envelopes, receipt,
         required_source_hashes_by_envelope=routes,
         source_snapshots_by_envelope=snapshots,
@@ -1206,7 +1344,7 @@ def test_d06_f0_box_iut_snapshot_gate_binds_reference_model_and_uniform_error(tm
         tmp_path, decision_mode="f0_box_iut",
     )
     state = _upstream_ready()
-    result = apply_bounded_block_risk_snapshot_gate(
+    result = _apply_d06_snapshot_gate(
         state, envelopes, receipt,
         required_source_hashes_by_envelope=routes,
         source_snapshots_by_envelope=snapshots,
@@ -1249,7 +1387,7 @@ def test_d06_f0_box_iut_abstains_on_unfunded_coverage_or_shared_chain_claim(tmp_
     envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(
         bad_coverage_root, decision_mode="f0_box_iut", f0_alpha_miss=0.02,
     )
-    bad_coverage = apply_bounded_block_risk_snapshot_gate(
+    bad_coverage = _apply_d06_snapshot_gate(
         _upstream_ready(), envelopes, receipt,
         required_source_hashes_by_envelope=routes,
         source_snapshots_by_envelope=snapshots,
@@ -1263,7 +1401,7 @@ def test_d06_f0_box_iut_abstains_on_unfunded_coverage_or_shared_chain_claim(tmp_
     envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(
         same_chain_root, decision_mode="f0_box_iut", independent_reference=False,
     )
-    same_chain = apply_bounded_block_risk_snapshot_gate(
+    same_chain = _apply_d06_snapshot_gate(
         _upstream_ready(), envelopes, receipt,
         required_source_hashes_by_envelope=routes,
         source_snapshots_by_envelope=snapshots,
@@ -1280,7 +1418,7 @@ def test_d06_f0_box_iut_abstains_if_uniform_error_or_effect_gate_fails(tmp_path)
         wrong_scope_root, decision_mode="f0_box_iut",
         uniform_error_scope="each_arm_each_paired_macroblock_score_at_f0_hat_only",
     )
-    wrong_scope = apply_bounded_block_risk_snapshot_gate(
+    wrong_scope = _apply_d06_snapshot_gate(
         _upstream_ready(), envelopes, receipt,
         required_source_hashes_by_envelope=routes,
         source_snapshots_by_envelope=snapshots,
@@ -1294,7 +1432,7 @@ def test_d06_f0_box_iut_abstains_if_uniform_error_or_effect_gate_fails(tmp_path)
     envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(
         no_effect_root, decision_mode="f0_box_iut", release_signal=False,
     )
-    no_effect = apply_bounded_block_risk_snapshot_gate(
+    no_effect = _apply_d06_snapshot_gate(
         _upstream_ready(), envelopes, receipt,
         required_source_hashes_by_envelope=routes,
         source_snapshots_by_envelope=snapshots,
@@ -1308,7 +1446,7 @@ def test_d06_f0_box_iut_abstains_if_uniform_error_or_effect_gate_fails(tmp_path)
     envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(
         high_error_root, decision_mode="f0_box_iut", epsilon_num=0.2,
     )
-    high_error = apply_bounded_block_risk_snapshot_gate(
+    high_error = _apply_d06_snapshot_gate(
         _upstream_ready(), envelopes, receipt,
         required_source_hashes_by_envelope=routes,
         source_snapshots_by_envelope=snapshots,
@@ -1325,7 +1463,7 @@ def test_d06_f0_box_iut_binds_upstream_d04_validation_hash(tmp_path):
     )
     state = _upstream_ready()
     state.evidence_hash["reference"] = "f" * 64
-    result = apply_bounded_block_risk_snapshot_gate(
+    result = _apply_d06_snapshot_gate(
         state, envelopes, receipt,
         required_source_hashes_by_envelope=routes,
         source_snapshots_by_envelope=snapshots,
@@ -1339,7 +1477,7 @@ def test_d06_snapshot_reader_rejects_route_specific_markov_inputs(tmp_path):
     envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(tmp_path)
     envelopes["degree4_chebyshev"]["dependence"]["gamma_ps_lower"] = 0.5
     state = _upstream_ready()
-    result = apply_bounded_block_risk_snapshot_gate(
+    result = _apply_d06_snapshot_gate(
         state, envelopes, receipt,
         required_source_hashes_by_envelope=routes,
         source_snapshots_by_envelope=snapshots,
@@ -1354,7 +1492,7 @@ def test_d06_snapshot_reader_reconciles_gamma_receipt_bytes_with_envelope(tmp_pa
         tmp_path, receipt_gamma=0.5,
     )
     state = _upstream_ready()
-    result = apply_bounded_block_risk_snapshot_gate(
+    result = _apply_d06_snapshot_gate(
         state, envelopes, receipt,
         required_source_hashes_by_envelope=routes,
         source_snapshots_by_envelope=snapshots,
