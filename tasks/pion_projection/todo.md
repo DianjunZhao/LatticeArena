@@ -1767,3 +1767,19 @@ reader 要求运行 ID 唯一、每个 run 的每个计划块都有显式记录�
 本节关闭的是**在给定 binary64 数据、支持端点、gap 与 TV 假设下的计算舍入边界**。它不验证函数确实由同一个平稳 anchor chain 产生、不证明 `gamma_ps`/path-TV/feature support，也不证明实际 coverage；因此该 reducer 与诊断继续 `certified=false`、`physical_score=null`。
 
 **下一执行者边界：**(1) 先为四矩桥所需的 `u=C_fold(4)`、`v=[C_fold(3)+C_fold(5)]/2` 及其比值确定全计划非数据依赖有限支持。可研究有限格点/Dirac 算符范数与统一最小奇异值能否给出解析界；若无 uniform inverse bound，则研究预先定义的截断加失败编码，或独立 tail receipt，禁止用观测样本极值收窄支持。(2) 冻结单一 `alpha_A=.01` 账本：若支持/tail、谱项 `S`、目标 map 项 `D_map` 使用随机收据，各自预留 `alpha_support, alpha_S, alpha_D`，连同 vector-box 覆盖概率预算的总和不得超过 `.01`；当前 reducer 传入的 `alpha_anchor` 不能既完整给 mean box 又重复用于这些收据。(3) 为获准的 open anchor snapshot 做 source-bound adapter：绑定有序全计划 state IDs、原始 correlator hashes、map/protocol/support contract；输出 planned/valid/failed/abstained 全分母，任何缺项整体 abstain。(4) 将 score 与 anchor 的 pseudo-gap/初态 TV 或独立完整-run 证明、正谱/overlap `S`、同一 $m_*$ 的 `D_map`、四矩联合区间与 `C_U/R≤.01` 放入同一 coverage/依赖图。上述任一项没有来源或联合错误率账本，就保留当前 `NOT_READY/UNCERTIFIED`，sealed inputs 继续关闭。
+
+### 2026-12-03 Anchor t=4 比值支持：正谱与周期性不能推出冻结区间
+
+为解决上一节的全计划 support 依赖，先检查冻结 map `m_eff=acosh(r_4)` 的支持能否只由 `T=16` 和正谱形式推导。对任意正振幅的单态周期相关函数
+
+```text
+C_f(t) = A [exp(-E t) + exp(-E (16-t))],  A>0, E>=0
+```
+
+有精确递推 `C_f(t-1)+C_f(t+1)=2 cosh(E) C_f(t)`，因此 `r_4=[C_f(3)+C_f(5)]/[2 C_f(4)]=cosh(E)`、`m_eff=E`。`E=0` 给 `r=1 < cosh(0.1)=1.005004...`；`E=4` 给 `r=27.3082 > cosh(3)=10.06766...`；$E$ 可继续增大，$r$ 无有限上界。故周期性、正振幅和正转移谱结构本身既不能推出下界 `m_eff>=0.1`，也不能推出上界 `m_eff<=3`。这是对“仅凭 positivity/T 可得该支持”的数学反例，不是关于真实 Wilson ensemble 能量谱的实测主张。
+
+图文产物 [`anchor_support_theory_20261203_v2/`](anchor_support_theory_20261203_v2/) 给出 `r_4=cosh(E)` 曲线、冻结 `[0.1,3]` 的有效区域、两个越界反例及 source/artifact hashes。脚本 [`anchor_support_theory_diagnostic.py`](anchor_support_theory_diagnostic.py) 的回归 **12 passed**，逐项检查周期相关函数恒等式、低/高端越界、输入失败和报告哈希；全 Pion 专项 `python -m pytest -q tests/test_pion_*.py --tb=short` **422 passed in 7.87 s**，`py_compile` 和 `git diff --check` 通过。方法分母 `5/5/0/0` 只计图上五个解析能量点；物理 evidence 仍 `1/0/0/1`，没有读取 correlators、links、sealed split 或支持收据。
+
+**本轮自选的 v1 接受规则：**继续把 `[0.1,3]` 当作锁定的 analysis domain，不称作由 `kappa=.14`、几何或观测样本推导出的全局支持；保留 `anchor_scalar_reader.py` 的 no-clipping、out-of-range 整体 abstain 语义。四矩路线的 source-bound receipt 必须用一个确定性、非数据自适应证明覆盖**所有计划 state** 的 `u=C_fold(4)>0`、`v=[C_fold(3)+C_fold(5)]/2>0`、`r=v/u∈[cosh(0.1),cosh(3)]` 及 `$r^2$` 外包；任何计划行无效或越界都整体弃权并保留计划分母，不能删异常 state 后再估支持。`alpha_A=.01` 全额用于 mean-box 的随机覆盖；`r` 支持、spectral-bias `S`、target-alignment `D_map` 在本合同版本只接受确定性全域界。若只能通过统计收据给出其中任一项，必须先创建版本化 alpha ledger 并重新做 simultaneous coverage 预算，不能复用同一个 `.01`。缺确定性支持证明时当前实现正确返回 `ABSTAIN_SUPPORT_RECEIPT`，Pion 维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+文字流程：`T=16 positive single-state counterexample -> frozen r interval not implied -> retain protocol domain, never sample-clip -> prove deterministic full-plan support + S/D_map or ABSTAIN -> preserve planned denominator and alpha_A ledger`。

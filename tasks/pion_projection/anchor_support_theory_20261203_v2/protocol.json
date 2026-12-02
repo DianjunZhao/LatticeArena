@@ -1,0 +1,24 @@
+{
+  "energies_for_identity_check": [
+    0.0,
+    0.1,
+    3.0,
+    4.0,
+    6.0
+  ],
+  "mass_support": [
+    0.1,
+    3.0
+  ],
+  "physical_input": false,
+  "schema": "pion-anchor-support-theory-protocol-v1",
+  "source_paths": [
+    "tasks/pion_projection/anchor_support_theory_diagnostic.py",
+    "tasks/pion_projection/anchor_scalar_reader.py",
+    "tasks/pion_projection/anchor_nonlinear_bridge.py",
+    "tasks/pion_projection/bounded_block_risk_contract_v1.json",
+    "tasks/pion_projection/bounded_block_risk_contract_v1.md",
+    "tests/test_pion_anchor_support_theory.py"
+  ],
+  "temporal_extent": 16
+}

@@ -1,0 +1,8 @@
+{
+  "tasks/pion_projection/anchor_nonlinear_bridge.py": "f74f8989ed294b360030a778e346d7e8cecd381716c762b36eec94fca8cff4b2",
+  "tasks/pion_projection/anchor_scalar_reader.py": "feb5a93f059c8a270c229c843addbfe4ce5dff82077ab8dd6c5c742c98130e57",
+  "tasks/pion_projection/anchor_support_theory_diagnostic.py": "3d252cd7b8f5e294aa0b340bc5765efcb50aa8500649421942e68f1eb91fdac4",
+  "tasks/pion_projection/bounded_block_risk_contract_v1.json": "7394380e264690e6166294e68112dbbf118ec46423e35c16d2fe984ef7bf77f8",
+  "tasks/pion_projection/bounded_block_risk_contract_v1.md": "5d18c072cafd5e32299a0f789d49a1a27aa07039fce189d89df034f40e285f47",
+  "tests/test_pion_anchor_support_theory.py": "e225e609f46fa0a5d57d3618002cca3b1f6c43c2c7d80cdbd69cb74684a5bc3a"
+}

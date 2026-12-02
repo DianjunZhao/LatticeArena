@@ -1,0 +1,89 @@
+{
+  "certified": false,
+  "classification": "ANALYTIC_COUNTEREXAMPLE_AND_SYNTHETIC_CURVE_ONLY",
+  "denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 5,
+    "valid": 5
+  },
+  "formula": "C_f(t)=A*(exp(-E*t)+exp(-E*(16-t))); r_4=(C_f(3)+C_f(5))/(2*C_f(4))=cosh(E)",
+  "frozen_map_mass_support": [
+    0.1,
+    3.0
+  ],
+  "frozen_map_ratio_support": [
+    1.0050041680558035,
+    10.067661995777765
+  ],
+  "inference": "single-state positive periodic correlators satisfy the transfer positivity premise; E=0 falls below the selected lower bound and E>3 exceeds the selected upper bound, so positivity and temporal periodicity alone imply no finite support [0.1,3]",
+  "limitations": [
+    "this is a mathematical positive-transfer counterexample, not a measured Wilson spectrum",
+    "the plot does not establish that the actual S16T16 ensemble has any listed energy",
+    "no correlators, gauge fields, sealed split, GPU, QUDA, or external support receipt were read",
+    "the current [0.1,3] domain remains frozen by protocol but is not physically authenticated"
+  ],
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "point_checks": [
+    {
+      "cosh_energy": 1.0,
+      "effective_mass": 0.0,
+      "inside_frozen_mass_support": false,
+      "ratio_from_periodic_correlator": 1.0,
+      "single_state_energy": 0.0
+    },
+    {
+      "cosh_energy": 1.0050041680558035,
+      "effective_mass": 0.10000000000000127,
+      "inside_frozen_mass_support": true,
+      "ratio_from_periodic_correlator": 1.0050041680558037,
+      "single_state_energy": 0.1
+    },
+    {
+      "cosh_energy": 10.067661995777765,
+      "effective_mass": 3.0,
+      "inside_frozen_mass_support": true,
+      "ratio_from_periodic_correlator": 10.067661995777767,
+      "single_state_energy": 3.0
+    },
+    {
+      "cosh_energy": 27.308232836016487,
+      "effective_mass": 4.0,
+      "inside_frozen_mass_support": false,
+      "ratio_from_periodic_correlator": 27.308232836016483,
+      "single_state_energy": 4.0
+    },
+    {
+      "cosh_energy": 201.7156361224559,
+      "effective_mass": 6.0,
+      "inside_frozen_mass_support": false,
+      "ratio_from_periodic_correlator": 201.7156361224559,
+      "single_state_energy": 6.0
+    }
+  ],
+  "schema": "pion-anchor-support-theory-diagnostic-v1",
+  "selected_policy": {
+    "additional_spectral_and_alignment_bounds": "must be deterministic; stochastic bounds require a versioned alpha allocation",
+    "alpha_A": 0.01,
+    "clip_out_of_support_states": false,
+    "observed_extrema_may_define_support": false,
+    "out_of_support_or_invalid_planned_state": "ABSTAIN_WITH_PLANNED_DENOMINATOR_RETAINED",
+    "support_is_derived_from_kappa_or_geometry": false,
+    "support_receipt": "deterministic, full-plan, source-bound proof required"
+  },
+  "source_paths": [
+    "tasks/pion_projection/anchor_support_theory_diagnostic.py",
+    "tasks/pion_projection/anchor_scalar_reader.py",
+    "tasks/pion_projection/anchor_nonlinear_bridge.py",
+    "tasks/pion_projection/bounded_block_risk_contract_v1.json",
+    "tasks/pion_projection/bounded_block_risk_contract_v1.md",
+    "tests/test_pion_anchor_support_theory.py"
+  ],
+  "text_flow": "positive periodic single-state C_f(t) -> exact r_4=cosh(E) -> compare E=0 and E>3 to frozen [0.1,3] map domain -> support is a chosen analysis domain, not a consequence of positivity/T=16 -> require deterministic full-plan support receipt or abstain"
+}
