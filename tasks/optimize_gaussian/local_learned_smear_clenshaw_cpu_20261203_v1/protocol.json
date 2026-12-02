@@ -1,0 +1,30 @@
+{
+  "controls": "fixed sigmoid fields from the existing synthetic diagnostic",
+  "degrees": [
+    1,
+    2,
+    4,
+    8,
+    16,
+    32,
+    64
+  ],
+  "grid": [
+    2,
+    2,
+    2
+  ],
+  "independent_physical_confirmation": false,
+  "runtime_rounding_receipt": false,
+  "schema": "optimize-local-learned-smear-clenshaw-protocol-v1",
+  "source_paths": [
+    "tasks/optimize_gaussian/local_learned_smear_clenshaw.py",
+    "tasks/optimize_gaussian/local_learned_smear_clenshaw_diagnostic.py",
+    "tasks/optimize_gaussian/local_learned_smear_matrix_free.py",
+    "tasks/optimize_gaussian/local_learned_smear.py",
+    "tasks/optimize_gaussian/local_learned_smear_diagnostic.py",
+    "tasks/optimize_gaussian/features.py",
+    "tasks/optimize_gaussian/kernels.py",
+    "tests/test_optimize_local_learned_smear_clenshaw.py"
+  ]
+}

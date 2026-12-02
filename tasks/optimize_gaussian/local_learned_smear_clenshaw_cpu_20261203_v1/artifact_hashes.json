@@ -1,0 +1,10 @@
+{
+  "artifacts": {
+    "README.md": "fd8a53c75487ef97861ae9a6e333da33673f7646aea4b0a72ab7dd7949df705a",
+    "clenshaw_error_cost.png": "f51b0700ed59f257ac24fb17541e3f509d2879b1f42cf1e4568610633ac57e60",
+    "degree_summary.csv": "fe27f7f986613775522c0a7dab16a72573977188da83e58316b5f7efd7f1f5e2",
+    "protocol.json": "8337473edbe19c8b0f9c6adf292dc46155c673e4af08c6d76c04c33ae8643d74",
+    "source_hashes.json": "7f84e88fc423e574195c865d3f63dd99095b58a950301d644e1e320a8b21c436",
+    "summary.json": "b36f20821955e6dacdba70d6752329ec23dcdaa655f6026b9ec4e1e160992a88"
+  }
+}

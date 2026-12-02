@@ -1,0 +1,201 @@
+{
+  "certified": false,
+  "classification": "SYNTHETIC_CPU_EVALUATOR_MECHANISM_ONLY",
+  "cost_model": "d B_i actions per square-root vector; four Y actions per B_i; ten square-root actions per P vector; O(d) Y applications",
+  "degrees": [
+    {
+      "action_count_ratio_de_casteljau_over_clenshaw": 1.0,
+      "chebyshev_coefficient_l1": 1.0,
+      "clenshaw_eigenvalue_range_observed": [
+        0.1110662713692189,
+        0.29958423626496744
+      ],
+      "clenshaw_vs_de_casteljau_error": 5.881565388849997e-17,
+      "coefficient_rounding_l1_upper": 0.0,
+      "degree": 1,
+      "dense_multi_rhs_clenshaw_seconds": 0.0002781245857477188,
+      "dense_multi_rhs_de_casteljau_seconds": 0.00024870969355106354,
+      "root_sup_error_upper_exact_polynomial": 0.7071067811865476,
+      "runtime_rounding_certified": false,
+      "smear_error_clenshaw_vs_dense_sqrt": 0.4306069382174249,
+      "smear_error_de_casteljau_vs_dense_sqrt": 0.4306069382174248,
+      "smear_error_upper_exact_polynomial": 9.571067811865476,
+      "y_operator_applications_clenshaw": 40,
+      "y_operator_applications_clenshaw_expected": 40,
+      "y_operator_applications_de_casteljau": 40,
+      "y_operator_applications_de_casteljau_expected": 40
+    },
+    {
+      "action_count_ratio_de_casteljau_over_clenshaw": 1.5,
+      "chebyshev_coefficient_l1": 1.1035533905932737,
+      "clenshaw_eigenvalue_range_observed": [
+        0.18567400553567273,
+        0.4579363801029689
+      ],
+      "clenshaw_vs_de_casteljau_error": 1.7786566169666255e-16,
+      "coefficient_rounding_l1_upper": 1.7465129958758665e-17,
+      "degree": 2,
+      "dense_multi_rhs_clenshaw_seconds": 0.0004819575697183609,
+      "dense_multi_rhs_de_casteljau_seconds": 0.0006177499890327454,
+      "root_sup_error_upper_exact_polynomial": 0.5000000000000001,
+      "runtime_rounding_certified": false,
+      "smear_error_clenshaw_vs_dense_sqrt": 0.3018492270840692,
+      "smear_error_de_casteljau_vs_dense_sqrt": 0.3018492270840693,
+      "smear_error_upper_exact_polynomial": 6.250000000000001,
+      "y_operator_applications_clenshaw": 80,
+      "y_operator_applications_clenshaw_expected": 80,
+      "y_operator_applications_de_casteljau": 120,
+      "y_operator_applications_de_casteljau_expected": 120
+    },
+    {
+      "action_count_ratio_de_casteljau_over_clenshaw": 2.5,
+      "chebyshev_coefficient_l1": 1.1726317208913535,
+      "clenshaw_eigenvalue_range_observed": [
+        0.2733451756294859,
+        0.5961746848916695
+      ],
+      "clenshaw_vs_de_casteljau_error": 2.496875089713743e-16,
+      "coefficient_rounding_l1_upper": 7.077840304529784e-17,
+      "degree": 4,
+      "dense_multi_rhs_clenshaw_seconds": 0.0008169170469045639,
+      "dense_multi_rhs_de_casteljau_seconds": 0.0016098348423838615,
+      "root_sup_error_upper_exact_polynomial": 0.35355339059327384,
+      "runtime_rounding_certified": false,
+      "smear_error_clenshaw_vs_dense_sqrt": 0.1909802351644641,
+      "smear_error_de_casteljau_vs_dense_sqrt": 0.19098023516446394,
+      "smear_error_upper_exact_polynomial": 4.160533905932739,
+      "y_operator_applications_clenshaw": 160,
+      "y_operator_applications_clenshaw_expected": 160,
+      "y_operator_applications_de_casteljau": 400,
+      "y_operator_applications_de_casteljau_expected": 400
+    },
+    {
+      "action_count_ratio_de_casteljau_over_clenshaw": 4.5,
+      "chebyshev_coefficient_l1": 1.2154043439590543,
+      "clenshaw_eigenvalue_range_observed": [
+        0.3446151580068607,
+        0.6691311452248504
+      ],
+      "clenshaw_vs_de_casteljau_error": 2.1886742419875855e-16,
+      "coefficient_rounding_l1_upper": 6.293744488666597e-17,
+      "degree": 8,
+      "dense_multi_rhs_clenshaw_seconds": 0.0015396671369671822,
+      "dense_multi_rhs_de_casteljau_seconds": 0.005579874850809574,
+      "root_sup_error_upper_exact_polynomial": 0.2500000000000001,
+      "runtime_rounding_certified": false,
+      "smear_error_clenshaw_vs_dense_sqrt": 0.10356343701049943,
+      "smear_error_de_casteljau_vs_dense_sqrt": 0.10356343701049953,
+      "smear_error_upper_exact_polynomial": 2.812500000000001,
+      "y_operator_applications_clenshaw": 320,
+      "y_operator_applications_clenshaw_expected": 320,
+      "y_operator_applications_de_casteljau": 1440,
+      "y_operator_applications_de_casteljau_expected": 1440
+    },
+    {
+      "action_count_ratio_de_casteljau_over_clenshaw": 8.5,
+      "chebyshev_coefficient_l1": 1.2406808984954567,
+      "clenshaw_eigenvalue_range_observed": [
+        0.3821582334096154,
+        0.697697828290008
+      ],
+      "clenshaw_vs_de_casteljau_error": 1.9460270751318488e-16,
+      "coefficient_rounding_l1_upper": 3.5795648969726776e-17,
+      "degree": 16,
+      "dense_multi_rhs_clenshaw_seconds": 0.003332125023007393,
+      "dense_multi_rhs_de_casteljau_seconds": 0.02112587448209524,
+      "root_sup_error_upper_exact_polynomial": 0.17677669529663692,
+      "runtime_rounding_certified": false,
+      "smear_error_clenshaw_vs_dense_sqrt": 0.05109304716062813,
+      "smear_error_de_casteljau_vs_dense_sqrt": 0.051093047160628166,
+      "smear_error_upper_exact_polynomial": 1.9240169529663693,
+      "y_operator_applications_clenshaw": 640,
+      "y_operator_applications_clenshaw_expected": 640,
+      "y_operator_applications_de_casteljau": 5440,
+      "y_operator_applications_de_casteljau_expected": 5440
+    },
+    {
+      "action_count_ratio_de_casteljau_over_clenshaw": 16.5,
+      "chebyshev_coefficient_l1": 1.255179594507222,
+      "clenshaw_eigenvalue_range_observed": [
+        0.3926855768352448,
+        0.7109691814607855
+      ],
+      "clenshaw_vs_de_casteljau_error": 2.3660553973741683e-16,
+      "coefficient_rounding_l1_upper": 3.121233591264023e-17,
+      "degree": 32,
+      "dense_multi_rhs_clenshaw_seconds": 0.005776500329375267,
+      "dense_multi_rhs_de_casteljau_seconds": 0.08278733305633068,
+      "root_sup_error_upper_exact_polynomial": 0.12500000000000006,
+      "runtime_rounding_certified": false,
+      "smear_error_clenshaw_vs_dense_sqrt": 0.024184919086998175,
+      "smear_error_de_casteljau_vs_dense_sqrt": 0.02418491908699822,
+      "smear_error_upper_exact_polynomial": 1.3281250000000004,
+      "y_operator_applications_clenshaw": 1280,
+      "y_operator_applications_clenshaw_expected": 1280,
+      "y_operator_applications_de_casteljau": 21120,
+      "y_operator_applications_de_casteljau_expected": 21120
+    },
+    {
+      "action_count_ratio_de_casteljau_over_clenshaw": 32.5,
+      "chebyshev_coefficient_l1": 1.263331368706077,
+      "clenshaw_eigenvalue_range_observed": [
+        0.3987237263392417,
+        0.7181270755553844
+      ],
+      "clenshaw_vs_de_casteljau_error": 2.6618817541780526e-16,
+      "coefficient_rounding_l1_upper": 5.371600443164614e-17,
+      "degree": 64,
+      "dense_multi_rhs_clenshaw_seconds": 0.01149283442646265,
+      "dense_multi_rhs_de_casteljau_seconds": 0.30785420909523964,
+      "root_sup_error_upper_exact_polynomial": 0.0883883476483185,
+      "runtime_rounding_certified": false,
+      "smear_error_clenshaw_vs_dense_sqrt": 0.011615860115273574,
+      "smear_error_de_casteljau_vs_dense_sqrt": 0.011615860115273654,
+      "smear_error_upper_exact_polynomial": 0.922945976483185,
+      "y_operator_applications_clenshaw": 2560,
+      "y_operator_applications_clenshaw_expected": 2560,
+      "y_operator_applications_de_casteljau": 83200,
+      "y_operator_applications_de_casteljau_expected": 83200
+    }
+  ],
+  "denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 7,
+    "valid": 7
+  },
+  "gauge_group": "synthetic SU(3) links",
+  "grid": [
+    2,
+    2,
+    2
+  ],
+  "limitations": [
+    "the links and site controls are synthetic, with no learned fit or held-out objective",
+    "the exact rational Bernstein polynomial preserves the under-approximation contract",
+    "binary64 Clenshaw coefficient conversion is bounded, but recurrence and Y-action rounding are not enclosed",
+    "observed positivity/contraction on one toy does not prove runtime positivity for all inputs",
+    "dense multi-RHS CPU timings are not production GPU/stencil benchmarks",
+    "no same-budget SLSQP comparison or D06 risk/cost receipt was produced"
+  ],
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "polynomial": "Bernstein lower controls floor(1e24*sqrt(k/d))/1e24; exact rational power-to-Chebyshev conversion; binary64 Clenshaw recurrence",
+  "schema": "optimize-local-learned-smear-clenshaw-diagnostic-v1",
+  "source_paths": [
+    "tasks/optimize_gaussian/local_learned_smear_clenshaw.py",
+    "tasks/optimize_gaussian/local_learned_smear_clenshaw_diagnostic.py",
+    "tasks/optimize_gaussian/local_learned_smear_matrix_free.py",
+    "tasks/optimize_gaussian/local_learned_smear.py",
+    "tasks/optimize_gaussian/local_learned_smear_diagnostic.py",
+    "tasks/optimize_gaussian/features.py",
+    "tasks/optimize_gaussian/kernels.py",
+    "tests/test_optimize_local_learned_smear_clenshaw.py"
+  ],
+  "text_flow": "same synthetic SU(3) links and controls -> exact rational Bernstein polynomial -> Clenshaw matrix-free action -> compare dense sqrt and de Casteljau -> report approximation error, spectrum, coefficient conditioning, and Y-call count"
+}
