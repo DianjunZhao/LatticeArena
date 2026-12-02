@@ -1,0 +1,7 @@
+{
+  "tasks/pion_projection/robust_score.py": "32e0cf3e696f4ca6add791c502d171a70d9c3d341e123a15d763cf1a7bb78531",
+  "tasks/pion_projection/robust_score_diagnostic.py": "ac85ff93f675a21a704d17ab81d1894881758a8f9897b8d2f0af2967e15af9cb",
+  "tasks/pion_projection/robust_score_reader.py": "d0cc531d4dc3295d76ffd8b49bb9b2ab277e29402d70396efd802d14521f156e",
+  "tests/test_pion_robust_score.py": "8945cf9ac8244ef31b8f7989b7407d2790ba5c2e87361ab69999a9ddf09e9deb",
+  "tests/test_pion_robust_score_reader.py": "a3d943201defde7e36e12844b2dd27a6a8979f7dda52bc9cf5fb19ccf1d6d271"
+}

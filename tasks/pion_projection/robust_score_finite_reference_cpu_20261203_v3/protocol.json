@@ -1,0 +1,46 @@
+{
+  "alpha_reference": 0.01,
+  "alpha_score": 0.04,
+  "baseline": "local",
+  "candidate_names": [
+    "local",
+    "candidate"
+  ],
+  "coverage": "synthetic reference points; no coverage claim",
+  "denominator_units": {
+    "paired_synthetic_draws": 2048,
+    "reference_calibration_panels": 0,
+    "score_replicas": 6144,
+    "shape_boxes": 3
+  },
+  "draw_count": 2048,
+  "interval_rule": "two-sided percentile interval per reference/comparator with Bonferroni alpha across all such cells; robust envelope is min lower / max upper",
+  "physical_score": null,
+  "reference_ids": [
+    "early-window",
+    "nominal-window",
+    "late-window"
+  ],
+  "risk_ratio": "risk(local)/risk(candidate); >1 favors candidate",
+  "schema": "pion-robust-score-finite-reference-protocol-v1",
+  "seed": 20261203,
+  "snapshot_reader_axis_order": [
+    "PP_t2",
+    "PP_t3",
+    "PP_t4",
+    "PP_t5",
+    "A4P_t2",
+    "A4P_t3",
+    "A4P_t4",
+    "A4P_t5"
+  ],
+  "snapshot_reader_sources": [
+    "reference family",
+    "coverage receipt",
+    "review receipt",
+    "PP bytes",
+    "A4P bytes",
+    "paired risk-draw NPZ"
+  ],
+  "total_alpha": 0.05
+}
