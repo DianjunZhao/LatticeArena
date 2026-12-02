@@ -1,0 +1,50 @@
+{
+  "N_blocks": 32,
+  "N_bootstraps": 32,
+  "N_independent_synthetic_panels": 128,
+  "excited_mass": 0.9,
+  "excited_overlap_ratios": [
+    {
+      "candidate": 0.05,
+      "case_id": "true_mass_inside_F0",
+      "local": 0.005
+    },
+    {
+      "candidate": 0.05,
+      "case_id": "true_mass_on_F0_boundary",
+      "local": 0.005
+    },
+    {
+      "candidate": 0.05,
+      "case_id": "true_mass_outside_F0",
+      "local": 0.005
+    },
+    {
+      "candidate": -2.740596693503613,
+      "case_id": "signed_excited_cancellation_at_t2",
+      "local": 0.005
+    }
+  ],
+  "failures": "near-zero-overlap data are passed to production risk() with require_valid=true and retained as a failed planned case",
+  "intervals": "finite_reference_ratio_envelope with alpha_reference=.01, alpha_score=.04, total_alpha=.05",
+  "reference_masses": [
+    0.3,
+    0.35,
+    0.45,
+    0.5,
+    0.55,
+    0.6
+  ],
+  "schema": "pion-known-spectrum-finite-reference-protocol-v1",
+  "seed": 20261204,
+  "synthetic_F0_domain": [
+    0.3,
+    0.6
+  ],
+  "true_ground_masses": [
+    0.4,
+    0.3,
+    0.7,
+    0.4
+  ]
+}

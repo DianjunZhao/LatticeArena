@@ -1,0 +1,6 @@
+{
+  "tasks/pion_projection/robust_score.py": "32e0cf3e696f4ca6add791c502d171a70d9c3d341e123a15d763cf1a7bb78531",
+  "tasks/pion_projection/robust_score_known_spectrum_diagnostic.py": "d2c017fb115ed713a1157f0a3757cd77f7fa4972576b6d8544b42a66fa1d5d0e",
+  "tasks/pion_projection/statistics.py": "69cda40c0f997a29179f1941388a90ea68d7f059ec686226b37a87bffc77d0e5",
+  "tests/test_pion_robust_score_known_spectrum.py": "de23e3c08526325517f71afa6047e804bb68a27d21be700f720d2ed2270321c3"
+}

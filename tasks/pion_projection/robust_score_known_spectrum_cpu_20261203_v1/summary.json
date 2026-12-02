@@ -1,0 +1,516 @@
+{
+  "case_results": {
+    "signed_excited_cancellation_at_t2": {
+      "all_baseline_comparisons_decisive": true,
+      "candidate_excited_ratio": -2.740596693503613,
+      "excited_mass": 0.9,
+      "ground_mass": 0.4,
+      "local_excited_ratio": 0.005,
+      "oracle_correlation_at_t2": 5.551115123125783e-17,
+      "oracle_point_ratio_by_reference": [
+        0.17283191338096793,
+        0.0409075676516303,
+        0.030739513109883168,
+        0.10441805760365003,
+        0.1970332034592162,
+        0.2920307014147897
+      ],
+      "per_reference": [
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.30",
+          "risk_ratio_draw_mean": 0.17250176826772637,
+          "risk_ratio_draw_median": 0.17283191338096793,
+          "score_interval_100": [
+            14.10606003586995,
+            21.11203682796497
+          ],
+          "simultaneous_ratio_interval": [
+            0.1410606003586995,
+            0.21112036827964972
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.35",
+          "risk_ratio_draw_mean": 0.040820451098559536,
+          "risk_ratio_draw_median": 0.0409075676516303,
+          "score_interval_100": [
+            3.3158638459666747,
+            5.011163639829182
+          ],
+          "simultaneous_ratio_interval": [
+            0.033158638459666746,
+            0.050111636398291824
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.45",
+          "risk_ratio_draw_mean": 0.030469316735872186,
+          "risk_ratio_draw_median": 0.030739513109883168,
+          "score_interval_100": [
+            2.498052746716761,
+            3.6762550117322967
+          ],
+          "simultaneous_ratio_interval": [
+            0.02498052746716761,
+            0.03676255011732297
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.50",
+          "risk_ratio_draw_mean": 0.10367361582172846,
+          "risk_ratio_draw_median": 0.10441805760365003,
+          "score_interval_100": [
+            8.628097417568164,
+            12.277795920401262
+          ],
+          "simultaneous_ratio_interval": [
+            0.08628097417568163,
+            0.12277795920401262
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.55",
+          "risk_ratio_draw_mean": 0.19536680052920485,
+          "risk_ratio_draw_median": 0.1970332034592162,
+          "score_interval_100": [
+            16.536271139017362,
+            22.70507373613451
+          ],
+          "simultaneous_ratio_interval": [
+            0.1653627113901736,
+            0.2270507373613451
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.60",
+          "risk_ratio_draw_mean": 0.28987516797253265,
+          "risk_ratio_draw_median": 0.2920307014147897,
+          "score_interval_100": [
+            24.965973258939112,
+            33.04488130578675
+          ],
+          "simultaneous_ratio_interval": [
+            0.24965973258939111,
+            0.33044881305786755
+          ]
+        }
+      ],
+      "physical_score": null,
+      "robust_risk_ratio_envelope": [
+        0.02498052746716761,
+        0.33044881305786755
+      ],
+      "score_status": "DIAGNOSTIC_ENVELOPE_FAVORS_BASELINE"
+    },
+    "true_mass_inside_F0": {
+      "all_baseline_comparisons_decisive": false,
+      "candidate_excited_ratio": 0.05,
+      "excited_mass": 0.9,
+      "ground_mass": 0.4,
+      "local_excited_ratio": 0.005,
+      "oracle_correlation_at_t2": null,
+      "oracle_point_ratio_by_reference": [
+        0.9151375221686247,
+        0.85752849376201,
+        1.1403758743813057,
+        1.0595387302518582,
+        1.0352271882729474,
+        1.0237969951723294
+      ],
+      "per_reference": [
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.30",
+          "risk_ratio_draw_mean": 0.9150973715675983,
+          "risk_ratio_draw_median": 0.9151375221686247,
+          "score_interval_100": [
+            91.15988920792053,
+            91.83001636019716
+          ],
+          "simultaneous_ratio_interval": [
+            0.9115988920792053,
+            0.9183001636019716
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.35",
+          "risk_ratio_draw_mean": 0.8575514504114494,
+          "risk_ratio_draw_median": 0.85752849376201,
+          "score_interval_100": [
+            85.05111606223004,
+            86.42131451365054
+          ],
+          "simultaneous_ratio_interval": [
+            0.8505111606223004,
+            0.8642131451365055
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.45",
+          "risk_ratio_draw_mean": 1.1411299886834219,
+          "risk_ratio_draw_median": 1.1403758743813057,
+          "score_interval_100": [
+            112.87876404668127,
+            115.43894382524672
+          ],
+          "simultaneous_ratio_interval": [
+            1.1287876404668127,
+            1.1543894382524673
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.50",
+          "risk_ratio_draw_mean": 1.0598223694962736,
+          "risk_ratio_draw_median": 1.0595387302518582,
+          "score_interval_100": [
+            105.39616410611596,
+            106.60071242120235
+          ],
+          "simultaneous_ratio_interval": [
+            1.0539616410611596,
+            1.0660071242120235
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.55",
+          "risk_ratio_draw_mean": 1.03537234875629,
+          "risk_ratio_draw_median": 1.0352271882729474,
+          "score_interval_100": [
+            103.14474316314346,
+            103.94436475752376
+          ],
+          "simultaneous_ratio_interval": [
+            1.0314474316314346,
+            1.0394436475752376
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.60",
+          "risk_ratio_draw_mean": 1.0238718057154608,
+          "risk_ratio_draw_median": 1.0237969951723294,
+          "score_interval_100": [
+            102.09272009499229,
+            102.68711667027092
+          ],
+          "simultaneous_ratio_interval": [
+            1.0209272009499228,
+            1.0268711667027093
+          ]
+        }
+      ],
+      "physical_score": null,
+      "robust_risk_ratio_envelope": [
+        0.8505111606223004,
+        1.1543894382524673
+      ],
+      "score_status": "DIAGNOSTIC_ENVELOPE_CROSSES_EQUALITY"
+    },
+    "true_mass_on_F0_boundary": {
+      "all_baseline_comparisons_decisive": false,
+      "candidate_excited_ratio": 0.05,
+      "excited_mass": 0.9,
+      "ground_mass": 0.3,
+      "local_excited_ratio": 0.005,
+      "oracle_correlation_at_t2": null,
+      "oracle_point_ratio_by_reference": [
+        0.010022071536784763,
+        1.1170819736286073,
+        1.0285677337555144,
+        1.0190121556207556,
+        1.0136008459342836,
+        1.010198841525881
+      ],
+      "per_reference": [
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.30",
+          "risk_ratio_draw_mean": 0.010024794032133669,
+          "risk_ratio_draw_median": 0.010022071536784763,
+          "score_interval_100": [
+            0.9920075374475577,
+            1.0132817059549515
+          ],
+          "simultaneous_ratio_interval": [
+            0.009920075374475576,
+            0.010132817059549515
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.35",
+          "risk_ratio_draw_mean": 1.116485669893591,
+          "risk_ratio_draw_median": 1.1170819736286073,
+          "score_interval_100": [
+            110.66150711643505,
+            112.56570430646495
+          ],
+          "simultaneous_ratio_interval": [
+            1.1066150711643505,
+            1.1256570430646495
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.45",
+          "risk_ratio_draw_mean": 1.0283708139776166,
+          "risk_ratio_draw_median": 1.0285677337555144,
+          "score_interval_100": [
+            102.51868434684714,
+            103.13001261570352
+          ],
+          "simultaneous_ratio_interval": [
+            1.0251868434684714,
+            1.0313001261570351
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.50",
+          "risk_ratio_draw_mean": 1.0188611400984038,
+          "risk_ratio_draw_median": 1.0190121556207556,
+          "score_interval_100": [
+            101.64630637914055,
+            102.1052691353459
+          ],
+          "simultaneous_ratio_interval": [
+            1.0164630637914056,
+            1.021052691353459
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.55",
+          "risk_ratio_draw_mean": 1.013510189228989,
+          "risk_ratio_draw_median": 1.0136008459342836,
+          "score_interval_100": [
+            101.15961519459344,
+            101.52365132656094
+          ],
+          "simultaneous_ratio_interval": [
+            1.0115961519459344,
+            1.0152365132656094
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.60",
+          "risk_ratio_draw_mean": 1.0101573424171546,
+          "risk_ratio_draw_median": 1.010198841525881,
+          "score_interval_100": [
+            100.85877146678206,
+            101.15537132156898
+          ],
+          "simultaneous_ratio_interval": [
+            1.0085877146678206,
+            1.0115537132156898
+          ]
+        }
+      ],
+      "physical_score": null,
+      "robust_risk_ratio_envelope": [
+        0.009920075374475576,
+        1.1256570430646495
+      ],
+      "score_status": "DIAGNOSTIC_ENVELOPE_CROSSES_EQUALITY"
+    },
+    "true_mass_outside_F0": {
+      "all_baseline_comparisons_decisive": true,
+      "candidate_excited_ratio": 0.05,
+      "excited_mass": 0.9,
+      "ground_mass": 0.7,
+      "local_excited_ratio": 0.005,
+      "oracle_correlation_at_t2": null,
+      "oracle_point_ratio_by_reference": [
+        0.9564499202997002,
+        0.9548528760656532,
+        0.9481137587533736,
+        0.9413441053120719,
+        0.9294089223229856,
+        0.9054208875432312
+      ],
+      "per_reference": [
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.30",
+          "risk_ratio_draw_mean": 0.9564371921695266,
+          "risk_ratio_draw_median": 0.9564499202997002,
+          "score_interval_100": [
+            95.52494376569248,
+            95.72118838843625
+          ],
+          "simultaneous_ratio_interval": [
+            0.9552494376569248,
+            0.9572118838843624
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.35",
+          "risk_ratio_draw_mean": 0.9548436328849224,
+          "risk_ratio_draw_median": 0.9548528760656532,
+          "score_interval_100": [
+            95.3976938619175,
+            95.54073796752068
+          ],
+          "simultaneous_ratio_interval": [
+            0.953976938619175,
+            0.9554073796752068
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.45",
+          "risk_ratio_draw_mean": 0.9481022252125884,
+          "risk_ratio_draw_median": 0.9481137587533736,
+          "score_interval_100": [
+            94.76934717234559,
+            94.84753876577831
+          ],
+          "simultaneous_ratio_interval": [
+            0.9476934717234559,
+            0.9484753876577832
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.50",
+          "risk_ratio_draw_mean": 0.9413132785767014,
+          "risk_ratio_draw_median": 0.9413441053120719,
+          "score_interval_100": [
+            94.04896994190666,
+            94.19548189433551
+          ],
+          "simultaneous_ratio_interval": [
+            0.9404896994190667,
+            0.9419548189433551
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.55",
+          "risk_ratio_draw_mean": 0.9294370403459021,
+          "risk_ratio_draw_median": 0.9294089223229856,
+          "score_interval_100": [
+            92.80970994889218,
+            93.05619357055029
+          ],
+          "simultaneous_ratio_interval": [
+            0.9280970994889218,
+            0.9305619357055029
+          ]
+        },
+        {
+          "paired_draw_count": 128,
+          "reference_id": "m=0.60",
+          "risk_ratio_draw_mean": 0.9054538357681512,
+          "risk_ratio_draw_median": 0.9054208875432312,
+          "score_interval_100": [
+            90.32324663485768,
+            90.7589530856417
+          ],
+          "simultaneous_ratio_interval": [
+            0.9032324663485768,
+            0.9075895308564171
+          ]
+        }
+      ],
+      "physical_score": null,
+      "robust_risk_ratio_envelope": [
+        0.9032324663485768,
+        0.9572118838843624
+      ],
+      "score_status": "DIAGNOSTIC_ENVELOPE_FAVORS_BASELINE"
+    }
+  },
+  "certified": false,
+  "classification": "SYNTHETIC_KNOWN_SPECTRUM_AND_PANEL_STRESS_ONLY",
+  "limitations": [
+    "F0 is a six-point sensitivity grid, not a simultaneous continuous confidence set",
+    "independent Gaussian panels are not a Markov/dependence calibration",
+    "the score reducer intervals demonstrate the pipeline but do not certify frequentist coverage",
+    "the script does not recompute PP/A4P from a trusted source snapshot or change v1 evaluation",
+    "no physical, validation, or sealed data were read"
+  ],
+  "low_overlap_failure_denominator": {
+    "abstained": 0,
+    "failed": 1,
+    "failure_reason": "Amplitude not identified: z=2.113",
+    "planned": 1,
+    "valid": 0
+  },
+  "model": "C(t)=A0*f(m0,t)+A1*f(m1,t), f(m,t)=exp(-m*t)+exp(-m*(16-t))",
+  "oracle_case_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 4,
+    "valid": 4
+  },
+  "physical_score": null,
+  "reference_cell_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 24,
+    "valid": 24
+  },
+  "reference_family": {
+    "continuous_family_coverage": false,
+    "mass_grid": [
+      0.3,
+      0.35,
+      0.45,
+      0.5,
+      0.55,
+      0.6
+    ],
+    "synthetic_F0_mass_domain": [
+      0.3,
+      0.6
+    ]
+  },
+  "risk_contract": {
+    "amplitude_window": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "block_count_per_panel": 32,
+    "bootstrap_rows_per_panel": 32,
+    "estimator": "tasks.pion_projection.statistics.risk",
+    "independent_synthetic_panels": 128,
+    "panel_noise": "independent Gaussian time-vector perturbations; no Markov dependence",
+    "score_window": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "schema": "pion-known-spectrum-finite-reference-diagnostic-v1",
+  "score_panel_replica_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 3072,
+    "unit": "known spectrum x reference point x independent synthetic panel",
+    "valid": 3072
+  },
+  "seed": 20261204,
+  "source_paths": [
+    "tasks/pion_projection/statistics.py",
+    "tasks/pion_projection/robust_score.py",
+    "tasks/pion_projection/robust_score_known_spectrum_diagnostic.py",
+    "tests/test_pion_robust_score_known_spectrum.py"
+  ],
+  "text_flow": "known two-state spectrum -> generate paired block panels -> run production risk() per reference point -> finite-family score envelope -> preserve inside/boundary/outside and signed-cancellation cases -> near-zero-overlap fit failure remains failed"
+}
