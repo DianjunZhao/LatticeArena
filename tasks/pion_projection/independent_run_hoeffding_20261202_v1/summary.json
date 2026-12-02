@@ -1,0 +1,23 @@
+{
+  "schema": "pion-independent-run-hoeffding-diagnostic-v1",
+  "classification": "theoretical_planning_calculation_only",
+  "support": "score in [-1, M(t)], M(t)=max(t^2,(1-t)^2), t in [0,1]",
+  "formula": "(1+M)*sqrt(log(1/alpha)*sum(w_k^2)/2)",
+  "planning_formula_equal_weights": "ceil((1+M)^2*log(1/alpha)/(2*(mean-threshold-bias)^2))",
+  "alpha": 0.04,
+  "score_threshold": 0.05,
+  "anchor_common_bias_upper": 0.0,
+  "grid_rows": 27,
+  "scenarios": [
+    "best_case_mean_equals_support",
+    "fixed_mean_0.15",
+    "mean_75_percent_of_support"
+  ],
+  "source_sha256": "62e9f2a6bce2d15c618b0998bbb3fbec42be19b7ca3400c5c8414b85711ddcb5",
+  "midpoint_best_case_run_count": 63,
+  "midpoint_best_case_with_bias_0.05_run_count": 112,
+  "midpoint_fixed_mean_0.15_run_count": 252,
+  "certified": false,
+  "physical_score": null,
+  "text_flow": "target coordinate -> adaptive score support M(t) -> weighted independent-run Hoeffding radius or equal-run planning count -> subtract externally bounded anchor/common bias -> compare with 0.05 threshold; independence and bridge remain unauthenticated"
+}

@@ -1695,3 +1695,20 @@ LCB(t) = sum_k w_k V_k(t)
 ```
 
 实现位于 [bounded_block_risk_markov_gap.py](bounded_block_risk_markov_gap.py) 与 [per_block_tv_source_reader.py](per_block_tv_source_reader.py)，定向测试 [test_pion_per_block_tv_mean_shift.py](../../tests/test_pion_per_block_tv_mean_shift.py) + [test_pion_per_block_tv_source_reader.py](../../tests/test_pion_per_block_tv_source_reader.py) 为 **22 passed**；覆盖 v2 兼容、v3 精确修正、planned failure 分母、事件 alpha 不变、坏范围/Boolean/错 hash/错序 fail-closed。它们是 schema/公式 CPU 检查，不认证 c、delta_i、stationarity、审阅独立性或 anchor bias。生产 evidence adapter 仍没有 source-authorized score/TV receipt，且完整 E-reference、gap、anchor coverage、C/R bridge 均缺；bounded block-risk 仍是独立 estimand，Pion 继续 NOT_READY/UNCERTIFIED、physical_score=null、sealed inputs closed。
+
+
+### 2026-12-02 独立完整-run Hoeffding 方案的计算器与量级诊断
+
+把上一节的 target-adaptive support 推导落实成纯 Python calculator：[独立 run Hoeffding reader/planner](independent_run_hoeffding.py)，其独立结果在 [`independent_run_hoeffding_20261202_v1/`](independent_run_hoeffding_20261202_v1/)。对 target `t∈[0,1]`，固定 score 区间为 `[-1,M(t)]`、`M(t)=max(t²,(1−t)²)`。若第 `k` 个完整 run 计划 `n_k` 个块，`w_k=n_k/Σn_k`，则计算
+
+```text
+N_eff,cluster = 1 / Σ_k w_k²
+rho_H = (1 + M(t)) * sqrt[ log(1/alpha_score) * Σ_k w_k² / 2 ]
+LCB = Σ_k w_k * Vbar_k - rho_H - b_anchor/common(t)
+```
+
+reader 要求运行 ID 唯一、每个 run 的每个计划块都有显式记录；`valid` 分数必须在 `[-1,M(t)]`，显式 `failed` 块只能以 `score=null` 输入并由 reducer 固定编码为 `-1`。缺失块、`abstained`、重复 ID、越界分数不被改写成失败分数，而是直接 abstain。报告分别给 planned/valid/failed/abstained block denominator 与 complete-run denominator，且 `independence_authenticated=false`、`anchor_bridge_authenticated=false`、`physical_score=null`。
+
+量级表使用 `alpha_score=.04`、条件阈值 `.05`，只是假设均值情景而不是样本估计：在 `t=.5`，`M=.25`；理想上界均值 `.25` 且 `b=0` 仍需 63 个等权独立完整 run 才使 Hoeffding 半径不超过 `.20`。再扣一个假设的 `.05` anchor/common-bias bound，需要 112 个；假设均值 `.15` 且 `b=0`，则需要 252 个。`planning_grid.csv` 覆盖 `t=0,.125,…,1` 的 support 上界均值、`0.75M(t)` 与固定 `.15` 三种条件情景；[`README.md`](independent_run_hoeffding_20261202_v1/README.md) 提供表格和数据流文字图。
+
+合成 reader 回归 **7 passed**：权重不等时核对 `N_eff` 与半径、planned failure 记为 `−1`、拒绝缺失/abstained/重复 run/越界 score；随后 `python -m pytest -q tests/test_pion_*.py --tb=short` 全部 **395 passed**。它证明代码实现和代数算例，不证明真实 run 相互独立、目标支持 `M(t)` 已由 score-map 全域推导证明，也不提供 anchor/reference 共同偏差界。**后续可继续：**将此 reducer 接到真实 run-level source snapshot 需先冻结来源 manifest、每次运行独立性审阅与 seed/state/process 隔离 receipt；producer 必须交出所有计划块的完整状态而不能只交均值。再为 anchor interval 两端生成 worst-LCB 曲线，并分别验证共同随机数、跨运行共享 gauge state、复用自适应参数三种独立性负控。它只是一条可选的 score-chain dependence route，不替代 bounded block-risk estimand，也不会单独关掉 Pion gate。
