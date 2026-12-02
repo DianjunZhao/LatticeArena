@@ -1,0 +1,226 @@
+{
+  "cases": {
+    "compact": {
+      "candidate_denominator": {
+        "abstained": 1,
+        "budget_stop": 0,
+        "early_certificate_stop": 1,
+        "evaluated": 2,
+        "failed": 0,
+        "planned": 3,
+        "valid": 2
+      },
+      "candidate_id": "cross_channel_rank1_kernel2_i",
+      "candidate_profile": "compact",
+      "certified_exclusion": true,
+      "phi_upper_exact": "-3/16",
+      "physical_score": null,
+      "status": "CERTIFIED_EXCLUSION"
+    },
+    "expanded_rational_support2": {
+      "candidate_denominator": {
+        "abstained": 4024,
+        "budget_stop": 0,
+        "early_certificate_stop": 4024,
+        "evaluated": 2,
+        "failed": 0,
+        "planned": 4026,
+        "valid": 2
+      },
+      "candidate_id": "cross_channel_rank1_kernel2_i",
+      "candidate_profile": "expanded_rational_support2",
+      "certified_exclusion": true,
+      "phi_upper_exact": "-3/16",
+      "physical_score": null,
+      "status": "CERTIFIED_EXCLUSION"
+    },
+    "expanded_support2": {
+      "candidate_denominator": {
+        "abstained": 724,
+        "budget_stop": 0,
+        "early_certificate_stop": 724,
+        "evaluated": 2,
+        "failed": 0,
+        "planned": 726,
+        "valid": 2
+      },
+      "candidate_id": "cross_channel_rank1_kernel2_i",
+      "candidate_profile": "expanded_support2",
+      "certified_exclusion": true,
+      "phi_upper_exact": "-3/16",
+      "physical_score": null,
+      "status": "CERTIFIED_EXCLUSION"
+    },
+    "expanded_support3": {
+      "candidate_denominator": {
+        "abstained": 4244,
+        "budget_stop": 0,
+        "early_certificate_stop": 4244,
+        "evaluated": 2,
+        "failed": 0,
+        "planned": 4246,
+        "valid": 2
+      },
+      "candidate_id": "cross_channel_rank1_kernel2_i",
+      "candidate_profile": "expanded_support3",
+      "certified_exclusion": true,
+      "phi_upper_exact": "-3/16",
+      "physical_score": null,
+      "status": "CERTIFIED_EXCLUSION"
+    },
+    "rational_support2_cap_1": {
+      "candidate_denominator": {
+        "abstained": 4025,
+        "budget_stop": 4025,
+        "early_certificate_stop": 0,
+        "evaluated": 1,
+        "failed": 0,
+        "planned": 4026,
+        "valid": 1
+      },
+      "candidate_id": null,
+      "candidate_profile": "expanded_rational_support2",
+      "certified_exclusion": false,
+      "phi_upper_exact": "1/80",
+      "physical_score": null,
+      "status": "UNRESOLVED_REGION_RETAINED"
+    },
+    "support3_cap_1": {
+      "candidate_denominator": {
+        "abstained": 4245,
+        "budget_stop": 4245,
+        "early_certificate_stop": 0,
+        "evaluated": 1,
+        "failed": 0,
+        "planned": 4246,
+        "valid": 1
+      },
+      "candidate_id": null,
+      "candidate_profile": "expanded_support3",
+      "certified_exclusion": false,
+      "phi_upper_exact": "1/80",
+      "physical_score": null,
+      "status": "UNRESOLVED_REGION_RETAINED"
+    }
+  },
+  "classification": "SYNTHETIC_EXACT_GAUSSIAN_RATIONAL_FINITE_SEARCH_ONLY",
+  "direction_counts": {
+    "integer_support2": 66,
+    "integer_support3": 386,
+    "rational_support2": 366
+  },
+  "expanded_dictionary_sizes": {
+    "integer_support2": 726,
+    "integer_support3": 4246,
+    "rational_support2": 4026
+  },
+  "limitations": [
+    "the support-2/3 direction sets are finite subsets of all complex rational Gram witnesses and are not complete",
+    "the comparison uses one synthetic imaginary cross-channel fixture and does not estimate statistical coverage",
+    "a candidate miss or cap leaves the whole x cell unresolved",
+    "no production Wilson matrices, thermal/mixed contamination receipt, matched Nt force, or physical error budget is included",
+    "the denominator-5 subdivision case is a constructed method witness, not a member of the denominator-2 plotted dictionary"
+  ],
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "rational_subdivision_cross_check": {
+    "cap_1": {
+      "denominator": {
+        "budget_stop": 2,
+        "evaluated_cells": 1,
+        "excluded_leaves": 0,
+        "planned_parent_cells": 1,
+        "retained_leaves": 2
+      },
+      "retained_cells": [
+        {
+          "depth": 1,
+          "phi_upper_exact": null,
+          "q_minimum_bernstein_coefficient_exact": null,
+          "reason": "BUDGET_STOP_UNVISITED",
+          "x_interval_exact": [
+            "1/5",
+            "1/2"
+          ]
+        },
+        {
+          "depth": 1,
+          "phi_upper_exact": null,
+          "q_minimum_bernstein_coefficient_exact": null,
+          "reason": "BUDGET_STOP_UNVISITED",
+          "x_interval_exact": [
+            "1/2",
+            "4/5"
+          ]
+        }
+      ],
+      "status": "UNRESOLVED_REGION_RETAINED"
+    },
+    "classification": "SYNTHETIC_EXACT_DENOMINATOR_5_RANK_ONE_WITNESS",
+    "lambda_by_kernel": [
+      "4/5",
+      "0",
+      "0"
+    ],
+    "parent": {
+      "minimum_bernstein_coefficient_exact": "-9/125",
+      "phi_upper_exact": "-3/5",
+      "status": "UNRESOLVED_Q_PSD_NOT_PROVED"
+    },
+    "q_scalar_polynomial": "4/5*(x-1/2)^2 on kernel 0",
+    "subdivided": {
+      "denominator": {
+        "budget_stop": 0,
+        "evaluated_cells": 3,
+        "excluded_leaves": 2,
+        "planned_parent_cells": 1,
+        "retained_leaves": 0
+      },
+      "excluded_cells": [
+        {
+          "depth": 1,
+          "phi_upper_exact": "-3/5",
+          "q_minimum_bernstein_coefficient_exact": "0/1",
+          "status": "CERTIFIED_EXCLUSION",
+          "x_interval_exact": [
+            "1/5",
+            "1/2"
+          ]
+        },
+        {
+          "depth": 1,
+          "phi_upper_exact": "-3/5",
+          "q_minimum_bernstein_coefficient_exact": "0/1",
+          "status": "CERTIFIED_EXCLUSION",
+          "x_interval_exact": [
+            "1/2",
+            "4/5"
+          ]
+        }
+      ],
+      "partition_covers_parent": true,
+      "status": "CERTIFIED_EXCLUSION"
+    },
+    "witness_vector_nonzero_entries": {
+      "block0_kernel0": "1",
+      "block1_kernel0": "-2/5+4/5i"
+    }
+  },
+  "scenario_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 7,
+    "valid": 7
+  },
+  "schema": "wilson-f-complex-matrix-dual-dictionary-diagnostic-v3",
+  "source_paths": [
+    "tasks/wilson_loop/f_lane_matrix_rational_dual.py",
+    "tasks/wilson_loop/f_lane_complex_matrix_rational_dual_dictionary_diagnostic.py",
+    "tests/test_wilson_f_lane_complex_matrix_rational_dual_dictionary.py"
+  ],
+  "text_flow": "Gaussian-integer support <=2/3 and half-grid Gaussian-rational support <=2 -> one Z_C and ten Z_B/lambda candidates per direction -> exact complex verifier -> strict negative excludes; cap-unvisited candidates remain counted"
+}

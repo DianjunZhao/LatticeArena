@@ -386,6 +386,33 @@ def verify_matrix_rational_dual(
 COMPLEX_SCHEMA = "wilson-f-complex-matrix-rational-dual-v1"
 
 
+def complex_entry_outer_box_from_vertices(vertices: object) -> dict[str, list[str]]:
+    """Return the exact axis-aligned box containing a supplied rational hull.
+
+    The caller must establish that the full joint Re/Im uncertainty set lies
+    inside the convex hull of ``vertices``.  This helper computes only the
+    coordinate hull; it cannot certify that premise or any statistical
+    coverage.  Correlation between Re and Im is discarded, so the result can
+    widen a later dual bound but must never narrow the supplied outer set.
+    """
+    if not isinstance(vertices, (list, tuple)) or not vertices:
+        raise ValueError("vertices must be a nonempty sequence of exact complex points")
+    real_values = []
+    imaginary_values = []
+    for index, vertex in enumerate(vertices):
+        if not isinstance(vertex, dict) or set(vertex) != {"re", "im"}:
+            raise ValueError(f"vertices[{index}] must provide exact 're' and 'im'")
+        real_values.append(_fraction(vertex["re"], f"vertices[{index}].re"))
+        imaginary_values.append(_fraction(vertex["im"], f"vertices[{index}].im"))
+
+    def interval(values: list[Fraction]) -> list[str]:
+        lower, upper = min(values), max(values)
+        return [f"{lower.numerator}/{lower.denominator}",
+                f"{upper.numerator}/{upper.denominator}"]
+
+    return {"re": interval(real_values), "im": interval(imaginary_values)}
+
+
 def _complex_interval_entry(value: object, name: str):
     if not isinstance(value, dict) or set(value) != {"re", "im"}:
         raise ValueError(f"{name} must be {{'re': rational-or-interval, 'im': rational-or-interval}}")
@@ -867,6 +894,27 @@ def _complex_integer_directions(size: int = 2 * _N, *, max_support: int = 2):
     return tuple(directions)
 
 
+def _complex_rational_directions(size: int = 2 * _N, *, max_support: int = 2,
+                                 denominator: int = 2):
+    """Enumerate a finite Gaussian-rational grid with first entry normalized."""
+    coordinates = tuple(
+        (Fraction(real, denominator), Fraction(imaginary, denominator))
+        for real in range(-denominator, denominator + 1)
+        for imaginary in range(-denominator, denominator + 1)
+        if real != 0 or imaginary != 0
+    )
+    directions = []
+    for support in range(1, max_support + 1):
+        for indices in combinations(range(size), support):
+            for remaining in product(coordinates, repeat=support - 1):
+                vector = [(Fraction(0), Fraction(0)) for _ in range(size)]
+                vector[indices[0]] = (Fraction(1), Fraction(0))
+                for index, coordinate in zip(indices[1:], remaining):
+                    vector[index] = coordinate
+                directions.append(tuple(vector))
+    return tuple(directions)
+
+
 def _complex_rank_one(vector):
     result = []
     for left_real, left_imaginary in vector:
@@ -880,12 +928,12 @@ def _complex_rank_one(vector):
 
 
 def finite_complex_matrix_dual_dictionary(profile: str = "compact") -> tuple[dict[str, Any], ...]:
-    """Return compact fixtures or finite support-2/support-3 Gaussian grids.
+    """Return compact fixtures or finite Gaussian-rational Gram grids.
 
-    The expanded support-2 profile has 726 candidates; support-3 has 4246.
-    Both use complex rank-one Gram directions and sparse physical-kernel lambda
-    values. They are deliberately finite and incomplete; no SDP completeness
-    is claimed.
+    Integer support-2/3 profiles have 726/4246 candidates. The rational
+    support-2 profile uses numerator components in {-2,-1,0,1,2} over two and
+    has 4026 candidates after exact deduplication. All are finite and
+    incomplete; no SDP completeness is claimed.
     """
     phases = (
         ((Fraction(1), Fraction(0)), (Fraction(1), Fraction(0)), (Fraction(1), Fraction(0))),
@@ -908,9 +956,19 @@ def finite_complex_matrix_dual_dictionary(profile: str = "compact") -> tuple[dic
                 seen.add(signature)
     if profile == "compact":
         return tuple(candidates)
-    if profile not in {"expanded_support2", "expanded_support3"}:
-        raise ValueError("profile must be 'compact', 'expanded_support2', or 'expanded_support3'")
-    max_support = 2 if profile == "expanded_support2" else 3
+    if profile not in {
+        "expanded_support2", "expanded_support3", "expanded_rational_support2",
+    }:
+        raise ValueError(
+            "profile must be 'compact', 'expanded_support2', 'expanded_support3', "
+            "or 'expanded_rational_support2'"
+        )
+    max_support = 2 if profile in {"expanded_support2", "expanded_rational_support2"} else 3
+    directions = (
+        _complex_rational_directions(max_support=max_support, denominator=2)
+        if profile == "expanded_rational_support2"
+        else _complex_integer_directions(max_support=max_support)
+    )
 
     zero = [[{"re": "0/1", "im": "0/1"} for _ in range(2 * _N)] for _ in range(2 * _N)]
     lambda_values = ("1/4", "49/100", "4/5")
@@ -919,7 +977,7 @@ def finite_complex_matrix_dual_dictionary(profile: str = "compact") -> tuple[dic
         [value if index == kernel else "0" for index in range(_N)]
         for kernel in range(_N) for value in lambda_values
     ])
-    for vector_index, vector in enumerate(_complex_integer_directions(max_support=max_support)):
+    for vector_index, vector in enumerate(directions):
         gram = _complex_rank_one(vector)
         candidate = {
             "candidate_id": f"expanded_complex_zc_{vector_index:03d}",
