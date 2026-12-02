@@ -2188,3 +2188,14 @@ CCS 的[当前数据库索引](https://www2.ccs.tsukuba.ac.jp/ccs/databases/inde
 文字流程：`Zenodo qcdML records -> ens_001: 8^3x16, beta6; ens_004_selected: ML-selected 16^3x32, beta6 -> C target Nt16 four-loop package absent; F target Nt16/32 matched matrices and IDs absent -> C exact-source intake=1/0/0/1; F matched-pair intake=1/0/0/1 -> no measurement denominator change`。metadata lead screen=`2/2/0/0`。本轮只读记录页/API metadata，没有下载 22.6-GB 或 755-MB payload，也没有增加 raw `C_ij`、loop mean、MBB、coverage 或 force evidence。
 
 下一位执行者不应为这次 catalog search 下载两个 archive。若未来要将 `ens_004_selected` 用作 Nt32 code-development fixture，需先有具体可复核问题；并且必须按 selected subset 处理，不声称它是有序/代表性 Markov chain。进入 F primary 前仍要取得匹配空间体积、action/source identity 的 Nt16/32 arm、完整 `3×3 C_ij`、q/h/x 污染界、正 reference-force simultaneous lower bound 和已冻结误差预算。C lane 继续 finite-T Creutz，F lane 继续 ground-state absolute static force；状态保持 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+
+### 2026-12-02 SESAM/TχL 论文中的 quenched `16^4, beta=6.0` 计数核对
+
+核对了 SESAM/TχL 原始论文 [arXiv:hep-lat/0102002](https://arxiv.org/abs/hep-lat/0102002) 的 Table I 与采样说明。直接支持的 quenched 元数据是 `L_sigma=16`、`beta=6.0`、`n_meas=320`、每 `10` 条 trajectory 测一次，表列拓扑荷 `tau_int=35`（该文说明表中无误差的 `tau_int` 是 lower estimate）。正文明确这行对应 `16^4` quenched reference；同一段中的 `4,000–5,000` 是 `beta=5.6` dynamical ensembles 每个 κ 的热化 HMC trajectory 数，不是此 `beta=6.0` quenched 样本数。这里的 `tau_int` 是拓扑荷诊断，不是本任务 Wilson-loop/Creutz estimator 的自相关或 block 独立性收据。
+
+因此，这是一条比此前泛化 `16^4, beta=6.0` 文献记录更可审的 **C-lane gauge-source metadata lead**，并纠正了不得把 `4,000–5,000` 当成其 quenched 配置数的计数误读。它不提供逐配置 gauge-link bytes、ordered IDs/trajectory 清单或本合同四个 spatial-stout loop series；论文的 320 个拓扑荷测量也不能替代这些对象。对 F 来说它至多是一个几何/β/action 元数据上的 `N_t=16` 单臂候选；没有匹配的 `N_t=32` source、`3×3 C_ij` 矩阵及 q/h/x contamination receipts，不能构成配对证据。
+
+文字诊断：`primary paper Table I -> quenched 16^4 beta6: 320 Q measurements / stride 10 / tau_int lower estimate 35 -> 4000-5000 belongs to beta5.6 dynamical kappa runs -> exact C geometry candidate, but no raw links or target loop bytes -> C raw-source intake=1/0/0/1; F matched-pair intake=1/0/0/1 -> no measurement denominator change`。此处 metadata lead screen=`1/1/0/0`；不得把 320 当作 320 个独立 macroblocks 或 Wilson loops。
+
+若后续找到这组历史 links，先核许可与 source identity，取得 ordered trajectory/configuration IDs、manifest/checksums、action/BC/gauge-group/normalization，并检查它与论文 Table I 的 `320` 项是否一一对应；随后从原 links 重算合同规定四角 loops，再用每配置 paired Creutz quantities 做依赖诊断、MBB/coverage 与 precision 校准。缺任一项就记具体失败字段并 abstain；不从论文表格反推出原始 loops。对 F 还须另找同 spatial volume、action、β 与来源合同一致的 `N_t=32` arm，并独立完成联合谱及污染/误差预算。当前 C/F 仍 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
