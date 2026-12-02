@@ -1,0 +1,132 @@
+{
+  "assumptions_and_limits": [
+    "the finite union is assumed to have independent candidate-blind coverage; placeholder digests do not authenticate it",
+    "each per-box block lower is outward exact for the stored synthetic binary64 inputs; the diagnostic uses zero epsilon_num",
+    "the example is a denominator-rule fixture, not a Markov coverage simulation or physical run",
+    "the scored-path gap/TV, D04 source, numerical receipt and independent review are not real evidence"
+  ],
+  "certified": false,
+  "classification": "SYNTHETIC_IUT_DENOMINATOR_RULE_METHOD_STUDY",
+  "decision": {
+    "common_witness_block_ids": [],
+    "contrast_lower_bounds": {
+      "degree4_chebyshev": 0.47310449768216195,
+      "same_budget_slsqp": 0.47310449768216195
+    },
+    "positive_for_every_box": true,
+    "status": "CONDITIONAL_F0_ROBUST_IUT_PASS",
+    "witness_block_id_ranges_by_box": {
+      "crossed-a": {
+        "count": 1000,
+        "first_block_id": 10000,
+        "last_block_id": 10999
+      },
+      "crossed-b": {
+        "count": 1000,
+        "first_block_id": 11000,
+        "last_block_id": 11999
+      }
+    }
+  },
+  "denominators": {
+    "crossed_case_boxes": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 2,
+      "valid": 2
+    },
+    "missing_control_boxes": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 2,
+      "valid": 1
+    },
+    "physical_evidence": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    },
+    "planned_blocks_per_scenario": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 2000,
+      "valid": 2000
+    },
+    "scenarios": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 2,
+      "valid": 2
+    }
+  },
+  "f0_boxes": [
+    {
+      "bounds_by_time": [
+        [
+          2.0,
+          2.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          2.0,
+          2.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "box_id": "crossed-a"
+    },
+    {
+      "bounds_by_time": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          2.0,
+          2.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          2.0,
+          2.0
+        ]
+      ],
+      "box_id": "crossed-b"
+    }
+  ],
+  "missing_box_negative_control": {
+    "positive_for_every_box": false,
+    "status": "CONDITIONAL_F0_ROBUST_IUT_ABSTAIN",
+    "witness_block_id_ranges_by_box": {
+      "crossed-a": {
+        "count": 2000,
+        "first_block_id": 10000,
+        "last_block_id": 11999
+      },
+      "crossed-b": {
+        "count": 0,
+        "first_block_id": null,
+        "last_block_id": null
+      }
+    }
+  },
+  "n_blocks": 2000,
+  "physical_score": null,
+  "schema": "optimize-d06-boxwise-denominator-witness-diagnostic-v1",
+  "source_paths": [
+    "tasks/optimize_gaussian/d06_reference_f0_robust.py",
+    "tasks/optimize_gaussian/d06_union_denominator_witness_diagnostic.py",
+    "tests/test_optimize_d06_reference_f0_union.py"
+  ],
+  "text_flow": "covered F0 union -> each box has its own uniform positive macroblock witness -> true f0 belongs to a covered box -> one fixed-null contradiction -> one Markov radius -> both IUT contrasts -> pass; if any box lacks a witness, abstain"
+}

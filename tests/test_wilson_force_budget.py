@@ -11,11 +11,15 @@ from tasks.wilson_loop.force_budget import (
     FORCE_CORNER_COUNT,
     propagate_absolute_force_budget,
     propagate_absolute_force_budget_with_combined_hx,
+    propagate_absolute_force_budget_with_monotone_q,
     propagate_force_budget,
     uniform_absolute_loop_cap,
     uniform_loop_cap,
 )
 from tasks.wilson_loop.force_budget_diagnostic import build as build_diagnostic
+from tasks.wilson_loop.monotone_q_force_budget_diagnostic import (
+    build as build_monotone_q_diagnostic,
+)
 
 
 def _same_cap(q, h, x):
@@ -120,6 +124,92 @@ def test_joint_hx_force_budget_keeps_log_correction_finite_for_large_finite_boun
     )
     assert result["combined_log_corner_bound"] <= result["factorized_q_hx_bound"]
     assert result["physical_score"] is None
+
+
+def test_monotone_q_route_uses_signed_force_interval_and_crossed_hx_endpoints():
+    q = [0.10, 0.06, 0.04, 0.02]
+    hx = [0.03, 0.02, 0.04, 0.05]
+    result = propagate_absolute_force_budget_with_monotone_q(q, hx, 1.0)
+
+    assert result["corner_order"] == ["R2_T5", "R2_T6", "R3_T5", "R3_T6"]
+    assert result["q_force_bias_interval"] == pytest.approx(
+        [-math.log1p(0.10), math.log1p(0.04)]
+    )
+    assert result["q_force_bound"] == pytest.approx(math.log1p(0.10))
+    assert result["q_T6_bounds_used_for_audit_only"] == [0.06, 0.02]
+    assert result["h_plus_x_force_bias_interval"] == pytest.approx([
+        -(math.log1p(0.05) + math.log1p(0.03)),
+        math.log1p(0.04) + math.log1p(0.02),
+    ])
+    assert result["joint_hx_force_bound"] == pytest.approx(
+        math.log1p(0.05) + math.log1p(0.03)
+    )
+    assert result["component_force_bounds"]["h"] == result["component_force_bounds"]["x"]
+    assert result["certification_status"].startswith("CONDITIONAL_NOT_CERTIFIED")
+    assert result["physical_score"] is None
+
+
+def test_monotone_q_caps_follow_the_derived_force_level_budget():
+    reference = 0.73
+    q_cap = math.expm1(COMPONENT_FRACTIONS["q"] * reference)
+    hx_cap = math.expm1(COMPONENT_FRACTIONS["x"] * reference / 2.0)
+    result = propagate_absolute_force_budget_with_monotone_q(
+        [q_cap] * 4, [hx_cap] * 4, reference,
+        model_truncation_bound=0.01 * reference,
+        statistical_halfwidth=0.05 * reference,
+    )
+    assert result["component_relative_bounds"]["q"] == pytest.approx(0.015)
+    assert result["component_relative_bounds"]["h"] == pytest.approx(0.01)
+    assert result["component_relative_bounds"]["x"] == pytest.approx(0.01)
+    assert result["total_relative_bound"] == pytest.approx(0.085)
+    assert result["assumption_only_numeric_gate_pass"] is True
+
+
+@pytest.mark.parametrize(
+    "q,hx",
+    [
+        ([0.0] * 3, [0.0] * 4),
+        ([0.0] * 4, [0.0] * 3),
+        ([True] * 4, [0.0] * 4),
+        ([0.0] * 4, [-0.1] * 4),
+        ([math.inf] * 4, [0.0] * 4),
+    ],
+)
+def test_monotone_q_route_rejects_invalid_corner_inputs(q, hx):
+    with pytest.raises(ValueError):
+        propagate_absolute_force_budget_with_monotone_q(q, hx, 1.0)
+
+
+def test_monotone_q_diagnostic_records_positive_spectrum_stress_and_negative_control(tmp_path):
+    output = tmp_path / "monotone-q"
+    summary = build_monotone_q_diagnostic(output)
+    protocol = json.loads((output / "protocol.json").read_text())
+    assert summary["physical_score"] is None
+    assert protocol["scenario_denominator"] == {
+        "planned": 3, "valid": 2, "failed": 0, "abstained": 1,
+        "meaning": "two conditional exact-formula cases; signed/nonmonotone-q negative control is ineligible",
+    }
+    assert protocol["sampled_positive_spectrum_stress"]["valid"] == 4096
+    control = protocol["precondition_negative_control"]
+    assert control["q_T6"] > control["q_T5"]
+    assert control["delta_q"] < control["required_monotone_interval_for_R2"][0]
+    assert summary["monotone_q_plus_hx_bound"] < summary["conservative_factorized_bound"]
+    assert (output / "monotone_q_force_envelope.png").is_file()
+    artifacts = json.loads((output / "artifact_hashes.json").read_text())
+    for name, expected in artifacts.items():
+        assert hashlib.sha256((output / name).read_bytes()).hexdigest() == expected
+    root = Path(__file__).resolve().parents[1]
+    source_paths = {
+        "force_budget.py": root / "tasks/wilson_loop/force_budget.py",
+        "monotone_q_force_budget_diagnostic.py": (
+            root / "tasks/wilson_loop/monotone_q_force_budget_diagnostic.py"
+        ),
+        "test_wilson_force_budget.py": root / "tests/test_wilson_force_budget.py",
+        "lane_contract_v2.json": root / "tasks/wilson_loop/lane_contract_v2.json",
+        "lane_contract.py": root / "tasks/wilson_loop/lane_contract.py",
+    }
+    for name, expected in protocol["input_hashes"].items():
+        assert hashlib.sha256(source_paths[name].read_bytes()).hexdigest() == expected
 
 
 @pytest.mark.parametrize(

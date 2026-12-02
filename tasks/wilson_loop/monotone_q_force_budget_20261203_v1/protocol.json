@@ -1,0 +1,238 @@
+{
+  "comparisons": {
+    "existing_four_corner_factorized_bound": {
+      "assumption_only_numeric_gate_pass": false,
+      "budget_variant": "joint_h_plus_x_bound_with_existing_separate_component_limits",
+      "certification_status": "NOT_CERTIFIED_REQUIRES_INDEPENDENT_RECEIPTS_AND_REVIEW",
+      "combined_log_corner_bound": 0.3729737960040552,
+      "component_force_bounds": {
+        "h": 0.1422622921546292,
+        "q": 0.23879057803239617,
+        "x": 0.1422622921546292
+      },
+      "component_gate_scope": "shared_hx_upper_bounds_each_original_h_and_x_gate",
+      "component_gates_pass": false,
+      "component_relative_bounds": {
+        "h": 0.1422622921546292,
+        "model_truncation": 0.0,
+        "q": 0.23879057803239617,
+        "statistical": 0.0,
+        "x": 0.1422622921546292
+      },
+      "contamination_route": "joint_nonnegative_h_plus_x_upper",
+      "factorized_q_hx_bound": 0.3810528701870254,
+      "force_corner_count": 4,
+      "force_estimand": "absolute_stout_ground_state_discrete_static_force",
+      "joint_hx_force_bound": 0.1422622921546292,
+      "limits": {
+        "component_fractions": {
+          "h": 0.015,
+          "q": 0.015,
+          "x": 0.01
+        },
+        "model_fraction": 0.01,
+        "statistical_fraction": 0.05,
+        "total_fraction": 0.1
+      },
+      "model_gate_pass": true,
+      "physical_score": null,
+      "positive_force_scale_lower": 1.0,
+      "statistical_gate_pass": true,
+      "systematic_relative_bound": 0.3810528701870254,
+      "text_flow": [
+        "four stout corners receive simultaneous q_U and combined S_U >= h+x bounds",
+        "compute direct log1p(q_U+S_U) correction and a shared h+x force-unit envelope",
+        "apply that envelope to both original h and x gates; the tighter x limit controls",
+        "count the joint h+x envelope once in the total bound, then add q, model, and statistics",
+        "retain the same force-unit and positive-reference requirements",
+        "coverage, matched-Nt source identity, and reviewer receipts remain external gates"
+      ],
+      "total_gate_pass": false,
+      "total_relative_bound": 0.3810528701870254
+    },
+    "monotone_q_bound": {
+      "assumption_only_numeric_gate_pass": false,
+      "assumptions": [
+        "q is a nonnegative forward spectral sum with strictly positive gaps",
+        "q/h+x bounds jointly cover the four stout corners and match the estimator",
+        "thermal and mixed residuals are nonnegative; no time monotonicity is assumed for them",
+        "the positive force-scale lower bound and model/statistical bounds are independently covered"
+      ],
+      "certification_status": "CONDITIONAL_NOT_CERTIFIED_REQUIRES_SPECTRAL_RECEIPTS_AND_REVIEW",
+      "component_force_bounds": {
+        "h": 0.0880108773227133,
+        "q": 0.06403650519591021,
+        "x": 0.0880108773227133
+      },
+      "component_gates_pass": false,
+      "component_relative_bounds": {
+        "h": 0.0880108773227133,
+        "model_truncation": 0.0,
+        "q": 0.06403650519591021,
+        "statistical": 0.0,
+        "x": 0.0880108773227133
+      },
+      "contamination_route": "positive_forward_q_monotonicity_plus_joint_hx",
+      "corner_order": [
+        "R2_T5",
+        "R2_T6",
+        "R3_T5",
+        "R3_T6"
+      ],
+      "force_estimand": "absolute_stout_ground_state_discrete_static_force",
+      "h_plus_x_force_bias_interval": [
+        -0.0880108773227133,
+        0.0542514148319159
+      ],
+      "joint_hx_force_bound": 0.0880108773227133,
+      "limits": {
+        "component_fractions": {
+          "h": 0.015,
+          "q": 0.015,
+          "x": 0.01
+        },
+        "model_fraction": 0.01,
+        "statistical_fraction": 0.05,
+        "total_fraction": 0.1
+      },
+      "model_gate_pass": true,
+      "physical_score": null,
+      "positive_force_scale_lower": 1.0,
+      "q_T6_bounds_used_for_audit_only": [
+        0.056919752363683886,
+        0.056919752363683886
+      ],
+      "q_force_bias_interval": [
+        -0.06403650519591021,
+        0.06403650519591021
+      ],
+      "q_force_bound": 0.06403650519591021,
+      "statistical_gate_pass": true,
+      "systematic_relative_bound": 0.15204738251862351,
+      "total_gate_pass": false,
+      "total_relative_bound": 0.15204738251862351
+    },
+    "sampled_positive_spectrum_stress": {
+      "abstained": 0,
+      "failed": 0,
+      "force_bias_quantiles": {
+        "0.025": -0.05531978628517521,
+        "0.5": -0.016654344735646743,
+        "0.975": 0.023854481105185323
+      },
+      "hx_bias_quantiles": {
+        "0.025": -0.055186894672252615,
+        "0.5": -0.016823699545937723,
+        "0.975": 0.023025729605231013
+      },
+      "maximum_absolute_hx_bias": 0.08385651594114285,
+      "maximum_absolute_q_bias": 0.007291625670241163,
+      "maximum_absolute_total_bias": 0.08554290932228344,
+      "meaning": "deterministic generator stress, not a coverage or physics test",
+      "minimum_unused_bound_slack": 0.152041742117757,
+      "planned": 4096,
+      "q_bias_quantiles": {
+        "0.025": -0.004065332307930279,
+        "0.5": 7.445110282183824e-06,
+        "0.975": 0.0041795492079193
+      },
+      "seed": 2026120305,
+      "valid": 4096
+    }
+  },
+  "derivation": {
+    "effective_energy_bias": "Ueff(R,5)-E0(R)=delta_R(5)-delta_R(6), delta=log1p(q+h+x)",
+    "joint_hx_interval": "[-log1p(S_R3(6))-log1p(S_R2(5)), +log1p(S_R3(5))+log1p(S_R2(6))], S=h+x",
+    "joint_hx_residual": "log1p(S/(1+q)) in [0,log1p(S)] at each corner",
+    "method_scope": "conditional algebra for the T=5 effective-energy contamination; transfer to fitted U0 needs its separate model-truncation receipt",
+    "positive_forward_q": "q_R(T)=sum_n a_n exp(-gap_n*T), a_n>=0, gap_n>0",
+    "q_interval": "[-log1p(q_R2(5)), +log1p(q_R3(5))]"
+  },
+  "input_hashes": {
+    "force_budget.py": "6cf423ab625a4c3d9bed182fa1b5fe12bcbf2ff54d6844dd00e48c14bf053458",
+    "lane_contract.py": "73558b60eee967d4ed0f282bac4d842781f230f71e826e603ac3b7b346aaa311",
+    "lane_contract_v2.json": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca",
+    "monotone_q_force_budget_diagnostic.py": "b1763be7e425b90e2b185e02ade6299a5394b32e919185f1dfb9dd82b0c6e477",
+    "test_wilson_force_budget.py": "5a863ca33a11f3d2b90b6a3fa21bd1e9081b29869622e5972f3732e38c5da4e0"
+  },
+  "inputs": {
+    "corner_order": [
+      "R2_T5",
+      "R2_T6",
+      "R3_T5",
+      "R3_T6"
+    ],
+    "h_plus_x_bounds": [
+      0.04,
+      0.025,
+      0.03,
+      0.05
+    ],
+    "hx_generator": "independent nonnegative values within the four declared corner caps",
+    "illustrative_positive_force_scale_lower": 1.0,
+    "primary_effective_energy_T": 5,
+    "primary_estimand": "absolute stout ground-state discrete static force U0(3)-U0(2)",
+    "q_bounds": [
+      0.06613131738374206,
+      0.056919752363683886,
+      0.06613131738374206,
+      0.056919752363683886
+    ],
+    "q_generator": "two positive coefficients in [0.005,0.07], two gaps in [0.15,1.0]"
+  },
+  "lane_status": "GROUND_STATE_FORCE_UNCERTIFIED",
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "reason": "no matched Nt=16/32 source, simultaneous q/hx coverage, independent spectral review, positive-force lower bound, or fitted-U0 discrepancy receipt",
+    "valid": 0
+  },
+  "physical_score": null,
+  "precondition_negative_control": {
+    "delta_q": -0.028987536873252295,
+    "q_T5": 0.02,
+    "q_T6": 0.05,
+    "required_monotone_interval_for_R2": [
+      0.0,
+      0.019802627296179712
+    ],
+    "result": "excluded: q(T+1)>q(T), inconsistent with positive forward spectrum and strictly positive gaps"
+  },
+  "purpose": "derive and stress-test a conditional tighter bound for the absolute stout ground-state discrete force",
+  "sampled_positive_spectrum_stress": {
+    "abstained": 0,
+    "failed": 0,
+    "force_bias_quantiles": {
+      "0.025": -0.05531978628517521,
+      "0.5": -0.016654344735646743,
+      "0.975": 0.023854481105185323
+    },
+    "hx_bias_quantiles": {
+      "0.025": -0.055186894672252615,
+      "0.5": -0.016823699545937723,
+      "0.975": 0.023025729605231013
+    },
+    "maximum_absolute_hx_bias": 0.08385651594114285,
+    "maximum_absolute_q_bias": 0.007291625670241163,
+    "maximum_absolute_total_bias": 0.08554290932228344,
+    "meaning": "deterministic generator stress, not a coverage or physics test",
+    "minimum_unused_bound_slack": 0.152041742117757,
+    "planned": 4096,
+    "q_bias_quantiles": {
+      "0.025": -0.004065332307930279,
+      "0.5": 7.445110282183824e-06,
+      "0.975": 0.0041795492079193
+    },
+    "seed": 2026120305,
+    "valid": 4096
+  },
+  "scenario_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "meaning": "two conditional exact-formula cases; signed/nonmonotone-q negative control is ineligible",
+    "planned": 3,
+    "valid": 2
+  },
+  "schema": "wilson-f-monotone-q-force-envelope-diagnostic-v1"
+}

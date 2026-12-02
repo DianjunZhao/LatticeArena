@@ -1,0 +1,5 @@
+{
+  "tasks/optimize_gaussian/d06_reference_f0_robust.py": "80e3653943ddb13601d81664bfe9e1cfe6e368fe6bce3faa7b750aa3064b8dfb",
+  "tasks/optimize_gaussian/d06_union_denominator_witness_diagnostic.py": "5d32e2c29fa953770a2351babc12965fc190710835612021c0d52b0a16f569ed",
+  "tests/test_optimize_d06_reference_f0_union.py": "e47236117e92570dd50c11886ed811931b5df87a273b7273c774b4d44c98f7c8"
+}

@@ -658,9 +658,13 @@ def reference_union_robust_iut_decision(
     radius is applied. Conditional on the reference data, the true F0 is
     fixed and lies in at least one box, so a positive minimum implies a
     positive empirical contrast at that fixed true F0. No alpha is spent per
-    box. The denominator witness must be the same planned block across every
-    box. This helper validates structure and arithmetic only; it cannot prove
-    the union covers the physical reference.
+    box. For the denominator, each box must have at least one planned block
+    whose outward lower risk bound exceeds the numerical-error cap uniformly
+    over that whole box. The witness block may differ between boxes: conditional
+    on the independent reference set, the true f0 is fixed in at least one
+    covered box, and that box's own witness supplies the fixed-null
+    contradiction. This helper validates structure and arithmetic only; it
+    cannot prove the union covers the physical reference.
     """
     if not isinstance(f0_scale_boxes_by_id, (list, tuple)) or not f0_scale_boxes_by_id:
         raise ValueError("f0_scale_boxes_by_id must be a nonempty sequence")
@@ -732,12 +736,17 @@ def reference_union_robust_iut_decision(
             "pass": lower_bound > 0.0,
         }
 
-    witness_sets = [
-        set(decision["positive_denominator_witness"]["witness_block_ids"])
-        for decision in decisions
-    ]
-    witness_ids = sorted(set.intersection(*witness_sets))
-    positive_witness = bool(witness_ids)
+    witness_sets_by_box = {
+        box_id: sorted(set(decision["positive_denominator_witness"]["witness_block_ids"]))
+        for box_id, decision in zip(box_ids, decisions)
+    }
+    witness_sets = [set(ids) for ids in witness_sets_by_box.values()]
+    common_witness_ids = sorted(set.intersection(*witness_sets))
+    witness_ids_by_box = {
+        box_id: ids for box_id, ids in witness_sets_by_box.items()
+    }
+    witness_ids = sorted(set.union(*witness_sets))
+    positive_witness = bool(witness_sets) and all(witness_sets)
     joint_pass = positive_witness and all(row["pass"] for row in contrast_tests.values())
 
     # Keep the aggregate result separate from its per-box audit rows. Mutating
@@ -807,9 +816,14 @@ def reference_union_robust_iut_decision(
             "observed_for_every_reference_in_union": positive_witness,
             "epsilon_num": first["epsilon_num"],
             "witness_block_ids": witness_ids,
+            "witness_block_ids_by_box": witness_ids_by_box,
+            "common_witness_block_ids": common_witness_ids,
+            "witness_identity_may_vary_by_box": True,
             "interpretation": (
-                "one planned block has worst-case Trainable-W score above the "
-                "deterministic score-error cap in every union box"
+                "each box has at least one planned block whose worst-case "
+                "Trainable-W score exceeds the deterministic score-error cap "
+                "uniformly over that box; the true f0 lies in at least one "
+                "covered box, so that box supplies a fixed-null witness"
             ),
         },
         "status": "CONDITIONAL_F0_ROBUST_IUT_PASS" if joint_pass

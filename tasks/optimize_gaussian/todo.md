@@ -1982,11 +1982,25 @@ D04-reviewed joint F0 confidence bytes (one box or finite union)
 
 **适应性选择负控描述：** 对 $N$ 个独立 scored blocks，构造 $K=2^N$ 个 W score maps。每个固定 map 在每块取 loss `0.1/0.8`，边际概率各半；固定基线 loss 为 `0.5`。于是每个预先固定 W 的总体对比都是 `$0.5-(10/9)\times0.45=0`。若根据同一批 scored blocks 选择全取 `0.1` 的 map，则事件概率为 `$1-(1-2^{-N})^{2^N}\to1-e^{-1}\simeq0.632`，观察对比却变成 `$0.5-(10/9)\times0.1=0.3889`，且 W denominator 为正。N 足够大时固定-map半径趋小，独立 F0 reference 也无法修复这种择优偏差。因此 future reader 必须证明 map/training/failure/schedule 预先冻结，或另做独立训练/选择样本分割并对训练随机性条件化；否则 `ABSTAIN`。
 
-实现复核修复了 union 结果字典自引用导致 JSON 无法序列化的问题；单盒 union 现在同样走 aggregate route，几何和见证字段与 union reader 一致。摘要中的经验对比、W-risk、逐块下界都取全箱最小值，并移除无法代表整个 union 的顶层单盒范围。新增 crossed-box 负控：两盒各自都有正分母见证块、但集合互不相交；两项 contrast 即使通过，union 仍因缺少共同 planned-block witness 而弃权。默认 source snapshot 将 union reducer、immutable source reader、evidence adapter 和相关测试全部纳入哈希/快照。该共同块条件是保守充分条件，后续可另行研究全 union 共享经验 W-risk 下界，但不得直接将当前每箱各有 witness 解释为共同 denominator。
+实现复核修复了 union 结果字典自引用导致 JSON 无法序列化的问题；单盒 union 现在同样走 aggregate route，几何和见证字段与 union reader 一致。摘要中的经验对比、W-risk、逐块下界都取全箱最小值，并移除无法代表整个 union 的顶层单盒范围。旧 crossed-box fixture 曾要求各盒 witness IDs 相交，因而在两盒各有正分母 witness、但 IDs 不同的情况下弃权；该要求在 2026-12-03 后续理论复核中被放宽为“每盒各有一个 uniform witness，ID 可因盒而异”，见本文件末节。默认 source snapshot 将 union reducer、immutable source reader、evidence adapter 和相关测试纳入哈希/快照。
 
-文字流程：`冻结 score/design H -> 验证 E-chain 的联合 U 覆盖 -> 逐箱固定真零假设经验下界 -> union 取最小 -> 一次 stationary Markov radius -> 一次 full-path TV 修正 -> 同一块跨所有箱的 W witness -> release/abstain`。理论源：Paulin, *Concentration inequalities for Markov chains by Marton couplings and spectral methods*, corrected arXiv v5, Theorem 3.11；[原文](https://arxiv.org/html/1212.2015v5#Thm3.11)。该文支持固定 stationary chain 上 bounded Markov-sum concentration；candidate-blind、score-map freeze、F0 coverage、模型误差和完整路径 TV 仍由本项目独立证据建立。
+文字流程（分母细化前）：`冻结 score/design H -> 验证 E-chain 的联合 U 覆盖 -> 逐箱固定真零假设经验下界 -> union 取最小 -> 一次 stationary Markov radius -> 一次 full-path TV 修正 -> 每箱正分母 witness -> release/abstain`。理论源：Paulin, *Concentration inequalities for Markov chains by Marton couplings and spectral methods*, corrected arXiv v5, Theorem 3.11；[原文](https://arxiv.org/html/1212.2015v5#Thm3.11)。该文支持固定 stationary chain 上 bounded Markov-sum concentration；candidate-blind、score-map freeze、F0 coverage、模型误差和完整路径 TV 仍由本项目独立证据建立。
 
-**下一执行者：**继续用合成负控核验单盒/多盒 JSON、漏覆盖、重复 ID、disjoint witness 与适应性选择；在 production reader gate 前冻结上列 $H$ 字段并验证 scored chain 的条件链律。取得真实 D04 联合质量覆盖 bytes、真实 discrepancy bounds、全并集 uniform `epsilon_num` 以及独立 reviewer/lineage 证据后，才允许由 `DRAFT` 进入更高状态。缺其中任一项，保持 `NOT_READY/UNCERTIFIED`、`physical_score=null` 和 sealed input closure；该边界当前可由 CPU 测试与文本流程继续推进，不把生产证据缺失误记为代码阻塞。
+**下一执行者：**在生产 reader gate 前冻结上列 $H$ 字段并验证 scored chain 的条件链律。取得真实 D04 联合质量覆盖 bytes、真实 discrepancy bounds、全并集 uniform `epsilon_num` 以及独立 reviewer/lineage 证据后，才允许由 `DRAFT` 进入更高状态。缺其中任一项，保持 `NOT_READY/UNCERTIFIED`、`physical_score=null` 和 sealed input closure；不把代码机制测试当成生产证据。
+
+### 2026-12-03 D06 F0-union 每盒独立 block witness：理论细化与 crossed-box 诊断
+
+复核 union 正分母门后，移除了不必要的“所有 F0 盒必须共享同一个 witness block”条件。设已独立覆盖的 $U=\cup_k B_k$，真实 $f_0^\star$ 在参考链之后固定且属于某个 $B_{k^\star}$。对每个盒要求存在一个计划 block $b_k$，使现有 exact blockwise reducer 给出
+$$
+\inf_{f_0\in B_k} X_{W,b_k}(f_0) > \epsilon_{num},\qquad X_{W,b}(f_0)\ge0.
+$$
+则对包含 $f_0^\star$ 的 $B_{k^\star}$，它自己的 witness 满足 $X_{W,b_{k^\star}}(f_0^\star)>\epsilon_{num}$。固定零风险原假设 $E[X_W(f_0^\star)]=0$ 与非负性意味着平稳分布支撑上的每个该类损失几乎处处为零；观察到该正 block 与零风险矛盾。witness ID 可随盒变化。要求**每一盒**有 witness 是保守充分条件；只检查某一个盒不够，因为实际覆盖盒未知。条件于整条 scored path 的 TV 事件仍只扣一次，Markov/IUT 半径和两个比较臂的 alpha 规则不变。这比同 ID 交集条件弱，且没有用风险区间替代正分母决策。
+
+实现改为逐盒保留 witness block IDs、共同 IDs（仅审计）与 `witness_identity_may_vary_by_box=true`；reader 仍只在每盒都有 uniform witness 且两项 contrast 均通过时接受。新 crossed-box 图文诊断 [`d06_union_denominator_witness_20261203_v1/`](d06_union_denominator_witness_20261203_v1/) 左图显示 2,000 blocks 中 `crossed-a` 只在前半有正下界、`crossed-b` 只在后半有正下界，IDs 完全不相交；两臂 IUT 下界均为 `0.4731045`，union 作为条件机制测试通过。中图负控令第二盒无 witness，仍返回 `ABSTAIN`；右图给出逐盒覆盖到 fixed-null 论证的流程。方法分母：情景 `2/2/0/0`，正常案例 boxes `2/2/0/0`，缺 witness 负控 boxes `2/1/0/1`，每情景 2,000 synthetic macroblocks，物理证据 `1/0/0/1`。这不是 Markov coverage simulation；receipt digest 为占位值、`gamma_ps_lower=1` 与 `TV=0` 仅用于测试 reducer wiring。
+
+![F0 union 每盒 witness 可对应不同 macroblock](d06_union_denominator_witness_20261203_v1/boxwise_denominator_witnesses.png)
+
+文字流程：`candidate-blind covered F0 union -> 每个 box 找任一对整个 box 都为正的 W-block 下界 -> 真 f0 固定于至少一个已覆盖 box -> 该 box witness 排除固定零风险 -> 一次 Markov 半径 + 一次 TV -> 两个 IUT contrast -> pass；任一 box 无 witness 则 abstain`。定向 reducer 测试 **10 passed**；之后还需跑 source-reader/evidence-adapter 相关回归。该改动不关闭真实 D04 joint F0 coverage、dependency/TV、whole-union `epsilon_num`、reviewer/source lineage 与训练冻结条件；Optimize 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 
 **下一位执行者：**先取得真实 candidate-blind D04 joint mass/F0 confidence bytes及可审的 box-union coverage argument，证明所有质量分箱不漏端段、使用与 D04 exporter 一致的 PP normalization 和时间点，并独立审阅模型 discrepancy；不可把本节 synthetic 32-box cross-check 当 coverage receipt。再产生绑定完整 union bytes 的 whole-union `epsilon_num` 与 reference/score 链独立性审阅，实测 reader 输出各 box 最不利 contrast、统一分母 witness 与误差预算。若只是锚点重标度，则按前述导数检查单调方向并用端点外包；若拟合 numerator/amplitude/covariance/selection/failure map 随 F0 变化，则把这些量纳入联合 set 或直接 abstain。任一 coverage/source/reviewer/positive denominator/Markov-TV 条件缺失时继续 `ABSTAIN`；不开放 sealed inputs，也不改变 Optimize 的 bounded block-risk 两个主对比。
 

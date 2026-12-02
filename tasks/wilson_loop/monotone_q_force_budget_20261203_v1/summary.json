@@ -1,0 +1,50 @@
+{
+  "bound_ratio_new_over_conservative": 0.3990191241546004,
+  "conservative_factorized_bound": 0.3810528701870254,
+  "lane_status": "GROUND_STATE_FORCE_UNCERTIFIED",
+  "monotone_q_plus_hx_bound": 0.15204738251862351,
+  "note": "conditional estimator-level algebra only; not a physical or coverage result",
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "reason": "no matched Nt=16/32 source, simultaneous q/hx coverage, independent spectral review, positive-force lower bound, or fitted-U0 discrepancy receipt",
+    "valid": 0
+  },
+  "physical_score": null,
+  "scenario_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "meaning": "two conditional exact-formula cases; signed/nonmonotone-q negative control is ineligible",
+    "planned": 3,
+    "valid": 2
+  },
+  "schema": "wilson-f-monotone-q-force-envelope-diagnostic-v1",
+  "stress_test": {
+    "abstained": 0,
+    "failed": 0,
+    "force_bias_quantiles": {
+      "0.025": -0.05531978628517521,
+      "0.5": -0.016654344735646743,
+      "0.975": 0.023854481105185323
+    },
+    "hx_bias_quantiles": {
+      "0.025": -0.055186894672252615,
+      "0.5": -0.016823699545937723,
+      "0.975": 0.023025729605231013
+    },
+    "maximum_absolute_hx_bias": 0.08385651594114285,
+    "maximum_absolute_q_bias": 0.007291625670241163,
+    "maximum_absolute_total_bias": 0.08554290932228344,
+    "meaning": "deterministic generator stress, not a coverage or physics test",
+    "minimum_unused_bound_slack": 0.152041742117757,
+    "planned": 4096,
+    "q_bias_quantiles": {
+      "0.025": -0.004065332307930279,
+      "0.5": 7.445110282183824e-06,
+      "0.975": 0.0041795492079193
+    },
+    "seed": 2026120305,
+    "valid": 4096
+  }
+}

@@ -4,6 +4,7 @@ from decimal import Decimal, localcontext
 from fractions import Fraction
 import hashlib
 import json
+from pathlib import Path
 
 import numpy as np
 import pytest
@@ -13,6 +14,7 @@ from tasks.optimize_gaussian.d06_reference_f0_robust import (
     reference_box_shared_mean_envelopes,
     reference_union_robust_iut_decision,
 )
+from tasks.optimize_gaussian.d06_union_denominator_witness_diagnostic import run as run_witness_diagnostic
 from tasks.optimize_gaussian.d06_reference_f0_union import (
     multiply_positive_scale_intervals_outward,
     periodic_pp_mass_subinterval_scale_box,
@@ -174,7 +176,7 @@ def test_nested_mass_partition_refinement_does_not_lower_envelope():
         assert lower == sorted(lower)
 
 
-def test_union_iut_abstains_when_each_box_has_only_disjoint_denominator_witnesses():
+def test_union_iut_accepts_disjoint_witnesses_when_each_box_is_covered():
     n_blocks = 2000
     q = np.zeros((n_blocks, 3, 4), dtype=np.float64)
     q[:n_blocks // 2, 0, :] = [1.0, 2.0, 1.0, 2.0]
@@ -208,10 +210,39 @@ def test_union_iut_abstains_when_each_box_has_only_disjoint_denominator_witnesse
     assert not box_witnesses[0].intersection(box_witnesses[1])
     assert decision["positive_denominator_witness"][
         "observed_for_every_reference_in_union"
-    ] is False
-    assert decision["status"] == "CONDITIONAL_F0_ROBUST_IUT_ABSTAIN"
+    ] is True
+    assert decision["positive_denominator_witness"][
+        "witness_block_ids_by_box"
+    ] == {
+        "crossed-a": sorted(box_witnesses[0]),
+        "crossed-b": sorted(box_witnesses[1]),
+    }
+    assert decision["positive_denominator_witness"][
+        "common_witness_block_ids"
+    ] == []
+    assert decision["positive_denominator_witness"][
+        "witness_identity_may_vary_by_box"
+    ] is True
+    assert decision["status"] == "CONDITIONAL_F0_ROBUST_IUT_PASS"
     assert all(row["pass"] for row in decision["contrast_tests"].values())
     json.dumps(decision, sort_keys=True, allow_nan=False)
+
+
+def test_union_witness_figure_and_hashes(tmp_path):
+    output = tmp_path / "boxwise-witness"
+    summary = run_witness_diagnostic(output)
+    assert summary["decision"]["status"] == "CONDITIONAL_F0_ROBUST_IUT_PASS"
+    assert summary["decision"]["common_witness_block_ids"] == []
+    assert summary["missing_box_negative_control"]["status"] == (
+        "CONDITIONAL_F0_ROBUST_IUT_ABSTAIN"
+    )
+    assert (output / "boxwise_denominator_witnesses.png").is_file()
+    artifacts = json.loads((output / "artifact_hashes.json").read_text())["artifacts"]
+    for name, expected in artifacts.items():
+        assert hashlib.sha256((output / name).read_bytes()).hexdigest() == expected
+    sources = json.loads((output / "source_hashes.json").read_text())
+    for name, expected in sources.items():
+        assert hashlib.sha256(Path(name).read_bytes()).hexdigest() == expected
 
 
 def test_union_rejects_empty_or_malformed_mass_subintervals():

@@ -278,6 +278,129 @@ def propagate_absolute_force_budget_with_combined_hx(
     }
 
 
+def propagate_absolute_force_budget_with_monotone_q(
+    q_corner_bounds: Sequence[float],
+    h_plus_x_corner_bounds: Sequence[float],
+    positive_force_scale_lower: float,
+    *,
+    model_truncation_bound: float = 0.0,
+    statistical_halfwidth: float = 0.0,
+    component_fractions: Mapping[str, float] | None = None,
+    model_fraction: float = 0.01,
+    statistical_fraction: float = 0.05,
+    total_fraction: float = 0.10,
+) -> dict:
+    """Apply a conditional tighter bound using monotone positive-spectrum q.
+
+    The input corner order is ``R2/T5, R2/T6, R3/T5, R3/T6``.  For the
+    forward excited-state term ``q_R(T)=sum_n a_n exp(-gap_n*T)`` with
+    ``a_n >= 0`` and ``gap_n > 0``, the effective-energy bias at ``T=5`` is
+    ``log1p(q_R(5))-log1p(q_R(6))`` and lies in
+    ``[0, log1p(q_R(5))]``.  Its force difference therefore lies in
+    ``[-log1p(q_R2(5)), log1p(q_R3(5))]``.  This replaces four q-corner
+    triangle terms with the maximum of the two T=5 bounds.
+
+    Write ``s=h+x`` and
+    ``log1p(q+s)=log1p(q)+log1p(s/(1+q))``.  The residual is nonnegative and
+    bounded by ``log1p(s)`` at each time, without assuming monotonicity of
+    thermal/mixed terms.  The resulting force interval is bounded using the
+    two crossed endpoint sums.  This is an algebra-only conditional route:
+    callers must independently establish positive forward-spectrum q and
+    simultaneous coverage of all supplied bounds before using it for a gate.
+    """
+    reference = _positive(
+        positive_force_scale_lower, "positive_force_scale_lower",
+    )
+    q_values = _flatten_absolute_corner_bounds(q_corner_bounds, "q")
+    hx_values = _flatten_absolute_corner_bounds(
+        h_plus_x_corner_bounds, "h_plus_x",
+    )
+    fractions = dict(COMPONENT_FRACTIONS if component_fractions is None
+                     else component_fractions)
+    if set(fractions) != {"q", "h", "x"}:
+        raise ValueError("component_fractions must specify exactly q, h, and x")
+    fractions = {
+        name: _positive(value, f"{name}_fraction", allow_zero=True)
+        for name, value in fractions.items()
+    }
+    model_fraction = _positive(model_fraction, "model_fraction", allow_zero=True)
+    statistical_fraction = _positive(
+        statistical_fraction, "statistical_fraction", allow_zero=True,
+    )
+    total_fraction = _positive(total_fraction, "total_fraction", allow_zero=True)
+    model = _positive(model_truncation_bound, "model_truncation_bound", allow_zero=True)
+    statistical = _positive(statistical_halfwidth, "statistical_halfwidth", allow_zero=True)
+
+    q_logs = [math.log1p(value) for value in q_values]
+    hx_logs = [math.log1p(value) for value in hx_values]
+    q_t5_r2, q_t5_r3 = q_logs[0], q_logs[2]
+    q_interval = [-q_t5_r2, q_t5_r3]
+    q_force_bound = max(q_t5_r2, q_t5_r3)
+
+    hx_interval = [
+        -(hx_logs[3] + hx_logs[0]),
+        hx_logs[2] + hx_logs[1],
+    ]
+    hx_force_bound = max(abs(hx_interval[0]), abs(hx_interval[1]))
+    component_bounds = {
+        "q": q_force_bound,
+        # A joint h+x envelope bounds either nonnegative component and is
+        # counted only once in the total systematic envelope.
+        "h": hx_force_bound,
+        "x": hx_force_bound,
+    }
+    component_relative = {
+        name: bound / reference for name, bound in component_bounds.items()
+    }
+    component_relative["model_truncation"] = model / reference
+    component_relative["statistical"] = statistical / reference
+    systematic_relative = (q_force_bound + hx_force_bound + model) / reference
+    total_relative = (q_force_bound + hx_force_bound + model + statistical) / reference
+    component_pass = all(
+        component_relative[name] <= fractions[name] + 1e-14
+        for name in ("q", "h", "x")
+    )
+    model_pass = component_relative["model_truncation"] <= model_fraction + 1e-14
+    statistical_pass = component_relative["statistical"] <= statistical_fraction + 1e-14
+    total_pass = total_relative <= total_fraction + 1e-14
+    return {
+        "physical_score": None,
+        "force_estimand": "absolute_stout_ground_state_discrete_static_force",
+        "corner_order": ["R2_T5", "R2_T6", "R3_T5", "R3_T6"],
+        "positive_force_scale_lower": reference,
+        "contamination_route": "positive_forward_q_monotonicity_plus_joint_hx",
+        "q_force_bias_interval": q_interval,
+        "q_force_bound": q_force_bound,
+        "q_T6_bounds_used_for_audit_only": [q_values[1], q_values[3]],
+        "h_plus_x_force_bias_interval": hx_interval,
+        "joint_hx_force_bound": hx_force_bound,
+        "component_force_bounds": component_bounds,
+        "component_relative_bounds": component_relative,
+        "systematic_relative_bound": systematic_relative,
+        "total_relative_bound": total_relative,
+        "limits": {
+            "component_fractions": fractions,
+            "model_fraction": model_fraction,
+            "statistical_fraction": statistical_fraction,
+            "total_fraction": total_fraction,
+        },
+        "component_gates_pass": component_pass,
+        "model_gate_pass": model_pass,
+        "statistical_gate_pass": statistical_pass,
+        "total_gate_pass": total_pass,
+        "assumption_only_numeric_gate_pass": (
+            component_pass and model_pass and statistical_pass and total_pass
+        ),
+        "certification_status": "CONDITIONAL_NOT_CERTIFIED_REQUIRES_SPECTRAL_RECEIPTS_AND_REVIEW",
+        "assumptions": [
+            "q is a nonnegative forward spectral sum with strictly positive gaps",
+            "q/h+x bounds jointly cover the four stout corners and match the estimator",
+            "thermal and mixed residuals are nonnegative; no time monotonicity is assumed for them",
+            "the positive force-scale lower bound and model/statistical bounds are independently covered",
+        ],
+    }
+
+
 def propagate_force_budget(
     qhx_bounds: Mapping[str, Sequence[Sequence[float]]],
     reference_force_lower: float,

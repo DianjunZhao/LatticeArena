@@ -1,0 +1,4 @@
+scenario,status,q_force_bound,hx_force_bound
+positive_two_state_q_and_arbitrary_hx,VALID_CONDITIONAL,0.06403650519591021,0.0880108773227133
+zero_q_and_zero_hx_boundary,VALID_CONDITIONAL,0.0,0.0
+nonmonotone_signed_q_negative_control,ABSTAIN_PRECONDITION,,

@@ -2453,3 +2453,19 @@ finite Gaussian-rational complex Gram dictionary 已有两档：support `<=2` �
 将一般复有理 witness 直接送入现有 exact subdivision reader：唯一非零复向量分量为 block0/kernel0 的 `1` 和 block1/kernel0 的 `-2/5+4i/5`，`lambda_0=4/5`。其核 0 的 q 多项式为 `4/5 (x-1/2)^2`。在 parent `[1/5,4/5]` 上 q Bernstein 最小系数为 `-9/125`，虽 dual pairing 上界为 `-3/5` 也必须保留；exact midpoint children `[1/5,1/2]` 与 `[1/2,4/5]` 的最小系数分别为 `0`，且 pairing 均为 `-3/5`，于是完整 parent 可由两个 child 严格排除。`max_cells=1` 时只评估 parent，两个 children 都作为 `BUDGET_STOP_UNVISITED` retained，分母 evaluated/excluded/retained/budget-stop=`1/0/2/2`。这是一项精确构造的有限理性 witness fixture，不属于 denominator-2 图中计数的 4026 项字典。
 
 文字诊断在 [`f_lane_complex_matrix_dual_dictionary_20261203_v3/README.md`](f_lane_complex_matrix_dual_dictionary_20261203_v3/README.md)；已有 [`f_lane_complex_matrix_subdivision_20261203_v1/subdivision_cells.png`](f_lane_complex_matrix_subdivision_20261203_v1/subdivision_cells.png) 图示 parent/children 的 Bernstein margin 与预算保留。dictionary report 场景分母为 `7/7/0/0`（六个有限字典/cap 案例加一个 rational subdivision cross-check）；完整 `tests/test_wilson_*.py` 回归 **529 passed in 60.56 s**，物理证据分母不变 `1/0/0/1`。方法结论仅是“精确 q-PSD 分段能挽救一个 parent sufficient-bound 失败”；不证明任意盒或矩阵都可通过有限 subdivision，也不提供生产的覆盖或 contamination bound。
+
+#### 2026-12-03 正前向谱 q 的单调 force-envelope：条件推导与 shadow helper
+
+在现有四角绝对力预算之外，新增独立条件 helper tasks/wilson_loop/force_budget.py 中的 propagate_absolute_force_budget_with_monotone_q、图文 runner tasks/wilson_loop/monotone_q_force_budget_diagnostic.py、回归 tests/test_wilson_force_budget.py 和报告 tasks/wilson_loop/monotone_q_force_budget_20261203_v1/。此 helper 不替换 lane contract 或 immutable reader，只有当 q 的正前向谱前提与 simultaneous q/h+x coverage 被独立证明后才可考虑接入。
+
+令 C_R(T)=C_R^(0)(T)[1+q_R(T)+h_R(T)+x_R(T)]，记 S=h+x≥0、δ_R(T)=log[1+q_R(T)+S_R(T)]。T=5 的有效能量为 U_eff(R,5)=-log[C_R(6)/C_R(5)]=E_0(R)+δ_R(5)-δ_R(6)。在合同定义的正前向谱 q_R(T)=Σ_n a_n exp(-Δ_n T)、a_n≥0、Δ_n>0 下，q_R(6)≤q_R(5)，故 q 引起的单半径能量偏差 d_q,R=log[1+q_R(5)]-log[1+q_R(6)] 满足 0≤d_q,R≤log[1+q_R(5)]。对应 R=3 减 R=2 力偏差区间是 [-log(1+q_2(5)), +log(1+q_3(5))]，所以 q 力界可取 max(log1p(q_R2_T5), log1p(q_R3_T5))，无需把四个 q corner 的绝对值相加。
+
+热与 mixed 项没有假设时间单调性。利用 δ_R(T)=log[1+q_R(T)]+η_R(T)，其中 η_R(T)=log[1+S_R(T)/(1+q_R(T))]∈[0,log(1+S_R(T))]，其力偏差区间可保守写为 [-log(1+S_3(6))-log(1+S_2(5)), +log(1+S_3(5))+log(1+S_2(6))]。实现按角点序 [R2_T5,R2_T6,R3_T5,R3_T6] 计算有符号区间；S=h+x 的界同时用于 h、x 各自分项门，systematic total 只计一次。helper 返回 CONDITIONAL_NOT_CERTIFIED_REQUIRES_SPECTRAL_RECEIPTS_AND_REVIEW，physical score 仍为空。
+
+报告图有三栏：左栏展示 50 个假设 f_L 下 raw q cap，正谱单调界比原四角均匀 q cap 放宽 4 倍；相同预算下均匀 joint h+x cap 放宽 2 倍。中栏将同一组 synthetic 上界的旧四角 triangle 与新 signed-interval 分项并列。右栏画出正谱 q 单调前提、q 力区间和不作单调假设的 h+x 交叉端点流程。示例中旧 factorized q+h+x 四角上界为 0.3810528702，新 q+h+x 条件界为 0.1520473825，比值 0.399019。另以固定生成器抽查 4096 个正双态 q 和非负任意 h+x 角点，全部落入解析界内，最大绝对总偏差 0.0855429；这些是方法 stress draws，不是覆盖率或物理验证。反例 q(5)=0.02、q(6)=0.05 给 delta_q=-0.0289875，违反单调区间，scenario 计为 precondition abstention。方法场景分母 3/2/0/1，物理分母 1/0/0/1。
+
+定向 force-budget 回归 35 passed；py_compile 与 git diff --check 通过；图文报告源 hash 5/5、artifact hash 6/6 复核一致。
+
+后续执行要求：先让独立 reviewer 对 producer/exporter 的正谱、严格正 gap、端点因子化和 T=5/T=6 时间标签作源代码审阅；确认当前 q_U simultaneous interval 确实覆盖公式中的 q，并证明该有限-T effective-energy contamination 如何进入拟合 U0，或将差额完整纳入已覆盖的 model-truncation envelope。随后只在同一 immutable summary snapshot 上做 shadow reader，对比旧 four-corner bound 与新区间、保留旧结果，验证 alpha 账本、force positive-lower 与拟合/失败样本分母；任一假设或 receipt 缺失即回退原界或 ABSTAIN。此处不得把 helper 的 boolean/numeric pass、正谱 toy 或 cap 放宽倍数当成物理 gate。C finite-T Creutz 和 F ground-state force 仍 NOT_READY/UNCERTIFIED；F=GROUND_STATE_FORCE_UNCERTIFIED，physical_score=null，sealed inputs closed。
+
+![正前向 q 单调界、force bound 对照和适用前提](monotone_q_force_budget_20261203_v1/monotone_q_force_envelope.png)

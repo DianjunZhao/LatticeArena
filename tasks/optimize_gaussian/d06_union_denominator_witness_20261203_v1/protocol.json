@@ -1,0 +1,53 @@
+{
+  "boxes": [
+    {
+      "bounds_by_time": [
+        [
+          2.0,
+          2.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          2.0,
+          2.0
+        ],
+        [
+          1.0,
+          1.0
+        ]
+      ],
+      "box_id": "crossed-a"
+    },
+    {
+      "bounds_by_time": [
+        [
+          1.0,
+          1.0
+        ],
+        [
+          2.0,
+          2.0
+        ],
+        [
+          1.0,
+          1.0
+        ],
+        [
+          2.0,
+          2.0
+        ]
+      ],
+      "box_id": "crossed-b"
+    }
+  ],
+  "decision_rule": "require at least one planned block with uniform lower W-risk > epsilon_num in every box; witness IDs may differ by box",
+  "epsilon_num": 0.0,
+  "n_blocks": 2000,
+  "negative_control": "one box has no positive lower witness and must abstain even when the other box has one",
+  "physical_score": null,
+  "schema": "optimize-d06-boxwise-denominator-witness-protocol-v1",
+  "synthetic_receipts": true
+}
