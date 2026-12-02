@@ -1,0 +1,22 @@
+{
+  "classification": "EXACT_RATIONAL_METHOD_FIXTURE_ONLY",
+  "degree": 5,
+  "error_to_bound_ratio": 0.23731117517179995,
+  "method_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 3,
+    "valid": 2
+  },
+  "observed_error_norm": 0.0003256407676824956,
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "reason": "no RunSpec-bound SU(3) input, canonical Y-kernel residual, GPU execution, or independent numerical review",
+    "valid": 0
+  },
+  "physical_score": null,
+  "residual_sum_upper_bound": 0.00137221,
+  "schema": "optimize-d11-clenshaw-residual-bound-v1"
+}

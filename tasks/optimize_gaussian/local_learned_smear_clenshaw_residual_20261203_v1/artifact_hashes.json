@@ -1,0 +1,9 @@
+{
+  "artifacts": {
+    "README.md": "19d2719c4202c52c8d2340e975eb497fd9a305f25f9e22370ad80bb389b00818",
+    "clenshaw_residual_envelope.png": "d35542de19a3be96e1f2ef9659a7b8fa7074eb3d3fac570dea2076c97f61f76b",
+    "protocol.json": "a2897157aaf5c2be1e30c18e8469020f3dbb6fee1f3512635fdf3354fb7f951c",
+    "scenario_denominators.csv": "11435241401682193e131f0cd086589f7cf1b48dc7b21350d3cd9b898ae236c0",
+    "summary.json": "0beef5616d63e76d072b363d95385c220347978a33fc3e046b07ac1b40de7cac"
+  }
+}

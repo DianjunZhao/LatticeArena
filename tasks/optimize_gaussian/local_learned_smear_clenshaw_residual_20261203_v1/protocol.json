@@ -1,0 +1,147 @@
+{
+  "classification": "EXACT_RATIONAL_METHOD_FIXTURE_ONLY",
+  "fixture": {
+    "algebraic_identity_verified_exactly": true,
+    "certificate": {
+      "bound_semantics": "sum of supplied outward 2-norm residual bounds; exact rational accumulation",
+      "degree": 5,
+      "output_residual_norm_upper_bound_exact": "3/20000",
+      "receipt_status": "ARITHMETIC_ONLY_CALLER_MUST_PROVE_RESIDUAL_AND_OPERATOR_BOUNDS",
+      "recurrence_residual_norm_upper_bounds_exact": [
+        "11/10000",
+        "11/100000",
+        "11/1000000",
+        "11/10000000",
+        "11/100000000"
+      ],
+      "recurrence_stage_count": 5,
+      "required_operator_assumption": "Z is Hermitian and ||Z||_2 <= 1",
+      "total_residual_norm_upper_bound_exact": "137221/100000000",
+      "total_residual_norm_upper_bound_float_for_display": 0.00137221
+    },
+    "coefficients_exact": [
+      "3/5",
+      "1/7",
+      "-1/10",
+      "1/20",
+      "-1/30",
+      "1/40"
+    ],
+    "degree": 5,
+    "missing_residual_negative_control": {
+      "reason": "one residual norm upper bound is required per recurrence stage",
+      "status": "ABSTAIN_MISSING_STAGE_RESIDUAL"
+    },
+    "observed_output_error_norm2_squared_exact": "2003733989953/18895680000000000000",
+    "observed_output_error_vector_exact": [
+      "-13583899/48600000000",
+      "-4060309/24300000000"
+    ],
+    "operator_eigenvalues_exact": [
+      "1/2",
+      "1/6"
+    ],
+    "operator_is_symmetric_contraction": true,
+    "operator_matrix_exact": [
+      [
+        "1/3",
+        "1/6"
+      ],
+      [
+        "1/6",
+        "1/3"
+      ]
+    ],
+    "output_residual_l1_upper_bound_exact": "3/20000",
+    "output_residual_vector_exact": [
+      "1/10000",
+      "-1/20000"
+    ],
+    "stage_residual_l1_upper_bounds_exact": [
+      "11/10000",
+      "11/100000",
+      "11/1000000",
+      "11/10000000",
+      "11/100000000"
+    ],
+    "stage_residual_vectors_exact": {
+      "1": [
+        "-1/1000",
+        "1/10000"
+      ],
+      "2": [
+        "1/10000",
+        "1/100000"
+      ],
+      "3": [
+        "-1/100000",
+        "1/1000000"
+      ],
+      "4": [
+        "1/1000000",
+        "1/10000000"
+      ],
+      "5": [
+        "-1/10000000",
+        "1/100000000"
+      ]
+    },
+    "vector_exact": [
+      "1",
+      "-1/2"
+    ],
+    "zero_residual_case": {
+      "bound_semantics": "sum of supplied outward 2-norm residual bounds; exact rational accumulation",
+      "degree": 5,
+      "output_residual_norm_upper_bound_exact": "0",
+      "receipt_status": "ARITHMETIC_ONLY_CALLER_MUST_PROVE_RESIDUAL_AND_OPERATOR_BOUNDS",
+      "recurrence_residual_norm_upper_bounds_exact": [
+        "0",
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      "recurrence_stage_count": 5,
+      "required_operator_assumption": "Z is Hermitian and ||Z||_2 <= 1",
+      "total_residual_norm_upper_bound_exact": "0",
+      "total_residual_norm_upper_bound_float_for_display": 0.0
+    }
+  },
+  "limits": [
+    "fixture arithmetic is exact rational and only dimension 2",
+    "residual bounds are L1 upper bounds used as conservative 2-norm upper bounds in the fixture",
+    "the generic helper only sums caller-supplied rational upper bounds",
+    "no binary64/complex128 or GPU rounding bound is generated here",
+    "the operator Hermitian-contraction premise and coefficient/input contributions need separate receipts",
+    "not a physical score, training result, or D06 bounded-risk comparison"
+  ],
+  "method_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 3,
+    "valid": 2
+  },
+  "physical_evidence_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "reason": "no RunSpec-bound SU(3) input, canonical Y-kernel residual, GPU execution, or independent numerical review",
+    "valid": 0
+  },
+  "physical_score": null,
+  "schema": "optimize-d11-clenshaw-residual-bound-v1",
+  "source_hashes": {
+    "tasks/optimize_gaussian/local_learned_smear_clenshaw_residual.py": "4cf7a5aa1e52b5fbd4a658f42ea6b2a30fe4c5ed0d8cff9c9e98577179dba9fb",
+    "tasks/optimize_gaussian/local_learned_smear_clenshaw_residual_diagnostic.py": "63fa99439655423aaaf719fa07b2e3c2031eb005a07e3a30e057a17a1aef4c59",
+    "tests/test_optimize_local_learned_smear_clenshaw_residual.py": "c8986bc8c84fd2e8ef80ca4a9cb2e78219cdc04f20b62eaebe338b00ba180cd3"
+  },
+  "theorem": {
+    "norm_bound": "||output error||_2<=sum_k ||r_k||_2+||r_out||_2",
+    "operator": "Z=Z\u2020 with ||Z||_2<=1",
+    "output_identity": "p_hat(Z)v-p(Z)v=sum_(k=1)^d T_k(Z) r_k + r_out",
+    "rationale": "spectral theorem gives ||T_k(Z)||_2<=1 for a Hermitian contraction",
+    "recurrence": "b_k=2 Z b_(k+1)-b_(k+2)+c_k v",
+    "residual_definition": "bhat_k=2 Z bhat_(k+1)-bhat_(k+2)+c_k v+r_k"
+  }
+}

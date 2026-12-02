@@ -1,0 +1,4 @@
+scenario,planned,valid,failed,abstained,observed_error_norm,certified_error_upper
+rational_perturbed_recurrence,1,1,0,0,0.0003256407676824956,0.00137221
+exact_zero_residual,1,1,0,0,0.0,0.0
+missing_stage_residual,1,0,0,1,,

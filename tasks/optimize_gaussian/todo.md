@@ -2050,3 +2050,22 @@ $$
 图文报告 [`local_learned_smear_same_budget_cpu_20261203_v3/README.md`](local_learned_smear_same_budget_cpu_20261203_v3/README.md) 与 [`learned_vs_global_slsqp.png`](local_learned_smear_same_budget_cpu_20261203_v3/learned_vs_global_slsqp.png) 保留 local / same-budget global SLSQP / fixed degree-4 Chebyshev 三臂、每配置 held-out box plot、完整成本分层与分母。图左是两优化臂训练/held-out mean 及 solver 残差；中图把固定强基线放在 log scale；右图是 64 个 held-out 配置的 loss 分布。Local `66 nfev + 66 njev = 132/160`，native counters 对账成功，盒约束 projected-gradient residual `6.92e-7`；global finite-difference `61/160` objective probes，native `nfev/njev=61/12`，单调多面体 projected residual `2.04e-6`。两臂均 SLSQP_SUCCESS、solver denominator 各 `1/1/0/0`。held-out operator-mimic mean 分别为 local `2.96e-11`、global `7.83e-4`、fixed degree-4 `6.31e-2`；该巨大差异符合**局域教师和候选同族**这个预先固定的表达能力负载，不能外推为格点物理收益，且 local 有 8 个参数、global 有 4 个。
 
 报告 hash 检查 source `7/7`、artifacts `6/6` 通过。该机制试验关闭“local toy optimizer 是否可在受限 call budget 下收敛、解析梯度是否与 finite difference 一致”的 CPU 边界；不关闭 D11 的 outward arithmetic、`epsilon_num`、canonical kernel review、真实设备 cost，也不回答真实 D04 风险。下一步停止增加同族模拟面板；要判断学习型 smear 是否能改善物理任务，必须接获准且 source-bound 的 SU(3) 输入、冻结 D04 objective/RunSpec 和 paired macroblocks，给 D06 trainable-W / 同预算 SLSQP / degree-4 Chebyshev bounded-risk 三臂及全成本/失败分母，另做独立 held-out coverage。所有生产门继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+
+### 2026-12-03 D11 Clenshaw 后验残差和：精确有理数定理夹具
+
+新增 [local_learned_smear_clenshaw_residual.py](local_learned_smear_clenshaw_residual.py) 的 clenshaw_residual_error_bound、runner [local_learned_smear_clenshaw_residual_diagnostic.py](local_learned_smear_clenshaw_residual_diagnostic.py)、回归 [../../tests/test_optimize_local_learned_smear_clenshaw_residual.py](../../tests/test_optimize_local_learned_smear_clenshaw_residual.py) 和图文报告 [local_learned_smear_clenshaw_residual_20261203_v1/](local_learned_smear_clenshaw_residual_20261203_v1/)。推进范围是“如何把生产端未来给出的逐 stage outward residual receipt 组合成 Clenshaw 输出误差”，不是生成 GPU residual receipt。
+
+对精确多项式 p(Z)=Σ(k=0..d)c_k T_k(Z)，Clenshaw 递推 b_k=2Zb_(k+1)-b_(k+2)+c_kv；设实际递推满足 bhat_k=2Zbhat_(k+1)-bhat_(k+2)+c_kv+r_k，最终线性组合另有 residual r_out。定义 e_k=bhat_k-b_k 后，解二阶递推并用恒等式 ZU_(j-1)(Z)-U_(j-2)(Z)=T_j(Z)，得到
+
+p_hat(Z)v-p(Z)v = Σ(k=1..d) T_k(Z) r_k + r_out。
+
+若 Z=Z† 且 ||Z||₂≤1，则谱定理给出 ||T_k(Z)||₂≤1，故后验输出误差满足 ||error||₂≤Σ||r_k||₂+||r_out||₂。该界不随 Clenshaw 中间 b_k 的大小按 Fibonacci 上界膨胀；但误差项必须包含每次 apply-Z、向量加法、标量系数舍入、输入向量误差，以及最终线性组合的全部误差。helper 只接收 exact integer/Fraction 形式的非负 residual norm 上界，并以 Fraction 精确求和；缺一个 stage 就拒绝不完整 ledger。
+
+图示的 degree-5 rational fixture 取 Z=[[1/3,1/6],[1/6,1/3]]，本征值 {1/2,1/6}。直接 Chebyshev 作用、扰动后的 Clenshaw recurrence、每 stage residual 转移恒等式均以 Fraction 精确核对。注入的 residual 向量确切传到输出；观测 2-norm 为 0.0003256408，Σ L1 residual 上界为 0.00137221，上界/观测比约 4.21。缺失一个 recurrence-stage residual 的负控弃权。场景分母 3/2/0/1；物理证据分母 1/0/0/1。
+
+图左列各 stage 的 residual 上界；中图比较精确输出误差和其总上界；右图标出 Hermitian contraction 前提、residual 必须覆盖的项以及生产缺口。定向测试 7 passed；py_compile、git diff --check 通过；source hashes 3/3，artifact hashes 5/5。
+
+![D11 Clenshaw stage residual 和输出误差包络](local_learned_smear_clenshaw_residual_20261203_v1/clenshaw_residual_envelope.png)
+
+**后续执行要求：**把 reader 定义为每个 k 的 outward 2-norm residual、final-output residual、exact coefficient/input binding、operator hash 与 ||Z||₂≤1 证明；生产运行时任何未记录 stage、非 Hermitian/operator 范数未证、overflow 或 residual cap 超额均 ABSTAIN。随后在 canonical matrix-free Y kernel 上逐项导出 residual，向上传播到五个 sqrt(B_i) actions、D_i sandwich、Gaussian outer sandwich 与既有 epsilon_num；需要 source-bound links 和 kernel review，GPU 上的 bound 必须向外舍入。当前 fixture 的向量维度为 2、矩阵有理且 residual 为人工注入，没有证明 binary64、complex128、GPU fused operation 或真实 D11 对象。故 D11/D06 仍 NOT_READY/UNCERTIFIED、physical_score=null、sealed inputs closed；D06 trainable-W / 同预算 SLSQP / degree-4 Chebyshev bounded-risk 比较未改变。
