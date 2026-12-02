@@ -1712,3 +1712,17 @@ reader 要求运行 ID 唯一、每个 run 的每个计划块都有显式记录�
 量级表使用 `alpha_score=.04`、条件阈值 `.05`，只是假设均值情景而不是样本估计：在 `t=.5`，`M=.25`；理想上界均值 `.25` 且 `b=0` 仍需 63 个等权独立完整 run 才使 Hoeffding 半径不超过 `.20`。再扣一个假设的 `.05` anchor/common-bias bound，需要 112 个；假设均值 `.15` 且 `b=0`，则需要 252 个。`planning_grid.csv` 覆盖 `t=0,.125,…,1` 的 support 上界均值、`0.75M(t)` 与固定 `.15` 三种条件情景；[`README.md`](independent_run_hoeffding_20261202_v1/README.md) 提供表格和数据流文字图。
 
 合成 reader 回归 **7 passed**：权重不等时核对 `N_eff` 与半径、planned failure 记为 `−1`、拒绝缺失/abstained/重复 run/越界 score；随后 `python -m pytest -q tests/test_pion_*.py --tb=short` 全部 **395 passed**。它证明代码实现和代数算例，不证明真实 run 相互独立、目标支持 `M(t)` 已由 score-map 全域推导证明，也不提供 anchor/reference 共同偏差界。**后续可继续：**将此 reducer 接到真实 run-level source snapshot 需先冻结来源 manifest、每次运行独立性审阅与 seed/state/process 隔离 receipt；producer 必须交出所有计划块的完整状态而不能只交均值。再为 anchor interval 两端生成 worst-LCB 曲线，并分别验证共同随机数、跨运行共享 gauge state、复用自适应参数三种独立性负控。它只是一条可选的 score-chain dependence route，不替代 bounded block-risk estimand，也不会单独关掉 Pion gate。
+
+
+### 2026-12-02 Pion 逐状态 anchor 的非线性桥与可审输入
+
+- 【理论定义】沿用 [bounded block-risk 合同](bounded_block_risk_contract_v1.md) 的物理目标 $m_*=a_t m_{\pi,0}$、$R=2.9$、三个固定比较、效应门 $0.05$、$\alpha_{\rm score}=.04$ 和 $\alpha_A=.01$。逐状态 scalar route 沿用冻结的 $t=4$ 映射及失败语义，计划 score block 的明确失败编码为 $-1$。对 anchor 的缺失、非法输入或未解决的状态弃权，保留计划分母；原合同的目标律须由完整分析计划定义。对已含物理目标覆盖的完整集合 $A_*$，可用固定目标点的 joint-pass IUT 或整个预定域的同时端点带，两种输出的错误控制按各自合同执行。
+- 【假设】对同一固定 anchor 状态及平稳律 $\pi$，令 $u=C_{\rm fold}(4)>0$、$v=(C_{\rm fold}(3)+C_{\rm fold}(5))/2$、$r=v/u$。逐状态映射 $g(r)=\operatorname{acosh}r$ 在已审支持 $r\in[r_L,r_U]$ 上有效，$r_L>1$，且 $E_\pi u>0$、$E_\pi v$ 有限。逐状态有效性和 ensemble-mean 周期 PP 谱的正性是两个独立前提。
+- 【理论定义】用同一目标律的四个联合矩 $a=E_\pi u,\ b=E_\pi v,\ c=E_\pi r,\ d=E_\pi r^2$ 定义 $s=b/a$ 和 $m_{\rm agg}=g(s)$。由 $c-s=-\operatorname{Cov}_\pi(u,r)/a$ 与 $g''(x)=-x/(x^2-1)^{3/2}$，令 $h=g'(s)(c-s)$、$J=\frac{r_L(d-2sc+s^2)}{2(r_L^2-1)^{3/2}}$，则
+  $$
+  h-J \le E_\pi g(r)-m_{\rm agg}\le h .
+  $$
+  若同一 ensemble 的正谱识别给出 $m_{\rm agg}-m_{\rm PP}\in[0,S]$，且目标对齐收据给出 $|m_{\rm PP}-m_*|\le D_{\rm map}$，则共偏差区间为 $[h-J-D_{\rm map},\,h+S+D_{\rm map}]$。在四矩 joint confidence set 上向外包住这一整段，取两个端点绝对值的最大值作为 $C_U$，按原门检查 $C_U/R\le.01$。可用同一获准 anchor snapshot 联合估计这些矩；随机上界的失覆盖须与 anchor 均值区间等事件在同一个 $\alpha_A$ 账本内登记。若选择直接覆盖 $m_*$ 的版本化 setwise 路径，已纳入 $A_*$ 的桥项只记一次。
+- 【由现有合成证据支持】同一个 $m_{\rm eff}(4)=0.50$ 可对应 $m_{\rm PP}=0.15$ 或 $0.45$，且两组正周期谱均在合同域内。即使逐状态变动、分母加权差和 Jensen 项均为零，谱项仍可超过 $0.029$。[正两态 alias 报告](anchor_scalar_nonidentifiability_20261128_v1/README.md)
+- 【理论定义】诊断输入用同一 snapshot 的有序 `state_id, trajectory_id, block_id, u, v, r, r², scalar_status`，输出四矩的同时区间、$h$、$J$、$S$、$D_{\rm map}$、$C_U$ 与完整分母。汇总图在同一质量单位轴上叠加 signed weight shift、曲率区间、谱区间及 $C_U=.029$。校验用常量 $r$（$h=J=0$）、恒定 $u$ 且非恒定 $r$（$h=0$ 且 Jensen 差严格为负）、交换两状态的正分母大小（$h$ 可换号）、$r_L\downarrow1$、$a_L\le0$、缺状态及正谱 alias。本轮只用内存两状态算例核对了常量 $r$、Jensen 不等式及分母交换换号，联合区间和失败处理负控待实现。
+- 【需生产验证】当前仍需获准的 `S16T16`、$\kappa=.14$ 候选盲 PP-even/A4P-odd E-reference 与原始 anchor/score bytes、同一 map 的支持或已证 tail receipt、$a>0$ 与四矩联合覆盖、正谱/overlap 或可审的 $S$ 和目标对齐 $D_{\rm map}$。score 与 anchor 的 Markov 路线分别需要各自的 `gamma_ps`、burn-in、适用于所选路线的初态或全路径 TV 收据和状态/块身份；独立完整 run 路线需要 run 级独立性、相应样本量与共同目标条件。scalar 条件推断的独立性或条件有效性收据、setwise 路线的整体覆盖、source-to-reader 派生与 reviewer/确认授权仍分别适用。物理门维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`，封存数据关闭。
