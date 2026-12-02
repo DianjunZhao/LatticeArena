@@ -673,14 +673,18 @@ def test_d04_reference_gate_reads_summary_from_the_same_captured_snapshot(tmp_pa
 def test_d04_calibration_receipt_rejects_overflowing_json_float(tmp_path):
     payload = b'{"schema":"optimize-d04-gof-calibration-receipt-v1","value":1e999}'
     (tmp_path / "receipt.json").write_bytes(payload)
-    receipt, error = _read_d04_gof_calibration_receipt(
-        source_snapshot=None,
-        source_root=tmp_path,
-        source_paths={"gof_calibration_receipt": "receipt.json"},
-        expected_hashes={"gof_calibration_receipt": hashlib.sha256(payload).hexdigest()},
-    )
-    assert receipt is None
-    assert error is not None and "non-finite JSON numeric token" in error
+    hashes = {"gof_calibration_receipt": hashlib.sha256(payload).hexdigest()}
+    paths = {"gof_calibration_receipt": "receipt.json"}
+    snapshot = capture_source_snapshot(tmp_path, hashes, paths)
+    for kwargs in (
+        {"source_snapshot": snapshot, "source_root": None, "source_paths": None},
+        {"source_snapshot": None, "source_root": tmp_path, "source_paths": paths},
+    ):
+        receipt, error = _read_d04_gof_calibration_receipt(
+            **kwargs, expected_hashes=hashes,
+        )
+        assert receipt is None
+        assert error is not None and "strict JSON" in error
 
 
 def test_d04_reference_gate_rejects_a_caller_summary_that_differs_from_snapshot(tmp_path):

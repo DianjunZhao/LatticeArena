@@ -83,6 +83,13 @@ def _reject_json_constant(value):
     raise ValueError(f"non-finite JSON constant: {value}")
 
 
+def _parse_finite_json_float(value: str) -> float:
+    number = float(value)
+    if not math.isfinite(number):
+        raise ValueError("non-finite JSON numeric token")
+    return number
+
+
 def read_json_object_snapshot(snapshot: SourceByteSnapshot, *, source_name: str) -> dict[str, Any]:
     """Parse a strict JSON object from bytes retained by a source snapshot."""
     if not isinstance(snapshot, SourceByteSnapshot):
@@ -101,6 +108,7 @@ def read_json_object_snapshot(snapshot: SourceByteSnapshot, *, source_name: str)
             payload.decode("utf-8"),
             object_pairs_hook=_reject_duplicate_json_keys,
             parse_constant=_reject_json_constant,
+            parse_float=_parse_finite_json_float,
         )
     except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
         raise ValueError(f"JSON snapshot source is invalid: {source_name}") from exc

@@ -1896,4 +1896,6 @@ six frozen joint fits (tmin=2,3,4 × nstates=2,3)
   -> even a structurally valid receipt only advances to DRAFT; no physical certification
 ```
 
+严格 JSON 解析还显式拒绝浮点 token `1e999` 被 Python 解成 `inf` 的路径；普通 source-root 与 immutable `SourceByteSnapshot` 共用校验，并有双入口负控。`python -m pytest -q tests/test_optimize_evidence_adapter.py tests/test_optimize_snapshot_reader.py` **38 passed**。这只证明解析器拒绝该非有限数值，不是 GOF calibration 覆盖率证据。
+
 adapter 的 hash 和结构检查无法证明校准覆盖率真的成立、校准样本的来源/独立性真实、或 reviewer 声明可信；synthetic fixture 明确使用 unreviewed 方法标签，只用于检验 contract。当前没有生产 E-chain、GOF calibration bytes 或独立覆盖率报告，因此 D04 仍 NOT_READY/UNCERTIFIED、physical_score=null。下一步不是再造六个模拟 p 值，而是给独立 reviewer 核准一个在未知协方差估计、block dependence、窗口/模型筛选下覆盖正确的 calibration procedure；该程序须对完整 refit pipeline 做外部 null coverage，报告每 fit 的计划/有效/失败/弃权分母及同时区间，并可重算绑定于 observed fit diagnostics 的六个 p brackets。若无法证明所选方法对目标 null 的校准覆盖，就保持 D04 ABSTAIN。
