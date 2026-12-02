@@ -1783,3 +1783,64 @@ C_f(t) = A [exp(-E t) + exp(-E (16-t))],  A>0, E>=0
 **本轮自选的 v1 接受规则：**继续把 `[0.1,3]` 当作锁定的 analysis domain，不称作由 `kappa=.14`、几何或观测样本推导出的全局支持；保留 `anchor_scalar_reader.py` 的 no-clipping、out-of-range 整体 abstain 语义。四矩路线的 source-bound receipt 必须用一个确定性、非数据自适应证明覆盖**所有计划 state** 的 `u=C_fold(4)>0`、`v=[C_fold(3)+C_fold(5)]/2>0`、`r=v/u∈[cosh(0.1),cosh(3)]` 及 `$r^2$` 外包；任何计划行无效或越界都整体弃权并保留计划分母，不能删异常 state 后再估支持。`alpha_A=.01` 全额用于 mean-box 的随机覆盖；`r` 支持、spectral-bias `S`、target-alignment `D_map` 在本合同版本只接受确定性全域界。若只能通过统计收据给出其中任一项，必须先创建版本化 alpha ledger 并重新做 simultaneous coverage 预算，不能复用同一个 `.01`。缺确定性支持证明时当前实现正确返回 `ABSTAIN_SUPPORT_RECEIPT`，Pion 维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 
 文字流程：`T=16 positive single-state counterexample -> frozen r interval not implied -> retain protocol domain, never sample-clip -> prove deterministic full-plan support + S/D_map or ABSTAIN -> preserve planned denominator and alpha_A ledger`。
+
+## 2026-12-03 Robust reference-family score diagnostic
+
+### Current status
+
+The v1 score is a conditional diagnostic under one selected periodic-cosh reference mass. For candidate kernel `K`, it reports
+
+```text
+R_v1(K | m0) = mean_t Var_boot[q_K(t; m0)] + mean_t (qbar_K(t; m0) - 1)^2
+q_K(t; m0) = C_K(t) / (A_K(m0) f_PP(t; m0))
+score_v1 = 100 * R_v1(local | m0) / R_v1(K | m0)
+```
+
+The current pilot's reference gates failed, so every official `score` remains `null`. Do not use the robust-score work below to bypass that gate or to rescore the already inspected validation split. Keep the frozen v1 estimator and archived results unchanged; any alternative must have a new name/schema and remain diagnostic until its coverage and physical reference are accepted.
+
+Evidence already in [`doc/pion_ranking_stability.md`](../../doc/pion_ranking_stability.md): on RTX 3060, the tuned-Gaussian / signed-mixture risk ratio is `0.471` on reference window `4–8`, `7.026` on `5–8`, and `3.703` on `6–8`; the point ranking reverses as the reference window changes. A synthetic signed two-excited-state example reduces v1 loss from `0.05996` to `0.03159` while increasing noiseless early-energy bias from `0.08074` to `0.13552`. These are method sensitivity findings, not calibrated probabilities or new ensemble evidence.
+
+### Candidate robust estimand: score set over a jointly covered reference family
+
+Do not select one favorable reference window after looking at the candidate ranking. Define, before evaluation, a candidate-blind joint confidence family `F0` of admissible reference shapes. It must carry the correlations among times and include the normalization used by the exporter. A mass interval alone is insufficient when the single-cosh spectral form is in doubt; represent remaining model discrepancy as a joint shape set, for example `f0(t) ∈ [fL(t), fU(t)]` with a coverage/lineage receipt over all scored times.
+
+For every common `f ∈ F0`, fit each candidate's amplitude using the same frozen late-time rule, then compute the existing `R_v1(K | f)` on paired validation blocks. The diagnostic score becomes set-valued:
+
+```text
+S_K(f) = 100 * R_v1(local | f) / R_v1(K | f)
+S_K^robust = [ inf_(f in F0) S_K(f), sup_(f in F0) S_K(f) ]
+```
+
+All candidates must use the same `f` in each paired draw. Do not let each candidate choose its own best mass/window, do not divide by an arbitrary epsilon to hide a zero-risk denominator, and do not replace a zero/near-zero candidate-risk lower bound with a finite upper score. If the candidate denominator can include zero, the ratio upper bound is `+∞` or the score is `ABSTAIN`. A ranking is robust only when the entire calibrated score interval lies on one side of `100`; an interval crossing `100` is inconclusive. This preserves the v1 loss definition while exposing reference-set sensitivity, but it does not itself fix omitted-state bias.
+
+As a separate secondary estimand, investigate bounded per-block loss
+
+```text
+L_b(K; f) = mean_(t in {2,3,4,5}) min((q_b,K(t; f) - 1)^2, 1)
+```
+
+and simultaneous paired bounds for `E[L(local; f) - L(K; f)]` uniformly over `F0`. This is a new bounded-risk estimand, not v1 risk or a drop-in replacement. Predeclare whether this contrast or the set-valued v1 score is primary before any new scored data; allocate one familywise error budget across reference coverage, candidate comparisons and any shape/box search. For dependent Markov chains, use an independently reviewed block-dependence or Markov/TV receipt; an ordinary bootstrap over short correlated blocks is not a coverage proof.
+
+### Required CPU-only method study
+
+1. Reproduce the published v1 window-rank reversal from the archived summary without loading gauge or propagator bytes. Mark these windows as sensitivity points, not a confidence set.
+2. Implement a separate `robust_score.py` (or diagnostic-only module) with exact/shared-reference finite-family evaluation first. Reject missing windows, incomplete time coverage, nonpositive/invalid amplitudes, nonfinite or zero-risk denominators, duplicate candidate IDs, unpaired block IDs, and non-closed planned denominators. Do not modify `statistics.risk()` or the v1 result schema.
+3. Add small known-spectrum controls where the true reference shape is inside `F0`, at its boundary, and outside it. Include positive and signed excited contributions, cancellation at one selected time, a near-zero ground overlap, and two candidates whose point ranking reverses across `F0`. The simultaneous score set must contain the oracle score when coverage conditions hold; a set crossing `100` must not emit a winner.
+4. Verify scale invariance under a common nonzero real rescaling of a kernel, paired covariance preservation under shared resamples, zero denominator handling, and monotone widening when `F0` expands. Failure, invalid amplitude, or missing shape boxes stay in `planned/failed/abstained`; never discard a bad bootstrap replica to narrow the set.
+5. Only after the finite-family reader is sound, study a continuous mass/shape family with outward interval bounds or a proved subdivision remainder. A grid over mass is exploratory and cannot certify the supremum. Add missed-interval and subdivision-budget negative controls; every unresolved sub-box remains in the reported union.
+
+Every report needs a figure with the candidate score envelope against the `100` equality line, the reference family/window span, and a paired block-flow diagram; also write a text explanation of the loss, coverage assumptions and failure rules. Include protocol/source/artifact hashes and separate denominators for shape boxes, paired blocks, score replicas and reference calibration.
+
+### 2026-12-03 CPU prototype completed: finite-reference score envelope
+
+Implemented [`robust_score.py`](robust_score.py), synthetic runner [`robust_score_diagnostic.py`](robust_score_diagnostic.py), and [`../../tests/test_pion_robust_score.py`](../../tests/test_pion_robust_score.py). The new helper is separate from the v1 evaluator. Given same-shaped paired risk draws over ordered reference IDs, it forms `risk(local)/risk(candidate)` for each reference and comparator, applies a two-sided percentile interval to every cell with Bonferroni `alpha_score/(n_reference*n_comparator)`, and reports the outer union `[min lower, max upper]`. A zero candidate-risk draw makes the ratio upper bound unbounded and returns `ABSTAIN`; it is not hidden with `score_epsilon`. Invalid axes, duplicate reference/candidate IDs, nonfinite/negative risks or alpha allocations above the total budget also fail closed. Every result has `certified=false` and `physical_score=null` because this helper cannot authenticate shape coverage, data lineage or paired-resample provenance.
+
+The figure and reproducible arrays summary are in [`robust_score_finite_reference_cpu_20261203_v1/`](robust_score_finite_reference_cpu_20261203_v1/). This controlled synthetic example fixes three reference IDs and the same 2,048 paired lognormal risk draws for both arms. Candidate/baseline median ratios are `0.500` (early), `2.000` (nominal), and `1.298` (late); the cellwise simultaneous intervals are `[0.480,0.522]`, `[1.925,2.086]`, and `[1.249,1.357]`. The union envelope is `[0.480,2.086]`, crossing equality at `1`, so the routine reports `DIAGNOSTIC_ENVELOPE_CROSSES_EQUALITY` instead of a winner. The alpha ledger assigns `0.01` to a future independent reference-family coverage event and `0.04` to risk intervals; with three finite family cells this prototype uses `0.01333` per two-sided cell. These synthetic reference points have no coverage receipt, so this ledger is bookkeeping, not a calibrated 5% claim. Shape-box and score-cell denominators are each `3/3/0/0`.
+
+The plot shows all three paired intervals and the ratio-1 line; the text flow is `finite reference IDs -> shared paired risk draws -> Bonferroni intervals per reference/comparator -> union envelope -> crosses 1 -> inconclusive`. Focused regression: **5 passed**. It covers ranking reversal, scale/reference-order invariance, zero denominator abstention, invalid alpha/IDs, the chart and source/artifact hashes. No ensemble data, PP/A4P files, cached propagators or held-out split were opened; v1 remains unchanged and official score remains null.
+
+**Next:** the current helper assumes a finite family was already covered and uses percentile intervals only to demonstrate simultaneous bookkeeping. Implement a same-snapshot reader for an independently produced joint PP/A4P reference-shape confidence set with full time correlation, discrepancy bounds, source hashes and reviewer/coverage receipt. Then add exact outward evaluation of `q(t;f)` and the amplitude refit over each shape box, or a proved subdivision bound for a continuous set. Calibrate the complete pipeline on independent known-spectrum nulls with signed/positive excited states, low overlap and block dependence; preserve every planned fit/draw failure. Do not connect this prototype to `evaluate()` or use its synthetic intervals to release scores.
+
+### Evidence and execution boundary
+
+Use only synthetic known-spectrum inputs and archived summary data for this CPU study. Do not rerun QUDA, reopen the Pion validation set, read any sealed/confirmation split, or overwrite `results/`. Real scoring requires a new candidate-blind reference package with raw PP/A4P bytes, source/operator conventions, joint mass/shape coverage, dependence calibration, provenance, and independent statistical/physics review. Until those gates pass, retain v1 `score=null`, label every new score `diagnostic_only`, and keep the task `NOT_READY/UNCERTIFIED`.

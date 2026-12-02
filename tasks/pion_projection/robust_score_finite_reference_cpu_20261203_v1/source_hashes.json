@@ -1,0 +1,5 @@
+{
+  "tasks/pion_projection/robust_score.py": "32e0cf3e696f4ca6add791c502d171a70d9c3d341e123a15d763cf1a7bb78531",
+  "tasks/pion_projection/robust_score_diagnostic.py": "756074fdf6eb7d15bb6af4b886e0a1fe5d1ccbe1c2d16c2cc88da536bbb1206b",
+  "tests/test_pion_robust_score.py": "8945cf9ac8244ef31b8f7989b7407d2790ba5c2e87361ab69999a9ddf09e9deb"
+}

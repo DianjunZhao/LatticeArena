@@ -1,0 +1,145 @@
+{
+  "candidate_names": [
+    "local",
+    "candidate"
+  ],
+  "candidate_risk_centers_by_reference": [
+    2.0,
+    0.5,
+    0.77
+  ],
+  "certified": false,
+  "classification": "SYNTHETIC_SCORE_ENVELOPE_MECHANICS_ONLY",
+  "limitations": [
+    "finite reference points are not a jointly covered physical reference family",
+    "risk draws are synthetic positive values, not outputs from the QCD correlator estimator",
+    "percentile intervals are an implementation demonstration, not finite-sample calibration",
+    "the helper assumes draw pairing and cannot authenticate IDs or source bytes",
+    "no PP/A4P reference, dependence receipt, gauge/propgator data, validation, or sealed split was read"
+  ],
+  "physical_score": null,
+  "reference_ids": [
+    "early-window",
+    "nominal-window",
+    "late-window"
+  ],
+  "result": {
+    "all_baseline_comparisons_decisive": false,
+    "alpha_ledger": {
+      "alpha_per_reference_comparator_interval": 0.013333333333333334,
+      "alpha_reference": 0.01,
+      "alpha_score": 0.04,
+      "coverage_warning": "reference-family coverage and paired-resample provenance are not authenticated by this helper",
+      "risk_family_size": 3,
+      "total_alpha": 0.05
+    },
+    "baseline": "local",
+    "candidate_names": [
+      "local",
+      "candidate"
+    ],
+    "candidates": {
+      "candidate": {
+        "per_reference": [
+          {
+            "paired_draw_count": 2048,
+            "reference_id": "early-window",
+            "risk_ratio_draw_mean": 0.49998625703337796,
+            "risk_ratio_draw_median": 0.49980266827256475,
+            "score_interval_100": [
+              47.98887591391889,
+              52.152464354442586
+            ],
+            "simultaneous_ratio_interval": [
+              0.4798887591391889,
+              0.5215246435444258
+            ]
+          },
+          {
+            "paired_draw_count": 2048,
+            "reference_id": "nominal-window",
+            "risk_ratio_draw_mean": 2.0008057959260475,
+            "risk_ratio_draw_median": 2.0003246957982235,
+            "score_interval_100": [
+              192.46725447302146,
+              208.55871037194885
+            ],
+            "simultaneous_ratio_interval": [
+              1.9246725447302147,
+              2.0855871037194884
+            ]
+          },
+          {
+            "paired_draw_count": 2048,
+            "reference_id": "late-window",
+            "risk_ratio_draw_mean": 1.2992242384457182,
+            "risk_ratio_draw_median": 1.298361037485768,
+            "score_interval_100": [
+              124.87137916712395,
+              135.69747578242217
+            ],
+            "simultaneous_ratio_interval": [
+              1.2487137916712394,
+              1.3569747578242217
+            ]
+          }
+        ],
+        "robust_risk_ratio_envelope": [
+          0.4798887591391889,
+          2.0855871037194884
+        ],
+        "robust_score_envelope_100": [
+          47.98887591391889,
+          208.55871037194885
+        ],
+        "status": "DIAGNOSTIC_ENVELOPE_CROSSES_EQUALITY"
+      }
+    },
+    "certified": false,
+    "classification": "DIAGNOSTIC_ONLY_REFERENCE_COVERAGE_UNVERIFIED",
+    "denominators": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 3,
+      "unit": "reference-shape x comparator interval",
+      "valid": 3
+    },
+    "paired_draw_count": 2048,
+    "physical_score": null,
+    "reference_ids": [
+      "early-window",
+      "nominal-window",
+      "late-window"
+    ],
+    "schema": "pion-finite-reference-ratio-envelope-v1",
+    "status": "DIAGNOSTIC_ENVELOPE_COMPUTED",
+    "text_flow": "candidate-blind finite reference family -> paired risk draws for all candidates -> Bonferroni intervals over reference x comparator cells -> union envelope -> rank only if the complete envelope avoids ratio 1; otherwise diagnostic inconclusive"
+  },
+  "risk_draw_shape": [
+    3,
+    2048,
+    2
+  ],
+  "schema": "pion-robust-score-finite-reference-diagnostic-v1",
+  "score_cell_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 3,
+    "unit": "reference-shape x comparator interval",
+    "valid": 3
+  },
+  "seed": 20261203,
+  "shape_box_denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 3,
+    "source": "synthetic finite reference points; not a coverage set",
+    "valid": 3
+  },
+  "source_paths": [
+    "tasks/pion_projection/robust_score.py",
+    "tasks/pion_projection/robust_score_diagnostic.py",
+    "tests/test_pion_robust_score.py"
+  ],
+  "text_flow": "synthetic predeclared reference points -> same paired risk draws for local/candidate -> Bonferroni intervals across reference x comparator cells -> union envelope -> ranking reversal makes the envelope cross ratio 1 -> inconclusive diagnostic"
+}

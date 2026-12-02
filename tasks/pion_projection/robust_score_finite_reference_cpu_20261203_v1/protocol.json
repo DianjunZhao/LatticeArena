@@ -1,0 +1,22 @@
+{
+  "alpha_reference": 0.01,
+  "alpha_score": 0.04,
+  "baseline": "local",
+  "candidate_names": [
+    "local",
+    "candidate"
+  ],
+  "coverage": "synthetic reference points; no coverage claim",
+  "draw_count": 2048,
+  "interval_rule": "two-sided percentile interval per reference/comparator with Bonferroni alpha across all such cells; robust envelope is min lower / max upper",
+  "physical_score": null,
+  "reference_ids": [
+    "early-window",
+    "nominal-window",
+    "late-window"
+  ],
+  "risk_ratio": "risk(local)/risk(candidate); >1 favors candidate",
+  "schema": "pion-robust-score-finite-reference-protocol-v1",
+  "seed": 20261203,
+  "total_alpha": 0.05
+}

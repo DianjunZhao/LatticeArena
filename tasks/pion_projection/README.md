@@ -307,6 +307,9 @@ rounds, pass `--terminal --model codex-gpt6-session` and redirect stdin from
 
 See the [ranking stability report](../../doc/pion_ranking_stability.md) for the
 two historical runs, the known-spectrum counterexample, and the search comparison.
+The finite-reference robust-score prototype is documented in [the Pion TODO](todo.md)
+and its synthetic-only [report](robust_score_finite_reference_cpu_20261203_v1/README.md);
+it does not modify the v1 score or authorize evaluation on inspected validation data.
 
 ## Evaluating optimization ability on fresh synthetic cases
 
