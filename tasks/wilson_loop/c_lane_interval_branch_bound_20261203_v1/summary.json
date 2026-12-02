@@ -1,0 +1,174 @@
+{
+  "classification": "SYNTHETIC_C_LANE_INDEPENDENT_INTERVAL_BNB_DIAGNOSTIC",
+  "ledger": {
+    "contains": "every split parent, both exact rational child boxes and status, every retained feasible leaf, its projection range, objective enclosure, and feasible witness",
+    "gzip_mtime": 0,
+    "path": "exact_cell_ledger.jsonl.gz",
+    "sha256": "29ec011b7019b1269e995c9ff5eaefe010e90dc91568562d0f7961fdc47f5d7a"
+  },
+  "methods": {
+    "active_face": "enumerates box vertices and all lower/upper/free KKT active faces",
+    "independent_interval_bnb": "exact rational projection feasibility and bisection; natural signed-log interval bounds; no KKT equations"
+  },
+  "observable": "chi=log(mu_1*mu_2/(mu_0*mu_3)) over positive four-mean box intersected with g.mu slab",
+  "physical_measurement_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "scenario_denominators": {
+    "abstained": 3,
+    "failed": 0,
+    "planned": 5,
+    "valid": 2
+  },
+  "scenarios": [
+    {
+      "active_face_endpoints_contained": true,
+      "active_face_interval": [
+        -0.12188981760903689,
+        0.02095815845430513
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "candidate_count_active_face": 30,
+      "extrema_interval": [
+        -0.14558719911047655,
+        0.04392588114788045
+      ],
+      "interval_bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "maximum_extremum_bracket": [
+        0.014062781835110328,
+        0.04392588114788045
+      ],
+      "minimum_extremum_bracket": [
+        -0.14558719911047655,
+        -0.11561631389305295
+      ],
+      "name": "pilot_active_slab",
+      "pruned_infeasible_cells": 0,
+      "retained_leaf_count": 3949,
+      "stop_reason": "tolerance",
+      "subdivisions": 3948
+    },
+    {
+      "active_face_endpoints_contained": true,
+      "active_face_interval": [
+        -0.04082199452025512,
+        0.04082199452025512
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "candidate_count_active_face": 19,
+      "extrema_interval": [
+        -0.24294617861038942,
+        0.24323030988094704
+      ],
+      "interval_bnb_status": "ABSTAIN_SUBDIVISION_BUDGET",
+      "maximum_extremum_bracket": [
+        0.0408219945202551,
+        0.24323030988094704
+      ],
+      "minimum_extremum_bracket": [
+        -0.24294617861038942,
+        -0.0408219945202551
+      ],
+      "name": "balanced_degenerate_slab_budget",
+      "pruned_infeasible_cells": 0,
+      "retained_leaf_count": 257,
+      "stop_reason": "subdivision_budget",
+      "subdivisions": 256
+    },
+    {
+      "active_face_endpoints_contained": true,
+      "active_face_interval": [
+        0.8109302162163285,
+        0.8109302162163288
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "candidate_count_active_face": 1,
+      "extrema_interval": [
+        0.8109302162163285,
+        0.8109302162163288
+      ],
+      "interval_bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "maximum_extremum_bracket": [
+        0.8109302162163285,
+        0.8109302162163288
+      ],
+      "minimum_extremum_bracket": [
+        0.8109302162163285,
+        0.8109302162163288
+      ],
+      "name": "singleton_projection_corner",
+      "pruned_infeasible_cells": 0,
+      "retained_leaf_count": 1,
+      "stop_reason": "tolerance",
+      "subdivisions": 0
+    },
+    {
+      "active_face_endpoints_contained": true,
+      "active_face_interval": [
+        -0.12188981760903689,
+        0.02095815845430513
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "candidate_count_active_face": 30,
+      "extrema_interval": [
+        -0.616686014465468,
+        0.5034455164683682
+      ],
+      "interval_bnb_status": "ABSTAIN_SUBDIVISION_BUDGET",
+      "maximum_extremum_bracket": [
+        -0.07424733526453207,
+        0.5034455164683682
+      ],
+      "minimum_extremum_bracket": [
+        -0.616686014465468,
+        -0.07424733526453205
+      ],
+      "name": "pilot_zero_subdivision_budget",
+      "pruned_infeasible_cells": 0,
+      "retained_leaf_count": 1,
+      "stop_reason": "subdivision_budget",
+      "subdivisions": 0
+    },
+    {
+      "active_face_endpoints_contained": false,
+      "active_face_interval": null,
+      "active_face_status": "ABSTAIN_EMPTY_BOX_PROJECTION_INTERSECTION",
+      "candidate_count_active_face": 0,
+      "extrema_interval": null,
+      "interval_bnb_status": "ABSTAIN_EMPTY_BOX_PROJECTION_INTERSECTION",
+      "maximum_extremum_bracket": null,
+      "minimum_extremum_bracket": null,
+      "name": "empty_projection_slab",
+      "pruned_infeasible_cells": 1,
+      "retained_leaf_count": 0,
+      "stop_reason": null,
+      "subdivisions": 0
+    }
+  ],
+  "source_hashes": {
+    "tasks/wilson_loop/c_lane_exact_box_projection.py": "f474dd467aa32c12fb203be0cfda9f7ce96643e423d7b7fda01f623987684699",
+    "tasks/wilson_loop/c_lane_interval_branch_bound.py": "2ed4ccd7e6ada5dccf27287563cb31f2a1295df2385eb4c8b6bd1400cd28e743",
+    "tasks/wilson_loop/c_lane_interval_branch_bound_diagnostic.py": "5bd8fddeb984a1c36b45388c08c7510ec0659346aa87319dfae964e23c27a5bb",
+    "tasks/wilson_loop/c_lane_projection_taylor.py": "1c0cf68c40a27df953d2c6b8360534811f16331c1c4f762e3943b3100deac659",
+    "tests/test_wilson_c_lane_interval_branch_bound.py": "85f6358e6f6f5bcdc67a8aee94e89ceca65f5ab3fd8def2d1d77b1ac18741a22"
+  },
+  "text_flow": [
+    "freeze stored-dyadic mean box, projection vector, and slab",
+    "tighten each child by exact interval-consistency; prune only if exact projection ranges are disjoint",
+    "bound signed log by outward mpmath.iv monotone endpoint formulas",
+    "bisect the cell controlling the wider global min/max extremum gap",
+    "stop at tolerance or budget; retain all feasible leaves and exact parent-child ledger",
+    "compare independent enclosures with the active-face KKT candidates"
+  ],
+  "theorem_boundary": [
+    "Exact linear-range disjointness is sufficient to prune; retained boxes cover the feasible set after recorded bisections.",
+    "Natural interval signed-log bounds are sound but can be loose; a budget stop is abstention, not a failed physics result.",
+    "The pilot active-face endpoints are independently enclosed to tolerance 0.03 for each extremum.",
+    "The degenerate balanced slab and zero-budget controls remain abstentions with all feasible leaves stored.",
+    "No statistical coverage, source lineage, finite-T estimator coverage, or production C-lane certification is established."
+  ]
+}
