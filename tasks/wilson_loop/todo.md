@@ -2469,3 +2469,18 @@ finite Gaussian-rational complex Gram dictionary 已有两档：support `<=2` �
 后续执行要求：先让独立 reviewer 对 producer/exporter 的正谱、严格正 gap、端点因子化和 T=5/T=6 时间标签作源代码审阅；确认当前 q_U simultaneous interval 确实覆盖公式中的 q，并证明该有限-T effective-energy contamination 如何进入拟合 U0，或将差额完整纳入已覆盖的 model-truncation envelope。随后只在同一 immutable summary snapshot 上做 shadow reader，对比旧 four-corner bound 与新区间、保留旧结果，验证 alpha 账本、force positive-lower 与拟合/失败样本分母；任一假设或 receipt 缺失即回退原界或 ABSTAIN。此处不得把 helper 的 boolean/numeric pass、正谱 toy 或 cap 放宽倍数当成物理 gate。C finite-T Creutz 和 F ground-state force 仍 NOT_READY/UNCERTIFIED；F=GROUND_STATE_FORCE_UNCERTIFIED，physical_score=null，sealed inputs closed。
 
 ![正前向 q 单调界、force bound 对照和适用前提](monotone_q_force_budget_20261203_v1/monotone_q_force_envelope.png)
+
+#### 2026-12-03 正前向 q 与 h+x 的联合 log 区间：cross term 消去
+
+在 `force_budget.py` 增加 shadow helper `propagate_absolute_force_budget_with_joint_monotone_q_log`、runner `joint_monotone_q_force_budget_diagnostic.py`、回归以及报告 `joint_monotone_q_force_budget_20261203_v1/`。它与上一节 monotone-q helper 并列，不接 immutable reader 或 lane contract；q、h+x 分量门仍分别核验，只把 total systematic 的 factorized `q_bound + hx_bound` 换成联合 force interval。
+
+对固定 `R` 记 `u=q_R(5)`, `v=q_R(6)`, `s_T=(h+x)_R(T)`。在 `0<=v<=u<=Q_5`、`0<=s_T<=S_T` 下，
+`D_R=log[(1+u+s_5)/(1+v+s_6)] ∈ [-log1p(S_6), log1p(Q_5+S_5)]`：下端由 `(1+u)/(1+v+S_6) >= 1/(1+S_6)`，上端将分母下界取 1。把 `R=3` 区间减去 `R=2` 区间即得 force interval。相较分别加 `log1p(Q_5)` 与 `log1p(S_5)`，`log1p(Q_5+S_5)` 自动去掉 `Q_5*S_5` 交叉项；没有假设 `s_6<=s_5`。
+
+合成 cap `q=[.70,.65,.85,.80]`、`S=[.50,.30,.45,.20]` 按 `[R2/T5,R2/T6,R3/T5,R3/T6]` 排序时，旧 factorized `q+hx` 力界为 `1.2491135`，新 joint interval 为 `[-.9707789,1.0952734]`，绝对上界 `1.0952734`。4096 个从正双态前向谱生成的 `q(T)` 样本均同时满足已声明 q caps，并落入 joint interval；最大实测偏差 `.5239993`。非单调负控 `q_3(5)=.10, q_3(6)=.15` 得偏差 `-.0444518`，被区间正确排除。图和详细 denominator/source hashes 在报告；这只是代数与 synthetic stress，不是物理覆盖。
+
+![Wilson q+h+x 联合 log 区间、合成 stress 与负控](joint_monotone_q_force_budget_20261203_v1/joint_log_bound.png)
+
+文字流：`simultaneous Q5/S5/S6 -> 正谱 q(6)<=q(5) -> 各 R joint log interval -> crossed R-force interval -> 原分项 gate + joint total gate -> 缺覆盖/谱 receipt 则 ABSTAIN`。方法分母 `4096/4096/0/0`，物理 measurement `1/0/0/1`。
+
+**下一执行者：**独立审阅 exporter 的正谱、正 gap、相同 estimator 和 T=5/6 标签；由 simultaneous q/S receipt 证实四角输入同时覆盖并核对同一 alpha ledger。仅在 immutable snapshot 上 shadow 对比旧、新界限与统计/拟合 U0 桥；对 `q` 单调违例、`S` 界未覆盖、正 reference-force 下界缺失或预算超限均保留旧界/弃权。该区间本身只界有限-T contamination，不能替代 fit-U0 transfer、ground-state spectral/thermal/mixed 污染界或误差覆盖。Wilson 两 lane 仍 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。

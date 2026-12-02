@@ -11,6 +11,7 @@ from tasks.wilson_loop.force_budget import (
     FORCE_CORNER_COUNT,
     propagate_absolute_force_budget,
     propagate_absolute_force_budget_with_combined_hx,
+    propagate_absolute_force_budget_with_joint_monotone_q_log,
     propagate_absolute_force_budget_with_monotone_q,
     propagate_force_budget,
     uniform_absolute_loop_cap,
@@ -19,6 +20,9 @@ from tasks.wilson_loop.force_budget import (
 from tasks.wilson_loop.force_budget_diagnostic import build as build_diagnostic
 from tasks.wilson_loop.monotone_q_force_budget_diagnostic import (
     build as build_monotone_q_diagnostic,
+)
+from tasks.wilson_loop.joint_monotone_q_force_budget_diagnostic import (
+    build as build_joint_monotone_q_diagnostic,
 )
 
 
@@ -147,6 +151,46 @@ def test_monotone_q_route_uses_signed_force_interval_and_crossed_hx_endpoints():
     assert result["component_force_bounds"]["h"] == result["component_force_bounds"]["x"]
     assert result["certification_status"].startswith("CONDITIONAL_NOT_CERTIFIED")
     assert result["physical_score"] is None
+
+
+def test_joint_monotone_q_log_interval_removes_factorized_cross_term():
+    q = [0.40, 0.28, 0.30, 0.21]
+    hx = [0.50, 0.30, 0.45, 0.20]
+    result = propagate_absolute_force_budget_with_joint_monotone_q_log(q, hx, 1.0)
+    expected_r2 = [-math.log1p(0.30), math.log1p(0.40 + 0.50)]
+    expected_r3 = [-math.log1p(0.20), math.log1p(0.30 + 0.45)]
+    expected_force = [expected_r3[0] - expected_r2[1],
+                      expected_r3[1] - expected_r2[0]]
+    assert result["per_R_total_log_intervals"]["R2"] == pytest.approx(expected_r2)
+    assert result["per_R_total_log_intervals"]["R3"] == pytest.approx(expected_r3)
+    assert result["joint_force_bias_interval"] == pytest.approx(expected_force)
+    assert result["joint_force_bound"] == pytest.approx(max(map(abs, expected_force)))
+    assert result["joint_force_bound"] < (
+        result["q_force_bound"] + result["joint_hx_force_bound"]
+    )
+    assert result["factorized_total_relative_bound"] > result["total_relative_bound"]
+    assert result["physical_score"] is None
+    assert result["certification_status"].startswith("CONDITIONAL_NOT_CERTIFIED")
+
+
+def test_joint_monotone_q_log_diagnostic_has_positive_and_negative_controls(tmp_path):
+    output = tmp_path / "joint-monotone-q"
+    summary = build_joint_monotone_q_diagnostic(output, replicates=512)
+    assert summary["physical_score"] is None
+    assert summary["sampled_positive_spectrum_stress"]["all_force_biases_enclosed"]
+    assert summary["sampled_positive_spectrum_stress"][
+        "declared_q_caps_cover_sampled_values"
+    ]
+    assert summary["sampled_positive_spectrum_stress"]["valid"] == 512
+    assert summary["nonmonotone_q_negative_control"]["precondition_violation_excluded"]
+    assert summary["joint_log_bound"]["force_bound"] < summary["factorized_bound"]["total"]
+    assert (output / "joint_log_bound.png").is_file()
+    manifest = json.loads((output / "artifact_hashes.json").read_text())
+    for name, expected in manifest.items():
+        assert hashlib.sha256((output / name).read_bytes()).hexdigest() == expected
+    root = Path(__file__).resolve().parents[1]
+    for name, digest in summary["source_hashes"].items():
+        assert hashlib.sha256((root / name).read_bytes()).hexdigest() == digest
 
 
 def test_monotone_q_caps_follow_the_derived_force_level_budget():

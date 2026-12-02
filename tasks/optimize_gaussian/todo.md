@@ -2069,3 +2069,18 @@ p_hat(Z)v-p(Z)v = Σ(k=1..d) T_k(Z) r_k + r_out。
 ![D11 Clenshaw stage residual 和输出误差包络](local_learned_smear_clenshaw_residual_20261203_v1/clenshaw_residual_envelope.png)
 
 **后续执行要求：**把 reader 定义为每个 k 的 outward 2-norm residual、final-output residual、exact coefficient/input binding、operator hash 与 ||Z||₂≤1 证明；生产运行时任何未记录 stage、非 Hermitian/operator 范数未证、overflow 或 residual cap 超额均 ABSTAIN。随后在 canonical matrix-free Y kernel 上逐项导出 residual，向上传播到五个 sqrt(B_i) actions、D_i sandwich、Gaussian outer sandwich 与既有 epsilon_num；需要 source-bound links 和 kernel review，GPU 上的 bound 必须向外舍入。当前 fixture 的向量维度为 2、矩阵有理且 residual 为人工注入，没有证明 binary64、complex128、GPU fused operation 或真实 D11 对象。故 D11/D06 仍 NOT_READY/UNCERTIFIED、physical_score=null、sealed inputs closed；D06 trainable-W / 同预算 SLSQP / degree-4 Chebyshev bounded-risk 比较未改变。
+
+### 2026-12-03 D11 奇数 Bernstein 根共享因子与局部调用量
+
+新增 `local_learned_smear_odd_factorization.py` 的 matrix-free 候选、`local_learned_smear_odd_factorization_diagnostic.py`、定向测试与 `local_learned_smear_odd_factorization_20261203_v1/` 图文报告。此边界只缩减 degree-4 local learned-smear 的算子应用数量，不改变 D11 controls、D04 objective 或 Optimize 主比较臂。
+
+记 `U=4Y(I-Y)`。五个 Bernstein 根可写成 `R0=(I-Y)^2`、`R1=(I-Y)sqrt(U)`、`R2=sqrt(6)Y(I-Y)`、`R3=Y sqrt(U)`、`R4=Y^2`。即使局部对角 `D1,D3` 不与 `Y` 对易，也可不移动 controls 而合并
+`R1 D1 R1 + R3 D3 R3 = sqrt(U) K sqrt(U)`，`K=(I-Y)D1(I-Y)+Y D3Y`。在 `0<=Y<=I`、`0<=D_i<=I` 下，`0<=K<=(I-Y)^2+Y^2<=I`。精确 Bernstein 下界多项式 `p_d` 满足 `0<=p_d(U)<=sqrt(U)`，故替换共享的两次根作用后仍有正性，并且 odd contribution 不超过原 odd Bernstein 项；精确多项式误差为 `2 epsilon`。纳入现有 Chebyshev 系数转 float 的保守界为 `2 epsilon+epsilon^2`，Clenshaw/Y 的运行时舍入尚未计入。
+
+现有五个根各用两次 `d` 阶、每阶 4 次 `Y` 的 Clenshaw，共 `40d` 次 `Y`/smear-vector；合并后两次 `p_d(U)` 每次每阶 2 次 `Y`，另有显式 `R0/R2/R4` 的 12 次及 `K` 的 4 次，总计 `4d+16`。`d=64` 从 `2,560` 降至 `272` 次，Gaussian `G^2` 外夹层两边各两次 `Y` 后为 `2,564` 对 `276`。在固定 seed 的 dense `8x8` synthetic contraction 上，`d=64` 两方案对精确 dense root 的谱范数误差分别为 `.0162552` 与 `.00207141`；结构计数不是 wall-time 结果，也不代表物理风险改善。
+
+![D11 奇数根共享因子误差与 Y 调用量](local_learned_smear_odd_factorization_20261203_v1/factorized_error_cost.png)
+
+文字流：`R1/R3 共用 U -> 不交换局部 D_i、只在两端因子化 -> p_d(U) K p_d(U) -> 误差与 Y-call 对照 -> runtime residual/GPU timing/D04 paired risk 仍独立开放`。本轮 synthetic degree rows `4/4/0/0`；物理 D11 runs `1/0/0/1`。不将 exact-arithmetic positivity 当成 binary64 runtime certificate。
+
+**下一执行者：**先将同一共享根路径接入 canonical matrix-free `Y` kernel 的 CPU path，在非对易 local controls、多 RHS、`Y=0/I` 端点和随机谱边界上对账；用 Clenshaw stage residual ledger 为 `U=4Y(I-Y)` 的组合 action 向外传播 `epsilon_num`，核查 `K` 构造、`sqrt(6)`、算符 hash 与源数据布局。接着只做一次设备计时/调用审计，不再扩充同族模拟面板；GPU stencil、内存、setup/solve/inference 总成本和 outward residual 均须独立记录。物理效能仍必须在冻结 D04 RunSpec 与 paired macroblocks 上，比较 local learned-W、同预算 SLSQP 和 fixed degree-4 Chebyshev 三臂及 bounded block-risk/失败分母。所有物理门继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。

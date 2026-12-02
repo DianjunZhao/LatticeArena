@@ -1,0 +1,116 @@
+{
+  "classification": "SYNTHETIC_D11_OPERATOR_MECHANISM_DIAGNOSTIC",
+  "control_shape": [
+    5,
+    4,
+    1,
+    1
+  ],
+  "degrees": [
+    {
+      "baseline_error_upper_before_runtime_rounding": 2.812500000000001,
+      "baseline_operator_error": 0.12135462102309072,
+      "baseline_y_applications_per_smear_vector": 320,
+      "degree": 8,
+      "expected_baseline_y_applications": 320,
+      "expected_factorized_y_applications": 48,
+      "factorized_error_upper_before_runtime_rounding": 0.5625000000000002,
+      "factorized_max_eigenvalue": 0.9263392374599756,
+      "factorized_min_eigenvalue": 0.4411138261776112,
+      "factorized_operator_error": 0.02660423509672059,
+      "factorized_y_applications_per_smear_vector": 48,
+      "matrix_dimension": 8
+    },
+    {
+      "baseline_error_upper_before_runtime_rounding": 1.9240169529663693,
+      "baseline_operator_error": 0.0620027290969037,
+      "baseline_y_applications_per_smear_vector": 640,
+      "degree": 16,
+      "expected_baseline_y_applications": 640,
+      "expected_factorized_y_applications": 80,
+      "factorized_error_upper_before_runtime_rounding": 0.38480339059327384,
+      "factorized_max_eigenvalue": 0.9393001115822297,
+      "factorized_min_eigenvalue": 0.4417897239087008,
+      "factorized_operator_error": 0.012580862688405857,
+      "factorized_y_applications_per_smear_vector": 80,
+      "matrix_dimension": 8
+    },
+    {
+      "baseline_error_upper_before_runtime_rounding": 1.3281250000000004,
+      "baseline_operator_error": 0.030575001454402076,
+      "baseline_y_applications_per_smear_vector": 1280,
+      "degree": 32,
+      "expected_baseline_y_applications": 1280,
+      "expected_factorized_y_applications": 144,
+      "factorized_error_upper_before_runtime_rounding": 0.2656250000000001,
+      "factorized_max_eigenvalue": 0.9466355059323834,
+      "factorized_min_eigenvalue": 0.44208676016983156,
+      "factorized_operator_error": 0.004828551492394162,
+      "factorized_y_applications_per_smear_vector": 144,
+      "matrix_dimension": 8
+    },
+    {
+      "baseline_error_upper_before_runtime_rounding": 0.922945976483185,
+      "baseline_operator_error": 0.01625518953320597,
+      "baseline_y_applications_per_smear_vector": 2560,
+      "degree": 64,
+      "expected_baseline_y_applications": 2560,
+      "expected_factorized_y_applications": 272,
+      "factorized_error_upper_before_runtime_rounding": 0.184589195296637,
+      "factorized_max_eigenvalue": 0.9492522552446936,
+      "factorized_min_eigenvalue": 0.44221420283284296,
+      "factorized_operator_error": 0.002071413926097419,
+      "factorized_y_applications_per_smear_vector": 272,
+      "matrix_dimension": 8
+    }
+  ],
+  "denominators": {
+    "physical_d11_runs": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    },
+    "synthetic_degrees": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 4,
+      "valid": 4
+    }
+  },
+  "limitations": [
+    "the dense 8x8 fixture is synthetic and does not establish GPU wall time",
+    "binary64 Clenshaw and apply_y rounding have no outward residual receipt",
+    "the exact-arithmetic positivity/contraction proof is not a runtime certification",
+    "no D04 objective, SLSQP comparison, paired block risk or held-out physics score was evaluated"
+  ],
+  "matrix_dimension": 8,
+  "operator": "Hermitian contraction Y with site-local diagonal D_i in [0,1], D4=I",
+  "physical_score": null,
+  "seed": 20261203,
+  "source_hashes": {
+    "tasks/optimize_gaussian/local_learned_smear.py": "fea13902fcf63c4e7447c802f681fc28198666a6fb1ce02fd6410ffc6a4755cb",
+    "tasks/optimize_gaussian/local_learned_smear_clenshaw.py": "c44806f4db8c20d4b8418cf0cd7e4cdb83946a3d8b7122e61a1e6d2129dedb85",
+    "tasks/optimize_gaussian/local_learned_smear_odd_factorization.py": "830e79ef513db025d073a47b81c1220a62d6f8672b3287f518f40a9f209d02a6",
+    "tasks/optimize_gaussian/local_learned_smear_odd_factorization_diagnostic.py": "678bff5f8dc6560c51e914feb575fe6c67d11f458dc9e587785e88006429d434",
+    "tests/test_optimize_local_learned_smear_odd_factorization.py": "750f5653ee406ff03df1f7a206d78240e3d05a532b3f00389ab49fe410f47f32"
+  },
+  "text_flow": [
+    "degree-four Bernstein root factors R1 and R3 share U=4Y(I-Y)",
+    "combine odd sandwiches into sqrt(U) K sqrt(U)",
+    "evaluate two shared p_d(U) actions plus four Y-actions for K",
+    "keep R0, R2, R4 as explicit low-degree polynomial actions",
+    "compare operator error, Y-call count, and synthetic spectrum",
+    "production outward residuals and D04 paired risk remain separate gates"
+  ],
+  "theory": {
+    "K": "(I-Y)D1(I-Y)+Y D3 Y",
+    "K_norm_upper": 1.0,
+    "U": "4Y(I-Y)",
+    "baseline_y_call_count": "40d per smear vector; add 4 for the G^2 outer sandwich",
+    "coefficient_converted_polynomial_error": "2 epsilon + epsilon^2 before recurrence/Y runtime rounding",
+    "exact_rational_polynomial_error": "2 epsilon for the shared sqrt(U) approximation",
+    "odd_factorization": "R1 D1 R1 + R3 D3 R3 = sqrt(U) K sqrt(U)",
+    "y_call_count": "4d+16 per smear vector; add 4 for the G^2 outer sandwich"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "classification": "SYNTHETIC_CONDITIONAL_FORCE_BOUND_DIAGNOSTIC",
+  "factorized_bound": {
+    "hx": 0.6339278208999741,
+    "q": 0.6151856390902335,
+    "total": 1.2491134599902076
+  },
+  "force_estimand": "absolute_stout_ground_state_discrete_static_force",
+  "joint_log_bound": {
+    "force_bound": 1.095273387402595,
+    "force_interval": [
+      -0.9707789171582248,
+      1.095273387402595
+    ],
+    "per_R_total_log_intervals": {
+      "R2": [
+        -0.26236426446749106,
+        0.7884573603642702
+      ],
+      "R3": [
+        -0.18232155679395465,
+        0.832909122935104
+      ]
+    }
+  },
+  "nonmonotone_q_negative_control": {
+    "force_bias": -0.04445176257083382,
+    "interval": [
+      -0.0,
+      0.09531017980432487
+    ],
+    "precondition_violation_excluded": true,
+    "q": [
+      0.0,
+      0.0,
+      0.1,
+      0.15
+    ]
+  },
+  "physical_measurement_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "replicates": 4096,
+  "sampled_positive_spectrum_stress": {
+    "abstained": 0,
+    "all_force_biases_enclosed": true,
+    "declared_q_caps_cover_sampled_values": true,
+    "failed": 0,
+    "maximum_q_t5_by_R": [
+      0.6344187719027357,
+      0.7745598720352438
+    ],
+    "maximum_q_t6_by_R": [
+      0.5888174750579257,
+      0.7133964871083449
+    ],
+    "observed_max": 0.5239992839547816,
+    "observed_min": -0.44893313686289893,
+    "planned": 4096,
+    "valid": 4096
+  },
+  "seed": 20261203,
+  "source_hashes": {
+    "tasks/wilson_loop/force_budget.py": "1ddbf81d03c60249df1422565519924865aa9d44cf95fd49b763e7827a2bdf43",
+    "tasks/wilson_loop/joint_monotone_q_force_budget_diagnostic.py": "dfab69d781632b165cc56adafc2aa0d292f300ce570fde71c08c1e619dff8385",
+    "tests/test_wilson_force_budget.py": "3a131e71b4ccb7c97f8e4ded4fbeb40b4a85dc02a5b02c534d5f4ae2579d44d2"
+  },
+  "synthetic_upper_bounds": {
+    "q": [
+      0.7,
+      0.65,
+      0.85,
+      0.8
+    ],
+    "q_corner_order": [
+      "R2_T5",
+      "R2_T6",
+      "R3_T5",
+      "R3_T6"
+    ],
+    "s_equals_h_plus_x": [
+      0.5,
+      0.3,
+      0.45,
+      0.2
+    ]
+  },
+  "text_flow": [
+    "four simultaneous q and h+x upper bounds",
+    "conditional positive forward spectrum gives q(6) <= q(5)",
+    "each R total log correction lies in [-log1p(S6), log1p(Q5+S5)]",
+    "cross R=2/R=3 endpoints to bound the force correction",
+    "apply component gates and replace only the factorized total bound",
+    "missing coverage/spectral receipts -> NOT_READY/UNCERTIFIED, physical_score=null"
+  ]
+}
