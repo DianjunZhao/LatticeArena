@@ -1729,7 +1729,7 @@ C lane 新增 moment 一致性守门：若输入违反 `mean(f²)>=mean(f)^2`，
 
 与上一节的 Kogut/149-config 条目相比，这是**第二个历史来源线索**，不能先验合并为同一 ensemble 或独立 ensemble。`OSU-Q60a` 的 80/100-config 论文可能描述同一存档数据集的不同读取子集，但现无逐配置 ID、trajectory/update 数、archive manifest 或 checksum，故连首批 80 是否逐字节包含于首批 100 也没有在本任务中验证。不能从名称、样本数或论文重复引用推断逐配置配对。
 
-历史 archive endpoint 是论文里的 `http://qcd.nersc.gov/`；本机当前无法解析该旧主机，且本轮没有获得公开 mirror、raw file URL、checksum 或边界条件 receipt。因此候选清单更新为：`geometry-compatible Nt32 bibliographic records=3 (Kogut/149; OSU-Q60a/80-or-100; Kilcup et al./221; cross-record identity unresolved); geometry-confounded Nt32=1 (32^4); exact JLDG Nt32 records=61, all action/flavor-incompatible; current-host verified raw packages=0; per-file periodic-boundary receipts=0`。这些是文献/目录记录，不是独立 ensemble 数或生产样本数；不得把不同论文的 80/100/149/221 相加作 `N_cfg`。
+历史 archive endpoint 是论文里的 `http://qcd.nersc.gov/`；本机当前无法解析该旧主机，且本轮没有获得公开 mirror、raw file URL、checksum 或边界条件 receipt。因此候选清单更新为：`geometry-compatible Nt32 candidate families=3 (Kogut/149; OSU-Q60a/80-or-100; Kilcup producer/221, with later 220-config uses; cross-family identity unresolved); geometry-confounded Nt32=1 (32^4); exact JLDG Nt32 records=61, all action/flavor-incompatible; current-host verified raw packages=0; per-file periodic-boundary receipts=0`。这些是文献/目录记录，不是独立 ensemble 数或生产样本数；不得把不同论文的 80/100/149/220/221 相加作 `N_cfg`。
 
 文本诊断：
 
@@ -2221,3 +2221,25 @@ captured binary64 loop samples + same MBB indices
 v4 production reader/summary/finite-precision receipt 只完成软件合同层升级。`66 passed` 覆盖精确零、浮点零但精确正、正/负/跨零 mean box、误差盒所有顶点、invalid slots 的计划分母插值、canonical snapshot summary 和 hash/policy 绑定。未读取 open D production package，也未读取 sealed split、未重跑 MBB panel、未启动 GPU/QUDA；这些测试不校准 Markov bootstrap coverage，也不证明外部的 `eta_c`/analysis error 真实或 uniform。继续缺少实际 canonical stout kernel/source receipts、独立分析误差审阅、gap/TV 或 dependence receipt 与覆盖校准，故 C finite-T Creutz、F ground-state absolute force 两 lane 仍 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 
 后续执行者使用 v4 snapshot/receipt 结构即可；不要用 v3 saved summary、只用 valid-only quantile，或把 ambiguous rows 默认为 invalid 后继续计算 quantile。只有明确 source/reviewer 与依赖覆盖收据到位，才允许报告 interval gate；否则保留 `ABSTAIN`。
+
+### 2026-12-02 NERSC 220-config static-potential paper cross-check
+
+[Hasenfratz & Knechtli, hep-lat/0103029](https://arxiv.org/abs/hep-lat/0103029) 的 static-potential section 明确称其从 NERSC archive 使用 `220` 个 `16^3×32`、`β=6.0` Wilson-plaquette lattices，并在同一配置集比较 thin-link 与 HYP links 的势；论文将数据来源引到 Kilcup、Pekurovsky 与 Venkataraman, hep-lat/9609006。该论文报告单指数时间拟合、on/off-axis 势与 jackknife，并说明 thin-link 结果用 transversal APE smearing；这些描述可帮助定位历史测量的 observable/operator 家族，但不是当前 F lane 的目标四角 stout `3×3 C_ij(R,T)` 数据或其谱/污染 receipts。
+
+这条记录与前文 Kilcup producer paper 的 `N_config=221` 相差一条，但没有配置 ID、archive manifest、trajectory list 或 checksum 可判定是 221 中的 220、不同抽样，还是不同来源；也不能由此证明其与 `OSU-Q60a` 的 80/100 条引用逐配置相同。[Alexandrou et al. 的 baryonic-loop 论文](https://arxiv.org/abs/hep-lat/0110115)也报告从 NERSC 使用 `220` 个 `16^3×32`、β=6.0 配置；它是表面参数吻合的另一条文献消费记录，身份仍未闭合，不能当作新的独立样本集。该文使用变分相关矩阵并报告其 baryonic ground-state 提取的激发态污染小于 `e^{-2}`；这只能作方法学参照，因 operator/channel 与本任务不同且没有目标 `3×3 C_ij` 数据，不能移植成 F lane 的污染上界。故 source-candidate labels 不增加；若统计文献消费记录则新增两条，所有 `N_cfg` 和 production denominator 均不变。
+
+文字诊断：
+
+```text
+hep-lat/0103029 static-potential section -> NERSC / 220 / 16^3x32 / beta=6.0 / Wilson plaquette
+  -> cites hep-lat/9609006 producer; thin-link + HYP potential, single-exponential time fits
+hep-lat/0110115 -> another NERSC 220-config measurement at the same nominal geometry/coupling
+  -> published producer record says 221; OSU-Q60a papers cite 80/100 prefixes
+  -> no ordered IDs, manifest, checksums, or raw-link payload to establish subset/identity
+  -> treat 220/221/80/100 as related unresolved bibliographic counts, never additive N_cfg
+  -> historical potentials and HYP/baryonic operators do not supply target stout 3x3 C_ij,
+     common spectrum, thermal/mixed-contamination bounds, or F error-budget receipts
+  -> no source-gate increment; F=GROUND_STATE_FORCE_UNCERTIFIED; physical_score=null
+```
+
+后续执行者可将 `hep-lat/0103029 -> ref. [22] -> hep-lat/9609006` 与 `OSU-Q60a` archive label 作为同一性核查顺序；只有拿到现存可审 manifest/IDs 时才能确认包含关系。文献中的 HYP 或 APE 不能未经 operator-level 映射替代本合同的 spatial-stout kernel。若没有公开且授权可得的 raw package，就停止这一支的重复文献搜索并保留 identity unresolved；不下载 gated archive、不联系作者、不改 production denominator。
