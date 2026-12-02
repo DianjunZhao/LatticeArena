@@ -1,0 +1,10 @@
+{
+  "artifacts": {
+    "README.md": "75a81cff7629cb4e5cc7f1e2393bb05b634ba3002374b95e90fc79b6dee75808",
+    "complex_cases.csv": "21a316dbb5aace7d2d3a3b204fd3443816dcc912c023badba52662f7b1f61940",
+    "complex_dual_outcomes.png": "87a22af07b60df3db2ec511cc6416b1655b47faa73da884b795d798b699499ab",
+    "protocol.json": "8f8330a7bf71af159a879e138e00594216613512a47b39b8d5be3d44485378da",
+    "source_hashes.json": "fcae36ced1ecf698f8c346cee9d4e8e837069cbd4bf91d64fe8c2599a4816ec0",
+    "summary.json": "3f9c3d04360a6819e1d15f884facd73e9eeab9f55d55062135a4520cdd9e8b11"
+  }
+}

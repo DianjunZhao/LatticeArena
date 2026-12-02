@@ -2412,8 +2412,16 @@ simultaneously covered rational moment box + q_U(5)
 
 新增方向/稀疏乘子/去重/边界和输出哈希回归后，Wilson 定向模块 **9 passed**；`python -m pytest -q tests/test_wilson*.py --tb=short` **511 passed in 58.03 s**。v2 只更新该 exact proposer 的 synthetic panel，没有真实矩阵、joint coverage、污染 receipts、matched-`N_t` force 或授权；`physical_score=null` 不变。
 
-**下一步改为 exact complex-Hermitian realification。**对 $H=A+iB$（$A^T=A, B^T=-B$）使用
+**后续方法方向（已由下节推进为有限 CPU 原型，尚未接生产）**：exact complex-Hermitian realification对 $H=A+iB$（$A^T=A, B^T=-B$）使用
 $$
 \mathcal R(H)=\begin{pmatrix}A&-B\\B&A\end{pmatrix},\qquad H\succeq0\iff\mathcal R(H)\succeq0,
 $$
 把同步 Re/Im rational outer boxes 映射到 real-symmetric moment boxes；上下三角必须是共轭且对角虚部严格为零。复 trace pairing 与 realified pairing 相差因子 2，dual margin 输出需固定并注明该归一化；逐 kernel q 界在 realification 中对角复制，不能把同一 `q_U` 误计成两个独立物理通道。输入矩盒独立化若丢失 Re/Im 相关性只能扩大外盒、增加保守性，不得缩小覆盖集。测试先用 exact rank-one complex Gram fixtures 验证纯虚跨通道排除、正谱/零 margin 保留、global unitary congruence、共轭/对角约束、q-PSD 整 cell 证明和 budget-stop。再对 Bernstein PSD 过度保守的 cell 加预算受限 de Casteljau subdivision；每个未证子 cell 均 retained，所有子 cell 覆盖父区间且严禁把 `sup Φ=0` 判作排除。若 exact checker、Re/Im box 语义或归一化有任一歧义，先保留现有实对称能力并标出该输入 schema 限制；不得把复杂版本接生产 reader，除非 raw-matrix snapshot、同时覆盖与独立 source/operator review 齐备。
+
+#### 2026-12-03 exact complex-Hermitian realification CPU prototype
+
+已实现 `verify_complex_matrix_rational_dual`：每个矩元用 `{re, im}` 表示，允许各分量为精确有理数或闭区间，拒绝 float；强制对角虚部为零、上下三角精确共轭。用 `R(A+iB)=[[A,-B],[B,A]]` 将 3×3 Hermitian 矩盒外包到 6×6 real-symmetric box，并把 6×6 complex block dual 实数化后重排成 `[Re block0, Im block0, Re block1, Im block1]`。后一个 block permutation 是必要条件：没有它，Bernstein q-check 会把两个物理 block 与实/虚坐标错配。`q_U` 与 `lambda` 在 Re、Im 对角槽复制，但物理 kernel 数仍为 3；realified trace pairing 是 complex pairing 的 2 倍，接口 `max_phi_upper_exact` 返回除以 2 后的 complex 量，并另存未缩放实数化结果。
+
+候选表目前只有三个唯一项：两条 compact real witnesses 加一条 `kernel 2` 的 exact phase-`i` cross-channel witness，不是 1276 维实候选表的完整复数旋转搜索。图文报告见 [README](f_lane_complex_matrix_rational_dual_20261203_v1/README.md) 与 [结果图](f_lane_complex_matrix_rational_dual_20261203_v1/complex_dual_outcomes.png)。七个 CPU 场景全部返回可解释状态：纯虚跨通道 `-3/16` 排除；`Im M2[0,1]∈[1/20,1/10]` 的 Re/Im 外盒以 `-7/80` 排除；q multiplier `-3/25` 排除；零 margin `0` 保留；包含 `x=1/2` 的正谱节点 `1/16` 保留；候选 cap=1 未访问的两个项保留；完整 compact proposer 在第二项找到证书并区分早停分母。图中左侧是 complex pairing margin 与零线，右侧分开 cap 未访问数与命中后早停数。测试 `9 passed`，含 exact trace 因子、global rational unitary congruence、非Hermitian/非PSD输入拒绝、q Bernstein 与 q 上界扰动、Re/Im 共轭区间、零 margin、正谱点和预算控制；这些都只是 synthetic rational method fixtures。物理证据分母仍 `1/0/0/1`。
+
+下一项仍是方法学 CPU 工作：将 compact phase witness family 扩至有限 complex rational Gram dictionary，并对 Bernstein 未证出的 `x` cell 做预算受限 de Casteljau subdivision；每个未证子 cell 继续 retained，子区间须严格覆盖父 cell，`sup Φ=0` 不能排除。Re/Im 盒丢失变量间相关性时只能保守放宽，不能以数值拟合缩小。复数版本尚未进入 production reader，也没有 matched `N_t=16/32` matrices、共同覆盖收据、q/thermal/mixed contamination bounds、正 reference-force 或 force error budget；C/F 仍 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。

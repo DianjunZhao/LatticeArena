@@ -88,6 +88,35 @@ def _symmetric_matrix(value: object, size: int, name: str) -> list[list[Fraction
 
 def _is_psd_exact(matrix: list[list[Fraction]]) -> bool:
     size = len(matrix)
+    # Principal-minor enumeration is transparent for the small original
+    # witnesses, but realification doubles the dimension.  Exact symmetric
+    # Schur elimination is equivalent and keeps the 12x12 complex-witness
+    # check tractable.  A zero pivot is accepted only when its whole residual
+    # row vanishes, as required for a PSD matrix.
+    if size > 7:
+        work = [row[:] for row in matrix]
+        for pivot_index in range(size):
+            if any(work[i][i] < 0 for i in range(pivot_index, size)):
+                return False
+            pivot = next((i for i in range(pivot_index, size) if work[i][i] > 0), None)
+            if pivot is None:
+                return all(work[i][j] == 0
+                           for i in range(pivot_index, size)
+                           for j in range(pivot_index, size))
+            if pivot != pivot_index:
+                work[pivot_index], work[pivot] = work[pivot], work[pivot_index]
+                for row in work:
+                    row[pivot_index], row[pivot] = row[pivot], row[pivot_index]
+            diagonal = work[pivot_index][pivot_index]
+            for i in range(pivot_index + 1, size):
+                for j in range(i, size):
+                    updated = (work[i][j]
+                               - work[i][pivot_index] * work[pivot_index][j] / diagonal)
+                    work[i][j] = updated
+                    work[j][i] = updated
+            for i in range(pivot_index + 1, size):
+                work[i][pivot_index] = work[pivot_index][i] = Fraction(0)
+        return True
     for order in range(1, size + 1):
         for indices in combinations(range(size), order):
             principal = [[matrix[i][j] for j in indices] for i in indices]
@@ -96,23 +125,25 @@ def _is_psd_exact(matrix: list[list[Fraction]]) -> bool:
     return True
 
 
-def _parse_moment_box(value: object) -> list[list[list[tuple[Fraction, Fraction]]]]:
+def _parse_moment_box(
+    value: object, size: int = _N,
+) -> list[list[list[tuple[Fraction, Fraction]]]]:
     if not isinstance(value, (list, tuple)) or len(value) != 4:
         raise ValueError("moment_box must contain M0, M1, M2, M3")
     parsed = []
     for time_index, matrix in enumerate(value):
-        if not isinstance(matrix, (list, tuple)) or len(matrix) != _N:
-            raise ValueError("each moment must be a 3x3 real-symmetric matrix box")
+        if not isinstance(matrix, (list, tuple)) or len(matrix) != size:
+            raise ValueError(f"each moment must be a {size}x{size} real-symmetric matrix box")
         rows = []
         for row_index, row in enumerate(matrix):
-            if not isinstance(row, (list, tuple)) or len(row) != _N:
-                raise ValueError("each moment must be a 3x3 real-symmetric matrix box")
+            if not isinstance(row, (list, tuple)) or len(row) != size:
+                raise ValueError(f"each moment must be a {size}x{size} real-symmetric matrix box")
             rows.append([
                 _interval(item, f"M{time_index}[{row_index},{col_index}]")
                 for col_index, item in enumerate(row)
             ])
-        for i in range(_N):
-            for j in range(i + 1, _N):
+        for i in range(size):
+            for j in range(i + 1, size):
                 if rows[i][j] != rows[j][i]:
                     raise ValueError(f"M{time_index} interval box must be symmetric")
         parsed.append(rows)
@@ -187,24 +218,25 @@ def _q_matrix_bernstein(
     q_upper: list[Fraction],
     x_lo: Fraction,
     x_hi: Fraction,
+    size: int = _N,
 ) -> dict[str, Any]:
     w_polys: list[list[list[Fraction]]] = []
-    for i in range(_N):
+    for i in range(size):
         row = []
-        for j in range(_N):
+        for j in range(size):
             row.append([
                 z_b[i][j],
-                z_b[i][j + _N] + z_b[i + _N][j],
-                z_b[i + _N][j + _N],
+                z_b[i][j + size] + z_b[i + size][j],
+                z_b[i + size][j + size],
             ])
         w_polys.append(row)
-    for i in range(_N):
+    for i in range(size):
         w_polys[i][i][0] -= lambdas[i] * (1 + q_upper[i])
 
     all_coefficients: list[Fraction] = []
     minors = []
-    for order in range(1, _N + 1):
-        for indices in combinations(range(_N), order):
+    for order in range(1, size + 1):
+        for indices in combinations(range(size), order):
             submatrix = [[w_polys[i][j] for j in indices] for i in indices]
             polynomial = _poly_determinant(submatrix)
             coefficients = _bernstein_coefficients(polynomial, x_lo, x_hi)
@@ -226,24 +258,25 @@ def _q_matrix_bernstein(
 
 def _coefficient_matrices(
     z_b: list[list[Fraction]], z_c: list[list[Fraction]], lambdas: list[Fraction], x: Fraction,
+    size: int = _N,
 ) -> list[list[list[Fraction]]]:
     def block(matrix, row_block: int, column_block: int):
-        return [[matrix[row_block * _N + i][column_block * _N + j]
-                 for j in range(_N)] for i in range(_N)]
+        return [[matrix[row_block * size + i][column_block * size + j]
+                 for j in range(size)] for i in range(size)]
 
     zb00, zb01, zb10, zb11 = (block(z_b, r, c) for r, c in ((0, 0), (0, 1), (1, 0), (1, 1)))
     zc00, zc01, zc10, zc11 = (block(z_c, r, c) for r, c in ((0, 0), (0, 1), (1, 0), (1, 1)))
-    coeff_m0 = [[x * zc00[i][j] for j in range(_N)] for i in range(_N)]
+    coeff_m0 = [[x * zc00[i][j] for j in range(size)] for i in range(size)]
     coeff_m1 = [[
         -zc00[i][j] + x * (zc01[i][j] + zc10[i][j]) + zb00[i][j]
-        for j in range(_N)
-    ] for i in range(_N)]
+        for j in range(size)
+    ] for i in range(size)]
     coeff_m2 = [[
         -(zc01[i][j] + zc10[i][j]) + x * zc11[i][j] + zb01[i][j] + zb10[i][j]
-        for j in range(_N)
-    ] for i in range(_N)]
-    coeff_m3 = [[-zc11[i][j] + zb11[i][j] for j in range(_N)] for i in range(_N)]
-    for index in range(_N):
+        for j in range(size)
+    ] for i in range(size)]
+    coeff_m3 = [[-zc11[i][j] + zb11[i][j] for j in range(size)] for i in range(size)]
+    for index in range(size):
         coeff_m1[index][index] -= lambdas[index]
     return [coeff_m0, coeff_m1, coeff_m2, coeff_m3]
 
@@ -251,13 +284,13 @@ def _coefficient_matrices(
 def _pairing_sup_at_x(
     moment_box: list[list[list[tuple[Fraction, Fraction]]]],
     z_b: list[list[Fraction]], z_c: list[list[Fraction]],
-    lambdas: list[Fraction], x: Fraction,
+    lambdas: list[Fraction], x: Fraction, size: int = _N,
 ) -> Fraction:
-    matrices = _coefficient_matrices(z_b, z_c, lambdas, x)
+    matrices = _coefficient_matrices(z_b, z_c, lambdas, x, size)
     total = Fraction(0)
     for moment_index, coefficient in enumerate(matrices):
-        for i in range(_N):
-            for j in range(i, _N):
+        for i in range(size):
+            for j in range(i, size):
                 factor = coefficient[i][i] if i == j else 2 * coefficient[i][j]
                 lo, hi = moment_box[moment_index][i][j]
                 total += factor * (hi if factor >= 0 else lo)
@@ -272,6 +305,7 @@ def verify_matrix_rational_dual(
     z_b: object,
     z_c: object,
     lambdas: object,
+    matrix_size: int = _N,
 ) -> dict[str, Any]:
     """Prove a 3x3 real-symmetric moment-cell exclusion, or retain the cell.
 
@@ -287,19 +321,23 @@ def verify_matrix_rational_dual(
         x_hi = _fraction(x_interval[1], "x_interval.upper")
         if x_lo <= 0 or x_hi > 1 or x_lo > x_hi:
             raise ValueError("x interval must satisfy 0 < lower <= upper <= 1")
-        moments = _parse_moment_box(moment_box)
-        if not isinstance(q_upper_by_kernel, (list, tuple)) or len(q_upper_by_kernel) != _N:
-            raise ValueError("q_upper_by_kernel must contain three nonnegative exact rationals")
+        if (isinstance(matrix_size, bool) or not isinstance(matrix_size, int)
+                or matrix_size < 1):
+            raise ValueError("matrix_size must be a positive integer")
+        size = matrix_size
+        moments = _parse_moment_box(moment_box, size)
+        if not isinstance(q_upper_by_kernel, (list, tuple)) or len(q_upper_by_kernel) != size:
+            raise ValueError(f"q_upper_by_kernel must contain {size} nonnegative exact rationals")
         q = [_fraction(v, f"q_upper_by_kernel[{i}]") for i, v in enumerate(q_upper_by_kernel)]
         if any(value < 0 for value in q):
-            raise ValueError("q_upper_by_kernel must contain three nonnegative exact rationals")
-        if not isinstance(lambdas, (list, tuple)) or len(lambdas) != _N:
-            raise ValueError("lambdas must contain three nonnegative exact rationals")
+            raise ValueError("q_upper_by_kernel must contain nonnegative exact rationals")
+        if not isinstance(lambdas, (list, tuple)) or len(lambdas) != size:
+            raise ValueError(f"lambdas must contain {size} nonnegative exact rationals")
         lam = [_fraction(v, f"lambda[{i}]") for i, v in enumerate(lambdas)]
         if any(value < 0 for value in lam):
             raise ValueError("dual multipliers must be nonnegative")
-        zb = _symmetric_matrix(z_b, _BLOCK, "Z_B")
-        zc = _symmetric_matrix(z_c, _BLOCK, "Z_C")
+        zb = _symmetric_matrix(z_b, 2 * size, "Z_B")
+        zc = _symmetric_matrix(z_c, 2 * size, "Z_C")
         if not _is_psd_exact(zb) or not _is_psd_exact(zc):
             raise ValueError("Z_B and Z_C must be positive semidefinite")
     except (ValueError, TypeError) as exc:
@@ -313,9 +351,9 @@ def verify_matrix_rational_dual(
             "physical_score": None,
         }
 
-    q_check = _q_matrix_bernstein(zb, lam, q, x_lo, x_hi)
-    phi_lo = _pairing_sup_at_x(moments, zb, zc, lam, x_lo)
-    phi_hi = _pairing_sup_at_x(moments, zb, zc, lam, x_hi)
+    q_check = _q_matrix_bernstein(zb, lam, q, x_lo, x_hi, size)
+    phi_lo = _pairing_sup_at_x(moments, zb, zc, lam, x_lo, size)
+    phi_hi = _pairing_sup_at_x(moments, zb, zc, lam, x_hi, size)
     phi_sup = max(phi_lo, phi_hi)
     admissible = q_check["psd_proved_on_interval"]
     excluded = admissible and phi_sup < 0
@@ -343,6 +381,197 @@ def verify_matrix_rational_dual(
         "certified": False,
         "physical_score": None,
     }
+
+
+COMPLEX_SCHEMA = "wilson-f-complex-matrix-rational-dual-v1"
+
+
+def _complex_interval_entry(value: object, name: str):
+    if not isinstance(value, dict) or set(value) != {"re", "im"}:
+        raise ValueError(f"{name} must be {{'re': rational-or-interval, 'im': rational-or-interval}}")
+    return (
+        _interval(value["re"], f"{name}.re"),
+        _interval(value["im"], f"{name}.im"),
+    )
+
+
+def _negative_interval(interval: tuple[Fraction, Fraction]):
+    return -interval[1], -interval[0]
+
+
+def _parse_complex_moment_box(value: object, size: int = _N):
+    if not isinstance(value, (list, tuple)) or len(value) != 4:
+        raise ValueError("moment_box must contain M0, M1, M2, M3")
+    parsed = []
+    for time_index, matrix in enumerate(value):
+        if not isinstance(matrix, (list, tuple)) or len(matrix) != size:
+            raise ValueError(f"each complex moment must be a {size}x{size} Hermitian box")
+        rows = []
+        for row_index, row in enumerate(matrix):
+            if not isinstance(row, (list, tuple)) or len(row) != size:
+                raise ValueError(f"each complex moment must be a {size}x{size} Hermitian box")
+            rows.append([
+                _complex_interval_entry(item, f"M{time_index}[{row_index},{column_index}]")
+                for column_index, item in enumerate(row)
+            ])
+        for i in range(size):
+            if rows[i][i][1] != (Fraction(0), Fraction(0)):
+                raise ValueError(f"M{time_index}[{i},{i}] imaginary interval must be exactly zero")
+            for j in range(i + 1, size):
+                if rows[i][j][0] != rows[j][i][0]:
+                    raise ValueError(f"M{time_index} real-part intervals must be symmetric")
+                if rows[i][j][1] != _negative_interval(rows[j][i][1]):
+                    raise ValueError(f"M{time_index} imaginary-part intervals must be conjugate")
+        parsed.append(rows)
+    return parsed
+
+
+def _realify_interval_box(complex_box, size: int = _N):
+    output = []
+    zero = (Fraction(0), Fraction(0))
+    for matrix in complex_box:
+        realified = [[zero for _ in range(2 * size)] for _ in range(2 * size)]
+        for i in range(size):
+            for j in range(size):
+                real_part, imaginary_part = matrix[i][j]
+                realified[i][j] = real_part
+                realified[i][j + size] = _negative_interval(imaginary_part)
+                realified[i + size][j] = imaginary_part
+                realified[i + size][j + size] = real_part
+        output.append(realified)
+    return output
+
+
+def _parse_complex_hermitian_point(value: object, size: int, name: str):
+    if not isinstance(value, (list, tuple)) or len(value) != size:
+        raise ValueError(f"{name} must be a {size}x{size} complex-Hermitian matrix")
+    parsed = []
+    for row_index, row in enumerate(value):
+        if not isinstance(row, (list, tuple)) or len(row) != size:
+            raise ValueError(f"{name} must be a {size}x{size} complex-Hermitian matrix")
+        parsed.append([])
+        for column_index, item in enumerate(row):
+            if not isinstance(item, dict) or set(item) != {"re", "im"}:
+                raise ValueError(f"{name}[{row_index},{column_index}] must provide exact 're' and 'im'")
+            parsed[-1].append((
+                _fraction(item["re"], f"{name}[{row_index},{column_index}].re"),
+                _fraction(item["im"], f"{name}[{row_index},{column_index}].im"),
+            ))
+    for i in range(size):
+        if parsed[i][i][1] != 0:
+            raise ValueError(f"{name}[{i},{i}] must have zero imaginary part")
+        for j in range(i + 1, size):
+            if parsed[i][j][0] != parsed[j][i][0]:
+                raise ValueError(f"{name} must be Hermitian (real parts symmetric)")
+            if parsed[i][j][1] != -parsed[j][i][1]:
+                raise ValueError(f"{name} must be Hermitian (imaginary parts antisymmetric)")
+    return parsed
+
+
+def _realify_exact(complex_matrix):
+    size = len(complex_matrix)
+    realified = [[Fraction(0) for _ in range(2 * size)] for _ in range(2 * size)]
+    for i in range(size):
+        for j in range(size):
+            real_part, imaginary_part = complex_matrix[i][j]
+            realified[i][j] = real_part
+            realified[i][j + size] = -imaginary_part
+            realified[i + size][j] = imaginary_part
+            realified[i + size][j + size] = real_part
+    return realified
+
+
+def _realify_block_dual(complex_matrix, block_size: int):
+    """Realify a 2-block complex witness in the block layout used by the checker."""
+    size = len(complex_matrix)
+    if size != 2 * block_size:
+        raise ValueError("complex block dual must have two equal matrix blocks")
+    standard = _realify_exact(complex_matrix)  # [Re(block0,block1), Im(block0,block1)]
+    permutation = (
+        list(range(block_size))
+        + list(range(size, size + block_size))
+        + list(range(block_size, size))
+        + list(range(size + block_size, 2 * size))
+    )
+    return [[standard[i][j] for j in permutation] for i in permutation]
+
+
+def _fraction_text(value: Fraction) -> str:
+    return f"{value.numerator}/{value.denominator}"
+
+
+def verify_complex_matrix_rational_dual(
+    moment_box: object,
+    *,
+    x_interval: object,
+    q_upper_by_kernel: object,
+    z_b: object,
+    z_c: object,
+    lambdas: object,
+) -> dict[str, Any]:
+    """Verify one exact complex-Hermitian witness through realification.
+
+    Each matrix entry is encoded as ``{"re": value_or_interval,
+    "im": value_or_interval}``.  The complex dual trace pairing is reported
+    after dividing the realified pairing by two; q and lambda diagonal entries
+    are copied into both realified sectors but remain one bound per physical
+    kernel.  The interval box is a safe entrywise outer box and can lose
+    correlations between repeated realified entries.
+    """
+    try:
+        complex_box = _parse_complex_moment_box(moment_box)
+        real_box = _realify_interval_box(complex_box)
+        zb_complex = _parse_complex_hermitian_point(z_b, 2 * _N, "Z_B")
+        zc_complex = _parse_complex_hermitian_point(z_c, 2 * _N, "Z_C")
+        if not isinstance(q_upper_by_kernel, (list, tuple)) or len(q_upper_by_kernel) != _N:
+            raise ValueError("q_upper_by_kernel must contain three nonnegative exact rationals")
+        if not isinstance(lambdas, (list, tuple)) or len(lambdas) != _N:
+            raise ValueError("lambdas must contain three nonnegative exact rationals")
+        zb_real = _realify_block_dual(zb_complex, _N)
+        zc_real = _realify_block_dual(zc_complex, _N)
+        real_q = list(q_upper_by_kernel) + list(q_upper_by_kernel)
+        real_lambdas = list(lambdas) + list(lambdas)
+        result = verify_matrix_rational_dual(
+            real_box,
+            x_interval=x_interval,
+            q_upper_by_kernel=real_q,
+            z_b=zb_real,
+            z_c=zc_real,
+            lambdas=real_lambdas,
+            matrix_size=2 * _N,
+        )
+    except (ValueError, TypeError) as exc:
+        return {
+            "schema": COMPLEX_SCHEMA,
+            "status": "ABSTAIN_COMPLEX_HERMITIAN_INPUT",
+            "certificate_admissible": False,
+            "certified_exclusion": False,
+            "reasons": [str(exc)],
+            "certified": False,
+            "physical_score": None,
+        }
+
+    if result["status"] == "ABSTAIN_MATRIX_DUAL_INPUT":
+        result["status"] = "ABSTAIN_COMPLEX_HERMITIAN_INPUT"
+    result["schema"] = COMPLEX_SCHEMA
+    if result["status"] == "ABSTAIN_COMPLEX_HERMITIAN_INPUT":
+        return result
+    for key in ("phi_at_x_lower_exact", "phi_at_x_upper_exact", "max_phi_upper_exact"):
+        realified_value = Fraction(result[key])
+        result[f"{key}_realified"] = _fraction_text(realified_value)
+        result[key] = _fraction_text(realified_value / 2)
+    result["pairing_normalization"] = {
+        "complex_definition": "Re Tr(Z^dagger M)",
+        "realification_identity": "Tr(R(Z) R(M)) = 2 Re Tr(Z^dagger M)",
+        "reported_phi_is": "complex pairing; realified exact pairing divided by two",
+        "q_and_lambda_embedding": "each physical kernel diagonal bound is duplicated in the two realified sectors",
+    }
+    result["text_flow"] = (
+        "exact complex-Hermitian Re/Im box -> realification R(H) -> duplicated physical q/lambda diagonals "
+        "-> exact realified PSD/Bernstein checks -> divide trace pairing by two -> strict complex-pairing "
+        "negative excludes; otherwise retain"
+    )
+    return result
 
 
 def _rank_one(vector: tuple[int, ...]) -> list[list[str]]:
@@ -446,6 +675,161 @@ def finite_matrix_dual_dictionary(profile: str = "compact") -> tuple[dict[str, A
                 candidates.append(candidate)
                 seen.add(signature)
     return tuple(candidates)
+
+
+def _pair_text(real: Fraction, imaginary: Fraction) -> dict[str, str]:
+    return {"re": _fraction_text(real), "im": _fraction_text(imaginary)}
+
+
+def _phase_rotate_real_witness(matrix, phases):
+    """Embed a real-rational witness and apply exact diagonal U^dagger Z U."""
+    size = len(matrix)
+    doubled_phases = list(phases) + list(phases)
+    result = []
+    for i in range(size):
+        row = []
+        for j in range(size):
+            value = Fraction(matrix[i][j])
+            left_real, left_imaginary = doubled_phases[i]
+            right_real, right_imaginary = doubled_phases[j]
+            # conj(left) * real(value) * right, with Gaussian-rational phases.
+            real = value * (left_real * right_real + left_imaginary * right_imaginary)
+            imaginary = value * (left_real * right_imaginary - left_imaginary * right_real)
+            row.append(_pair_text(real, imaginary))
+        result.append(row)
+    return result
+
+
+def _complex_witness_signature(candidate: dict[str, Any]) -> tuple[Any, ...]:
+    return tuple(
+        tuple((item["re"], item["im"]) for item in row)
+        for key in ("z_b", "z_c")
+        for row in candidate[key]
+    ) + (tuple(candidate["lambdas"]),)
+
+
+def finite_complex_matrix_dual_dictionary() -> tuple[dict[str, Any], ...]:
+    """Return compact real witnesses plus one exact i-phase rotation.
+
+    This deliberately small complex dictionary proves the wrapper can find a
+    pure-imaginary cross-channel certificate; it is not the 1276-point real
+    expanded grid rotated into a complete complex search.
+    """
+    phases = (
+        ((Fraction(1), Fraction(0)), (Fraction(1), Fraction(0)), (Fraction(1), Fraction(0))),
+        ((Fraction(1), Fraction(0)), (Fraction(0), Fraction(1)), (Fraction(1), Fraction(0))),
+    )
+    phase_names = ("real", "kernel2_i")
+    zero_phase = ((Fraction(1), Fraction(0)),) * _N
+    candidates = []
+    seen = set()
+    for base in finite_matrix_dual_dictionary("compact"):
+        for phase_name, phase in zip(phase_names, phases):
+            candidate = {
+                "candidate_id": f"{base['candidate_id']}_{phase_name}",
+                "z_b": _phase_rotate_real_witness(base["z_b"], phase),
+                "z_c": _phase_rotate_real_witness(base["z_c"], phase),
+                "lambdas": list(base["lambdas"]),
+            }
+            signature = _complex_witness_signature(candidate)
+            if signature not in seen:
+                candidates.append(candidate)
+                seen.add(signature)
+    return tuple(candidates)
+
+
+def propose_complex_matrix_rational_dual_exclusion(
+    moment_box: object,
+    *,
+    x_interval: object,
+    q_upper_by_kernel: object,
+    max_candidates: int | None = None,
+) -> dict[str, Any]:
+    """Search the bounded compact complex witness dictionary and fail closed."""
+    dictionary = finite_complex_matrix_dual_dictionary()
+    planned = len(dictionary)
+    if (max_candidates is not None
+            and (isinstance(max_candidates, bool) or not isinstance(max_candidates, int)
+                 or max_candidates < 1)):
+        return {
+            "schema": COMPLEX_SCHEMA,
+            "status": "ABSTAIN_COMPLEX_PROPOSER_BUDGET",
+            "candidate_denominator": {
+                "planned": planned, "valid": 0, "failed": 0, "abstained": planned,
+                "evaluated": 0, "early_certificate_stop": 0, "budget_stop": 0,
+                "unvisited_due_to_invalid_request": planned,
+            },
+            "certified_exclusion": False,
+            "certified": False,
+            "physical_score": None,
+        }
+    budget = planned if max_candidates is None else min(planned, max_candidates)
+    valid = failed = evaluated = 0
+    best = None
+    for candidate in dictionary[:budget]:
+        result = verify_complex_matrix_rational_dual(
+            moment_box,
+            x_interval=x_interval,
+            q_upper_by_kernel=q_upper_by_kernel,
+            z_b=candidate["z_b"], z_c=candidate["z_c"],
+            lambdas=candidate["lambdas"],
+        )
+        evaluated += 1
+        if result["status"] == "ABSTAIN_COMPLEX_HERMITIAN_INPUT":
+            failed += 1
+            continue
+        if not result["certificate_admissible"]:
+            failed += 1
+            continue
+        valid += 1
+        phi = Fraction(result["max_phi_upper_exact"])
+        if best is None or phi < Fraction(best["result"]["max_phi_upper_exact"]):
+            best = {"candidate": candidate, "result": result}
+        if result["certified_exclusion"]:
+            return {
+                "schema": COMPLEX_SCHEMA,
+                "status": "CERTIFIED_EXCLUSION",
+                "candidate_profile": "compact_real_plus_kernel2_i_phase",
+                "certified_exclusion": True,
+                "certificate": candidate,
+                "certificate_check": result,
+                "candidate_denominator": {
+                    "planned": planned, "valid": valid, "failed": failed,
+                    "abstained": planned - evaluated, "evaluated": evaluated,
+                    "early_certificate_stop": budget - evaluated,
+                    "budget_stop": planned - budget,
+                },
+                "mathematical_exclusion_verified": True,
+                "physical_evidence_certified": False,
+                "certified": False,
+                "physical_score": None,
+            }
+    if best is None:
+        status = "ABSTAIN_COMPLEX_PROPOSER_INPUT"
+        best_upper = None
+        best_candidate = None
+    else:
+        status = "UNRESOLVED_REGION_RETAINED"
+        best_upper = best["result"]["max_phi_upper_exact"]
+        best_candidate = best["candidate"]
+    return {
+        "schema": COMPLEX_SCHEMA,
+        "status": status,
+        "candidate_profile": "compact_real_plus_kernel2_i_phase",
+        "certified_exclusion": False,
+        "best_admissible_candidate": best_candidate,
+        "best_admissible_phi_upper_exact": best_upper,
+        "candidate_denominator": {
+            "planned": planned, "valid": valid, "failed": failed,
+            "abstained": planned - evaluated, "evaluated": evaluated,
+            "early_certificate_stop": 0,
+            "budget_stop": planned - budget if budget < planned else 0,
+        },
+        "mathematical_exclusion_verified": False,
+        "interpretation": "no strict-negative admissible witness found; retain the entire x-cell",
+        "certified": False,
+        "physical_score": None,
+    }
 
 
 def propose_matrix_rational_dual_exclusion(

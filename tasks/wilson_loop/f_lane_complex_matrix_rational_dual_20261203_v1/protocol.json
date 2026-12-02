@@ -1,0 +1,11 @@
+{
+  "candidate_dictionary": "compact real witnesses plus a single exact diagonal kernel-2 phase i rotation; three unique candidates after de-duplication",
+  "entry_encoding": "each complex entry is {'re': exact rational or [lo,hi], 'im': exact rational or [lo,hi]}; floats rejected",
+  "exclusion_rule": "exact full-cell Bernstein q-PSD sufficient proof and strictly negative exact complex pairing upper bound",
+  "failure_rule": "non-Hermitian input, invalid x cell, failed sufficient PSD proof, zero margin, or unvisited candidate cannot exclude",
+  "hermitian_contract": "diagonal imaginary interval exactly zero; lower triangle is the exact conjugate interval of the upper triangle",
+  "pairing": "Tr(R(Z)R(M))=2 Re Tr(Z^dagger M); report divides exact realified pairing by two",
+  "q_embedding": "q_U and lambda for each physical kernel are duplicated into Re and Im diagonal slots, not counted as new kernels",
+  "realification": "R(A+iB)=[[A,-B],[B,A]]; block dual is permuted to [Re block0, Im block0, Re block1, Im block1] before checking",
+  "schema": "wilson-f-complex-matrix-rational-dual-protocol-v1"
+}

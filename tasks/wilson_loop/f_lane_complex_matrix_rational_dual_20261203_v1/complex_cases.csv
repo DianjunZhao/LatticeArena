@@ -1,0 +1,8 @@
+case_id,status,phi_complex_exact,planned,valid,failed,abstained,evaluated,early_stop,budget_stop
+pure_imaginary_cross,CERTIFIED_EXCLUSION,-3/16,1,1,0,0,1,0,0
+re_im_outer_box,CERTIFIED_EXCLUSION,-7/80,1,1,0,0,1,0,0
+q_diagonal_duplicate,CERTIFIED_EXCLUSION,-3/25,1,1,0,0,1,0,0
+zero_margin,UNRESOLVED_REGION_RETAINED,0/1,1,1,0,0,1,0,0
+positive_node,UNRESOLVED_REGION_RETAINED,1/16,1,1,0,0,1,0,0
+candidate_cap,UNRESOLVED_REGION_RETAINED,1/80,3,1,0,2,1,0,2
+complex_proposer,CERTIFIED_EXCLUSION,-3/16,3,2,0,1,2,1,0
