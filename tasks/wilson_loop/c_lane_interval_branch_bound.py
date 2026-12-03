@@ -195,10 +195,23 @@ def _mp_fraction(ctx: Any, value: Fraction) -> Any:
     return ctx.mpf(value.numerator) / value.denominator
 
 
+def _mpf_dyadic_fraction(value: tuple[Any, Any, int, int]) -> Fraction:
+    """Convert one finite mpmath binary endpoint to its exact rational value."""
+    sign, mantissa, exponent, bit_count = value
+    if bit_count < 0:
+        raise ArithmeticError("non-finite mpmath endpoint cannot form a rational bound")
+    integer = int(mantissa)
+    if sign:
+        integer = -integer
+    if exponent >= 0:
+        return Fraction(integer << exponent, 1)
+    return Fraction(integer, 1 << (-exponent))
+
+
 def _mp_interval_fractions(ctx: Any, value: Any) -> tuple[Fraction, Fraction]:
-    lower = math.nextafter(float(value.a), -math.inf)
-    upper = math.nextafter(float(value.b), math.inf)
-    return Fraction.from_float(lower), Fraction.from_float(upper)
+    """Convert outward mpmath interval endpoints without binary64 overflow."""
+    lower, upper = value._mpi_
+    return _mpf_dyadic_fraction(lower), _mpf_dyadic_fraction(upper)
 
 
 def _affine_concavity_objective_interval(

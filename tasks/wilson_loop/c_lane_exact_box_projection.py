@@ -171,6 +171,8 @@ def creutz_log_extrema_over_box_projection(
         evaluated.append({
             "pattern": candidate["pattern"],
             "mu": [float(value) for value in mu],
+            "mu_fraction": [[str(value.numerator), str(value.denominator)]
+                            for value in mu],
             "projected_mean": float(candidate["projected_mean"]),
             "objective_interval": [lo, hi],
         })

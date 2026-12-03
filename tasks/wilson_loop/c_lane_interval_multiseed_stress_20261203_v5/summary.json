@@ -1,0 +1,6297 @@
+{
+  "bnb_status_denominator": {
+    "ABSTAIN_EMPTY_BOX_PROJECTION_INTERSECTION": 1,
+    "ABSTAIN_SUBDIVISION_BUDGET": 1,
+    "CONDITIONAL_INTERVAL_BNB_EXTREMA": 102
+  },
+  "classification": "SYNTHETIC_CPU_METHOD_STRESS_ONLY",
+  "containment_tolerance": 1e-10,
+  "data_access": "no Wilson-loop production, sealed, confirmation, raw gauge, or external ensemble data read",
+  "direction_perturbation_count": 24,
+  "direction_perturbation_design": "separate synthetic method-stress cases perturb the frozen sign pattern [-,+,+,-] with independent coefficient magnitudes in [3,5]; every per-case g is recorded and these perturbations do not alter the physical/frozen g projection",
+  "direction_perturbations_per_seed": 8,
+  "estimand": "finite-T Creutz C lane; no change to primary estimator",
+  "fixed_inputs": {
+    "default_subdivision_budget": 300,
+    "g_projection": [
+      -4.0,
+      4.0,
+      4.0,
+      -4.0
+    ],
+    "precision_dps": 80,
+    "tolerance": "3/100"
+  },
+  "independent_decimal_audit": {
+    "candidate_interval_escapes": 0,
+    "candidate_point_interval_tolerance": "1e-12 absolute; candidate point is reconstructed from exact exported numerator/denominator pairs and evaluated with 120-digit Decimal.ln",
+    "candidate_values_checked": 1681,
+    "classification": "independent Decimal point cross-check only; ln evaluations are not outward proof intervals",
+    "precision_digits": 120,
+    "witnesses_exact_dyadic_feasible": 103,
+    "witnesses_in_bnb_global_interval": 103,
+    "witnesses_planned": 103
+  },
+  "interpretation": "A pass means only that this finite active-face output is enclosed by this finite B&B output. Randomized boxes do not establish global implementation proof, coverage, source identity, or contamination control.",
+  "physical_receipt_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "production_status": "NOT_READY/UNCERTIFIED",
+  "random_case_count": 72,
+  "random_cases_per_seed": 24,
+  "random_design": "positive log-scale lower means in [1e-4,0.9], relative widths 10^Uniform[-5,-0.2], interior witness, projection slab half-width 10^Uniform[-5,-0.3] times total signed span, with nextafter outward endpoints",
+  "rows": [
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -5.241540383453811,
+        -5.238782784839055
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -5.2415411004001715,
+        -5.238782754728689
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.0432585280927812,
+          0.04368205295427999
+        ],
+        [
+          0.00016678113788028316,
+          0.00016679037957332933
+        ],
+        [
+          0.0034390639711358766,
+          0.003440730419199621
+        ],
+        [
+          0.0024951517486070103,
+          0.0025011214859585527
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_001",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.16891538372491124,
+        -0.16891460702343128
+      ],
+      "witness": [
+        0.04333813402021721,
+        0.0001667857796815696,
+        0.003439199345171191,
+        0.0024965999481783704
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-5.23976907681211204593664339990751115173067274677688018096871677387617942941595619105442079772178765875473099496270083369"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -6.693172859310126,
+        -6.64986231710039
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -6.693264506809815,
+        -6.649854632661409
+      ],
+      "bnb_leaf_count": 4,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 3,
+      "boxes": [
+        [
+          0.47382974706299147,
+          0.47564802578367366
+        ],
+        [
+          0.010754694734706168,
+          0.010923707024057656
+        ],
+        [
+          0.0006370569377010772,
+          0.0006376999400546355
+        ],
+        [
+          0.011333402244294409,
+          0.011645895501946238
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_002",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -1.8997827176190702,
+        -1.8987862107426225
+      ],
+      "witness": [
+        0.4747983256543462,
+        0.01080443599047528,
+        0.0006372791815347367,
+        0.011464505562875378
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-6.67273658010267525372295959161530960849728539149803437192950147806559043152685992309373639380594768206197044130159987952"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        0.33835710682238657,
+        0.5911108542208614
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        0.3358840729905969,
+        0.5911193691544
+      ],
+      "bnb_leaf_count": 19,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 18,
+      "boxes": [
+        [
+          0.17814194718786394,
+          0.1781725238382873
+        ],
+        [
+          0.04367045485721693,
+          0.05322927854584795
+        ],
+        [
+          0.007426860892692895,
+          0.008514501088494738
+        ],
+        [
+          0.0011566949633011424,
+          0.0013360311378746747
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_003",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.5084067823806896,
+        -0.5084044791980228
+      ],
+      "witness": [
+        0.17814239441600024,
+        0.0446046152973336,
+        0.007616357936286659,
+        0.001179986514959057
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "0.48004942046820076974444111132528700824403892784207556427672807386285247186845198435253808673910407676707714481485856313"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -6.978635803406731,
+        -6.976798715941307
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -6.978635803455728,
+        -6.976798376602578
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.2749975125007022,
+          0.27500163281186296
+        ],
+        [
+          0.0037986242162565556,
+          0.003804848386241937
+        ],
+        [
+          0.03194394718300237,
+          0.03194944109139136
+        ],
+        [
+          0.4735958940256076,
+          0.47375655751871326
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_004",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -2.8516585738266045,
+        -2.8515707009520606
+      ],
+      "witness": [
+        0.2749989045886848,
+        0.0038012537254424788,
+        0.03194585530487,
+        0.4736518637889608
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-6.97786631355078180987664515287817476764622077661987734955444233581782690193543837812655202427877556527407707709294093144"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -12.391638730381693,
+        -12.390795584708886
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -12.391638734991407,
+        -12.390795535214828
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.14464697332666385,
+          0.1448191738334868
+        ],
+        [
+          0.00014462234018570929,
+          0.00014462451981943933
+        ],
+        [
+          0.00041120104904438464,
+          0.0004114564674103576
+        ],
+        [
+          0.0989201741468301,
+          0.09892172897954281
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_005",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.9724631559481521,
+        -0.972345097795203
+      ],
+      "witness": [
+        0.14473677497448778,
+        0.00014462442436298937,
+        0.0004114499949821348,
+        0.09892033116277672
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-12.3909143969191301940888760003999261738151166572039653693569547273614555792853562476652030717838659532291983581527699426"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -5.994279535820229,
+        -5.990150949096112
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -5.994279888289986,
+        -5.99014950429516
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.017712441518694225,
+          0.025499940974592093
+        ],
+        [
+          0.001000060674459104,
+          0.001000507061967487
+        ],
+        [
+          0.008225537423026208,
+          0.008243076822345348
+        ],
+        [
+          0.13085386179234315,
+          0.13086994375764868
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_006",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.5873794743139595,
+        -0.5872030312445156
+      ],
+      "witness": [
+        0.025188741624771825,
+        0.0010003663069714582,
+        0.008234220546211276,
+        0.1308686584232203
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-5.99192639885913471394951181445554726642279371416796511835990105265854753693847489973214691656309230304070508753286671140"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -8.333259047774307,
+        -8.319794095393478
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -8.333287679173257,
+        -8.319793921443388
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.12795893955427867,
+          0.13017470074822574
+        ],
+        [
+          0.10812941375371284,
+          0.1081307807307762
+        ],
+        [
+          0.00023026463833383616,
+          0.0002304524506420847
+        ],
+        [
+          0.7970465624505044,
+          0.7989227094941734
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_007",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -3.2745469866378287,
+        -3.2743126364872084
+      ],
+      "witness": [
+        0.12850069273029552,
+        0.10812960768946187,
+        0.00023027424957908454,
+        0.7984666420993751
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-8.32378119839849545224035603413903418048636712308990443000700395491609614114341359357346993607565952935352882118582751840"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        5.437248196538991,
+        5.4388760007827495
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        5.437247703779794,
+        5.438876137380306
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.019871567530352678,
+          0.01988296121989592
+        ],
+        [
+          0.020551531045803123,
+          0.020657718643328007
+        ],
+        [
+          0.4570262542728679,
+          0.45705898920850824
+        ],
+        [
+          0.0020583367893375363,
+          0.002058507925207481
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_008",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        1.8227868337328137,
+        1.822788061556444
+      ],
+      "witness": [
+        0.019881524593793373,
+        0.020597321824884877,
+        0.45703954672914976,
+        0.002058482049084058
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "5.43817125158585731393116630857055004768867953680401645223839775113315573741500435727364377603851622922839384218534688429"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -1.3465801154712076,
+        -1.3407381272924914
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -1.3465829522714459,
+        -1.3407379080427118
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.000355417170234903,
+          0.00035711561160484736
+        ],
+        [
+          0.00023592162564900788,
+          0.00023592744839576735
+        ],
+        [
+          0.03709812279837499,
+          0.03713507197033542
+        ],
+        [
+          0.09405069379306975,
+          0.09442432395581978
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_009",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.2289549848041027,
+        -0.22877984242396276
+      ],
+      "witness": [
+        0.00035632573360858485,
+        0.00023592552653054784,
+        0.037106396995884534,
+        0.09420285019231468
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-1.34399016231026758948640919204749425575250489548659348343354184915871652191784266468292609183548618716821313903057718421"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        8.554623246332882,
+        8.672176083143965
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        8.554313214873126,
+        8.672189098456911
+      ],
+      "bnb_leaf_count": 5,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 4,
+      "boxes": [
+        [
+          0.00017377094581493523,
+          0.0001943803359269674
+        ],
+        [
+          0.07432970514048817,
+          0.07461416659386368
+        ],
+        [
+          0.031649205569912284,
+          0.03463554380372547
+        ],
+        [
+          0.0025322580992986113,
+          0.0025325585166066926
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_010",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.42453491167058205,
+        0.42474336553609376
+      ],
+      "witness": [
+        0.00017760734374696444,
+        0.07453438858909578,
+        0.034335351620614796,
+        0.0025323482151291214
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "8.64646917238875050348210252617458069762713034481051037102154898642096444901269934218662699593561751696822346828980541965"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -5.281352146590965,
+        -5.2296941417067
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -5.281416419799929,
+        -5.229685005185739
+      ],
+      "bnb_leaf_count": 2,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 1,
+      "boxes": [
+        [
+          0.008387794340052096,
+          0.008782269762182856
+        ],
+        [
+          0.008132120512743228,
+          0.008132739654766678
+        ],
+        [
+          0.0007424091648049436,
+          0.0007487806059036546
+        ],
+        [
+          0.12867080175397627,
+          0.13816546931923687
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_011",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.5403385218129002,
+        -0.5403143306330929
+      ],
+      "witness": [
+        0.008712698526813216,
+        0.008132682457727495,
+        0.0007456375293276163,
+        0.13524722801599104
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-5.26951085225698742116668325822235754695172395681101296179742529868203138773061318881003560028934485182123176623438904388"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        3.1573838307701094,
+        3.3305078260453693
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        3.157383657196481,
+        3.330533303742353
+      ],
+      "bnb_leaf_count": 14,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 13,
+      "boxes": [
+        [
+          0.0024240460337947647,
+          0.0024354031258021066
+        ],
+        [
+          0.25001179430771836,
+          0.2500880069246481
+        ],
+        [
+          0.0002050678771884067,
+          0.0002460696674623705
+        ],
+        [
+          0.0009081580323233849,
+          0.000908641721207939
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_012",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.9878509702071422,
+        0.9879441820874545
+      ],
+      "witness": [
+        0.002427184460108626,
+        0.25008205217150165,
+        0.00022798788244700324,
+        0.0009084615570154238
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "3.25259705372872946943758329494107582980384409217274777175245459899418990406223355423695400726776952742691300339973124124"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -2.704159562018943,
+        -2.6951790570087812
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -2.704159570323897,
+        -2.6951691522096652
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.0003128196182228353,
+          0.00031286233872609016
+        ],
+        [
+          0.0008286885548972597,
+          0.0008288123586390004
+        ],
+        [
+          0.004339774075633687,
+          0.004378628118786474
+        ],
+        [
+          0.13619309634173563,
+          0.19622457682951067
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_013",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.6675934252954885,
+        -0.6675875463354941
+      ],
+      "witness": [
+        0.00031283287645740023,
+        0.0008288073914880043,
+        0.0043457114724005,
+        0.1717593074413039
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-2.70258594817870331499642344586525461728452338043470841607989759632367430743228997405581861786373436935027787063842025188"
+    },
+    {
+      "active_face_candidate_count": 20,
+      "active_face_interval": [
+        -1.3695849797893642,
+        -1.2922786425288646
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -1.369584980512106,
+        -1.2919836627002652
+      ],
+      "bnb_leaf_count": 7,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 6,
+      "boxes": [
+        [
+          0.00943931194700881,
+          0.009439417411340698
+        ],
+        [
+          0.6207325384993482,
+          0.6207391964585933
+        ],
+        [
+          0.0008647315157984554,
+          0.0012529849741385701
+        ],
+        [
+          0.2999257408102697,
+          0.30001690580802415
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 20,
+      "name": "seed_20261201_logscale_box_014",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        1.2501342646548923,
+        1.250134378343592
+      ],
+      "witness": [
+        0.00943939763444337,
+        0.6207378331648039,
+        0.001229810560553564,
+        0.29999466571610356
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-1.31088789607164979833270812925453722926978625369656966790954746589279984543240506371648357305561562982273602358523569989"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        2.6474614413258073,
+        2.9946176378222886
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        2.647237195403931,
+        2.994685212671251
+      ],
+      "bnb_leaf_count": 20,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 19,
+      "boxes": [
+        [
+          0.006438338986794351,
+          0.009706675191416873
+        ],
+        [
+          0.07495623387985,
+          0.07557162115867667
+        ],
+        [
+          0.043246014777981547,
+          0.053124056255327505
+        ],
+        [
+          0.027182559790996163,
+          0.027187486156064894
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_015",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.3519151916423386,
+        0.3519201596435833
+      ],
+      "witness": [
+        0.008128016774185814,
+        0.07500518348730573,
+        0.048288460591765815,
+        0.02718620839414548
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "2.79672309031754012770586017835229206133924852577910573664195446685751530474673706756345876834335612505125420494714280919"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -7.946048355599945,
+        -7.94382494509038
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -7.946048372655546,
+        -7.943824602520678
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.01441448540907569,
+          0.015921731305460707
+        ],
+        [
+          0.0003779957411934172,
+          0.0003786021571814262
+        ],
+        [
+          0.00025167881578407893,
+          0.0002517591664221683
+        ],
+        [
+          0.016906938946563095,
+          0.016908001220876216
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_016",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.1286792504630139,
+        -0.12865761563946268
+      ],
+      "witness": [
+        0.015890183316068035,
+        0.0003782633579420956,
+        0.0002517583193402423,
+        0.016906946624023877
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-7.94487641107936401600977531295492953880820843052692070662623841288946370865949920625683432013936444562075426977035876927"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -5.086217895592969,
+        -4.699013433062084
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -5.086388544954223,
+        -4.699013329102093
+      ],
+      "bnb_leaf_count": 22,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 21,
+      "boxes": [
+        [
+          0.0008034751624450159,
+          0.0011844708707711626
+        ],
+        [
+          0.0010002971817051638,
+          0.0010007962013826705
+        ],
+        [
+          0.0013003893285169154,
+          0.0013013574705126175
+        ],
+        [
+          0.17650452974852024,
+          0.17868335291708842
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_017",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.7061829350551654,
+        -0.7061781101082727
+      ],
+      "witness": [
+        0.0008578347325958734,
+        0.001000463270179559,
+        0.0013004366110289391,
+        0.17798819579404238
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-4.76521018930784471876039943713321803574828837805077042303001434430523071186302710895565994101368701144161898296047060768"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        0.680589233647345,
+        0.7984379796261123
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        0.6805518745522957,
+        0.7984388006288763
+      ],
+      "bnb_leaf_count": 16,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 15,
+      "boxes": [
+        [
+          0.0030772230007347925,
+          0.0030775528457855045
+        ],
+        [
+          0.3182458506376167,
+          0.3182656247729547
+        ],
+        [
+          0.00045434919559638923,
+          0.0004560963748869613
+        ],
+        [
+          0.019654676097730712,
+          0.02590050556955399
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_018",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        1.1674089422118434,
+        1.1775880470895117
+      ],
+      "witness": [
+        0.003077346593924048,
+        0.31825990087000827,
+        0.0004560195075148209,
+        0.022513950120929667
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "0.73944580389522725143283618147323635367216735012028210398281974356732889987166929298437153343198378830120934926567446809"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        1.265715128839602,
+        1.4689131924417955
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        1.2638094395812007,
+        1.4689131940451718
+      ],
+      "bnb_leaf_count": 10,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 9,
+      "boxes": [
+        [
+          0.013136964787658351,
+          0.013137513816744578
+        ],
+        [
+          0.11562821027315898,
+          0.11612732084208605
+        ],
+        [
+          0.00047255538353956647,
+          0.00047256248719911785
+        ],
+        [
+          0.0009598288162553264,
+          0.001188874940356167
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_019",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.40913906308919507,
+        0.409195992191495
+      ],
+      "witness": [
+        0.013137405868396386,
+        0.11603195433625152,
+        0.00047255772136178007,
+        0.0010752242791306438
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "1.35627740105254589866089098791116958689879303100677520891651430190194717793908786257700043639258623778373924958342302355"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        4.058986704419384,
+        4.448658227742541
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        4.058954852780415,
+        4.448728746968263
+      ],
+      "bnb_leaf_count": 15,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 14,
+      "boxes": [
+        [
+          0.0004901158682406291,
+          0.0005614297137036415
+        ],
+        [
+          0.20130554029525213,
+          0.2025900482603141
+        ],
+        [
+          0.0001429900104287135,
+          0.0001843114230336166
+        ],
+        [
+          0.0008853828285110401,
+          0.000885857330638228
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_020",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.8005489244853129,
+        0.8005493781542489
+      ],
+      "witness": [
+        0.000532142757061399,
+        0.201405068532564,
+        0.00014997180308986858,
+        0.0008856097486472654
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "4.16033253949505736938886085885838654684952387823249763675617399481518219265492825791471766154162800697326945862326090417"
+    },
+    {
+      "active_face_candidate_count": 20,
+      "active_face_interval": [
+        2.193719129421237,
+        2.2186605768592407
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        2.1936411545058525,
+        2.2186785624435696
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.0005495584928336368,
+          0.0005620466975944046
+        ],
+        [
+          0.012636739618482705,
+          0.012660503796850832
+        ],
+        [
+          0.0008970824004946483,
+          0.0009078698937117251
+        ],
+        [
+          0.002271768978195024,
+          0.00227185008651378
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 20,
+      "name": "seed_20261201_logscale_box_021",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.042924728482820154,
+        0.04292473558489063
+      ],
+      "witness": [
+        0.0005542248729884053,
+        0.01265532508008875,
+        0.0009018815944563354,
+        0.002271798793092833
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "2.20441887311708366199680284092003478628942067738111124714765701100965125716441736880635445706668463509328504527333534114"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        11.878442672983903,
+        11.878521132694733
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        11.878442672770658,
+        11.87852113318734
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.00010144811736309679,
+          0.00010144921305943154
+        ],
+        [
+          0.22946977041779,
+          0.22948263626137175
+        ],
+        [
+          0.46532107510058807,
+          0.4656638381133423
+        ],
+        [
+          0.007306132245933788,
+          0.007306423276176295
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_logscale_box_022",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        2.7504639076017914,
+        2.750463951559476
+      ],
+      "witness": [
+        0.00010144846198809496,
+        0.22948161470627468,
+        0.46554194882014127,
+        0.007306132669269449
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "11.8785154103185907207775761261307841524571936996047051202348750518060828641318003340524280526185085690751790052209767281"
+    },
+    {
+      "active_face_candidate_count": 20,
+      "active_face_interval": [
+        -3.2370896207382365,
+        -3.2308276972026726
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -3.2370941589313706,
+        -3.230779014386793
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.10252675378875656,
+          0.10253323350313245
+        ],
+        [
+          0.004995609987992424,
+          0.0050614801261929885
+        ],
+        [
+          0.0033306020167874306,
+          0.003359185761055569
+        ],
+        [
+          0.004132380037709238,
+          0.0042922049004269925
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 20,
+      "name": "seed_20261201_logscale_box_023",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.39328322656368064,
+        -0.3932771141968471
+      ],
+      "witness": [
+        0.10253072368507263,
+        0.0050098582029741556,
+        0.0033589692689048054,
+        0.0041581463818723
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-3.23219011702225187570499243732634917676912805760686043630489997481511839057407416782810386745303725152553516718437726834"
+    },
+    {
+      "active_face_candidate_count": 20,
+      "active_face_interval": [
+        -1.7247681972372866,
+        -1.576409586722063
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -1.7248963198974074,
+        -1.5764088060127994
+      ],
+      "bnb_leaf_count": 11,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 10,
+      "boxes": [
+        [
+          0.003470209088905228,
+          0.003973702709578352
+        ],
+        [
+          0.007521093934511428,
+          0.007840224249963746
+        ],
+        [
+          0.004951564049112667,
+          0.0049558129595164094
+        ],
+        [
+          0.051732478920764324,
+          0.05299976103452012
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 20,
+      "name": "seed_20261201_logscale_box_024",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.17635554816890395,
+        -0.17537003702072004
+      ],
+      "witness": [
+        0.0036823483940173632,
+        0.007683868210359696,
+        0.0049542728779121475,
+        0.05292149084295748
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-1.63298670421026488446290886110277128982804612652172463364649873331565518434275130415768085434780468428409280516678454755"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        7.271615156401192,
+        7.384067908071736
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        7.271566812577243,
+        7.38410440094548
+      ],
+      "bnb_leaf_count": 6,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 5,
+      "boxes": [
+        [
+          0.000521875929501199,
+          0.0005425723402734329
+        ],
+        [
+          0.24837176138886796,
+          0.2616705129784966
+        ],
+        [
+          0.0023370601179633827,
+          0.002507443099437141
+        ],
+        [
+          0.0007413690615581629,
+          0.0007445378906760059
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -3.9098218370567057,
+        3.0033474272571103,
+        4.31351474155952,
+        -3.8533157886147165
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_signed_direction_001",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.7520594760219571,
+        0.7520859294854657
+      ],
+      "witness": [
+        0.0005252511762049462,
+        0.24863411392769474,
+        0.0023773157264114038,
+        0.0007429631281173012
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "7.32294196008371104419096734682094176275574495521222691524222735468462119734272816231532172614793737564034507408843892289"
+    },
+    {
+      "active_face_candidate_count": 24,
+      "active_face_interval": [
+        3.0770716886406926,
+        3.185962391485344
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        3.0761138124160228,
+        3.185965830137208
+      ],
+      "bnb_leaf_count": 8,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 7,
+      "boxes": [
+        [
+          0.4229398775777929,
+          0.4230215453365581
+        ],
+        [
+          0.4246234568731472,
+          0.4248149244094727
+        ],
+        [
+          0.008770379993770876,
+          0.00897690261946119
+        ],
+        [
+          0.00037251024858684945,
+          0.00040677043244236077
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -3.8290973494855836,
+        3.15866387288358,
+        4.006157096114296,
+        -3.2399114472207904
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 24,
+      "name": "seed_20261201_signed_direction_002",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.24375083761689398,
+        -0.24374218915006507
+      ],
+      "witness": [
+        0.42295617404571145,
+        0.42471826261746426,
+        0.008865544946081834,
+        0.00039048798012640556
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "3.12668797156988589570286619047554490226756417691161160997184917961309123313488969341043825946253267964608686441519571769"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        5.2081042221804745,
+        5.280676703364871
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        5.207945684807727,
+        5.28067677069478
+      ],
+      "bnb_leaf_count": 8,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 7,
+      "boxes": [
+        [
+          0.02261108879793625,
+          0.025573754732266384
+        ],
+        [
+          0.2121995214038702,
+          0.2124542438864199
+        ],
+        [
+          0.8706042699305513,
+          0.8736640325468593
+        ],
+        [
+          0.041722627909540365,
+          0.041723758226883
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -3.991146088366788,
+        4.3175916751239285,
+        3.9677996316919355,
+        -3.535382422539471
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_signed_direction_003",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        4.13914963620444,
+        4.14169366359568
+      ],
+      "witness": [
+        0.023617415837482513,
+        0.21233782080433788,
+        0.8733812010440911,
+        0.04172318320377228
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "5.23750929216955870655634663275020029803497447513636203816696577448785967470446455320860605798736844563496652786311566591"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        7.122618510819747,
+        7.1589473498849
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        7.122503617107819,
+        7.158947353055306
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.004249403900893237,
+          0.004278296570800635
+        ],
+        [
+          0.32917892820419997,
+          0.33123342554564417
+        ],
+        [
+          0.00479905083716098,
+          0.004799105037265371
+        ],
+        [
+          0.0002903505678740762,
+          0.00029910336850332193
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -4.71898098743037,
+        3.2950014528548,
+        4.907399231596071,
+        -4.190715963491429
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_signed_direction_004",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        1.0913050253037069,
+        1.0913053070184762
+      ],
+      "witness": [
+        0.004268193797041087,
+        0.33054210488140257,
+        0.004799064346600536,
+        0.00029611860398244506
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "7.13495949620410558364715290265004903682372650702706252700154765956906754445217822680319261866133097199893167037406754439"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -4.776055925855802,
+        -4.7175081258665115
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -4.776056018071756,
+        -4.717412827007831
+      ],
+      "bnb_leaf_count": 2,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 1,
+      "boxes": [
+        [
+          0.0989145274358407,
+          0.11725358602362766
+        ],
+        [
+          0.0008281873783358812,
+          0.000875650792513296
+        ],
+        [
+          0.031061213103980207,
+          0.03111902714863074
+        ],
+        [
+          0.03051053381008341,
+          0.030530184905633268
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -3.04726283897375,
+        3.235409911868988,
+        4.780697927630646,
+        -3.6431295309710174
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_signed_direction_005",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.2646602679998828,
+        -0.2640623505454453
+      ],
+      "witness": [
+        0.09996200552212808,
+        0.0008370860934562458,
+        0.031105430367373434,
+        0.030513542472200478
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-4.76340670995260074712411156663369247196495655547541838774313577120195341563444317346602712623382678347327549776638885255"
+    },
+    {
+      "active_face_candidate_count": 20,
+      "active_face_interval": [
+        4.55079691734034,
+        4.614547545904372
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        4.55036217559871,
+        4.614550430692393
+      ],
+      "bnb_leaf_count": 4,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 3,
+      "boxes": [
+        [
+          0.0025468785502843283,
+          0.0025674983490778292
+        ],
+        [
+          0.014405833911299008,
+          0.014406102956987835
+        ],
+        [
+          0.17164055235872244,
+          0.17240895506984977
+        ],
+        [
+          0.009616526945893124,
+          0.010838870855497977
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -3.3783678001986015,
+        4.703385461511564,
+        3.0926433204100006,
+        -4.130537124890909
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 20,
+      "name": "seed_20261201_signed_direction_006",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.5500922076039892,
+        0.5502480610309636
+      ],
+      "witness": [
+        0.0025483522317748075,
+        0.014405855340567625,
+        0.17216674060007467,
+        0.010029495968583534
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "4.57512085911496243474265102679271574662725332793790726297069280365717699429365390870070384342092874100350191837468975354"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -7.799185239192593,
+        -7.795596375928908
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -7.7991854410443695,
+        -7.7955957673986465
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.03858933371936268,
+          0.03863827692555574
+        ],
+        [
+          0.03275122148310886,
+          0.032822163655959184
+        ],
+        [
+          0.00040904547781078884,
+          0.0004090713082305574
+        ],
+        [
+          0.8140263330318447,
+          0.9877477923779953
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -3.443718849336731,
+        4.070869673058024,
+        3.5237949948298883,
+        -3.119902127066367
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_signed_direction_007",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -2.6362351531629002,
+        -2.635528545987982
+      ],
+      "witness": [
+        0.038612474169939806,
+        0.032786689165386906,
+        0.00040905089730848657,
+        0.8454826424459498
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-7.79737610056946005788403616161901549807360929273216372379163894762153121154745592482423259944493803940315132162217120628"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        2.203877605955184,
+        2.2589542091675083
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        2.2038771432956876,
+        2.2590564484022275
+      ],
+      "bnb_leaf_count": 2,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 1,
+      "boxes": [
+        [
+          0.2575061781271737,
+          0.26042277291189286
+        ],
+        [
+          0.012993070395386414,
+          0.013773368915373688
+        ],
+        [
+          0.11701480183119611,
+          0.11705521556444475
+        ],
+        [
+          0.0006510321154600625,
+          0.0006510755358363402
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -3.5672487520402427,
+        4.097991089759237,
+        4.249904142404077,
+        -4.113181545502392
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261201_signed_direction_008",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.37156940373909486,
+        -0.3715675932774213
+      ],
+      "witness": [
+        0.25802266065694024,
+        0.013229234993406062,
+        0.11702080027256155,
+        0.0006510666269330583
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "2.22087673535442865674056978310642127049739818744954261411064810520790789714679409150642926139786658923401382419520135199"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -8.74923954771247,
+        -8.73291844062229
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -8.74925403722544,
+        -8.732918028934575
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.0031221355241442335,
+          0.0031239711838559896
+        ],
+        [
+          0.0004278471863540264,
+          0.0004285192829428517
+        ],
+        [
+          0.00020056732423458159,
+          0.00020056940328713746
+        ],
+        [
+          0.16785425440692345,
+          0.17322365477808038
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_001",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.702846693696169,
+        -0.6930993940292276
+      ],
+      "witness": [
+        0.0031231170008968125,
+        0.0004281682523446935,
+        0.00020056826806980684,
+        0.17199888048519227
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-8.74115915860519617529283207478836274469405756669992992271468389475027368254548435445740793731453460529976493947648307648"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        1.183823084351041,
+        1.283950705812127
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        1.183819299737422,
+        1.2842203551661908
+      ],
+      "bnb_leaf_count": 6,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 5,
+      "boxes": [
+        [
+          0.0023461001447819887,
+          0.0023462455163920128
+        ],
+        [
+          0.27420877374574054,
+          0.2872038724048581
+        ],
+        [
+          0.020746995372438418,
+          0.022894402027723523
+        ],
+        [
+          0.7388804719173252,
+          0.7463172700066627
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_002",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -1.798459783101532,
+        -1.7984545278673323
+      ],
+      "witness": [
+        0.002346227871147186,
+        0.27586114499027753,
+        0.020855594631948554,
+        0.743984800622187
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "1.19269039853866895305457661427154388897366495245661979420963910838229985705421606576220795665308597087070732169261205857"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        5.581204226820628,
+        5.713769462318572
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        5.581204011666921,
+        5.7138721593361845
+      ],
+      "bnb_leaf_count": 12,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 11,
+      "boxes": [
+        [
+          0.0013132954034486676,
+          0.0013159119595723653
+        ],
+        [
+          0.0742485807334499,
+          0.07653678648844309
+        ],
+        [
+          0.0015908939415239197,
+          0.0018179975950430745
+        ],
+        [
+          0.0003413083423485598,
+          0.0003413383138880163
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_003",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.29945534099286375,
+        0.29949070969350267
+      ],
+      "witness": [
+        0.0013145497468211018,
+        0.07490345449772362,
+        0.0016206716849403694,
+        0.0003413201000470942
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "5.60048101762324350110546576561979222046697129047024583128936238219207632046197465052287305143647559158184807552077308872"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -4.226451090534507,
+        -4.048410350151854
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -4.226451616473427,
+        -4.048302793396563
+      ],
+      "bnb_leaf_count": 9,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 8,
+      "boxes": [
+        [
+          0.0001400633178559559,
+          0.00014137776816067053
+        ],
+        [
+          0.0003688005626311276,
+          0.00043487772697545555
+        ],
+        [
+          0.003952565414955187,
+          0.00396164244765483
+        ],
+        [
+          0.69640514787997,
+          0.7310455077247773
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_004",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -2.807339905352214,
+        -2.802527405823725
+      ],
+      "witness": [
+        0.00014038073451717336,
+        0.00039998429895375605,
+        0.003953678869609637,
+        0.7054466963310385
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-4.13711767903607139872900809866793026424036823189189804509637773225962881607597321002895310280219479682569811157860758860"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        2.137235204118746,
+        2.1506757389987845
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        2.1372343223787635,
+        2.1507103191123225
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.00024797574083319405,
+          0.0002480228351008087
+        ],
+        [
+          0.008555828757455983,
+          0.008556705425922559
+        ],
+        [
+          0.00019645574611331713,
+          0.0001996245294403347
+        ],
+        [
+          0.0007345928316397142,
+          0.0008100415620010193
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_005",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.03082202513878758,
+        0.030822901187763728
+      ],
+      "witness": [
+        0.00024798448780710057,
+        0.008556654578470636,
+        0.0001988586946127349,
+        0.000801912994457357
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "2.14669275633948354532170620272108342615945701022246227795822087145811399932242591954569267103369207427528066167884766726"
+    },
+    {
+      "active_face_candidate_count": 20,
+      "active_face_interval": [
+        -2.3084725476607653,
+        -2.2860425746309745
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -2.308483155847741,
+        -2.286029644749072
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.020841114261718603,
+          0.021100113704042234
+        ],
+        [
+          0.0006678903678552045,
+          0.0006697364739219453
+        ],
+        [
+          0.007328729873310211,
+          0.007382475339325061
+        ],
+        [
+          0.0023298467518315185,
+          0.002351298709119223
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 20,
+      "name": "seed_20261202_logscale_box_006",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.061179929126827806,
+        -0.060604347453570476
+      ],
+      "witness": [
+        0.020940773727268748,
+        0.0006690656998021344,
+        0.0073818511475711975,
+        0.002333177692654368
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-2.29177788703065616040183137129435783250026715388902379229380902398381888074959382029122785629969371091107448958159057710"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        5.6139179018436005,
+        5.623655630947377
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        5.613910997055602,
+        5.623655747126665
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.010802585275865091,
+          0.01082903251172643
+        ],
+        [
+          0.045272309998468624,
+          0.04578822829915875
+        ],
+        [
+          0.029367288421120463,
+          0.029394101001366794
+        ],
+        [
+          0.00044630304233767086,
+          0.00044929931837940624
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_007",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.2540810143356164,
+        0.25424949219576015
+      ],
+      "witness": [
+        0.010807643150973845,
+        0.04541218143622687,
+        0.029383584325136096,
+        0.0004468092939670449
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "5.62158637257914257509343785937337693011093868341681640833220730798250960726753128370890246262941470921608928680559564772"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        0.10314175072608674,
+        0.1157750021976579
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        0.10313888867196841,
+        0.11579868511726958
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.002420798767313082,
+          0.0024208342267759185
+        ],
+        [
+          0.003540885014850106,
+          0.003554341072814329
+        ],
+        [
+          0.21743343237138493,
+          0.22909361596589117
+        ],
+        [
+          0.2968553550420258,
+          0.29817516637173364
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_008",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.282921550801776,
+        -0.2761315161288342
+      ],
+      "witness": [
+        0.002420811741882835,
+        0.0035445956869822833,
+        0.2269054960431069,
+        0.2979109133545326
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "0.10906030786828766074347730298179223254560716782450586361618319417628722985223602070874216193345355260314904704013221173"
+    },
+    {
+      "active_face_candidate_count": 12,
+      "active_face_interval": [
+        -5.666049359004444,
+        -5.5058194319119345
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -5.666779917554982,
+        -5.505783174314222
+      ],
+      "bnb_leaf_count": 18,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 17,
+      "boxes": [
+        [
+          0.2007666038467971,
+          0.20124019499093676
+        ],
+        [
+          0.0003157731219073983,
+          0.00031577628189898406
+        ],
+        [
+          0.002607143833421112,
+          0.003615641665617627
+        ],
+        [
+          0.0013979513594964278,
+          0.0018693637268663076
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 12,
+      "name": "seed_20261202_logscale_box_009",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.7939122338514358,
+        -0.7939101373634453
+      ],
+      "witness": [
+        0.20081526803185631,
+        0.0003157736088170367,
+        0.003523817131055932,
+        0.001502119109876805
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-5.60244720764492783578215640393219395519261213948897632534335407473316152025726859479140655932381804438768968861974818266"
+    },
+    {
+      "active_face_candidate_count": 20,
+      "active_face_interval": [
+        3.4536580350881585,
+        3.748942269664175
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        3.4534268505692345,
+        3.7489447152859547
+      ],
+      "bnb_leaf_count": 20,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 19,
+      "boxes": [
+        [
+          0.08103336446616477,
+          0.09518442645769298
+        ],
+        [
+          0.003779615831759722,
+          0.003815763776711242
+        ],
+        [
+          0.7496765060011124,
+          0.757173211077285
+        ],
+        [
+          0.0008120850210653047,
+          0.0009480903561577851
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 20,
+      "name": "seed_20261202_logscale_box_010",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        2.650071371341803,
+        2.6790028199424087
+      ],
+      "witness": [
+        0.08799595477061578,
+        0.003804568655108999,
+        0.7511550804486345,
+        0.0008294204226012748
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "3.66755201450526203228762358259937412331569912800651870780551945869338307763298967453309248691421535427321020958627020974"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -1.0998838831466053,
+        -1.099199236338003
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -1.0998839475005093,
+        -1.0991992146963638
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.0007938214635025504,
+          0.0007942085163376002
+        ],
+        [
+          0.0002111149273691608,
+          0.0002111336527714537
+        ],
+        [
+          0.15413113163278624,
+          0.15604940171238224
+        ],
+        [
+          0.12376297734452078,
+          0.12382673080138953
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_011",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.12268171813127139,
+        0.122686244200203
+      ],
+      "witness": [
+        0.00079384027552646,
+        0.00021113027809657557,
+        0.15504589768952579,
+        0.12379219240066161
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-1.09929000682481468956591574915487996190434956184247475626160671964683821162588695371078333681879628789197923279047518225"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        0.8068934028125754,
+        0.8182199688772519
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        0.8068686588360404,
+        0.8182209777968492
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.004788831631344555,
+          0.00478893380517331
+        ],
+        [
+          0.0035220146203174003,
+          0.0035463071206740006
+        ],
+        [
+          0.0021811644917163133,
+          0.0021812729804363937
+        ],
+        [
+          0.0006930607815414341,
+          0.0007177843166147985
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_012",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.0008243651271180902,
+        0.0008259001095977179
+      ],
+      "witness": [
+        0.004788889697731366,
+        0.0035229361366188833,
+        0.0021812412140552974,
+        0.0007090044983533388
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "0.81678366981043994649660373365104202629587760617086019866963822183589104408655530491838033355767505668541985211442075965"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        3.5328552130347766,
+        3.840151258086459
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        3.53271643617317,
+        3.840202262352555
+      ],
+      "bnb_leaf_count": 61,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 60,
+      "boxes": [
+        [
+          0.008595504368692464,
+          0.01262026748337335
+        ],
+        [
+          0.0605641058168163,
+          0.06468817804148537
+        ],
+        [
+          0.0024864250799780546,
+          0.0024945746078701395
+        ],
+        [
+          0.0003973281859666611,
+          0.0003974473345943178
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_013",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.21980644109853098,
+        0.22883120659159684
+      ],
+      "witness": [
+        0.008679465783670121,
+        0.06266318627106633,
+        0.0024933848548150737,
+        0.00039739938094530774
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "3.81326882670223639094289739773735773745121862689342862058891467662066302811576273864113117484432698600298668153499851392"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -6.491973142610714,
+        -6.390940864875635
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -6.492234304113645,
+        -6.390710630652835
+      ],
+      "bnb_leaf_count": 5,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 4,
+      "boxes": [
+        [
+          0.11358459934004823,
+          0.11775970807456716
+        ],
+        [
+          0.04375349502209476,
+          0.04377185694145727
+        ],
+        [
+          0.0003074035802162512,
+          0.0003356198167964964
+        ],
+        [
+          0.070225972281305,
+          0.07727211248846726
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_014",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.5922406233447636,
+        -0.5922248666525939
+      ],
+      "witness": [
+        0.11694406526668563,
+        0.04377054424269272,
+        0.00031103359172036786,
+        0.07519569881739714
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-6.47068305398165028695547007209684262848625637738575763828003151463520100799128375698417457494828082103700546559205986852"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -6.550670755867931,
+        -6.541942063343762
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -6.550670781522154,
+        -6.541932914753327
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.1448544670123932,
+          0.14695773878222157
+        ],
+        [
+          0.10640531746617747,
+          0.10646923097085521
+        ],
+        [
+          0.00012768582847672266,
+          0.000128781609523874
+        ],
+        [
+          0.06502776302170458,
+          0.0650300156584299
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_015",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.4187408699883145,
+        -0.418735995528126
+      ],
+      "witness": [
+        0.14622120638769118,
+        0.10643698197170566,
+        0.00012852603266992114,
+        0.06502890980623946
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-6.54402323944937011980746426791911438851549996129529851616861707334712450041944523842407461441069356300659328158792591599"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        1.8831799231572584,
+        1.8851199977652215
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        1.8831770931951504,
+        1.8851243876858577
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.00011502469915946927,
+          0.00011512180628630256
+        ],
+        [
+          0.000880181074839759,
+          0.0008803088206182734
+        ],
+        [
+          0.013967695799796214,
+          0.014046557704803427
+        ],
+        [
+          0.015104327237233492,
+          0.01789306439836075
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_016",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.006043718409230121,
+        -0.006032104782430788
+      ],
+      "witness": [
+        0.00011509908298298903,
+        0.0008802047735275998,
+        0.014011651281991815,
+        0.01628623487149404
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "1.88393018233625095206979761093818462803060919350617519425905348666111321726335464744065384078446854974607642294485457829"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        0.8510854847320756,
+        0.8984336037773527
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        0.8510849007753782,
+        0.898769600071379
+      ],
+      "bnb_leaf_count": 3,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 2,
+      "boxes": [
+        [
+          0.00037798845803208605,
+          0.0003781531077532362
+        ],
+        [
+          0.003101398350166521,
+          0.003267098334435516
+        ],
+        [
+          0.027695565916796425,
+          0.03032434303631878
+        ],
+        [
+          0.10526116230526049,
+          0.105263706037703
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_017",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.28990861247963673,
+        -0.28986848551400257
+      ],
+      "witness": [
+        0.0003780022306408586,
+        0.0032613692419577204,
+        0.029906211673275163,
+        0.10526171593379693
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "0.89661872771917995402816053257160514305135096585255077200506497268042758481785308863830087837498085171434927685687592882"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -12.586383336362998,
+        -12.471682338393226
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -12.586383343756214,
+        -12.471227070726737
+      ],
+      "bnb_leaf_count": 8,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 7,
+      "boxes": [
+        [
+          0.20438678437587937,
+          0.20448403604508636
+        ],
+        [
+          0.0002410842526345507,
+          0.00024114005315537408
+        ],
+        [
+          0.001350648692349766,
+          0.001514051015798079
+        ],
+        [
+          0.46382903925502883,
+          0.46980451428347675
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_018",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -2.6749802301223227,
+        -2.6743287500243964
+      ],
+      "witness": [
+        0.20447925414430168,
+        0.00024109278733596697,
+        0.0014899052052588003,
+        0.46591536636663294
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-12.4883314365959856680433750499892138962907270711520755852734626844151536623948820962955719302440828907342313676163300413"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -8.331144934279449,
+        -8.260964522371818
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -8.331245364323376,
+        -8.260964448708537
+      ],
+      "bnb_leaf_count": 7,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 6,
+      "boxes": [
+        [
+          0.7880699212937444,
+          0.7901088287779775
+        ],
+        [
+          0.00014382089986273927,
+          0.0001438382261212228
+        ],
+        [
+          0.0015276266606583627,
+          0.0015321802795009284
+        ],
+        [
+          0.00108093386954707,
+          0.0011556352583622091
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_019",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -3.154748697776659,
+        -3.1536150526474453
+      ],
+      "witness": [
+        0.7890883596556869,
+        0.00014383445998927903,
+        0.0015285366702206132,
+        0.0011294802775359363
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-8.30741727058473063632993873805516395448122079137637410849371791636415597085387658807368272544052830028628157360422440371"
+    },
+    {
+      "active_face_candidate_count": 20,
+      "active_face_interval": [
+        9.189326972706636,
+        9.201566179055897
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        9.189316234339312,
+        9.20156617944117
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.003941624536637765,
+          0.003950003992624583
+        ],
+        [
+          0.35307442119274174,
+          0.3530933277569278
+        ],
+        [
+          0.8190095308563691,
+          0.8190822702301004
+        ],
+        [
+          0.007401673080995663,
+          0.007722755606364359
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 20,
+      "name": "seed_20261202_logscale_box_020",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        4.642993127800948,
+        4.6431597068803905
+      ],
+      "witness": [
+        0.003942218881986187,
+        0.35308005650601515,
+        0.8190723201373513,
+        0.007441053426213013
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "9.19611104194609446067104943664292072960450838490543722237892605158422877553675255243609953520493003079592043022774494029"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        4.322977784088317,
+        4.3322699205842845
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        4.322969265678928,
+        4.332270237066004
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.0002567612524103962,
+          0.0002588729251866973
+        ],
+        [
+          0.0015616993257633672,
+          0.001561805776704113
+        ],
+        [
+          0.06729227875911509,
+          0.06729781681702228
+        ],
+        [
+          0.005374254252207744,
+          0.005573490674983539
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_021",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.2528684909118,
+        0.25287922205534624
+      ],
+      "witness": [
+        0.0002577767227250076,
+        0.001561718968599633,
+        0.06729246520083278,
+        0.005377943325814116
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "4.32819085446566241538920007776164722416395131144940973389994186565693584033451485088200425430948319735455646001533003476"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -6.502570509149068,
+        -6.501320049847138
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -6.502570514097954,
+        -6.5013198291990895
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.17999136806850735,
+          0.1800006261456902
+        ],
+        [
+          0.01977808842568335,
+          0.02513298482930438
+        ],
+        [
+          0.002903961778224104,
+          0.002904082986240986
+        ],
+        [
+          0.21536762812127483,
+          0.21538229182957902
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_022",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -1.4897499754643844,
+        -1.4897387546569363
+      ],
+      "witness": [
+        0.17999352340084127,
+        0.02002580351758635,
+        0.0029039663200436956,
+        0.21537233770195383
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-6.50219008570101947413667595339915857907747601806167632168050010994946844427423216207797380108816134194139562826719275013"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -3.040773190880995,
+        -3.039918927098776
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -3.0407731909343276,
+        -3.039918854806524
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.16660642146278795,
+          0.16664867822581664
+        ],
+        [
+          0.003347018611703203,
+          0.0033495422022391747
+        ],
+        [
+          0.0013208352165857264,
+          0.001320969741666761
+        ],
+        [
+          0.0005550162925757752,
+          0.0005550240369239655
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_023",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.6501190189904753,
+        -0.650118507711891
+      ],
+      "witness": [
+        0.1666430410917004,
+        0.003347513677458458,
+        0.0013208599214004101,
+        0.0005550233449542526
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-3.04060807856964237909962370019608192152553850718848367845663108749926321778744088937049580692985481636835801679733546689"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -10.44428937137536,
+        -10.442226512214374
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -10.444289372086892,
+        -10.442226185862406
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.6259067027474158,
+          0.6259365901017251
+        ],
+        [
+          0.011150397186305078,
+          0.0111565984170351
+        ],
+        [
+          0.0010542095804490432,
+          0.001055810594084537
+        ],
+        [
+          0.6449950536157247,
+          0.6451245447013964
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_logscale_box_024",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -5.035073384997543,
+        -5.035073348223253
+      ],
+      "witness": [
+        0.6259107470834588,
+        0.011151001721503776,
+        0.001055041255637469,
+        0.6450636375462818
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-10.4434475537850486154785937935918505864325044511756396479927192129950386940605946249503454345637031079843633692108017200"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        7.951383657424614,
+        7.953882252752751
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        7.951383652824588,
+        7.9538828849758625
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.00015240476797865604,
+          0.00015241280799345246
+        ],
+        [
+          0.00282339116552721,
+          0.0028235450075296104
+        ],
+        [
+          0.21776928709965043,
+          0.22221288905483716
+        ],
+        [
+          0.001444266720417387,
+          0.0014444721388629726
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -4.5830222638147635,
+        3.90910257838632,
+        3.915622437084796,
+        -3.361088635118119
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_signed_direction_001",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.8724501558172167,
+        0.8744036044623497
+      ],
+      "witness": [
+        0.00015240745363620482,
+        0.0028235148437871513,
+        0.2216614053889126,
+        0.001444298311221239
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "7.95270764666343744203991796059714692610548260663949538085833949550183915052757196639580765789913356986218731114298262660"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        4.4515455984770185,
+        4.452285481661303
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        4.451545584055636,
+        4.452285481661303
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.00039030775297951994,
+          0.00039031993410678837
+        ],
+        [
+          0.030675848958503185,
+          0.030680513088970542
+        ],
+        [
+          0.0008896767905904226,
+          0.0008899864348809932
+        ],
+        [
+          0.0008151467678915499,
+          0.000815420052358554
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -3.661363073816837,
+        3.0667469230827944,
+        3.2169611739754265,
+        -3.1112987230002984
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_signed_direction_002",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.09298290794423582,
+        0.09298983294953801
+      ],
+      "witness": [
+        0.00039031757452393835,
+        0.03068040721557001,
+        0.0008898923815889482,
+        0.0008151994046101123
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "4.45208661127732346482622472560862424893121579699196309399404473668387453857035220999943767196130567458792572350105465782"
+    },
+    {
+      "active_face_candidate_count": 20,
+      "active_face_interval": [
+        8.27514673739844,
+        8.284586280653087
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        8.275135235240864,
+        8.284586290269448
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.000658733807259479,
+          0.0006587423737609784
+        ],
+        [
+          0.033024102278882035,
+          0.033038956260146274
+        ],
+        [
+          0.452488445862419,
+          0.45252912161926917
+        ],
+        [
+          0.005727077927658182,
+          0.005898955853815121
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -4.518739931315804,
+        4.680005121367794,
+        4.052324688231656,
+        -3.242901825994587
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 20,
+      "name": "seed_20261202_signed_direction_003",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        1.9666890375754706,
+        1.9666891105476731
+      ],
+      "witness": [
+        0.0006587412480694225,
+        0.03303791114448594,
+        0.4524929935644024,
+        0.0057357172627424315
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "8.28313965832658425832074701983720805722136169967187564698793204527784480813677597899481545004928644101976109987599025676"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        3.142969966419525,
+        3.167639169857173
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        3.142937019797321,
+        3.1676525623873037
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.37142895285419475,
+          0.4072894096714177
+        ],
+        [
+          0.06802117975193378,
+          0.06847374031422135
+        ],
+        [
+          0.36459402550955256,
+          0.3661447192981004
+        ],
+        [
+          0.0028179772156487213,
+          0.0028577275590984737
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -3.4159723129108626,
+        3.016487790056254,
+        4.8986319353379635,
+        -3.9964536886553015
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_signed_direction_004",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.7026304420912622,
+        0.7071452556225976
+      ],
+      "witness": [
+        0.3755896287418888,
+        0.06817286026102332,
+        0.36613143898162764,
+        0.0028260401199194977
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "3.15766531877278918649336767364995249032524090411761371958389135441685560775733084992102722595787844745441444190052490615"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -1.5492707835251147,
+        -1.3320471159737821
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -1.5508168358440684,
+        -1.3320468440273772
+      ],
+      "bnb_leaf_count": 12,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 11,
+      "boxes": [
+        [
+          0.08136537207714992,
+          0.1163002266103856
+        ],
+        [
+          0.0005028747932172262,
+          0.0005031479075555728
+        ],
+        [
+          0.006018884807523844,
+          0.006119797434076266
+        ],
+        [
+          0.00013747095220397596,
+          0.00016781072614864776
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -3.615965190661955,
+        4.326131963121609,
+        3.205314484395318,
+        -4.978519854959414
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_signed_direction_005",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.2864253568784824,
+        -0.2857563994821954
+      ],
+      "witness": [
+        0.08489828409437306,
+        0.0005031002407550792,
+        0.006063952367075164,
+        0.00014361508159862614
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-1.38543932905416272787723231197007274456087820404110092248128597948464416737242325699489978210137605610177892382594226785"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -1.3259174692957856,
+        -1.149855201168127
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -1.325917469380387,
+        -1.1496600701203874
+      ],
+      "bnb_leaf_count": 46,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 45,
+      "boxes": [
+        [
+          0.012050358815623878,
+          0.012050788636113946
+        ],
+        [
+          0.018114370735813217,
+          0.018263013660881077
+        ],
+        [
+          0.0015325536463828063,
+          0.002040702396244809
+        ],
+        [
+          0.009281094784232861,
+          0.009281270575978415
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -4.557606703820208,
+        4.9539855521368565,
+        3.206537799735493,
+        -3.4940409511985973
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_signed_direction_006",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.008340026061780186,
+        0.00865633105131556
+      ],
+      "witness": [
+        0.012050400753475209,
+        0.018172452894346856,
+        0.0018156422029616739,
+        0.009281181611406869
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-1.22074067824110805594337545375072806729771902802286369773419064353495895996013476863523907417235798530295184980255238109"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        2.118339434566465,
+        2.1467737629426145
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        2.118339434566465,
+        2.146795501296918
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.0004258147673613658,
+          0.0004440523765403357
+        ],
+        [
+          0.002180271925762561,
+          0.002185398522788832
+        ],
+        [
+          0.0004572461541559507,
+          0.0004580272196567343
+        ],
+        [
+          0.00026988043847151334,
+          0.0002699251790035355
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -4.887891115800267,
+        3.6835055616515624,
+        3.96423248933724,
+        -4.619730814229792
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_signed_direction_007",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.006386981333772572,
+        0.006486408472385876
+      ],
+      "witness": [
+        0.00044381064817169394,
+        0.0021819335273160685,
+        0.0004580116860685298,
+        0.000269893660950116
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "2.12143536456906729151420862576169424421765022130510224210599475108218847980206568217757382290385744684501356243375874029"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -2.697315594612795,
+        -2.6840737506414767
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -2.69732228995011,
+        -2.684069466010787
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.0003799159904670746,
+          0.00038271005820223955
+        ],
+        [
+          0.00016579154047548057,
+          0.00016676586749281454
+        ],
+        [
+          0.0316181336885884,
+          0.03162102872158937
+        ],
+        [
+          0.20306630813808724,
+          0.20335228088739632
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -3.000005114288964,
+        3.683682979931991,
+        4.554099211813507,
+        -3.0330963329556253
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261202_signed_direction_008",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.4730610817870277,
+        -0.47305864935268377
+      ],
+      "witness": [
+        0.00038130205065420726,
+        0.0001665902946793725,
+        0.03162094427760692,
+        0.2032690271039291
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-2.68876503579538239406790014992218490769610933488201964974234109129986586240023584049031702843991686545103693869957464435"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -3.958599310920995,
+        -3.7626834167570236
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -3.9614879079113643,
+        -3.762683414378476
+      ],
+      "bnb_leaf_count": 10,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 9,
+      "boxes": [
+        [
+          0.2055235851141553,
+          0.2062732583665591
+        ],
+        [
+          0.023654549544556265,
+          0.023654879623410726
+        ],
+        [
+          0.0005455070088083774,
+          0.0005455139852675861
+        ],
+        [
+          0.0026960769106358622,
+          0.0034430426041019238
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_001",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.7384485931923699,
+        -0.7384377985723092
+      ],
+      "witness": [
+        0.20591016031436613,
+        0.023654771535155564,
+        0.000545510626467252,
+        0.0029009208178415553
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-3.83493631150538458262049649531193272993075676146723954772726391447978757604041094478943444552568813933853015916584441397"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        9.004573528561092,
+        9.019487304463139
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        9.004541474191672,
+        9.01948745402006
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.0009033807151680817,
+          0.0009179680565138238
+        ],
+        [
+          0.09088378497469114,
+          0.09088613741999947
+        ],
+        [
+          0.009369802676818228,
+          0.012362946072040228
+        ],
+        [
+          0.00013420191579539443,
+          0.00013420385678091296
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_002",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.4034717131205995,
+        0.4034724322053672
+      ],
+      "witness": [
+        0.0009086360326507879,
+        0.09088565054343183,
+        0.011025207429170342,
+        0.00013420377420554584
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "9.01399296472223022036322338861027885078388983263083103742169923530612364314762714698836085201582161876336278904920060452"
+    },
+    {
+      "active_face_candidate_count": 24,
+      "active_face_interval": [
+        -13.593954079576699,
+        -13.206696290221045
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -13.594474503296928,
+        -13.20665578582682
+      ],
+      "bnb_leaf_count": 46,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 45,
+      "boxes": [
+        [
+          0.24087542718584246,
+          0.31999695690875984
+        ],
+        [
+          0.00020905099938351237,
+          0.0002090887100773866
+        ],
+        [
+          0.0006535643808405819,
+          0.0007373754286916845
+        ],
+        [
+          0.33448697583308173,
+          0.3652642621141226
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 24,
+      "name": "seed_20261203_logscale_box_003",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -2.645003361682901,
+        -2.352494376012086
+      ],
+      "witness": [
+        0.2832304324738898,
+        0.0002090703172896135,
+        0.0006914393248409323,
+        0.34235729438011414
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-13.4161802407111421020973915709412246031317133685378269361109556646505205705912576886018439032641442897165914436326321602"
+    },
+    {
+      "active_face_candidate_count": 12,
+      "active_face_interval": [
+        -5.223167383156815,
+        -5.1835355984712095
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -5.223183411868971,
+        -5.183334348318768
+      ],
+      "bnb_leaf_count": 3,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 2,
+      "boxes": [
+        [
+          0.0021918618587524435,
+          0.0022600680544083555
+        ],
+        [
+          0.0011873063608833182,
+          0.0012429384877003973
+        ],
+        [
+          0.0005177227333911277,
+          0.0005178161852402996
+        ],
+        [
+          0.05231386538763778,
+          0.052702379134597674
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 12,
+      "name": "seed_20261203_logscale_box_004",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.21117672560891818,
+        -0.21116122032759357
+      ],
+      "witness": [
+        0.0021983702208659725,
+        0.001231568616904292,
+        0.0005178032707081409,
+        0.052343244908810434
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-5.19541040900129545566171719120778945102270625803308723768201465051169936419615540200770940253852218523783267113219616195"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -3.7345260419793553,
+        -3.6887852181387646
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -3.7345494011428517,
+        -3.6885619308998243
+      ],
+      "bnb_leaf_count": 3,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 2,
+      "boxes": [
+        [
+          0.04577874316264334,
+          0.0457795926225407
+        ],
+        [
+          0.002194202603670445,
+          0.0022671429345858096
+        ],
+        [
+          0.06383102964855392,
+          0.06557426489399883
+        ],
+        [
+          0.11525487792779172,
+          0.13094174589668406
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_005",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.43138390571296364,
+        -0.4312995501124148
+      ],
+      "witness": [
+        0.04577942393508574,
+        0.0022088645662189923,
+        0.06397040586928202,
+        0.12823527847858757
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-3.72680224019869590001700727700949854490061683246017512581401840664956925777125195126286244891356002498304998697356700587"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -1.5396338126786098,
+        -1.535274633556258
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -1.539636191684945,
+        -1.53527456126627
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.0003417054514751877,
+          0.0003546699366689279
+        ],
+        [
+          0.00016066931667280427,
+          0.00016068064964905112
+        ],
+        [
+          0.014348017379921705,
+          0.014348753466778497
+        ],
+        [
+          0.030660085681082236,
+          0.03066087459931924
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_006",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.06600510427023235,
+        -0.06600504964809703
+      ],
+      "witness": [
+        0.0003496732506637654,
+        0.0001606800807414511,
+        0.014348112863153425,
+        0.03066038893302228
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-1.53693696987042331989611541233947382055824981913922804687312260734149815048402290850381188490436426409109080180735409189"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        5.168364442156933,
+        5.253459479089853
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        5.1683024798730575,
+        5.253459488867998
+      ],
+      "bnb_leaf_count": 7,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 6,
+      "boxes": [
+        [
+          0.00013465331488350557,
+          0.00020194519583732116
+        ],
+        [
+          0.004629637162882027,
+          0.0046299189622255555
+        ],
+        [
+          0.021609316679883275,
+          0.02162842282622512
+        ],
+        [
+          0.003886789061462066,
+          0.0038874128537247825
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_007",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.08889943117835454,
+        0.08889945180428292
+      ],
+      "witness": [
+        0.00014126068669666116,
+        0.0046297231125032486,
+        0.021623382618537825,
+        0.00388698467151473
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "5.20578686666100110304523615402407861414511448298349931742935726772387727177240724065902355314409163883515446064740288023"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -3.346009904243989,
+        -3.335356790216566
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -3.3460331393156206,
+        -3.335353502153346
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.002383932846238433,
+          0.002508397893855512
+        ],
+        [
+          0.006166447146527422,
+          0.006246170777504562
+        ],
+        [
+          0.005366358833384098,
+          0.005366467276351923
+        ],
+        [
+          0.37526926561451424,
+          0.3752885258749137
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_008",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -1.4649299083104859,
+        -1.4649297498708902
+      ],
+      "witness": [
+        0.00250603093814387,
+        0.0061945920008426025,
+        0.005366456948048426,
+        0.37528747528341916
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-3.34254797702416067771002628196774940044465059564083483411744849097593795903055755441185602200469954673267389151410779671"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        6.758038761130177,
+        6.758794180084252
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        6.758038697169062,
+        6.758794180920635
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.0005586780828907539,
+          0.0005586894770230888
+        ],
+        [
+          0.024816278912758588,
+          0.02481727297209602
+        ],
+        [
+          0.013505209842338738,
+          0.013669606268736938
+        ],
+        [
+          0.0006980432440062422,
+          0.000698534671341558
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_009",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.14839579064067135,
+        0.14839768825733754
+      ],
+      "witness": [
+        0.0005586868314802337,
+        0.024816386800082302,
+        0.01353974883432371,
+        0.0006982639406746674
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "6.75845821236242154376692546075737958305391250148754759593626192120982632580591794297521516332269484604244089861353072591"
+    },
+    {
+      "active_face_candidate_count": 20,
+      "active_face_interval": [
+        6.681524530143057,
+        7.041365549585415
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        6.6807755677113905,
+        7.041688806612215
+      ],
+      "bnb_leaf_count": 11,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 10,
+      "boxes": [
+        [
+          0.060316220684408076,
+          0.08559673110244044
+        ],
+        [
+          0.7308631299232491,
+          0.8150842539425115
+        ],
+        [
+          0.3014543807953523,
+          0.3266939921783237
+        ],
+        [
+          0.003639536159899523,
+          0.0036398427012909536
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 20,
+      "name": "seed_20261203_logscale_box_010",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        4.12279163750501,
+        4.122981202774604
+      ],
+      "witness": [
+        0.062000402896487956,
+        0.7744064958203742,
+        0.321955260284975,
+        0.003639748173909644
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "7.00745413718355811581666616594815525048659687976410207359348972251866804324301657290666702716883086557482405726918656000"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -4.796046899830677,
+        -4.764141049070022
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -4.796174152594546,
+        -4.764141039343401
+      ],
+      "bnb_leaf_count": 4,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 3,
+      "boxes": [
+        [
+          0.5323792009828241,
+          0.5418544900130723
+        ],
+        [
+          0.08061164764518657,
+          0.08062484282434763
+        ],
+        [
+          0.0004321453624602479,
+          0.0004321788529526427
+        ],
+        [
+          0.007585693270095675,
+          0.007832960871730918
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_011",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -1.860227874846226,
+        -1.8600729086566836
+      ],
+      "witness": [
+        0.5384108125422644,
+        0.08061884524857571,
+        0.0004321695905211955,
+        0.007677800234696172
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-4.77615970213996850488742067208012325858248814222392938438282510699894587212538539584813182545547142076248332297123859915"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        8.400114192770484,
+        8.401378134915303
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        8.400114030320866,
+        8.401378135063375
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.000458162757362376,
+          0.0004586841450935461
+        ],
+        [
+          0.40014853501834463,
+          0.40120938329121886
+        ],
+        [
+          0.003935178694351942,
+          0.0039352979840387116
+        ],
+        [
+          0.0007733527935844134,
+          0.0007734146481656936
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_012",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        1.614592699282218,
+        1.614621651325117
+      ],
+      "witness": [
+        0.0004586017874459242,
+        0.4009485349251514,
+        0.003935263128535185,
+        0.0007734024403238261
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "8.40033958106865184745758378647591717981290399901460687374193200534515958268832171338575762881984600164975126303753047907"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -7.2927613631647095,
+        -6.969107537357197
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -7.292792143651784,
+        -6.969025176075302
+      ],
+      "bnb_leaf_count": 18,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 17,
+      "boxes": [
+        [
+          0.7476208886926878,
+          0.8087576109639553
+        ],
+        [
+          0.003954413562203689,
+          0.004045554414066943
+        ],
+        [
+          0.03796621795538117,
+          0.04758974928374053
+        ],
+        [
+          0.25751941769823944,
+          0.34136326532802347
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_013",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -4.003295630730675,
+        -4.003238460913447
+      ],
+      "witness": [
+        0.7704445313121574,
+        0.004036823794046305,
+        0.04682779242190839,
+        0.28123684635931245
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-7.04422977058177295131164818935925048457397281377924826688931447363779659351589830831251285594014204046832067858732022273"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        9.57511436577504,
+        9.603141202292678
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        9.575096819691705,
+        9.603160979422952
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.0002516053359125342,
+          0.0002546099567775732
+        ],
+        [
+          0.8657094805009174,
+          0.8679928907329808
+        ],
+        [
+          0.0008693376661775113,
+          0.0008834495525808114
+        ],
+        [
+          0.00020534055215351064,
+          0.000205354607217158
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_014",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        3.466377581380788,
+        3.4663932970988562
+      ],
+      "witness": [
+        0.00025245463246657536,
+        0.866182855289152,
+        0.0008713029967144041,
+        0.00020534384344431635
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "9.58592368480827561647291066731823940119125131639794495691868716731318497350358967165358072753449815240051911681459248521"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -3.09821502399583,
+        -2.5568282136052485
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -3.0985235483905034,
+        -2.5565924050801714
+      ],
+      "bnb_leaf_count": 27,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 26,
+      "boxes": [
+        [
+          0.050269543890653065,
+          0.08181708066520192
+        ],
+        [
+          0.019656021217027295,
+          0.02475365236401467
+        ],
+        [
+          0.0003382332545962592,
+          0.0005066820965887058
+        ],
+        [
+          0.002742898181717247,
+          0.0027432246341124165
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_015",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.14580277922847715,
+        -0.14578332589652768
+      ],
+      "witness": [
+        0.05807967047554758,
+        0.023995570551036145,
+        0.00037904235456003325,
+        0.002743205570674196
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-2.86318092350172609054874142766213893447239709558543955897541090078037891762063565119056627643793184660759995070794522462"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        4.744805318303529,
+        4.7710557383874335
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        4.744791176508178,
+        4.771088788194067
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.00010258922929979477,
+          0.00010368694664535806
+        ],
+        [
+          0.1615934548769128,
+          0.16319642803997406
+        ],
+        [
+          0.008030825833399566,
+          0.008162505680574052
+        ],
+        [
+          0.10899114260398393,
+          0.1090449385204235
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_016",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.24307707383080615,
+        0.2430790216963906
+      ],
+      "witness": [
+        0.00010354481512889621,
+        0.16172319111454125,
+        0.008162286229485873,
+        0.10901242058799863
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "4.76169941932970053735183318335543768273598990870586328692294947814911355391021106612419076283031573587923840429665095029"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -9.905856712004043,
+        -9.870460007959935
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -9.90658918877279,
+        -9.870459848218434
+      ],
+      "bnb_leaf_count": 4,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 3,
+      "boxes": [
+        [
+          0.11872671722422205,
+          0.18254127313605734
+        ],
+        [
+          0.00011977539689831034,
+          0.0001197989991748513
+        ],
+        [
+          0.005470543310843166,
+          0.005470605863338131
+        ],
+        [
+          0.0769869234107036,
+          0.08250823416086804
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_017",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.9444960496630508,
+        -0.9444837242413635
+      ],
+      "witness": [
+        0.16108871659736557,
+        0.00011979606657530006,
+        0.005470590277241469,
+        0.080624141484503
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-9.89433127953673420638570357350296621528149706025700242903607520023332340918694118434229933678514036914850975436306252333"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        0.07511767169679685,
+        0.24126637229725476
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        0.07111174978198907,
+        0.2412784061651839
+      ],
+      "bnb_leaf_count": 13,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 12,
+      "boxes": [
+        [
+          0.24138582231008415,
+          0.24139012217393518
+        ],
+        [
+          0.38832060982519606,
+          0.47878378842733144
+        ],
+        [
+          0.04320358184070227,
+          0.04320597108815211
+        ],
+        [
+          0.06202882169726986,
+          0.07430294260920767
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_018",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.7001900598611978,
+        0.7235860909546169
+      ],
+      "witness": [
+        0.2413878538605249,
+        0.4435823303159542,
+        0.043203744069849254,
+        0.06742620167330172
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "0.16337189876353523558927977107888346584469184805480862051300735446877680395917052324745242224924761516107630452703127697"
+    },
+    {
+      "active_face_candidate_count": 20,
+      "active_face_interval": [
+        5.12036285569894,
+        5.229811332790157
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        5.118863839455041,
+        5.229812021464919
+      ],
+      "bnb_leaf_count": 7,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 6,
+      "boxes": [
+        [
+          0.030030213643038813,
+          0.031064738596688353
+        ],
+        [
+          0.009950844610705759,
+          0.009951292468692665
+        ],
+        [
+          0.8425249475579099,
+          0.8426387087335868
+        ],
+        [
+          0.001487028055890323,
+          0.0016625953009696305
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 20,
+      "name": "seed_20261203_logscale_box_019",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        3.2831960638239885,
+        3.2831963526493166
+      ],
+      "witness": [
+        0.030187426376337995,
+        0.009951284779141187,
+        0.8425413126936309,
+        0.0015061190372709754
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "5.21716270243159903662377226955681946720289430894738091278132563062330601127857154416467776147130627870967272175021328320"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -3.772957916416418,
+        -3.7262000065416423
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -3.772961034552691,
+        -3.7260873943183315
+      ],
+      "bnb_leaf_count": 4,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 3,
+      "boxes": [
+        [
+          0.004791010933532353,
+          0.00483629273593187
+        ],
+        [
+          0.10062339060082048,
+          0.10206654412159755
+        ],
+        [
+          0.00047937740216553087,
+          0.0004922783527886763
+        ],
+        [
+          0.4242129137250251,
+          0.46522560410335967
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_020",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -1.3507302428441297,
+        -1.3507158933973975
+      ],
+      "witness": [
+        0.004812231238561728,
+        0.10151412911436464,
+        0.0004916599263937788,
+        0.4348743248323876
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-3.73598794854582939945469012132143588220375172923605431665344518784086562898675443422160309438842172239103416196944681732"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -5.458665968324331,
+        -5.457111475532122
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -5.458666057561323,
+        -5.457111420902668
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.004912828104393409,
+          0.004916922522682685
+        ],
+        [
+          0.00011787531091914041,
+          0.00011790501275119155
+        ],
+        [
+          0.022054305776783464,
+          0.02206778976312402
+        ],
+        [
+          0.12412405863060984,
+          0.12416776622618363
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_021",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.4275156934548462,
+        -0.4275156407712072
+      ],
+      "witness": [
+        0.004913406068639168,
+        0.00011789587226570533,
+        0.022064095754261676,
+        0.1241475023361449
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-5.45743961691691269101120630971596766499751417620061343133861351303933476823280388018380896255301189560929434089367497006"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -3.9070755908619925,
+        -3.7461442539403524
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -3.907910052673131,
+        -3.7459073271438617
+      ],
+      "bnb_leaf_count": 10,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 9,
+      "boxes": [
+        [
+          0.06304951134527843,
+          0.06305087909296503
+        ],
+        [
+          0.0001433804510877582,
+          0.0002096982173602132
+        ],
+        [
+          0.0015254021417405983,
+          0.0015585683646755653
+        ],
+        [
+          0.00021257213666274515,
+          0.0002761838081085869
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_022",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.24612270591513452,
+        -0.24612267793644976
+      ],
+      "witness": [
+        0.06305017181092236,
+        0.00020604538807961415,
+        0.0015426045540227645,
+        0.00022915111262805264
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-3.81674372211191539856031517730786861390330970104366295289515620031545574864455111382364872167212141540612110945261505239"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        4.311065040442315,
+        4.571912131527603
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        4.311028192268667,
+        4.571967681559194
+      ],
+      "bnb_leaf_count": 12,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 11,
+      "boxes": [
+        [
+          0.00024016689696758058,
+          0.0002568658103695511
+        ],
+        [
+          0.23270282895965289,
+          0.26040409822319166
+        ],
+        [
+          0.00022709807473455176,
+          0.00027277921496775693
+        ],
+        [
+          0.0028565922062804886,
+          0.0028868872573276803
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_023",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.9616506354599355,
+        0.961823905649009
+      ],
+      "witness": [
+        0.0002568623433991735,
+        0.24331731762465722,
+        0.00023505098048952537,
+        0.002861188623129497
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "4.35439140061344766552742018448516392951415423180559915733742754580240876723165519736160711643240965812005048501079943594"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -8.571308438886525,
+        -8.516977493963234
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -8.571614146834984,
+        -8.5169692394272
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.007448269913334721,
+          0.007466283114157173
+        ],
+        [
+          0.00031627498282242475,
+          0.0003163482500810834
+        ],
+        [
+          0.0002679192857197401,
+          0.00026814792366803387
+        ],
+        [
+          0.043642249402868774,
+          0.0613956070145764
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "seeded_logscale_random",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_logscale_box_024",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.26713359597512576,
+        -0.2551853790765397
+      ],
+      "witness": [
+        0.0074569273748973765,
+        0.00031632666805108013,
+        0.00026801453677877883,
+        0.05841728571139067
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-8.54444918150818655191619244084021780190427613153393397234715420431135895965694985342768471220341070217624096993609039117"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        3.274740851094007,
+        3.317291536999442
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        3.274715345838622,
+        3.317291615167752
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.0001801361437717724,
+          0.0001802642460637107
+        ],
+        [
+          0.2786423245666713,
+          0.2786484282492556
+        ],
+        [
+          0.00046732870488440045,
+          0.0004673438058527773
+        ],
+        [
+          0.023742829999644437,
+          0.028612972723458942
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -3.152555326727784,
+        3.8107087077673425,
+        4.389368652121266,
+        -4.7785937711090805
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_signed_direction_001",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.9327536751074877,
+        0.9380801955221713
+      ],
+      "witness": [
+        0.00018018616830461128,
+        0.2786430877850787,
+        0.0004673317464540527,
+        0.026763930195012487
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "3.29592541342908098322780981716893709834259972420336243738503217303200697580716397950039350441758665464321009651154624526"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -2.4610985844744375,
+        -2.412634054038218
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -2.4613959839438984,
+        -2.4126340425208213
+      ],
+      "bnb_leaf_count": 4,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 3,
+      "boxes": [
+        [
+          0.08281122388838649,
+          0.08282155272837721
+        ],
+        [
+          0.00013397252259439194,
+          0.00013397455234871703
+        ],
+        [
+          0.049459150113764026,
+          0.049552252392313506
+        ],
+        [
+          0.0008933474137614634,
+          0.0009383815317363198
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -4.15198638929315,
+        3.494447870896453,
+        4.591292475968666,
+        -4.015349723721682
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_signed_direction_002",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.11985862940344867,
+        -0.11985858542865362
+      ],
+      "witness": [
+        0.0828141549114102,
+        0.00013397328726499894,
+        0.049481088234799714,
+        0.0009129152922903446
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-2.43401112455908107492304031497206610345731029255992475389346222268105484111967174570876568235705466367948647377967107076"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -4.278503574107644,
+        -4.160174593618135
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -4.278503799520811,
+        -4.159758756034163
+      ],
+      "bnb_leaf_count": 17,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 16,
+      "boxes": [
+        [
+          0.03898755849276136,
+          0.03967177849212683
+        ],
+        [
+          0.02341653095865301,
+          0.023517867810019882
+        ],
+        [
+          0.0005039326052336393,
+          0.00069435300655922
+        ],
+        [
+          0.02678629050285338,
+          0.02679432405520375
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -3.444052148351129,
+        3.1781576315794124,
+        4.575091748801374,
+        -4.719618390759056
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_signed_direction_003",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.18313626132498093,
+        -0.18304854983042088
+      ],
+      "witness": [
+        0.039002431727295984,
+        0.023493888892251024,
+        0.0006541116163450342,
+        0.026787313987302597
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-4.21928934763122034946676604758210576910984142444988834779788608858286680116193046105902253510377069801925917839363761891"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        4.866679534577318,
+        5.2992894621493365
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        4.866575806183535,
+        5.299491896608333
+      ],
+      "bnb_leaf_count": 32,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 31,
+      "boxes": [
+        [
+          0.17604818106403924,
+          0.2071451971904254
+        ],
+        [
+          0.1188805421641973,
+          0.11976771917616583
+        ],
+        [
+          0.02304740092239396,
+          0.03516769160117462
+        ],
+        [
+          0.00010824790510372791,
+          0.00010867221039921723
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -3.6446155427881655,
+        3.535173665684858,
+        3.194758115359286,
+        -4.1198803086057785
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_signed_direction_004",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.21400045014917746,
+        -0.1730697749440071
+      ],
+      "witness": [
+        0.1898275914129467,
+        0.11957570529591749,
+        0.02380133411480562,
+        0.00010847697916511867
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "4.92879237776682522248171747175065925310017879922427886227223659816642484074860932941265665059139474755298716785808067214"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        1.2337926927526757,
+        1.2368100653871725
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        1.2337926921319615,
+        1.2368111799894723
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.10852069794574093,
+          0.10852580041764753
+        ],
+        [
+          0.06247547507475714,
+          0.06247620840839846
+        ],
+        [
+          0.001298507037128778,
+          0.0013030390586648178
+        ],
+        [
+          0.00021766165408562002,
+          0.00021767465565226458
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -4.619729189651475,
+        3.231228813615618,
+        4.864537524966426,
+        -3.747025044377243
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_signed_direction_005",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.2939673778306269,
+        -0.2939672518027395
+      ],
+      "witness": [
+        0.1085245238896125,
+        0.06247615261749604,
+        0.0013007293546242324,
+        0.00021766474951381794
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "1.23553314705788284831234229763725967381217702119929527982657586923602122499224389834898897441747389085179564676453422964"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        2.0200233913323133,
+        2.0228370793477657
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        2.0200232474896365,
+        2.0228381833511224
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.0012944037735249502,
+          0.0012951275349169819
+        ],
+        [
+          0.014154048908414542,
+          0.0153781892132122
+        ],
+        [
+          0.055352080561586386,
+          0.055365143577877765
+        ],
+        [
+          0.08227098055273664,
+          0.08230992742153528
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -4.651169062938628,
+        4.5528442640525375,
+        4.9570837721778584,
+        -3.271309529093812
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_signed_direction_006",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.06534465684815388,
+        0.06535192904530734
+      ],
+      "witness": [
+        0.0012948664082054098,
+        0.014540962682309616,
+        0.055359055518277064,
+        0.08230687936279485
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "2.02194770640175563527322168150689969684467876901304289765695869003741226865476520438096548768046199398934046915246379820"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -0.22811421475386107,
+        0.11427084046738337
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -0.22812262165172573,
+        0.12027575399477605
+      ],
+      "bnb_leaf_count": 23,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 22,
+      "boxes": [
+        [
+          0.10125281055790453,
+          0.11648335218996088
+        ],
+        [
+          0.001766597535250394,
+          0.002218557837495864
+        ],
+        [
+          0.5880089230226918,
+          0.6652469548097989
+        ],
+        [
+          0.012561751308005705,
+          0.012562609239927493
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -4.401884677746528,
+        4.96183158708576,
+        4.152695982211695,
+        -4.955822818740694
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_signed_direction_007",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        2.1719758276253858,
+        2.1720221093053427
+      ],
+      "witness": [
+        0.11371264531172647,
+        0.0019273121063610199,
+        0.6562583936607193,
+        0.012562126509160661
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-0.12168012041677847562408867325163538649485243256952834152905185888577650563358648357433782304396830202234857603056602438"
+    },
+    {
+      "active_face_candidate_count": 16,
+      "active_face_interval": [
+        -3.1597994753776426,
+        -3.097619421574125
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -3.1598270320797104,
+        -3.0973622882875556
+      ],
+      "bnb_leaf_count": 5,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 4,
+      "boxes": [
+        [
+          0.06110032855014778,
+          0.06323275111839134
+        ],
+        [
+          0.041037464707625725,
+          0.04295625689017274
+        ],
+        [
+          0.013424394304444452,
+          0.0134249130057034
+        ],
+        [
+          0.20370694777935353,
+          0.21052764134256932
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "synthetic_sign_preserving_direction_perturbation",
+      "containment": true,
+      "g_projection": [
+        -4.677061343341658,
+        4.215168261661683,
+        3.3337596274264083,
+        -4.877522941437821
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 16,
+      "name": "seed_20261203_signed_direction_008",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -1.079429197375335,
+        -1.0794126114003109
+      ],
+      "witness": [
+        0.06168453696223372,
+        0.04266022764760768,
+        0.013424812109930927,
+        0.2081986466298011
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-3.11015424471425873269274544613252860210803889842168210480888423795357746848233680617606671170722142533886383877781981884"
+    },
+    {
+      "active_face_candidate_count": 7,
+      "active_face_interval": [
+        0.8109302162163283,
+        0.8109302162163287
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        0.8109302162163283,
+        0.8109302162163287
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.2,
+          0.3
+        ],
+        [
+          0.2,
+          0.3
+        ],
+        [
+          0.2,
+          0.3
+        ],
+        [
+          0.2,
+          0.3
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "exact_boundary",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 7,
+      "name": "singleton_projection_corner",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.7999999999999997,
+        0.7999999999999999
+      ],
+      "witness": [
+        0.2,
+        0.3,
+        0.3,
+        0.2
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "0.81093021621632857891885546006927658114309784266443564577754288382623629424700166684536266639275703200984620198310726440"
+    },
+    {
+      "active_face_candidate_count": 1,
+      "active_face_interval": [
+        0.8109302162163285,
+        0.8109302162163288
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        0.8109302162163287,
+        0.8109302162163288
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.25,
+          0.375
+        ],
+        [
+          0.25,
+          0.375
+        ],
+        [
+          0.25,
+          0.375
+        ],
+        [
+          0.25,
+          0.375
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "exact_tangent_boundary",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 1,
+      "name": "exact_tangent_slab_face",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        1.0,
+        1.0
+      ],
+      "witness": [
+        0.25,
+        0.375,
+        0.375,
+        0.25
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "0.810930216216328763956026230928698273143980846924988395228028648288201342497828502535504855634626802491937096090774360022"
+    },
+    {
+      "active_face_candidate_count": 19,
+      "active_face_interval": [
+        -0.04082199452025512,
+        0.04082199452025512
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -0.04657258997353993,
+        0.05232318542682473
+      ],
+      "bnb_leaf_count": 12,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 11,
+      "boxes": [
+        [
+          0.2,
+          0.3
+        ],
+        [
+          0.2,
+          0.3
+        ],
+        [
+          0.2,
+          0.3
+        ],
+        [
+          0.2,
+          0.3
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "degenerate_active_slab",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 19,
+      "name": "balanced_degenerate_ray",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.0,
+        0.0
+      ],
+      "witness": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "0E-119"
+    },
+    {
+      "active_face_candidate_count": 2,
+      "active_face_interval": [
+        -2.857468478205688e-101,
+        0.0392207131532813
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -4.21687917729221e-81,
+        0.0392207131532813
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0.2,
+          0.3
+        ],
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0.25,
+          0.25
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "active_face_boundary",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 2,
+      "name": "single_free_coordinate",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.0,
+        0.04
+      ],
+      "witness": [
+        0.25,
+        0.25,
+        0.25,
+        0.25
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "0E-119"
+    },
+    {
+      "active_face_candidate_count": 26,
+      "active_face_interval": [
+        0.40538177963561034,
+        0.4055484379694684
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        0.4053817764414699,
+        0.40554843977478944
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          1e-300,
+          1.0001e-300
+        ],
+        [
+          2e-300,
+          2.0002e-300
+        ],
+        [
+          3e-300,
+          3.0003e-300
+        ],
+        [
+          4e-300,
+          4.0004e-300
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "near_zero_positive_lcb",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 26,
+      "name": "near_zero_positive_lcb",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -2e-304,
+        2e-304
+      ],
+      "witness": [
+        1.00005e-300,
+        2.0001e-300,
+        3.00015e-300,
+        4.0002e-300
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "0.405465108108164271462924757107663483934119666035449960128982443384863636802752444718362575775179551655789513806318940"
+    },
+    {
+      "active_face_candidate_count": 8,
+      "active_face_interval": [
+        -0.18232155679395465,
+        0.713766467762681
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -0.1824961438674828,
+        0.7137664677626812
+      ],
+      "bnb_leaf_count": 21,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "bnb_subdivisions": 20,
+      "boxes": [
+        [
+          5e-324,
+          1.5e-323
+        ],
+        [
+          1e-323,
+          2e-323
+        ],
+        [
+          1.5e-323,
+          2.5e-323
+        ],
+        [
+          2e-323,
+          3e-323
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "subnormal_positive_lcb",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 8,
+      "name": "subnormal_positive_lcb",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        0.0,
+        0.0
+      ],
+      "witness": [
+        1e-323,
+        1.5e-323,
+        2e-323,
+        2.5e-323
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "0.182321556793954626211718025154514633197389337914486983942726451656708927480645917849345203716971165530005207064812988"
+    },
+    {
+      "active_face_candidate_count": 0,
+      "active_face_interval": null,
+      "active_face_status": "ABSTAIN_EMPTY_BOX_PROJECTION_INTERSECTION",
+      "bnb_interval": null,
+      "bnb_leaf_count": 0,
+      "bnb_pruned_infeasible": 1,
+      "bnb_status": "ABSTAIN_EMPTY_BOX_PROJECTION_INTERSECTION",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.2,
+          0.3
+        ],
+        [
+          0.2,
+          0.3
+        ],
+        [
+          0.2,
+          0.3
+        ],
+        [
+          0.2,
+          0.3
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "infeasible_negative_control",
+      "containment": null,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 0,
+      "name": "empty_projection_slab",
+      "outcome": "ABSTAIN_NO_GLOBAL_INTERVAL",
+      "slab": [
+        10.0,
+        11.0
+      ],
+      "witness": null,
+      "witness_feasible_exact_dyadic": null,
+      "witness_in_bnb_interval_high_precision": null,
+      "witness_objective_high_precision_decimal": null
+    },
+    {
+      "active_face_candidate_count": 30,
+      "active_face_interval": [
+        -0.12188981760903689,
+        0.02095815845430513
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "bnb_interval": [
+        -0.1364626159510923,
+        0.03258475621432082
+      ],
+      "bnb_leaf_count": 1,
+      "bnb_pruned_infeasible": 0,
+      "bnb_status": "ABSTAIN_SUBDIVISION_BUDGET",
+      "bnb_subdivisions": 0,
+      "boxes": [
+        [
+          0.24,
+          0.29
+        ],
+        [
+          0.18,
+          0.25
+        ],
+        [
+          0.2,
+          0.27
+        ],
+        [
+          0.17,
+          0.23
+        ]
+      ],
+      "candidate_interval_max_escape_decimal": "0",
+      "category": "budget_negative_control",
+      "containment": true,
+      "g_projection": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "independent_candidate_interval_escapes": 0,
+      "independent_candidate_values_checked": 30,
+      "name": "zero_subdivision_budget",
+      "outcome": "PASS_CANDIDATE_CONTAINMENT",
+      "slab": [
+        -0.075,
+        -0.045
+      ],
+      "witness": [
+        0.265,
+        0.215,
+        0.235,
+        0.2
+      ],
+      "witness_feasible_exact_dyadic": true,
+      "witness_in_bnb_interval_high_precision": true,
+      "witness_objective_high_precision_decimal": "-0.04782365026243730467225667633899263947503458050777703883675845762896818233366819601511334267657307541187918870646236775"
+    }
+  ],
+  "scenario_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 104,
+    "valid": 103
+  },
+  "schema": "wilson-c-lane-multiseed-extrema-stress-v5",
+  "seed_values": [
+    20261201,
+    20261202,
+    20261203
+  ],
+  "source_hashes": {
+    "tasks/wilson_loop/c_lane_exact_box_projection.py": "36344de5ebb5e988662ada0b32d0982c40f4fd36bf3a73c90e12315eb3c7a48d",
+    "tasks/wilson_loop/c_lane_interval_branch_bound.py": "377a6e01e5c67291ff2d772ca43d1a79e4d184a8ae36e5e94a4b813e6d78cb4d",
+    "tasks/wilson_loop/c_lane_interval_multiseed_stress_diagnostic.py": "d82176ee9914a47be7a707349e67c977301cc46dc638dd6e484cff2bbbb028ab",
+    "tests/test_wilson_c_lane_interval_multiseed_stress.py": "541255eb0209e0a54e6dbcf8db0f236e943d22a23891a14f64aa78b51866ec04"
+  },
+  "total_case_count": 104
+}

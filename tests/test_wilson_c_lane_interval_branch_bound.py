@@ -4,10 +4,15 @@ import json
 from fractions import Fraction
 from pathlib import Path
 
+import mpmath
+import pytest
+from mpmath.ctx_iv import MPIntervalContext
+
 from tasks.wilson_loop.c_lane_exact_box_projection import (
     creutz_log_extrema_over_box_projection,
 )
 from tasks.wilson_loop.c_lane_interval_branch_bound import (
+    _mp_interval_fractions,
     interval_branch_bound_creutz_extrema,
 )
 from tasks.wilson_loop.c_lane_interval_branch_bound_diagnostic import build
@@ -15,6 +20,18 @@ from tasks.wilson_loop.c_lane_interval_branch_bound_diagnostic import build
 
 def _contains(outer, value, tolerance=1e-12):
     return outer[0] - tolerance <= value <= outer[1] + tolerance
+
+
+def test_locked_mpmath_interval_endpoints_convert_exactly_beyond_float_range():
+    assert mpmath.__version__ == "1.4.1"
+    ctx = MPIntervalContext()
+    ctx.dps = 80
+    reciprocal = ctx.mpf(1) / ctx.mpf("1e-323")
+    lower, upper = _mp_interval_fractions(ctx, reciprocal)
+    assert lower <= Fraction(10**323, 1) <= upper
+    assert lower.numerator.bit_length() > 1024
+    with pytest.raises(ArithmeticError, match="non-finite mpmath endpoint"):
+        _mp_interval_fractions(ctx, ctx.mpf("inf"))
 
 
 def test_independent_interval_bnb_brackets_active_face_kkt_extrema():
