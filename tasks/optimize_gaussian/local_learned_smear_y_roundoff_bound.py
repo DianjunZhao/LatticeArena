@@ -15,6 +15,7 @@ import json
 from dataclasses import dataclass
 from decimal import Decimal, ROUND_CEILING, localcontext
 from fractions import Fraction
+from math import isqrt
 from pathlib import Path
 from typing import Any
 
@@ -45,7 +46,7 @@ from .local_learned_smear_y_stencil_primitive_dag import (
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUT = ROOT / "tasks/optimize_gaussian/local_learned_smear_y_roundoff_bound_20261203_v1"
+DEFAULT_OUT = ROOT / "tasks/optimize_gaussian/local_learned_smear_y_roundoff_bound_20261203_v3"
 UNIT_ROUNDOFF = Fraction(1, 2**53)
 HALF_MIN_SUBNORMAL = Fraction(1, 2**1075)
 COEFFICIENT_MAX = Decimal(3) / Decimal(4)
@@ -83,10 +84,51 @@ def _dec_fraction_upper(value: Fraction) -> Decimal:
 
 
 def _sqrt_fraction_upper(value: Fraction) -> Decimal:
-    with localcontext() as ctx:
-        ctx.prec = 100
-        ctx.rounding = ROUND_CEILING
-        return _dec_fraction_upper(value).sqrt(context=ctx)
+    # Decimal.sqrt() is specified to round half-even regardless of the context
+    # rounding mode.  Form a scale-relative exact rational bracket instead, so
+    # it remains useful for both subnormal-size and near-DBL_MAX magnitudes.
+    if value < 0:
+        raise ValueError("square-root input must be nonnegative")
+    if value == 0:
+        return Decimal(0)
+    exponent = value.numerator.bit_length() - value.denominator.bit_length()
+    if (value.numerator < (value.denominator << exponent) if exponent >= 0
+            else (value.numerator << (-exponent)) < value.denominator):
+        exponent -= 1
+    precision_bits = 256
+    scale_exponent = precision_bits - exponent // 2
+    if scale_exponent >= 0:
+        scaled_numerator = value.numerator << (2 * scale_exponent)
+        root = isqrt(scaled_numerator // value.denominator)
+        exact = root * root * value.denominator == scaled_numerator
+        upper = Fraction(root if exact else root + 1, 1 << scale_exponent)
+    else:
+        shift = -scale_exponent
+        scaled_denominator = value.denominator << (2 * shift)
+        root = isqrt(value.numerator // scaled_denominator)
+        exact = root * root * scaled_denominator == value.numerator
+        upper = Fraction((root if exact else root + 1) << shift, 1)
+    return _dec_fraction_upper(upper)
+
+
+def complex_division_control() -> dict[str, str | bool]:
+    """Record a one-component control against a one-rounding /12 assumption."""
+    source = float.fromhex("0x1.c230e4c91c231p-4")
+    observed = (np.asarray([complex(source, 0.0)], dtype=np.complex128) / 12.0)[0].real
+    exact = Fraction.from_float(source) / 12
+    observed_exact = Fraction.from_float(float(observed))
+    rounded_exact = float(exact)
+    error = abs(observed_exact - exact)
+    one_u = UNIT_ROUNDOFF * abs(exact)
+    return {
+        "numpy_version": np.__version__,
+        "input_hex": source.hex(),
+        "observed_hex": float(observed).hex(),
+        "direct_exact_division_round_hex": rounded_exact.hex(),
+        "exact_error_over_u_times_exact_result": str(error / one_u),
+        "exceeds_one_u": error > one_u,
+        "within_two_u": error <= 2 * one_u + HALF_MIN_SUBNORMAL,
+    }
 
 
 def _compose(outer: OperatorError, inner: OperatorError,
@@ -168,8 +210,8 @@ def y_componentwise_envelope(*, volume: int, nrhs: int,
         u = _dec_fraction_upper(UNIT_ROUNDOFF)
         eta = _dec_fraction_upper(HALF_MIN_SUBNORMAL)
         gamma11 = (Decimal(11) * u) / (Decimal(1) - Decimal(11) * u)
-        sqrt6 = Decimal(6).sqrt(context=ctx)
-        h = (Decimal(6 * volume * nrhs).sqrt(context=ctx)) * eta
+        sqrt6 = _sqrt_fraction_upper(Fraction(6))
+        h = _sqrt_fraction_upper(Fraction(6 * volume * nrhs)) * eta
         delta = _dec_fraction_upper(link_radius)
         amax = COEFFICIENT_MAX
 
@@ -198,15 +240,22 @@ def y_componentwise_envelope(*, volume: int, nrhs: int,
                            + u * (Decimal("10.5") + e_alpha + five_alpha))
         numerator_beta = (e_beta + five_beta
                           + u * (e_beta + five_beta) + h)
+        # A complex-array division by a real scalar need not behave like one
+        # correctly-rounded real division: NumPy's active CPU path has an
+        # observed component 1.137... ulps away from exact /12.  The conditional
+        # model therefore budgets two real roundings for each component.
+        div_u = Decimal(2) * u
         alpha = (numerator_alpha / Decimal(12)
-                 + u * (Decimal(7) / Decimal(8) + numerator_alpha / Decimal(12)))
+                 + div_u * (Decimal(7) / Decimal(8) + numerator_alpha / Decimal(12)))
         beta = (numerator_beta / Decimal(12)
-                + u * numerator_beta / Decimal(12) + h)
+                + div_u * numerator_beta / Decimal(12) + Decimal(2) * h)
         return {
             "volume": volume,
             "nrhs": nrhs,
             "complex_components": volume * NCOLOR * nrhs,
             "real_ops_per_dot_component_upper": 11,
+            "complex_division_real_rounding_multiple_upper": 2,
+            "complex_division_absolute_half_min_subnormal_multiple": 2,
             "unit_roundoff": str(u),
             "half_min_subnormal": str(eta),
             "link_frobenius_radius": str(delta),
@@ -264,8 +313,12 @@ def propagate_y_callback_error(y_error: OperatorError, *, degree: int = 4) -> di
     a2 = _compose(a, a, Fraction(49, 64))
 
     # U=4Y(I-Y) is spectrally in [7/16,1], and Z=2U-I is a contraction.
-    u_product = _compose(y, a, Fraction(1, 4))
-    u_map = _scale(u_product, Decimal(4), Fraction(1))
+    # Match apply_sqrt_u_bernstein_clenshaw: first Y(x), then Y of that result,
+    # followed by 4 * (Y(x) - Y(Y(x))).  Keep the two callback nodes explicit;
+    # the equal coarse coefficient obtained from Y(I-Y) is not the executed DAG.
+    y_squared = _compose(y, y, Fraction(49, 64))
+    y_minus_y_squared = _sum(y, y_squared, Fraction(1, 4))
+    u_map = _scale(y_minus_y_squared, Decimal(4), Fraction(1))
     z_map = OperatorError(Decimal(1), Decimal(2) * u_map.alpha,
                           Decimal(2) * u_map.beta)
     root = _root_callback_error(z_map, degree)
@@ -274,13 +327,17 @@ def propagate_y_callback_error(y_error: OperatorError, *, degree: int = 4) -> di
     term0 = _compose(a2, _compose(d0, a2), Fraction(2401, 4096))
     k_left = _compose(a, _compose(d1, a), Fraction(49, 64))
     k_right = _compose(y, _compose(d3, y), Fraction(49, 64))
-    k_map = _sum(k_left, k_right, Fraction(49, 32))
-    odd = _compose(root, _compose(k_map, root), Fraction(49, 32))
+    # On Y in [1/8,7/8], A^2+Y^2 has norm at most 25/32, and
+    # 0<=K<=A^2+Y^2.  The shared root is a contraction.
+    k_map = _sum(k_left, k_right, Fraction(25, 32))
+    odd = _compose(root, _compose(k_map, root, Fraction(25, 32)), Fraction(25, 32))
     ya = _compose(y, a, Fraction(1, 4))
     term2 = _scale(_compose(ya, _compose(d2, ya), Fraction(1, 16)),
                    Decimal(6), Fraction(3, 8))
     term4 = _compose(y2, _compose(d4, y2), Fraction(2401, 4096))
-    p_norm = Fraction(2401, 4096) + Fraction(49, 32) + Fraction(3, 8) + Fraction(2401, 4096)
+    # Positive factorization plus the degree-4 Bernstein partition and D4=I
+    # give ||P||<=1; summing branch norms separately would lose this identity.
+    p_norm = Fraction(1)
     p_map = _sum(_sum(_sum(term0, odd), term2), term4, p_norm)
 
     g_map = OperatorError(Decimal(29) / Decimal(20),
@@ -298,7 +355,7 @@ def propagate_y_callback_error(y_error: OperatorError, *, degree: int = 4) -> di
         "spectral_U_upper": "1",
         "norm_A_I_minus_Y_upper": "7/8",
         "norm_Q4_upper": "1",
-        "norm_K_upper": "49/32",
+        "norm_K_upper": "25/32",
         "norm_P_upper": _qtext(p_norm),
         "norm_G_upper": "29/20",
         "norm_G2_upper": "841/400",
@@ -447,6 +504,7 @@ def run(output: Path = DEFAULT_OUT, *, exponents: tuple[int, ...] = (-500, -200,
         "source_y_sha256": _complex_sparse_sha256(exact_y),
         "runtime_links_sha256": _array_sha256(links),
         "runtime_coefficients_sha256": _array_sha256(coefficients),
+        "native_complex_division_control": complex_division_control(),
         "link_fixture_radius": str(link_radius),
         "componentwise_envelope": envelope,
         "exact_operator_propagation": propagated,
@@ -463,13 +521,14 @@ def run(output: Path = DEFAULT_OUT, *, exponents: tuple[int, ...] = (-500, -200,
             "required": [
                 "round-to-nearest binary64 scalar operations with unit roundoff 2^-53",
                 "3-term complex dot per output component with no more than 11 rounded real operations per real component",
+                "complex-array division by 12 has at most 2u relative and two half-min-subnormal absolute errors per real component",
                 "no overflow in any primitive; subnormal/underflow error covered by half-min-subnormal per real rounding",
                 "exact rational SU(3) links rounded once to stored complex128 and dyadic coefficients in [0,3/4]",
                 "periodic shifts and conjugation are exact data rearrangements/sign changes",
             ],
             "observed_numpy_version": np.__version__,
             "observed_numpy_backend_config": config_buffer.getvalue(),
-            "why_not_frozen": "NumPy matmul dispatches to the active BLAS/runtime; repository metadata records the environment but does not guarantee the deployed reduction/FMA/threading path or producer-owned outward residual receipt.",
+        "why_not_frozen": "NumPy matmul dispatches to the active BLAS/runtime; complex-array division behavior also varies with implementation. Repository metadata records the environment but does not guarantee the deployed reduction/FMA/threading path or producer-owned outward residual receipt.",
         },
         "text_flow": (
             "exact rational SU(3) links and dyadic coefficient cap -> spectral enclosure "
@@ -493,11 +552,12 @@ def run(output: Path = DEFAULT_OUT, *, exponents: tuple[int, ...] = (-500, -200,
         "# Conditional complex128 Y callback roundoff envelope", "",
         "![Conditional Y roundoff envelope and falsification checks](roundoff_envelope.png)", "",
         "This report turns the source-level Y action into an explicit operation-count model. For each real component of a 3-term complex 3×3 dot product, six real products and five add/subtract operations give a conservative `gamma_11` relative term plus eleven half-min-subnormal absolute terms. The SU(3) coefficients are bounded by `3/4`; stored link conversion error is included through the maximum per-site Frobenius distance from the exact rational link. Six stencil additions, coefficient products, `5I`, and division by 12 are propagated separately. The returned form is `||fl(Yx)-Yx||₂ <= alpha ||x||₂ + beta` for any input satisfying the finite-intermediate condition in `summary.json`.", "",
-        f"For the fixed `{LENGTH}^3` volume and one RHS, `alpha={envelope['alpha_per_input_norm']}` and `beta={envelope['beta_absolute']}`. The exact-source spectral argument is `Y=(6I+Σ_d[A_dT_d+T_d†A_d])/12` with unitary links and `0<=A_d<=3/4`; hence `spec(Y) subset [1/8,7/8]`, `spec(U=4Y(I-Y)) subset [7/16,1]`, and `||G||<=29/20`. The algebraic operator bounds give `||K||<=49/32`, `||P||<={propagated['norm_P_upper']}`, and `||G²PG²||<={propagated['norm_G2PG2_upper']}`.", "",
+        f"For the fixed `{LENGTH}^3` volume and one RHS, `alpha={envelope['alpha_per_input_norm']}` and `beta={envelope['beta_absolute']}`. The exact-source spectral argument is `Y=(6I+Σ_d[A_dT_d+T_d†A_d])/12` with unitary links and `0<=A_d<=3/4`; hence `spec(Y) subset [1/8,7/8]`, `spec(U=4Y(I-Y)) subset [7/16,1]`, and `||G||<=29/20`. The algebraic operator bounds give `||K||<={propagated['norm_K_upper']}`, `||P||<={propagated['norm_P_upper']}`, and `||G²PG²||<={propagated['norm_G2PG2_upper']}`.", "",
         f"The same affine Y-callback error was propagated through the frozen degree-4 Bernstein `Q4`, local `P`, and `G²PG²` exact maps, yielding callback-only `alpha={propagated['callback_only_alpha']}`, `beta={propagated['callback_only_beta']}`. This propagation isolates Y callback errors; the floating-point coefficient multiplies, Clenshaw axpys, P accumulation and G arithmetic are treated as exact. It therefore is not a total runtime error bound and is not compared directly with `r_star`.", "",
         "The left panel plots exact-Fraction observed residual upper bounds divided by the conditional Y envelope for random and phase-aligned RHS vectors across five power-of-two scales. The right panel separates the linear norm term from the absolute underflow allowance. These are falsification checks; passing all cases does not prove the conditional operation model.", "",
         f"Falsification denominator: `{len(rows)}/{sum(row['inside_conditional_bound'] for row in rows)}/{sum(not row['inside_conditional_bound'] for row in rows)}/0` planned/within-bound/failed/abstained; maximum observed/bound ratio `{max(float(row['observed_over_bound']) for row in rows):.6g}`. Full vectors, exponents, exact residual upper and conditional bound are in `checks.csv` and `summary.json`.", "",
-        "Text flow: `rational SU(3) source + dyadic coefficient range -> spectral [1/8,7/8] -> explicit gamma_11 complex dot bound -> link-storage perturbation + coefficient/stencil/5I/division propagation -> relative alpha and subnormal beta -> exact-map-only propagation through Q4/P/G²PG² -> random and worst-phase falsification -> runtime-contract ABSTAIN`.", "",
+        "Text flow: `rational SU(3) source + dyadic coefficient range -> spectral [1/8,7/8] -> explicit gamma_11 complex dot bound -> link-storage perturbation + coefficient/stencil/5I and two-rounding /12 allowance -> exact outward square-root brackets -> relative alpha and subnormal beta -> exact-map-only propagation through the executed Y(Yx) Q4/P/G²PG² path -> random and worst-phase falsification -> runtime-contract ABSTAIN`.", "",
+        "A one-component native NumPy control shows why the /12 term is budgeted at two real roundings: `complex128 / 12.` differs from direct exact rational division by about `1.1373 u` for one normal input. The two-rounding allowance is still a conditional model; it does not certify another NumPy dispatch, BLAS, GPU, or compiler path.", "",
         "The active NumPy/BLAS configuration is recorded but does not freeze a guaranteed dot reduction order, FMA policy, threading behavior, or deployed library. The CPU conditional envelope remains useful as a falsifiable model, while `runtime_uniform_receipt=false`, physical status stays `NOT_READY/UNCERTIFIED`, `physical_score=null`, and GPU/MPI plus risk-sensitivity certification remain open.", "",
     ]
     (output / "README.md").write_text("\n".join(readme), encoding="utf-8")

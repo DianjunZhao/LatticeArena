@@ -9,6 +9,8 @@ import pytest
 
 from tasks.optimize_gaussian.local_learned_smear_y_roundoff_bound import (
     OperatorError,
+    _sqrt_fraction_upper,
+    complex_division_control,
     propagate_y_callback_error,
     run,
     y_componentwise_envelope,
@@ -20,7 +22,24 @@ def test_conditional_y_envelope_has_explicit_relative_and_absolute_terms() -> No
     assert Decimal(envelope["alpha_per_input_norm"]) > 0
     assert Decimal(envelope["beta_absolute"]) > 0
     assert envelope["real_ops_per_dot_component_upper"] == 11
+    assert envelope["complex_division_real_rounding_multiple_upper"] == 2
+    assert envelope["complex_division_absolute_half_min_subnormal_multiple"] == 2
     assert "DBL_MAX/16" in envelope["input_dynamic_range_condition"]
+
+
+def test_sqrt_bound_is_outward_without_decimal_sqrt_rounding_assumption() -> None:
+    for value in (Fraction(6), Fraction(384), Fraction(2, 3), Fraction(10**30 + 1, 7)):
+        upper = Fraction(_sqrt_fraction_upper(value))
+        assert upper * upper >= value
+        if value:
+            assert (upper * upper - value) / value < Fraction(1, 2**240)
+
+
+def test_native_complex_division_control_exposes_single_rounding_miss() -> None:
+    control = complex_division_control()
+    assert control["exceeds_one_u"] is True
+    assert control["within_two_u"] is True
+    assert control["observed_hex"] != control["direct_exact_division_round_hex"]
 
 
 def test_callback_bound_propagates_through_frozen_degree_four_map() -> None:
@@ -40,6 +59,7 @@ def test_roundoff_envelope_report_carries_exact_residuals_and_hashes(tmp_path) -
     summary = run(output, exponents=(-500, 0, 500), random_seeds=(20261203,))
     saved = json.loads((output / "summary.json").read_text(encoding="utf-8"))
     assert saved["runtime_uniform_receipt"] is False
+    assert saved["native_complex_division_control"]["exceeds_one_u"] is True
     assert saved["physical_score"] is None
     assert saved["falsification"]["planned"] == 9
     assert saved["falsification"]["failed"] == 0
