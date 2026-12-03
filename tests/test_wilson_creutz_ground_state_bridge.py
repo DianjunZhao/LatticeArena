@@ -31,6 +31,7 @@ def test_all_four_cell_endpoint_residuals_fit_log_envelope() -> None:
     )
 
     observed_biases = []
+    signed_interval = result["signed_force_bias_interval"]
     for signs in itertools.product((-1.0, 1.0), repeat=4):
         residual = dict(zip(result["corner_order"],
                             (sign * eps for sign, eps in zip(signs, epsilons))))
@@ -48,7 +49,18 @@ def test_all_four_cell_endpoint_residuals_fit_log_envelope() -> None:
         bias = _creutz(loops, r, t) - truth
         observed_biases.append(abs(bias))
         assert abs(bias) <= result["absolute_force_bias_bound"] + 2e-14
+        assert signed_interval[0] - 2e-14 <= bias <= signed_interval[1] + 2e-14
     assert max(observed_biases) <= result["absolute_force_bias_bound"] + 2e-14
+    assert (result["signed_force_absolute_bias_bound"]
+            <= result["symmetric_force_bias_bound_outward"])
+    zero = creutz_ground_state_log_residual_bound([0.0] * 4)
+    assert zero["signed_force_bias_interval"] == [0.0, 0.0]
+    assert zero["symmetric_force_bias_bound_outward"] == 0.0
+    assert result["signed_relative_force_absolute_bias_bound"] == pytest.approx(
+        result["signed_force_absolute_bias_bound"] / 0.20,
+    )
+    assert (result["signed_relative_force_absolute_bias_bound"]
+            <= result["symmetric_relative_force_bias_bound_outward"])
 
 
 @pytest.mark.parametrize("bad", [-1e-6, 1.0, math.inf, math.nan, True])
@@ -61,7 +73,11 @@ def test_near_unit_error_remains_finite_but_nonpositive_reference_is_rejected() 
     near_one = math.nextafter(1.0, 0.0)
     result = creutz_ground_state_log_residual_bound([near_one, 0.0, 0.0, 0.0])
     assert math.isfinite(result["absolute_force_bias_bound"])
-    assert result["absolute_force_bias_bound"] == -math.log1p(-near_one)
+    assert result["absolute_force_bias_bound"] >= -math.log1p(-near_one)
+    assert result["absolute_force_bias_bound"] - -math.log1p(-near_one) < 1e-12
+    assert len(result["signed_force_bias_interval"]) == 2
+    assert (result["signed_force_absolute_bias_bound"]
+            <= result["symmetric_force_bias_bound_outward"])
     with pytest.raises(ValueError, match="reference_force_lower"):
         creutz_ground_state_log_residual_bound([0.01] * 4, reference_force_lower=0.0)
     with pytest.raises(ValueError, match="four signed-log cells"):

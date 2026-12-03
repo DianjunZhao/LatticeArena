@@ -2623,3 +2623,20 @@ W(R,T)=A_R e^{-E_0(R)T}\,[1+r_{R,T}],\qquad 1+r_{R,T}>0 ,
 测试枚举 signed stencil 四个 ε 的 16 个端点组合，逐一构造正的 W=A exp(−E0 T)(1+r)，核对 Creutz−[E0(R+1)−E0(R)] 落在总界内；另检查 ε=nextafter(1,0) 仍有有限上界。定向回归 **7 passed**；py_compile 和 git diff --check 通过。这个测试验证公式/helper 的条件数学接线，不证明任何真实 q/h/x 界、同时覆盖、正谱或生产 source convention；物理门与封存状态不变。
 
 Wilson 当前 CPU 回归复核：`python -m pytest -q tests/test_wilson*.py --tb=short`，**566 passed in 74.41 s**（包含新增 Creutz log-residual helper 的 7 项定向回归）。全部是软件/合成测试；有限-T Creutz 与基态静态力的生产 source、污染覆盖和 error-budget gates 仍未关闭。
+
+### 2026-12-03 C finite-T Creutz 的带符号 log-residual 外界
+
+在现有 `creutz_ground_state_log_residual_bound` 上补上其 property-test TODO：若四格相对污染满足 `|r_i|<=epsilon_i<1`，则 `delta_i=log(1+r_i)` 的自然区间是
+\[
+\delta_i\in[\log(1-\epsilon_i),\log(1+\epsilon_i)],
+\quad b_C=\delta_1-\delta_2-\delta_3+\delta_4.
+\]
+因而可直接外包带符号有限-T Creutz bias，而不必先把每格都放宽成对称 `|delta_i|<=-log(1-epsilon_i)` 再做三角求和。helper 使用 `mpmath.iv`，把输入 binary64 epsilon 按精确 dyadic 比值读入；四个 log 区间按 `(+,-,-,+)` 组合，最后对 binary64 端点用 `nextafter` 向外。返回 `signed_force_bias_interval` 和其最大绝对端点；旧的 `absolute_force_bias_bound` 仍给出 outward symmetric fallback，便于和旧 gate比较。若有独立正的 reference-force LCB，也同时给带符号区间及绝对界的相对误差外包络。精确全零 epsilon 被单独保留为 `[0,0]`，不制造人为 subnormal 误差。
+
+对四格 `epsilon=[.02,.05,.03,.01]`，同一输入下 symmetric fallback 为 `0.1120055450`，带符号外界为 `[-0.1086020096,0.1115054600]`，最大绝对 bias 收紧到 `0.1115054600`；除以 `F_ref>=0.2` 后分别为 `0.5600277252` 与 `0.5575273001`。较大的压力例 `epsilon=[.4,.2,.15,.05]` 中对称上界 `0.9477813990`、带符号区间 `[-0.8842024173,0.7709248816]`，最大绝对界 `0.8842024173`。这是利用对数正负方向不对称的确定性收紧，不使用 residual 相关性、统计相消或独立性；对任意 joint residual 子集仍然有效，因为该区间外包整个四维 marginal box。
+
+文字流：`四格同时相对误差上界 epsilon -> exact-dyadic mpmath.iv 计算 log(1-epsilon)/log(1+epsilon) -> signed stencil (+,-,-,+) 的 outward interval -> 与对称三角 fallback 比较 -> 除以独立正 reference-force 下界 -> 条件误差预算；无同时 coverage/source receipt 时依然 ABSTAIN`。原四格 16 个 epsilon 端点组合继续逐一验证 Creutz-ground-state 差落在区间内，near-one / invalid / zero cases 仍 fail/retain correctly；定向测试 **7 passed**，`py_compile` 和 `git diff --check` 通过。
+
+**下一步与限制：**这一确定性区间只把已给定的四个同时 epsilon 外包得更紧；不会从当前 C MBB 或 development split 估计 epsilon，也不证明其 alpha/Markov coverage。若未来 producer receipt 直接给出 `delta` 的 joint affine/ellipsoid constraints，可在同一 signed stencil 上对该可行域做 outward linear optimization，再与当前 box 区间求交；需用 exact-rational/verified LP 边界和 coverage ledger 绑定。没有 joint receipt 时继续使用全 marginal box，不依据经验 covariance 主张抵消。C 仍以冻结的有限-T Creutz 主估计量为准，F 仍单独报告基态静态力；二者 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
+
+实现该扩展后的完整 Wilson CPU 回归 `python -m pytest -q tests/test_wilson_*.py --tb=short`：**566 passed in 85.78 s**；新增的带符号 Creutz helper 7 项定向测试通过。它验证的是输入 epsilon 条件下的区间运算，不包含任何生产 loops、独立污染界、simultaneous coverage 或 F 谱/热污染证据。

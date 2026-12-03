@@ -2290,3 +2290,24 @@ U_d(x)=\mathrm{diag}(i,-i,1)\,R_{12}(s)\,R_{23}(-s)\,R_{13}(s)
 
 
 最终版本的完整 Optimize 回归：`python -m pytest -q tests/test_optimize*.py --tb=short`，**484 passed in 176.65 s**（包含稠密复数 SU(3) Y primitive-DAG 测试）。此前 483 项是在添加 dense-color fixture 回归前的结果，现以 484 为当前计数。仍仅为 CPU/software 回归，不改变 D04/D06/D11 的生产证据门。
+
+### 2026-12-03 D11 canonical Y 的条件型 componentwise roundoff envelope
+
+沿“先理论 closure、再扩 fixture”的要求，新增 [`local_learned_smear_y_roundoff_bound.py`](local_learned_smear_y_roundoff_bound.py)、[定向测试](../../tests/test_optimize_local_learned_smear_y_roundoff_bound.py) 和[图文报告 v2](local_learned_smear_y_roundoff_bound_20261203_v2/README.md)。对象是已有 source-bound `apply_kernel` / `_matrix_free_y` callback 的 binary64 算术顺序；非零系数上界冻结为 `3/4`，link fixture 是前节同一空间变化的 exact-rational SU(3) family，维度 `4³×3`。对每个输出实分量的三项复点积计 6 个实乘和 5 个加/减，使用 `gamma_11=11u/(1−11u)`，其中 `u=2^-53`；复点积同时加上 11 次舍入的半最小次正规数误差，并将 `sqrt(6)`、整体 `sqrt(6V n_rhs)` 因子显式写入 L2 包络。所有常数和链接转换半径以 Fraction/Decimal 向上取界；精确有理链接转存储 complex128 的每站 Frobenius 半径也计入，不把 link serialization 差误认成 matmul rounding。
+
+对 exact source，令 `T_d` 是带 unitary link 的周期平移，`A_d` 为 `0<=a_d(x)<=3/4` 的乘法算子；则
+\[
+Y=\frac{6I+\sum_{d=1}^3(A_dT_d+T_d^\dagger A_d)}{12},\qquad
+\mathrm{spec}(Y)\subset[1/8,7/8].
+\]
+因此 `U=4Y(I−Y)` 的谱落在 `[7/16,1]`，degree-4 Bernstein `Q4` 是收缩；对 `0<=D_i<=I` 的非对易局部 controls，`||K||<=49/32`、`||P||<=6305/2048`、`||G||<=29/20`、`||G²||<=841/400`、`||G²PG²||<=891881341/65536000`。从 `Y` affine residual `alpha||x||+beta` 沿 `Q4` Clenshaw 递推、`P` 四支与外层 `G²` 作 exact-map composition，得到**仅 Y callback 来源**的完整夹层贡献 `alpha=5.3289616775381e−13`、`beta=5.8154912981734e−319`（每单位输入 norm及绝对项）。这个传播把 callback 输入范数经过 map 逐步放大，并没有把不同阶段残差的 scalar norm 当成向量相消/同向的替代证明。
+
+同一 callback 在 25 个 case 上作精确 dyadic input/output、rational target residual 的范数对照：3 个随机 RHS seed × 5 个 `2^k` 动态范围 `k={−500,−200,0,200,500}`，另加两组 checkerboard/复相位向量。25/25 未超过条件包络，最大 `observed residual / envelope = 0.041846`。`4³`、单 RHS 下 Y 回调包络 `alpha=1.63220867695046e−15`、`beta=3.04569197490337e−322`。图左展示 exact residual / bound 对输入尺度和相位；图右展示相对项与绝对 underflow 项的尺度分离。
+
+![条件 Y callback roundoff envelope 与随机/相位反例筛查](local_learned_smear_y_roundoff_bound_20261203_v2/roundoff_envelope.png)
+
+文字流：`exact SU(3) rational source + a<=3/4 -> Y 谱界 [1/8,7/8] -> 三色 3-term complex dot 的 gamma_11 -> link storage conversion + real multiply + 六个有序 add -> 5I 与 /12 -> alpha||x|| + beta underflow term -> exact Y/G/P/G² operator caps 下传播 callback-only residual -> 随机/相位/跨幅值精确残差反例筛查 -> BLAS contract 未冻结则 ABSTAIN`。测试 **3 passed**，`py_compile`、图像目视和 `SHA256SUMS` 均通过，25 个样本分母 `25/25/0/0`（planned/within-bound/failed/abstained）。
+
+**边界必须保留：**这是以“每个实 dot 分量最多 11 个正确舍入 primitive”的 3-term complex BLAS contract 为条件的解析模型；本机 `numpy.show_config()` 只记录了实际 backend，不保证生产 dispatch 的 reduction tree、FMA、threading 或 GPU 实现。因此 `runtime_uniform_receipt=false`。外层 Clenshaw 系数转换/axpy、`D_i` 乘法、P branches accumulation 和 G arithmetic 的运行时舍入仍未加入，callback-only bound 不是完整 `G²PG²` runtime certificate。25 点通过只能尝试证伪，不能证明任意 RHS。下一步先锁定 producer/runtime 的 BLAS 或设备操作合同；若不能锁定，保持 ABSTAIN。若合同可锁定，再把剩余外层 primitives 也写成 outward vector/operator receipts，并先用实际 loss/normalization 的 sensitivity 把 operator residual 传播到 bounded block-risk 单位后，才允许与已冻结 `r_star=10/9` 比较。不得由此改 degree-4 Chebyshev strong baseline、SLSQP comparator、estimand、sealed-data 门或 `NOT_READY/UNCERTIFIED`；`physical_score=null`。
+
+新增本节后完整 Optimize CPU 回归为 `python -m pytest -q tests/test_optimize*.py --tb=short`，**487 passed in 175.46 s**；包含 484 项既有回归与本报告 3 项定向 envelope/传播/manifest 检查。此结果仍不执行 GPU/MPI，也不触发 D06/D11 生产门。
