@@ -1,0 +1,826 @@
+{
+  "accounting": {
+    "byte_match_kernel": true,
+    "byte_match_matrix_free_y": true,
+    "coefficient_multiply_nodes": 6,
+    "direction_count": 3,
+    "exact_target_residual_closure_remainder_squared": "0/1",
+    "expected_internal_nodes": 28,
+    "field_shift_nodes": 6,
+    "link_matmul_nodes": 6,
+    "observed_internal_nodes_including_input": 28,
+    "ordered_accumulation_nodes": 6,
+    "primitive_group_vector_sum_matches_full_residual": true
+  },
+  "classification": "SINGLE_RHS_CPU_SPATIALLY_VARYING_RATIONAL_SU3_POINTWISE_EXACT_DYADIC_LEDGER",
+  "direction_rows": [
+    {
+      "backward_coefficient_sha256": "ffae6fba8b13f2e3a25f44287d339b8463c85df4c66f8e5b48f091a3bc11ba0b",
+      "backward_dagger_shift_link_sha256": "91cc4e3d29a9d8058c268be1f1dac0f39a29f82c6d7f1ec6b35d5617b87a1f8c",
+      "direction": 0,
+      "forward_coefficient_sha256": "ffae6fba8b13f2e3a25f44287d339b8463c85df4c66f8e5b48f091a3bc11ba0b",
+      "forward_link_sha256": "5beb67d9e18cb1ed8f988d8ac41da3e99a0fbdb56394aaf6d597a08a06527d32",
+      "out_after_direction_sha256": "538946256851e6ad40432bf45cf1cb5d3c5283e1811a52096f9e86a4025ec8ec"
+    },
+    {
+      "backward_coefficient_sha256": "f3db73d4ef5871e587c48be26dcf6c0ed5ff7218fd9fe047af4b3c645978b626",
+      "backward_dagger_shift_link_sha256": "91cc4e3d29a9d8058c268be1f1dac0f39a29f82c6d7f1ec6b35d5617b87a1f8c",
+      "direction": 1,
+      "forward_coefficient_sha256": "e88e3f8f4bee5d8c4b962ea0d015622d06ed88542202f87748d26d48a60df2d7",
+      "forward_link_sha256": "2f446eaaaedcdd6f111a6dbc8305eee1223368b3faaaa259eaa0c49988817c6c",
+      "out_after_direction_sha256": "237325d3910926e090cb7f1c671d52b16d8ad17a89bf3659311ffaffcc7a7a09"
+    },
+    {
+      "backward_coefficient_sha256": "906da2cc6e9f6077a8bc1fea550a61bc02e412596357b76126e07f14fd348e36",
+      "backward_dagger_shift_link_sha256": "91cc4e3d29a9d8058c268be1f1dac0f39a29f82c6d7f1ec6b35d5617b87a1f8c",
+      "direction": 2,
+      "forward_coefficient_sha256": "45bb5f44018b03a41edf3607d74c6a3639facb5b81362ca75fb320d23b760a1f",
+      "forward_link_sha256": "5beb67d9e18cb1ed8f988d8ac41da3e99a0fbdb56394aaf6d597a08a06527d32",
+      "out_after_direction_sha256": "8b368bf5723dd34ef75c1835b576bf63876ce15b1a5f134e151a1ca8a9ec321c"
+    }
+  ],
+  "fixture": {
+    "Y_operator_sha256": "79d11906945180e21a06d7fb919f84a3b159c080c3f933084fe34f951f9cf282",
+    "coefficients": "nonconstant exact rational field with values 1/4, 1/2, 3/4",
+    "coefficients_sha256": "79824177bad22eedbc4c7b2a5bf10c3c1297361b5979a1ef577bf1330f6732d6",
+    "dtype": "complex128",
+    "input_sha256": "ec976e9caf3cbfa2b7036449df96f76b141360812af0ef2ba5151adad8495344",
+    "links": "site-varying dense complex SU(3): diag(i,-i,1) times three rational embedded SU(2) rotations across all color planes",
+    "links_sha256": "ff0a1e0b31574e2924d778b2fa54ef41529031a1ddf7327f3de1563aca95898d",
+    "ncolor": 3,
+    "rhs_contract": {
+      "normalization": "binary64 Euclidean norm to one",
+      "seed": 20261203
+    },
+    "shape_zyx": [
+      4,
+      4,
+      4
+    ]
+  },
+  "limitations": [
+    "one CPU normal RHS on a real embedded SU(2) subgroup fixture in SU(3); no generic complex SU(3) ensemble or trained coefficient proof",
+    "observed binary64 values converted after execution to exact dyadic fractions; this is pointwise accounting, not outward rounding",
+    "no GPU/MPI, runtime residual cap, uniform operator norm, underflow-domain contract, or risk-unit propagation"
+  ],
+  "negative_controls": {
+    "all_rejected": true,
+    "missing_backward_conjugation": "DETECTED",
+    "missing_final_division": "ABSTAIN_TRACE_NODE_COUNT",
+    "mutated_operator_hash": "ABSTAIN_OPERATOR_HASH",
+    "swapped_trace_rows": "ABSTAIN_TRACE_ORDER"
+  },
+  "physical_score": null,
+  "planned_valid_failed_abstained": {
+    "production_y_receipt": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    },
+    "synthetic_named_rhs": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 2,
+      "valid": 2
+    }
+  },
+  "primitive_groups": [
+    {
+      "group": "field shift",
+      "propagated_residual_norm_squared_exact": "0/1",
+      "propagated_residual_norm_upper": "0/1",
+      "source_node_count": 6,
+      "vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d"
+    },
+    {
+      "group": "spatially varying SU(3) link matmul",
+      "propagated_residual_norm_squared_exact": "128301049129/1531270651144223085585185733442956951552000000",
+      "propagated_residual_norm_upper": "9153540858771/1000000000000000000000000000000",
+      "source_node_count": 6,
+      "vector_sha256": "c9dee2c2994142b3adb851995801c036f50c72d79abd2dea4fc96cd70ce5eeca"
+    },
+    {
+      "group": "coefficient multiply",
+      "propagated_residual_norm_squared_exact": "126677/5444517870735015415413993718908291383296",
+      "propagated_residual_norm_upper": "4823576504381/1000000000000000000000000000000",
+      "source_node_count": 6,
+      "vector_sha256": "a2a0b2124ed94384bc35ff6304ba80667d13ba46d54163233f56a89b50ca1035"
+    },
+    {
+      "group": "ordered stencil accumulation",
+      "propagated_residual_norm_squared_exact": "11814859/49000660836615138738725943470174622449664",
+      "propagated_residual_norm_upper": "15527920647099/1000000000000000000000000000000",
+      "source_node_count": 6,
+      "vector_sha256": "8a6042f2b498fea4c09159cc2421ea48e37505142aac7bc636d389ce49e60523"
+    },
+    {
+      "group": "multiply by 5I",
+      "propagated_residual_norm_squared_exact": "1237129/3062541302288446171170371466885913903104",
+      "propagated_residual_norm_upper": "20098632835887/1000000000000000000000000000000",
+      "source_node_count": 1,
+      "vector_sha256": "40a79272898ea0c6fbc804ce1a8d2cf5b329fba979edc1e2e4a67361923c5586"
+    },
+    {
+      "group": "add 5I",
+      "propagated_residual_norm_squared_exact": "549715/765635325572111542792592866721478475776",
+      "propagated_residual_norm_upper": "13397624966371/500000000000000000000000000000",
+      "source_node_count": 1,
+      "vector_sha256": "93f66b874f348f0a76cca82c53ebdad4dc69ca48494657f28c0ad91d64eb6fb6"
+    },
+    {
+      "group": "divide by 12",
+      "propagated_residual_norm_squared_exact": "201823/170141183460469231731687303715884105728",
+      "propagated_residual_norm_upper": "34441384725793/1000000000000000000000000000000",
+      "source_node_count": 1,
+      "vector_sha256": "aad0aaaf32b8edbf0e42b1dfb52738c5903ba4a1647cf2d8038f4489eebc7ca4"
+    }
+  ],
+  "production_status": "NOT_READY/UNCERTIFIED",
+  "residual_norm_squared_exact": "3737426880629/1531270651144223085585185733442956951552000000",
+  "residual_norm_upper": "49403802062363/1000000000000000000000000000000",
+  "rhs_crosscheck": {
+    "byte_match_kernel": true,
+    "byte_match_matrix_free_y": true,
+    "exact_target_residual_closure_remainder_squared": "0/1",
+    "grouped_vectors_close": true,
+    "input_sha256": "c5b3f5706ecef581097a075ef9c1b19fff8e21e8324270cfb0501506973f2d8e",
+    "negative_controls": {
+      "all_rejected": true,
+      "missing_backward_conjugation": "DETECTED",
+      "missing_final_division": "ABSTAIN_TRACE_NODE_COUNT",
+      "mutated_operator_hash": "ABSTAIN_OPERATOR_HASH",
+      "swapped_trace_rows": "ABSTAIN_TRACE_ORDER"
+    },
+    "residual_norm_upper": "13247335809693/250000000000000000000000000000",
+    "seed": 20261204
+  },
+  "schema": "d11-rational-su3-y-stencil-pointwise-primitive-dag-v1",
+  "source_sha256": {
+    "tasks/optimize_gaussian/features.py": "2c2f7d37fedbd101ed67377545f737580c88c61be84a7498cc8cfa464af33cf0",
+    "tasks/optimize_gaussian/kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
+    "tasks/optimize_gaussian/local_learned_smear_full_primitive_dag.py": "c7c0ec02e8f9e8bc25ed7eaa1dad6f36cd1010f12ee5fabdf10aafc01c37ee02",
+    "tasks/optimize_gaussian/local_learned_smear_macro_error_ledger.py": "84f897754ac5c053fdcede1cea008b897733695f7fdca35713ad13406f6ef81e",
+    "tasks/optimize_gaussian/local_learned_smear_primitive_dag.py": "6597a9c44e68e20bd89d20be601d7e157ecda048ea46d1f1b0aa3e7171c722dc",
+    "tasks/optimize_gaussian/local_learned_smear_same_y_full_diagnostic.py": "205e65ed9bb2747487e1dc928ea5e1edbceea7ddf8c206cce57e2d05dcce570b",
+    "tasks/optimize_gaussian/local_learned_smear_subnormal_domain_diagnostic.py": "a991cc72efbce2af35194339ae57f2c6fb4f37cda9b21eb5bc4f7c4c0dd3c088",
+    "tasks/optimize_gaussian/local_learned_smear_y_stencil_primitive_dag.py": "ea994fa8aa44dadc7b12b95e0e3ded8abcfc60de8faea57615338b1eadba7d8a",
+    "tests/test_optimize_local_learned_smear_y_stencil_primitive_dag.py": "8c31e44f89135cbd1579c42f6c3d3c020e15ce4eaefeeb9b388283e9bf8a9f9c"
+  },
+  "text_flow": "named normal RHS initializes K with I -> six periodic shifts -> spatially varying forward/backward SU(3) matmuls -> nonconstant rational a/b coefficient products -> source-order direction sums -> multiply/add 5I -> divide by 12 -> exact rational Y target -> propagate local dyadic residual vectors -> grouped vectors close exactly",
+  "trace_records": [
+    {
+      "input_sha256": "ec976e9caf3cbfa2b7036449df96f76b141360812af0ef2ba5151adad8495344",
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "normal_complex_named_rhs",
+      "node_id": "n0000",
+      "operator": {
+        "dtype": "complex128",
+        "kind": "named_input",
+        "layout": "flattened site-major then color; one RHS",
+        "name": "normal_complex_named_rhs",
+        "shape": [
+          192,
+          1
+        ]
+      },
+      "operator_sha256": "dd8a0ebeea503bfd54d54c91ba81c8f2bc6d94785b9728786549e4d7059f5b51",
+      "output_sha256": "6a3487cfe49596e87fc5a803e38b9d570dce684310d9c84599bebc02cb8b4dc6",
+      "parent_output_sha256": [],
+      "parents": [],
+      "step": 0
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction0.field_shift.forward",
+      "node_id": "n0001",
+      "operator": {
+        "direction": 0,
+        "displacement": 1,
+        "kind": "periodic_field_shift",
+        "layout_zyx": [
+          4,
+          4,
+          4
+        ],
+        "operator_sha256": "71a3aa84ea92d7a4c3fd2af2b30febac00b6c7ee6435e9b206f24b4dba52e12a"
+      },
+      "operator_sha256": "d8f16bb83e5f644a9c5e2d52804005eafadc5d79b0bd95be2544afa3e63b121a",
+      "output_sha256": "02df59c6f56e232a12e54b2847507615cd768d2267869e5713e1dbd70a6fc1a6",
+      "parent_output_sha256": [
+        "6a3487cfe49596e87fc5a803e38b9d570dce684310d9c84599bebc02cb8b4dc6"
+      ],
+      "parents": [
+        "n0000"
+      ],
+      "step": 1
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "154931/21267647932558653966460912964485513216",
+      "local_residual_vector_sha256": "58c7f8b176e1b7b73ecce84aeabcf043c1b9ae6206e043f3e3de7d742c330fc2",
+      "name": "Y.direction0.link_matmul.forward",
+      "node_id": "n0002",
+      "operator": {
+        "direction": 0,
+        "kind": "rational_su3_link_matmul",
+        "links_sha256": "ff0a1e0b31574e2924d778b2fa54ef41529031a1ddf7327f3de1563aca95898d",
+        "links_slice_sha256": "5beb67d9e18cb1ed8f988d8ac41da3e99a0fbdb56394aaf6d597a08a06527d32",
+        "operator_sha256": "df87b3a6ba71c0a2de52734a7d02b177a96f21765b5de0635a7cf8fedee56f34"
+      },
+      "operator_sha256": "5db8d5da8750107176fc05600717f43d624c2f12a208f9553c02bffdd6829666",
+      "output_sha256": "47ff643add55c650c91717ed899fc637da888e8ba82dea60e8fcc9d2112756a4",
+      "parent_output_sha256": [
+        "02df59c6f56e232a12e54b2847507615cd768d2267869e5713e1dbd70a6fc1a6"
+      ],
+      "parents": [
+        "n0001"
+      ],
+      "step": 2
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "1273/2658455991569831745807614120560689152",
+      "local_residual_vector_sha256": "fe49c928af6695c796218a72bbda18fd0e9667b7193359644f2fe6cb57140dda",
+      "name": "Y.direction0.coefficient_multiply.forward_a",
+      "node_id": "n0003",
+      "operator": {
+        "coefficient_sha256": "ffae6fba8b13f2e3a25f44287d339b8463c85df4c66f8e5b48f091a3bc11ba0b",
+        "direction": 0,
+        "kind": "nonconstant_rational_coefficient_map",
+        "operator_sha256": "98705858724d7960ca3b1fd40390ef15009f68b50ca55714d1a3701999e7bd47"
+      },
+      "operator_sha256": "98a5c572ab0954e694161aafb5f647b0f2e8d94527f5594dca69c6da3b261f3c",
+      "output_sha256": "6e486a336722e42f46195709b3f4018b0494b18cce3f6a7abae4d40bb367624f",
+      "parent_output_sha256": [
+        "47ff643add55c650c91717ed899fc637da888e8ba82dea60e8fcc9d2112756a4"
+      ],
+      "parents": [
+        "n0002"
+      ],
+      "step": 3
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction0.field_shift.backward",
+      "node_id": "n0004",
+      "operator": {
+        "direction": 0,
+        "displacement": -1,
+        "kind": "periodic_field_shift",
+        "layout_zyx": [
+          4,
+          4,
+          4
+        ],
+        "operator_sha256": "472f5663c656388995621594223d2afb8c25b4b0a9c813e98ecd3e4a81ba5ea4"
+      },
+      "operator_sha256": "2c86a7827a3428f927ec5d2e08fe3c809869f1ab8f0238cab7d180f6e657e340",
+      "output_sha256": "4c96e94cdcf2369c660792a76ed5b4f2333db59173ee7fdac7489e7d1f2f70e0",
+      "parent_output_sha256": [
+        "6a3487cfe49596e87fc5a803e38b9d570dce684310d9c84599bebc02cb8b4dc6"
+      ],
+      "parents": [
+        "n0000"
+      ],
+      "step": 4
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "18036287/2658455991569831745807614120560689152000",
+      "local_residual_vector_sha256": "9dea5f68d3b2dfa64575a8b2b6d4236a0777d77304e95a5841567f30f1df32ee",
+      "name": "Y.direction0.link_matmul.backward_dagger_shift",
+      "node_id": "n0005",
+      "operator": {
+        "backward_links_sha256": "91cc4e3d29a9d8058c268be1f1dac0f39a29f82c6d7f1ec6b35d5617b87a1f8c",
+        "direction": 0,
+        "kind": "rational_su3_backward_dagger_matmul",
+        "links_sha256": "ff0a1e0b31574e2924d778b2fa54ef41529031a1ddf7327f3de1563aca95898d",
+        "operator_sha256": "aa5fd69d2e11e375cdfd92ee6347616d482beef5f2401d3b75a3a7dce9b286e6"
+      },
+      "operator_sha256": "7a5efd53f7a607a9806d7854d01d090de49aaea4420e3e6cf442c6f4b42bf50a",
+      "output_sha256": "c1379bbc2dc83ae0b0201bebda9119732071e5c3f25304efedd2fb5859c03a57",
+      "parent_output_sha256": [
+        "4c96e94cdcf2369c660792a76ed5b4f2333db59173ee7fdac7489e7d1f2f70e0"
+      ],
+      "parents": [
+        "n0004"
+      ],
+      "step": 5
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "5391/10633823966279326983230456482242756608",
+      "local_residual_vector_sha256": "4ed7dd6b79140a682537bda8ca9a8731c6fc9f1e60f8e3fe6f4b63f01eb2c267",
+      "name": "Y.direction0.coefficient_multiply.backward_b",
+      "node_id": "n0006",
+      "operator": {
+        "coefficient_sha256": "ffae6fba8b13f2e3a25f44287d339b8463c85df4c66f8e5b48f091a3bc11ba0b",
+        "direction": 0,
+        "kind": "nonconstant_rational_coefficient_map",
+        "operator_sha256": "98705858724d7960ca3b1fd40390ef15009f68b50ca55714d1a3701999e7bd47",
+        "source_coefficients_sha256": "79824177bad22eedbc4c7b2a5bf10c3c1297361b5979a1ef577bf1330f6732d6"
+      },
+      "operator_sha256": "4488bb0af0299087f045ac6f41e1a8a72fa7b09f6e85c05038f0fe1b883453a8",
+      "output_sha256": "97bdb31215001fee5a0558f1005fec11e03ac6d04f0d5706bf7e53a916340393",
+      "parent_output_sha256": [
+        "c1379bbc2dc83ae0b0201bebda9119732071e5c3f25304efedd2fb5859c03a57"
+      ],
+      "parents": [
+        "n0005"
+      ],
+      "step": 6
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "666701/170141183460469231731687303715884105728",
+      "local_residual_vector_sha256": "30582e5c0137a9c2d49553ad7ef5d4b144eb0da90702016ab426f985a5449942",
+      "name": "Y.direction0.accumulate.forward",
+      "node_id": "n0007",
+      "operator": {
+        "kind": "add",
+        "right_sign_exact": "1"
+      },
+      "operator_sha256": "f4e6b7160d5039f9ec69fe54ce49a32554593c40b9d3b1d8600724ecafbe30df",
+      "output_sha256": "42f6e5bee95aff62017f88fe201d6b1b6ee7d6f9f3df268914e89b12a7484498",
+      "parent_output_sha256": [
+        "6a3487cfe49596e87fc5a803e38b9d570dce684310d9c84599bebc02cb8b4dc6",
+        "6e486a336722e42f46195709b3f4018b0494b18cce3f6a7abae4d40bb367624f"
+      ],
+      "parents": [
+        "n0000",
+        "n0003"
+      ],
+      "step": 7
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "103949/21267647932558653966460912964485513216",
+      "local_residual_vector_sha256": "4a319d778cf028c00cd5f0a5e6fb8819a996ed3f0b898a8750336d9127c43ac7",
+      "name": "Y.direction0.accumulate.backward",
+      "node_id": "n0008",
+      "operator": {
+        "kind": "add",
+        "right_sign_exact": "1"
+      },
+      "operator_sha256": "f4e6b7160d5039f9ec69fe54ce49a32554593c40b9d3b1d8600724ecafbe30df",
+      "output_sha256": "538946256851e6ad40432bf45cf1cb5d3c5283e1811a52096f9e86a4025ec8ec",
+      "parent_output_sha256": [
+        "42f6e5bee95aff62017f88fe201d6b1b6ee7d6f9f3df268914e89b12a7484498",
+        "97bdb31215001fee5a0558f1005fec11e03ac6d04f0d5706bf7e53a916340393"
+      ],
+      "parents": [
+        "n0007",
+        "n0006"
+      ],
+      "step": 8
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction1.field_shift.forward",
+      "node_id": "n0009",
+      "operator": {
+        "direction": 1,
+        "displacement": 1,
+        "kind": "periodic_field_shift",
+        "layout_zyx": [
+          4,
+          4,
+          4
+        ],
+        "operator_sha256": "bacb7128c51d93d509ba7f1e92670822eff854220c8503e22cb15645e5ba57e6"
+      },
+      "operator_sha256": "9e0168d9bdf344852736cd50b9a8e72cef240eadda5a5e73890e4f51eb24d851",
+      "output_sha256": "2387dae6290d55a1576bf08d6d0be16f95db5e8e7cd6d1ea636b5b33f23b11ef",
+      "parent_output_sha256": [
+        "6a3487cfe49596e87fc5a803e38b9d570dce684310d9c84599bebc02cb8b4dc6"
+      ],
+      "parents": [
+        "n0000"
+      ],
+      "step": 9
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "154931/21267647932558653966460912964485513216",
+      "local_residual_vector_sha256": "9f72605274f9d5ef52aa56fb629a47b2d31d2da461a9c51cb758c54ca7796a1a",
+      "name": "Y.direction1.link_matmul.forward",
+      "node_id": "n0010",
+      "operator": {
+        "direction": 1,
+        "kind": "rational_su3_link_matmul",
+        "links_sha256": "ff0a1e0b31574e2924d778b2fa54ef41529031a1ddf7327f3de1563aca95898d",
+        "links_slice_sha256": "2f446eaaaedcdd6f111a6dbc8305eee1223368b3faaaa259eaa0c49988817c6c",
+        "operator_sha256": "e7210934891addebadc3d7827c8a22fa5675730014c8cdb3c1539816321e03ba"
+      },
+      "operator_sha256": "c176dbce6b83e5e496ee135728bbcd09864ad342030c3d792c6376b85e6f26de",
+      "output_sha256": "bd341903ce56352b880a78466e688c65cb951fa91fb415aceeb01494c2ada8ff",
+      "parent_output_sha256": [
+        "2387dae6290d55a1576bf08d6d0be16f95db5e8e7cd6d1ea636b5b33f23b11ef"
+      ],
+      "parents": [
+        "n0009"
+      ],
+      "step": 10
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "130757/340282366920938463463374607431768211456",
+      "local_residual_vector_sha256": "d3c9cc7a4fda0f4883a5cd86e120ad0e8ffed89f66e833a1795a288abd74bb04",
+      "name": "Y.direction1.coefficient_multiply.forward_a",
+      "node_id": "n0011",
+      "operator": {
+        "coefficient_sha256": "e88e3f8f4bee5d8c4b962ea0d015622d06ed88542202f87748d26d48a60df2d7",
+        "direction": 1,
+        "kind": "nonconstant_rational_coefficient_map",
+        "operator_sha256": "aa08d675b8e252524610871fec611b70e27fa6a38f6e76967a709726aa7e81a7"
+      },
+      "operator_sha256": "6b4e9dfcf659fc3160706a8bdb0333b2ee403d3f5d95f58a539aa44ee07aaf5e",
+      "output_sha256": "34e3d84e05381bbf7876c21a6598b61827a20faec857fa1f2289ad539e0eeaad",
+      "parent_output_sha256": [
+        "bd341903ce56352b880a78466e688c65cb951fa91fb415aceeb01494c2ada8ff"
+      ],
+      "parents": [
+        "n0010"
+      ],
+      "step": 11
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction1.field_shift.backward",
+      "node_id": "n0012",
+      "operator": {
+        "direction": 1,
+        "displacement": -1,
+        "kind": "periodic_field_shift",
+        "layout_zyx": [
+          4,
+          4,
+          4
+        ],
+        "operator_sha256": "0e9247eb8277253174afc37e48954d53c386579d140433e39ea928ab81c2de21"
+      },
+      "operator_sha256": "f0b0d1dc9faa0bc78b6ae60ace08520454e71faedd54fc33e9ea9e18dcb5fe91",
+      "output_sha256": "e330d1127caaac5d47146fcb85ebb730d9b106afd2f11e73a34792ca85fde440",
+      "parent_output_sha256": [
+        "6a3487cfe49596e87fc5a803e38b9d570dce684310d9c84599bebc02cb8b4dc6"
+      ],
+      "parents": [
+        "n0000"
+      ],
+      "step": 12
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "21715787/2658455991569831745807614120560689152000",
+      "local_residual_vector_sha256": "90d61efb4a73659d51af54153254e942ddd175eb7ac3960d25bcc0bd113e4314",
+      "name": "Y.direction1.link_matmul.backward_dagger_shift",
+      "node_id": "n0013",
+      "operator": {
+        "backward_links_sha256": "91cc4e3d29a9d8058c268be1f1dac0f39a29f82c6d7f1ec6b35d5617b87a1f8c",
+        "direction": 1,
+        "kind": "rational_su3_backward_dagger_matmul",
+        "links_sha256": "ff0a1e0b31574e2924d778b2fa54ef41529031a1ddf7327f3de1563aca95898d",
+        "operator_sha256": "aa5fd69d2e11e375cdfd92ee6347616d482beef5f2401d3b75a3a7dce9b286e6"
+      },
+      "operator_sha256": "077a32a37d77aa08ad5b70c871e9c7276f5c63b64a0d5bb0dfc6ac243c906ab4",
+      "output_sha256": "14fea11d133f8607ea545eba6e1bac6670f6aac4d872dcebe8538f2c810c5a06",
+      "parent_output_sha256": [
+        "e330d1127caaac5d47146fcb85ebb730d9b106afd2f11e73a34792ca85fde440"
+      ],
+      "parents": [
+        "n0012"
+      ],
+      "step": 13
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "46945/85070591730234615865843651857942052864",
+      "local_residual_vector_sha256": "2fb8e18bdb4b33b6dc44d6267e93018bae361ca931b1a8e6a3162813e1b427e5",
+      "name": "Y.direction1.coefficient_multiply.backward_b",
+      "node_id": "n0014",
+      "operator": {
+        "coefficient_sha256": "f3db73d4ef5871e587c48be26dcf6c0ed5ff7218fd9fe047af4b3c645978b626",
+        "direction": 1,
+        "kind": "nonconstant_rational_coefficient_map",
+        "operator_sha256": "43d4c8d8d73555f5e3bd30c5b77549408167727352624cd0628d39debe605696",
+        "source_coefficients_sha256": "79824177bad22eedbc4c7b2a5bf10c3c1297361b5979a1ef577bf1330f6732d6"
+      },
+      "operator_sha256": "6b0ec78247f42ca346cbb6a4107892311f20653e4a39f2ffbdd922fb82e58647",
+      "output_sha256": "1e40b1dfb2158a69144d26c3aca40dcd628a63c16cce546b38f1e32e99ef4849",
+      "parent_output_sha256": [
+        "14fea11d133f8607ea545eba6e1bac6670f6aac4d872dcebe8538f2c810c5a06"
+      ],
+      "parents": [
+        "n0013"
+      ],
+      "step": 14
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "1407241/340282366920938463463374607431768211456",
+      "local_residual_vector_sha256": "110374e794d78410cedfc9eba9a7938e529a51d28d43bda5695d6e1f1ec58dc3",
+      "name": "Y.direction1.accumulate.forward",
+      "node_id": "n0015",
+      "operator": {
+        "kind": "add",
+        "right_sign_exact": "1"
+      },
+      "operator_sha256": "f4e6b7160d5039f9ec69fe54ce49a32554593c40b9d3b1d8600724ecafbe30df",
+      "output_sha256": "26245e6dd5329fbcfde05537a7ab53eda7336ccd13e30fc205846ad53d4c5513",
+      "parent_output_sha256": [
+        "538946256851e6ad40432bf45cf1cb5d3c5283e1811a52096f9e86a4025ec8ec",
+        "34e3d84e05381bbf7876c21a6598b61827a20faec857fa1f2289ad539e0eeaad"
+      ],
+      "parents": [
+        "n0008",
+        "n0011"
+      ],
+      "step": 15
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "11405/2658455991569831745807614120560689152",
+      "local_residual_vector_sha256": "bf892736b28c7dc73b117f7d021c9c509a2daf3c439213cf37e4df1846f2037c",
+      "name": "Y.direction1.accumulate.backward",
+      "node_id": "n0016",
+      "operator": {
+        "kind": "add",
+        "right_sign_exact": "1"
+      },
+      "operator_sha256": "f4e6b7160d5039f9ec69fe54ce49a32554593c40b9d3b1d8600724ecafbe30df",
+      "output_sha256": "237325d3910926e090cb7f1c671d52b16d8ad17a89bf3659311ffaffcc7a7a09",
+      "parent_output_sha256": [
+        "26245e6dd5329fbcfde05537a7ab53eda7336ccd13e30fc205846ad53d4c5513",
+        "1e40b1dfb2158a69144d26c3aca40dcd628a63c16cce546b38f1e32e99ef4849"
+      ],
+      "parents": [
+        "n0015",
+        "n0014"
+      ],
+      "step": 16
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction2.field_shift.forward",
+      "node_id": "n0017",
+      "operator": {
+        "direction": 2,
+        "displacement": 1,
+        "kind": "periodic_field_shift",
+        "layout_zyx": [
+          4,
+          4,
+          4
+        ],
+        "operator_sha256": "f57fee51830619152f0764abc906d704ebc765d3c7ee62626b77851a6ac66431"
+      },
+      "operator_sha256": "a24f088ea967b76e14bf55e802dbae380e757d8d78a86c63cf6abcb9f698414a",
+      "output_sha256": "551c63d4b346c64e19033c01a3b4a2e6e5ae6fdee661779f278e989e0ec8f721",
+      "parent_output_sha256": [
+        "6a3487cfe49596e87fc5a803e38b9d570dce684310d9c84599bebc02cb8b4dc6"
+      ],
+      "parents": [
+        "n0000"
+      ],
+      "step": 17
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "154931/21267647932558653966460912964485513216",
+      "local_residual_vector_sha256": "97f140577543bde0e88d659292fa3c816a5fce114f693093204b7186d05c0015",
+      "name": "Y.direction2.link_matmul.forward",
+      "node_id": "n0018",
+      "operator": {
+        "direction": 2,
+        "kind": "rational_su3_link_matmul",
+        "links_sha256": "ff0a1e0b31574e2924d778b2fa54ef41529031a1ddf7327f3de1563aca95898d",
+        "links_slice_sha256": "5beb67d9e18cb1ed8f988d8ac41da3e99a0fbdb56394aaf6d597a08a06527d32",
+        "operator_sha256": "df87b3a6ba71c0a2de52734a7d02b177a96f21765b5de0635a7cf8fedee56f34"
+      },
+      "operator_sha256": "046a64e7b64a5c3f102d8df44e50fe9f718d38e44af559c844423f9687bbb617",
+      "output_sha256": "a5473f6ecf843bf3c50e3cf153074a57939d9e6a44481f272121270b410d8b98",
+      "parent_output_sha256": [
+        "551c63d4b346c64e19033c01a3b4a2e6e5ae6fdee661779f278e989e0ec8f721"
+      ],
+      "parents": [
+        "n0017"
+      ],
+      "step": 18
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "55473/85070591730234615865843651857942052864",
+      "local_residual_vector_sha256": "822ddf71442100a558b8e21f66fadab9584d84f4ba2fe1f88436ae82e553ea85",
+      "name": "Y.direction2.coefficient_multiply.forward_a",
+      "node_id": "n0019",
+      "operator": {
+        "coefficient_sha256": "45bb5f44018b03a41edf3607d74c6a3639facb5b81362ca75fb320d23b760a1f",
+        "direction": 2,
+        "kind": "nonconstant_rational_coefficient_map",
+        "operator_sha256": "5656d34acf4887c91c9ea64f450b6e2b73d4ac9d934bbd33957a6f84325030d0"
+      },
+      "operator_sha256": "2fc948cf67d700f4c22c7b83091ec528daf093fb8f3ba63d5ffd3cdea74e0570",
+      "output_sha256": "c5b994e62b74a2f86944b9b8adbe7768ae27e3fff97d018212b19acb559a4a23",
+      "parent_output_sha256": [
+        "a5473f6ecf843bf3c50e3cf153074a57939d9e6a44481f272121270b410d8b98"
+      ],
+      "parents": [
+        "n0018"
+      ],
+      "step": 19
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction2.field_shift.backward",
+      "node_id": "n0020",
+      "operator": {
+        "direction": 2,
+        "displacement": -1,
+        "kind": "periodic_field_shift",
+        "layout_zyx": [
+          4,
+          4,
+          4
+        ],
+        "operator_sha256": "dce90e873ea5b78ce6e2f5724c6391167e7121d0581a3e96a5104d6108dcd000"
+      },
+      "operator_sha256": "a62b2451f96774277b33435fbe911706a29ec918b9bcf443d290fece76bcb780",
+      "output_sha256": "4270f6825b37421e48cba6dbaa593903609300d56344494d21f40b41527357f4",
+      "parent_output_sha256": [
+        "6a3487cfe49596e87fc5a803e38b9d570dce684310d9c84599bebc02cb8b4dc6"
+      ],
+      "parents": [
+        "n0000"
+      ],
+      "step": 20
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "18036287/2658455991569831745807614120560689152000",
+      "local_residual_vector_sha256": "39dbfa2ae6484d0d5e66231405cc6488f543d51492389365ff32ca7dd29041e5",
+      "name": "Y.direction2.link_matmul.backward_dagger_shift",
+      "node_id": "n0021",
+      "operator": {
+        "backward_links_sha256": "91cc4e3d29a9d8058c268be1f1dac0f39a29f82c6d7f1ec6b35d5617b87a1f8c",
+        "direction": 2,
+        "kind": "rational_su3_backward_dagger_matmul",
+        "links_sha256": "ff0a1e0b31574e2924d778b2fa54ef41529031a1ddf7327f3de1563aca95898d",
+        "operator_sha256": "aa5fd69d2e11e375cdfd92ee6347616d482beef5f2401d3b75a3a7dce9b286e6"
+      },
+      "operator_sha256": "5756cd48acb0df84e093a501ec0bd48995ca8cc505d9808091b92d3510718e94",
+      "output_sha256": "63af157a857b6c05590cf94bbfcb4aacdbc2f69674e455ea8a78d9a2f1dbb595",
+      "parent_output_sha256": [
+        "4270f6825b37421e48cba6dbaa593903609300d56344494d21f40b41527357f4"
+      ],
+      "parents": [
+        "n0020"
+      ],
+      "step": 21
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "17029/21267647932558653966460912964485513216",
+      "local_residual_vector_sha256": "9d73e869d2612b9d401787e1e13741073ac050ae4785c5d02cd334f38f4eef31",
+      "name": "Y.direction2.coefficient_multiply.backward_b",
+      "node_id": "n0022",
+      "operator": {
+        "coefficient_sha256": "906da2cc6e9f6077a8bc1fea550a61bc02e412596357b76126e07f14fd348e36",
+        "direction": 2,
+        "kind": "nonconstant_rational_coefficient_map",
+        "operator_sha256": "3b5ea2e69f0c2247d05b640d7e9a8ffd92a3ddae992776b3d491b625a0d516fe",
+        "source_coefficients_sha256": "79824177bad22eedbc4c7b2a5bf10c3c1297361b5979a1ef577bf1330f6732d6"
+      },
+      "operator_sha256": "b2000fa2319d726cdfcb2232f6b72b3895dd2bbb1a0e17196b0b4e224c167028",
+      "output_sha256": "573083cd5708ff0ef2e1b2b8e1b301bc880de1db741cb1f9fa5d83477272cc5b",
+      "parent_output_sha256": [
+        "63af157a857b6c05590cf94bbfcb4aacdbc2f69674e455ea8a78d9a2f1dbb595"
+      ],
+      "parents": [
+        "n0021"
+      ],
+      "step": 22
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "610179/85070591730234615865843651857942052864",
+      "local_residual_vector_sha256": "c47445d28e13863d718ad7a6433485b8a1488311e48ab748d42d7fea454ccd43",
+      "name": "Y.direction2.accumulate.forward",
+      "node_id": "n0023",
+      "operator": {
+        "kind": "add",
+        "right_sign_exact": "1"
+      },
+      "operator_sha256": "f4e6b7160d5039f9ec69fe54ce49a32554593c40b9d3b1d8600724ecafbe30df",
+      "output_sha256": "105484f616cd85cee445bf4dc73723ebd67e2328b373ce0fc8f0844791392496",
+      "parent_output_sha256": [
+        "237325d3910926e090cb7f1c671d52b16d8ad17a89bf3659311ffaffcc7a7a09",
+        "c5b994e62b74a2f86944b9b8adbe7768ae27e3fff97d018212b19acb559a4a23"
+      ],
+      "parents": [
+        "n0016",
+        "n0019"
+      ],
+      "step": 23
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "605655/85070591730234615865843651857942052864",
+      "local_residual_vector_sha256": "603512cb26ada2a9527ffc564bc501fc4cb23218494a90b70d255be4b434fe67",
+      "name": "Y.direction2.accumulate.backward",
+      "node_id": "n0024",
+      "operator": {
+        "kind": "add",
+        "right_sign_exact": "1"
+      },
+      "operator_sha256": "f4e6b7160d5039f9ec69fe54ce49a32554593c40b9d3b1d8600724ecafbe30df",
+      "output_sha256": "8b368bf5723dd34ef75c1835b576bf63876ce15b1a5f134e151a1ca8a9ec321c",
+      "parent_output_sha256": [
+        "105484f616cd85cee445bf4dc73723ebd67e2328b373ce0fc8f0844791392496",
+        "573083cd5708ff0ef2e1b2b8e1b301bc880de1db741cb1f9fa5d83477272cc5b"
+      ],
+      "parents": [
+        "n0023",
+        "n0022"
+      ],
+      "step": 24
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "1237129/21267647932558653966460912964485513216",
+      "local_residual_vector_sha256": "2df6bded4b84d86887625df781a7005d5e87102827ee8bd32a468b9f05d54d7f",
+      "name": "Y.multiply_5I",
+      "node_id": "n0025",
+      "operator": {
+        "factor_exact": "5/1",
+        "kind": "scale",
+        "runtime_factor_hex": "0x1.4000000000000p+2"
+      },
+      "operator_sha256": "80451ccd07a09ec6a333a5229d0680daf2a71ac0a4a66fe3716f3a2d6e13da34",
+      "output_sha256": "6c155c10e0ed25bd01eaf42a8e0f7f023ecb5eb565f9159588dbae823f0ae1cf",
+      "parent_output_sha256": [
+        "6a3487cfe49596e87fc5a803e38b9d570dce684310d9c84599bebc02cb8b4dc6"
+      ],
+      "parents": [
+        "n0000"
+      ],
+      "step": 25
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "549715/5316911983139663491615228241121378304",
+      "local_residual_vector_sha256": "c725a70e7870aa54ae14e38b9548ef54f8740e5f135c016a0fcbc63b109b750e",
+      "name": "Y.add_5I",
+      "node_id": "n0026",
+      "operator": {
+        "kind": "add",
+        "right_sign_exact": "1"
+      },
+      "operator_sha256": "f4e6b7160d5039f9ec69fe54ce49a32554593c40b9d3b1d8600724ecafbe30df",
+      "output_sha256": "a9c932bdb24e58b68d48218fd7240fe13ad93d8b2511c0b7252b7ceaa8d0b57e",
+      "parent_output_sha256": [
+        "8b368bf5723dd34ef75c1835b576bf63876ce15b1a5f134e151a1ca8a9ec321c",
+        "6c155c10e0ed25bd01eaf42a8e0f7f023ecb5eb565f9159588dbae823f0ae1cf"
+      ],
+      "parents": [
+        "n0024",
+        "n0025"
+      ],
+      "step": 26
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "201823/170141183460469231731687303715884105728",
+      "local_residual_vector_sha256": "aad0aaaf32b8edbf0e42b1dfb52738c5903ba4a1647cf2d8038f4489eebc7ca4",
+      "name": "Y.divide_12",
+      "node_id": "n0027",
+      "operator": {
+        "divisor": 12,
+        "kind": "binary64_division",
+        "runtime_divisor_hex": "0x1.8000000000000p+3"
+      },
+      "operator_sha256": "c297e90da932387bf75cbc92b1d99dfcc95ba01f115a4c4b3d8746365375328f",
+      "output_sha256": "69ed80cbe152610cb0e463a83059fb4bb17a8f32f4c10bae07f42a570135c14d",
+      "parent_output_sha256": [
+        "a9c932bdb24e58b68d48218fd7240fe13ad93d8b2511c0b7252b7ceaa8d0b57e"
+      ],
+      "parents": [
+        "n0026"
+      ],
+      "step": 27
+    }
+  ]
+}

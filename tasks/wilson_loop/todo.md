@@ -2585,3 +2585,41 @@ chi(mu) = -log(mu0) + log(mu1) + log(mu2) - log(mu3)
 文字诊断流：`exact input box/slab -> Fraction active-face KKT candidates + serialized exact coordinates -> 80-dps affine interval B&B -> 120-digit Decimal point-value cross-check -> exact dyadic witness feasibility -> pass/failed/abstained and B&B-budget denominators -> image + text flow -> physical gate unchanged`。
 
 **下一位执行者：**当前 `requirements.txt` 固定 `mpmath==1.4.1`，新 compatibility test 已核对 `_mpi_` 对 `1e323` 倒数的有限 dyadic outward enclosure，并拒绝 infinity；若升级 mpmath，必须重跑这些端点转换与 subnormal 测试并核对内部 endpoint tuple 语义。随后仍只做 source-bound production shadow：获取 C 的授权 ordered chain、loop bytes/kernel/geometry/normalization hash、独立 Markov-gap/TV 或有限依赖证明、six-event coverage 和 reviewer receipt；F 获取同空间体积/同 action 的 matched `N_t=16/32` 全 `3×3` matrices、独立谱/热/混合污染界、正 reference-force simultaneous lower bound 与冻结误差预算。没有这些原始证据时 C/F 保持 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed；不以 synthetic pass 替代物理门。
+
+### 2026-12-03 Wilson：有限-T Creutz 到基态静态力的条件 log-residual 桥
+
+为减少“有限-T C lane 和 ground-state F lane 分开”之外仍未写清的桥接依赖，新增一个**纯代数的条件误差式**；它不变更任一 lane 的主 estimand，也不使用真实或 sealed loops。按当前 C 约定
+\[
+\chi_C(R,T)=\log W(R+1,T)-\log W(R+1,T+1)
+            -\log W(R,T)+\log W(R,T+1)
+\]
+（代码中的 R=2,T=5 正是 W(3,5), W(3,6), W(2,5), W(2,6) 四格的 signed log stencil）。假设每个正 loop mean 可写成
+\[
+W(R,T)=A_R e^{-E_0(R)T}\,[1+r_{R,T}],\qquad 1+r_{R,T}>0 ,
+\]
+并定义 δ_{R,T}=log(1+r_{R,T})。把四格直接代回，不需要假设各格独立，就有
+\[
+\chi_C(R,T)=F_0(R+\tfrac12)
++\delta_{R+1,T}-\delta_{R+1,T+1}
+-\delta_{R,T}+\delta_{R,T+1},
+\quad F_0=E_0(R+1)-E_0(R).
+\]
+因此若一张**同时有效**的 deterministic/coverage receipt 给出四格 |δ_{R,T}|≤b_{R,T}，则
+\[
+|\chi_C-F_0|\le b_{R+1,T}+b_{R+1,T+1}+b_{R,T}+b_{R,T+1}.
+\]
+如果 receipts 是相对 correlator envelope |r|≤ε<1，可取 b=−log(1−ε)；若能证明纯正谱激发且没有有限-Nt backward、mixed 或 source-insertion 误差，则 r≥0 可用更紧的 b=log(1+ε)。后一个正性条件不能从 synthetic positive-spectrum fixture 外推到真实有限-Nt two-sector trace。
+
+文字流：同一 paired loop means -> 正性与四格 source identity -> 对照 ground-state A exp(-E0 T) 定义四个 log residual -> 按 C signed stencil 组合 -> 四个同时污染界之和 -> 与 positive reference-force lower bound 及统计/fit/kernel/model 预算合并。C lane 仍报告有限-T Creutz 数值；上式只在需要解释“离基态力多远”时提供条件桥，不能用它替代 C 的 MBB 区间。F lane 的 primary 仍由 ground-state spectrum 拟合 E0(R) 后构造离散静态力；finite-T Creutz 是独立 cross-check，不能单独校准 F 的谱拟合、q/h/x 或 reference force。
+
+**边界和执行方案：**该不等式是从本仓冻结 C 符号公式直接推导的代数恒等式与三角界（代码约定见 [finite_nt_toy.py](finite_nt_toy.py) 与 [force_budget.py](force_budget.py)），不是生产物理证明。真实使用至少要求四格同源 loop bytes/normalization、W>0、ground-state amplitude convention 一致，以及覆盖四格和四个 residual 的 simultaneous receipt；若从 q/h/x 构造 r，要证明它们的拆分含有完整 finite-Nt trace、所有 cross terms 和符号范围，不能把正谱前向 q 的单侧界直接当总 log residual 界。可做的定向 property test 是：随机生成 0≤ε_i<1，枚举四个 r_i∈[-ε_i,ε_i] 的 16 个角点，核对真实 log-stencil residual 被 Σ_i −log(1−ε_i) 包住；对任何 1−ε_i≤0、非正 loop mean、遗漏角点、时间标签错位或失效 coverage hash 必须 fail closed。相关 residual 如有 joint receipt 可解一个共同约束下的 log-extremum 以收紧 bound；在无 joint 数据时不得假定相关性抵消。还须把总绝对界除以独立正的 reference-force lower bound 后再同冻结的相对预算比较，不能先对有符号项平均后声称更小误差。
+
+本节未新增代码、未运行测试、未读取数据；只是有条件的公式与下一步 property-test 规格。producer 的 source/sink/insertion/boundary-trace 约定、有限-Nt h/mixed x 与遗漏态上界、四角同时覆盖、matched Nt=16/32 F matrices、独立 positive reference-force lower bound 和总误差预算仍缺。C finite-T Creutz 与 F ground-state static force 均保持 NOT_READY/UNCERTIFIED，F=GROUND_STATE_FORCE_UNCERTIFIED，physical_score=null，sealed inputs closed。
+
+#### 实现补充：四格 Creutz log-residual 条件界（2026-12-03）
+
+上节先记录推导和测试规格；随后已实现 [creutz_ground_state_bridge.py](creutz_ground_state_bridge.py) 与 [定向测试](../../tests/test_wilson_creutz_ground_state_bridge.py)。helper 严格接收四格、每格 ε∈[0,1)，用稳定的 −log1p(−ε) 算每格 log-residual 上界并求总绝对力偏差界；可选地除以正的 reference-force lower bound。它明确返回 CONDITIONAL_NOT_CERTIFIED 与 physical_score=null。对 ε≥1、负值、非有限数、缺角点和非正 reference-force 失败关闭。
+
+测试枚举 signed stencil 四个 ε 的 16 个端点组合，逐一构造正的 W=A exp(−E0 T)(1+r)，核对 Creutz−[E0(R+1)−E0(R)] 落在总界内；另检查 ε=nextafter(1,0) 仍有有限上界。定向回归 **7 passed**；py_compile 和 git diff --check 通过。这个测试验证公式/helper 的条件数学接线，不证明任何真实 q/h/x 界、同时覆盖、正谱或生产 source convention；物理门与封存状态不变。
+
+Wilson 当前 CPU 回归复核：`python -m pytest -q tests/test_wilson*.py --tb=short`，**566 passed in 74.41 s**（包含新增 Creutz log-residual helper 的 7 项定向回归）。全部是软件/合成测试；有限-T Creutz 与基态静态力的生产 source、污染覆盖和 error-budget gates 仍未关闭。
