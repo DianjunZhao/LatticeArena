@@ -2,7 +2,7 @@
 
 ### 当前控制状态（2026-12-03；以下替代早期“等待选择”交接）
 
-研究合同已给出可审阅的方法默认值：D04 用独立、candidate-blind E-chain PP/A4P 联合拟合；D06 保留 trainable-$W$ 对同预算 SLSQP 和 degree-4 Chebyshev 两项对比、`F=2`、`r_star=10/9`；bounded block-risk 是用户已接受的并列 estimand；D11 degree-4 Bernstein/Chebyshev 强谱算符和 160-call 单任务预算也已写入合同。D06 bounded-risk Markov 路线现除两态 reversible stress 外，又有非可逆 19 态已知-gap/初始-TV 图文校准，但仍只是合成覆盖证据。D04 iid 与 AR(1) nested-bootstrap reader 已改成将失败 refit 作为最不利上尾超越计入保守 p 值；既有 v1 报告的所有内层拟合均成功，因此历史数值不变。D11 已有 O(d) Clenshaw 机制诊断；2026-12-03 局域 learned-smear toy 相对全局 SLSQP 的 held-out operator-mimic loss 较低，但局域臂 160-call 用尽且未收敛，不能称为成功比较。Wilson F-lane 有限-$N_t$ q/h/x sector 对应也已作为独立审阅前的方法提案登记，见 [`tasks/wilson_loop/todo.md`](../wilson_loop/todo.md)。TODO 仍开着，因为 E-reference 与配对 solver receipts、独立统计/算符审阅、生产成本测量和相应授权缺失。维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`；不读封存 split、不启动 GPU/QUDA。下方早期时间戳条目保留审计历史，方法选择以本节和文末最新 handoff 为准。
+研究合同已给出可审阅的方法默认值：D04 用独立、candidate-blind E-chain PP/A4P 联合拟合；D06 保留 trainable-$W$ 对同预算 SLSQP 和 degree-4 Chebyshev 两项对比、`F=2`、`r_star=10/9`；bounded block-risk 是用户已接受的并列 estimand；D11 degree-4 Bernstein/Chebyshev 强谱算符和 160-call 单任务预算也已写入合同。D06 bounded-risk Markov 路线现除两态 reversible stress 外，又有非可逆 19 态已知-gap/初始-TV 图文校准，但仍只是合成覆盖证据。D04 iid 与 AR(1) nested-bootstrap reader 已改成将失败 refit 作为最不利上尾超越计入保守 p 值；既有 v1 报告的所有内层拟合均成功，因此历史数值不变。D11 已有 O(d) Clenshaw 机制诊断；本轮又把 uniform Clenshaw residual 条件传播到五项 odd-factorized smear 与 Gaussian $G^2PG^2$，但输入仍是人工构造的 uniform operator-norm residual，不是设备收据。局域 learned-smear toy 相对全局 SLSQP 的 held-out operator-mimic loss 较低，但先前局域臂曾用尽 160-call；后续收敛版本是同族教师的表达能力诊断，不能称为物理优势。Wilson F-lane 有限-$N_t$ q/h/x sector 对应也已作为独立审阅前的方法提案登记，见 [`tasks/wilson_loop/todo.md`](../wilson_loop/todo.md)。TODO 仍开着，因为 E-reference 与配对 solver receipts、独立统计/算符审阅、生产成本测量和相应授权缺失。维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`；不读封存 split、不启动 GPU/QUDA。下方早期时间戳条目保留审计历史，方法选择以本节和文末最新 handoff 为准。
 
 2026-11-28 跨任务复核补充：Pion 除 `m_eff(4)` 正两态谱不可识别性反例外，又构造出两组 ground mass 相差 `0.30`、振幅全正且在四个预选时间比值内约 `1.8e-15` 重合的周期谱；这仍只是方法反例，不是 Optimize 数据，也不替代其 D04 reference。Pion 另有仅在 per-unit positivity/质量上界成立时的充分污染阈值；Wilson F lane 的 24 个遗漏静态态重复面板显示固定 2×2 GLS delta 上界在该失配 toy 下 familywise 为 `0/24`。这些结论都不是 Optimize 的 reference 或 solver 数据，不能替代 D04 E-reference、D06 paired macroblocks 或 D11 SU(3) receipt。本轮不重跑已有 Optimize synthetic 网格；在新授权输入之前，不再用 seed-only 扩样来制造“推进”。
 
@@ -2118,3 +2118,25 @@ p_hat(Z)v-p(Z)v = Σ(k=1..d) T_k(Z) r_k + r_out。
 ```
 
 这可作为继续传播到 $K$、`sqrt(6)` 项及 Gaussian $G^2$ sandwich 的误差账入口；人工注入的单向量 residual 或 hash 字段不等于此 uniform operator bound。还需按实际 factorization 把每级算符应用、局域控制、系数转换、reduction 和外夹层逐项纳入，并交 source-bound outward receipt。D06 的固定效应门和两条 comparator 不因这一算符误差式而改变；同一数据/RunSpec 的 learned-W、同预算 SLSQP 与 degree-4 Chebyshev paired risk/cost 仍未获得生产输入。
+
+### 2026-12-03 D11 从 Clenshaw 残差到完整 Gaussian sandwich 的条件误差预算
+
+新增 [`local_learned_smear_full_operator_error_budget.py`](local_learned_smear_full_operator_error_budget.py)、runner [`local_learned_smear_full_operator_error_budget_diagnostic.py`](local_learned_smear_full_operator_error_budget_diagnostic.py)、测试 [`../../tests/test_optimize_local_learned_smear_full_operator_error_budget.py`](../../tests/test_optimize_local_learned_smear_full_operator_error_budget.py) 和[图文报告](local_learned_smear_full_operator_error_budget_20261203_v2/README.md)。这项 CPU 延伸补齐了前述理论入口中缺失的链路：`Y→U=4Y(I-Y)→Z=2U-I→Clenshaw root→S K S + R0/R2/R4 terms→P accumulation→G² P G²`。所有误差输入使用 exact `Fraction` 累积；`G` 的 norm cap 固定用现有合同 `8/5`。
+
+关键修正是误差类型必须匹配下游用途。上一版 odd-Clenshaw fixture 的值是指定输入向量的 2-norm residual，不能升级为 `||S_hat-S||_2`。新 reader 明确要求每项为 uniform operator-norm bound；单向量 scope 负控返回 `ABSTAIN`。共享根误差分为精确 Bernstein lower polynomial 的 scalar 逼近误差 `eQ`，以及 binary64 系数转换和 Clenshaw runtime ledger 的实现扰动 `eI`。因为 exact Bernstein lower polynomial 自身是 contraction，odd sandwich 用
+
+```text
+e(K) <= 4 eY + 2 eY^2 + (d1+d3)(1+eY) + eK_arithmetic
+e(S K S) <= eI(1+eK)(2+eI) + eK + 2 eQ + eodd_arithmetic
+eP = direct(R0,R2,R4) error sum + e(SKS) + eP_accumulation
+e(H P H) <= eH(1+eP)(g^2+eH) + g^2 eP(g^2+eH) + g^2 eH + eouter_arithmetic
+eH <= eG(2g+eG) + eG2_arithmetic,  g <= 8/5
+```
+
+这里需要独立 receipt 证明 exact degree-4 Bernstein partition、控制处于 `[0,1]`、`D4=I`，从而 `||P||<=1`；函数只按此条件组合误差，不会由 hash 格式或 scope 字段证明实际来源正确。
+
+图的左侧显示 degree `4,8,16,32,64,128` 下的 Bernstein 根逼近、系数转换、人工 uniform Clenshaw residual 和完整 sandwich 上界；右侧把 degree 128 的嵌套上界路径拆成 direct terms、odd term、`P`、左右 `G²` 与外层 arithmetic。该人工 ledger 下，`eS/eP/final` 分别为：degree 64 `0.0883883 / 0.176777 / 1.15852`；degree 128 `0.0625 / 0.125 / 0.8192`。按运行结构调用数 `4d+16`，相应的 degree 128 根算子成本为每 vector 528 次 `Y` action；因此 `.8192` 既非小的 `epsilon_num`，也不是物理门槛，只显示通用最坏情况 envelope 仍偏宽、逼近误差占主导。degree 扫描分母 `7/6/0/1`（6 个 synthetic degree case 有效、单向量负控弃权）；物理收据 `1/0/0/1`。定向测试 **9 passed**，exact rational grid 检查 Bernstein 根包络，报告/source hashes 全部匹配。`physical_score=null`。
+
+文字流程：`source-bound spectrum/factorization preconditions -> exact Bernstein approximation + coefficient conversion + uniform stage residual -> eS -> direct/odd sandwich and K -> P -> two G² applications -> total operator error bound`。本诊断的 uniform residual 是人为设定的 `$\delta I$` 上界，只在该 synthetic fixture 中确为算符范数；没有实际 canonical stencil、SU(3) bytes、binary64 outward receipt、GPU/MPI、独立 reviewer 或用户确认的 `epsilon_num` threshold，也没有读取任何训练/验证/sealed data。
+
+**下一位执行者：**先做端点保持且正性的 `sqrt(U)` 多项式/有理逼近方案，与当前 Bernstein lower polynomial 按统一 `Y`-action / walltime 计费比较；理论侧应同时给全谱 `U∈[0,1]` 的 uniform error 和保持 contraction 的证明，不可只报 dense 小矩阵实测误差。若优于当前 `O(d^{-1/2})` 上界，建立 exact/rational 和非对易局部 `D_i` 数值负控，再检查全链误差是否能落入之后冻结的 `epsilon_num`。同时按每个 Clenshaw stage、`R0/R2/R4`、`K`、系数转换、reduction、左右 `G²` 定义 source-bound outward operator-norm receipt schema；reader 必须拒绝 vector-only residual、未覆盖的 fused operation、overflow、非 Hermitian `Y`、`[0,1]` 谱证明缺失、Bernstein partition / `D4=I` 不符以及 stale source hash。只有 canonical kernel 和 SU(3)/layout bytes 获得来源授权后，做真实 CPU reader 与 GPU smoke；绝不把本报告替代 D04 reference、D06 paired macroblock risk/cost，也不改变两项比较、`NOT_READY/UNCERTIFIED`、`physical_score=null` 与 sealed inputs closed。
