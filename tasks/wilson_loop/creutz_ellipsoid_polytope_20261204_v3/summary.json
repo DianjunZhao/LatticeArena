@@ -961,7 +961,7 @@
   "source_sha256": {
     "creutz_ellipsoid_polytope_adaptive_diagnostic.py": "0b88814dedcafec2dadcad9e990cd1036db5c8e585b527c5182fc0f8551bdd9b",
     "creutz_ground_state_bridge.py": "9db552fd2530d8436fcb07b63304a9f4de16759f5eee4e42fc6779529ef2b4b0",
-    "test_wilson_creutz_ground_state_bridge.py": "b92cdf96f8d9e3abbfbfb369143b8d807fd0bc6e76bc7f49319527ae7f493239"
+    "test_wilson_creutz_ground_state_bridge.py": "36f5bb9a06793d8d00d8fe22efa82f061b2766f6c793f420a6c9b8ba226c4b51"
   },
   "status": "CONDITIONAL_NOT_CERTIFIED",
   "text_flow": "synthetic exact Q and delta box -> exact affine slab -> fixed-direction outer LP -> enumerate all vertices on each objective face -> form exact face centroid -> add rational Q^-1(x-mu) or null-space support cuts with outward sqrt brackets -> exact LP and witness-to-centroid bisection -> report outer/inner gap and basis cost -> source and coverage gates remain external",

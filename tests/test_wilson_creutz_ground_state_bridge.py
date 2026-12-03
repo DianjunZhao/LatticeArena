@@ -440,6 +440,40 @@ def test_adaptive_ellipsoid_refinement_handles_rank_deficient_range() -> None:
     assert result["physical_score"] is None
 
 
+def test_adaptive_ellipsoid_refinement_without_witness_and_at_round_budget() -> None:
+    rank_one = [[Fraction(1, 400) for _ in range(4)] for _ in range(4)]
+    zero = [Fraction(0)] * 4
+    box = [[-1, 1] for _ in range(4)]
+    initial = [[1, 0, 0, 0]]
+    capped = refine_ellipsoid_polytope_creutz_stencil_extrema(
+        zero, rank_one, box,
+        support_directions=initial,
+        max_rounds=0,
+        gap_tolerance="0",
+    )
+    baseline = exact_ellipsoid_polytope_creutz_stencil_extrema(
+        zero, rank_one, box, support_directions=initial,
+    )
+    assert capped["adaptive_refinement"]["status"] == "ROUND_BUDGET_EXHAUSTED"
+    assert capped["adaptive_refinement"]["rounds_used"] == 1
+    assert capped["exact_interval_text"] == baseline["exact_interval_text"]
+    assert capped["adaptive_refinement"]["lower_gap_exact"] is None
+    assert capped["adaptive_refinement"]["upper_gap_exact"] is None
+
+    no_witness = refine_ellipsoid_polytope_creutz_stencil_extrema(
+        zero, rank_one, box,
+        support_directions=initial,
+        max_rounds=5,
+        gap_tolerance="0",
+    )
+    assert no_witness["adaptive_refinement"]["status"] == "TOLERANCE_MET"
+    assert no_witness["exact_interval_text"] == ["0", "0"]
+    assert no_witness["common_feasibility_witness"] is None
+    assert no_witness["feasibility_status"] == "NOT_CHECKED"
+    assert no_witness["adaptive_refinement"]["lower_gap_exact"] == "0"
+    assert no_witness["adaptive_refinement"]["upper_gap_exact"] == "0"
+
+
 def test_ellipsoid_polytope_abstains_on_empty_outer_and_bad_witness() -> None:
     shape = [[Fraction(1, 10_000) if i == j else 0 for j in range(4)]
              for i in range(4)]
