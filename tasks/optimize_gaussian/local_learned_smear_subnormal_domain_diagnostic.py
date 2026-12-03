@@ -24,8 +24,18 @@ import numpy as np
 from .local_learned_smear_same_y_full_diagnostic import (
     LENGTH as BASE_LENGTH,
     NCOLOR as BASE_NCOLOR,
+    SEED as CONTROLS_SEED,
+    _exact_g2,
     _exact_identity_y,
+    _exact_polynomial_smear,
     _matrix_free_y,
+    _run_matrix_free,
+    _sparse_matmul,
+)
+from .local_learned_smear_same_y_diagnostic import (
+    _bernstein_power_coefficients,
+    _lower_sqrt_control,
+    _neumann_power_coefficients,
 )
 from .local_learned_smear_pointwise_error_budget import (
     propagate_pointwise_absolute_residuals,
@@ -34,13 +44,17 @@ from .local_learned_smear_pointwise_error_budget import (
 
 ROOT = Path(__file__).resolve().parents[2]
 TASK_DIR = Path(__file__).resolve().parent
-DEFAULT_OUT = TASK_DIR / "local_learned_smear_subnormal_domain_20261203_v4"
+DEFAULT_OUT = TASK_DIR / "local_learned_smear_subnormal_domain_20261203_v5"
 LENGTH = BASE_LENGTH
 NCOLOR = BASE_NCOLOR
 EXPONENTS = tuple(range(-1074, -1009))
 SOURCE_PATHS = (
     "tasks/optimize_gaussian/local_learned_smear_subnormal_domain_diagnostic.py",
     "tasks/optimize_gaussian/local_learned_smear_same_y_full_diagnostic.py",
+    "tasks/optimize_gaussian/local_learned_smear_same_y_diagnostic.py",
+    "tasks/optimize_gaussian/local_learned_smear_fixed_neumann.py",
+    "tasks/optimize_gaussian/local_learned_smear_odd_factorization.py",
+    "tasks/optimize_gaussian/local_learned_smear_clenshaw.py",
     "tasks/optimize_gaussian/kernels.py",
     "tasks/optimize_gaussian/local_learned_smear_pointwise_error_budget.py",
     "tests/test_optimize_local_learned_smear_subnormal_domain.py",
@@ -76,6 +90,19 @@ def _canonical_sha256(value: object) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
+def _identity_fixture() -> tuple[tuple[int, int, int], np.ndarray, np.ndarray, np.ndarray]:
+    shape = (LENGTH, LENGTH, LENGTH)
+    links = np.broadcast_to(
+        np.eye(NCOLOR, dtype=np.complex128),
+        (3, *shape, NCOLOR, NCOLOR),
+    ).copy()
+    coefficients = np.ones((3, *shape), dtype=np.float64)
+    rng = np.random.default_rng(CONTROLS_SEED)
+    controls = rng.integers(0, 5, size=(5, *shape)).astype(np.float64) / 4.0
+    controls[4] = 1.0
+    return shape, links, coefficients, controls
+
+
 def _exact_column_times_amplitude(
     matrix: list[dict[int, Fraction]], column: int, amplitude: Fraction,
 ) -> list[Fraction]:
@@ -86,13 +113,8 @@ def evaluate_exponent(exponent: int) -> dict[str, Any]:
     """Run one one-hot input and measure its exact pointwise Y residual."""
     if exponent not in EXPONENTS:
         raise ValueError(f"exponent outside frozen scan: {exponent}")
-    shape = (LENGTH, LENGTH, LENGTH)
+    shape, links, coefficients, _ = _identity_fixture()
     dimension = LENGTH**3 * NCOLOR
-    links = np.broadcast_to(
-        np.eye(NCOLOR, dtype=np.complex128),
-        (3, *shape, NCOLOR, NCOLOR),
-    ).copy()
-    coefficients = np.ones((3, *shape), dtype=np.float64)
     amplitude = math.ldexp(1.0, exponent)
     amplitude_q = Fraction.from_float(amplitude)
     vector = np.zeros((dimension, 1), dtype=np.complex128)
@@ -150,6 +172,7 @@ def evaluate_exponent(exponent: int) -> dict[str, Any]:
                 "layout": "flattened site-major then color; one RHS",
             }, sort_keys=True, separators=(",", ":")).encode()
         ).hexdigest(),
+        "actual_output_sha256": hashlib.sha256(actual.tobytes()).hexdigest(),
         "expected_support_coefficients_over_input": [
             _qtext(expected[index] / amplitude_q) for index in support
         ],
@@ -157,6 +180,73 @@ def evaluate_exponent(exponent: int) -> dict[str, Any]:
             float(actual[index].real / eta) for index in support
         ],
     }
+
+
+def evaluate_full_smear_subnormal() -> list[dict[str, Any]]:
+    """Measure end-to-end pointwise arithmetic residual for exact polynomial P."""
+    shape, links, coefficients, controls = _identity_fixture()
+    dimension = LENGTH**3 * NCOLOR
+    amplitude = math.ldexp(1.0, -1074)
+    amplitude_q = Fraction.from_float(amplitude)
+    vector = np.zeros((dimension, 1), dtype=np.complex128)
+    vector[0, 0] = amplitude
+    named_input_hash = hashlib.sha256(
+        vector.tobytes() + json.dumps({
+            "dtype": str(vector.dtype), "shape": list(vector.shape),
+            "layout": "flattened site-major then color; one RHS",
+        }, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    controls_hash = hashlib.sha256(
+        controls.tobytes() + json.dumps({
+            "dtype": str(controls.dtype), "shape": list(controls.shape),
+            "seed": CONTROLS_SEED, "D4": "identity",
+        }, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
+    y_exact = _exact_identity_y(LENGTH, NCOLOR)
+    g2_exact = _exact_g2(y_exact)
+    root_coefficients = {
+        "fixed_neumann": _neumann_power_coefficients(iterations=4),
+        "bernstein": _bernstein_power_coefficients([
+            _lower_sqrt_control(index, 4) for index in range(5)
+        ]),
+    }
+    rows = []
+    for method, root in root_coefficients.items():
+        p_exact = _exact_polynomial_smear(y_exact, controls, root)
+        full_exact = _sparse_matmul(_sparse_matmul(g2_exact, p_exact), g2_exact)
+        actual, y_calls = _run_matrix_free(
+            method, vector, links, coefficients, shape, controls, full=True,
+        )
+        residual2 = Fraction(0)
+        target2 = Fraction(0)
+        for index, sparse_row in enumerate(full_exact):
+            reference = sparse_row.get(0, Fraction(0)) * amplitude_q
+            observed = actual[index, 0]
+            observed_real = Fraction.from_float(float(observed.real))
+            observed_imag = Fraction.from_float(float(observed.imag))
+            residual2 += (observed_real - reference) ** 2 + observed_imag**2
+            target2 += reference**2
+        rows.append({
+            "method": method,
+            "root_coefficients_exact": [_qtext(value) for value in root],
+            "y_action_calls": int(y_calls),
+            "actual_nonzero_output_count": int(np.count_nonzero(actual)),
+            "absolute_residual_squared_exact": _qtext(residual2),
+            "squared_residual_over_input_norm_exact": _qtext(
+                residual2 / (amplitude_q * amplitude_q)
+            ),
+            "relative_residual_over_input_norm": _fraction_sqrt(
+                residual2 / (amplitude_q * amplitude_q)
+            ),
+            "relative_output_error": _fraction_sqrt(residual2 / target2),
+            "exact_target_norm_over_input_norm": _fraction_sqrt(
+                target2 / (amplitude_q * amplitude_q)
+            ),
+            "named_input_sha256": named_input_hash,
+            "actual_output_sha256": hashlib.sha256(actual.tobytes()).hexdigest(),
+            "controls_sha256": controls_hash,
+        })
+    return rows
 
 
 def _plot(path: Path, rows: list[dict[str, Any]]) -> None:
@@ -195,6 +285,29 @@ def _plot(path: Path, rows: list[dict[str, Any]]) -> None:
     plt.close(fig)
 
 
+def _plot_full_smear(path: Path, rows: list[dict[str, Any]]) -> None:
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.2), constrained_layout=True)
+    labels = ["fixed Neumann", "degree-4 Bernstein"]
+    residual = [row["relative_residual_over_input_norm"] for row in rows]
+    output_error = [row["relative_output_error"] for row in rows]
+    colors = ["#4f7cac", "#d28b48"]
+    axes[0].bar(labels, residual, color=colors)
+    axes[0].set_ylabel(r"$\|\widehat{G^2PG^2}x-G^2P_{poly}G^2x\|_2/\|x\|_2$")
+    axes[0].set_title("End-to-end pointwise residual")
+    axes[0].grid(True, axis="y", alpha=0.22)
+    for index, value in enumerate(residual):
+        axes[0].text(index, value, f"{value:.4f}", ha="center", va="bottom", fontsize=9)
+    axes[1].bar(labels, output_error, color=colors)
+    axes[1].set_ylim(0, 1.15)
+    axes[1].set_ylabel("relative error against exact polynomial output")
+    axes[1].set_title("Output error against exact polynomial target")
+    axes[1].grid(True, axis="y", alpha=0.22)
+    for index, value in enumerate(output_error):
+        axes[1].text(index, value, f"{value:.3f}", ha="center", va="bottom", fontsize=9)
+    fig.savefig(path, dpi=180)
+    plt.close(fig)
+
+
 def build(output_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
     output_dir = output_dir.resolve()
     if output_dir.exists():
@@ -203,6 +316,7 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
 
     rows = [evaluate_exponent(exponent) for exponent in EXPONENTS]
     smallest = rows[0]
+    full_smear_rows = evaluate_full_smear_subnormal()
     if smallest["expected_support_size"] != 7:
         raise ArithmeticError("exact periodic Y basis column no longer has seven entries")
     if smallest["relative_residual_over_input_norm"] < math.sqrt(7.0 / 24.0) - 1e-14:
@@ -234,6 +348,8 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
     residual_receipt_hash = _canonical_sha256({
         "scope": "pointwise_named_rhs",
         "named_input_sha256": smallest["named_input_sha256"],
+        "actual_output_sha256": smallest["actual_output_sha256"],
+        "absolute_residual_squared_exact": smallest["absolute_residual_squared_exact"],
         "operator_chain_sha256": operator_chain_hash,
         "stage_rows": [{
             **row,
@@ -249,13 +365,58 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
         operator_chain_sha256=operator_chain_hash,
         residual_receipt_sha256=residual_receipt_hash,
     )
+    full_operator_norm_upper = Fraction(4096, 625)  # (||G||<=8/5)^4 ||P||<=1
+    for row in full_smear_rows:
+        full_residual_ratio_upper = _sqrt_upper(
+            Fraction(row["squared_residual_over_input_norm_exact"]),
+        )
+        absolute_residual_upper = full_residual_ratio_upper * amplitude_q
+        full_chain_hash = _canonical_sha256({
+            "ideal_target": "exact rational G^2 P_poly G^2 on identity-link Y",
+            "lattice_shape": [LENGTH, LENGTH, LENGTH],
+            "ncolor": NCOLOR,
+            "direction_coefficients": "all one",
+            "method": row["method"],
+            "root_coefficients_exact": row["root_coefficients_exact"],
+            "controls_sha256": row["controls_sha256"],
+            "named_input_sha256": row["named_input_sha256"],
+            "source_sha256": source_hashes,
+        })
+        full_stage_rows = [{
+            "stage_index": 0,
+            "stage_name": f"end-to-end {row['method']} G^2 P_poly G^2 action",
+            "operator_norm_upper": full_operator_norm_upper,
+            "absolute_residual_upper": absolute_residual_upper,
+        }]
+        full_residual_receipt_hash = _canonical_sha256({
+            "scope": "pointwise_named_rhs",
+            "named_input_sha256": row["named_input_sha256"],
+            "actual_output_sha256": row["actual_output_sha256"],
+            "absolute_residual_squared_exact": row["absolute_residual_squared_exact"],
+            "operator_chain_sha256": full_chain_hash,
+            "stage_rows": [{
+                **stage,
+                "operator_norm_upper": _qtext(stage["operator_norm_upper"]),
+                "absolute_residual_upper": _qtext(stage["absolute_residual_upper"]),
+            } for stage in full_stage_rows],
+        })
+        row["absolute_residual_l2_upper_exact"] = _qtext(absolute_residual_upper)
+        row["operator_norm_upper_exact"] = _qtext(full_operator_norm_upper)
+        row["pointwise_named_rhs_budget"] = propagate_pointwise_absolute_residuals(
+            stage_rows=full_stage_rows,
+            initial_input_error=Fraction(0),
+            residual_scope="pointwise_named_rhs",
+            named_input_sha256=row["named_input_sha256"],
+            operator_chain_sha256=full_chain_hash,
+            residual_receipt_sha256=full_residual_receipt_hash,
+        )
     summary = {
         "title": "Canonical CPU Y stencil: pointwise subnormal-domain residual",
         "evidence_class": "deterministic CPU development fixture; not production or GPU evidence",
         "run_contract": {
             "goal": "quantify how the exact pointwise residual changes across the binary64 subnormal range",
             "inputs": "canonical periodic identity-link Y stencil and exact Fraction reference",
-            "deliverable": "65-point amplitude scan, two-panel figure, source-bound summary, and exact residual test",
+            "deliverable": "65-point Y amplitude scan, end-to-end full-smear probe, two figures, source-bound summary, and regression tests",
             "pass_rule": "smallest-subnormal point has seven exact support entries and residual/input norm >= sqrt(7/24)",
             "lattice_shape": [LENGTH, LENGTH, LENGTH],
             "ncolor": NCOLOR,
@@ -287,16 +448,18 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
         },
         "source_sha256": source_hashes,
         "pointwise_named_rhs_budget": pointwise_budget,
+        "full_smear_pointwise_named_rhs": full_smear_rows,
+        "pointwise_stage_coverage": "The report composes a measured single Y action and two end-to-end exact-polynomial G^2 P G^2 actions as pointwise named-RHS rows; it does not expose per-primitive D11 stage residuals.",
         "rows": rows,
         "conclusion": {
             "verified": "The existing complex128 canonical CPU stencil was evaluated against exact rational Yx for all 65 one-hot amplitudes; the minimum-subnormal input reaches the exact quantization floor.",
             "inferred": "A small scale-free residual proportional to ||x|| cannot hold on the full binary64 input domain for this operator with binary64 outputs.",
             "next_contract": "Either declare and validate an input dynamic-range domain and outward absolute underflow term, or issue a pointwise receipt for named RHS/stages and propagate absolute residuals using proved operator-norm envelopes. Neither is a uniform operator-norm certificate.",
-            "not_established": "No SU(3) gauge ensemble, D11 full-smear pipeline, GPU/MPI kernel, fused-operation audit, physical score, or production residual cap was tested.",
-        "pointwise_stage_coverage": "The measured Y residual is converted to a rational outward L2 bound and passed through a one-stage pointwise_named_rhs budget receipt; all later D11 stages remain uncovered.",
+            "not_established": "No production SU(3) gauge ensemble, GPU/MPI kernel, fused-operation audit, physical score, or production residual cap was tested; the full-smear result is one named CPU RHS and aggregates all primitives into one end-to-end residual.",
         },
     }
     _plot(output_dir / "subnormal_residual_domain.png", rows)
+    _plot_full_smear(output_dir / "full_smear_pointwise_residual.png", full_smear_rows)
     (output_dir / "summary.json").write_text(
         json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n",
         encoding="utf-8",
@@ -318,6 +481,13 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
         "shown from the actual stencil execution.\n\n"
         "![Pointwise Y residual through the binary64 subnormal range]"
         "(subnormal_residual_domain.png)\n\n"
+        "A second probe sends the same minimum-subnormal RHS through each actual "
+        "matrix-free fixed-Neumann and degree-4 Bernstein `G^2 P G^2` implementation. "
+        "Its reference is the corresponding exact rational polynomial matrix, so "
+        "this isolates implementation residual from root-approximation bias. Both "
+        "arms use 36 Y actions and the same nonconstant dyadic controls.\n\n"
+        "![Pointwise full-smear residual on the minimum-subnormal RHS]"
+        "(full_smear_pointwise_residual.png)\n\n"
         "## Interpretation\n\n"
         "For `x=eta e_0`, exact rational arithmetic gives `Yx/eta = "
         "(1/2,1/12,...,1/12)` on seven sites. No binary64 output can represent "
@@ -333,23 +503,29 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
         "```sh\n"
         "python -m tasks.optimize_gaussian.local_learned_smear_subnormal_domain_diagnostic\n"
         "PYTHONPATH=. pytest -q tests/test_optimize_local_learned_smear_subnormal_domain.py\n"
+        "PYTHONPATH=. pytest -q tests/test_optimize_local_learned_smear_pointwise_error_budget.py\n"
         "```\n\n"
         "The diagnostic refuses to overwrite an existing versioned report.\n\n"
         "## Limits and next action\n\n"
-        "This does not measure a gauge ensemble, the full D11 path, GPU/MPI "
+        "This does not measure a gauge ensemble or GPU/MPI "
         "rounding, or a physical risk. A full-domain uniform operator residual "
         "reader should therefore remain fail-closed. The measured Y residual "
         "is converted from exact squared error to a rational outward L2 bound, "
-        "then passed to a one-stage `pointwise_named_rhs` composer with the "
-        "analytic `||Y||<=1` cap. The composer applies `e_next <= ||A|| e + "
-        "rho`, checks ordered stage rows and SHA-256 syntax, and never emits a "
-        "uniform certificate. Continue this pointwise ledger through every D11 "
-        "stage using outward residuals on the same named RHS, or separately "
-        "prove a restricted dynamic-range contract plus absolute underflow "
-        "terms; the present receipt covers Y only.\n",
+        "then passed to a one-stage `pointwise_named_rhs` composer; the two full "
+        "smear arms are each measured end-to-end against their own exact "
+        "polynomial target and composed under `||G^2 P G^2||<=4096/625`. The "
+        "composer applies `e_next <= ||A|| e + rho`, checks ordered stage rows "
+        "and SHA-256 syntax, and never emits a uniform certificate. The full "
+        "smear residual aggregates all primitives, so it does not identify an "
+        "individual failing stage. Continue by recording per-primitive residuals "
+        "on this same named RHS with outward reference arithmetic, or separately "
+        "prove a restricted dynamic-range contract plus absolute underflow terms.\n",
         encoding="utf-8",
     )
-    artifact_paths = ("README.md", "summary.json", "subnormal_residual_domain.png")
+    artifact_paths = (
+        "README.md", "summary.json", "subnormal_residual_domain.png",
+        "full_smear_pointwise_residual.png",
+    )
     artifacts = {name: _sha256(output_dir / name) for name in artifact_paths}
     (output_dir / "artifact_hashes.json").write_text(
         json.dumps({"sha256": artifacts}, indent=2, sort_keys=True) + "\n",

@@ -4,6 +4,7 @@ import pytest
 
 from tasks.optimize_gaussian.local_learned_smear_subnormal_domain_diagnostic import (
     evaluate_exponent,
+    evaluate_full_smear_subnormal,
 )
 
 
@@ -27,3 +28,13 @@ def test_subnormal_probe_is_pointwise_and_rejects_unfrozen_exponents() -> None:
     assert row["expected_support_size"] == 7
     with pytest.raises(ValueError, match="outside frozen scan"):
         evaluate_exponent(-1008)
+
+
+def test_full_smear_subnormal_probe_uses_exact_method_specific_targets() -> None:
+    rows = evaluate_full_smear_subnormal()
+
+    assert [row["method"] for row in rows] == ["fixed_neumann", "bernstein"]
+    assert all(row["y_action_calls"] == 36 for row in rows)
+    assert all(row["named_input_sha256"] == rows[0]["named_input_sha256"] for row in rows)
+    assert all(Fraction(row["absolute_residual_squared_exact"]) > 0 for row in rows)
+    assert all(row["relative_output_error"] > 0 for row in rows)
