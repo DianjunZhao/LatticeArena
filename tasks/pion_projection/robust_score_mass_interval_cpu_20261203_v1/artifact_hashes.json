@@ -1,0 +1,10 @@
+{
+  "artifacts": {
+    "README.md": "5fddb8f46a20da09c6333d74c92bbb7c3389eeb76758073fa79d1f388a4f78b4",
+    "continuous_mass_departure_intervals.png": "e82daed49121e1c118886f5be35eb38f129f53e1b4d95376a10dc2b241e94871",
+    "mass_cells.csv": "26388eebf6cb30e457e2d5f3c52df37a071cf680a2edd20dfe3b8bc2035571b0",
+    "protocol.json": "12a9b266c45298121efb66ffc2b388c00c63b4d832d566686b29fa97968599be",
+    "source_hashes.json": "da42ec81e25ea5a95bed1eff7922807fafd9117b3eb09848e764294b3d6a09d4",
+    "summary.json": "a144bdacfd212773f51290dd55d9d24beddbc36b2d7f8a9acb44b05dc0100939"
+  }
+}

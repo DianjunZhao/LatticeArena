@@ -1963,3 +1963,15 @@ P(false release) <= P(m* not in A*) + P(pointwise false release)
 ### 2026-12-03 PR #5 当前树回归复核
 
 在当前 PR #5 的 tracked tree（head `edb36ed`）复跑 `python -m pytest -q tests/test_pion_*.py --tb=short`：**478 passed in 23.17 s**。这是 Pion CPU/synthetic 代码回归，不是对真实链的覆盖率、候选盲 reference、独立 Markov blocks、anchor coverage、`C/R` 共偏差或物理分数的证据。报告中旧的各阶段测试数仍保留为对应当时 commit 的执行记录；本次刷新不重写历史结果，也不改变 `NOT_READY/UNCERTIFIED`、`physical_score=null` 或 sealed-data 状态。
+
+### 2026-12-03 连续参考质量：无噪声投影偏差的区间包络
+
+新增 [`robust_score_mass_interval.py`](robust_score_mass_interval.py)、runner [`robust_score_mass_interval_diagnostic.py`](robust_score_mass_interval_diagnostic.py)、回归 [`../../tests/test_pion_robust_score_mass_interval.py`](../../tests/test_pion_robust_score_mass_interval.py) 和图文报告 [`robust_score_mass_interval_cpu_20261203_v1/`](robust_score_mass_interval_cpu_20261203_v1/)。这是一个明确变窄的连续质量压力诊断：对冻结的 binary64 合成两态 correlator，把其值视为精确输入；在 `m∈[0.30,0.60]` 上，对 `D(K;m)=mean_(t=1..4)[C_K(t)/(A_K(m) f(m,t))-1]^2` 做外向 Decimal 区间传播，其中 `A_K(m)` 是 `t=5..8` 上的无权最小二乘振幅。基础四则运算使用 64 位精度的 `ROUND_FLOOR/ROUND_CEILING`，`exp` 由正确舍入的 `Decimal.exp()` 及相邻 `next_minus/next_plus` 包住（[Python Decimal 文档](https://docs.python.org/3/library/decimal.html#decimal.Decimal.exp)）；细分预算与全部未决质量子盒均写入 summary。
+
+![连续参考质量上的无噪声振幅偏差比区间](robust_score_mass_interval_cpu_20261203_v1/continuous_mass_departure_intervals.png)
+
+图中每根青色竖线是一个 mass 子区间上 `D(local)/D(candidate)` 的外包络；红色斜线区表示振幅/候选风险的正性无法证明或细分预算耗尽，紫色点线是已知真质量，黑点是单点 interval cross-check。`inside_positive_excited` 与 `boundary_positive_excited` 在预算内仍存在未决子盒，故没有给全域上界；`outside_positive_excited` 给出宽外包络 `[0.103431167455,7.825548613704]`，包含等风险 1，不能判胜负；`signed_cancellation` 的外包络 `[0,0.304675787266]` 在此无噪声 estimand 下低于 1。情景分母为 `4/2/0/2`（计划/全域外界可用/失败/全域外界不可用）；子盒分母为 `3169/3144/0/25`，完整边界逐项在 `mass_cells.csv`。测试 **4 passed**，覆盖 outward primitives、指数/周期形状、101 点 dense check 被全域外界包含、预算弃权、图和源/产物 hash。
+
+该量**不是** `statistics.risk()`：没有 covariance weighting、bootstrap variance、有限样本/块依赖或统计覆盖；更不是新物理 score。它只证明在连续单一质量方向上，即使已知合成谱，区间依赖性仍可令分母正性/极值 enclosure 很宽，因此不能用密网格点值替代外包络。流程为 `冻结合成信号 -> 全连续质量盒 outward interval -> 自适应二分 -> 所有子盒闭合才报告全域界，否则显式 abstain -> physical_score=null`。没有读取 PP/A4P、生产/验证/sealed 输入，未改变 v1 evaluator。
+
+**下一步（仅 CPU/synthetic，仍不得宣称物理校准）：**先用共同变量的 Taylor model、中心形式或对早时 `q-1` 向量的联合下界收紧 natural interval，重点消除两个正激发样本中各时刻区间分别跨过 1、导致候选分母下界为零的 dependency problem；比较区间宽度与节点数，并保留 `max_cells=1` 等预算弃权对照。随后将相同外包络扩展到一个冻结 bootstrap panel 的完整 `variance + departure_squared` risk，以检验其与现有 `statistics.risk()` 单点值逐点一致；每个质量子盒必须覆盖所有重采样行，缺失/失败行保留分母。统计层的 simultaneous coverage、dependent-block law、联合 PP/A4P confidence set、独立 source/anchor/reference receipts 仍是单独未决门；不得用本节的解析 enclosure 关闭它们。

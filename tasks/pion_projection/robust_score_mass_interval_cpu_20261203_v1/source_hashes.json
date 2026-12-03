@@ -1,0 +1,5 @@
+{
+  "tasks/pion_projection/robust_score_mass_interval.py": "090bd2947aa30b221f6b1c848b9bc1d894ed75b717a6304ae572579c14bc2c0c",
+  "tasks/pion_projection/robust_score_mass_interval_diagnostic.py": "3dc4594b6a7472834207b0eb0d172de31a19c2cb95d73e3900aa36c22d0230f5",
+  "tests/test_pion_robust_score_mass_interval.py": "cfc1fe0d0c078f28996fe6d95e39f47d10574efed5b3ceaa1ae3616066b913ee"
+}

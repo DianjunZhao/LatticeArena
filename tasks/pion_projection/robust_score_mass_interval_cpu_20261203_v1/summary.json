@@ -1,0 +1,648 @@
+{
+  "case_results": {
+    "boundary_positive_excited": {
+      "candidate_ratio": 0.05,
+      "case_id": "boundary_positive_excited",
+      "cell_count": 1023,
+      "certified_arithmetic": true,
+      "global_risk_ratio_outer_enclosure": null,
+      "global_score_outer_enclosure_100": null,
+      "ground_mass": 0.3,
+      "interpretation": "outward decimal enclosure of noiseless synthetic amplitude-fit departure ratio only",
+      "local_ratio": 0.005,
+      "mass_domain": [
+        "0.30",
+        "0.60"
+      ],
+      "max_cells": 1024,
+      "outer_enclosure_complete": false,
+      "point_sensitivity_samples": [
+        {
+          "mass": "0.30",
+          "risk_ratio_interval": [
+            "0.01002254583855126351659830466415429844273392493082389169786082723",
+            "0.01002254583855126351659830466415429844273392493082389169786095796"
+          ]
+        },
+        {
+          "mass": "0.325",
+          "risk_ratio_interval": [
+            "1.275612007346173358534553234915213579972955841157878419679812804",
+            "1.275612007346173358534553234915213579972955841157878419679813362"
+          ]
+        },
+        {
+          "mass": "0.35",
+          "risk_ratio_interval": [
+            "1.116145557725907492556155703301581430644857666705460144542470200",
+            "1.116145557725907492556155703301581430644857666705460144542470413"
+          ]
+        },
+        {
+          "mass": "0.375",
+          "risk_ratio_interval": [
+            "1.070194588793625183258711005251770121463587171285146815934933302",
+            "1.070194588793625183258711005251770121463587171285146815934933419"
+          ]
+        },
+        {
+          "mass": "0.40",
+          "risk_ratio_interval": [
+            "1.048634880969985537782422152786736688656147962006062832200040269",
+            "1.048634880969985537782422152786736688656147962006062832200040339"
+          ]
+        },
+        {
+          "mass": "0.425",
+          "risk_ratio_interval": [
+            "1.036254845859857486211941830670375396141743331433460125695324247",
+            "1.036254845859857486211941830670375396141743331433460125695324306"
+          ]
+        },
+        {
+          "mass": "0.45",
+          "risk_ratio_interval": [
+            "1.028300444763499909067656066488162763566159551852542457096060521",
+            "1.028300444763499909067656066488162763566159551852542457096060575"
+          ]
+        },
+        {
+          "mass": "0.475",
+          "risk_ratio_interval": [
+            "1.022808398023887373898717309313901145520656460263616891672072426",
+            "1.022808398023887373898717309313901145520656460263616891672072457"
+          ]
+        },
+        {
+          "mass": "0.50",
+          "risk_ratio_interval": [
+            "1.018821375280558209445717034763776193489613865273242437550916304",
+            "1.018821375280558209445717034763776193489613865273242437550916333"
+          ]
+        },
+        {
+          "mass": "0.525",
+          "risk_ratio_interval": [
+            "1.015817490958347079767257376725819716951545374572599250617542947",
+            "1.015817490958347079767257376725819716951545374572599250617542975"
+          ]
+        },
+        {
+          "mass": "0.55",
+          "risk_ratio_interval": [
+            "1.013488451054079104267072374761151330308161077051121848786027627",
+            "1.013488451054079104267072374761151330308161077051121848786027652"
+          ]
+        },
+        {
+          "mass": "0.575",
+          "risk_ratio_interval": [
+            "1.011640755610401397670127792167562631358194711760560007428055779",
+            "1.011640755610401397670127792167562631358194711760560007428055806"
+          ]
+        },
+        {
+          "mass": "0.60",
+          "risk_ratio_interval": [
+            "1.010147066570166455704075383514129983783530975736013413899755036",
+            "1.010147066570166455704075383514129983783530975736013413899755058"
+          ]
+        }
+      ],
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_cell_ratio_width": "0.05",
+      "unresolved_count": 15,
+      "unresolved_mass_intervals": [
+        [
+          "0.3030487060546875",
+          "0.303057861328125",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.303057861328125",
+          "0.303076171875",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.303076171875",
+          "0.30322265625",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.30322265625",
+          "0.303515625",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.303515625",
+          "0.3046875",
+          "interval denominator is not proven positive"
+        ],
+        [
+          "0.3046875",
+          "0.30703125",
+          "interval denominator is not proven positive"
+        ],
+        [
+          "0.30703125",
+          "0.308203125",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.308203125",
+          "0.309375",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.309375",
+          "0.31875",
+          "interval denominator is not proven positive"
+        ],
+        [
+          "0.31875",
+          "0.328125",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.328125",
+          "0.3375",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.3375",
+          "0.375",
+          "interval denominator is not proven positive"
+        ],
+        [
+          "0.375",
+          "0.4125",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.4125",
+          "0.45",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.45",
+          "0.60",
+          "interval denominator is not proven positive"
+        ]
+      ]
+    },
+    "inside_positive_excited": {
+      "candidate_ratio": 0.05,
+      "case_id": "inside_positive_excited",
+      "cell_count": 1023,
+      "certified_arithmetic": true,
+      "global_risk_ratio_outer_enclosure": null,
+      "global_score_outer_enclosure_100": null,
+      "ground_mass": 0.4,
+      "interpretation": "outward decimal enclosure of noiseless synthetic amplitude-fit departure ratio only",
+      "local_ratio": 0.005,
+      "mass_domain": [
+        "0.30",
+        "0.60"
+      ],
+      "max_cells": 1024,
+      "outer_enclosure_complete": false,
+      "point_sensitivity_samples": [
+        {
+          "mass": "0.30",
+          "risk_ratio_interval": [
+            "0.9150339801345224824561340203078402540652716295420514918748301142",
+            "0.9150339801345224824561340203078402540652716295420514918748301938"
+          ]
+        },
+        {
+          "mass": "0.325",
+          "risk_ratio_interval": [
+            "0.8954221449310123240976904523753144085749499239478446369489988815",
+            "0.8954221449310123240976904523753144085749499239478446369489990006"
+          ]
+        },
+        {
+          "mass": "0.35",
+          "risk_ratio_interval": [
+            "0.8574229681724894294714442711471881638529286181274750702017843824",
+            "0.8574229681724894294714442711471881638529286181274750702017845345"
+          ]
+        },
+        {
+          "mass": "0.375",
+          "risk_ratio_interval": [
+            "0.7564395291123304585666228226281791405205742091867274609915034187",
+            "0.7564395291123304585666228226281791405205742091867274609915036870"
+          ]
+        },
+        {
+          "mass": "0.40",
+          "risk_ratio_interval": [
+            "0.01004614341876003379554386422655783466242230947604886908085632707",
+            "0.01004614341876003379554386422655783466242230947604886908085643983"
+          ]
+        },
+        {
+          "mass": "0.425",
+          "risk_ratio_interval": [
+            "1.338562284523175762168211443889814040735792559565823443969173323",
+            "1.338562284523175762168211443889814040735792559565823443969173866"
+          ]
+        },
+        {
+          "mass": "0.45",
+          "risk_ratio_interval": [
+            "1.141243586478774672799096902428969695265755211403521527792770206",
+            "1.141243586478774672799096902428969695265755211403521527792770430"
+          ]
+        },
+        {
+          "mass": "0.475",
+          "risk_ratio_interval": [
+            "1.085759401657584461857685978634763220343478382441295401243742816",
+            "1.085759401657584461857685978634763220343478382441295401243742921"
+          ]
+        },
+        {
+          "mass": "0.50",
+          "risk_ratio_interval": [
+            "1.059854483725151176979886587804884358627633468879070217342846899",
+            "1.059854483725151176979886587804884358627633468879070217342846974"
+          ]
+        },
+        {
+          "mass": "0.525",
+          "risk_ratio_interval": [
+            "1.044969977499598377525228545311899744046789199324094108416516495",
+            "1.044969977499598377525228545311899744046789199324094108416516556"
+          ]
+        },
+        {
+          "mass": "0.55",
+          "risk_ratio_interval": [
+            "1.035375208139897747400876490603016303882161209195039641660854813",
+            "1.035375208139897747400876490603016303882161209195039641660854860"
+          ]
+        },
+        {
+          "mass": "0.575",
+          "risk_ratio_interval": [
+            "1.028718881029753035222294666199898072362153001804435839295036453",
+            "1.028718881029753035222294666199898072362153001804435839295036495"
+          ]
+        },
+        {
+          "mass": "0.60",
+          "risk_ratio_interval": [
+            "1.023858933840866760579923331972698471059333893507187113395632489",
+            "1.023858933840866760579923331972698471059333893507187113395632526"
+          ]
+        }
+      ],
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_cell_ratio_width": "0.05",
+      "unresolved_count": 8,
+      "unresolved_mass_intervals": [
+        [
+          "0.387890625",
+          "0.3884765625",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.3884765625",
+          "0.3890625",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.3890625",
+          "0.39375",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.39375",
+          "0.4125",
+          "interval denominator is not proven positive"
+        ],
+        [
+          "0.4125",
+          "0.43125",
+          "interval denominator is not proven positive"
+        ],
+        [
+          "0.43125",
+          "0.440625",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.440625",
+          "0.45",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.45",
+          "0.60",
+          "interval denominator is not proven positive"
+        ]
+      ]
+    },
+    "outside_positive_excited": {
+      "candidate_ratio": 0.05,
+      "case_id": "outside_positive_excited",
+      "cell_count": 1024,
+      "certified_arithmetic": true,
+      "global_risk_ratio_outer_enclosure": [
+        "0.103431167455",
+        "7.825548613704"
+      ],
+      "global_score_outer_enclosure_100": [
+        "10.343116745537",
+        "782.554861370302"
+      ],
+      "ground_mass": 0.7,
+      "interpretation": "outward decimal enclosure of noiseless synthetic amplitude-fit departure ratio only",
+      "local_ratio": 0.005,
+      "mass_domain": [
+        "0.30",
+        "0.60"
+      ],
+      "max_cells": 1024,
+      "outer_enclosure_complete": true,
+      "point_sensitivity_samples": [
+        {
+          "mass": "0.30",
+          "risk_ratio_interval": [
+            "0.9565202557015160544416043823305190323124296081463225065237801574",
+            "0.9565202557015160544416043823305190323124296081463225065237802007"
+          ]
+        },
+        {
+          "mass": "0.325",
+          "risk_ratio_interval": [
+            "0.9558192438159989950254290100629828874853120661726456570135239364",
+            "0.9558192438159989950254290100629828874853120661726456570135239871"
+          ]
+        },
+        {
+          "mass": "0.35",
+          "risk_ratio_interval": [
+            "0.9549158099599042637554696039072545856041083074607249857823320332",
+            "0.9549158099599042637554696039072545856041083074607249857823320879"
+          ]
+        },
+        {
+          "mass": "0.375",
+          "risk_ratio_interval": [
+            "0.9537651889020846803400580598915544256551877284859404770630589252",
+            "0.9537651889020846803400580598915544256551877284859404770630589753"
+          ]
+        },
+        {
+          "mass": "0.40",
+          "risk_ratio_interval": [
+            "0.9523091969575311232148235423923536224819341879466042559296772482",
+            "0.9523091969575311232148235423923536224819341879466042559296772962"
+          ]
+        },
+        {
+          "mass": "0.425",
+          "risk_ratio_interval": [
+            "0.9504700459157503776563390636784429691145865704249063382426761889",
+            "0.9504700459157503776563390636784429691145865704249063382426762430"
+          ]
+        },
+        {
+          "mass": "0.45",
+          "risk_ratio_interval": [
+            "0.9481405636418656472960162735991409722642864976610444159108797051",
+            "0.9481405636418656472960162735991409722642864976610444159108797700"
+          ]
+        },
+        {
+          "mass": "0.475",
+          "risk_ratio_interval": [
+            "0.9451681069622271107801230352697824376884692331667141099924382777",
+            "0.9451681069622271107801230352697824376884692331667141099924383216"
+          ]
+        },
+        {
+          "mass": "0.50",
+          "risk_ratio_interval": [
+            "0.9413268343451287774129808374427093251144327632229711965603498884",
+            "0.9413268343451287774129808374427093251144327632229711965603499384"
+          ]
+        },
+        {
+          "mass": "0.525",
+          "risk_ratio_interval": [
+            "0.9362671486917865500519401756197794030532583024674984166967600718",
+            "0.9362671486917865500519401756197794030532583024674984166967601267"
+          ]
+        },
+        {
+          "mass": "0.55",
+          "risk_ratio_interval": [
+            "0.9294168680352318242395859004171635271982480498998856151250408713",
+            "0.9294168680352318242395859004171635271982480498998856151250409357"
+          ]
+        },
+        {
+          "mass": "0.575",
+          "risk_ratio_interval": [
+            "0.9197701429952838924481969299505583725395845164388372368541713264",
+            "0.9197701429952838924481969299505583725395845164388372368541714063"
+          ]
+        },
+        {
+          "mass": "0.60",
+          "risk_ratio_interval": [
+            "0.9053806293713365788498022036276205320625810806193689833417792816",
+            "0.9053806293713365788498022036276205320625810806193689833417793812"
+          ]
+        }
+      ],
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_cell_ratio_width": "0.05",
+      "unresolved_count": 2,
+      "unresolved_mass_intervals": [
+        [
+          "0.57890625",
+          "0.58125",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.58125",
+          "0.60",
+          "SUBDIVISION_BUDGET"
+        ]
+      ]
+    },
+    "signed_cancellation": {
+      "candidate_ratio": -2.74059669,
+      "case_id": "signed_cancellation",
+      "cell_count": 91,
+      "certified_arithmetic": true,
+      "global_risk_ratio_outer_enclosure": [
+        "0.000000000000",
+        "0.304675787266"
+      ],
+      "global_score_outer_enclosure_100": [
+        "0.000000000000",
+        "30.467578726523"
+      ],
+      "ground_mass": 0.4,
+      "interpretation": "outward decimal enclosure of noiseless synthetic amplitude-fit departure ratio only",
+      "local_ratio": 0.005,
+      "mass_domain": [
+        "0.30",
+        "0.60"
+      ],
+      "max_cells": 1024,
+      "outer_enclosure_complete": true,
+      "point_sensitivity_samples": [
+        {
+          "mass": "0.30",
+          "risk_ratio_interval": [
+            "0.1733374585434267753789573629940039820164307038508049612784597370",
+            "0.1733374585434267753789573629940039820164307038508049612784597464"
+          ]
+        },
+        {
+          "mass": "0.325",
+          "risk_ratio_interval": [
+            "0.09537872360734801228449915242786922733244675590468610795423657393",
+            "0.09537872360734801228449915242786922733244675590468610795423658160"
+          ]
+        },
+        {
+          "mass": "0.35",
+          "risk_ratio_interval": [
+            "0.04099920382974381509128726173789365707252183526339337289715622191",
+            "0.04099920382974381509128726173789365707252183526339337289715622609"
+          ]
+        },
+        {
+          "mass": "0.375",
+          "risk_ratio_interval": [
+            "0.009893041321151690912284870870331461609521832979082651383483351178",
+            "0.009893041321151690912284870870331461609521832979082651383483353136"
+          ]
+        },
+        {
+          "mass": "0.40",
+          "risk_ratio_interval": [
+            "0.000002458297163128919590045500484037941662858330080056995385498834070",
+            "0.000002458297163128919590045500484037941662858330080056995385498859242"
+          ]
+        },
+        {
+          "mass": "0.425",
+          "risk_ratio_interval": [
+            "0.008130714926194134641081460280386131633950459414071737332824609794",
+            "0.008130714926194134641081460280386131633950459414071737332824611431"
+          ]
+        },
+        {
+          "mass": "0.45",
+          "risk_ratio_interval": [
+            "0.03057340917878955129145845199126133353956303303468164278109823530",
+            "0.03057340917878955129145845199126133353956303303468164278109823864"
+          ]
+        },
+        {
+          "mass": "0.475",
+          "risk_ratio_interval": [
+            "0.06363554369782882486509050314372770961762732933775978582561222293",
+            "0.06363554369782882486509050314372770961762732933775978582561222634"
+          ]
+        },
+        {
+          "mass": "0.50",
+          "risk_ratio_interval": [
+            "0.1039768378377954165294633062637352623621927039026827257944456680",
+            "0.1039768378377954165294633062637352623621927039026827257944456724"
+          ]
+        },
+        {
+          "mass": "0.525",
+          "risk_ratio_interval": [
+            "0.1487897870591038611049566424940644613472285674166158796757858612",
+            "0.1487897870591038611049566424940644613472285674166158796757858666"
+          ]
+        },
+        {
+          "mass": "0.55",
+          "risk_ratio_interval": [
+            "0.1958486798927220307837267345105812773043479155904857908891898418",
+            "0.1958486798927220307837267345105812773043479155904857908891898474"
+          ]
+        },
+        {
+          "mass": "0.575",
+          "risk_ratio_interval": [
+            "0.2434761924645885918501435824510728868296907204590010687329308495",
+            "0.2434761924645885918501435824510728868296907204590010687329308558"
+          ]
+        },
+        {
+          "mass": "0.60",
+          "risk_ratio_interval": [
+            "0.2904676724155490819410481963133157153250793703580471349842411108",
+            "0.2904676724155490819410481963133157153250793703580471349842411180"
+          ]
+        }
+      ],
+      "status": "CONTINUOUS_INTERVAL_ENCLOSED",
+      "target_cell_ratio_width": "0.05",
+      "unresolved_count": 0,
+      "unresolved_mass_intervals": []
+    }
+  },
+  "cell_denominator": {
+    "abstained": 25,
+    "failed": 0,
+    "planned": 3169,
+    "unit": "mass subinterval; every closed and unresolved interval is retained in mass_cells.csv",
+    "valid": 3144
+  },
+  "cell_table": "mass_cells.csv",
+  "certified": false,
+  "certified_arithmetic": true,
+  "classification": "SYNTHETIC_NOISELESS_CONTINUOUS_MASS_INTERVAL_STRESS_ONLY",
+  "domain": [
+    "0.30",
+    "0.60"
+  ],
+  "estimand": "D(K;m)=mean_{t=1..4}(C_K(t)/(A_K(m)f(m,t))-1)^2; A is unweighted least-squares fit on t=5..8",
+  "estimand_warning": "This is only the noiseless amplitude-fit departure component. It excludes bootstrap variance, covariance weighting, dependent-block calibration, and is not statistics.risk() or the released v1 score.",
+  "interval_arithmetic": {
+    "basic_operations": "ROUND_FLOOR lower endpoints and ROUND_CEILING upper endpoints",
+    "exponential": "correctly rounded Decimal.exp enclosed by next_minus/next_plus",
+    "signal_constants": "generated binary64 synthetic C(t) values frozen as exact Decimal.from_float values",
+    "type": "outward Decimal intervals with precision 64"
+  },
+  "limitations": [
+    "not the full v1 variance-plus-bias risk and does not include bootstrap uncertainty",
+    "synthetic reference mass domain is a sensitivity domain, not a jointly covered physical confidence set",
+    "synthetic controls do not calibrate trajectory dependence or reference-shape coverage",
+    "does not read PP/A4P or alter the v1 evaluator or any sealed split"
+  ],
+  "physical_score": null,
+  "scenario_denominator": {
+    "abstained": 2,
+    "failed": 0,
+    "planned": 4,
+    "unit": "synthetic spectrum x continuous-mass interval enclosure",
+    "valid": 2
+  },
+  "schema": "pion-continuous-mass-noiseless-interval-stress-v1",
+  "source_paths": [
+    "tasks/pion_projection/robust_score_mass_interval.py",
+    "tasks/pion_projection/robust_score_mass_interval_diagnostic.py",
+    "tests/test_pion_robust_score_mass_interval.py"
+  ],
+  "subdivision": {
+    "max_cells_per_case": 1024,
+    "target_cell_ratio_width": "0.05"
+  },
+  "text_flow": "frozen binary64 two-state synthetic signal -> continuous reference-mass interval -> outward amplitude-fit departure bounds -> adaptive bisection -> global union or abstain -> physical_score remains null"
+}

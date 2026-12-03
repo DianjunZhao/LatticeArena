@@ -1,0 +1,52 @@
+{
+  "cases": [
+    {
+      "candidate_ratio": 0.05,
+      "case_id": "inside_positive_excited",
+      "ground_mass": 0.4,
+      "local_ratio": 0.005
+    },
+    {
+      "candidate_ratio": 0.05,
+      "case_id": "boundary_positive_excited",
+      "ground_mass": 0.3,
+      "local_ratio": 0.005
+    },
+    {
+      "candidate_ratio": 0.05,
+      "case_id": "outside_positive_excited",
+      "ground_mass": 0.7,
+      "local_ratio": 0.005
+    },
+    {
+      "candidate_ratio": -2.74059669,
+      "case_id": "signed_cancellation",
+      "ground_mass": 0.4,
+      "local_ratio": 0.005
+    }
+  ],
+  "domain": [
+    "0.30",
+    "0.60"
+  ],
+  "fit_windows": {
+    "amplitude": [
+      5,
+      6,
+      7,
+      8
+    ],
+    "departure": [
+      1,
+      2,
+      3,
+      4
+    ]
+  },
+  "formula": "D(K;m)=mean_{t=1..4}(C_K(t)/(A_K(m)f(m,t))-1)^2 with unweighted LS A on t=5..8",
+  "max_cells_per_case": 1024,
+  "noisy_bootstrap_variance_included": false,
+  "physical_score": null,
+  "schema": "pion-continuous-mass-noiseless-interval-protocol-v1",
+  "target_cell_ratio_width": "0.05"
+}
