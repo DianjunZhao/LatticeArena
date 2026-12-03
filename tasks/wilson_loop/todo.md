@@ -2763,3 +2763,33 @@ chain gap 也采用明确的适用条件：连续状态空间 pseudo-gap estimat
 文字流程：`source-bound four C means -> positive-log interval + paired MBB hull -> alpha_C/.02 precision gate`; `matched F 3x3 matrices (R=2,3; Nt=16/32) -> joint two-sector spectrum -> source-covered Q/H/X + model truncation -> optional monotone D3-D2 shadow -> positive F_ref lower bound -> 5% stats + 5% systematics -> 10% total gate`。任何未覆盖 corner、非正均值、fit 不收敛、alpha ledger 冲突或谱假设未审阅均保留 denominator 并 `ABSTAIN`。
 
 **下一执行者工作包：**不再新增同族 synthetic extrema。C producer 交付 ordered four-loop source bytes、同配置 IDs/normalization、outward positive-mean boxes、MBB planned/invalid draws 与 gap/coverage/reviewer receipts，然后产生四角+Creutz/hull 图。F producer 交付 `R=2,3`、identity/APE/stout 的完整 `3x3` `N_t=16/32` matrices 和有序 IDs；沿 `t0=1,td=2,t=3..7,tmin=3,4,5,2/3-state` 冻结合同输出 `q/h/x` simultaneous intervals、model truncation 与 `F_ref` lower bound，图示 `q/h/x` upper envelopes、F interval/预算和所有失败样本。满足门前依旧 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-04 F-lane q/h 单调性 joint-force 界（合成 CPU）
+
+在不读取 Wilson loop 或 sealed split 的前提下，把上节已冻结的正谱关系实现为独立代数 helper：[`force_budget.py`](force_budget.py) 中的 `propagate_absolute_force_budget_with_monotone_qh_joint_log` 接受四角顺序 `[R2_T5,R2_T6,R3_T5,R3_T6]` 的非负 `q/h/x` simultaneous upper bounds。仅在正 transfer-spectrum 与源汇约定被独立确认后，使用 `q(6)<=q(5)`、`h(5)<=h(6)`；`x` 只假设非负，不假设时间单调。令
+
+```text
+D_R = log[(1+q5+h5+x5)/(1+q6+h6+x6)]
+```
+
+令 `b=h6+x6`。分子至少为 `1+q6`，且 `b<=H6+X6`，故
+`(1+q6)/(1+q6+b) >= 1/(1+b) >= 1/(1+H6+X6)`；又因分母至少为
+`1+h5`、分子至多为 `1+Q5+h5+X5`，有
+`(1+Q5+h5+X5)/(1+h5) <= 1+Q5+X5`。所以
+
+```text
+D_R in [-log1p(H6+X6), log1p(Q5+X5)]
+Delta_force = D_3 - D_2
+  in [-log1p(H36+X36)-log1p(Q25+X25),
+       +log1p(Q35+X35)+log1p(H26+X26)]
+```
+
+每项仍有独立分量 screen：q 用 T=5 的前向谱界，h 用 T=6 的反向热谱界，x 沿用两时无单调界；joint force interval 只替代总系统误差的分项相加，不能改变 q/h/x 各自的门限，也不重复消耗 28-cell alpha。helper 明示 `physical_score=None` 与 `CONDITIONAL_NOT_CERTIFIED_REQUIRES_SPECTRAL_RECEIPTS_AND_REVIEW`，不自行验证谱假设、覆盖率或 estimator bridge。
+
+新增 [`monotone_qh_joint_force_budget_diagnostic.py`](monotone_qh_joint_force_budget_diagnostic.py)、[`test_wilson_monotone_qh_force_bound.py`](../../tests/test_wilson_monotone_qh_force_bound.py) 和[图文报告](monotone_qh_force_budget_20261204_v1/README.md)。固定 synthetic bounds 下，较弱的 `q` 单调 + `h+x` 非负界为 `[-1.67710,1.67335]`、宽 `3.35045`；加入 `h(5)<=h(6)` 后为 `[-1.37599,1.34911]`、宽 `2.72510`，宽度缩小 `1.2295` 倍。对 seed `20261204` 的 4,096 个正向 `q`、反向 `h`、无时间次序 `x` 压力样本，4,096/4,096 落在 joint interval 内；特意违反 q 或 h 单调性的两项负控均落在宣称区间外。所选边界故意较宽，示例 component/total budget 均未通过，故图和数值只展示代数收紧与前提敏感性，不能解释为合格的物理误差。
+
+![F lane q/h 联合条件界、合成压力样本与门控数据流](monotone_qh_force_budget_20261204_v1/monotone_qh_joint_bound.png)
+
+`python3 -m tasks.wilson_loop.monotone_qh_joint_force_budget_diagnostic` 写出 4,096/4,096/0/0（planned/valid/failed/abstained）；图文、summary、PNG 的 artifact SHA 与 helper/runner/test source SHA 固定在该目录。新增定向测试 **13 passed in 0.72 s**；本轮完整 Wilson CPU 回归 `python3 -m pytest -q tests/test_wilson_*.py --tb=short` **594 passed in 88.26 s**；三个 Python 文件 `py_compile` 与 `git diff --check` 通过。生产测量输入为 0/0/0/0；F certification gate 为 1/0/0/1，`physical_score=null`。
+
+**下一步 producer/reviewer 工作：**从同一个不可变 snapshot 提供匹配的 `(R,T,kernel,N_t)`、源汇及 normalization；确认 q/h/x 定义来自正 transfer trace，并逐项检查 q 前向与 h 反向谱单调条件；为 24 个 q/h/x cells 使用同一 28-cell alpha ledger 给出 simultaneous intervals 和失败拟合 denominator。若只能给 `h+x` 联合界、不能分别证明 `h(5)<=h(6)`，必须退回已存在的 q+(h+x) joint helper。即使这些代数门通过，仍要提供有限-T residual 到 `U0` force fit 的 estimator-specific bridge（或把余量计入 spectral-model truncation）、正 `F_ref` simultaneous lower bound、同源配对 statistical interval 和独立 reviewer，之后才可比较真实 force budget。缺一项仍 abstain；不读封存输入、不运行未授权 GPU/QUDA。C/F 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。

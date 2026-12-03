@@ -1,0 +1,140 @@
+{
+  "classification": "SYNTHETIC_CONDITIONAL_FORCE_BOUND_DIAGNOSTIC",
+  "comparison_without_h_monotonicity": {
+    "absolute_force_bound": 1.6770965609079154,
+    "force_interval": [
+      -1.6770965609079154,
+      1.6733512381777533
+    ],
+    "method": "positive_forward_q_plus_nonnegative_hx"
+  },
+  "corner_order": [
+    "R2_T5",
+    "R2_T6",
+    "R3_T5",
+    "R3_T6"
+  ],
+  "force_estimand": "absolute_stout_ground_state_discrete_static_force",
+  "interval_reduction_vs_q_plus_hx": {
+    "new_interval_is_contained": true,
+    "new_width": 2.7251030381161687,
+    "old_width": 3.3504477990856687,
+    "width_ratio_old_over_new": 1.2294756389842028
+  },
+  "joint_qh_monotonicity_bound": {
+    "absolute_force_bound": 1.3759914681239938,
+    "certification_status": "CONDITIONAL_NOT_CERTIFIED_REQUIRES_SPECTRAL_RECEIPTS_AND_REVIEW",
+    "component_force_bounds": {
+      "h": 0.6418538861723948,
+      "q": 0.4700036292457355,
+      "x": 0.47747564408443655
+    },
+    "component_gates_pass": false,
+    "factorized_component_sum": 1.5893331595025668,
+    "force_interval": [
+      -1.3759914681239938,
+      1.3491115699921747
+    ],
+    "method": "positive_forward_q_plus_backward_h_monotonicity_and_nonnegative_x",
+    "per_R_total_log_intervals": {
+      "R2": [
+        -0.7178397931503169,
+        0.6151856390902335
+      ],
+      "R3": [
+        -0.7608058290337602,
+        0.6312717768418579
+      ]
+    },
+    "total_gate_pass": false
+  },
+  "negative_controls": {
+    "nonmonotone_h": {
+      "claimed_interval": [
+        -0.09531017980432487,
+        0.0
+      ],
+      "force_bias": 0.04445176257083382,
+      "precondition_violation_excluded": true
+    },
+    "nonmonotone_q": {
+      "claimed_interval": [
+        -0.0,
+        0.09531017980432487
+      ],
+      "force_bias": -0.04445176257083382,
+      "precondition_violation_excluded": true
+    }
+  },
+  "physical_evidence_denominators": {
+    "F_certification_gate": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    },
+    "measurement_rows": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 0,
+      "valid": 0
+    }
+  },
+  "physical_score": null,
+  "positive_spectrum_stress": {
+    "abstained": 0,
+    "all_biases_enclosed": true,
+    "failed": 0,
+    "maximum_h_T6_by_R": [
+      0.7598803665977473,
+      0.8549222840445859
+    ],
+    "maximum_q_T5_by_R": [
+      0.5224732484178085,
+      0.5698834453969297
+    ],
+    "maximum_x_by_R": [
+      0.29994526194698684,
+      0.27990022327230485
+    ],
+    "observed_max": 0.3307178009203951,
+    "observed_min": -0.37182672521766236,
+    "planned": 4096,
+    "valid": 4096
+  },
+  "replicates": 4096,
+  "seed": 20261204,
+  "source_hashes": {
+    "tasks/wilson_loop/force_budget.py": "7d1fdea041e2627d3beee8a15ca9a0770e5439e68748d76f0117c471a99e0c60",
+    "tasks/wilson_loop/monotone_qh_joint_force_budget_diagnostic.py": "8c3d4899843c533ebf42b2cf69877a7d06daa1ac70de50191376191913e6768f",
+    "tests/test_wilson_monotone_qh_force_bound.py": "dfaa8388d642860e05dfc3bc12cacfe3ce3d2dd804c3efbdc513e3570b8811d1"
+  },
+  "synthetic_upper_bounds": {
+    "h": [
+      0.65,
+      0.8,
+      0.72,
+      0.9
+    ],
+    "q": [
+      0.55,
+      0.5,
+      0.6,
+      0.52
+    ],
+    "x": [
+      0.3,
+      0.25,
+      0.28,
+      0.24
+    ]
+  },
+  "text_flow": [
+    "same-snapshot simultaneous q/h/x bounds for the four ordered stout corners",
+    "q(6)<=q(5) and h(5)<=h(6); x is only nonnegative and has no time ordering",
+    "per-R D interval [-log1p(H6+X6), log1p(Q5+X5)]",
+    "cross R=3 and R=2 endpoints to obtain the force-contamination interval",
+    "retain separate q/h/x screens and apply the joint interval only to the total systematic gate",
+    "source, endpoint, coverage, estimator bridge, positive reference-force, and reviewer receipts are still required"
+  ]
+}

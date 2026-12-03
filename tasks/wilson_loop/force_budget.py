@@ -534,6 +534,159 @@ def propagate_absolute_force_budget_with_joint_monotone_q_log(
     }
 
 
+def propagate_absolute_force_budget_with_monotone_qh_joint_log(
+    q_corner_bounds: Sequence[float],
+    h_corner_bounds: Sequence[float],
+    x_corner_bounds: Sequence[float],
+    positive_force_scale_lower: float,
+    *,
+    model_truncation_bound: float = 0.0,
+    statistical_halfwidth: float = 0.0,
+    component_fractions: Mapping[str, float] | None = None,
+    model_fraction: float = 0.01,
+    statistical_fraction: float = 0.05,
+    total_fraction: float = 0.10,
+) -> dict:
+    """Use positive forward-q and backward-thermal monotonicity jointly.
+
+    The four input corners are ordered ``R2/T5, R2/T6, R3/T5, R3/T6``.
+    Under a positive finite-Nt transfer representation, ``q(6) <= q(5)``
+    and ``h(5) <= h(6)``; the mixed contribution ``x`` is nonnegative but
+    has no assumed time monotonicity. For one radius, the total log correction
+
+        D_R = log((1+q5+h5+x5)/(1+q6+h6+x6))
+
+    lies in ``[-log1p(H6+X6), log1p(Q5+X5)]``. The lower bound uses
+    ``q5 >= q6`` and ``h6 >= h5``; the upper bound uses ``h6 >= h5`` and
+    drops the nonnegative denominator excess. The returned force interval is
+    the R=3 interval minus the R=2 interval.
+
+    Separate component screens are retained: q uses its forward monotonicity,
+    h uses monotonicity of ``h/(1+q)``, and x uses only its nonnegative
+    corner caps. The tighter joint force interval replaces the sum of these
+    separate bounds only for the total systematic gate. All supplied bounds
+    must already be simultaneous, estimator-matched and independently
+    covered; this routine does not check the spectral premises or certify a
+    production force.
+    """
+    reference = _positive(
+        positive_force_scale_lower, "positive_force_scale_lower",
+    )
+    q_values = _flatten_absolute_corner_bounds(q_corner_bounds, "q")
+    h_values = _flatten_absolute_corner_bounds(h_corner_bounds, "h")
+    x_values = _flatten_absolute_corner_bounds(x_corner_bounds, "x")
+    fractions = dict(COMPONENT_FRACTIONS if component_fractions is None
+                     else component_fractions)
+    if set(fractions) != {"q", "h", "x"}:
+        raise ValueError("component_fractions must specify exactly q, h, and x")
+    fractions = {
+        name: _positive(value, f"{name}_fraction", allow_zero=True)
+        for name, value in fractions.items()
+    }
+    model_fraction = _positive(model_fraction, "model_fraction", allow_zero=True)
+    statistical_fraction = _positive(
+        statistical_fraction, "statistical_fraction", allow_zero=True,
+    )
+    total_fraction = _positive(total_fraction, "total_fraction", allow_zero=True)
+    model = _positive(model_truncation_bound, "model_truncation_bound",
+                      allow_zero=True)
+    statistical = _positive(statistical_halfwidth, "statistical_halfwidth",
+                             allow_zero=True)
+
+    q_logs = [math.log1p(value) for value in q_values]
+    h_logs = [math.log1p(value) for value in h_values]
+    x_logs = [math.log1p(value) for value in x_values]
+    q_interval = [-q_logs[0], q_logs[2]]
+    h_interval = [-h_logs[3], h_logs[1]]
+    x_interval = [-(x_logs[3] + x_logs[0]), x_logs[2] + x_logs[1]]
+    component_bounds = {
+        "q": max(abs(q_interval[0]), abs(q_interval[1])),
+        "h": max(abs(h_interval[0]), abs(h_interval[1])),
+        "x": max(abs(x_interval[0]), abs(x_interval[1])),
+    }
+
+    r2_interval = [
+        -_log1p_nonnegative_sum(h_values[1], x_values[1]),
+        _log1p_nonnegative_sum(q_values[0], x_values[0]),
+    ]
+    r3_interval = [
+        -_log1p_nonnegative_sum(h_values[3], x_values[3]),
+        _log1p_nonnegative_sum(q_values[2], x_values[2]),
+    ]
+    force_interval = [
+        r3_interval[0] - r2_interval[1],
+        r3_interval[1] - r2_interval[0],
+    ]
+    joint_force_bound = max(abs(force_interval[0]), abs(force_interval[1]))
+
+    component_sum = math.fsum(component_bounds.values())
+    relative = {name: value / reference
+                for name, value in component_bounds.items()}
+    relative["model_truncation"] = model / reference
+    relative["statistical"] = statistical / reference
+    systematic_relative = (joint_force_bound + model) / reference
+    total_relative = (joint_force_bound + model + statistical) / reference
+    component_pass = all(
+        relative[name] <= fractions[name] + 1e-14
+        for name in ("q", "h", "x")
+    )
+    model_pass = relative["model_truncation"] <= model_fraction + 1e-14
+    statistical_pass = relative["statistical"] <= statistical_fraction + 1e-14
+    total_pass = total_relative <= total_fraction + 1e-14
+    return {
+        "physical_score": None,
+        "force_estimand": "absolute_stout_ground_state_discrete_static_force",
+        "contamination_route": "positive_forward_q_plus_backward_h_monotonicity_joint_log",
+        "corner_order": ["R2_T5", "R2_T6", "R3_T5", "R3_T6"],
+        "positive_force_scale_lower": reference,
+        "q_force_bias_interval": q_interval,
+        "h_force_bias_interval": h_interval,
+        "x_force_bias_interval": x_interval,
+        "component_force_bounds": component_bounds,
+        "factorized_component_sum": component_sum,
+        "per_R_total_log_intervals": {"R2": r2_interval, "R3": r3_interval},
+        "joint_force_bias_interval": force_interval,
+        "joint_force_bound": joint_force_bound,
+        "q_T6_bounds_used_for_audit_only": [q_values[1], q_values[3]],
+        "h_T5_bounds_used_for_audit_only": [h_values[0], h_values[2]],
+        "component_relative_bounds": relative,
+        "systematic_relative_bound": systematic_relative,
+        "total_relative_bound": total_relative,
+        "factorized_total_relative_bound": (
+            component_sum + model + statistical
+        ) / reference,
+        "limits": {
+            "component_fractions": fractions,
+            "model_fraction": model_fraction,
+            "statistical_fraction": statistical_fraction,
+            "total_fraction": total_fraction,
+        },
+        "component_gates_pass": component_pass,
+        "model_gate_pass": model_pass,
+        "statistical_gate_pass": statistical_pass,
+        "total_gate_pass": total_pass,
+        "assumption_only_numeric_gate_pass": (
+            component_pass and model_pass and statistical_pass and total_pass
+        ),
+        "certification_status": "CONDITIONAL_NOT_CERTIFIED_REQUIRES_SPECTRAL_RECEIPTS_AND_REVIEW",
+        "assumptions": [
+            "q is nonnegative forward spectrum, so q(6) <= q(5)",
+            "h is a nonnegative backward thermal spectrum, so h(5) <= h(6)",
+            "x is nonnegative but has no assumed monotonicity",
+            "q/h/x bounds jointly cover the four stout corners and match the estimator",
+            "positive force-scale lower bound and model/statistical bounds are independently covered",
+        ],
+        "text_flow": [
+            "factor each total log correction into q, h/(1+q), and x/(1+q+h)",
+            "use q decreasing and h increasing to form separate component screens",
+            "use the joint per-R interval [-log1p(H6+X6), log1p(Q5+X5)]",
+            "cross R=3 and R=2 endpoints for the total force interval",
+            "keep component gates and replace only the total systematic sum",
+            "missing spectral, source, coverage, or reviewer receipt -> ABSTAIN",
+        ],
+    }
+
+
 def propagate_force_budget(
     qhx_bounds: Mapping[str, Sequence[Sequence[float]]],
     reference_force_lower: float,
