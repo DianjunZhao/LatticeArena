@@ -1,15 +1,20 @@
 {
   "action_contract": {
     "P_y_actions": 32,
+    "diagnostic_replays_per_method_arm": {
+      "P_branch_instrumentation": 32,
+      "excluded_from_production_path_count": true,
+      "full_matrix_free_byte_match": 36
+    },
     "left_G2_y_actions": 2,
     "rhs_count": 1,
     "right_G2_y_actions": 2,
     "total_y_actions": 36
   },
   "conclusion": {
-    "inferred": "The macro ledger avoids double-counting nested Y/G residual views by assigning one residual at each sequential G2, P, and G2 boundary.",
-    "not_established": "No internal primitive-stage outward residuals, GPU/MPI behavior, source-bound SU(3) input, trained-W, SLSQP comparison, bounded physical risk, or production score was evaluated.",
-    "verified": "The two method-specific macro error decompositions recombine to their exact Fraction-target end-to-end vector residual, and both traced outputs are byte-identical to the existing full matrix-free path."
+    "inferred": "The macro ledger avoids double-counting nested Y/G residual views by assigning one residual at each sequential G2, P, and G2 boundary; the additional branch ledger decomposes P into four exact-target branch residuals plus one accumulation residual.",
+    "not_established": "The internal root recurrence and individual Y/U/D_i/K operations remain grouped inside their branch residuals; no outward production residuals, GPU/MPI behavior, source-bound SU(3) input, trained-W, SLSQP comparison, bounded physical risk, or production score was evaluated.",
+    "verified": "The two method-specific macro error decompositions recombine to their exact Fraction-target end-to-end vector residual; their four P branch residuals plus P accumulation residual also close before and after right-G2 propagation; all instrumented outputs match the existing matrix-free paths byte-for-byte."
   },
   "evidence_class": "deterministic CPU identity-link fixture; exact dyadic stage vectors and exact Fraction operators",
   "fixture": {
@@ -45,7 +50,7 @@
   },
   "macro_error_identity": {
     "exact_vector_identity": "final_hat - G2 P_exact G2 x = G2 P_exact delta_L + G2 delta_P + delta_R",
-    "excluded": "internal root/Y/D_i/K/P arithmetic breakdown, outward GPU/MPI receipt, uniform operator-norm certificate, approximation bias, and physical risk",
+    "excluded": "within-branch root/Y/U/D_i/K arithmetic breakdown, outward GPU/MPI receipt, uniform operator-norm certificate, approximation bias, and physical risk",
     "left_stage_residual": "delta_L = G2_hat(x) - G2_exact(x)",
     "middle_stage_residual": "delta_P = P_hat(x_L_hat) - P_exact(x_L_hat)",
     "right_stage_residual": "delta_R = G2_hat(x_P_hat) - G2_exact(x_P_hat)",
@@ -83,6 +88,30 @@
         "wrong_left_propagation_remainder_squared_exact": "1860655858746411484153447416694321/261501735736309229559368948297996345364717387971451546501120000000"
       },
       "norms": {
+        "P_branch_accumulation_after_right_G2": {
+          "norm_l2_upper_decimal": "5.0697631965442001e-17",
+          "norm_l2_upper_exact": "25348815982721/500000000000000000000000000000",
+          "norm_squared_exact": "27987542883/10889035741470030830827987437816582766592000",
+          "vector_sha256": "f72844044899ad6c1b2b1b00ad89bb2791ec025fa3695bec0f240844455f9a5a"
+        },
+        "P_branch_accumulation_residual": {
+          "norm_l2_upper_decimal": "4.5472875346398002e-17",
+          "norm_l2_upper_exact": "22736437673199/500000000000000000000000000000",
+          "norm_squared_exact": "180129251/87112285931760246646623899502532662132736",
+          "vector_sha256": "4ab8602e857a15154fe123ca8ffaf90e47002d0c4296f5d16aca1d9cf803f86b"
+        },
+        "P_branch_after_G2_recomposition_remainder": {
+          "norm_l2_upper_decimal": "0",
+          "norm_l2_upper_exact": "0/1",
+          "norm_squared_exact": "0/1",
+          "vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d"
+        },
+        "P_branch_recomposition_remainder": {
+          "norm_l2_upper_decimal": "0",
+          "norm_l2_upper_exact": "0/1",
+          "norm_squared_exact": "0/1",
+          "vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d"
+        },
         "delta_left_local": {
           "norm_l2_upper_decimal": "1.6213333042974601e-16",
           "norm_l2_upper_exact": "81066665214873/500000000000000000000000000000",
@@ -132,7 +161,60 @@
           "vector_sha256": "1ef3e4dfbfb36020143b0fdf778bdaf373e96b0bc9180ec9f203f0daaa843c1d"
         }
       },
-      "operator_chain_sha256": "8ba68db09a843ce84364763b8ec0a83268002e7c0794259f6f865c0196e99fdc",
+      "operator_chain_sha256": "1ce7a0d6675353f6499ac897063b7afcd40d450aa2f98aff592c277233983bd2",
+      "p_branch_after_right_g2_identity_exact_zero": true,
+      "p_branch_identity_exact_zero": true,
+      "p_branch_ledger": {
+        "accumulation_after_right_g2_l2_upper_exact": "25348815982721/500000000000000000000000000000",
+        "accumulation_after_right_g2_norm_squared_exact": "27987542883/10889035741470030830827987437816582766592000",
+        "accumulation_residual_l2_upper_exact": "22736437673199/500000000000000000000000000000",
+        "accumulation_residual_norm_squared_exact": "180129251/87112285931760246646623899502532662132736",
+        "after_right_g2_total_p_residual_l2_upper_exact": "299071245667893/1000000000000000000000000000000",
+        "after_right_g2_triangle_upper_exact": "1720543534171/3125000000000000000000000000",
+        "branch_residuals": {
+          "R0_D0_R0": {
+            "after_right_g2_l2_upper_exact": "10183053295321/1000000000000000000000000000000",
+            "after_right_g2_norm_squared_exact": "2057846581967/19845267638829131189184007105420722092113920000",
+            "after_right_g2_vector_sha256": "8ed5b8927965b7cea4bb70b0c04bd07a52f95428142723493a01ed41496a971f",
+            "residual_l2_upper_exact": "6966047827117/500000000000000000000000000000",
+            "residual_norm_squared_exact": "295836036565/1524116554662077275329331745696311456674349056",
+            "residual_vector_sha256": "bdcbe07aafd0353b2719a5780821526f348fd1d1e8b89cd1cad89f5bff8e95db"
+          },
+          "R2_D2_R2": {
+            "after_right_g2_l2_upper_exact": "33662546789781/500000000000000000000000000000",
+            "after_right_g2_norm_squared_exact": "479744074949323/105841427407088699675648037895577184491274240000",
+            "after_right_g2_vector_sha256": "71c5eb666588c1fa91bc325d66540e10b9060ad953cbf95f238efcd5e39aba8e",
+            "residual_l2_upper_exact": "54933489847687/1000000000000000000000000000000",
+            "residual_norm_squared_exact": "9463598159/3136042293543368879278460382091175836778496",
+            "residual_vector_sha256": "08aabefc5a8d6b215c2ef24a2fc7144c5620c7f69f18a444ea92ba8ecd0853cc"
+          },
+          "R4_D4_R4": {
+            "after_right_g2_l2_upper_exact": "64105637108151/250000000000000000000000000000",
+            "after_right_g2_norm_squared_exact": "5871943906665103/89303704374731090351328031974393249414512640000",
+            "after_right_g2_vector_sha256": "1c5a174207bc18ed066c8ebc7b3e5d36c2499fa859618f863208f779da045012",
+            "residual_l2_upper_exact": "4828826086009/40000000000000000000000000000",
+            "residual_norm_squared_exact": "8329378428919/571543707998278978248499404636116796252880896",
+            "residual_vector_sha256": "437436a606536f87ca5d6d338a2f12f7ba7bcca8aa482209f864244a431ea889"
+          },
+          "odd_shared_root_QKQ": {
+            "after_right_g2_l2_upper_exact": "165945603661791/1000000000000000000000000000000",
+            "after_right_g2_norm_squared_exact": "57609759928687548073721074983323/2092013885890473836474951586383970762917739103771612372008960000",
+            "after_right_g2_vector_sha256": "8ecb8549b6a61354795ad60651841b92b09f865714e41307aedf8e82263925b2",
+            "residual_l2_upper_exact": "28901283450423/200000000000000000000000000000",
+            "residual_norm_squared_exact": "139794089108448464665784784971/6694444434849516276719845076428706441336765132069159590428672",
+            "residual_vector_sha256": "2e61dc03857d0065ed9a606aa94de65fd03ff1dc323bc7188e9a4d253214c517"
+          }
+        },
+        "branch_sum_matches_macro_delta_p": true,
+        "exact_branch_operator_sha256": {
+          "R0_D0_R0": "b8b3a31233ba4d8fedf12f5ac8d25dadb4dab4da1a84df6d530b2c8ab177c35d",
+          "R2_D2_R2": "0162769fc30a39ac6643d49d799bd0e89e7a0df87cf8d2f3cfadadd7203ade89",
+          "R4_D4_R4": "96145b47142ab379b487ee5a00404bda6b99b459f653750356eb4e379cfcb478",
+          "odd_shared_root_QKQ": "58cb8959444b6865486983e156efbd42bf718ed9f542548bea30d74cfb162511"
+        },
+        "propagated_branch_sum_matches_macro_g2_delta_p": true
+      },
+      "p_branch_y_action_calls": 32,
       "production_path_byte_equal": true,
       "root_coefficients_sha256": "a1b4d59c2b4feeaf4cff7041f3162644f2696a53b76eac2a6630999897b87c66",
       "stage_output_sha256": {
@@ -160,6 +242,30 @@
         "wrong_left_propagation_remainder_squared_exact": "363653600167288751347808850597928144351043008636275408459133402689397024061447367895898435979622092057464204730181623239/51074557760997896398314247714452411204046364838174130176000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000"
       },
       "norms": {
+        "P_branch_accumulation_after_right_G2": {
+          "norm_l2_upper_decimal": "5.4423834212674001e-17",
+          "norm_l2_upper_exact": "27211917106337/500000000000000000000000000000",
+          "norm_squared_exact": "6450564007/2177807148294006166165597487563316553318400",
+          "vector_sha256": "7b012e86e26605ba3d3ff4b57cd29b4e2865e0c291ae451298a96473271033a4"
+        },
+        "P_branch_accumulation_residual": {
+          "norm_l2_upper_decimal": "4.6443682431606997e-17",
+          "norm_l2_upper_exact": "46443682431607/1000000000000000000000000000000",
+          "norm_squared_exact": "187902563/87112285931760246646623899502532662132736",
+          "vector_sha256": "0bb45be5b0f42bccec1ac451ecc7491a09bee5efc50674a5e4b389cf39455d17"
+        },
+        "P_branch_after_G2_recomposition_remainder": {
+          "norm_l2_upper_decimal": "0",
+          "norm_l2_upper_exact": "0/1",
+          "norm_squared_exact": "0/1",
+          "vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d"
+        },
+        "P_branch_recomposition_remainder": {
+          "norm_l2_upper_decimal": "0",
+          "norm_l2_upper_exact": "0/1",
+          "norm_squared_exact": "0/1",
+          "vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d"
+        },
         "delta_left_local": {
           "norm_l2_upper_decimal": "1.6213333042974601e-16",
           "norm_l2_upper_exact": "81066665214873/500000000000000000000000000000",
@@ -209,7 +315,60 @@
           "vector_sha256": "c383d2173bfd9a19fd683082084816e7b57550e86afc0f50e3da3fc3dcabc2a4"
         }
       },
-      "operator_chain_sha256": "50110de9aa864cff90618720d92656b9d5812b6c026413be1ee8e7c83df182a0",
+      "operator_chain_sha256": "f133ad0fd5f8d0d2fced214f51461b38badf41975aef137c3e9a57ff27725725",
+      "p_branch_after_right_g2_identity_exact_zero": true,
+      "p_branch_identity_exact_zero": true,
+      "p_branch_ledger": {
+        "accumulation_after_right_g2_l2_upper_exact": "27211917106337/500000000000000000000000000000",
+        "accumulation_after_right_g2_norm_squared_exact": "6450564007/2177807148294006166165597487563316553318400",
+        "accumulation_residual_l2_upper_exact": "46443682431607/1000000000000000000000000000000",
+        "accumulation_residual_norm_squared_exact": "187902563/87112285931760246646623899502532662132736",
+        "after_right_g2_total_p_residual_l2_upper_exact": "282904709662341/1000000000000000000000000000000",
+        "after_right_g2_triangle_upper_exact": "510372536643717/1000000000000000000000000000000",
+        "branch_residuals": {
+          "R0_D0_R0": {
+            "after_right_g2_l2_upper_exact": "10183053295321/1000000000000000000000000000000",
+            "after_right_g2_norm_squared_exact": "2057846581967/19845267638829131189184007105420722092113920000",
+            "after_right_g2_vector_sha256": "8ed5b8927965b7cea4bb70b0c04bd07a52f95428142723493a01ed41496a971f",
+            "residual_l2_upper_exact": "6966047827117/500000000000000000000000000000",
+            "residual_norm_squared_exact": "295836036565/1524116554662077275329331745696311456674349056",
+            "residual_vector_sha256": "bdcbe07aafd0353b2719a5780821526f348fd1d1e8b89cd1cad89f5bff8e95db"
+          },
+          "R2_D2_R2": {
+            "after_right_g2_l2_upper_exact": "33662546789781/500000000000000000000000000000",
+            "after_right_g2_norm_squared_exact": "479744074949323/105841427407088699675648037895577184491274240000",
+            "after_right_g2_vector_sha256": "71c5eb666588c1fa91bc325d66540e10b9060ad953cbf95f238efcd5e39aba8e",
+            "residual_l2_upper_exact": "54933489847687/1000000000000000000000000000000",
+            "residual_norm_squared_exact": "9463598159/3136042293543368879278460382091175836778496",
+            "residual_vector_sha256": "08aabefc5a8d6b215c2ef24a2fc7144c5620c7f69f18a444ea92ba8ecd0853cc"
+          },
+          "R4_D4_R4": {
+            "after_right_g2_l2_upper_exact": "64105637108151/250000000000000000000000000000",
+            "after_right_g2_norm_squared_exact": "5871943906665103/89303704374731090351328031974393249414512640000",
+            "after_right_g2_vector_sha256": "1c5a174207bc18ed066c8ebc7b3e5d36c2499fa859618f863208f779da045012",
+            "residual_l2_upper_exact": "4828826086009/40000000000000000000000000000",
+            "residual_norm_squared_exact": "8329378428919/571543707998278978248499404636116796252880896",
+            "residual_vector_sha256": "437436a606536f87ca5d6d338a2f12f7ba7bcca8aa482209f864244a431ea889"
+          },
+          "odd_shared_root_QKQ": {
+            "after_right_g2_l2_upper_exact": "30504501780889/250000000000000000000000000000",
+            "after_right_g2_norm_squared_exact": "3041672570035030468173870980441544743884233636213557277503312758811934120261324844920758210517197663439298044336299/204298231043991585593256990857809644816185459352696520704000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "after_right_g2_vector_sha256": "e20dcc7f214ac73b67609dca8057a6550ad1e51ee6d77bfdb88807e623bcd851",
+            "residual_l2_upper_exact": "104989498216763/1000000000000000000000000000000",
+            "residual_norm_squared_exact": "18015499725491985621957404701568891322811010507287576591403723236745308152892102285293615494745262182004784590619/1634385848351932684746055926862477158529483674821572165632000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "residual_vector_sha256": "015bb63e8b92718ccb0fbba906279c5b2ce0f553e994c3b25557c44ece3eb9fa"
+          }
+        },
+        "branch_sum_matches_macro_delta_p": true,
+        "exact_branch_operator_sha256": {
+          "R0_D0_R0": "b8b3a31233ba4d8fedf12f5ac8d25dadb4dab4da1a84df6d530b2c8ab177c35d",
+          "R2_D2_R2": "0162769fc30a39ac6643d49d799bd0e89e7a0df87cf8d2f3cfadadd7203ade89",
+          "R4_D4_R4": "96145b47142ab379b487ee5a00404bda6b99b459f653750356eb4e379cfcb478",
+          "odd_shared_root_QKQ": "c11a5ca32b1e049c536a349ab1635f4a00ecbce7b3d09cc72bbdc5a6ecd7e64f"
+        },
+        "propagated_branch_sum_matches_macro_g2_delta_p": true
+      },
+      "p_branch_y_action_calls": 32,
       "production_path_byte_equal": true,
       "root_coefficients_sha256": "e3da97ee290850d62bd396dac7db51b58877065b797f9faaa062b007009ac77a",
       "stage_output_sha256": {
@@ -228,11 +387,11 @@
     "tasks/optimize_gaussian/kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
     "tasks/optimize_gaussian/local_learned_smear_clenshaw.py": "c44806f4db8c20d4b8418cf0cd7e4cdb83946a3d8b7122e61a1e6d2129dedb85",
     "tasks/optimize_gaussian/local_learned_smear_fixed_neumann.py": "1fbcb3f3d495e474cac7376aea21d2bef85700be9db34a8bb445b14b5050c059",
-    "tasks/optimize_gaussian/local_learned_smear_macro_error_ledger.py": "164af2d714a93d5dd60eb679c77a6d63c4004bbd33b8476c571a5cb4b2e1489d",
+    "tasks/optimize_gaussian/local_learned_smear_macro_error_ledger.py": "84f897754ac5c053fdcede1cea008b897733695f7fdca35713ad13406f6ef81e",
     "tasks/optimize_gaussian/local_learned_smear_odd_factorization.py": "55c0938a84b3c39d78c5630328c69f8f588b808e411a4c3ce67677614284e952",
     "tasks/optimize_gaussian/local_learned_smear_same_y_diagnostic.py": "730fca2d75c3d6d1d07c8ed1269e7974ba6a7b862946e17422088a58e3c16a7b",
     "tasks/optimize_gaussian/local_learned_smear_same_y_full_diagnostic.py": "205e65ed9bb2747487e1dc928ea5e1edbceea7ddf8c206cce57e2d05dcce570b",
     "tasks/optimize_gaussian/local_learned_smear_subnormal_domain_diagnostic.py": "a991cc72efbce2af35194339ae57f2c6fb4f37cda9b21eb5bc4f7c4c0dd3c088",
-    "tests/test_optimize_local_learned_smear_macro_error_ledger.py": "46018212b28391f4e335a1da0dfe1eb53a4b86b894676d8ad2188a3feb510f08"
+    "tests/test_optimize_local_learned_smear_macro_error_ledger.py": "da10c628900237d9da9c9d033ca112e5be2c2f83a7ae5127f564879f4ce03e81"
   }
 }

@@ -15,6 +15,25 @@ def test_macro_error_ledger_recomposes_exactly_and_matches_runtime_path() -> Non
         assert row["y_action_calls"] == 36
         assert row["production_path_byte_equal"] is True
         assert row["macro_identity_exact_zero"] is True
+        assert row["p_branch_identity_exact_zero"] is True
+        assert row["p_branch_after_right_g2_identity_exact_zero"] is True
+        assert row["p_branch_y_action_calls"] == 32
+        p_branch = row["p_branch_ledger"]
+        assert p_branch["branch_sum_matches_macro_delta_p"] is True
+        assert p_branch["propagated_branch_sum_matches_macro_g2_delta_p"] is True
+        assert set(p_branch["branch_residuals"]) == {
+            "R0_D0_R0",
+            "odd_shared_root_QKQ",
+            "R2_D2_R2",
+            "R4_D4_R4",
+        }
+        assert len(p_branch["exact_branch_operator_sha256"]) == 4
+        assert Fraction(
+            p_branch["after_right_g2_triangle_upper_exact"],
+        ) >= Fraction(p_branch["after_right_g2_total_p_residual_l2_upper_exact"])
+        for branch in p_branch["branch_residuals"].values():
+            assert len(branch["residual_vector_sha256"]) == 64
+            assert len(branch["after_right_g2_vector_sha256"]) == 64
         assert row["negative_controls"]["omitted_right_detected"] is True
         assert row["negative_controls"]["wrong_left_propagation_detected"] is True
         assert Fraction(

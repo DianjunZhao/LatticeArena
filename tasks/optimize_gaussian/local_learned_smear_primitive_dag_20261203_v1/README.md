@@ -1,0 +1,15 @@
+# D11 odd shared-root primitive DAG
+
+Evidence class: one deterministic CPU identity-link fixture, using the same normal complex RHS and dyadic local controls as the macro/branch ledger. Each runtime binary64 output is treated as its exact dyadic value; ideal primitive maps use exact sparse Fraction `Y`, exact rational scalar coefficients, and exact dyadic `D1/D3` diagonals.
+
+![Odd shared-root primitive DAG local and propagated residuals](odd_branch_primitive_dag.png)
+
+The left panel separates each operation's local residual from that node's exact vector contribution propagated to the final `QKQ` output. The right panel shows the final exact vector-sum residual; for each arm the primitive contribution vectors close it component-by-component to the same odd-branch residual already recorded by the P-stage ledger. Nodes remain ordered and carry parent/output/operator hashes. A shared parent is referenced by node ID, so its contribution is propagated along each true consumer edge; copying the residual row or its norm does not count a new operation.
+
+The traced odd path includes both root polynomial actions, every Y callback inside the root, `U/Z` construction and scalar/add/subtract stages, `D1` and `D3` multiplication, and K accumulation. It is byte-equal to the existing P-branch output. The methods use the same named RHS, controls, Y operator, and 20 odd-branch Y calls; the complete P replay remains 32 calls and the Gaussian sandwich 36. The fixed-Neumann and Bernstein arms have different exact polynomial targets, so their residual magnitudes are arithmetic diagnostics, not an approximation-quality or physical-risk ranking.
+
+Text flow: `shared source/operator/layout/input hashes -> ordered odd-branch linear DAG -> exact local dyadic residual per node -> exact downstream propagation -> sum vectors -> compare with branch ledger -> bad order/missing/duplicate/hash/layout/scope controls fail closed -> min-subnormal and large-finite Y probes show underflow/overflow behavior`.
+
+Limits: each whole canonical Y callback is one primitive node; its stencil shifts, link matrix multiply/add, and normalization are not yet split. The report is pointwise for one normal RHS, with exact-arithmetic residual accounting after observing the binary64 run; it does not provide an outward bound over all RHS or inputs. A separate one-call Y control confirms the smallest positive binary64 subnormal maps to an all-zero output with nonzero exact target; a `float64 max/8` finite input produces non-finite Y output and is rejected by the trace boundary. These are dynamic-range counterexamples, not production error bounds. The report does not split the three even P branches, outer G operations, final P accumulation reduction, or actual GPU/MPI/SU(3) kernel. Physical score remains null and production remains NOT_READY/UNCERTIFIED.
+
+Reproduce with `PYTHONPATH=. python -m tasks.optimize_gaussian.local_learned_smear_primitive_dag` and `PYTHONPATH=. pytest -q tests/test_optimize_local_learned_smear_primitive_dag.py`. The runner refuses to overwrite its output directory.

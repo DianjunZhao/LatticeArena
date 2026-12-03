@@ -21,12 +21,22 @@ from .local_learned_smear_same_y_diagnostic import (
 from .local_learned_smear_same_y_full_diagnostic import (
     LENGTH,
     NCOLOR,
+    _identity_sparse,
+    _sparse_add,
+    _sparse_matmul,
+    _sparse_poly,
+    _sparse_right_diag,
+    _sparse_scale,
     _exact_g2,
     _exact_identity_y,
     _exact_polynomial_smear,
     _matrix_free_y,
     _method,
     _run_matrix_free,
+)
+from .local_learned_smear_fixed_neumann import apply_sqrt_u_fixed_neumann
+from .local_learned_smear_odd_factorization import (
+    apply_sqrt_u_bernstein_clenshaw,
 )
 from .local_learned_smear_subnormal_domain_diagnostic import _identity_fixture
 
@@ -129,10 +139,6 @@ def _sqrt_upper(value: Fraction, digits: int = 30) -> Fraction:
     return Fraction(root, scale)
 
 
-def _fraction_float(value: Fraction) -> float:
-    return float(value)
-
-
 def _normal_rhs() -> tuple[np.ndarray, dict[str, Any]]:
     rng = np.random.default_rng(NORMAL_SEED)
     value = rng.standard_normal((LENGTH**3 * NCOLOR, 1))
@@ -151,6 +157,99 @@ def _method_coefficients() -> dict[str, list[Fraction]]:
         "fixed_neumann": _neumann_power_coefficients(iterations=4),
         "bernstein_clenshaw": _bernstein_power_coefficients(bernstein_controls),
     }
+
+
+def _exact_p_branches(
+    y: Sparse, controls: np.ndarray, root_coefficients: list[Fraction],
+) -> dict[str, Sparse]:
+    identity = _identity_sparse(len(y))
+    one_minus_y = _sparse_add(identity, y, b=Fraction(-1))
+    y2 = _sparse_matmul(y, y)
+    a = _sparse_matmul(y, one_minus_y)
+    u = _sparse_scale(a, Fraction(4))
+    root = _sparse_poly(u, root_coefficients)
+    diagonal = [
+        [Fraction(str(item)) for item in np.repeat(controls[index].reshape(-1), NCOLOR)]
+        for index in range(5)
+    ]
+    r0 = _sparse_matmul(one_minus_y, one_minus_y)
+    k = _sparse_add(
+        _sparse_matmul(_sparse_right_diag(one_minus_y, diagonal[1]), one_minus_y),
+        _sparse_matmul(_sparse_right_diag(y, diagonal[3]), y),
+    )
+    r0_branch = _sparse_matmul(_sparse_right_diag(r0, diagonal[0]), r0)
+    odd_branch = _sparse_matmul(_sparse_matmul(root, k), root)
+    r2_branch = _sparse_scale(
+        _sparse_matmul(_sparse_right_diag(a, diagonal[2]), a), Fraction(6),
+    )
+    r4_branch = _sparse_matmul(_sparse_right_diag(y2, diagonal[4]), y2)
+    return {
+        "R0_D0_R0": r0_branch,
+        "odd_shared_root_QKQ": odd_branch,
+        "R2_D2_R2": r2_branch,
+        "R4_D4_R4": r4_branch,
+    }
+
+
+def _instrumented_p_branches(
+    method: str, apply_y, value: np.ndarray, controls: np.ndarray,
+) -> tuple[np.ndarray, dict[str, np.ndarray]]:
+    """Mirror the current P call order and expose its four branch outputs."""
+    def y_checked(argument: np.ndarray) -> np.ndarray:
+        result = np.asarray(apply_y(argument))
+        if result.shape != argument.shape or not np.isfinite(result).all():
+            raise ValueError("apply_y must return finite values matching the input shape")
+        return result
+
+    def apply_one_minus_y(argument: np.ndarray) -> np.ndarray:
+        return argument - y_checked(argument)
+
+    def apply_r0(argument: np.ndarray) -> np.ndarray:
+        return apply_one_minus_y(apply_one_minus_y(argument))
+
+    def apply_r2(argument: np.ndarray) -> np.ndarray:
+        return math.sqrt(6.0) * y_checked(apply_one_minus_y(argument))
+
+    def apply_r4(argument: np.ndarray) -> np.ndarray:
+        return y_checked(y_checked(argument))
+
+    if method == "fixed_neumann":
+        root_action = lambda argument: apply_sqrt_u_fixed_neumann(
+            y_checked, argument, iterations=4,
+        )
+    elif method == "bernstein_clenshaw":
+        root_action = lambda argument: apply_sqrt_u_bernstein_clenshaw(
+            y_checked, argument, degree=4,
+        )
+    else:
+        raise ValueError(f"unsupported P method: {method}")
+
+    diagonal = [np.repeat(controls[index].reshape(-1), NCOLOR)
+                for index in range(5)]
+    if value.ndim == 2:
+        diagonal = [item[:, None] for item in diagonal]
+
+    branch_outputs: dict[str, np.ndarray] = {}
+    result = np.zeros_like(value, dtype=np.result_type(value.dtype, np.complex128))
+    for index, name, apply_r in (
+        (0, "R0_D0_R0", apply_r0),
+        (2, "R2_D2_R2", apply_r2),
+        (4, "R4_D4_R4", apply_r4),
+    ):
+        right = apply_r(value)
+        branch = apply_r(diagonal[index] * right)
+        branch_outputs[name] = branch
+        result += branch
+
+    root_right = root_action(value)
+    k_right = apply_one_minus_y(
+        diagonal[1] * apply_one_minus_y(root_right)
+    )
+    y_root = y_checked(root_right)
+    k_right += y_checked(diagonal[3] * y_root)
+    branch_outputs["odd_shared_root_QKQ"] = root_action(k_right)
+    result += branch_outputs["odd_shared_root_QKQ"]
+    return result, branch_outputs
 
 
 def evaluate_macro_error_ledger() -> dict[str, Any]:
@@ -187,6 +286,14 @@ def evaluate_macro_error_ledger() -> dict[str, Any]:
         exact_p = _exact_polynomial_smear(
             exact_y, controls, coefficients_by_method[method],
         )
+        exact_branches = _exact_p_branches(
+            exact_y, controls, coefficients_by_method[method],
+        )
+        exact_branch_sum: Sparse = [{} for _ in exact_y]
+        for exact_branch in exact_branches.values():
+            exact_branch_sum = _sparse_add(exact_branch_sum, exact_branch)
+        if exact_branch_sum != exact_p:
+            raise ArithmeticError(f"{method}: exact P branch matrices do not sum to P")
         exact_p_hash = _sparse_sha256(exact_p)
         root_coefficients_hash = _canonical_sha256(
             [_qtext(item) for item in coefficients_by_method[method]],
@@ -228,6 +335,21 @@ def evaluate_macro_error_ledger() -> dict[str, Any]:
         if traced_calls != 36 or replay_calls != 36:
             raise ArithmeticError(f"{method}: expected 36 Y calls, got {traced_calls}/{replay_calls}")
 
+        branch_calls = 0
+
+        def branch_counted_y(argument: np.ndarray) -> np.ndarray:
+            nonlocal branch_calls
+            branch_calls += 1
+            return _matrix_free_y(argument, links, coefficients, shape)
+
+        branch_replay, actual_branches = _instrumented_p_branches(
+            method, branch_counted_y, left, controls,
+        )
+        if not np.array_equal(branch_replay, middle):
+            raise ArithmeticError(f"{method}: instrumented P branches differ from production P")
+        if branch_calls != 32:
+            raise ArithmeticError(f"{method}: expected 32 P Y calls, got {branch_calls}")
+
         exact_input = _exact_vector(value)
         exact_left_runtime = _exact_vector(left)
         exact_middle_runtime = _exact_vector(middle)
@@ -239,6 +361,26 @@ def evaluate_macro_error_ledger() -> dict[str, Any]:
         delta_middle = _vector_sub(
             exact_middle_runtime, _apply_sparse(exact_p, exact_left_runtime),
         )
+        exact_branch_residuals = {}
+        actual_branch_sum: ExactVector = [(Fraction(0), Fraction(0))
+                                          for _ in range(len(exact_middle_runtime))]
+        for name, exact_branch in exact_branches.items():
+            actual_branch = _exact_vector(actual_branches[name])
+            actual_branch_sum = _vector_add(actual_branch_sum, actual_branch)
+            exact_branch_residuals[name] = _vector_sub(
+                actual_branch, _apply_sparse(exact_branch, exact_left_runtime),
+            )
+        branch_accumulation_residual = _vector_sub(
+            exact_middle_runtime, actual_branch_sum,
+        )
+        branch_recomposed = branch_accumulation_residual
+        for residual in exact_branch_residuals.values():
+            branch_recomposed = _vector_add(branch_recomposed, residual)
+        p_branch_remainder = _vector_sub(delta_middle, branch_recomposed)
+        p_branch_identity_exact_zero = all(real == 0 and imag == 0
+                                           for real, imag in p_branch_remainder)
+        if not p_branch_identity_exact_zero:
+            raise ArithmeticError(f"{method}: P branch residuals do not sum to macro delta_P")
         delta_right = _vector_sub(
             exact_final_runtime, _apply_sparse(exact_g2, exact_middle_runtime),
         )
@@ -247,6 +389,44 @@ def evaluate_macro_error_ledger() -> dict[str, Any]:
             exact_g2, _apply_sparse(exact_p, delta_left),
         )
         propagated_middle = _apply_sparse(exact_g2, delta_middle)
+        propagated_p_branch_rows = {}
+        propagated_p_branch_sum: ExactVector = [
+            (Fraction(0), Fraction(0)) for _ in range(len(propagated_middle))
+        ]
+        for name, residual in exact_branch_residuals.items():
+            propagated = _apply_sparse(exact_g2, residual)
+            propagated_p_branch_sum = _vector_add(propagated_p_branch_sum, propagated)
+            propagated_p_branch_rows[name] = {
+                "residual_norm_squared_exact": _qtext(_vector_norm_squared(residual)),
+                "residual_l2_upper_exact": _qtext(_sqrt_upper(_vector_norm_squared(residual))),
+                "residual_vector_sha256": _canonical_sha256([
+                    [_qtext(real), _qtext(imag)] for real, imag in residual
+                ]),
+                "after_right_g2_norm_squared_exact": _qtext(
+                    _vector_norm_squared(propagated),
+                ),
+                "after_right_g2_l2_upper_exact": _qtext(
+                    _sqrt_upper(_vector_norm_squared(propagated)),
+                ),
+                "after_right_g2_vector_sha256": _canonical_sha256([
+                    [_qtext(real), _qtext(imag)] for real, imag in propagated
+                ]),
+            }
+        propagated_accumulation = _apply_sparse(exact_g2, branch_accumulation_residual)
+        propagated_p_branch_sum = _vector_add(
+            propagated_p_branch_sum, propagated_accumulation,
+        )
+        p_propagation_remainder = _vector_sub(
+            propagated_middle, propagated_p_branch_sum,
+        )
+        p_after_g2_identity_exact_zero = all(real == 0 and imag == 0
+                                             for real, imag in p_propagation_remainder)
+        if not p_after_g2_identity_exact_zero:
+            raise ArithmeticError(f"{method}: propagated P branch ledger does not close")
+        branch_accumulation_squared = _vector_norm_squared(branch_accumulation_residual)
+        branch_accumulation_propagated_squared = _vector_norm_squared(
+            propagated_accumulation,
+        )
         total_target = _apply_sparse(
             exact_g2,
             _apply_sparse(exact_p, _apply_sparse(exact_g2, exact_input)),
@@ -284,6 +464,10 @@ def evaluate_macro_error_ledger() -> dict[str, Any]:
             "right_error": delta_right,
             "total_error": total_error,
             "identity_remainder": identity_remainder,
+            "P_branch_accumulation_residual": branch_accumulation_residual,
+            "P_branch_accumulation_after_right_G2": propagated_accumulation,
+            "P_branch_recomposition_remainder": p_branch_remainder,
+            "P_branch_after_G2_recomposition_remainder": p_propagation_remainder,
         }
         norm_rows = {}
         for name, vector in named_vectors.items():
@@ -327,6 +511,37 @@ def evaluate_macro_error_ledger() -> dict[str, Any]:
             "y_action_calls": traced_calls,
             "production_path_byte_equal": True,
             "macro_identity_exact_zero": identity_exact_zero,
+            "p_branch_identity_exact_zero": p_branch_identity_exact_zero,
+            "p_branch_after_right_g2_identity_exact_zero": p_after_g2_identity_exact_zero,
+            "p_branch_y_action_calls": branch_calls,
+            "p_branch_ledger": {
+                "exact_branch_operator_sha256": {
+                    name: _sparse_sha256(matrix)
+                    for name, matrix in exact_branches.items()
+                },
+                "branch_residuals": propagated_p_branch_rows,
+                "accumulation_residual_norm_squared_exact": _qtext(
+                    branch_accumulation_squared,
+                ),
+                "accumulation_residual_l2_upper_exact": _qtext(
+                    _sqrt_upper(branch_accumulation_squared),
+                ),
+                "accumulation_after_right_g2_norm_squared_exact": _qtext(
+                    branch_accumulation_propagated_squared,
+                ),
+                "accumulation_after_right_g2_l2_upper_exact": _qtext(
+                    _sqrt_upper(branch_accumulation_propagated_squared),
+                ),
+                "after_right_g2_total_p_residual_l2_upper_exact": _qtext(
+                    _sqrt_upper(_vector_norm_squared(propagated_middle)),
+                ),
+                "after_right_g2_triangle_upper_exact": _qtext(sum((
+                    Fraction(item["after_right_g2_l2_upper_exact"])
+                    for item in propagated_p_branch_rows.values()
+                ), Fraction(0)) + _sqrt_upper(branch_accumulation_propagated_squared)),
+                "branch_sum_matches_macro_delta_p": p_branch_identity_exact_zero,
+                "propagated_branch_sum_matches_macro_g2_delta_p": p_after_g2_identity_exact_zero,
+            },
             "negative_controls": {
                 "omitted_right_residual_remainder_squared_exact": _qtext(missing_right_squared),
                 "omitted_right_detected": True,
@@ -362,7 +577,7 @@ def evaluate_macro_error_ledger() -> dict[str, Any]:
             "right_stage_residual": "delta_R = G2_hat(x_P_hat) - G2_exact(x_P_hat)",
             "exact_vector_identity": "final_hat - G2 P_exact G2 x = G2 P_exact delta_L + G2 delta_P + delta_R",
             "scope": "pointwise named RHS; exact Fraction target operators and exact dyadic binary64 outputs",
-            "excluded": "internal root/Y/D_i/K/P arithmetic breakdown, outward GPU/MPI receipt, uniform operator-norm certificate, approximation bias, and physical risk",
+            "excluded": "within-branch root/Y/U/D_i/K arithmetic breakdown, outward GPU/MPI receipt, uniform operator-norm certificate, approximation bias, and physical risk",
         },
         "action_contract": {
             "P_y_actions": 32,
@@ -370,6 +585,11 @@ def evaluate_macro_error_ledger() -> dict[str, Any]:
             "right_G2_y_actions": 2,
             "total_y_actions": 36,
             "rhs_count": 1,
+            "diagnostic_replays_per_method_arm": {
+                "full_matrix_free_byte_match": 36,
+                "P_branch_instrumentation": 32,
+                "excluded_from_production_path_count": True,
+            },
         },
         "rows": rows,
         "planned_valid_failed_abstained": {
@@ -377,9 +597,9 @@ def evaluate_macro_error_ledger() -> dict[str, Any]:
             "production_physics_arms": {"planned": 1, "valid": 0, "failed": 0, "abstained": 1},
         },
         "conclusion": {
-            "verified": "The two method-specific macro error decompositions recombine to their exact Fraction-target end-to-end vector residual, and both traced outputs are byte-identical to the existing full matrix-free path.",
-            "inferred": "The macro ledger avoids double-counting nested Y/G residual views by assigning one residual at each sequential G2, P, and G2 boundary.",
-            "not_established": "No internal primitive-stage outward residuals, GPU/MPI behavior, source-bound SU(3) input, trained-W, SLSQP comparison, bounded physical risk, or production score was evaluated.",
+            "verified": "The two method-specific macro error decompositions recombine to their exact Fraction-target end-to-end vector residual; their four P branch residuals plus P accumulation residual also close before and after right-G2 propagation; all instrumented outputs match the existing matrix-free paths byte-for-byte.",
+            "inferred": "The macro ledger avoids double-counting nested Y/G residual views by assigning one residual at each sequential G2, P, and G2 boundary; the additional branch ledger decomposes P into four exact-target branch residuals plus one accumulation residual.",
+            "not_established": "The internal root recurrence and individual Y/U/D_i/K operations remain grouped inside their branch residuals; no outward production residuals, GPU/MPI behavior, source-bound SU(3) input, trained-W, SLSQP comparison, bounded physical risk, or production score was evaluated.",
         },
         "source_sha256": source_hashes,
     }
@@ -437,6 +657,73 @@ def _plot(path: Path, summary: dict[str, Any]) -> None:
     plt.close(fig)
 
 
+def _plot_p_branches(path: Path, summary: dict[str, Any]) -> None:
+    rows = summary["rows"]
+    branches = (
+        ("R0_D0_R0", "R0 D0 R0"),
+        ("odd_shared_root_QKQ", "odd shared-root QKQ"),
+        ("R2_D2_R2", "R2 D2 R2"),
+        ("R4_D4_R4", "R4 D4 R4"),
+    )
+    methods = (("fixed_neumann", "fixed Neumann", "#4778a8"),
+               ("bernstein_clenshaw", "Bernstein d=4", "#d18f32"))
+    x = np.arange(len(branches) + 1)
+    width = 0.34
+    fig, axes = plt.subplots(1, 2, figsize=(13.0, 4.9))
+    fig.subplots_adjust(left=0.08, right=0.98, top=0.84, bottom=0.26, wspace=0.32)
+    for method_index, (method_key, method_label, color) in enumerate(methods):
+        row = next(item for item in rows if item["method"] == method_key)
+        branch_rows = row["p_branch_ledger"]["branch_residuals"]
+        values = [
+            float(Fraction(branch_rows[name]["after_right_g2_l2_upper_exact"]))
+            for name, _ in branches
+        ]
+        values.append(float(Fraction(
+            row["p_branch_ledger"]["accumulation_after_right_g2_l2_upper_exact"],
+        )))
+        axes[0].bar(x + (method_index - 0.5) * width, values, width,
+                    color=color, label=method_label)
+    axes[0].set_yscale("log")
+    axes[0].set_ylim(5.0e-18, 1.0e-15)
+    axes[0].set_xticks(x, [label for _, label in branches] + ["P accumulation"],
+                       rotation=18, ha="right")
+    axes[0].set_ylabel("exact L2 residual upper bound after right G²")
+    axes[0].set_title("P branch residuals propagated once", fontsize=10)
+    axes[0].grid(axis="y", alpha=0.25)
+    axes[0].legend(frameon=False, fontsize=8)
+
+    total_values = []
+    triangle_values = []
+    for row in rows:
+        branch_row = row["p_branch_ledger"]
+        total_values.append(float(Fraction(
+            branch_row["after_right_g2_total_p_residual_l2_upper_exact"],
+        )))
+        triangle_values.append(float(Fraction(
+            branch_row["after_right_g2_triangle_upper_exact"],
+        )))
+    bars = axes[1].bar(x[:2] - 0.18, total_values, 0.36, color="#5d4a83",
+                       label="exact vector-sum norm")
+    axes[1].bar(x[:2] + 0.18, triangle_values, 0.36, color="#7aa6c2",
+                label="sum of propagated branch norms")
+    for bar, value in zip(bars, total_values):
+        axes[1].text(bar.get_x() + bar.get_width() / 2, value * 1.08,
+                     f"{value:.1e}", ha="center", va="bottom", fontsize=8)
+    axes[1].set_yscale("log")
+    axes[1].set_ylim(5.0e-17, 1.0e-15)
+    axes[1].set_xticks(x[:2], ["fixed Neumann", "Bernstein d=4"])
+    axes[1].set_ylabel("exact L2 residual upper bound")
+    axes[1].set_title("P-stage vector identity and triangle envelope", fontsize=10)
+    axes[1].grid(axis="y", alpha=0.25)
+    axes[1].legend(frameon=False, fontsize=8)
+    fig.suptitle("P-stage branch ledger inside the D11 pointwise residual flow", fontsize=12)
+    fig.text(0.5, 0.055,
+             "Each arm: 32 P Y calls; branch trace is a separate CPU replay",
+             ha="center", fontsize=8.5)
+    fig.savefig(path, dpi=180)
+    plt.close(fig)
+
+
 def build(output_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
     output_dir = output_dir.resolve()
     if output_dir.exists():
@@ -444,6 +731,7 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
     summary = evaluate_macro_error_ledger()
     output_dir.mkdir(parents=True)
     _plot(output_dir / "macro_error_ledger.png", summary)
+    _plot_p_branches(output_dir / "p_branch_error_ledger.png", summary)
     readme = """# D11 pointwise macro-stage error ledger
 
 Evidence class: deterministic CPU identity-link fixture with exact Fraction operators and exact dyadic representations of the observed binary64 stage vectors.
@@ -463,25 +751,40 @@ The first figure panel plots the three propagated error vectors and the total re
 
 ![Macro-stage vector residual ledger](macro_error_ledger.png)
 
+## P-stage branch ledger
+
+The P execution order is replayed with the same matrix-free callback and checked byte-for-byte against the production P output. Its exact target is split into R0 D0 R0, the odd shared-root QKQ contribution, R2 D2 R2, and R4 D4 R4. For each branch, the runtime branch vector minus its exact sparse Fraction target is one local branch residual. A fifth residual is the final P output minus the exact sum of the four observed branch vectors, isolating branch-accumulation rounding.
+
+    deltaP = epsilon_R0 + epsilon_odd + epsilon_R2 + epsilon_R4 + epsilon_acc
+    G^2 deltaP = G^2 epsilon_R0 + G^2 epsilon_odd + G^2 epsilon_R2
+                + G^2 epsilon_R4 + G^2 epsilon_acc
+
+Both equations close component-by-component with exact Fraction arithmetic, including after propagation through the right G^2. Figure 2 shows each propagated vector norm and compares the vector-sum norm with the sum of component norms. The latter is only a triangle envelope; the component vectors are not assumed orthogonal.
+
+![P-stage branch residual ledger](p_branch_error_ledger.png)
+
 Both traced arms make 36 Y calls and match the existing full matrix-free path byte-for-byte. The operator application and decomposition use exact Fraction arithmetic; recorded runtime outputs are converted from their binary64 real/imaginary components to exact dyadic rationals. This is a pointwise fixture, not a uniform error certificate.
 
 ## Limits and next boundary
 
-The P-stage residual still groups its internal Y callbacks, root recurrence, local D_i operations, K construction, branch accumulation, and vector additions. Therefore this closes only the outer macro-stage overlap issue; it does not produce the requested internal primitive DAG ledger or outward runtime receipt. The plot compares arithmetic residuals against each arm's own exact polynomial target, so it does not rank approximation quality. No production SU(3) source, GPU/MPI path, physical risk, trained-W, or same-budget SLSQP comparison was run. Production remains NOT_READY/UNCERTIFIED, physical_score is null, and sealed inputs remain closed.
+The branch residuals still group their internal Y callbacks, root recurrence, local D_i operations, and K construction; branch accumulation is now isolated. Thus this closes the macro and branch overlap boundaries, but not the primitive Y/U/Z/root-operation DAG or an outward runtime receipt. The plot compares arithmetic residuals against each arm's own exact polynomial target, so it does not rank approximation quality. No production SU(3) source, GPU/MPI path, physical risk, trained-W, or same-budget SLSQP comparison was run. Production remains NOT_READY/UNCERTIFIED, physical_score is null, and sealed inputs remain closed.
 
 Reproduce from the repository root with:
 
     PYTHONPATH=. python -m tasks.optimize_gaussian.local_learned_smear_macro_error_ledger
     PYTHONPATH=. pytest -q tests/test_optimize_local_learned_smear_macro_error_ledger.py
 
-The runner refuses to overwrite an existing versioned report. See summary.json for exact squared norms, outward 30-decimal norm upper bounds, vector hashes, target hashes, and source hashes.
+The runner refuses to overwrite an existing versioned report. See summary.json for exact squared norms, outward 30-decimal norm upper bounds, vector hashes, target hashes, operator-chain hashes, negative controls, and source hashes.
 """
     (output_dir / "README.md").write_text(readme, encoding="utf-8")
     (output_dir / "summary.json").write_text(
         json.dumps(summary, indent=2, sort_keys=True, allow_nan=False) + "\n",
         encoding="utf-8",
     )
-    artifact_paths = ("README.md", "summary.json", "macro_error_ledger.png")
+    artifact_paths = (
+        "README.md", "summary.json", "macro_error_ledger.png",
+        "p_branch_error_ledger.png",
+    )
     (output_dir / "SHA256SUMS").write_text(
         "".join(f"{_sha256(output_dir / name)}  {name}\n" for name in artifact_paths),
         encoding="utf-8",
@@ -499,6 +802,10 @@ if __name__ == "__main__":
             "total_residual": row["total_error_l2_upper_exact"],
             "triangle_upper": row["triangle_upper_exact"],
             "y_calls": row["y_action_calls"],
+            "p_branch_identity_exact_zero": row["p_branch_identity_exact_zero"],
+            "p_branch_g2_identity_exact_zero": row[
+                "p_branch_after_right_g2_identity_exact_zero"
+            ],
         } for row in result["rows"]],
         "production_status": result["production_status"],
     }, indent=2, sort_keys=True))
