@@ -1,0 +1,2107 @@
+{
+  "classification": "SYNTHETIC_EXACT_RATIONAL_METHOD_FIXTURE",
+  "data_access": "none; no gauge, propagator, holdout, sealed, GPU, or QUDA data",
+  "degrees": [
+    {
+      "clenshaw_residual": {
+        "coefficient_hash": "6c2136fe5672bb9a8d7ac68b92a029de030af88da29b2274a2c139add3398c5d",
+        "degree": 4,
+        "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+        "output_Z_action_error_upper_exact": "33/160000000000000",
+        "output_error_upper_exact": "1327/6400000000000000",
+        "residual_bound_scope": "uniform_operator_norm",
+        "residual_receipt_sha256": "7e867dee4cbe74b3fc8dc070abdab505ffedd9f969fe36d7acf339e5678f113b",
+        "schema": "d11-uniform-clenshaw-residual-bound-v1",
+        "scope_warning": "the helper checks the declared scope label and exact arithmetic; it does not prove that residual values are uniform or outward",
+        "spectrum_interval_exact": [
+          "0/1",
+          "1/1"
+        ],
+        "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606",
+        "stage_bounds": [
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 4
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 3
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 2
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 1
+          }
+        ],
+        "status": "CONDITIONAL_UNIFORM_OPERATOR_RESIDUAL_SUM_REQUIRES_SOURCE_BOUND_RECEIPTS",
+        "uniform_Clenshaw_operator_error_upper_exact": "11917/6400000000000000"
+      },
+      "coefficient_hash": "6c2136fe5672bb9a8d7ac68b92a029de030af88da29b2274a2c139add3398c5d",
+      "degree": 4,
+      "full_operator_error_budget": {
+        "G2_P_G2_operator_error_upper_exact": "247588007859057133397454115795049340860314791782878003857993394050370443387022505980402211068908478659248820288679369512672198644915815747131888465957551135760376290536624139/53427477812563075941783837648007367554465005568000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "G2_P_G2_operator_error_upper_float_for_display": 4.634095001221238,
+        "P_accumulation_error_upper_exact": "1/20000000000000",
+        "P_operator_error_upper_exact": "3777893186323227069506576776532907937107472788361437102539772559086345127789160904232827005977817051425574090290536624139/5342747781256307594178383764800736755446500556800000000000000000000000000000000000000000000000000000000000000000000000000",
+        "contract": {
+          "D_i": "each exact and computed local control is a positive contraction",
+          "G": "operator norm upper bound <= 8/5",
+          "K": "(I-Y)D1(I-Y)+YD3Y; exact norm <= 1 under the preceding contractions",
+          "P": "exact degree-four Bernstein partition, controls in [0,1], and D4=I; this gives ||P||<=1",
+          "R_i": "each exact direct Bernstein root is a contraction",
+          "Y": "Hermitian contraction with externally receipted spectrum [0,1]",
+          "receipt_scope": "every supplied residual and arithmetic bound is a uniform operator-norm bound",
+          "shared_root": "S=sqrt(4Y(I-Y)); uniform operator-norm error supplied"
+        },
+        "controls_hash": "57386378213078af9ded5f9aaf7ccebe9a3ea683c279be2ae6544e4c6ae7cf32",
+        "direct_sandwich_sum_error_upper_exact": "165000000000009/200000000000000000000000000",
+        "direct_sandwich_terms": {
+          "R0": {
+            "control_error": "1/20000000000000",
+            "operator_error_upper": "55000000000003/200000000000000000000000000",
+            "root_error": "1/10000000000000",
+            "sandwich_arithmetic_error": "1/40000000000000"
+          },
+          "R2": {
+            "control_error": "1/20000000000000",
+            "operator_error_upper": "55000000000003/200000000000000000000000000",
+            "root_error": "1/10000000000000",
+            "sandwich_arithmetic_error": "1/40000000000000"
+          },
+          "R4": {
+            "control_error": "1/20000000000000",
+            "operator_error_upper": "55000000000003/200000000000000000000000000",
+            "root_error": "1/10000000000000",
+            "sandwich_arithmetic_error": "1/40000000000000"
+          }
+        },
+        "factorization_receipt_sha256": "7e1b14d8a771858ee77a651b34cdc449e3358772095b7c25d1c2ebeafce75978",
+        "gaussian_outer": {
+          "G2_P_G2_error_terms_exact": {
+            "P_error_exact": "967140655698885911841577617971889361563471820920777651276259085406371112660148488793104471570122907553329050578107127998741801280667233290536624139/208701085205324515397593115812528779509628928000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "left_G2_error_exact": "86390711244928173375996263666268202189645588451649192035296005224492849367466346957014325596583340683944744994297517065004024754512686373551135760376290536624139/53427477812563075941783837648007367554465005568000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "outer_arithmetic_error_exact": "1/10000000000000",
+            "right_G2_error_exact": "37000000000001/39062500000000000000000000"
+          },
+          "G2_approx_norm_upper_exact": "256000000000037000000000001/100000000000000000000000000",
+          "G2_arithmetic_error_upper_exact": "1/20000000000000",
+          "G2_exact_norm_upper_exact": "64/25",
+          "G2_operator_error_upper_exact": "37000000000001/100000000000000000000000000",
+          "G_norm_upper_exact": "8/5",
+          "G_operator_error_upper_exact": "1/10000000000000",
+          "outer_sandwich_arithmetic_error_upper_exact": "1/10000000000000"
+        },
+        "gaussian_receipt_sha256": "b0a5fd3a1fbb53b6a58737c0a1095285107d50c50d6bca7598b571a45d1e7678",
+        "odd_factorization": {
+          "K_operator_error_upper_exact": "52500000000003/100000000000000000000000000",
+          "d1_control_error_upper_exact": "1/20000000000000",
+          "d3_control_error_upper_exact": "1/20000000000000",
+          "k_arithmetic_error_upper_exact": "1/40000000000000",
+          "odd_sandwich_arithmetic_error_upper_exact": "1/40000000000000",
+          "odd_sandwich_error_upper_exact": "3777893186318552165197977266964351694779430405673151998519418563993820071789160904232827005977817051425574090290536624139/5342747781256307594178383764800736755446500556800000000000000000000000000000000000000000000000000000000000000000000000000",
+          "shared_root_approximation_error_upper_exact": "1000000000000000000000002828427124746190097603377/2828427124746190097603377000000000000000000000000",
+          "shared_root_error_upper_exact": "27487790694544773242656499247495041811145718985118000044569/77747212799386872126755534042614988800000000000000000000000",
+          "shared_root_implementation_error_upper_exact": "255925354041802965152013/137438953472000000000000000000000000",
+          "y_operator_error_upper_exact": "1/10000000000000"
+        },
+        "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+        "physical_score": null,
+        "residual_receipt_sha256": "7e867dee4cbe74b3fc8dc070abdab505ffedd9f969fe36d7acf339e5678f113b",
+        "schema": "d11-factorized-full-operator-error-budget-v1",
+        "scope": "exact composition only; receipt contents, uniformity, source identity, GPU/MPI arithmetic, and missing stages are not independently verified",
+        "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606",
+        "status": "CONDITIONAL_EXACT_RATIONAL_ERROR_PROPAGATION_REQUIRES_SOURCE_BOUND_RECEIPTS",
+        "uniform_bound_scope": "uniform_operator_norm"
+      },
+      "root_components_exact": {
+        "bernstein_scalar_approximation_error": "1000000000000000000000002828427124746190097603377/2828427124746190097603377000000000000000000000000",
+        "binary64_coefficient_conversion_error": "9727709642965152013/137438953472000000000000000000000000",
+        "total_shared_root_error": "27487790694544773242656499247495041811145718985118000044569/77747212799386872126755534042614988800000000000000000000000",
+        "uniform_Clenshaw_runtime_residual": "11917/6400000000000000"
+      },
+      "synthetic_receipt_payload_hashes": {
+        "controls_hash": "57386378213078af9ded5f9aaf7ccebe9a3ea683c279be2ae6544e4c6ae7cf32",
+        "factorization_receipt_sha256": "7e1b14d8a771858ee77a651b34cdc449e3358772095b7c25d1c2ebeafce75978",
+        "gaussian_receipt_sha256": "b0a5fd3a1fbb53b6a58737c0a1095285107d50c50d6bca7598b571a45d1e7678",
+        "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+        "residual_receipt_sha256": "7e867dee4cbe74b3fc8dc070abdab505ffedd9f969fe36d7acf339e5678f113b",
+        "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606"
+      }
+    },
+    {
+      "clenshaw_residual": {
+        "coefficient_hash": "9ae6fc53aaf3084b44dd66f7770b83e0b22958389ae7e2f05a178b46794f272c",
+        "degree": 8,
+        "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+        "output_Z_action_error_upper_exact": "33/160000000000000",
+        "output_error_upper_exact": "1327/6400000000000000",
+        "residual_bound_scope": "uniform_operator_norm",
+        "residual_receipt_sha256": "37404e8f6d25277228abcd5efca9fe2206690d963b1381f3d4c4472074796130",
+        "schema": "d11-uniform-clenshaw-residual-bound-v1",
+        "scope_warning": "the helper checks the declared scope label and exact arithmetic; it does not prove that residual values are uniform or outward",
+        "spectrum_interval_exact": [
+          "0/1",
+          "1/1"
+        ],
+        "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606",
+        "stage_bounds": [
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 8
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 7
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 6
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 5
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 4
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 3
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 2
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 1
+          }
+        ],
+        "status": "CONDITIONAL_UNIFORM_OPERATOR_RESIDUAL_SUM_REQUIRES_SOURCE_BOUND_RECEIPTS",
+        "uniform_Clenshaw_operator_error_upper_exact": "22507/6400000000000000"
+      },
+      "coefficient_hash": "9ae6fc53aaf3084b44dd66f7770b83e0b22958389ae7e2f05a178b46794f272c",
+      "degree": 8,
+      "full_operator_error_budget": {
+        "G2_P_G2_operator_error_upper_exact": "4056481920802599628020363698679945431623260025077675932539296276601836644107951617897487243463807756944291069636104447015263121253062871283439878827520523/1237940039285380274899124224000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "G2_P_G2_operator_error_upper_float_for_display": 3.2768000000583757,
+        "P_accumulation_error_upper_exact": "1/20000000000000",
+        "P_operator_error_upper_exact": "61897001965316133172619348726624792953113096684899372486487255144747724426887029634764737878827520523/123794003928538027489912422400000000000000000000000000000000000000000000000000000000000000000000000000",
+        "contract": {
+          "D_i": "each exact and computed local control is a positive contraction",
+          "G": "operator norm upper bound <= 8/5",
+          "K": "(I-Y)D1(I-Y)+YD3Y; exact norm <= 1 under the preceding contractions",
+          "P": "exact degree-four Bernstein partition, controls in [0,1], and D4=I; this gives ||P||<=1",
+          "R_i": "each exact direct Bernstein root is a contraction",
+          "Y": "Hermitian contraction with externally receipted spectrum [0,1]",
+          "receipt_scope": "every supplied residual and arithmetic bound is a uniform operator-norm bound",
+          "shared_root": "S=sqrt(4Y(I-Y)); uniform operator-norm error supplied"
+        },
+        "controls_hash": "57386378213078af9ded5f9aaf7ccebe9a3ea683c279be2ae6544e4c6ae7cf32",
+        "direct_sandwich_sum_error_upper_exact": "165000000000009/200000000000000000000000000",
+        "direct_sandwich_terms": {
+          "R0": {
+            "control_error": "1/20000000000000",
+            "operator_error_upper": "55000000000003/200000000000000000000000000",
+            "root_error": "1/10000000000000",
+            "sandwich_arithmetic_error": "1/40000000000000"
+          },
+          "R2": {
+            "control_error": "1/20000000000000",
+            "operator_error_upper": "55000000000003/200000000000000000000000000",
+            "root_error": "1/10000000000000",
+            "sandwich_arithmetic_error": "1/40000000000000"
+          },
+          "R4": {
+            "control_error": "1/20000000000000",
+            "operator_error_upper": "55000000000003/200000000000000000000000000",
+            "root_error": "1/10000000000000",
+            "sandwich_arithmetic_error": "1/40000000000000"
+          }
+        },
+        "factorization_receipt_sha256": "7e1b14d8a771858ee77a651b34cdc449e3358772095b7c25d1c2ebeafce75978",
+        "gaussian_outer": {
+          "G2_P_G2_error_terms_exact": {
+            "P_error_exact": "15845632503123220281263270032840335877215971041292853267742871546950514166622807738790822861824055976076546253024088878827520523/4835703278458516698824704000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "left_G2_error_exact": "1758865207826888357680078462863601089125361597121160582505017452512836767036590836849427068695228861937694035417867365062871283439878827520523/1237940039285380274899124224000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "outer_arithmetic_error_exact": "1/10000000000000",
+            "right_G2_error_exact": "37000000000001/39062500000000000000000000"
+          },
+          "G2_approx_norm_upper_exact": "256000000000037000000000001/100000000000000000000000000",
+          "G2_arithmetic_error_upper_exact": "1/20000000000000",
+          "G2_exact_norm_upper_exact": "64/25",
+          "G2_operator_error_upper_exact": "37000000000001/100000000000000000000000000",
+          "G_norm_upper_exact": "8/5",
+          "G_operator_error_upper_exact": "1/10000000000000",
+          "outer_sandwich_arithmetic_error_upper_exact": "1/10000000000000"
+        },
+        "gaussian_receipt_sha256": "b0a5fd3a1fbb53b6a58737c0a1095285107d50c50d6bca7598b571a45d1e7678",
+        "odd_factorization": {
+          "K_operator_error_upper_exact": "52500000000003/100000000000000000000000000",
+          "d1_control_error_upper_exact": "1/20000000000000",
+          "d3_control_error_upper_exact": "1/20000000000000",
+          "k_arithmetic_error_upper_exact": "1/40000000000000",
+          "odd_sandwich_arithmetic_error_upper_exact": "1/40000000000000",
+          "odd_sandwich_error_upper_exact": "61897001965207813419181872381840942799301859638840364486487255144747724426887029634764737878827520523/123794003928538027489912422400000000000000000000000000000000000000000000000000000000000000000000000000",
+          "shared_root_approximation_error_upper_exact": "250000000000000000000001/1000000000000000000000000",
+          "shared_root_error_upper_exact": "8796093022331735755446286557184045861/35184372088832000000000000000000000000",
+          "shared_root_implementation_error_upper_exact": "123735755446251372811957029/35184372088832000000000000000000000000",
+          "y_operator_error_upper_exact": "1/10000000000000"
+        },
+        "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+        "physical_score": null,
+        "residual_receipt_sha256": "37404e8f6d25277228abcd5efca9fe2206690d963b1381f3d4c4472074796130",
+        "schema": "d11-factorized-full-operator-error-budget-v1",
+        "scope": "exact composition only; receipt contents, uniformity, source identity, GPU/MPI arithmetic, and missing stages are not independently verified",
+        "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606",
+        "status": "CONDITIONAL_EXACT_RATIONAL_ERROR_PROPAGATION_REQUIRES_SOURCE_BOUND_RECEIPTS",
+        "uniform_bound_scope": "uniform_operator_norm"
+      },
+      "root_components_exact": {
+        "bernstein_scalar_approximation_error": "250000000000000000000001/1000000000000000000000000",
+        "binary64_coefficient_conversion_error": "2214414479212811957029/35184372088832000000000000000000000000",
+        "total_shared_root_error": "8796093022331735755446286557184045861/35184372088832000000000000000000000000",
+        "uniform_Clenshaw_runtime_residual": "22507/6400000000000000"
+      },
+      "synthetic_receipt_payload_hashes": {
+        "controls_hash": "57386378213078af9ded5f9aaf7ccebe9a3ea683c279be2ae6544e4c6ae7cf32",
+        "factorization_receipt_sha256": "7e1b14d8a771858ee77a651b34cdc449e3358772095b7c25d1c2ebeafce75978",
+        "gaussian_receipt_sha256": "b0a5fd3a1fbb53b6a58737c0a1095285107d50c50d6bca7598b571a45d1e7678",
+        "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+        "residual_receipt_sha256": "37404e8f6d25277228abcd5efca9fe2206690d963b1381f3d4c4472074796130",
+        "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606"
+      }
+    },
+    {
+      "clenshaw_residual": {
+        "coefficient_hash": "6f932d7224c801ed50cf1ad9096f247e370cd25b203e2a54a39158f6b2774021",
+        "degree": 16,
+        "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+        "output_Z_action_error_upper_exact": "33/160000000000000",
+        "output_error_upper_exact": "1327/6400000000000000",
+        "residual_bound_scope": "uniform_operator_norm",
+        "residual_receipt_sha256": "873d0f314a7b6647bcd6d641ce1a5bc9d0913f8ebb8deec6bffc5232a943b910",
+        "schema": "d11-uniform-clenshaw-residual-bound-v1",
+        "scope_warning": "the helper checks the declared scope label and exact arithmetic; it does not prove that residual values are uniform or outward",
+        "spectrum_interval_exact": [
+          "0/1",
+          "1/1"
+        ],
+        "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606",
+        "stage_bounds": [
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 16
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 15
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 14
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 13
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 12
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 11
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 10
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 9
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 8
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 7
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 6
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 5
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 4
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 3
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 2
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 1
+          }
+        ],
+        "status": "CONDITIONAL_UNIFORM_OPERATOR_RESIDUAL_SUM_REQUIRES_SOURCE_BOUND_RECEIPTS",
+        "uniform_Clenshaw_operator_error_upper_exact": "43687/6400000000000000"
+      },
+      "coefficient_hash": "6f932d7224c801ed50cf1ad9096f247e370cd25b203e2a54a39158f6b2774021",
+      "degree": 16,
+      "full_operator_error_budget": {
+        "G2_P_G2_operator_error_upper_exact": "557518629987681962913537438881438560975561052876972473799391783193662656053461110652371773476196661524530881423039092661449128265409687360111496270838968987115715527896554843550076743468459/240615969168004511545033734330321682524776638910056789838921728000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "G2_P_G2_operator_error_upper_float_for_display": 2.3170475006935534,
+        "P_accumulation_error_upper_exact": "1/20000000000000",
+        "P_operator_error_upper_exact": "8507059173386244517450684820645636814559718458149301403014318297904131760006184189415861901538499410534826402927217538177584076743468459/24061596916800451154503373433032168252477663891005678983892172800000000000000000000000000000000000000000000000000000000000000000000000000",
+        "contract": {
+          "D_i": "each exact and computed local control is a positive contraction",
+          "G": "operator norm upper bound <= 8/5",
+          "K": "(I-Y)D1(I-Y)+YD3Y; exact norm <= 1 under the preceding contractions",
+          "P": "exact degree-four Bernstein partition, controls in [0,1], and D4=I; this gives ||P||<=1",
+          "R_i": "each exact direct Bernstein root is a contraction",
+          "Y": "Hermitian contraction with externally receipted spectrum [0,1]",
+          "receipt_scope": "every supplied residual and arithmetic bound is a uniform operator-norm bound",
+          "shared_root": "S=sqrt(4Y(I-Y)); uniform operator-norm error supplied"
+        },
+        "controls_hash": "57386378213078af9ded5f9aaf7ccebe9a3ea683c279be2ae6544e4c6ae7cf32",
+        "direct_sandwich_sum_error_upper_exact": "165000000000009/200000000000000000000000000",
+        "direct_sandwich_terms": {
+          "R0": {
+            "control_error": "1/20000000000000",
+            "operator_error_upper": "55000000000003/200000000000000000000000000",
+            "root_error": "1/10000000000000",
+            "sandwich_arithmetic_error": "1/40000000000000"
+          },
+          "R2": {
+            "control_error": "1/20000000000000",
+            "operator_error_upper": "55000000000003/200000000000000000000000000",
+            "root_error": "1/10000000000000",
+            "sandwich_arithmetic_error": "1/40000000000000"
+          },
+          "R4": {
+            "control_error": "1/20000000000000",
+            "operator_error_upper": "55000000000003/200000000000000000000000000",
+            "root_error": "1/10000000000000",
+            "sandwich_arithmetic_error": "1/40000000000000"
+          }
+        },
+        "factorization_receipt_sha256": "7e1b14d8a771858ee77a651b34cdc449e3358772095b7c25d1c2ebeafce75978",
+        "gaussian_outer": {
+          "G2_P_G2_error_terms_exact": {
+            "P_error_exact": "2177807148387193357656790613639487873251896331299044689400253822975087718487907008379899173512995995993456673043419379888869241230066899042057046510567076743468459/939906129562517623222788024727819072362408745742409335308288000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "left_G2_error_exact": "308490310486301305470895395569383645613488360425120407438925189541496630721348256869686550205973123923731409898602510512561205344892364133797340787790023896554843550076743468459/240615969168004511545033734330321682524776638910056789838921728000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "outer_arithmetic_error_exact": "1/10000000000000",
+            "right_G2_error_exact": "37000000000001/39062500000000000000000000"
+          },
+          "G2_approx_norm_upper_exact": "256000000000037000000000001/100000000000000000000000000",
+          "G2_arithmetic_error_upper_exact": "1/20000000000000",
+          "G2_exact_norm_upper_exact": "64/25",
+          "G2_operator_error_upper_exact": "37000000000001/100000000000000000000000000",
+          "G_norm_upper_exact": "8/5",
+          "G_operator_error_upper_exact": "1/10000000000000",
+          "outer_sandwich_arithmetic_error_upper_exact": "1/10000000000000"
+        },
+        "gaussian_receipt_sha256": "b0a5fd3a1fbb53b6a58737c0a1095285107d50c50d6bca7598b571a45d1e7678",
+        "odd_factorization": {
+          "K_operator_error_upper_exact": "52500000000003/100000000000000000000000000",
+          "d1_control_error_upper_exact": "1/20000000000000",
+          "d3_control_error_upper_exact": "1/20000000000000",
+          "k_arithmetic_error_upper_exact": "1/40000000000000",
+          "odd_sandwich_arithmetic_error_upper_exact": "1/40000000000000",
+          "odd_sandwich_error_upper_exact": "8507059173365190620148483343113585106785513358276578960662116967298351013550629914268085901538499410534826402927217538177584076743468459/24061596916800451154503373433032168252477663891005678983892172800000000000000000000000000000000000000000000000000000000000000000000000000",
+          "shared_root_approximation_error_upper_exact": "500000000000000000000002828427124746190097603377/2828427124746190097603377000000000000000000000000",
+          "shared_root_error_upper_exact": "184467440744218619379646387265979834613188031060240955800121648203/1043505426026622576987965579062643897548144640000000000000000000000",
+          "shared_root_implementation_error_upper_exact": "62959932371286903248002019337667/9223372036854775808000000000000000000000000",
+          "y_operator_error_upper_exact": "1/10000000000000"
+        },
+        "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+        "physical_score": null,
+        "residual_receipt_sha256": "873d0f314a7b6647bcd6d641ce1a5bc9d0913f8ebb8deec6bffc5232a943b910",
+        "schema": "d11-factorized-full-operator-error-budget-v1",
+        "scope": "exact composition only; receipt contents, uniformity, source identity, GPU/MPI arithmetic, and missing stages are not independently verified",
+        "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606",
+        "status": "CONDITIONAL_EXACT_RATIONAL_ERROR_PROPAGATION_REQUIRES_SOURCE_BOUND_RECEIPTS",
+        "uniform_bound_scope": "uniform_operator_norm"
+      },
+      "root_components_exact": {
+        "bernstein_scalar_approximation_error": "500000000000000000000002828427124746190097603377/2828427124746190097603377000000000000000000000000",
+        "binary64_coefficient_conversion_error": "330156587748447362019337667/9223372036854775808000000000000000000000000",
+        "total_shared_root_error": "184467440744218619379646387265979834613188031060240955800121648203/1043505426026622576987965579062643897548144640000000000000000000000",
+        "uniform_Clenshaw_runtime_residual": "43687/6400000000000000"
+      },
+      "synthetic_receipt_payload_hashes": {
+        "controls_hash": "57386378213078af9ded5f9aaf7ccebe9a3ea683c279be2ae6544e4c6ae7cf32",
+        "factorization_receipt_sha256": "7e1b14d8a771858ee77a651b34cdc449e3358772095b7c25d1c2ebeafce75978",
+        "gaussian_receipt_sha256": "b0a5fd3a1fbb53b6a58737c0a1095285107d50c50d6bca7598b571a45d1e7678",
+        "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+        "residual_receipt_sha256": "873d0f314a7b6647bcd6d641ce1a5bc9d0913f8ebb8deec6bffc5232a943b910",
+        "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606"
+      }
+    },
+    {
+      "clenshaw_residual": {
+        "coefficient_hash": "17c5147dc4f5c32ea9d31ebba24ef02c475fdf4d2f7fa3ab105dbcb43ee4e93d",
+        "degree": 32,
+        "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+        "output_Z_action_error_upper_exact": "33/160000000000000",
+        "output_error_upper_exact": "1327/6400000000000000",
+        "residual_bound_scope": "uniform_operator_norm",
+        "residual_receipt_sha256": "a194afb5e70c283512a4a89d9dd20bfef70037a5b4aecb4a93a2168bcb55acad",
+        "schema": "d11-uniform-clenshaw-residual-bound-v1",
+        "scope_warning": "the helper checks the declared scope label and exact arithmetic; it does not prove that residual values are uniform or outward",
+        "spectrum_interval_exact": [
+          "0/1",
+          "1/1"
+        ],
+        "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606",
+        "stage_bounds": [
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 32
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 31
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 30
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 29
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 28
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 27
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 26
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 25
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 24
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 23
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 22
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 21
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 20
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 19
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 18
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 17
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 16
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 15
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 14
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 13
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 12
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 11
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 10
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 9
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 8
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 7
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 6
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 5
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 4
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 3
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 2
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 1
+          }
+        ],
+        "status": "CONDITIONAL_UNIFORM_OPERATOR_RESIDUAL_SUM_REQUIRES_SOURCE_BOUND_RECEIPTS",
+        "uniform_Clenshaw_operator_error_upper_exact": "86047/6400000000000000"
+      },
+      "coefficient_hash": "17c5147dc4f5c32ea9d31ebba24ef02c475fdf4d2f7fa3ab105dbcb43ee4e93d",
+      "degree": 32,
+      "full_operator_error_budget": {
+        "G2_P_G2_operator_error_upper_exact": "642775217777364431348211020441940310792765330402288606480714102522813852933020781527219402547170693989113197826943758303684756365783596971652468419315748224199599511772032632596869307/392318858461667547739736838950479151006397215279002157056000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "G2_P_G2_operator_error_upper_float_for_display": 1.6384000001880314,
+        "P_accumulation_error_upper_exact": "1/20000000000000",
+        "P_operator_error_upper_exact": "9807971462652529730308631727867822494949442516453380780606893162485896503531592362879496760503137622252449787343443314632596869307/39231885846166754773973683895047915100639721527900215705600000000000000000000000000000000000000000000000000000000000000000000000000",
+        "contract": {
+          "D_i": "each exact and computed local control is a positive contraction",
+          "G": "operator norm upper bound <= 8/5",
+          "K": "(I-Y)D1(I-Y)+YD3Y; exact norm <= 1 under the preceding contractions",
+          "P": "exact degree-four Bernstein partition, controls in [0,1], and D4=I; this gives ||P||<=1",
+          "R_i": "each exact direct Bernstein root is a contraction",
+          "Y": "Hermitian contraction with externally receipted spectrum [0,1]",
+          "receipt_scope": "every supplied residual and arithmetic bound is a uniform operator-norm bound",
+          "shared_root": "S=sqrt(4Y(I-Y)); uniform operator-norm error supplied"
+        },
+        "controls_hash": "57386378213078af9ded5f9aaf7ccebe9a3ea683c279be2ae6544e4c6ae7cf32",
+        "direct_sandwich_sum_error_upper_exact": "165000000000009/200000000000000000000000000",
+        "direct_sandwich_terms": {
+          "R0": {
+            "control_error": "1/20000000000000",
+            "operator_error_upper": "55000000000003/200000000000000000000000000",
+            "root_error": "1/10000000000000",
+            "sandwich_arithmetic_error": "1/40000000000000"
+          },
+          "R2": {
+            "control_error": "1/20000000000000",
+            "operator_error_upper": "55000000000003/200000000000000000000000000",
+            "root_error": "1/10000000000000",
+            "sandwich_arithmetic_error": "1/40000000000000"
+          },
+          "R4": {
+            "control_error": "1/20000000000000",
+            "operator_error_upper": "55000000000003/200000000000000000000000000",
+            "root_error": "1/10000000000000",
+            "sandwich_arithmetic_error": "1/40000000000000"
+          }
+        },
+        "factorization_receipt_sha256": "7e1b14d8a771858ee77a651b34cdc449e3358772095b7c25d1c2ebeafce75978",
+        "gaussian_outer": {
+          "G2_P_G2_error_terms_exact": {
+            "P_error_exact": "2510840694439410505903127875742155440733518123953010337076295919634714476404480403674675002092126276208358124531441589691214128197683193427607673632596869307/1532495540865888858358347027150309183618739122183602176000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "left_G2_error_exact": "464505528429215952592688928546526766120983893075910273689192631018577552902602011586367279773517946894711342733939547176699454184903969370949681607599511772032632596869307/392318858461667547739736838950479151006397215279002157056000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "outer_arithmetic_error_exact": "1/10000000000000",
+            "right_G2_error_exact": "37000000000001/39062500000000000000000000"
+          },
+          "G2_approx_norm_upper_exact": "256000000000037000000000001/100000000000000000000000000",
+          "G2_arithmetic_error_upper_exact": "1/20000000000000",
+          "G2_exact_norm_upper_exact": "64/25",
+          "G2_operator_error_upper_exact": "37000000000001/100000000000000000000000000",
+          "G_norm_upper_exact": "8/5",
+          "G_operator_error_upper_exact": "1/10000000000000",
+          "outer_sandwich_arithmetic_error_upper_exact": "1/10000000000000"
+        },
+        "gaussian_receipt_sha256": "b0a5fd3a1fbb53b6a58737c0a1095285107d50c50d6bca7598b571a45d1e7678",
+        "odd_factorization": {
+          "K_operator_error_upper_exact": "52500000000003/100000000000000000000000000",
+          "d1_control_error_upper_exact": "1/20000000000000",
+          "d3_control_error_upper_exact": "1/20000000000000",
+          "k_arithmetic_error_upper_exact": "1/40000000000000",
+          "odd_sandwich_arithmetic_error_upper_exact": "1/40000000000000",
+          "odd_sandwich_error_upper_exact": "9807971462618201830193234052005732444037310761924545747113800944956027748021885610879496760503137622252449787343443314632596869307/39231885846166754773973683895047915100639721527900215705600000000000000000000000000000000000000000000000000000000000000000000000000",
+          "shared_root_approximation_error_upper_exact": "125000000000000000000001/1000000000000000000000000",
+          "shared_root_error_upper_exact": "2475880078837063734423246580443443049550576086754221/19807040628566084398385987584000000000000000000000000",
+          "shared_root_implementation_error_upper_exact": "266303184624978325402814483466177700766637/19807040628566084398385987584000000000000000000000000",
+          "y_operator_error_upper_exact": "1/10000000000000"
+        },
+        "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+        "physical_score": null,
+        "residual_receipt_sha256": "a194afb5e70c283512a4a89d9dd20bfef70037a5b4aecb4a93a2168bcb55acad",
+        "schema": "d11-factorized-full-operator-error-budget-v1",
+        "scope": "exact composition only; receipt contents, uniformity, source identity, GPU/MPI arithmetic, and missing stages are not independently verified",
+        "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606",
+        "status": "CONDITIONAL_EXACT_RATIONAL_ERROR_PROPAGATION_REQUIRES_SOURCE_BOUND_RECEIPTS",
+        "uniform_bound_scope": "uniform_operator_norm"
+      },
+      "root_components_exact": {
+        "bernstein_scalar_approximation_error": "125000000000000000000001/1000000000000000000000000",
+        "binary64_coefficient_conversion_error": "618224005534117202128209857700766637/19807040628566084398385987584000000000000000000000000",
+        "total_shared_root_error": "2475880078837063734423246580443443049550576086754221/19807040628566084398385987584000000000000000000000000",
+        "uniform_Clenshaw_runtime_residual": "86047/6400000000000000"
+      },
+      "synthetic_receipt_payload_hashes": {
+        "controls_hash": "57386378213078af9ded5f9aaf7ccebe9a3ea683c279be2ae6544e4c6ae7cf32",
+        "factorization_receipt_sha256": "7e1b14d8a771858ee77a651b34cdc449e3358772095b7c25d1c2ebeafce75978",
+        "gaussian_receipt_sha256": "b0a5fd3a1fbb53b6a58737c0a1095285107d50c50d6bca7598b571a45d1e7678",
+        "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+        "residual_receipt_sha256": "a194afb5e70c283512a4a89d9dd20bfef70037a5b4aecb4a93a2168bcb55acad",
+        "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606"
+      }
+    },
+    {
+      "clenshaw_residual": {
+        "coefficient_hash": "1babf69c41de58c96e96ab6af2193d14f511ff9f123cd27c2633bb25ca568ff9",
+        "degree": 64,
+        "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+        "output_Z_action_error_upper_exact": "33/160000000000000",
+        "output_error_upper_exact": "1327/6400000000000000",
+        "residual_bound_scope": "uniform_operator_norm",
+        "residual_receipt_sha256": "7e864bab960239f402ae89ebf022a35e5359879aa20352c4a55ebe95b8738de2",
+        "schema": "d11-uniform-clenshaw-residual-bound-v1",
+        "scope_warning": "the helper checks the declared scope label and exact arithmetic; it does not prove that residual values are uniform or outward",
+        "spectrum_interval_exact": [
+          "0/1",
+          "1/1"
+        ],
+        "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606",
+        "stage_bounds": [
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 64
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 63
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 62
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 61
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 60
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 59
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 58
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 57
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 56
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 55
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 54
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 53
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 52
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 51
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 50
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 49
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 48
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 47
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 46
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 45
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 44
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 43
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 42
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 41
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 40
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 39
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 38
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 37
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 36
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 35
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 34
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 33
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 32
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 31
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 30
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 29
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 28
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 27
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 26
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 25
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 24
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 23
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 22
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 21
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 20
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 19
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 18
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 17
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 16
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 15
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 14
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 13
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 12
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 11
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 10
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 9
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 8
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 7
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 6
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 5
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 4
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 3
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 2
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 1
+          }
+        ],
+        "status": "CONDITIONAL_UNIFORM_OPERATOR_RESIDUAL_SUM_REQUIRES_SOURCE_BOUND_RECEIPTS",
+        "uniform_Clenshaw_operator_error_upper_exact": "170767/6400000000000000"
+      },
+      "coefficient_hash": "1babf69c41de58c96e96ab6af2193d14f511ff9f123cd27c2633bb25ca568ff9",
+      "degree": 64,
+      "full_operator_error_budget": {
+        "G2_P_G2_operator_error_upper_exact": "27996809285956113834151193147837022481509136741863677441603998250093451336815909127698570282942747734615169122117613764384824581404738705239675683117071660088022659407404703548919911191871029314166928926040947968504436414078106287841789088063616583/24165934682019667082498106555115794104521564625567442756033034493540636688100930050712575157184408225109169516631696605184000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "G2_P_G2_operator_error_upper_float_for_display": 1.158523750657439,
+        "P_accumulation_error_upper_exact": "1/20000000000000",
+        "P_operator_error_upper_exact": "427197407316586677037615392404590619219856918136205241989740347457889014566344145714404101943282005896340702584695431146539722980529079771874090428788512068220227837737570589580214647088063616583/2416593468201966708249810655511579410452156462556744275603303449354063668810093005071257515718440822510916951663169660518400000000000000000000000000000000000000000000000000000000000000000000000000",
+        "contract": {
+          "D_i": "each exact and computed local control is a positive contraction",
+          "G": "operator norm upper bound <= 8/5",
+          "K": "(I-Y)D1(I-Y)+YD3Y; exact norm <= 1 under the preceding contractions",
+          "P": "exact degree-four Bernstein partition, controls in [0,1], and D4=I; this gives ||P||<=1",
+          "R_i": "each exact direct Bernstein root is a contraction",
+          "Y": "Hermitian contraction with externally receipted spectrum [0,1]",
+          "receipt_scope": "every supplied residual and arithmetic bound is a uniform operator-norm bound",
+          "shared_root": "S=sqrt(4Y(I-Y)); uniform operator-norm error supplied"
+        },
+        "controls_hash": "57386378213078af9ded5f9aaf7ccebe9a3ea683c279be2ae6544e4c6ae7cf32",
+        "direct_sandwich_sum_error_upper_exact": "165000000000009/200000000000000000000000000",
+        "direct_sandwich_terms": {
+          "R0": {
+            "control_error": "1/20000000000000",
+            "operator_error_upper": "55000000000003/200000000000000000000000000",
+            "root_error": "1/10000000000000",
+            "sandwich_arithmetic_error": "1/40000000000000"
+          },
+          "R2": {
+            "control_error": "1/20000000000000",
+            "operator_error_upper": "55000000000003/200000000000000000000000000",
+            "root_error": "1/10000000000000",
+            "sandwich_arithmetic_error": "1/40000000000000"
+          },
+          "R4": {
+            "control_error": "1/20000000000000",
+            "operator_error_upper": "55000000000003/200000000000000000000000000",
+            "root_error": "1/10000000000000",
+            "sandwich_arithmetic_error": "1/40000000000000"
+          }
+        },
+        "factorization_receipt_sha256": "7e1b14d8a771858ee77a651b34cdc449e3358772095b7c25d1c2ebeafce75978",
+        "gaussian_outer": {
+          "G2_P_G2_error_terms_exact": {
+            "P_error_exact": "109362536273061995625700254589822997606389017933395069059935187763030126258045285186166752288760641027579267010304296922791808710308568976045477872261141411339323273281432648151043307986586591524760847934028218088063616583/94398182351639324541008228730921070720787361818622823265754040990393112062894258010595996707751594629332693424342564864000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "left_G2_error_exact": "26936387172916358825615217385553579376756968820366880951566806508145810854419368430618207466463956944455405911454276086056736800600255107819458785155901447357945622252824347304861883828151854929724137960150568830106287841789088063616583/24165934682019667082498106555115794104521564625567442756033034493540636688100930050712575157184408225109169516631696605184000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "outer_arithmetic_error_exact": "1/10000000000000",
+            "right_G2_error_exact": "37000000000001/39062500000000000000000000"
+          },
+          "G2_approx_norm_upper_exact": "256000000000037000000000001/100000000000000000000000000",
+          "G2_arithmetic_error_upper_exact": "1/20000000000000",
+          "G2_exact_norm_upper_exact": "64/25",
+          "G2_operator_error_upper_exact": "37000000000001/100000000000000000000000000",
+          "G_norm_upper_exact": "8/5",
+          "G_operator_error_upper_exact": "1/10000000000000",
+          "outer_sandwich_arithmetic_error_upper_exact": "1/10000000000000"
+        },
+        "gaussian_receipt_sha256": "b0a5fd3a1fbb53b6a58737c0a1095285107d50c50d6bca7598b571a45d1e7678",
+        "odd_factorization": {
+          "K_operator_error_upper_exact": "52500000000003/100000000000000000000000000",
+          "d1_control_error_upper_exact": "1/20000000000000",
+          "d3_control_error_upper_exact": "1/20000000000000",
+          "k_arithmetic_error_upper_exact": "1/40000000000000",
+          "odd_sandwich_arithmetic_error_upper_exact": "1/40000000000000",
+          "odd_sandwich_error_upper_exact": "427197407314472157752938562788165965807782414910580107063929725869695308994666937855540049630979559115901838658410171483997436536312654929239367100788512068220227837737570589580214647088063616583/2416593468201966708249810655511579410452156462556744275603303449354063668810093005071257515718440822510916951663169660518400000000000000000000000000000000000000000000000000000000000000000000000000",
+          "shared_root_approximation_error_upper_exact": "1000000000000000000000011313708498984760390413509/11313708498984760390413509000000000000000000000000",
+          "shared_root_error_upper_exact": "1461501637772096453573759901050533830479128175632115300844553735528729909598651297597980396788977/16535003495550779306661990584149382732560684184860752682057642530553462784000000000000000000000000",
+          "shared_root_implementation_error_upper_exact": "38996367584479411886254045811488637467231543490273048828054077/1461501637330902918203684832716283019655932542976000000000000000000000000",
+          "y_operator_error_upper_exact": "1/10000000000000"
+        },
+        "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+        "physical_score": null,
+        "residual_receipt_sha256": "7e864bab960239f402ae89ebf022a35e5359879aa20352c4a55ebe95b8738de2",
+        "schema": "d11-factorized-full-operator-error-budget-v1",
+        "scope": "exact composition only; receipt contents, uniformity, source identity, GPU/MPI arithmetic, and missing stages are not independently verified",
+        "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606",
+        "status": "CONDITIONAL_EXACT_RATIONAL_ERROR_PROPAGATION_REQUIRES_SOURCE_BOUND_RECEIPTS",
+        "uniform_bound_scope": "uniform_operator_norm"
+      },
+      "root_components_exact": {
+        "bernstein_scalar_approximation_error": "1000000000000000000000011313708498984760390413509/11313708498984760390413509000000000000000000000000",
+        "binary64_coefficient_conversion_error": "78506028427724865194588291527714483944651775768828054077/1461501637330902918203684832716283019655932542976000000000000000000000000",
+        "total_shared_root_error": "1461501637772096453573759901050533830479128175632115300844553735528729909598651297597980396788977/16535003495550779306661990584149382732560684184860752682057642530553462784000000000000000000000000",
+        "uniform_Clenshaw_runtime_residual": "170767/6400000000000000"
+      },
+      "synthetic_receipt_payload_hashes": {
+        "controls_hash": "57386378213078af9ded5f9aaf7ccebe9a3ea683c279be2ae6544e4c6ae7cf32",
+        "factorization_receipt_sha256": "7e1b14d8a771858ee77a651b34cdc449e3358772095b7c25d1c2ebeafce75978",
+        "gaussian_receipt_sha256": "b0a5fd3a1fbb53b6a58737c0a1095285107d50c50d6bca7598b571a45d1e7678",
+        "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+        "residual_receipt_sha256": "7e864bab960239f402ae89ebf022a35e5359879aa20352c4a55ebe95b8738de2",
+        "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606"
+      }
+    },
+    {
+      "clenshaw_residual": {
+        "coefficient_hash": "59b4c503d1f4ee88820163bf3e93d3f56b8d46010a96e61897fffbd2fc5bfa9d",
+        "degree": 128,
+        "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+        "output_Z_action_error_upper_exact": "33/160000000000000",
+        "output_error_upper_exact": "1327/6400000000000000",
+        "residual_bound_scope": "uniform_operator_norm",
+        "residual_receipt_sha256": "a0369cdb679f6e42f1c4ece51721fdd2310abd0eb9002ff84b0138eeae564a6c",
+        "schema": "d11-uniform-clenshaw-residual-bound-v1",
+        "scope_warning": "the helper checks the declared scope label and exact arithmetic; it does not prove that residual values are uniform or outward",
+        "spectrum_interval_exact": [
+          "0/1",
+          "1/1"
+        ],
+        "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606",
+        "stage_bounds": [
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 128
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 127
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 126
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 125
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 124
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 123
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 122
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 121
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 120
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 119
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 118
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 117
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 116
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 115
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 114
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 113
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 112
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 111
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 110
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 109
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 108
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 107
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 106
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 105
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 104
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 103
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 102
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 101
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 100
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 99
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 98
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 97
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 96
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 95
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 94
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 93
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 92
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 91
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 90
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 89
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 88
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 87
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 86
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 85
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 84
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 83
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 82
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 81
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 80
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 79
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 78
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 77
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 76
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 75
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 74
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 73
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 72
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 71
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 70
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 69
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 68
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 67
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 66
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 65
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 64
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 63
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 62
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 61
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 60
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 59
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 58
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 57
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 56
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 55
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 54
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 53
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 52
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 51
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 50
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 49
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 48
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 47
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 46
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 45
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 44
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 43
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 42
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 41
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 40
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 39
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 38
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 37
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 36
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 35
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 34
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 33
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 32
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 31
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 30
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 29
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 28
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 27
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 26
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 25
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 24
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 23
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 22
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 21
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 20
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 19
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 18
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 17
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 16
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 15
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 14
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 13
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 12
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 11
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 10
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 9
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 8
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 7
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 6
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 5
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 4
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 3
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 2
+          },
+          {
+            "Clenshaw_stage_error_upper_exact": "1059/2560000000000000",
+            "Z_action_error_upper_exact": "33/160000000000000",
+            "k": 1
+          }
+        ],
+        "status": "CONDITIONAL_UNIFORM_OPERATOR_RESIDUAL_SUM_REQUIRES_SOURCE_BOUND_RECEIPTS",
+        "uniform_Clenshaw_operator_error_upper_exact": "340207/6400000000000000"
+      },
+      "coefficient_hash": "59b4c503d1f4ee88820163bf3e93d3f56b8d46010a96e61897fffbd2fc5bfa9d",
+      "degree": 128,
+      "full_operator_error_budget": {
+        "G2_P_G2_operator_error_upper_exact": "42904985412913753385570195623641562028206705876502834375702749728861760471021963905171108900775985890448476605534656704974569342095448157263181389905802382595705807082874034603941219741692723170169122343353286374133322619881034127525446205386901080975235967279699972517560056043/52374249726338269920211035149241586435466272736689036631732661889538140742474792878132321477214466514414186946040961136147476104734166288853256441430016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+        "G2_P_G2_operator_error_upper_float_for_display": 0.8192000007083146,
+        "P_accumulation_error_upper_exact": "1/20000000000000",
+        "P_operator_error_upper_exact": "654678122143507323601838514592414224766277411585609160307904991915562514023541491541198146464606138170172901313021751771130340468530642040860091692953633711836532163886999694524311005490585950784651854667835552790517560056043/5237424972633826992021103514924158643546627273668903663173266188953814074247479287813232147721446651441418694604096113614747610473416628885325644143001600000000000000000000000000000000000000000000000000000000000000000000000000",
+        "contract": {
+          "D_i": "each exact and computed local control is a positive contraction",
+          "G": "operator norm upper bound <= 8/5",
+          "K": "(I-Y)D1(I-Y)+YD3Y; exact norm <= 1 under the preceding contractions",
+          "P": "exact degree-four Bernstein partition, controls in [0,1], and D4=I; this gives ||P||<=1",
+          "R_i": "each exact direct Bernstein root is a contraction",
+          "Y": "Hermitian contraction with externally receipted spectrum [0,1]",
+          "receipt_scope": "every supplied residual and arithmetic bound is a uniform operator-norm bound",
+          "shared_root": "S=sqrt(4Y(I-Y)); uniform operator-norm error supplied"
+        },
+        "controls_hash": "57386378213078af9ded5f9aaf7ccebe9a3ea683c279be2ae6544e4c6ae7cf32",
+        "direct_sandwich_sum_error_upper_exact": "165000000000009/200000000000000000000000000",
+        "direct_sandwich_terms": {
+          "R0": {
+            "control_error": "1/20000000000000",
+            "operator_error_upper": "55000000000003/200000000000000000000000000",
+            "root_error": "1/10000000000000",
+            "sandwich_arithmetic_error": "1/40000000000000"
+          },
+          "R2": {
+            "control_error": "1/20000000000000",
+            "operator_error_upper": "55000000000003/200000000000000000000000000",
+            "root_error": "1/10000000000000",
+            "sandwich_arithmetic_error": "1/40000000000000"
+          },
+          "R4": {
+            "control_error": "1/20000000000000",
+            "operator_error_upper": "55000000000003/200000000000000000000000000",
+            "root_error": "1/10000000000000",
+            "sandwich_arithmetic_error": "1/40000000000000"
+          }
+        },
+        "factorization_receipt_sha256": "7e1b14d8a771858ee77a651b34cdc449e3358772095b7c25d1c2ebeafce75978",
+        "gaussian_outer": {
+          "G2_P_G2_error_terms_exact": {
+            "P_error_exact": "167597599268762097932589970161309431708714260294070811895466570235592807660336657955470588445688709726524944704444011315364087134932277498079270878281982522153433559262501566441921148230819566795073720999455939123581156074452111817557626381517560056043/204586912993508866875824356051724947013540127877691549342705710506008362275292159680204380770369009821930417757972504438076078534117837065833032974336000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "left_G2_error_exact": "55810000513740485305109520507859494502986429068834241452669207205717355228974283401293026052454091675665454981126172047825662129405340752539445584304308513108732986399805794602914070630249767492565958496546664821293502230693851718405706628227967279699972517560056043/52374249726338269920211035149241586435466272736689036631732661889538140742474792878132321477214466514414186946040961136147476104734166288853256441430016000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+            "outer_arithmetic_error_exact": "1/10000000000000",
+            "right_G2_error_exact": "37000000000001/39062500000000000000000000"
+          },
+          "G2_approx_norm_upper_exact": "256000000000037000000000001/100000000000000000000000000",
+          "G2_arithmetic_error_upper_exact": "1/20000000000000",
+          "G2_exact_norm_upper_exact": "64/25",
+          "G2_operator_error_upper_exact": "37000000000001/100000000000000000000000000",
+          "G_norm_upper_exact": "8/5",
+          "G_operator_error_upper_exact": "1/10000000000000",
+          "outer_sandwich_arithmetic_error_upper_exact": "1/10000000000000"
+        },
+        "gaussian_receipt_sha256": "b0a5fd3a1fbb53b6a58737c0a1095285107d50c50d6bca7598b571a45d1e7678",
+        "odd_factorization": {
+          "K_operator_error_upper_exact": "52500000000003/100000000000000000000000000",
+          "d1_control_error_upper_exact": "1/20000000000000",
+          "d3_control_error_upper_exact": "1/20000000000000",
+          "k_arithmetic_error_upper_exact": "1/40000000000000",
+          "odd_sandwich_arithmetic_error_upper_exact": "1/40000000000000",
+          "odd_sandwich_error_upper_exact": "654678122138924576750783680290271990668504131822847689856305741612058591007542061429253099166136218904348683897563862948252441505276480697370739479036502469463105924233013259452311005490585950784651854667835552790517560056043/5237424972633826992021103514924158643546627273668903663173266188953814074247479287813232147721446651441418694604096113614747610473416628885325644143001600000000000000000000000000000000000000000000000000000000000000000000000000",
+          "shared_root_approximation_error_upper_exact": "62500000000000000000001/1000000000000000000000000",
+          "shared_root_error_upper_exact": "90462569793593334311094994403120926801947973921720594433595675485305890894401017368094347826491791/1447401115466452442794637312608598848165874808320507050493219800098914120499200000000000000000000000",
+          "shared_root_implementation_error_upper_exact": "384700283182143574819840161695690018821881475894606360521577189280752620741471244561856459/7237005577332262213973186563042994240829374041602535252466099000494570602496000000000000000000000000",
+          "y_operator_error_upper_exact": "1/10000000000000"
+        },
+        "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+        "physical_score": null,
+        "residual_receipt_sha256": "a0369cdb679f6e42f1c4ece51721fdd2310abd0eb9002ff84b0138eeae564a6c",
+        "schema": "d11-factorized-full-operator-error-budget-v1",
+        "scope": "exact composition only; receipt contents, uniformity, source identity, GPU/MPI arithmetic, and missing stages are not independently verified",
+        "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606",
+        "status": "CONDITIONAL_EXACT_RATIONAL_ERROR_PROPAGATION_REQUIRES_SOURCE_BOUND_RECEIPTS",
+        "uniform_bound_scope": "uniform_operator_norm"
+      },
+      "root_components_exact": {
+        "bernstein_scalar_approximation_error": "62500000000000000000001/1000000000000000000000000",
+        "binary64_coefficient_conversion_error": "289987225304346531430281132527932844154867813593234743729489931311215946764561856459/7237005577332262213973186563042994240829374041602535252466099000494570602496000000000000000000000000",
+        "total_shared_root_error": "90462569793593334311094994403120926801947973921720594433595675485305890894401017368094347826491791/1447401115466452442794637312608598848165874808320507050493219800098914120499200000000000000000000000",
+        "uniform_Clenshaw_runtime_residual": "340207/6400000000000000"
+      },
+      "synthetic_receipt_payload_hashes": {
+        "controls_hash": "57386378213078af9ded5f9aaf7ccebe9a3ea683c279be2ae6544e4c6ae7cf32",
+        "factorization_receipt_sha256": "7e1b14d8a771858ee77a651b34cdc449e3358772095b7c25d1c2ebeafce75978",
+        "gaussian_receipt_sha256": "b0a5fd3a1fbb53b6a58737c0a1095285107d50c50d6bca7598b571a45d1e7678",
+        "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+        "residual_receipt_sha256": "a0369cdb679f6e42f1c4ece51721fdd2310abd0eb9002ff84b0138eeae564a6c",
+        "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606"
+      }
+    }
+  ],
+  "fixed_neumann_full_operator_bridge": {
+    "full_operator_budget": {
+      "G2_P_G2_operator_error_upper_exact": "3985968260005354514732380115907249494186604946631164375763756001686659521500025038516000000141151500000000441/1920000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "G2_P_G2_operator_error_upper_float_for_display": 2.0760251354194557,
+      "P_accumulation_error_upper_exact": "1/20000000000000",
+      "P_operator_error_upper_exact": "547389440002492640000000145608300000000976657500000003969/1728000000000000000000000000000000000000000000000000000000",
+      "contract": {
+        "D_i": "each exact and computed local control is a positive contraction",
+        "G": "operator norm upper bound <= 8/5",
+        "K": "(I-Y)D1(I-Y)+YD3Y; exact norm <= 1 under the preceding contractions",
+        "P": "exact degree-four Bernstein partition, controls in [0,1], and D4=I; this gives ||P||<=1",
+        "R_i": "each exact direct Bernstein root is a contraction",
+        "Y": "Hermitian contraction with externally receipted spectrum [0,1]",
+        "receipt_scope": "every supplied residual and arithmetic bound is a uniform operator-norm bound",
+        "shared_root": "S=sqrt(4Y(I-Y)); uniform operator-norm error supplied"
+      },
+      "controls_hash": "57386378213078af9ded5f9aaf7ccebe9a3ea683c279be2ae6544e4c6ae7cf32",
+      "cost_contract": {
+        "G2_P_G2_Y_actions_per_rhs": 36,
+        "P_Y_actions_per_rhs": 32,
+        "basis": "two shared-root applications plus exact R0/R2/R4 terms, K, and four outer G actions"
+      },
+      "direct_sandwich_sum_error_upper_exact": "165000000000009/200000000000000000000000000",
+      "direct_sandwich_terms": {
+        "R0": {
+          "control_error": "1/20000000000000",
+          "operator_error_upper": "55000000000003/200000000000000000000000000",
+          "root_error": "1/10000000000000",
+          "sandwich_arithmetic_error": "1/40000000000000"
+        },
+        "R2": {
+          "control_error": "1/20000000000000",
+          "operator_error_upper": "55000000000003/200000000000000000000000000",
+          "root_error": "1/10000000000000",
+          "sandwich_arithmetic_error": "1/40000000000000"
+        },
+        "R4": {
+          "control_error": "1/20000000000000",
+          "operator_error_upper": "55000000000003/200000000000000000000000000",
+          "root_error": "1/10000000000000",
+          "sandwich_arithmetic_error": "1/40000000000000"
+        }
+      },
+      "factorization_receipt_sha256": "7e1b14d8a771858ee77a651b34cdc449e3358772095b7c25d1c2ebeafce75978",
+      "fixed_neumann_root": {
+        "E": "(I-U)/2",
+        "Q_m": "U*sum_(j=0)^(m-1) E^j",
+        "action_cost_per_root_per_rhs": "2*m Y actions",
+        "approximation_error_upper_exact": "13364/84375",
+        "assumption": "Hermitian Y with spectrum in [0,1]; 0<=Q_m<=sqrt(U)<=I",
+        "implementation_error_upper_exact": "7/800000000000000",
+        "iterations": 4,
+        "method": "fixed_neumann_Q_m",
+        "residual_composition": {
+          "assumptions": "||U||<=1; ||E||<=1/2; ||Q_m||<=1; all residuals uniform operator-norm bounds",
+          "identity": "r_out + U*sum_j E^(m-1-j)*r_j + Q_m*delta_v",
+          "input_error_exact": "0/1",
+          "iterations": 4,
+          "output_residual_exact": "1/800000000000000",
+          "stage_contributions_exact": [
+            "1/400000000000000",
+            "1/400000000000000",
+            "1/400000000000000"
+          ],
+          "stage_residuals_exact": [
+            "1/100000000000000",
+            "1/200000000000000",
+            "1/400000000000000"
+          ],
+          "stage_weights_exact": [
+            "1/4",
+            "1/2",
+            "1/1"
+          ],
+          "total_uniform_root_error_exact": "7/800000000000000",
+          "uniform_bound_scope": "uniform_operator_norm"
+        },
+        "root_contract_sha256": "3257fe85ce64458913916b1fc351e6f41e8267fd695883bfd9fb24a58f7df523",
+        "total_shared_root_error_upper_exact": "3421184000000189/21600000000000000"
+      },
+      "gaussian_outer": {
+        "G2_P_G2_error_terms_exact": {
+          "P_error_exact": "46710565546886123083093376683598080002710057140000060920230500000374503500000001323/22500000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "left_G2_error_exact": "7184162925235769264640001866040212053477531712260004964105668500074776860000000423454500000001323/5760000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+          "outer_arithmetic_error_exact": "1/10000000000000",
+          "right_G2_error_exact": "37000000000001/39062500000000000000000000"
+        },
+        "G2_approx_norm_upper_exact": "256000000000037000000000001/100000000000000000000000000",
+        "G2_arithmetic_error_upper_exact": "1/20000000000000",
+        "G2_exact_norm_upper_exact": "64/25",
+        "G2_operator_error_upper_exact": "37000000000001/100000000000000000000000000",
+        "G_norm_upper_exact": "8/5",
+        "G_operator_error_upper_exact": "1/10000000000000",
+        "outer_sandwich_arithmetic_error_upper_exact": "1/10000000000000"
+      },
+      "gaussian_receipt_sha256": "b0a5fd3a1fbb53b6a58737c0a1095285107d50c50d6bca7598b571a45d1e7678",
+      "odd_factorization": {
+        "K_operator_error_upper_exact": "52500000000003/100000000000000000000000000",
+        "d1_control_error_upper_exact": "1/20000000000000",
+        "d3_control_error_upper_exact": "1/20000000000000",
+        "k_arithmetic_error_upper_exact": "1/40000000000000",
+        "odd_sandwich_arithmetic_error_upper_exact": "1/40000000000000",
+        "odd_sandwich_error_upper_exact": "547389440000980640000000067848300000000976657500000003969/1728000000000000000000000000000000000000000000000000000000",
+        "shared_root_approximation_error_upper_exact": "13364/84375",
+        "shared_root_error_upper_exact": "3421184000000189/21600000000000000",
+        "shared_root_implementation_error_upper_exact": "7/800000000000000",
+        "y_operator_error_upper_exact": "1/10000000000000"
+      },
+      "operator_hash": "9deb236cfe8f72d979ebfc220874f5622711b88adeb6668b4dd047fb0eb18da7",
+      "physical_score": null,
+      "residual_receipt_sha256": "96ae96cca98bd013e1870b60a223c77fa03b7d7b448accad843ce81720bbb80f",
+      "schema": "d11-factorized-full-operator-error-budget-v1",
+      "scope": "exact composition only; receipt contents, uniformity, source identity, GPU/MPI arithmetic, and missing stages are not independently verified",
+      "spectrum_receipt_sha256": "d209dc615b13439d9490fe4ab55d5b23c6b7d8f7f8b106c6243cf9d1d5566606",
+      "status": "CONDITIONAL_EXACT_RATIONAL_ERROR_PROPAGATION_REQUIRES_SOURCE_BOUND_RECEIPTS",
+      "uniform_bound_scope": "uniform_operator_norm"
+    },
+    "method": "fixed Neumann m=4",
+    "synthetic_root_residual_receipt_sha256": "96ae96cca98bd013e1870b60a223c77fa03b7d7b448accad843ce81720bbb80f"
+  },
+  "interpretation": "conditional algebra composition; no production residual or source proof has been supplied",
+  "method_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 8,
+    "valid": 7
+  },
+  "negative_control": {
+    "reason": "downstream sandwich propagation requires uniform_operator_norm residuals",
+    "status": "ABSTAIN_SINGLE_VECTOR_BOUND_NOT_UNIFORM"
+  },
+  "physical_receipt_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "production_status": "NOT_READY/UNCERTIFIED",
+  "schema": "d11-full-operator-error-budget-diagnostic-v1",
+  "source_hashes": {
+    "tasks/optimize_gaussian/local_learned_smear_clenshaw.py": "c44806f4db8c20d4b8418cf0cd7e4cdb83946a3d8b7122e61a1e6d2129dedb85",
+    "tasks/optimize_gaussian/local_learned_smear_fixed_neumann.py": "1fbcb3f3d495e474cac7376aea21d2bef85700be9db34a8bb445b14b5050c059",
+    "tasks/optimize_gaussian/local_learned_smear_full_operator_error_budget.py": "a58c7de8da4c0f39b9e3ff43cd3e2b24e178cca41a9d8fef09e5aea82623f025",
+    "tasks/optimize_gaussian/local_learned_smear_full_operator_error_budget_diagnostic.py": "20c04a90822e9b06c01ac57eb59ba4a12933eccec7b7aaf5365116d5b6eb172f",
+    "tasks/optimize_gaussian/local_learned_smear_odd_residual.py": "bf28784489fc3bbc217e73ff4f726d3369ec8365eef7921cae760f87e09cf5b8",
+    "tasks/optimize_gaussian/local_learned_smear_rational_sqrt.py": "9c90a1caba515b1191b406d5058febf80e1d60071d23136fb6a4ef02a99b803c",
+    "tests/test_optimize_local_learned_smear_full_operator_error_budget.py": "49ce8941b14188fac071beb0f3f683373c26fdbab1a0be7cc1541ef1089dc007"
+  },
+  "synthetic_residual_scope": "each scalar residual is an artificial delta*I operator bound, hence uniform only inside this manufactured fixture",
+  "text_flow": [
+    "source-bound Hermitian Y spectrum [0,1] + degree-d exact Bernstein root polynomial",
+    "Bernstein scalar approximation + binary64 coefficient conversion + uniform Clenshaw stage residuals -> shared-root operator error eS",
+    "fixed-Neumann m=4 recurrence residuals -> exact root operator bound -> same shared-root/full-smear reducer",
+    "fixed-Neumann adapter rejects nonzero incoming-vector error because that is not an induced root-operator residual",
+    "R0/R2/R4 root-control sandwiches -> direct error sum",
+    "Y and D1/D3 residuals -> K error; eS and K -> odd S K S error",
+    "direct sum + odd term + P accumulation -> ||P_hat-P||",
+    "G residual + G2 arithmetic -> ||G_hat^2-G^2||",
+    "telescoping outer product -> ||G_hat^2 P_hat G_hat^2-G^2 P G^2||",
+    "any fixed-vector-only residual, missing uniform scope, source, or proof -> ABSTAIN",
+    "this diagnostic is synthetic; production status remains NOT_READY/UNCERTIFIED and physical_score=null"
+  ]
+}

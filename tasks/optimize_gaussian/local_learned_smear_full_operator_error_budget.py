@@ -5,6 +5,8 @@ and exact arithmetic do not verify that a production receipt is true.
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import re
 from fractions import Fraction
 from math import isqrt
@@ -13,6 +15,10 @@ from .local_learned_smear_clenshaw import (
     _CONTROL_SCALE,
     bernstein_sqrt_chebyshev_coefficients,
 )
+from .local_learned_smear_fixed_neumann import (
+    combine_fixed_neumann_uniform_residuals,
+)
+from .local_learned_smear_rational_sqrt import fixed_neumann_root_error_upper
 
 
 _HASH = re.compile(r"^[0-9a-f]{64}$")
@@ -46,6 +52,17 @@ def _hash(value: object, name: str) -> str:
 
 def _fraction_text(value: Fraction) -> str:
     return f"{value.numerator}/{value.denominator}"
+
+
+def _json_exact(value):
+    """Serialize exact values recursively without converting them to float."""
+    if isinstance(value, Fraction):
+        return _fraction_text(value)
+    if isinstance(value, list):
+        return [_json_exact(item) for item in value]
+    if isinstance(value, dict):
+        return {key: _json_exact(item) for key, item in value.items()}
+    return value
 
 
 def _sandwich_error(*, root_error: Fraction, control_error: Fraction,
@@ -353,3 +370,95 @@ def propagate_factorized_d11_operator_error(
         "physical_score": None,
         "scope": "exact composition only; receipt contents, uniformity, source identity, GPU/MPI arithmetic, and missing stages are not independently verified",
     }
+
+
+def propagate_fixed_neumann_factorized_d11_operator_error(
+    *,
+    iterations: int,
+    stage_residuals: object,
+    output_residual: int | Fraction,
+    input_error: int | Fraction = 0,
+    u_norm_upper: int | Fraction = 1,
+    e_norm_upper: int | Fraction = Fraction(1, 2),
+    polynomial_norm_upper: int | Fraction = 1,
+    uniform_bound_scope: str,
+    **factorized_inputs: object,
+) -> dict:
+    """Join the fixed-Neumann root residual ledger to the full D11 budget.
+
+    ``input_error`` must be zero because the downstream reducer consumes an
+    induced operator-norm error for the root action on an exact arbitrary
+    input. Errors in the actual upstream vector belong to the surrounding
+    ``Y/G`` action ledger. Every residual remains caller-supplied and
+    unauthenticated; this adapter only composes exact rational bounds.
+
+    ``factorized_inputs`` must contain exactly the non-root inputs accepted by
+    :func:`propagate_factorized_d11_operator_error`. The root's analytic
+    approximation error is taken from the fixed-Neumann all-spectrum proof;
+    its implementation error comes from the recurrence residual identity.
+    """
+    required_inputs = {
+        "direct_terms", "y_operator_error", "d1_control_error",
+        "d3_control_error", "k_arithmetic_error",
+        "odd_sandwich_arithmetic_error", "p_accumulation_error",
+        "gaussian_norm_upper", "gaussian_operator_error",
+        "g2_application_arithmetic_error", "outer_sandwich_arithmetic_error",
+        "operator_hash", "controls_hash", "factorization_receipt_sha256",
+        "residual_receipt_sha256", "spectrum_receipt_sha256",
+        "gaussian_receipt_sha256",
+    }
+    if set(factorized_inputs) != required_inputs:
+        raise ValueError("factorized_inputs must contain exactly the full-budget non-root fields")
+    if uniform_bound_scope != "uniform_operator_norm":
+        raise ValueError("all root and downstream bounds must be uniform operator-norm bounds")
+    if _q(input_error, "input_error") != 0:
+        raise ValueError("input_error must be zero for an induced root operator-norm budget")
+
+    root_residual = combine_fixed_neumann_uniform_residuals(
+        iterations,
+        stage_residuals,
+        output_residual=output_residual,
+        input_error=0,
+        u_norm_upper=u_norm_upper,
+        e_norm_upper=e_norm_upper,
+        polynomial_norm_upper=polynomial_norm_upper,
+        uniform_bound_scope=uniform_bound_scope,
+    )
+    approximation_error = fixed_neumann_root_error_upper(iterations)
+    implementation_error = _q(
+        root_residual["total_uniform_root_error_exact"],
+        "root_residual.total_uniform_root_error_exact",
+    )
+    result = propagate_factorized_d11_operator_error(
+        **factorized_inputs,
+        shared_root_approximation_error=approximation_error,
+        shared_root_implementation_error=implementation_error,
+        uniform_bound_scope=uniform_bound_scope,
+    )
+    root_contract = {
+        "method": "fixed_neumann_Q_m",
+        "iterations": int(iterations),
+        "E": "(I-U)/2",
+        "Q_m": "U*sum_(j=0)^(m-1) E^j",
+        "action_cost_per_root_per_rhs": "2*m Y actions",
+        "assumption": "Hermitian Y with spectrum in [0,1]; 0<=Q_m<=sqrt(U)<=I",
+    }
+    root_contract_hash = hashlib.sha256(
+        json.dumps(root_contract, sort_keys=True, separators=(",", ":")).encode(),
+    ).hexdigest()
+    result["fixed_neumann_root"] = {
+        **root_contract,
+        "root_contract_sha256": root_contract_hash,
+        "approximation_error_upper_exact": _fraction_text(approximation_error),
+        "implementation_error_upper_exact": _fraction_text(implementation_error),
+        "total_shared_root_error_upper_exact": _fraction_text(
+            approximation_error + implementation_error,
+        ),
+        "residual_composition": _json_exact(root_residual),
+    }
+    result["cost_contract"] = {
+        "P_Y_actions_per_rhs": 4 * int(iterations) + 16,
+        "G2_P_G2_Y_actions_per_rhs": 4 * int(iterations) + 20,
+        "basis": "two shared-root applications plus exact R0/R2/R4 terms, K, and four outer G actions",
+    }
+    return result

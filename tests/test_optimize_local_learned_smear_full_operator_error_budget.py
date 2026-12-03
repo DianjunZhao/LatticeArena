@@ -12,6 +12,13 @@ from tasks.optimize_gaussian.local_learned_smear_full_operator_error_budget impo
     bernstein_sqrt_error_components,
     compose_uniform_clenshaw_residual_bound,
     propagate_factorized_d11_operator_error,
+    propagate_fixed_neumann_factorized_d11_operator_error,
+)
+from tasks.optimize_gaussian.local_learned_smear_fixed_neumann import (
+    combine_fixed_neumann_uniform_residuals,
+)
+from tasks.optimize_gaussian.local_learned_smear_rational_sqrt import (
+    fixed_neumann_root_error_upper,
 )
 from tasks.optimize_gaussian.local_learned_smear_full_operator_error_budget_diagnostic import build
 
@@ -56,7 +63,7 @@ def _clenshaw(**overrides):
     return compose_uniform_clenshaw_residual_bound(**arguments)
 
 
-def _full(**overrides):
+def _full_arguments():
     direct = {
         name: {
             "root_error": Fraction(1, 100),
@@ -87,6 +94,11 @@ def _full(**overrides):
         "spectrum_receipt_sha256": "5" * 64,
         "gaussian_receipt_sha256": "6" * 64,
     }
+    return arguments
+
+
+def _full(**overrides):
+    arguments = _full_arguments()
     arguments.update(overrides)
     return propagate_factorized_d11_operator_error(**arguments)
 
@@ -144,6 +156,67 @@ def test_full_factorized_and_gaussian_error_budget_uses_exact_terms():
     }
 
 
+def test_fixed_neumann_residual_ledger_composes_into_full_gaussian_budget():
+    inputs = _full_arguments()
+    inputs.pop("shared_root_approximation_error")
+    inputs.pop("shared_root_implementation_error")
+    scope = inputs.pop("uniform_bound_scope")
+    stage_residuals = [Fraction(1, 10_000), Fraction(1, 20_000), Fraction(1, 40_000)]
+    output_residual = Fraction(1, 80_000)
+    residual = combine_fixed_neumann_uniform_residuals(
+        4,
+        stage_residuals,
+        output_residual=output_residual,
+        input_error=0,
+        uniform_bound_scope=scope,
+    )
+    result = propagate_fixed_neumann_factorized_d11_operator_error(
+        iterations=4,
+        stage_residuals=stage_residuals,
+        output_residual=output_residual,
+        input_error=0,
+        uniform_bound_scope=scope,
+        **inputs,
+    )
+    expected = propagate_factorized_d11_operator_error(
+        **inputs,
+        shared_root_approximation_error=fixed_neumann_root_error_upper(4),
+        shared_root_implementation_error=residual["total_uniform_root_error_exact"],
+        uniform_bound_scope=scope,
+    )
+    assert result["G2_P_G2_operator_error_upper_exact"] == expected[
+        "G2_P_G2_operator_error_upper_exact"
+    ]
+    assert result["fixed_neumann_root"]["implementation_error_upper_exact"] == str(
+        residual["total_uniform_root_error_exact"].numerator
+    ) + "/" + str(residual["total_uniform_root_error_exact"].denominator)
+    assert result["cost_contract"]["P_Y_actions_per_rhs"] == 32
+    assert result["cost_contract"]["G2_P_G2_Y_actions_per_rhs"] == 36
+    assert len(result["fixed_neumann_root"]["root_contract_sha256"]) == 64
+
+
+def test_fixed_neumann_full_budget_rejects_vector_scope_and_nonzero_input_residual():
+    inputs = _full_arguments()
+    inputs.pop("shared_root_approximation_error")
+    inputs.pop("shared_root_implementation_error")
+    inputs.pop("uniform_bound_scope")
+    common = {
+        "iterations": 3,
+        "stage_residuals": [Fraction(0), Fraction(0)],
+        "output_residual": Fraction(0),
+        "uniform_bound_scope": "uniform_operator_norm",
+        **inputs,
+    }
+    with pytest.raises(ValueError, match="input_error must be zero"):
+        propagate_fixed_neumann_factorized_d11_operator_error(
+            **common, input_error=Fraction(1, 10**12),
+        )
+    with pytest.raises(ValueError, match="uniform operator-norm"):
+        propagate_fixed_neumann_factorized_d11_operator_error(
+            **{**common, "uniform_bound_scope": "single_vector_2norm"},
+        )
+
+
 @pytest.mark.parametrize(
     "overrides",
     [
@@ -164,7 +237,7 @@ def test_diagnostic_contains_plot_text_negative_control_and_hashes(tmp_path):
     assert summary["physical_score"] is None
     assert summary["production_status"] == "NOT_READY/UNCERTIFIED"
     assert summary["method_denominator"] == {
-        "planned": 7, "valid": 6, "failed": 0, "abstained": 1,
+        "planned": 8, "valid": 7, "failed": 0, "abstained": 1,
     }
     assert summary["negative_control"]["status"] == "ABSTAIN_SINGLE_VECTOR_BOUND_NOT_UNIFORM"
     assert len(summary["text_flow"]) >= 8
