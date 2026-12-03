@@ -2,21 +2,249 @@
 from __future__ import annotations
 
 import math
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
+from decimal import Decimal, InvalidOperation
+from fractions import Fraction
+from itertools import combinations
 from typing import Any
 
 from core.numerics import as_finite_real
+
+
+def _exact_fraction(value: Any, *, name: str) -> Fraction:
+    """Parse an exact rational; Python floats mean their exact binary64 value."""
+    if isinstance(value, bool):
+        raise ValueError(f"{name} must be a finite rational, not bool")
+    if isinstance(value, Fraction):
+        return value
+    if isinstance(value, int):
+        return Fraction(value)
+    if isinstance(value, float):
+        if not math.isfinite(value):
+            raise ValueError(f"{name} must be finite")
+        return Fraction.from_float(value)
+    if isinstance(value, Decimal):
+        if not value.is_finite():
+            raise ValueError(f"{name} must be finite")
+        return Fraction(value)
+    if isinstance(value, str):
+        text = value.strip()
+        try:
+            if "/" in text:
+                return Fraction(text)
+            decimal = Decimal(text)
+            if not decimal.is_finite():
+                raise ValueError(f"{name} must be finite")
+            return Fraction(decimal)
+        except (InvalidOperation, ZeroDivisionError) as exc:
+            raise ValueError(f"{name} must be an exact decimal or fraction") from exc
+    raise TypeError(f"{name} must be int, float, Decimal, Fraction, or str")
+
+
+def _fraction_json(value: Fraction) -> dict[str, int]:
+    return {"numerator": value.numerator, "denominator": value.denominator}
+
+
+def _fraction_text(value: Fraction) -> str:
+    return str(value.numerator) if value.denominator == 1 else f"{value.numerator}/{value.denominator}"
+
+
+def _fraction_outward_float(value: Fraction, *, lower: bool) -> float:
+    """Convert an exact endpoint to binary64 in the requested outward direction."""
+    try:
+        nearest = float(value)
+    except OverflowError as exc:
+        raise ArithmeticError("exact rational endpoint is outside finite binary64 range") from exc
+    if not math.isfinite(nearest):
+        raise ArithmeticError("exact rational endpoint is outside finite binary64 range")
+    represented = Fraction.from_float(nearest)
+    if lower and represented > value:
+        nearest = math.nextafter(nearest, -math.inf)
+    elif not lower and represented < value:
+        nearest = math.nextafter(nearest, math.inf)
+    return nearest
+
+
+def _solve_fraction_square(matrix: Sequence[Sequence[Fraction]],
+                           rhs: Sequence[Fraction]) -> tuple[Fraction, ...] | None:
+    """Exact Gauss-Jordan solve; return None for singular active-row choices."""
+    size = len(rhs)
+    augmented = [list(matrix[row]) + [rhs[row]] for row in range(size)]
+    for column in range(size):
+        pivot = next((row for row in range(column, size)
+                      if augmented[row][column] != 0), None)
+        if pivot is None:
+            return None
+        augmented[column], augmented[pivot] = augmented[pivot], augmented[column]
+        divisor = augmented[column][column]
+        augmented[column] = [entry / divisor for entry in augmented[column]]
+        for row in range(size):
+            if row == column:
+                continue
+            factor = augmented[row][column]
+            if factor:
+                augmented[row] = [
+                    left - factor * right
+                    for left, right in zip(augmented[row], augmented[column])
+                ]
+    return tuple(augmented[row][-1] for row in range(size))
+
+
+def exact_joint_creutz_stencil_extrema(
+    delta_intervals: Sequence[Sequence[Any]],
+    *,
+    constraints: Sequence[Mapping[str, Any]] = (),
+) -> dict[str, Any]:
+    """Optimize (+,-,-,+) over a bounded four-dimensional rational polytope.
+
+    Each constraint is a mapping with ``coefficients`` (four entries),
+    ``lower``, and ``upper``, representing lower <= a.delta <= upper. At most
+    eight such two-sided slabs are accepted. Floats are interpreted as their
+    exact dyadic binary64 values; decimal strings and Decimal inputs retain
+    exact decimal meaning. The routine certifies only the supplied polytope,
+    not the source, physical meaning, or simultaneous coverage of its bounds.
+    """
+    if isinstance(delta_intervals, (str, bytes)) or len(delta_intervals) != 4:
+        raise ValueError("delta_intervals must contain four closed intervals")
+    box: list[tuple[Fraction, Fraction]] = []
+    for index, pair in enumerate(delta_intervals):
+        if isinstance(pair, (str, bytes)) or len(pair) != 2:
+            raise ValueError(f"delta_intervals[{index}] must contain lower and upper")
+        lower = _exact_fraction(pair[0], name=f"delta_intervals[{index}].lower")
+        upper = _exact_fraction(pair[1], name=f"delta_intervals[{index}].upper")
+        if lower > upper:
+            raise ValueError(f"delta_intervals[{index}] lower exceeds upper")
+        box.append((lower, upper))
+    if isinstance(constraints, (str, bytes)) or len(constraints) > 8:
+        raise ValueError("constraints must contain at most eight two-sided slabs")
+
+    # Each row is an exact half-space a.delta <= b. Retain zero-width box and
+    # slab faces: they encode valid lower-dimensional and singleton polytopes.
+    halfspaces: list[tuple[tuple[Fraction, ...], Fraction]] = []
+    for index, (lower, upper) in enumerate(box):
+        unit = tuple(Fraction(int(column == index)) for column in range(4))
+        halfspaces.append((unit, upper))
+        halfspaces.append((tuple(-value for value in unit), -lower))
+    normalized_constraints: list[dict[str, Any]] = []
+    for index, constraint in enumerate(constraints):
+        if not isinstance(constraint, Mapping):
+            raise ValueError(f"constraints[{index}] must be a mapping")
+        if set(constraint) != {"coefficients", "lower", "upper"}:
+            raise ValueError(
+                f"constraints[{index}] must have only coefficients, lower, upper"
+            )
+        raw_coefficients = constraint["coefficients"]
+        if isinstance(raw_coefficients, (str, bytes)) or len(raw_coefficients) != 4:
+            raise ValueError(f"constraints[{index}].coefficients must contain four entries")
+        coefficients = tuple(
+            _exact_fraction(value, name=f"constraints[{index}].coefficients[{column}]")
+            for column, value in enumerate(raw_coefficients)
+        )
+        lower = _exact_fraction(constraint["lower"], name=f"constraints[{index}].lower")
+        upper = _exact_fraction(constraint["upper"], name=f"constraints[{index}].upper")
+        if lower > upper:
+            raise ValueError(f"constraints[{index}] lower exceeds upper")
+        halfspaces.append((coefficients, upper))
+        halfspaces.append((tuple(-value for value in coefficients), -lower))
+        normalized_constraints.append({
+            "coefficients": [_fraction_text(value) for value in coefficients],
+            "lower": _fraction_text(lower),
+            "upper": _fraction_text(upper),
+        })
+
+    # A nonempty compact polytope always has an extreme point, including when
+    # it lies in a lower-dimensional affine subspace. At every such point the
+    # active normals span R^4, so one nonsingular four-row subset represents it.
+    vertices: set[tuple[Fraction, ...]] = set()
+    for active_rows in combinations(range(len(halfspaces)), 4):
+        matrix = [halfspaces[row][0] for row in active_rows]
+        rhs = [halfspaces[row][1] for row in active_rows]
+        point = _solve_fraction_square(matrix, rhs)
+        if point is None:
+            continue
+        if all(sum(coefficient * coordinate
+                   for coefficient, coordinate in zip(row, point)) <= bound
+               for row, bound in halfspaces):
+            vertices.add(point)
+
+    if not vertices:
+        return {
+            "schema": "wilson-exact-joint-creutz-stencil-lp-v1",
+            "status": "ABSTAIN_EMPTY_JOINT_LOG_RESIDUAL_SET",
+            "physical_score": None,
+            "delta_intervals_exact": [[_fraction_text(lo), _fraction_text(hi)]
+                                      for lo, hi in box],
+            "constraints_exact": normalized_constraints,
+            "objective_coefficients": [1, -1, -1, 1],
+            "exact_interval": None,
+            "outward_float_interval": None,
+            "minimum_witness_exact": None,
+            "maximum_witness_exact": None,
+            "feasible_vertex_count": 0,
+            "basis_combinations_examined": math.comb(len(halfspaces), 4),
+            "float_output_status": "NO_INTERVAL_EMPTY_FEASIBLE_SET",
+            "interpretation": (
+                "The exact rational constraints have empty intersection with the box; "
+                "no joint interval is returned. This is not evidence that any supplied "
+                "receipt is physically valid."
+            ),
+        }
+
+    objective = (Fraction(1), Fraction(-1), Fraction(-1), Fraction(1))
+    objective_values = {
+        point: sum(coefficient * coordinate
+                   for coefficient, coordinate in zip(objective, point))
+        for point in vertices
+    }
+    minimum_point = min(vertices, key=objective_values.__getitem__)
+    maximum_point = max(vertices, key=objective_values.__getitem__)
+    minimum = objective_values[minimum_point]
+    maximum = objective_values[maximum_point]
+    try:
+        outward_float_interval = [
+            _fraction_outward_float(minimum, lower=True),
+            _fraction_outward_float(maximum, lower=False),
+        ]
+        float_output_status = "OUTWARD_BINARY64_AVAILABLE"
+    except ArithmeticError:
+        outward_float_interval = None
+        float_output_status = "EXACT_RATIONAL_ONLY_OUTSIDE_FINITE_BINARY64"
+    return {
+        "schema": "wilson-exact-joint-creutz-stencil-lp-v1",
+        "status": "CONDITIONAL_NOT_CERTIFIED",
+        "physical_score": None,
+        "delta_intervals_exact": [[_fraction_text(lo), _fraction_text(hi)]
+                                  for lo, hi in box],
+        "constraints_exact": normalized_constraints,
+        "objective_coefficients": [1, -1, -1, 1],
+        "exact_interval": [_fraction_json(minimum), _fraction_json(maximum)],
+        "outward_float_interval": outward_float_interval,
+        "minimum_witness_exact": [_fraction_text(value) for value in minimum_point],
+        "maximum_witness_exact": [_fraction_text(value) for value in maximum_point],
+        "feasible_vertex_count": len(vertices),
+        "basis_combinations_examined": math.comb(len(halfspaces), 4),
+        "float_output_status": float_output_status,
+        "interpretation": (
+            "Exact extrema over the supplied closed rational polytope only. "
+            "A joint producer/source receipt and simultaneous coverage proof are "
+            "external prerequisites; no correlations or coverage are inferred here."
+        ),
+    }
 
 
 def creutz_ground_state_log_residual_bound(
     relative_error_bounds: Sequence[float],
     *,
     reference_force_lower: float | None = None,
+    joint_delta_constraints: Sequence[Mapping[str, Any]] | None = None,
 ) -> dict[str, Any]:
     """Bound four-cell Creutz bias given |W/W_ground - 1| <= epsilon.
 
     This is a deterministic algebra helper. It does not establish the four
     relative-error bounds, their simultaneous coverage, or a production force.
+    If only ``reference_force_lower`` is known, the signed relative interval
+    covers every positive reference force at or above that lower bound; the
+    ``*_at_reference_lower`` field shows the narrower normalization at L itself.
     """
     if isinstance(relative_error_bounds, (str, bytes)) or len(relative_error_bounds) != 4:
         raise ValueError("relative_error_bounds must contain the four signed-log cells")
@@ -76,6 +304,12 @@ def creutz_ground_state_log_residual_bound(
         bound = max(abs(lower), abs(upper))
         per_corner_bounds.append(math.nextafter(bound, math.inf) if bound > 0.0 else 0.0)
     absolute = symmetric_outward
+    joint_extrema = None
+    joint_relative = None
+    if joint_delta_constraints is not None:
+        joint_extrema = exact_joint_creutz_stencil_extrema(
+            per_corner_intervals, constraints=joint_delta_constraints,
+        )
     if reference_force_lower is None:
         reference = None
         relative = None
@@ -90,9 +324,15 @@ def creutz_ground_state_log_residual_bound(
         ref_num, ref_den = reference.as_integer_ratio()
         reference_iv = ctx.mpf(ref_num) / ref_den
         relative_iv = signed_stencil / reference_iv
-        signed_relative_interval = [
+        signed_relative_at_lcb = [
             outward_float(relative_iv.a, -math.inf),
             outward_float(relative_iv.b, math.inf),
+        ]
+        # If F_ref is known only to exceed L, scaling by F_ref can move any
+        # signed endpoint continuously toward zero. Preserve that uncertainty.
+        signed_relative_interval = [
+            min(0.0, signed_relative_at_lcb[0]),
+            max(0.0, signed_relative_at_lcb[1]),
         ]
         signed_relative_absolute = max(abs(signed_relative_interval[0]),
                                        abs(signed_relative_interval[1]))
@@ -103,6 +343,42 @@ def creutz_ground_state_log_residual_bound(
         )
         if symmetric_relative_outward > 0.0:
             symmetric_relative_outward = math.nextafter(symmetric_relative_outward, math.inf)
+    if (joint_extrema is not None
+            and joint_extrema["status"] == "CONDITIONAL_NOT_CERTIFIED"
+            and reference is not None):
+        joint_lower, joint_upper = (
+            Fraction(item["numerator"], item["denominator"])
+            for item in joint_extrema["exact_interval"]
+        )
+        reference_fraction = Fraction.from_float(reference)
+        lower_at_lcb = joint_lower / reference_fraction
+        upper_at_lcb = joint_upper / reference_fraction
+        joint_relative = {
+            "status": "CONDITIONAL_NOT_CERTIFIED",
+            "interval_at_reference_lower_exact": [
+                _fraction_json(lower_at_lcb), _fraction_json(upper_at_lcb),
+            ],
+            "interval_at_reference_lower_outward": [
+                _fraction_outward_float(lower_at_lcb, lower=True),
+                _fraction_outward_float(upper_at_lcb, lower=False),
+            ],
+            "all_reference_forces_ge_lower_exact": [
+                _fraction_json(min(Fraction(0), lower_at_lcb)),
+                _fraction_json(max(Fraction(0), upper_at_lcb)),
+            ],
+            "all_reference_forces_ge_lower_outward": [
+                _fraction_outward_float(min(Fraction(0), lower_at_lcb), lower=True),
+                _fraction_outward_float(max(Fraction(0), upper_at_lcb), lower=False),
+            ],
+            "absolute_bias_bound": _fraction_outward_float(
+                max(abs(joint_lower), abs(joint_upper)) / reference_fraction,
+                lower=False,
+            ),
+            "interpretation": (
+                "The at-L interval is the normalization at F_ref=L. If only "
+                "F_ref>=L is known, the signed interval also includes zero."
+            ),
+        }
     return {
         "schema": "wilson-creutz-ground-state-log-residual-bound-v1",
         "status": "CONDITIONAL_NOT_CERTIFIED",
@@ -118,6 +394,9 @@ def creutz_ground_state_log_residual_bound(
         "reference_force_lower": reference,
         "relative_force_bias_bound": relative,
         "signed_relative_force_bias_interval": signed_relative_interval,
+        "signed_relative_force_bias_interval_at_reference_lower": (
+            None if reference_force_lower is None else signed_relative_at_lcb
+        ),
         "signed_relative_force_absolute_bias_bound": signed_relative_absolute,
         "symmetric_relative_force_bias_bound_outward": symmetric_relative_outward,
         "physical_score": None,
@@ -133,4 +412,6 @@ def creutz_ground_state_log_residual_bound(
             "signed Creutz stencil (+,-,-,+) -> outward bias interval and symmetric fallback bound -> "
             "optional positive-reference normalization"
         ),
+        "joint_signed_stencil_extrema": joint_extrema,
+        "joint_signed_relative_force_bias": joint_relative,
     }

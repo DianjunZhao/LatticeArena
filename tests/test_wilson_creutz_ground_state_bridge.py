@@ -2,11 +2,13 @@ from __future__ import annotations
 
 import itertools
 import math
+from fractions import Fraction
 
 import pytest
 
 from tasks.wilson_loop.creutz_ground_state_bridge import (
     creutz_ground_state_log_residual_bound,
+    exact_joint_creutz_stencil_extrema,
 )
 
 
@@ -59,6 +61,11 @@ def test_all_four_cell_endpoint_residuals_fit_log_envelope() -> None:
     assert result["signed_relative_force_absolute_bias_bound"] == pytest.approx(
         result["signed_force_absolute_bias_bound"] / 0.20,
     )
+    assert result["signed_relative_force_bias_interval"][0] <= 0.0
+    assert result["signed_relative_force_bias_interval"][1] >= 0.0
+    assert result["signed_relative_force_bias_interval_at_reference_lower"] == pytest.approx(
+        [value / 0.20 for value in signed_interval],
+    )
     assert (result["signed_relative_force_absolute_bias_bound"]
             <= result["symmetric_relative_force_bias_bound_outward"])
 
@@ -82,3 +89,146 @@ def test_near_unit_error_remains_finite_but_nonpositive_reference_is_rejected() 
         creutz_ground_state_log_residual_bound([0.01] * 4, reference_force_lower=0.0)
     with pytest.raises(ValueError, match="four signed-log cells"):
         creutz_ground_state_log_residual_bound([0.01] * 3)
+
+
+def _slab(coefficients, lower, upper):
+    return {"coefficients": coefficients, "lower": lower, "upper": upper}
+
+
+def _exact_interval(result):
+    return [
+        Fraction(item["numerator"], item["denominator"])
+        for item in result["exact_interval"]
+    ]
+
+
+def test_joint_lp_tightens_diagonal_slice_with_no_box_corner_witness() -> None:
+    result = exact_joint_creutz_stencil_extrema(
+        [[0, 1]] * 4,
+        constraints=[_slab([1, 1, 1, 1], "1/2", "1/2")],
+    )
+    assert result["status"] == "CONDITIONAL_NOT_CERTIFIED"
+    assert result["physical_score"] is None
+    assert _exact_interval(result) == [Fraction(-1, 2), Fraction(1, 2)]
+    for witness in (result["minimum_witness_exact"], result["maximum_witness_exact"]):
+        assert sum(Fraction(value) for value in witness) == Fraction(1, 2)
+    # A sum of 1/2 cannot occur at any vertex of the original [0,1]^4 box.
+    assert result["feasible_vertex_count"] > 0
+
+
+def test_joint_lp_handles_implicit_face_equalities_and_singleton() -> None:
+    implicit_face = exact_joint_creutz_stencil_extrema(
+        [[0, 1]] * 4,
+        constraints=[_slab([1, 1, 1, 0], -1, 0)],
+    )
+    assert _exact_interval(implicit_face) == [Fraction(0), Fraction(1)]
+    assert all(Fraction(value) == 0 for value in implicit_face["minimum_witness_exact"][:3])
+
+    paired_equalities = exact_joint_creutz_stencil_extrema(
+        [[0, 1]] * 4,
+        constraints=[
+            _slab([1, -1, 0, 0], 0, 0),
+            _slab([0, 0, 1, -1], 0, 0),
+        ],
+    )
+    assert _exact_interval(paired_equalities) == [Fraction(0), Fraction(0)]
+
+    singleton = exact_joint_creutz_stencil_extrema(
+        [[1, 1], [0, 0], [0, 0], [0, 0]],
+    )
+    assert _exact_interval(singleton) == [Fraction(1), Fraction(1)]
+    assert singleton["minimum_witness_exact"] == ["1", "0", "0", "0"]
+
+
+def test_joint_lp_uses_exact_rationals_for_near_singular_active_rows() -> None:
+    tiny = Fraction(1, 1 << 80)
+    rhs = Fraction(3, 1 << 82)
+    result = exact_joint_creutz_stencil_extrema(
+        [[0, 1]] * 4,
+        constraints=[
+            _slab([1, 0, 0, 0], 0, 0),
+            _slab([1, tiny, 0, 0], rhs, rhs),
+            _slab([0, 0, 1, 0], 0, 0),
+            _slab([0, 0, 0, 1], 0, 0),
+        ],
+    )
+    assert _exact_interval(result) == [Fraction(-3, 4), Fraction(-3, 4)]
+
+
+def test_joint_lp_empty_set_zero_rows_and_outward_third() -> None:
+    empty = exact_joint_creutz_stencil_extrema(
+        [[0, 1]] * 4,
+        constraints=[_slab([1, 0, 0, 0], math.nextafter(1.0, math.inf),
+                           math.nextafter(1.0, math.inf))],
+    )
+    assert empty["status"] == "ABSTAIN_EMPTY_JOINT_LOG_RESIDUAL_SET"
+    assert empty["exact_interval"] is None
+    assert empty["physical_score"] is None
+
+    same_box = exact_joint_creutz_stencil_extrema(
+        [[0, 1]] * 4, constraints=[_slab([0, 0, 0, 0], -1, 1)],
+    )
+    assert _exact_interval(same_box) == [Fraction(-2), Fraction(2)]
+    at_slab_limit = exact_joint_creutz_stencil_extrema(
+        [[0, 1]] * 4,
+        constraints=[_slab([0, 0, 0, 0], -1, 1)] * 8,
+    )
+    assert _exact_interval(at_slab_limit) == [Fraction(-2), Fraction(2)]
+    assert at_slab_limit["basis_combinations_examined"] == math.comb(24, 4)
+    zero_row_conflict = exact_joint_creutz_stencil_extrema(
+        [[0, 1]] * 4, constraints=[_slab([0, 0, 0, 0], 1, 2)],
+    )
+    assert zero_row_conflict["status"] == "ABSTAIN_EMPTY_JOINT_LOG_RESIDUAL_SET"
+
+    third = exact_joint_creutz_stencil_extrema(
+        [["1/3", "1/3"], [0, 0], [0, 0], [0, 0]],
+    )
+    exact = _exact_interval(third)
+    low, high = third["outward_float_interval"]
+    assert exact == [Fraction(1, 3), Fraction(1, 3)]
+    assert Fraction.from_float(low) <= exact[0] <= exact[1] <= Fraction.from_float(high)
+
+    outside_float = exact_joint_creutz_stencil_extrema(
+        [[10**400, 10**400], [0, 0], [0, 0], [0, 0]],
+    )
+    assert _exact_interval(outside_float) == [Fraction(10**400), Fraction(10**400)]
+    assert outside_float["outward_float_interval"] is None
+    assert outside_float["float_output_status"] == "EXACT_RATIONAL_ONLY_OUTSIDE_FINITE_BINARY64"
+
+
+def test_joint_lp_validation_and_bridge_integration_keep_conditional_status() -> None:
+    for bad_box in ([[0, 1]] * 3, [[1, 0]] + [[0, 1]] * 3):
+        with pytest.raises(ValueError):
+            exact_joint_creutz_stencil_extrema(bad_box)
+    with pytest.raises(ValueError, match="four entries"):
+        exact_joint_creutz_stencil_extrema(
+            [[0, 1]] * 4,
+            constraints=[_slab([1, 0, 0], 0, 1)],
+        )
+    with pytest.raises(ValueError, match="at most eight"):
+        exact_joint_creutz_stencil_extrema(
+            [[0, 1]] * 4,
+            constraints=[_slab([0, 0, 0, 0], -1, 1)] * 9,
+        )
+    with pytest.raises(ValueError):
+        exact_joint_creutz_stencil_extrema(
+            [[0, 1]] * 4, constraints=[_slab([0, 0, 0, 0], math.nan, 1)],
+        )
+
+    bridged = creutz_ground_state_log_residual_bound(
+        [0.02] * 4,
+        reference_force_lower=0.25,
+        joint_delta_constraints=[
+            _slab([1, 0, 0, 0], "0.01", "0.01"),
+            _slab([0, 1, 0, 0], 0, 0),
+            _slab([0, 0, 1, 0], 0, 0),
+            _slab([0, 0, 0, 1], 0, 0),
+        ],
+    )
+    assert bridged["status"] == "CONDITIONAL_NOT_CERTIFIED"
+    assert bridged["physical_score"] is None
+    assert bridged["joint_signed_stencil_extrema"]["status"] == "CONDITIONAL_NOT_CERTIFIED"
+    relative = bridged["joint_signed_relative_force_bias"]
+    assert relative["interval_at_reference_lower_outward"][0] > 0
+    assert relative["all_reference_forces_ge_lower_outward"][0] == 0.0
+    assert relative["all_reference_forces_ge_lower_outward"][1] > 0

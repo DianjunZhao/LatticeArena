@@ -2640,3 +2640,29 @@ Wilson 当前 CPU 回归复核：`python -m pytest -q tests/test_wilson*.py --tb
 **下一步与限制：**这一确定性区间只把已给定的四个同时 epsilon 外包得更紧；不会从当前 C MBB 或 development split 估计 epsilon，也不证明其 alpha/Markov coverage。若未来 producer receipt 直接给出 `delta` 的 joint affine/ellipsoid constraints，可在同一 signed stencil 上对该可行域做 outward linear optimization，再与当前 box 区间求交；需用 exact-rational/verified LP 边界和 coverage ledger 绑定。没有 joint receipt 时继续使用全 marginal box，不依据经验 covariance 主张抵消。C 仍以冻结的有限-T Creutz 主估计量为准，F 仍单独报告基态静态力；二者 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
 
 实现该扩展后的完整 Wilson CPU 回归 `python -m pytest -q tests/test_wilson_*.py --tb=short`：**566 passed in 85.78 s**；新增的带符号 Creutz helper 7 项定向测试通过。它验证的是输入 epsilon 条件下的区间运算，不包含任何生产 loops、独立污染界、simultaneous coverage 或 F 谱/热污染证据。
+
+### 2026-12-03 C-lane 联合 signed-log 约束的精确有理数 LP
+
+已在 [`creutz_ground_state_bridge.py`](creutz_ground_state_bridge.py) 加入 `exact_joint_creutz_stencil_extrema`，并让 `creutz_ground_state_log_residual_bound(..., joint_delta_constraints=...)` 可选地接收四个 `delta_i` 的同时 affine slab。变量顺序固定为 `(R+1,T), (R+1,T+1), (R,T), (R,T+1)`，目标系数是 `c=(+1,-1,-1,+1)`，即有限-T Creutz bias `c·delta`。约束格式为 `lower <= coefficients·delta <= upper`，最多 8 条；每个端点/系数是整数、`Fraction`、`Decimal`、十进制/分数字符串，或按其**精确 binary64 dyadic 值**解释的 float。由 epsilon 算出的 log 区间先做向外 binary64 包络，再作为 exact-dyadic box 输入 LP。
+
+求解将四个 box interval 和每条 slab 展成 `A delta <= b`，在 `Fraction` 上枚举所有四行活动集、精确消元、逐行检查可行性并对 `c·delta` 取端点；重复顶点去重，并输出有理端点、可行 witness、向外舍入 float 区间及枚举数。最多 8 条双侧 slab 时共有 24 个半空间行、`C(24,4)=10,626` 个四行组合。四维 box 保证有界；非空紧多面体即使退化到平面、线段或单点，也有一个活动法向满秩的极点，因此该枚举不会漏掉低维 feasible set。完整枚举无可行极点时，joint 子结果返回 `ABSTAIN_EMPTY_JOINT_LOG_RESIDUAL_SET`；若精确端点超出有限 binary64，则保留 exact rational 端点并标记 float interval 不可用。
+
+合成方法诊断如下（没有使用当前 C-loop 样本）：
+
+| 输入多面体 | signed stencil 精确区间 | 诊断覆盖 |
+|---|---:|---|
+| `[0,1]^4`，无额外 slab | `[-2,2]` | 16 个 box 顶点；70 个四行组合 |
+| `[0,1]^4` 且 `sum(delta)=1/2` | `[-1/2,1/2]` | 4 个可行极点；原 box 没有任何角点满足等式 |
+| `[0,1]^4` 且 `-1 <= delta1+delta2+delta3 <= 0` | `[0,1]` | 隐含低维线段，2 个极点 |
+| `[0,1]^4` 且 `delta1=delta2`, `delta3=delta4` | `[0,0]` | signed stencil 在受限集合上恒为零 |
+| `delta=(1,0,0,0)` | `[1,1]` | singleton feasible set |
+| `[0,1]^4` 且 `delta1=nextafter(1,+inf)` | `ABSTAIN_EMPTY_JOINT_LOG_RESIDUAL_SET` | exact dyadic 空交集 |
+| 含 `2^-80` 系数的等式近共线系统 | `[-3/4,-3/4]` | 不依赖浮点 rank 容差 |
+
+文字流：`同时 source/coverage receipt -> 四格 delta box + 有理数 affine slabs -> Fraction 活动集 LP -> 精确 signed stencil 端点与 witness -> outward float view -> 单独检查 reference-force 归一化 -> coverage/物理 gate`。当前脚本只实现中间的条件数学边界；它不会认证 receipt、source identity、四角同时覆盖或约束系数的物理来源，也不从经验协方差估计抵消。若 future receipt 互相矛盾，joint 结果弃权，不能覆盖或替换原 marginal box 结果。
+
+另修正 signed relative bias 的语义：若只知 `F_ref >= L > 0`，而 signed bias 为 `[m,M]`，则对实际未知参考力的统一外包是 `[min(0,m/L), max(0,M/L)]`。代码保留 `signed_relative_force_bias_interval_at_reference_lower` 展示在 `F_ref=L` 时较窄的归一化；joint 单边例也同时输出这两种形式。例：合成约束固定 `delta=(0.01,0,0,0)`，则 bias 是 `0.01`；`L=0.25` 时在下界处为 `[0.04,0.04]`，但对任意 `F_ref>=L` 的区间只能写 `[0,0.04]`。
+
+定向测试 `tests/test_wilson_creutz_ground_state_bridge.py` **12 passed**，包括全部上述退化、空集、近奇异和外向转换夹具、最多 8 条 slab 的 10,626 组合路径、坏输入拒绝、signed relative 归一化及主 bridge 接线；`py_compile`、`git diff --check` 通过。Wilson 全套 CPU 回归 `python -m pytest -q tests/test_wilson_*.py --tb=short` **571 passed in 97.37 s**；随后新增的超出 binary64 可显示范围断言由同一份定向 12 项测试复核。测试验证代码对给定有理多面体的运算，不构成 C-lane simultaneous coverage、物理 contamination bound 或 F-lane 谱/热污染证据。
+
+**交给后续 producer/reviewer 的具体工作：**给四格 `delta` 联合约束时同时附 source/normalization identity、joint coverage 声明、端点/系数舍入规则和不可变 receipt hash；复算每条约束与已核验 marginal box 的交集。满足这些来源与 simultaneous-coverage gate 后才可把 joint LP 作为 conditional tightening，与 marginal interval 并排报告；缺失、冲突或不能审计时继续用独立有效的 marginal envelope 并将物理结论置为 `NOT_READY/UNCERTIFIED`。C 的有限-T Creutz primary、F 的基态静态力 lane、`physical_score=null` 和 sealed-input closure 均不变。
