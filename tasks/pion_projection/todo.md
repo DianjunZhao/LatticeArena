@@ -2031,3 +2031,17 @@ mean_t sample_variance_b(q_b(t), ddof=1) + mean_t (q(m,t)-1)^2.
 在当前 PR #5 worktree 对任务限定目录作只读文件名/后缀清点，没有读取任何 `.npz` payload、PP/A4P 原始相关函数、propagator cache 内容或 sealed/validation/holdout 路径。`.cache/pion_projection/propagators` 仍不存在；`tasks/pion_projection` 下的两个数组归档均命名为 `synthetic_inputs.npz`，`results/pion_projection` 下六个归档均为 `replicate_summary.npz` 或 `mc_replicate_summary.npz`。Pion TODO 的本地链接目标 `0` 个缺失；这只覆盖当前 checkout 可见文件，不代表外部存储没有数据。
 
 文本诊断：`two synthetic input archives + six Monte Carlo summary archives -> no raw PP/A4P package or propagator cache in this checkout -> no source-bound receipt can be formed -> keep every synthetic calibration conditional -> wait for one immutable authorized package and retain full planned/failed denominator`。因此遵守前述停止规则，不再加大同族 synthetic panel，也不从 replicate-summary 反推 block losses。输入 package 到达后下一步仍是按序校验 source/split/operator/protocol hashes 与 state IDs，再建立同快照的 anchor/reference set、block dependence/coverage receipt 和 alpha ledger；缺失任一项就返回 `ABSTAIN`。状态仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-04 理论输入收敛：直接目标集合为主路，全支持逆算符界已排除
+
+这是把已有理论结果转成下一次 source intake 的执行合同，不是新的数据、覆盖率或物理结论。复核发现本 TODO 的 2026-11-30 零模推导（上文第 974 行附近）已经构造出当前 `kappa=0.14`、周期空间/反周期价夸克时间边界下的 Wilson 零模；因此后段“再研究是否有 uniform Wilson inverse bound”现在标为**已由反例排除**，不再要求下一执行者重复构造或扩大同族 synthetic panel。该反例只否定以全 gauge-support `sigma_min(D_W)>=delta>0` 推导通用 propagator-feature bound；它不意味着任何特定 PP/A4P score 已经发散，也不替代 observable-specific 支持/尾部审计。
+
+**本任务采用的顺序：**优先由 candidate-blind E-chain 给出直接覆盖同一物理目标 `m*=a_t m_{pi,0}` 的完整随机目标集合 `A*`，使用既有 PP-even/A4P-odd 联合拟合和冻结的拟合/窗口门。沿用 `[0.1,3.0]` analysis domain、`R=2.9`、三项比较、最小归一化效应 `0.05`、`alpha_A=0.01` 和 `alpha_S=0.04`。要求 `P(m* in A*)>=0.99`；每个完整 `A*` 必须包含在冻结域中，越界即 `ABSTAIN_TARGET_SET_NOT_CONTAINED_IN_DOMAIN`，不得裁切 `A*` 后继续。若 `A*` 直接覆盖物理 `m*`，同一桥已包含在目标集合中，不再重复扣 `C`；若集合只覆盖 surrogate，则将经覆盖的 `C` 一次性并入集合或在平方损失分数上扣一次最坏偏移。anchor set 可与 scored path 共用随机性，条件是每个固定 `m*` 的三项 pointwise IUT 在完整联合抽样律下有边际 size 控制；只有条件 size 的路线仍需给出其条件覆盖或独立来源证据。该依赖结论见上文 2026-12-03 随机 target-set IUT 证明，不是整域同时置信带。
+
+四矩 scalar anchor 只保留为 fallback：必须先给实际 observable 的事前有限支持/尾部证据、完整四矩联合区间、谱截断和目标对齐误差，并满足冻结 `C_U<=0.029`；从当前全支持类不能通过 uniform `D_W^{-1}` 上界补齐这些项。缺一项就让四矩 reader abstain，不能将 `[0.1,3.0]` 经验裁切或历史拟合点值当作覆盖证书。
+
+链依赖的默认拒绝规则也明确化：连续状态空间单轨迹 pseudo-gap 估计仅适用于其明确假设成立的转移核，包括唯一平稳分布、每步对 Lebesgue 绝对连续、Lipschitz transition density 和某个多步密度的统一正下界；若实际 Metropolis/HMC updater 以正概率在拒绝时留在原配置，则转移核含点质量，不满足该方法的逐步绝对连续假设。此时改用能由真实 updater/source 证明的 contraction/minorization、有效有限依赖/依赖图或 genuinely independent full-run receipt；轨迹间隔、ESS、删掉重复拒绝状态及合成 `gamma` 均不替代依赖证据。假设出处：[Karagulyan, Kasprzak & Alquier, arXiv:2610.20007v2, Assumptions 1–4](https://arxiv.org/abs/2610.20007v2)。
+
+文字流程：`candidate-blind E package -> same-target A* and 99% marginal coverage -> A* wholly inside [0.1,3.0] -> fixed-m* pointwise IUT / alpha ledger -> bounded block-risk lower bounds -> release only if all three exceed 0.05; otherwise ABSTAIN`。若 source intake 只能提供四矩 scalar，则改走 `observable support + spectral/tail + C_U<=0.029 + alpha_A=.01 -> full four-moment set -> score`，不能退回 uniform inverse 假设。
+
+**下一执行者的唯一新工作包：**不再重复理论零模或 synthetic coverage；收到授权的 immutable E/score package 后，先绑定有序全计划 IDs、PP/A4P 原数组、fold/map/covariance hashes、失败状态和 reviewer/coverage receipts；随后实际产生 `A*`、证明其边际覆盖和全域包含，按完整 block 分母计算三条同源 LCB，并画出三条 LCB、完整 `A*`、`0.05` 门和 planned/valid/failed/abstained。没有这些 source/coverage receipts 时仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
