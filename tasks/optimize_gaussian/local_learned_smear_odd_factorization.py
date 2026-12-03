@@ -88,8 +88,12 @@ def apply_local_bernstein_smear_factorized_clenshaw(
     Then ``R1 D1 R1 + R3 D3 R3 = sqrt(U) K sqrt(U)`` with
     ``K=(I-Y)D1(I-Y)+Y D3 Y``. This saves eight square-root operator actions.
     In exact arithmetic, the scalar Bernstein lower polynomial ``p_d`` obeys
-    ``0<=p_d(U)<=sqrt(U)``; together with ``0<=D_i<=I`` this keeps the
-    approximation positive and bounded by the degree-four Bernstein sum.
+    ``0<=p_d(U)<=sqrt(U)``.  For each term, ``A D_i A <= A^2`` when
+    ``0<=D_i<=I``; since ``p_d(U)`` commutes with the polynomial factors in Y,
+    each approximate term is bounded by its corresponding ``R_i^2`` and
+    ``sum_i R_i^2=I``.  This proves positivity and contraction, but does not
+    imply Loewner ordering against the original weighted smear when ``D_i``
+    does not commute with the root approximation.
     """
     degree = _positive_degree(degree)
     value = np.asarray(vector)

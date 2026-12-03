@@ -1,0 +1,133 @@
+{
+  "cost_contract": {
+    "G2PG2_Y_actions_per_rhs": 36,
+    "full_P_Y_actions_per_rhs": 32,
+    "objective_gradient_evaluation_budget": 160,
+    "root_Y_actions_per_root_per_rhs": 8,
+    "separate_cost_units": "Y stencil calls and objective/gradient calls are separate accounting dimensions"
+  },
+  "decomposition": {
+    "approximation_bias": "exact rational polynomial finite-volume matrix minus double-precision ideal sqrt(U) operator target",
+    "runtime_residual": "matrix-free binary64 output on all basis columns minus exact Fraction polynomial matrix converted to binary64",
+    "warning": "all-basis columns describe a linearized shadow only; actual floating-point primitives can depend on RHS magnitudes and are not uniformly certified"
+  },
+  "evidence_class": "exact rational finite-volume polynomial target plus binary64 canonical matrix-free shadow",
+  "fixture": {
+    "analytic_U_spectrum_exact_from_Y_in_0_1": [
+      0,
+      1
+    ],
+    "analytic_Y_spectrum_exact_from_identity_link_fourier_symbol": [
+      0,
+      1
+    ],
+    "canonical_stencil_vs_exact_fraction_Y_2norm": 0.0,
+    "commutator_norm_Y_D1_2": 0.19610562757759661,
+    "controls": "seeded nonconstant dyadic values in {0,1/4,1/2,3/4,1}; D4=I",
+    "dtype": "complex128",
+    "eigensolver_U_values_clipped_to_analytic_support_for_root_target": [
+      0.0,
+      1.0
+    ],
+    "eigensolver_observed_U_extrema_before_clipping_binary64": [
+      -1.7763568394002513e-15,
+      1.0
+    ],
+    "eigensolver_observed_Y_endpoint_values_binary64": [
+      -3.755519855210699e-16,
+      1.0000000000000004
+    ],
+    "exact_Y_symmetric": true,
+    "links": "exact identity SU(3), periodic",
+    "matrix_dimension": 192,
+    "ncolor": 3,
+    "rhs_count_for_timing": 2,
+    "shape_zyx": [
+      4,
+      4,
+      4
+    ]
+  },
+  "limits": [
+    "Identity-link fixture validates canonical Y and noncommuting site controls; it is not an ensemble or production source.",
+    "The exact polynomial target is full finite-volume Fraction arithmetic, while ideal-root comparison uses a double-precision eigensolver.",
+    "No outward uniform binary64 operator receipt, GPU/MPI measurement, trained-W, SLSQP, bounded block-risk, sealed input, or physical score was produced.",
+    "The root-gap result alone does not order full noncommuting smears; this report measures one frozen dyadic control fixture only."
+  ],
+  "physical_score": null,
+  "planned_valid_failed_abstained": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 2,
+    "valid": 2
+  },
+  "production_status": "NOT_READY/UNCERTIFIED",
+  "rows": [
+    {
+      "G2PG2_Y_actions_per_rhs": 36,
+      "G2PG2_exact_polynomial_vs_ideal_bias_2norm": 0.07343169105542055,
+      "G2PG2_runtime_matrix_shadow_vs_exact_fraction_2norm": 1.7297431102609536e-15,
+      "G2PG2_runtime_properties": {
+        "hermiticity_residual_2norm": 4.605889282541022e-16,
+        "maximum_eigenvalue_symmetric_part": 6.553600000000005,
+        "minimum_eigenvalue_symmetric_part": 0.009834826507075546
+      },
+      "G2PG2_timing_repeats": 7,
+      "G2PG2_timing_warmups": 2,
+      "P_Y_actions_per_rhs": 32,
+      "P_exact_polynomial_vs_ideal_bias_2norm": 0.021818410330276466,
+      "P_runtime_matrix_shadow_vs_exact_fraction_2norm": 3.6966598399465316e-16,
+      "P_runtime_properties": {
+        "hermiticity_residual_2norm": 1.9704076155034033e-16,
+        "maximum_eigenvalue_symmetric_part": 1.0000000000000004,
+        "minimum_eigenvalue_symmetric_part": 0.1645943830026213
+      },
+      "median_G2PG2_apply_walltime_seconds": 0.0043624164536595345,
+      "method": "fixed Neumann m=4",
+      "scope": "exact all-basis Fraction target plus measured binary64 basis matrix shadow; actual float map is not proven linear",
+      "two_rhs_G2PG2_runtime_residual_norm": 1.748194632093107e-14,
+      "two_rhs_P_runtime_residual_norm": 5.528757177463109e-15
+    },
+    {
+      "G2PG2_Y_actions_per_rhs": 36,
+      "G2PG2_exact_polynomial_vs_ideal_bias_2norm": 0.06721128673449789,
+      "G2PG2_runtime_matrix_shadow_vs_exact_fraction_2norm": 1.7399753226045992e-15,
+      "G2PG2_runtime_properties": {
+        "hermiticity_residual_2norm": 4.2633945160996837e-16,
+        "maximum_eigenvalue_symmetric_part": 6.553600000000003,
+        "minimum_eigenvalue_symmetric_part": 0.0098353391768231
+      },
+      "G2PG2_timing_repeats": 7,
+      "G2PG2_timing_warmups": 2,
+      "P_Y_actions_per_rhs": 32,
+      "P_exact_polynomial_vs_ideal_bias_2norm": 0.019983761419353575,
+      "P_runtime_matrix_shadow_vs_exact_fraction_2norm": 2.6317391344115586e-16,
+      "P_runtime_properties": {
+        "hermiticity_residual_2norm": 1.5209685179271507e-16,
+        "maximum_eigenvalue_symmetric_part": 1.0,
+        "minimum_eigenvalue_symmetric_part": 0.1644449530530476
+      },
+      "median_G2PG2_apply_walltime_seconds": 0.0043402500450611115,
+      "method": "Bernstein/Clenshaw d=4",
+      "scope": "exact all-basis Fraction target plus measured binary64 basis matrix shadow; actual float map is not proven linear",
+      "two_rhs_G2PG2_runtime_residual_norm": 1.7047127830077077e-14,
+      "two_rhs_P_runtime_residual_norm": 5.335793488133089e-15
+    }
+  ],
+  "schema": "d11-same-canonical-y-noncommuting-full-smear-v1",
+  "source_sha256": {
+    "tasks/optimize_gaussian/kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
+    "tasks/optimize_gaussian/local_learned_smear_clenshaw.py": "c44806f4db8c20d4b8418cf0cd7e4cdb83946a3d8b7122e61a1e6d2129dedb85",
+    "tasks/optimize_gaussian/local_learned_smear_fixed_neumann.py": "1fbcb3f3d495e474cac7376aea21d2bef85700be9db34a8bb445b14b5050c059",
+    "tasks/optimize_gaussian/local_learned_smear_odd_factorization.py": "55c0938a84b3c39d78c5630328c69f8f588b808e411a4c3ce67677614284e952",
+    "tasks/optimize_gaussian/local_learned_smear_same_y_diagnostic.py": "730fca2d75c3d6d1d07c8ed1269e7974ba6a7b862946e17422088a58e3c16a7b",
+    "tasks/optimize_gaussian/local_learned_smear_same_y_full_diagnostic.py": "205e65ed9bb2747487e1dc928ea5e1edbceea7ddf8c206cce57e2d05dcce570b",
+    "tests/test_optimize_local_learned_smear_fixed_neumann.py": "70e0e26571063bf2bb8be34b8e3f5b80c14fc3a174d9c31d7213878cd3f98bf3"
+  },
+  "status": "CPU_IDENTITY_LINK_NONCOMMUTING_CONTROL_DIAGNOSTIC_ONLY",
+  "uniform_root_error_upper_used_for_P_bias_checks": {
+    "bernstein_exact_polynomial": 0.35355339059327384,
+    "conditional_full_P_bias_upper": "2 * root error, using ||K||<=1 and exact shared-root factorization",
+    "fixed_neumann_exact": 0.15838814814814814
+  }
+}

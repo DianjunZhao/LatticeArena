@@ -1,0 +1,188 @@
+{
+  "comparison": {
+    "bernstein_clenshaw": {
+      "bernstein_controls_exact": [
+        "0/1",
+        "1/2",
+        "176776695296636881100211/250000000000000000000000",
+        "866025403784438646763723/1000000000000000000000000",
+        "1/1"
+      ],
+      "continuous_scalar_gap_certificate": {
+        "bernstein_controls_exact": [
+          "0/1",
+          "1/2",
+          "176776695296636881100211/250000000000000000000000",
+          "866025403784438646763723/1000000000000000000000000",
+          "1/1"
+        ],
+        "degree": 4,
+        "first_derivative_abs_upper_exact": "2/1",
+        "gap_curvature_abs_upper_exact": "282169914110089356699367/15625000000000000000000",
+        "global_gap_lower_decimal": 0.1336583219188674,
+        "global_gap_lower_exact": "334145804797168503378713337086517295177/2500000000000000000000000000000000000000",
+        "global_gap_upper_decimal": 0.13366057927818029,
+        "global_gap_upper_exact": "334151448195450705165847324426517295177/2500000000000000000000000000000000000000",
+        "grid_intervals": 1000,
+        "grid_max_gap_exact": "334145804797168503378713337086517295177/2500000000000000000000000000000000000000",
+        "grid_max_t_exact": "29/100",
+        "method": "Bernstein/Clenshaw d=4",
+        "proof": "exact Fraction grid plus |F''|<=M and the chord interpolation remainder M/(8N^2)",
+        "second_derivative_abs_upper_exact": "219669914110089356699367/62500000000000000000000"
+      },
+      "degree": 4,
+      "finite_lattice_spectral_gap_estimate": {
+        "eigenmode_flat_index": 1,
+        "max_gap": 0.13362019320784313,
+        "u_at_max": 0.0873220427624716,
+        "y_at_max": 0.9776709006307398
+      }
+    },
+    "fixed_neumann": {
+      "bernstein_controls_exact": [
+        "0/1",
+        "15/32",
+        "17/24",
+        "7/8",
+        "1/1"
+      ],
+      "continuous_scalar_gap_certificate": {
+        "bernstein_controls_exact": [
+          "0/1",
+          "15/32",
+          "17/24",
+          "7/8",
+          "1/1"
+        ],
+        "degree": 4,
+        "first_derivative_abs_upper_exact": "15/8",
+        "gap_curvature_abs_upper_exact": "59/4",
+        "global_gap_lower_decimal": 0.14198458950122128,
+        "global_gap_lower_exact": "4437018421913165150961/31250000000000000000000",
+        "global_gap_upper_decimal": 0.1419864332512213,
+        "global_gap_upper_exact": "4437076039100665150961/31250000000000000000000",
+        "grid_intervals": 1000,
+        "grid_max_gap_exact": "4437018421913165150961/31250000000000000000000",
+        "grid_max_t_exact": "153/500",
+        "method": "fixed Neumann m=4",
+        "proof": "exact Fraction grid plus |F''|<=M and the chord interpolation remainder M/(8N^2)",
+        "second_derivative_abs_upper_exact": "11/4"
+      },
+      "exact_polynomial": "(15 U - 11 U^2 + 5 U^3 - U^4)/8",
+      "finite_lattice_spectral_gap_estimate": {
+        "eigenmode_flat_index": 1,
+        "max_gap": 0.14184988571706122,
+        "u_at_max": 0.0873220427624716,
+        "y_at_max": 0.9776709006307398
+      },
+      "iterations": 4
+    },
+    "runtime_scope": "root-only; no D_i, P accumulation, Gaussian outer sandwich, solver objective or SLSQP comparison",
+    "same_Y_action_budget_per_root_and_RHS": 8,
+    "strict_continuous_error_ordering": "Bernstein degree-4 upper < Neumann degree-4 lower"
+  },
+  "evidence_class": "matrix-free periodic CPU hopping stencil with exact identity links; not production gauge data",
+  "limits": [
+    "Identity links validate the canonical stencil and U domain but do not represent the public Q0 archive or production SU(3) gauge ensemble.",
+    "FFT residuals are measured for two deterministic RHS; they are not uniform operator-norm rounding receipts.",
+    "The scalar exact-rational enclosure proves the degree-four continuous approximation ordering only; it does not prove full learned-smear ordering for noncommuting D_i.",
+    "No GPU, MPI, SLSQP, learned-W training, bounded block-risk, sealed input, or physical score was run."
+  ],
+  "operator_contract": {
+    "K": "I + sum_i(T_i + T_i^dagger) via tasks.optimize_gaussian.kernels.apply_kernel with unit coefficients",
+    "Y": "(K + 5 I)/12 = I/2 + sum_i(T_i + T_i^dagger)/12",
+    "fourier_symbol_relative_residual_observed": 3.138084000108918e-16,
+    "hermiticity_bilinear_residual_observed": 6.837820700523577e-18,
+    "identity_link_fourier_Y": "1/2 + (cos(k_z)+cos(k_y)+cos(k_x))/6",
+    "identity_link_spectrum": "Y in [0,1] exactly for a periodic even lattice; U=4Y(I-Y) in [0,1]",
+    "link_dtype": "complex128",
+    "link_shape_direction_zyx_color_color": [
+      3,
+      12,
+      12,
+      12,
+      3,
+      3
+    ],
+    "link_unitarity": "exact identity matrices; no approximate-gauge expansion",
+    "shape_zyx_color_rhs": [
+      12,
+      12,
+      12,
+      3,
+      2
+    ]
+  },
+  "physical_score": null,
+  "planned_valid_failed_abstained": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 2,
+    "valid": 2
+  },
+  "production_status": "NOT_READY/UNCERTIFIED",
+  "runtime": {
+    "arms": [
+      {
+        "Y_actions_per_root_application_for_batch": 8,
+        "all_apply_walltimes_seconds": [
+          0.005361166782677174,
+          0.007193916477262974,
+          0.007734791375696659,
+          0.005067124962806702,
+          0.005357583984732628,
+          0.006674499250948429,
+          0.00832283403724432
+        ],
+        "arithmetic_status": "MEASURED_SINGLE_BATCH_ONLY; no uniform floating-point operator receipt",
+        "device": "CPU NumPy",
+        "dtype": "complex128",
+        "median_apply_walltime_seconds": 0.006674499250948429,
+        "name": "fixed Neumann m=4",
+        "rhs_count": 2,
+        "single_batch_fft_reference_relative_residual": 5.049593154787055e-16,
+        "single_batch_fft_reference_residual_norm": 6.604869237384007e-14,
+        "timing_repetitions": 7,
+        "timing_warmups": 2
+      },
+      {
+        "Y_actions_per_root_application_for_batch": 8,
+        "all_apply_walltimes_seconds": [
+          0.007403584197163582,
+          0.005710291676223278,
+          0.005475291050970554,
+          0.010207541286945343,
+          0.007666208781301975,
+          0.0057957908138632774,
+          0.0074472082778811455
+        ],
+        "arithmetic_status": "MEASURED_SINGLE_BATCH_ONLY; no uniform floating-point operator receipt",
+        "device": "CPU NumPy",
+        "dtype": "complex128",
+        "median_apply_walltime_seconds": 0.007403584197163582,
+        "name": "Bernstein/Clenshaw d=4",
+        "rhs_count": 2,
+        "single_batch_fft_reference_relative_residual": 4.3312093376223894e-16,
+        "single_batch_fft_reference_residual_norm": 5.660116648336087e-14,
+        "timing_repetitions": 7,
+        "timing_warmups": 2
+      }
+    ],
+    "bernstein_cold_coefficient_setup_walltime_seconds": 0.00015124958008527756,
+    "fixed_neumann_setup_walltime_seconds": 0.0,
+    "shared_setup_walltime_seconds": 0.014137166552245617,
+    "timings_are": "local NumPy CPU medians with two warmups and seven repeats; diagnostic only, not a hardware performance claim"
+  },
+  "schema": "d11-same-canonical-y-root-comparison-v1",
+  "source_sha256": {
+    "tasks/optimize_gaussian/chebyshev_baseline.py": "317f5a3436ba3ef88763bccf433ce8553ea419c38381b0c5f7894428c6457fcb",
+    "tasks/optimize_gaussian/kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
+    "tasks/optimize_gaussian/local_learned_smear_clenshaw.py": "c44806f4db8c20d4b8418cf0cd7e4cdb83946a3d8b7122e61a1e6d2129dedb85",
+    "tasks/optimize_gaussian/local_learned_smear_fixed_neumann.py": "1fbcb3f3d495e474cac7376aea21d2bef85700be9db34a8bb445b14b5050c059",
+    "tasks/optimize_gaussian/local_learned_smear_odd_factorization.py": "55c0938a84b3c39d78c5630328c69f8f588b808e411a4c3ce67677614284e952",
+    "tasks/optimize_gaussian/local_learned_smear_rational_sqrt.py": "9c90a1caba515b1191b406d5058febf80e1d60071d23136fb6a4ef02a99b803c",
+    "tasks/optimize_gaussian/local_learned_smear_same_y_diagnostic.py": "730fca2d75c3d6d1d07c8ed1269e7974ba6a7b862946e17422088a58e3c16a7b",
+    "tests/test_optimize_local_learned_smear_fixed_neumann.py": "70e0e26571063bf2bb8be34b8e3f5b80c14fc3a174d9c31d7213878cd3f98bf3"
+  },
+  "status": "CPU_IDENTITY_LINK_STENCIL_DIAGNOSTIC_ONLY"
+}
