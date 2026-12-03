@@ -1,0 +1,658 @@
+{
+  "affine_slab_exact": {
+    "coefficients": [
+      "1",
+      "1",
+      "1",
+      "1"
+    ],
+    "lower": "3/200",
+    "upper": "3/200"
+  },
+  "analytic_reference": {
+    "formula": "c\u00b7\u03b4 \u2208 [-sqrt(7)/200, +sqrt(7)/200] for a\u00b7\u03b4=3/200, ||\u03b4||\u2082<=1/100",
+    "interval_float": [
+      -0.013228756555322954,
+      0.013228756555322954
+    ],
+    "role": "closed-form geometry check; not the solver output"
+  },
+  "delta_box_exact": [
+    [
+      "-3/100",
+      "3/100"
+    ],
+    [
+      "-3/100",
+      "3/100"
+    ],
+    [
+      "-3/100",
+      "3/100"
+    ],
+    [
+      "-3/100",
+      "3/100"
+    ]
+  ],
+  "ellipsoid_result": {
+    "center_exact": [
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "coverage_status": "NOT_ASSESSED",
+    "ellipsoid_outer_interval_exact": [
+      "-8034690221294951377709810461705813012611014968913964176507/401734511064747568885490523085290650630550748445698208825344",
+      "8034690221294951377709810461705813012611014968913964176507/401734511064747568885490523085290650630550748445698208825344"
+    ],
+    "ellipsoid_outer_interval_float": [
+      -0.02,
+      0.02
+    ],
+    "geometry": "delta = center + shape_matrix^(1/2) z, ||z||_2 <= 1",
+    "interpretation": "The ellipsoid support function is an exact conditional outer bound. Intersecting independently valid objective enclosures remains an outer bound, but does not prove the underlying sets intersect or establish their simultaneous coverage.",
+    "intersected_outer_interval_exact": [
+      "-8034690221294951377709810461705813012611014968913964176507/401734511064747568885490523085290650630550748445698208825344",
+      "8034690221294951377709810461705813012611014968913964176507/401734511064747568885490523085290650630550748445698208825344"
+    ],
+    "intersected_outer_interval_float": [
+      -0.02,
+      0.02
+    ],
+    "intersection_count": 0,
+    "intersection_feasibility_checked": false,
+    "objective_center_exact": "0",
+    "objective_coefficients": [
+      1,
+      -1,
+      -1,
+      1
+    ],
+    "physical_score": null,
+    "positive_semidefinite_exact": true,
+    "principal_minor_count": 15,
+    "schema": "wilson-exact-ellipsoid-creutz-stencil-v1",
+    "shape_matrix_exact": [
+      [
+        "1/10000",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "1/10000",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "1/10000",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0",
+        "1/10000"
+      ]
+    ],
+    "shape_matrix_semantics": "exact rational ellipsoid shape; not covariance",
+    "status": "CONDITIONAL_NOT_CERTIFIED",
+    "support_radius_dyadic_bracket_exact": [
+      "4017345110647475688854905230852906506305507484456982088253/200867255532373784442745261542645325315275374222849104412672",
+      "8034690221294951377709810461705813012611014968913964176507/401734511064747568885490523085290650630550748445698208825344"
+    ],
+    "support_radius_exact_if_dyadic": null,
+    "support_radius_squared_exact": "1/2500"
+  },
+  "feasibility_witness_exact": [
+    "3/800",
+    "3/800",
+    "3/800",
+    "3/800"
+  ],
+  "physical_score": null,
+  "polytope_result": {
+    "basis_combinations_examined": 1820,
+    "center_exact": [
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "common_feasibility_witness": {
+      "coordinates_exact": [
+        "3/800",
+        "3/800",
+        "3/800",
+        "3/800"
+      ],
+      "ellipsoid_quadratic_form_exact": "9/16",
+      "status": "EXACT_COMMON_FEASIBILITY_WITNESS"
+    },
+    "constraints_exact": [
+      {
+        "coefficients": [
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "lower": "3/200",
+        "upper": "3/200"
+      }
+    ],
+    "coverage_status": "NOT_ASSESSED",
+    "delta_intervals_exact": [
+      [
+        "-3/100",
+        "3/100"
+      ],
+      [
+        "-3/100",
+        "3/100"
+      ],
+      [
+        "-3/100",
+        "3/100"
+      ],
+      [
+        "-3/100",
+        "3/100"
+      ]
+    ],
+    "exact_interval": [
+      {
+        "denominator": 2510840694154672305534315769283066566440942177785613805158400,
+        "numerator": -33354688840316194046412072927930480127747804084566868264149
+      },
+      {
+        "denominator": 2510840694154672305534315769283066566440942177785613805158400,
+        "numerator": 33354688840316194046412072927930480127747804084566868264149
+      }
+    ],
+    "exact_interval_text": [
+      "-33354688840316194046412072927930480127747804084566868264149/2510840694154672305534315769283066566440942177785613805158400",
+      "33354688840316194046412072927930480127747804084566868264149/2510840694154672305534315769283066566440942177785613805158400"
+    ],
+    "feasibility_status": "WITNESS_VERIFIED",
+    "feasible_vertex_count": 8,
+    "float_output_status": "OUTWARD_BINARY64_AVAILABLE",
+    "halfspace_count": 16,
+    "interpretation": "The signed objective interval is exact over a rational support-cut outer polytope, hence encloses the ellipsoid-box-slab intersection. A common witness proves non-emptiness only for these supplied sets; source identity, simultaneous coverage, and physical validity remain external.",
+    "maximum_outer_witness_exact": [
+      "-79633142396644059702632136689807515362094593915785752967979/5021681388309344611068631538566133132881884355571227610316800",
+      "3/100",
+      "-146342520077276447795456282545668475617590202084919489496277/5021681388309344611068631538566133132881884355571227610316800",
+      "3/100"
+    ],
+    "minimum_outer_witness_exact": [
+      "-146342520077276447795456282545668475617590202084919489496277/5021681388309344611068631538566133132881884355571227610316800",
+      "-79633142396644059702632136689807515362094593915785752967979/5021681388309344611068631538566133132881884355571227610316800",
+      "3/100",
+      "3/100"
+    ],
+    "outward_float_interval": [
+      -0.013284271247461902,
+      0.013284271247461902
+    ],
+    "physical_score": null,
+    "schema": "wilson-exact-ellipsoid-polytope-creutz-stencil-v1",
+    "shape_matrix_exact": [
+      [
+        "1/10000",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "1/10000",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "1/10000",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0",
+        "1/10000"
+      ]
+    ],
+    "shape_matrix_semantics": "exact rational ellipsoid shape; not covariance",
+    "status": "CONDITIONAL_OUTER_BOUND",
+    "support_cuts": [
+      {
+        "center_projection_exact": "0",
+        "direction_exact": [
+          "1",
+          "-1",
+          "-1",
+          "1"
+        ],
+        "radius_squared_exact": "1/2500",
+        "radius_upper_exact": "8034690221294951377709810461705813012611014968913964176507/401734511064747568885490523085290650630550748445698208825344",
+        "support_interval_exact": [
+          "-8034690221294951377709810461705813012611014968913964176507/401734511064747568885490523085290650630550748445698208825344",
+          "8034690221294951377709810461705813012611014968913964176507/401734511064747568885490523085290650630550748445698208825344"
+        ]
+      },
+      {
+        "center_projection_exact": "0",
+        "direction_exact": [
+          "2",
+          "0",
+          "0",
+          "2"
+        ],
+        "radius_squared_exact": "1/1250",
+        "radius_upper_exact": "2840691970105451145177072378687059144974477470054043013661/100433627766186892221372630771322662657637687111424552206336",
+        "support_interval_exact": [
+          "-2840691970105451145177072378687059144974477470054043013661/100433627766186892221372630771322662657637687111424552206336",
+          "2840691970105451145177072378687059144974477470054043013661/100433627766186892221372630771322662657637687111424552206336"
+        ]
+      },
+      {
+        "center_projection_exact": "0",
+        "direction_exact": [
+          "0",
+          "2",
+          "2",
+          "0"
+        ],
+        "radius_squared_exact": "1/1250",
+        "radius_upper_exact": "2840691970105451145177072378687059144974477470054043013661/100433627766186892221372630771322662657637687111424552206336",
+        "support_interval_exact": [
+          "-2840691970105451145177072378687059144974477470054043013661/100433627766186892221372630771322662657637687111424552206336",
+          "2840691970105451145177072378687059144974477470054043013661/100433627766186892221372630771322662657637687111424552206336"
+        ]
+      }
+    ]
+  },
+  "refined_polytope_result": {
+    "basis_combinations_examined": 20475,
+    "center_exact": [
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "common_feasibility_witness": {
+      "coordinates_exact": [
+        "3/800",
+        "3/800",
+        "3/800",
+        "3/800"
+      ],
+      "ellipsoid_quadratic_form_exact": "9/16",
+      "status": "EXACT_COMMON_FEASIBILITY_WITNESS"
+    },
+    "constraints_exact": [
+      {
+        "coefficients": [
+          "1",
+          "1",
+          "1",
+          "1"
+        ],
+        "lower": "3/200",
+        "upper": "3/200"
+      }
+    ],
+    "coverage_status": "NOT_ASSESSED",
+    "delta_intervals_exact": [
+      [
+        "-3/100",
+        "3/100"
+      ],
+      [
+        "-3/100",
+        "3/100"
+      ],
+      [
+        "-3/100",
+        "3/100"
+      ],
+      [
+        "-3/100",
+        "3/100"
+      ]
+    ],
+    "exact_interval": [
+      {
+        "denominator": 4419079621712223257740395753938197156936058232902680297078784,
+        "numerator": -58459006450064696029289205254820302552877519884933218092623
+      },
+      {
+        "denominator": 4419079621712223257740395753938197156936058232902680297078784,
+        "numerator": 58459006450064696029289205254820302552877519884933218092623
+      }
+    ],
+    "exact_interval_text": [
+      "-58459006450064696029289205254820302552877519884933218092623/4419079621712223257740395753938197156936058232902680297078784",
+      "58459006450064696029289205254820302552877519884933218092623/4419079621712223257740395753938197156936058232902680297078784"
+    ],
+    "feasibility_status": "WITNESS_VERIFIED",
+    "feasible_vertex_count": 8,
+    "float_output_status": "OUTWARD_BINARY64_AVAILABLE",
+    "halfspace_count": 28,
+    "interpretation": "The signed objective interval is exact over a rational support-cut outer polytope, hence encloses the ellipsoid-box-slab intersection. A common witness proves non-emptiness only for these supplied sets; source identity, simultaneous coverage, and physical validity remain external.",
+    "maximum_outer_witness_exact": [
+      "-3509989413174633764225715091809964237731127514892184881898057/220953981085611162887019787696909857846802911645134014853939200",
+      "3/100",
+      "-6432939735677868565690175354550979365375003509138845786529207/220953981085611162887019787696909857846802911645134014853939200",
+      "3/100"
+    ],
+    "minimum_outer_witness_exact": [
+      "3/100",
+      "-3509989413174633764225715091809964237731127514892184881898057/220953981085611162887019787696909857846802911645134014853939200",
+      "3/100",
+      "-6432939735677868565690175354550979365375003509138845786529207/220953981085611162887019787696909857846802911645134014853939200"
+    ],
+    "outward_float_interval": [
+      -0.01322877419153948,
+      0.01322877419153948
+    ],
+    "physical_score": null,
+    "schema": "wilson-exact-ellipsoid-polytope-creutz-stencil-v1",
+    "shape_matrix_exact": [
+      [
+        "1/10000",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "1/10000",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "1/10000",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0",
+        "1/10000"
+      ]
+    ],
+    "shape_matrix_semantics": "exact rational ellipsoid shape; not covariance",
+    "status": "CONDITIONAL_OUTER_BOUND",
+    "support_cuts": [
+      {
+        "center_projection_exact": "0",
+        "direction_exact": [
+          "1",
+          "-1",
+          "-1",
+          "1"
+        ],
+        "radius_squared_exact": "1/2500",
+        "radius_upper_exact": "8034690221294951377709810461705813012611014968913964176507/401734511064747568885490523085290650630550748445698208825344",
+        "support_interval_exact": [
+          "-8034690221294951377709810461705813012611014968913964176507/401734511064747568885490523085290650630550748445698208825344",
+          "8034690221294951377709810461705813012611014968913964176507/401734511064747568885490523085290650630550748445698208825344"
+        ]
+      },
+      {
+        "center_projection_exact": "0",
+        "direction_exact": [
+          "2",
+          "0",
+          "0",
+          "2"
+        ],
+        "radius_squared_exact": "1/1250",
+        "radius_upper_exact": "2840691970105451145177072378687059144974477470054043013661/100433627766186892221372630771322662657637687111424552206336",
+        "support_interval_exact": [
+          "-2840691970105451145177072378687059144974477470054043013661/100433627766186892221372630771322662657637687111424552206336",
+          "2840691970105451145177072378687059144974477470054043013661/100433627766186892221372630771322662657637687111424552206336"
+        ]
+      },
+      {
+        "center_projection_exact": "0",
+        "direction_exact": [
+          "0",
+          "2",
+          "2",
+          "0"
+        ],
+        "radius_squared_exact": "1/1250",
+        "radius_upper_exact": "2840691970105451145177072378687059144974477470054043013661/100433627766186892221372630771322662657637687111424552206336",
+        "support_interval_exact": [
+          "-2840691970105451145177072378687059144974477470054043013661/100433627766186892221372630771322662657637687111424552206336",
+          "2840691970105451145177072378687059144974477470054043013661/100433627766186892221372630771322662657637687111424552206336"
+        ]
+      },
+      {
+        "center_projection_exact": "0",
+        "direction_exact": [
+          "15/8",
+          "1/8",
+          "1/8",
+          "15/8"
+        ],
+        "radius_squared_exact": "113/160000",
+        "radius_upper_exact": "667265067285301257961220638377408024348607206959104345421/25108406941546723055343157692830665664409421777856138051584",
+        "support_interval_exact": [
+          "-667265067285301257961220638377408024348607206959104345421/25108406941546723055343157692830665664409421777856138051584",
+          "667265067285301257961220638377408024348607206959104345421/25108406941546723055343157692830665664409421777856138051584"
+        ]
+      },
+      {
+        "center_projection_exact": "0",
+        "direction_exact": [
+          "1/8",
+          "15/8",
+          "15/8",
+          "1/8"
+        ],
+        "radius_squared_exact": "113/160000",
+        "radius_upper_exact": "667265067285301257961220638377408024348607206959104345421/25108406941546723055343157692830665664409421777856138051584",
+        "support_interval_exact": [
+          "-667265067285301257961220638377408024348607206959104345421/25108406941546723055343157692830665664409421777856138051584",
+          "667265067285301257961220638377408024348607206959104345421/25108406941546723055343157692830665664409421777856138051584"
+        ]
+      },
+      {
+        "center_projection_exact": "0",
+        "direction_exact": [
+          "17/9",
+          "1/9",
+          "1/9",
+          "17/9"
+        ],
+        "radius_squared_exact": "29/40500",
+        "radius_upper_exact": "5375026789501153077509258354956413394400433478617878067971/200867255532373784442745261542645325315275374222849104412672",
+        "support_interval_exact": [
+          "-5375026789501153077509258354956413394400433478617878067971/200867255532373784442745261542645325315275374222849104412672",
+          "5375026789501153077509258354956413394400433478617878067971/200867255532373784442745261542645325315275374222849104412672"
+        ]
+      },
+      {
+        "center_projection_exact": "0",
+        "direction_exact": [
+          "1/9",
+          "17/9",
+          "17/9",
+          "1/9"
+        ],
+        "radius_squared_exact": "29/40500",
+        "radius_upper_exact": "5375026789501153077509258354956413394400433478617878067971/200867255532373784442745261542645325315275374222849104412672",
+        "support_interval_exact": [
+          "-5375026789501153077509258354956413394400433478617878067971/200867255532373784442745261542645325315275374222849104412672",
+          "5375026789501153077509258354956413394400433478617878067971/200867255532373784442745261542645325315275374222849104412672"
+        ]
+      },
+      {
+        "center_projection_exact": "0",
+        "direction_exact": [
+          "47/25",
+          "3/25",
+          "3/25",
+          "47/25"
+        ],
+        "radius_squared_exact": "1109/1562500",
+        "radius_upper_exact": "5351369090988194607812747133332491981844231408740065289895/200867255532373784442745261542645325315275374222849104412672",
+        "support_interval_exact": [
+          "-5351369090988194607812747133332491981844231408740065289895/200867255532373784442745261542645325315275374222849104412672",
+          "5351369090988194607812747133332491981844231408740065289895/200867255532373784442745261542645325315275374222849104412672"
+        ]
+      },
+      {
+        "center_projection_exact": "0",
+        "direction_exact": [
+          "3/25",
+          "47/25",
+          "47/25",
+          "3/25"
+        ],
+        "radius_squared_exact": "1109/1562500",
+        "radius_upper_exact": "5351369090988194607812747133332491981844231408740065289895/200867255532373784442745261542645325315275374222849104412672",
+        "support_interval_exact": [
+          "-5351369090988194607812747133332491981844231408740065289895/200867255532373784442745261542645325315275374222849104412672",
+          "5351369090988194607812747133332491981844231408740065289895/200867255532373784442745261542645325315275374222849104412672"
+        ]
+      }
+    ]
+  },
+  "refined_support_directions_exact": [
+    [
+      "1",
+      "-1",
+      "-1",
+      "1"
+    ],
+    [
+      "2",
+      "0",
+      "0",
+      "2"
+    ],
+    [
+      "0",
+      "2",
+      "2",
+      "0"
+    ],
+    [
+      "15/8",
+      "1/8",
+      "1/8",
+      "15/8"
+    ],
+    [
+      "1/8",
+      "15/8",
+      "15/8",
+      "1/8"
+    ],
+    [
+      "17/9",
+      "1/9",
+      "1/9",
+      "17/9"
+    ],
+    [
+      "1/9",
+      "17/9",
+      "17/9",
+      "1/9"
+    ],
+    [
+      "47/25",
+      "3/25",
+      "3/25",
+      "47/25"
+    ],
+    [
+      "3/25",
+      "47/25",
+      "47/25",
+      "3/25"
+    ]
+  ],
+  "schema": "wilson-creutz-ellipsoid-polytope-diagnostic-v1",
+  "shape_matrix_exact": [
+    [
+      "1/10000",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "0",
+      "1/10000",
+      "0",
+      "0"
+    ],
+    [
+      "0",
+      "0",
+      "1/10000",
+      "0"
+    ],
+    [
+      "0",
+      "0",
+      "0",
+      "1/10000"
+    ]
+  ],
+  "shape_matrix_semantics": "Q is the ellipsoid shape matrix, not a covariance",
+  "source_sha256": {
+    "creutz_ellipsoid_polytope_diagnostic.py": "5a4445f55c2a6ef1ab9117d4de39e871cf7f57ba2315a5bc66a0003051a01e0b",
+    "creutz_ground_state_bridge.py": "bebbb298fe2e46791656c8c17dc6e8fa35b597e420ebff809d34c6908dfc0c73",
+    "test_wilson_creutz_ground_state_bridge.py": "b99eeae7fa6300907325cc400c7fdabb0d192d078ce4d45a931e5aef2c863516"
+  },
+  "status": "CONDITIONAL_NOT_CERTIFIED",
+  "support_direction_refinement": {
+    "baseline_basis_combinations": 1820,
+    "baseline_upper_endpoint_excess_float": 5.551469213894815e-05,
+    "interpretation": "direction choice is tailored to this closed-form synthetic geometry; it is not a general producer rule or a physical residual model",
+    "rational_lambdas_exact": [
+      "7/8",
+      "8/9",
+      "22/25"
+    ],
+    "refined_basis_combinations": 20475,
+    "refined_upper_endpoint_excess_float": 1.763621652536851e-08,
+    "upper_endpoint_excess_tightening_factor": 3147.766532526634
+  },
+  "support_directions_exact": [
+    [
+      "1",
+      "-1",
+      "-1",
+      "1"
+    ],
+    [
+      "2",
+      "0",
+      "0",
+      "2"
+    ],
+    [
+      "0",
+      "2",
+      "2",
+      "0"
+    ]
+  ],
+  "text_flow": "exact Q and box -> exact affine slab -> baseline rational support cuts then additional rational directions near the synthetic active tangent -> exact Fraction active-set LP at each cut budget -> compare outer width and basis count against a closed-form reference -> source and coverage gates remain external",
+  "uses_production_or_sealed_data": false
+}

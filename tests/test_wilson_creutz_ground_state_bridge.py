@@ -423,6 +423,15 @@ def test_ellipsoid_polytope_diagnostic_writes_hashed_text_and_figure(
     assert saved["uses_production_or_sealed_data"] is False
     assert saved["polytope_result"]["feasibility_status"] == "WITNESS_VERIFIED"
     assert saved["polytope_result"]["outward_float_interval"][1] < 0.014
+    baseline = saved["polytope_result"]["outward_float_interval"]
+    refined = saved["refined_polytope_result"]["outward_float_interval"]
+    analytic = saved["analytic_reference"]["interval_float"]
+    assert refined[0] <= analytic[0] <= analytic[1] <= refined[1]
+    assert refined[1] < baseline[1]
+    assert saved["support_direction_refinement"][
+        "upper_endpoint_excess_tightening_factor"
+    ] > 1_000
+    assert saved["support_direction_refinement"]["refined_basis_combinations"] == 20_475
     assert (output / "ellipsoid_polytope_support.png").stat().st_size > 5_000
     for name, digest in json.loads(
         (output / "artifact_hashes.json").read_text(encoding="utf-8")

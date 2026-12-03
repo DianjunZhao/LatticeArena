@@ -20,7 +20,7 @@ from tasks.wilson_loop.creutz_ground_state_bridge import (
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUT = ROOT / "tasks/wilson_loop/creutz_ellipsoid_polytope_20261204_v1"
+DEFAULT_OUT = ROOT / "tasks/wilson_loop/creutz_ellipsoid_polytope_20261204_v2"
 
 
 def _sha256(path: Path) -> str:
@@ -52,17 +52,44 @@ def run(output: Path = DEFAULT_OUT) -> dict[str, Any]:
         center, shape, box, constraints=[slab],
         support_directions=support_directions, feasibility_witness=witness,
     )
+    rational_lambdas = [Fraction(7, 8), Fraction(8, 9), Fraction(22, 25)]
+    refined_directions = list(support_directions)
+    for coefficient in rational_lambdas:
+        refined_directions.extend([
+            [common_mode[index] + coefficient * objective[index]
+             for index in range(4)],
+            [common_mode[index] - coefficient * objective[index]
+             for index in range(4)],
+        ])
+    refined_polytope = exact_ellipsoid_polytope_creutz_stencil_extrema(
+        center, shape, box, constraints=[slab],
+        support_directions=refined_directions, feasibility_witness=witness,
+    )
     analytic_radius = math.sqrt(7.0) / 200.0
     analytic_reference = [-analytic_radius, analytic_radius]
+    baseline_upper_excess = (
+        float(polytope["outward_float_interval"][1]) - analytic_radius
+    )
+    refined_upper_excess = (
+        float(refined_polytope["outward_float_interval"][1]) - analytic_radius
+    )
+    if not (baseline_upper_excess > 0 and refined_upper_excess > 0):
+        raise ArithmeticError("support-cut outer endpoints must exceed the analytic reference")
+    endpoint_tightening_factor = baseline_upper_excess / refined_upper_excess
 
     intervals = [
         ("Ellipsoid objective support", ellipsoid["ellipsoid_outer_interval_float"],
          "#2563eb"),
         ("Rational support cuts + slab", polytope["outward_float_interval"],
          "#059669"),
+        ("Refined rational support cuts", refined_polytope["outward_float_interval"],
+         "#d97706"),
         ("Exact geometric reference", analytic_reference, "#9333ea"),
     ]
-    fig, ax = plt.subplots(figsize=(8.8, 4.8), constrained_layout=True)
+    fig, (ax, gap_ax) = plt.subplots(
+        1, 2, figsize=(13.2, 4.9), constrained_layout=True,
+        gridspec_kw={"width_ratios": [1.7, 1]},
+    )
     for row, (label, interval, color) in enumerate(intervals):
         ax.plot(interval, [row, row], color=color, linewidth=9,
                 solid_capstyle="round", alpha=0.88)
@@ -75,10 +102,25 @@ def run(output: Path = DEFAULT_OUT) -> dict[str, Any]:
     ax.axvline(0.0, color="#111827", linewidth=1, alpha=0.6)
     ax.set_yticks(range(len(intervals)), [item[0] for item in intervals])
     ax.set_xlabel("signed Creutz projection  c·δ, c=(+1,−1,−1,+1)")
-    ax.set_title("Joint geometry tightens the conditional projection")
+    ax.set_title("Ellipsoid, slab, and support-cut enclosures")
     ax.grid(axis="x", alpha=0.22)
     ax.set_xlim(-0.023, 0.023)
-    ax.set_ylim(-0.45, 2.45)
+    ax.set_ylim(-0.45, len(intervals) - 0.55)
+
+    gap_values = [baseline_upper_excess, refined_upper_excess]
+    gap_labels = ["3 directions", "9 directions"]
+    gap_colors = ["#059669", "#d97706"]
+    gap_ax.bar(gap_labels, gap_values, color=gap_colors, width=0.62)
+    gap_ax.set_yscale("log")
+    gap_ax.set_ylabel("upper-endpoint excess over √7/200")
+    gap_ax.set_title("Tighter directions cost more active sets")
+    gap_ax.grid(axis="y", alpha=0.22, which="both")
+    gap_ax.text(
+        0.5, 0.96, f"tightening factor {endpoint_tightening_factor:.1f}×\n"
+        f"basis count {polytope['basis_combinations_examined']:,} → "
+        f"{refined_polytope['basis_combinations_examined']:,}",
+        transform=gap_ax.transAxes, ha="center", va="top", fontsize=9,
+    )
     figure = output / "ellipsoid_polytope_support.png"
     fig.savefig(figure, dpi=170)
     plt.close(fig)
@@ -97,19 +139,35 @@ def run(output: Path = DEFAULT_OUT) -> dict[str, Any]:
         },
         "support_directions_exact": [[str(value) for value in row]
                                       for row in support_directions],
+        "refined_support_directions_exact": [[str(value) for value in row]
+                                             for row in refined_directions],
+        "support_direction_refinement": {
+            "rational_lambdas_exact": [str(value) for value in rational_lambdas],
+            "baseline_basis_combinations": polytope["basis_combinations_examined"],
+            "refined_basis_combinations": refined_polytope["basis_combinations_examined"],
+            "baseline_upper_endpoint_excess_float": baseline_upper_excess,
+            "refined_upper_endpoint_excess_float": refined_upper_excess,
+            "upper_endpoint_excess_tightening_factor": endpoint_tightening_factor,
+            "interpretation": (
+                "direction choice is tailored to this closed-form synthetic geometry; "
+                "it is not a general producer rule or a physical residual model"
+            ),
+        },
         "feasibility_witness_exact": [str(value) for value in witness],
         "ellipsoid_result": ellipsoid,
         "polytope_result": polytope,
+        "refined_polytope_result": refined_polytope,
         "analytic_reference": {
             "formula": "c·δ ∈ [-sqrt(7)/200, +sqrt(7)/200] for a·δ=3/200, ||δ||₂<=1/100",
             "interval_float": analytic_reference,
             "role": "closed-form geometry check; not the solver output",
         },
         "text_flow": (
-            "exact Q and box -> exact affine slab -> rational support cuts from "
-            "sqrt(v^T Q v) upper brackets -> exact Fraction active-set LP -> "
-            "optional exact ellipsoid/box/slab witness -> outward signed-stencil "
-            "interval -> source and coverage gates remain external"
+            "exact Q and box -> exact affine slab -> baseline rational support cuts "
+            "then additional rational directions near the synthetic active tangent "
+            "-> exact Fraction active-set LP at each cut budget -> compare outer width "
+            "and basis count against a closed-form reference -> source and coverage "
+            "gates remain external"
         ),
         "source_sha256": {
             "creutz_ground_state_bridge.py": _sha256(
@@ -139,6 +197,17 @@ def run(output: Path = DEFAULT_OUT) -> dict[str, Any]:
         "interval shown in the figure. The supplied point `(3/800,...,3/800)` "
         "is checked exactly and has ellipsoid quadratic form `9/16`, proving "
         "non-emptiness of this synthetic box/slab/ellipsoid intersection.\n\n"
+        "The report then adds six rational directions `a±λc` with `λ` in "
+        "`{7/8,8/9,22/25}`. These are selected for this closed-form control, "
+        "where the active support direction has an irrational coefficient near "
+        "`sqrt(7)/3`; they are not selected from production data. The upper "
+        "endpoint excess above `sqrt(7)/200` falls from about "
+        f"`{baseline_upper_excess:.3g}` to `{refined_upper_excess:.3g}` "
+        f"(factor `{endpoint_tightening_factor:.1f}`), while active-set basis "
+        f"enumeration grows from `{polytope['basis_combinations_examined']}` to "
+        f"`{refined_polytope['basis_combinations_examined']}`. Both are outward "
+        "outer bounds; a tighter synthetic enclosure does not establish a better "
+        "physical error model.\n\n"
         "For any rational direction `v`, the support cuts use an integer-square-root "
         "upper bracket for `sqrt(vᵀQv)`, so the resulting rational polytope "
         "contains the true ellipsoid intersection. Exact four-dimensional active-set "
@@ -148,7 +217,7 @@ def run(output: Path = DEFAULT_OUT) -> dict[str, Any]:
         "witness is supplied, the solver reports feasibility as unchecked. An "
         "empty outer polytope proves inconsistency among the supplied conditional "
         "sets, not a physical failure.\n\n"
-        "![Joint ellipsoid and polytope support intervals](ellipsoid_polytope_support.png)\n\n"
+        "![Joint ellipsoid and refined rational support intervals](ellipsoid_polytope_support.png)\n\n"
         "Text flow: `source-bound marginal box + same-source affine slabs + "
         "ellipsoid shape/coverage receipt -> exact rational outer support cuts -> "
         "active-set extrema and optional common witness -> only then conditional "
