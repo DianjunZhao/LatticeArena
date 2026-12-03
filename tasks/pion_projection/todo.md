@@ -1959,3 +1959,7 @@ P(false release) <= P(m* not in A*) + P(pointwise false release)
 因此仅为这个无条件事件并集界，$A_*$ 可与 score path 共享随机性；不能把“anchor/score 两链不独立”单独当作否定理由。关键前提是点位检验确实在完整联合抽样律下对固定真目标具有边际 size 控制。若已证明的只是“给定 anchor 数据/覆盖事件后的条件 size”，则必须另证该条件覆盖，或提供使 score 检验条件有效的独立性；不能把边际 $\alpha_S$ 偷换为条件 $\alpha_S$。此外 $A_*$ 必须完整落在固定分析域内，越界时整体弃权；若集合覆盖的是 surrogate 而非物理 $m_*$，桥接误差并入总 $C/R$ 一次，不得因重复出现在 set 与 score 两侧而重复扣减。
 
 此论证只支持三比较的 joint pass/abstain，不是整域同时置信带，也不证明当前 anchor 的边际覆盖、score-chain gap/TV 或 candidate-blind E-reference。开工时应将“检验的边际或条件有效性”作为独立 coverage-receipt 字段和图中文字，避免只记录两条链是否独立。连续-rho 区间 helper 与本节 IUT 是不同统计层：它的保证只在冻结的 refresh 两态模型和预先给定的 nuisance 区间下成立。
+
+### 2026-12-03 PR #5 当前树回归复核
+
+在当前 PR #5 的 tracked tree（head `edb36ed`）复跑 `python -m pytest -q tests/test_pion_*.py --tb=short`：**478 passed in 23.17 s**。这是 Pion CPU/synthetic 代码回归，不是对真实链的覆盖率、候选盲 reference、独立 Markov blocks、anchor coverage、`C/R` 共偏差或物理分数的证据。报告中旧的各阶段测试数仍保留为对应当时 commit 的执行记录；本次刷新不重写历史结果，也不改变 `NOT_READY/UNCERTIFIED`、`physical_score=null` 或 sealed-data 状态。
