@@ -1,0 +1,735 @@
+{
+  "artifact_sha256": {
+    "README.md": "13a85690e276e55a9052204394e30b1865639ecfc5f63c1ea406ae8397dfbcee",
+    "cells.csv": "f5d75f1ee8548880f34f1981b5489181fe31521ffdfa31d049ed377a95e05c2b",
+    "dependency_pressure.png": "285d48576885352ef5310a806bb1a9ef9488729ddb1ae220b6cc2a9a00d710a9",
+    "profile.csv": "0ebd0e562cd6526f4b93473654e65bb36b0e232c608d9d0cf4443c217323b0b6"
+  },
+  "certified": false,
+  "classification": "SYNTHETIC_FROZEN_PANEL_COMPUTE_AND_INTERVAL_WIDTH_DIAGNOSTIC",
+  "denominator": {
+    "abstained": 6,
+    "bounded_outer": 12,
+    "failed": 0,
+    "planned": 18,
+    "unit": "fixed-panel budget/tolerance profile setting",
+    "useful_excludes_one": 0
+  },
+  "estimand": "statistics.risk() sample variance plus squared central departure; local/candidate ratio",
+  "limitations": [
+    "synthetic CPU fixture only; no chain-dependence coverage, real anchor/reference coverage, or production rounding proof",
+    "the bootstrap masses and covariance matrices are frozen inputs, so the profile measures interval arithmetic pressure, not sampling uncertainty",
+    "a finite outer interval can remain unresolved against the target width and can still cross equal risk",
+    "no PP/A4P, production/validation blocks, gap/holdout, gauge, propagator, or sealed data were opened",
+    "no physical ranking or calibration authorization follows from this diagnostic"
+  ],
+  "mass_domain": [
+    "0.38",
+    "0.42"
+  ],
+  "method": "Taylor2 complete-risk outward interval, with natural interval intersection",
+  "panel_identity": {
+    "blocks_sha256": "3bb09828322f34198d90cb1b0f52c3ae5131d429bc1d5ecb85bd174a91785354",
+    "bootstrap_indices_sha256": "4ecb303a945cc4afc728e7e936b26112e9c4e6e9c9effc97db28a44f5a996273",
+    "bootstrap_masses_sha256": "1cfcef4d289b4dce4648aa6f2bdda15536de31550f97a14d8a271d5b63af4248",
+    "candidate_inverse_sha256": "270e3baebc89b1402eeeb70bdfca3ade48109554a4a267e98b9ce8b21e900806",
+    "candidate_mean_sha256": "02daf37358d5eaeb47c6a937fd9464decb6ae301b733301c07227b8bbdb625b2",
+    "local_inverse_sha256": "bb52eba447b061e9917513b70365804bd9b3b90bdd92b6fabc67d3ff06e301a5",
+    "local_mean_sha256": "1c503708c675aebf1abd924e5230706ad6698e029ec3e36c5ba380c3280d80b4",
+    "seed": 20261203
+  },
+  "physical_score": null,
+  "profile_axes": {
+    "max_cells": [
+      16,
+      32,
+      64,
+      128,
+      256,
+      512
+    ],
+    "target_ratio_width": [
+      "0.10",
+      "0.25",
+      "0.50"
+    ]
+  },
+  "profile_rows": [
+    {
+      "cell_count": 15,
+      "includes_equal_risk_1": null,
+      "max_cells": 16,
+      "max_leaf_width": "6021195.200187355056",
+      "outer_enclosure_complete": false,
+      "outer_risk_ratio": null,
+      "outer_width": null,
+      "panel_identity_sha256": "29b69e3b3e8d413958fb4a6b4920042cb4564dcf905f7185c43c8431bdb9325d",
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_ratio_width": "0.10",
+      "unresolved_count": 4,
+      "unresolved_mass_intervals": [
+        [
+          "0.38375",
+          "0.385",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.385",
+          "0.39",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.39",
+          "0.4",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.4",
+          "0.42",
+          "SUBDIVISION_BUDGET_AND_UNPROVEN_DENOMINATOR: interval denominator is not proven positive"
+        ]
+      ]
+    },
+    {
+      "cell_count": 31,
+      "includes_equal_risk_1": null,
+      "max_cells": 32,
+      "max_leaf_width": "6021195.200187355056",
+      "outer_enclosure_complete": false,
+      "outer_risk_ratio": null,
+      "outer_width": null,
+      "panel_identity_sha256": "29b69e3b3e8d413958fb4a6b4920042cb4564dcf905f7185c43c8431bdb9325d",
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_ratio_width": "0.10",
+      "unresolved_count": 4,
+      "unresolved_mass_intervals": [
+        [
+          "0.38875",
+          "0.389375",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.389375",
+          "0.39",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.39",
+          "0.4",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.4",
+          "0.42",
+          "SUBDIVISION_BUDGET_AND_UNPROVEN_DENOMINATOR: interval denominator is not proven positive"
+        ]
+      ]
+    },
+    {
+      "cell_count": 63,
+      "includes_equal_risk_1": null,
+      "max_cells": 64,
+      "max_leaf_width": "6593.475172063982",
+      "outer_enclosure_complete": false,
+      "outer_risk_ratio": null,
+      "outer_width": null,
+      "panel_identity_sha256": "29b69e3b3e8d413958fb4a6b4920042cb4564dcf905f7185c43c8431bdb9325d",
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_ratio_width": "0.10",
+      "unresolved_count": 4,
+      "unresolved_mass_intervals": [
+        [
+          "0.396875",
+          "0.3971875",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.3971875",
+          "0.3975",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.3975",
+          "0.4",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.4",
+          "0.42",
+          "SUBDIVISION_BUDGET_AND_UNPROVEN_DENOMINATOR: interval denominator is not proven positive"
+        ]
+      ]
+    },
+    {
+      "cell_count": 128,
+      "includes_equal_risk_1": true,
+      "max_cells": 128,
+      "max_leaf_width": "4855143.669682666413",
+      "outer_enclosure_complete": true,
+      "outer_risk_ratio": [
+        "0.000000168924",
+        "4855143.669682835337"
+      ],
+      "outer_width": "4855143.669682666413",
+      "panel_identity_sha256": "29b69e3b3e8d413958fb4a6b4920042cb4564dcf905f7185c43c8431bdb9325d",
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_ratio_width": "0.10",
+      "unresolved_count": 4,
+      "unresolved_mass_intervals": [
+        [
+          "0.401875",
+          "0.4025",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.4025",
+          "0.405",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.405",
+          "0.41",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.41",
+          "0.42",
+          "SUBDIVISION_BUDGET"
+        ]
+      ]
+    },
+    {
+      "cell_count": 256,
+      "includes_equal_risk_1": true,
+      "max_cells": 256,
+      "max_leaf_width": "4855143.669682666413",
+      "outer_enclosure_complete": true,
+      "outer_risk_ratio": [
+        "0.000000168924",
+        "4855143.669682835337"
+      ],
+      "outer_width": "4855143.669682666413",
+      "panel_identity_sha256": "29b69e3b3e8d413958fb4a6b4920042cb4564dcf905f7185c43c8431bdb9325d",
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_ratio_width": "0.10",
+      "unresolved_count": 7,
+      "unresolved_mass_intervals": [
+        [
+          "0.40263671875",
+          "0.40265625",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.40265625",
+          "0.4028125",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.4028125",
+          "0.403125",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.403125",
+          "0.40375",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.40375",
+          "0.405",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.405",
+          "0.41",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.41",
+          "0.42",
+          "SUBDIVISION_BUDGET"
+        ]
+      ]
+    },
+    {
+      "cell_count": 512,
+      "includes_equal_risk_1": true,
+      "max_cells": 512,
+      "max_leaf_width": "4855143.669682666413",
+      "outer_enclosure_complete": true,
+      "outer_risk_ratio": [
+        "0.000000168924",
+        "4855143.669682835337"
+      ],
+      "outer_width": "4855143.669682666413",
+      "panel_identity_sha256": "29b69e3b3e8d413958fb4a6b4920042cb4564dcf905f7185c43c8431bdb9325d",
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_ratio_width": "0.10",
+      "unresolved_count": 5,
+      "unresolved_mass_intervals": [
+        [
+          "0.40404296875",
+          "0.4040625",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.4040625",
+          "0.404375",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.404375",
+          "0.405",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.405",
+          "0.41",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.41",
+          "0.42",
+          "SUBDIVISION_BUDGET"
+        ]
+      ]
+    },
+    {
+      "cell_count": 15,
+      "includes_equal_risk_1": null,
+      "max_cells": 16,
+      "max_leaf_width": "6021195.200187355056",
+      "outer_enclosure_complete": false,
+      "outer_risk_ratio": null,
+      "outer_width": null,
+      "panel_identity_sha256": "29b69e3b3e8d413958fb4a6b4920042cb4564dcf905f7185c43c8431bdb9325d",
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_ratio_width": "0.25",
+      "unresolved_count": 4,
+      "unresolved_mass_intervals": [
+        [
+          "0.3875",
+          "0.38875",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.38875",
+          "0.39",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.39",
+          "0.4",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.4",
+          "0.42",
+          "SUBDIVISION_BUDGET_AND_UNPROVEN_DENOMINATOR: interval denominator is not proven positive"
+        ]
+      ]
+    },
+    {
+      "cell_count": 31,
+      "includes_equal_risk_1": null,
+      "max_cells": 32,
+      "max_leaf_width": "6593.475172063982",
+      "outer_enclosure_complete": false,
+      "outer_risk_ratio": null,
+      "outer_width": null,
+      "panel_identity_sha256": "29b69e3b3e8d413958fb4a6b4920042cb4564dcf905f7185c43c8431bdb9325d",
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_ratio_width": "0.25",
+      "unresolved_count": 2,
+      "unresolved_mass_intervals": [
+        [
+          "0.3975",
+          "0.4",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.4",
+          "0.42",
+          "SUBDIVISION_BUDGET_AND_UNPROVEN_DENOMINATOR: interval denominator is not proven positive"
+        ]
+      ]
+    },
+    {
+      "cell_count": 64,
+      "includes_equal_risk_1": true,
+      "max_cells": 64,
+      "max_leaf_width": "4855143.669682666413",
+      "outer_enclosure_complete": true,
+      "outer_risk_ratio": [
+        "0.000000168924",
+        "4855143.669682835337"
+      ],
+      "outer_width": "4855143.669682666413",
+      "panel_identity_sha256": "29b69e3b3e8d413958fb4a6b4920042cb4564dcf905f7185c43c8431bdb9325d",
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_ratio_width": "0.25",
+      "unresolved_count": 7,
+      "unresolved_mass_intervals": [
+        [
+          "0.401875",
+          "0.401953125",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.401953125",
+          "0.40203125",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.40203125",
+          "0.4021875",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.4021875",
+          "0.4025",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.4025",
+          "0.405",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.405",
+          "0.41",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.41",
+          "0.42",
+          "SUBDIVISION_BUDGET"
+        ]
+      ]
+    },
+    {
+      "cell_count": 128,
+      "includes_equal_risk_1": true,
+      "max_cells": 128,
+      "max_leaf_width": "4855143.669682666413",
+      "outer_enclosure_complete": true,
+      "outer_risk_ratio": [
+        "0.000000168924",
+        "4855143.669682835337"
+      ],
+      "outer_width": "4855143.669682666413",
+      "panel_identity_sha256": "29b69e3b3e8d413958fb4a6b4920042cb4564dcf905f7185c43c8431bdb9325d",
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_ratio_width": "0.25",
+      "unresolved_count": 7,
+      "unresolved_mass_intervals": [
+        [
+          "0.40287109375",
+          "0.402890625",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.402890625",
+          "0.40296875",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.40296875",
+          "0.403125",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.403125",
+          "0.40375",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.40375",
+          "0.405",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.405",
+          "0.41",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.41",
+          "0.42",
+          "SUBDIVISION_BUDGET"
+        ]
+      ]
+    },
+    {
+      "cell_count": 256,
+      "includes_equal_risk_1": true,
+      "max_cells": 256,
+      "max_leaf_width": "4855143.669682666413",
+      "outer_enclosure_complete": true,
+      "outer_risk_ratio": [
+        "0.000000168924",
+        "4855143.669682835337"
+      ],
+      "outer_width": "4855143.669682666413",
+      "panel_identity_sha256": "29b69e3b3e8d413958fb4a6b4920042cb4564dcf905f7185c43c8431bdb9325d",
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_ratio_width": "0.25",
+      "unresolved_count": 6,
+      "unresolved_mass_intervals": [
+        [
+          "0.405234375",
+          "0.4053125",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.4053125",
+          "0.405625",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.405625",
+          "0.40625",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.40625",
+          "0.4075",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.4075",
+          "0.41",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.41",
+          "0.42",
+          "SUBDIVISION_BUDGET"
+        ]
+      ]
+    },
+    {
+      "cell_count": 318,
+      "includes_equal_risk_1": true,
+      "max_cells": 512,
+      "max_leaf_width": "0.249925037404",
+      "outer_enclosure_complete": true,
+      "outer_risk_ratio": [
+        "0.007188589455",
+        "10.644714314587"
+      ],
+      "outer_width": "10.637525725132",
+      "panel_identity_sha256": "29b69e3b3e8d413958fb4a6b4920042cb4564dcf905f7185c43c8431bdb9325d",
+      "status": "CONTINUOUS_INTERVAL_ENCLOSED",
+      "target_ratio_width": "0.25",
+      "unresolved_count": 0,
+      "unresolved_mass_intervals": []
+    },
+    {
+      "cell_count": 15,
+      "includes_equal_risk_1": null,
+      "max_cells": 16,
+      "max_leaf_width": "689392.183787163759",
+      "outer_enclosure_complete": false,
+      "outer_risk_ratio": null,
+      "outer_width": null,
+      "panel_identity_sha256": "29b69e3b3e8d413958fb4a6b4920042cb4564dcf905f7185c43c8431bdb9325d",
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_ratio_width": "0.50",
+      "unresolved_count": 3,
+      "unresolved_mass_intervals": [
+        [
+          "0.3925",
+          "0.395",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.395",
+          "0.4",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.4",
+          "0.42",
+          "SUBDIVISION_BUDGET_AND_UNPROVEN_DENOMINATOR: interval denominator is not proven positive"
+        ]
+      ]
+    },
+    {
+      "cell_count": 32,
+      "includes_equal_risk_1": true,
+      "max_cells": 32,
+      "max_leaf_width": "4855143.669682666413",
+      "outer_enclosure_complete": true,
+      "outer_risk_ratio": [
+        "0.000000168924",
+        "4855143.669682835337"
+      ],
+      "outer_width": "4855143.669682666413",
+      "panel_identity_sha256": "29b69e3b3e8d413958fb4a6b4920042cb4564dcf905f7185c43c8431bdb9325d",
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_ratio_width": "0.50",
+      "unresolved_count": 4,
+      "unresolved_mass_intervals": [
+        [
+          "0.40125",
+          "0.4025",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.4025",
+          "0.405",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.405",
+          "0.41",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.41",
+          "0.42",
+          "SUBDIVISION_BUDGET"
+        ]
+      ]
+    },
+    {
+      "cell_count": 64,
+      "includes_equal_risk_1": true,
+      "max_cells": 64,
+      "max_leaf_width": "4855143.669682666413",
+      "outer_enclosure_complete": true,
+      "outer_risk_ratio": [
+        "0.000000168924",
+        "4855143.669682835337"
+      ],
+      "outer_width": "4855143.669682666413",
+      "panel_identity_sha256": "29b69e3b3e8d413958fb4a6b4920042cb4564dcf905f7185c43c8431bdb9325d",
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_ratio_width": "0.50",
+      "unresolved_count": 7,
+      "unresolved_mass_intervals": [
+        [
+          "0.40265625",
+          "0.402734375",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.402734375",
+          "0.4028125",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.4028125",
+          "0.403125",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.403125",
+          "0.40375",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.40375",
+          "0.405",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.405",
+          "0.41",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.41",
+          "0.42",
+          "SUBDIVISION_BUDGET"
+        ]
+      ]
+    },
+    {
+      "cell_count": 128,
+      "includes_equal_risk_1": true,
+      "max_cells": 128,
+      "max_leaf_width": "4855143.669682666413",
+      "outer_enclosure_complete": true,
+      "outer_risk_ratio": [
+        "0.000000168924",
+        "4855143.669682835337"
+      ],
+      "outer_width": "4855143.669682666413",
+      "panel_identity_sha256": "29b69e3b3e8d413958fb4a6b4920042cb4564dcf905f7185c43c8431bdb9325d",
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_ratio_width": "0.50",
+      "unresolved_count": 4,
+      "unresolved_mass_intervals": [
+        [
+          "0.40453125",
+          "0.4046875",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.4046875",
+          "0.405",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.405",
+          "0.41",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.41",
+          "0.42",
+          "SUBDIVISION_BUDGET"
+        ]
+      ]
+    },
+    {
+      "cell_count": 172,
+      "includes_equal_risk_1": true,
+      "max_cells": 256,
+      "max_leaf_width": "0.492033805298",
+      "outer_enclosure_complete": true,
+      "outer_risk_ratio": [
+        "0.007188589455",
+        "10.724514365234"
+      ],
+      "outer_width": "10.717325775779",
+      "panel_identity_sha256": "29b69e3b3e8d413958fb4a6b4920042cb4564dcf905f7185c43c8431bdb9325d",
+      "status": "CONTINUOUS_INTERVAL_ENCLOSED",
+      "target_ratio_width": "0.50",
+      "unresolved_count": 0,
+      "unresolved_mass_intervals": []
+    },
+    {
+      "cell_count": 172,
+      "includes_equal_risk_1": true,
+      "max_cells": 512,
+      "max_leaf_width": "0.492033805298",
+      "outer_enclosure_complete": true,
+      "outer_risk_ratio": [
+        "0.007188589455",
+        "10.724514365234"
+      ],
+      "outer_width": "10.717325775779",
+      "panel_identity_sha256": "29b69e3b3e8d413958fb4a6b4920042cb4564dcf905f7185c43c8431bdb9325d",
+      "status": "CONTINUOUS_INTERVAL_ENCLOSED",
+      "target_ratio_width": "0.50",
+      "unresolved_count": 0,
+      "unresolved_mass_intervals": []
+    }
+  ],
+  "schema": "pion-fixed-panel-complete-risk-dependency-pressure-v1",
+  "source_sha256": {
+    "tasks/pion_projection/protocol.json": "0bde5f894a771ecd7d5be3fc99214c0e080dd65c3795cb6cb36ae4de56f61031",
+    "tasks/pion_projection/robust_score_mass_bootstrap_dependency_profile.py": "533d22d630c005fa0cdcb13cdf04fc7f35617f12a9450db2e3a23418dc3ebbf3",
+    "tasks/pion_projection/robust_score_mass_bootstrap_diagnostic.py": "ac8c47aa3e1384db8519b67f87dabc05c6833cfe004c233b4bc9e601fd726775",
+    "tasks/pion_projection/robust_score_mass_bootstrap_interval.py": "a96f485156cb13c83b809c19ce96f9260f3028968d00411363c8673e487a65db",
+    "tasks/pion_projection/robust_score_mass_interval.py": "090bd2947aa30b221f6b1c848b9bc1d894ed75b717a6304ae572579c14bc2c0c",
+    "tasks/pion_projection/robust_score_mass_taylor.py": "c9aa9f4681199634997cc2d7be9ba4af44f941f76db904a85313390dc35a6288",
+    "tasks/pion_projection/statistics.py": "69cda40c0f997a29179f1941388a90ea68d7f059ec686226b37a87bffc77d0e5",
+    "tests/test_pion_robust_score_mass_dependency_profile.py": "6a8d4ec92e059c5842aeb675a69b1b64d1385bfb4dc648acfd44b1f80c5e0a8d"
+  },
+  "stopping_rule": "Do not expand this synthetic panel if all bounded outer ratios still contain 1, or if tightening target width/increasing cell budget does not materially narrow the global outer width. Continue only with a predeclared precision target and a documented width reduction; otherwise prioritize independent real receipt intake.",
+  "text_flow": "one deterministic 8-block/3-channel panel -> one fixed 12-row bootstrap index matrix and frozen bootstrap masses/covariances -> same complete variance-plus-departure estimand over mass [0.38,0.42] -> vary only max_cells and target_ratio_width -> Taylor2 interval partition -> outer width, unresolved cells, and equal-risk crossing -> stop synthetic expansion if no useful discrimination"
+}

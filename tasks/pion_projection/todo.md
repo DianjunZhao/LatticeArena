@@ -2009,3 +2009,13 @@ mean_t sample_variance_b(q_b(t), ddof=1) + mean_t (q(m,t)-1)^2.
 
 
 当前 PR #5 分支在本轮完整回归：`python -m pytest -q tests/test_pion_*.py --tb=short`，**493 passed in 24.42 s**。此结果覆盖本轮连续质量 Taylor / 完整 bootstrap-risk synthetic 实现；不验证真实块依赖、独立 reference/anchor 覆盖、source lineage 或 sealed 物理数据，也不提升 `NOT_READY/UNCERTIFIED` 与 `physical_score=null`。
+
+### 2026-12-03 完整风险比的固定面板依赖/资源压力 profile
+
+按上一节的停止规则，新增 [robust_score_mass_bootstrap_dependency_profile.py](robust_score_mass_bootstrap_dependency_profile.py)、[定向回归](../../tests/test_pion_robust_score_mass_dependency_profile.py) 与[最终图文报告 v3](robust_score_mass_bootstrap_dependency_profile_cpu_20261203_v3/README.md)。脚本只生成一次相同的 deterministic 8-block/3-channel 面板，固定 seed `20261203`、12-row bootstrap indices、reference-fit bootstrap masses、两臂各自晚时 covariance、完整 `statistics.risk()`（bootstrap sample variance + central squared departure）和质量域 `[0.38,0.42]`；18 行 profile 的 panel identity hash 完全相同。唯一变化是 Taylor2 enclosure 的 `(max_cells,target_ratio_width)`：`{16,32,64,128,256,512} × {0.10,0.25,0.50}`。逐格外包络和 unresolved reason 均保存在 `cells.csv` 与 `summary.json`，图同时显示总外界宽度随 cell budget 的变化，以及预算/精度造成的未决质量格数。
+
+![固定 synthetic 面板的完整风险比依赖/资源压力](robust_score_mass_bootstrap_dependency_profile_cpu_20261203_v3/dependency_pressure.png)
+
+文字诊断流：`固定 synthetic blocks + bootstrap indices + fitted masses + covariance -> 同一完整 bounded risk ratio / mass domain -> 只变 cell budget 与 ratio-width tolerance -> Taylor2 子盒外包 -> 记录 outer width、unresolved mass cells、equal-risk 1 是否仍可能 -> 按预设停止条件停掉同面板扩容`。18 个 setting 的 planned/bounded-outer/failed/abstained 为 `18/12/0/6`；12 个有全域有限 outer 的 setting **全部仍包含 1**，0 个排除等风险。`target=.25, max_cells=512` 以 318 leaves 闭合，但 outer 仍为 `[0.007188589455,10.644714314587]`；`target=.50, max_cells=256/512` 以 172 leaves 闭合，outer 为 `[0.007188589455,10.724514365234]`。较紧 `target=.10, max_cells=128–512` 不是更有判别力：可得的外界宽仍约 `4.855×10^6`；其余预算格因 amplitude-fit candidate denominator 未证明为正而弃权。这里“bounded outer”只表示固定输入的质量域风险比 interval enclosure，并不表示 sampling coverage 或物理 calibration。
+
+因此触发停止规则：**不再扩大这组 synthetic panel，也不以放宽 ratio width 获取 GO**。下一工作转为真实 source/receipt intake 的一项最小闭合事务：先绑定候选 blind 的原始 block IDs、source/covariance hashes 与共同 PP/A4P reference/anchor 质量集，再独立证明 block coverage/dependence 及其 alpha ledger；缺任一项便记录 fail/abstain receipt，继续保持 `NOT_READY/UNCERTIFIED` 和 `physical_score=null`。图表、CSV、报告、summary/artifact SHA-256 均由 runner 绑定；定向回归 **1 passed**，`py_compile` 与 `git diff --check` 通过。为避免多条曲线共点时的标签重叠，v3 左图只显示外界宽度，右图显示未决格数；完整 Pion suite `python -m pytest -q tests/test_pion_*.py --tb=short` **494 passed in 24.88 s**，该回归覆盖数值流程，最终 v3 只简化图中重复标签。
