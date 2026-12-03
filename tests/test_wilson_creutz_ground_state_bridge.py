@@ -14,10 +14,14 @@ from tasks.wilson_loop.creutz_ground_state_bridge import (
     exact_ellipsoid_creutz_stencil_extrema,
     exact_ellipsoid_polytope_creutz_stencil_extrema,
     exact_joint_creutz_stencil_extrema,
+    refine_ellipsoid_polytope_creutz_stencil_extrema,
 )
 from tasks.wilson_loop.creutz_ellipsoid_support_diagnostic import run as run_ellipsoid_diagnostic
 from tasks.wilson_loop.creutz_ellipsoid_polytope_diagnostic import (
     run as run_ellipsoid_polytope_diagnostic,
+)
+from tasks.wilson_loop.creutz_ellipsoid_polytope_adaptive_diagnostic import (
+    run as run_adaptive_ellipsoid_polytope_diagnostic,
 )
 
 
@@ -352,13 +356,88 @@ def test_ellipsoid_polytope_support_cuts_tighten_and_verify_witness() -> None:
             "constraints": constraints,
             "support_directions": directions,
             "feasibility_witness": witness,
+            "adaptive_refinement": {
+                "max_rounds": 2,
+                "gap_tolerance": "1/1000000",
+                "line_search_bits": 64,
+            },
         },
     )
     ellipsoid = bridged["ellipsoid_signed_stencil_extrema"]
     assert ellipsoid["status"] == "CONDITIONAL_NOT_CERTIFIED"
     assert ellipsoid["intersection_feasibility_checked"] is True
     assert ellipsoid["delta_polytope_outer"]["feasibility_status"] == "WITNESS_VERIFIED"
+    assert ellipsoid["delta_polytope_outer"]["adaptive_refinement"]["status"] \
+        == "TOLERANCE_MET"
     assert ellipsoid["intersected_outer_interval_float"][1] <= upper
+
+
+def test_adaptive_ellipsoid_refinement_tightens_positive_definite_fixture() -> None:
+    shape = [[Fraction(1, 10_000) if i == j else 0 for j in range(4)]
+             for i in range(4)]
+    common = [Fraction(1)] * 4
+    objective = [Fraction(1), Fraction(-1), Fraction(-1), Fraction(1)]
+    constraints = [{
+        "coefficients": common,
+        "lower": Fraction(3, 200),
+        "upper": Fraction(3, 200),
+    }]
+    initial_directions = [
+        objective,
+        [common[i] + objective[i] for i in range(4)],
+        [common[i] - objective[i] for i in range(4)],
+    ]
+    result = refine_ellipsoid_polytope_creutz_stencil_extrema(
+        [0] * 4, shape,
+        [[Fraction(-3, 100), Fraction(3, 100)] for _ in range(4)],
+        constraints=constraints,
+        support_directions=initial_directions,
+        feasibility_witness=[Fraction(3, 800)] * 4,
+        max_rounds=5,
+        gap_tolerance="1/100000000",
+    )
+    adaptive = result["adaptive_refinement"]
+    assert adaptive["status"] == "TOLERANCE_MET"
+    assert adaptive["tolerance_met"] is True
+    assert adaptive["support_direction_count_initial"] == 3
+    assert adaptive["support_direction_count_final"] == 7
+    assert adaptive["rounds_used"] == 3
+    assert result["basis_combinations_examined"] == 10_626
+    assert result["physical_score"] is None
+    exact_lower, exact_upper = map(Fraction, result["exact_interval_text"])
+    analytic_radius_squared = Fraction(7, 40_000)
+    assert exact_lower < 0 < exact_upper
+    assert exact_lower * exact_lower >= analytic_radius_squared
+    assert exact_upper * exact_upper >= analytic_radius_squared
+    gap_trace = [
+        max(Fraction(row["lower_gap_exact"]), Fraction(row["upper_gap_exact"]))
+        for row in adaptive["rounds"]
+    ]
+    assert all(left > right for left, right in zip(gap_trace, gap_trace[1:]))
+    assert all(
+        Fraction(cut["normalized_separation_distance_squared_exact"]) > 0
+        for cut in adaptive["generated_separators"]
+    )
+    assert "minimum_outer_face_witnesses_exact" not in result
+
+
+def test_adaptive_ellipsoid_refinement_handles_rank_deficient_range() -> None:
+    shape = [[Fraction(1, 400) for _ in range(4)] for _ in range(4)]
+    zero = [Fraction(0)] * 4
+    result = refine_ellipsoid_polytope_creutz_stencil_extrema(
+        zero, shape, [[-1, 1] for _ in range(4)],
+        support_directions=[[1, 0, 0, 0]],
+        feasibility_witness=zero,
+        max_rounds=5,
+        gap_tolerance="0",
+    )
+    adaptive = result["adaptive_refinement"]
+    assert adaptive["status"] == "TOLERANCE_MET"
+    assert result["exact_interval_text"] == ["0", "0"]
+    assert adaptive["support_direction_count_final"] == 4
+    assert {cut["separation_kind"] for cut in adaptive["generated_separators"]} \
+        == {"outside_ellipsoid_range"}
+    assert result["physical_score"] is None
 
 
 def test_ellipsoid_polytope_abstains_on_empty_outer_and_bad_witness() -> None:
@@ -433,6 +512,26 @@ def test_ellipsoid_polytope_diagnostic_writes_hashed_text_and_figure(
     ] > 1_000
     assert saved["support_direction_refinement"]["refined_basis_combinations"] == 20_475
     assert (output / "ellipsoid_polytope_support.png").stat().st_size > 5_000
+    for name, digest in json.loads(
+        (output / "artifact_hashes.json").read_text(encoding="utf-8")
+    ).items():
+        assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
+
+
+def test_adaptive_ellipsoid_polytope_diagnostic_writes_hashed_text_and_figure(
+    tmp_path: Path,
+) -> None:
+    output = tmp_path / "ellipsoid-polytope-adaptive"
+    summary = run_adaptive_ellipsoid_polytope_diagnostic(output)
+    saved = json.loads((output / "summary.json").read_text(encoding="utf-8"))
+    adaptive = saved["adaptive_result"]
+    assert summary["status"] == saved["status"] == "CONDITIONAL_NOT_CERTIFIED"
+    assert saved["uses_production_or_sealed_data"] is False
+    assert saved["physical_score"] is None
+    assert adaptive["adaptive_refinement"]["status"] == "TOLERANCE_MET"
+    assert adaptive["adaptive_refinement"]["support_direction_count_final"] == 7
+    assert adaptive["basis_combinations_examined"] == 10_626
+    assert (output / "adaptive_support_refinement.png").stat().st_size > 5_000
     for name, digest in json.loads(
         (output / "artifact_hashes.json").read_text(encoding="utf-8")
     ).items():
