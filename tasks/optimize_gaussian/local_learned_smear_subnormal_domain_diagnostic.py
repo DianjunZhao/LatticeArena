@@ -27,15 +27,21 @@ from .local_learned_smear_same_y_full_diagnostic import (
     SEED as CONTROLS_SEED,
     _exact_g2,
     _exact_identity_y,
+    _identity_sparse,
     _exact_polynomial_smear,
     _matrix_free_y,
-    _run_matrix_free,
     _sparse_matmul,
 )
 from .local_learned_smear_same_y_diagnostic import (
     _bernstein_power_coefficients,
     _lower_sqrt_control,
     _neumann_power_coefficients,
+)
+from .local_learned_smear_fixed_neumann import (
+    apply_local_fixed_neumann_smear_factorized,
+)
+from .local_learned_smear_odd_factorization import (
+    apply_local_bernstein_smear_factorized_clenshaw,
 )
 from .local_learned_smear_pointwise_error_budget import (
     propagate_pointwise_absolute_residuals,
@@ -44,7 +50,7 @@ from .local_learned_smear_pointwise_error_budget import (
 
 ROOT = Path(__file__).resolve().parents[2]
 TASK_DIR = Path(__file__).resolve().parent
-DEFAULT_OUT = TASK_DIR / "local_learned_smear_subnormal_domain_20261203_v5"
+DEFAULT_OUT = TASK_DIR / "local_learned_smear_subnormal_domain_20261203_v9"
 LENGTH = BASE_LENGTH
 NCOLOR = BASE_NCOLOR
 EXPONENTS = tuple(range(-1074, -1009))
@@ -101,6 +107,65 @@ def _identity_fixture() -> tuple[tuple[int, int, int], np.ndarray, np.ndarray, n
     controls = rng.integers(0, 5, size=(5, *shape)).astype(np.float64) / 4.0
     controls[4] = 1.0
     return shape, links, coefficients, controls
+
+
+def _exact_apply_sparse(
+    matrix: list[dict[int, Fraction]], value: np.ndarray,
+) -> list[tuple[Fraction, Fraction]]:
+    flat = np.asarray(value).reshape(-1)
+    real = [Fraction.from_float(float(item.real)) for item in flat]
+    imag = [Fraction.from_float(float(item.imag)) for item in flat]
+    result = []
+    for row in matrix:
+        out_real = sum((weight * real[index] for index, weight in row.items()), Fraction(0))
+        out_imag = sum((weight * imag[index] for index, weight in row.items()), Fraction(0))
+        result.append((out_real, out_imag))
+    return result
+
+
+def _exact_norm_squared(values: list[tuple[Fraction, Fraction]]) -> Fraction:
+    return sum((real * real + imag * imag for real, imag in values), Fraction(0))
+
+
+def _trace_action(
+    *,
+    action: str,
+    stage_index: int,
+    value_in: np.ndarray,
+    value_out: np.ndarray,
+    exact_output: list[tuple[Fraction, Fraction]],
+    initial_norm_squared: Fraction,
+) -> dict[str, Any]:
+    flat_in = np.asarray(value_in).reshape(-1)
+    flat_out = np.asarray(value_out).reshape(-1)
+    exact_in = [
+        (Fraction.from_float(float(item.real)), Fraction.from_float(float(item.imag)))
+        for item in flat_in
+    ]
+    observed_out = [
+        (Fraction.from_float(float(item.real)), Fraction.from_float(float(item.imag)))
+        for item in flat_out
+    ]
+    residual2 = sum((
+        (observed_real - exact_real) ** 2 + (observed_imag - exact_imag) ** 2
+        for (observed_real, observed_imag), (exact_real, exact_imag)
+        in zip(observed_out, exact_output)
+    ), Fraction(0))
+    input_norm2 = _exact_norm_squared(exact_in)
+    return {
+        "action": action,
+        "stage_index": stage_index,
+        "input_sha256": hashlib.sha256(np.asarray(value_in).tobytes()).hexdigest(),
+        "output_sha256": hashlib.sha256(np.asarray(value_out).tobytes()).hexdigest(),
+        "input_norm_squared_exact": _qtext(input_norm2),
+        "residual_norm_squared_exact": _qtext(residual2),
+        "residual_over_initial_rhs_norm": _fraction_sqrt(
+            residual2 / initial_norm_squared,
+        ),
+        "relative_residual_over_action_input_norm": (
+            _fraction_sqrt(residual2 / input_norm2) if input_norm2 else None
+        ),
+    }
 
 
 def _exact_column_times_amplitude(
@@ -190,6 +255,8 @@ def evaluate_full_smear_subnormal() -> list[dict[str, Any]]:
     amplitude_q = Fraction.from_float(amplitude)
     vector = np.zeros((dimension, 1), dtype=np.complex128)
     vector[0, 0] = amplitude
+    initial_exact = _exact_apply_sparse(_identity_sparse(dimension), vector)
+    initial_norm2 = _exact_norm_squared(initial_exact)
     named_input_hash = hashlib.sha256(
         vector.tobytes() + json.dumps({
             "dtype": str(vector.dtype), "shape": list(vector.shape),
@@ -214,9 +281,125 @@ def evaluate_full_smear_subnormal() -> list[dict[str, Any]]:
     for method, root in root_coefficients.items():
         p_exact = _exact_polynomial_smear(y_exact, controls, root)
         full_exact = _sparse_matmul(_sparse_matmul(g2_exact, p_exact), g2_exact)
-        actual, y_calls = _run_matrix_free(
-            method, vector, links, coefficients, shape, controls, full=True,
-        )
+        y_trace: list[dict[str, Any]] = []
+        g_trace: list[dict[str, Any]] = []
+        g_term_trace: list[dict[str, Any]] = []
+
+        def apply_y_traced(value: np.ndarray) -> tuple[
+            np.ndarray, list[tuple[Fraction, Fraction]],
+        ]:
+            actual_y = _matrix_free_y(value, links, coefficients, shape)
+            exact_y = _exact_apply_sparse(y_exact, value)
+            y_trace.append(_trace_action(
+                action="canonical identity-link Y",
+                stage_index=len(y_trace),
+                value_in=value,
+                value_out=actual_y,
+                exact_output=exact_y,
+                initial_norm_squared=initial_norm2,
+            ))
+            return actual_y, exact_y
+
+        def counted_y(value: np.ndarray) -> np.ndarray:
+            return apply_y_traced(value)[0]
+
+        def apply_g(value: np.ndarray) -> np.ndarray:
+            actual_y, exact_y = apply_y_traced(value)
+            exact_input = _exact_apply_sparse(_identity_sparse(dimension), value)
+            exact_g = [
+                (Fraction(2, 5) * x_real + Fraction(6, 5) * y_real,
+                 Fraction(2, 5) * x_imag + Fraction(6, 5) * y_imag)
+                for (x_real, x_imag), (y_real, y_imag) in zip(exact_input, exact_y)
+            ]
+
+            actual_identity_term = 0.4 * value
+            exact_identity_term = [
+                (Fraction(2, 5) * real, Fraction(2, 5) * imag)
+                for real, imag in exact_input
+            ]
+            g_term_trace.append(_trace_action(
+                action="G component 2/5*x versus exact rational term",
+                stage_index=len(g_trace),
+                value_in=value,
+                value_out=actual_identity_term,
+                exact_output=exact_identity_term,
+                initial_norm_squared=initial_norm2,
+            ))
+
+            actual_y_term = 1.2 * actual_y
+            exact_y_term = [
+                (Fraction(6, 5) * real, Fraction(6, 5) * imag)
+                for real, imag in exact_y
+            ]
+            g_term_trace.append(_trace_action(
+                action="G component 6/5*Y(x) versus exact rational term",
+                stage_index=len(g_trace),
+                value_in=value,
+                value_out=actual_y_term,
+                exact_output=exact_y_term,
+                initial_norm_squared=initial_norm2,
+            ))
+
+            actual_y_exact = _exact_apply_sparse(_identity_sparse(dimension), actual_y)
+            exact_scaled_actual_y = [
+                (Fraction(6, 5) * real, Fraction(6, 5) * imag)
+                for real, imag in actual_y_exact
+            ]
+            g_term_trace.append(_trace_action(
+                action="G local scale 6/5 on actual Y output",
+                stage_index=len(g_trace),
+                value_in=actual_y,
+                value_out=actual_y_term,
+                exact_output=exact_scaled_actual_y,
+                initial_norm_squared=initial_norm2,
+            ))
+
+            actual_g = actual_identity_term + actual_y_term
+            exact_identity_actual = _exact_apply_sparse(
+                _identity_sparse(dimension), actual_identity_term,
+            )
+            exact_y_term_actual = _exact_apply_sparse(
+                _identity_sparse(dimension), actual_y_term,
+            )
+            exact_rounded_term_sum = [
+                (left_real + right_real, left_imag + right_imag)
+                for (left_real, left_imag), (right_real, right_imag)
+                in zip(exact_identity_actual, exact_y_term_actual)
+            ]
+            g_term_trace.append(_trace_action(
+                action="G addition rounding on the two rounded terms",
+                stage_index=len(g_trace),
+                value_in=np.stack((actual_identity_term, actual_y_term), axis=0),
+                value_out=actual_g,
+                exact_output=exact_rounded_term_sum,
+                initial_norm_squared=initial_norm2,
+            ))
+            g_row = _trace_action(
+                action="canonical G=2/5 I+6/5 Y",
+                stage_index=len(g_trace),
+                value_in=value,
+                value_out=actual_g,
+                exact_output=exact_g,
+                initial_norm_squared=initial_norm2,
+            )
+            g_row["nested_y_action_index"] = len(y_trace) - 1
+            g_trace.append(g_row)
+            return actual_g
+
+        def apply_g2(value: np.ndarray) -> np.ndarray:
+            return apply_g(apply_g(value))
+
+        smear_input = apply_g2(vector)
+        if method == "fixed_neumann":
+            smear_output = apply_local_fixed_neumann_smear_factorized(
+                counted_y, smear_input, controls, iterations=4, ncolor=NCOLOR,
+            )
+        else:
+            smear_output = apply_local_bernstein_smear_factorized_clenshaw(
+                counted_y, smear_input, controls, degree=4, ncolor=NCOLOR,
+            )
+        actual = apply_g2(smear_output)
+        y_calls = len(y_trace)
         residual2 = Fraction(0)
         target2 = Fraction(0)
         for index, sparse_row in enumerate(full_exact):
@@ -242,6 +425,15 @@ def evaluate_full_smear_subnormal() -> list[dict[str, Any]]:
             "exact_target_norm_over_input_norm": _fraction_sqrt(
                 target2 / (amplitude_q * amplitude_q)
             ),
+            "max_y_action_residual_over_initial_rhs_norm": max(
+                row["residual_over_initial_rhs_norm"] for row in y_trace
+            ),
+            "max_g_action_residual_over_initial_rhs_norm": max(
+                row["residual_over_initial_rhs_norm"] for row in g_trace
+            ),
+            "y_action_trace": y_trace,
+            "g_action_trace": g_trace,
+            "g_term_trace": g_term_trace,
             "named_input_sha256": named_input_hash,
             "actual_output_sha256": hashlib.sha256(actual.tobytes()).hexdigest(),
             "controls_sha256": controls_hash,
@@ -286,24 +478,28 @@ def _plot(path: Path, rows: list[dict[str, Any]]) -> None:
 
 
 def _plot_full_smear(path: Path, rows: list[dict[str, Any]]) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(9.5, 4.2), constrained_layout=True)
-    labels = ["fixed Neumann", "degree-4 Bernstein"]
+    fig, axes = plt.subplots(1, 4, figsize=(16.5, 4.4), constrained_layout=True)
+    labels = ["Neumann m=4", "Bernstein d=4"]
     residual = [row["relative_residual_over_input_norm"] for row in rows]
+    y_residual = [row["max_y_action_residual_over_initial_rhs_norm"] for row in rows]
+    g_residual = [row["max_g_action_residual_over_initial_rhs_norm"] for row in rows]
     output_error = [row["relative_output_error"] for row in rows]
     colors = ["#4f7cac", "#d28b48"]
-    axes[0].bar(labels, residual, color=colors)
-    axes[0].set_ylabel(r"$\|\widehat{G^2PG^2}x-G^2P_{poly}G^2x\|_2/\|x\|_2$")
-    axes[0].set_title("End-to-end pointwise residual")
-    axes[0].grid(True, axis="y", alpha=0.22)
-    for index, value in enumerate(residual):
-        axes[0].text(index, value, f"{value:.4f}", ha="center", va="bottom", fontsize=9)
-    axes[1].bar(labels, output_error, color=colors)
-    axes[1].set_ylim(0, 1.15)
-    axes[1].set_ylabel("relative error against exact polynomial output")
-    axes[1].set_title("Output error against exact polynomial target")
-    axes[1].grid(True, axis="y", alpha=0.22)
-    for index, value in enumerate(output_error):
-        axes[1].text(index, value, f"{value:.3f}", ha="center", va="bottom", fontsize=9)
+    panels = [
+        (residual, "end-to-end residual / ||x||", "Full G² P G²"),
+        (y_residual, "largest Y residual / ||x||", "One Y callback"),
+        (g_residual, "largest G residual / ||x||", "One G action"),
+        (output_error, "relative exact-target error", "Full output"),
+    ]
+    for axis, (values, ylabel, title) in zip(axes, panels):
+        axis.bar(labels, values, color=colors)
+        axis.set_ylabel(ylabel)
+        axis.set_title(title)
+        axis.grid(True, axis="y", alpha=0.22)
+        axis.tick_params(axis="x", labelrotation=18)
+        for index, value in enumerate(values):
+            axis.text(index, value, f"{value:.4f}", ha="center", va="bottom", fontsize=8)
+    axes[3].set_ylim(0, 1.15)
     fig.savefig(path, dpi=180)
     plt.close(fig)
 
@@ -449,13 +645,13 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
         "source_sha256": source_hashes,
         "pointwise_named_rhs_budget": pointwise_budget,
         "full_smear_pointwise_named_rhs": full_smear_rows,
-        "pointwise_stage_coverage": "The report composes a measured single Y action and two end-to-end exact-polynomial G^2 P G^2 actions as pointwise named-RHS rows; it does not expose per-primitive D11 stage residuals.",
+        "pointwise_stage_coverage": "The report records each Y callback and G action, four term-level views of each G, plus end-to-end exact-polynomial G^2 P G^2 residuals for two methods. Y and G/component rows are intentionally overlapping views; the end-to-end composite is an independent cross-check, and scalar residual norms are not summed.",
         "rows": rows,
         "conclusion": {
             "verified": "The existing complex128 canonical CPU stencil was evaluated against exact rational Yx for all 65 one-hot amplitudes; the minimum-subnormal input reaches the exact quantization floor.",
             "inferred": "A small scale-free residual proportional to ||x|| cannot hold on the full binary64 input domain for this operator with binary64 outputs.",
             "next_contract": "Either declare and validate an input dynamic-range domain and outward absolute underflow term, or issue a pointwise receipt for named RHS/stages and propagate absolute residuals using proved operator-norm envelopes. Neither is a uniform operator-norm certificate.",
-            "not_established": "No production SU(3) gauge ensemble, GPU/MPI kernel, fused-operation audit, physical score, or production residual cap was tested; the full-smear result is one named CPU RHS and aggregates all primitives into one end-to-end residual.",
+            "not_established": "No production SU(3) gauge ensemble, GPU/MPI kernel, full fused-operation audit, physical score, or production residual cap was tested; downstream D_i/K/P/root/reduction primitives are not individually traced, and this one tiny named CPU RHS becomes zero before they are activated.",
         },
     }
     _plot(output_dir / "subnormal_residual_domain.png", rows)
@@ -474,7 +670,7 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
         "binds the runner, reference implementation, kernel, and test by SHA-256.\n\n"
         "## What the figure shows\n\n"
         "Left: pointwise Euclidean residual divided by the input norm across the "
-        "subnormal-to-normal range. The dashed line is the exact quantization floor "
+        "subnormal-to-normal range. The red X marks the exact quantization floor "
         "for the smallest-subnormal point. Right: for that point the exact output "
         "has center coefficient `1/2` and six neighbor coefficients `1/12`, all "
         "measured in units of the smallest subnormal `eta`; the float64 output is "
@@ -485,7 +681,12 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
         "matrix-free fixed-Neumann and degree-4 Bernstein `G^2 P G^2` implementation. "
         "Its reference is the corresponding exact rational polynomial matrix, so "
         "this isolates implementation residual from root-approximation bias. Both "
-        "arms use 36 Y actions and the same nonconstant dyadic controls.\n\n"
+        "arms use 36 Y actions, four G actions and the same nonconstant dyadic "
+        "controls. The report records each Y callback and each G action against "
+        "exact Fraction references. G residuals already include their nested Y "
+        "action, so these two traces are overlapping diagnostics and must not be "
+        "added together. The right figure compares full residual with the largest "
+        "single Y/G residual and the final relative output error.\n\n"
         "![Pointwise full-smear residual on the minimum-subnormal RHS]"
         "(full_smear_pointwise_residual.png)\n\n"
         "## Interpretation\n\n"
@@ -498,6 +699,18 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
         "the entire binary64 input domain for this output format. It does not "
         "exclude a restricted dynamic-range contract or an input-specific absolute "
         "residual receipt.\n\n"
+        "The term trace localizes the first `G=2/5 I+6/5Y` call. The first Y and "
+        "G action are the only nonzero action residuals; later inputs are zero. "
+        "For the first G, the `2/5*x` term residual is `0.4000000 ||x||`, the "
+        "`6/5*Y(x)` term residual is `0.6480741 ||x||`, local scaling on the "
+        "already rounded Y output has zero residual, and addition of the two "
+        "rounded terms has zero residual. The full G residual is `1.0295630 ||x||`. "
+        "The component residual vectors interfere, so their scalar norms must not "
+        "be added; the full G row independently checks their combined action. "
+        "The Y callback and its scaled component also overlap. The observation "
+        "points to Y-stencil quantization and direct `2/5*x` underflow, with no "
+        "additional scale/addition error on this zero output. It is a CPU "
+        "pointwise fixture, not a uniform bound.\n\n"
         "## Reproduction\n\n"
         "From the repository root run:\n\n"
         "```sh\n"
@@ -515,11 +728,13 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
         "smear arms are each measured end-to-end against their own exact "
         "polynomial target and composed under `||G^2 P G^2||<=4096/625`. The "
         "composer applies `e_next <= ||A|| e + rho`, checks ordered stage rows "
-        "and SHA-256 syntax, and never emits a uniform certificate. The full "
-        "smear residual aggregates all primitives, so it does not identify an "
-        "individual failing stage. Continue by recording per-primitive residuals "
-        "on this same named RHS with outward reference arithmetic, or separately "
-        "prove a restricted dynamic-range contract plus absolute underflow terms.\n",
+        "and SHA-256 syntax, and never emits a uniform certificate. The Y/G/component "
+        "traces localize the initial loss, but downstream `D_i`, `K/P`, root "
+        "recurrence and final reduction are not instrumented; this tiny RHS becomes "
+        "zero before those stages are activated. Continue with a normal-range "
+        "multi-component RHS and a non-overlapping vector error ledger with outward "
+        "reference arithmetic, or separately prove a restricted dynamic-range "
+        "contract plus absolute underflow terms.\n",
         encoding="utf-8",
     )
     artifact_paths = (

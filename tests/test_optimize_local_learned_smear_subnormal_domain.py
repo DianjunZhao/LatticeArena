@@ -38,3 +38,30 @@ def test_full_smear_subnormal_probe_uses_exact_method_specific_targets() -> None
     assert all(row["named_input_sha256"] == rows[0]["named_input_sha256"] for row in rows)
     assert all(Fraction(row["absolute_residual_squared_exact"]) > 0 for row in rows)
     assert all(row["relative_output_error"] > 0 for row in rows)
+    for row in rows:
+        assert len(row["y_action_trace"]) == 36
+        assert len(row["g_action_trace"]) == 4
+        assert len(row["g_term_trace"]) == 16
+        assert all(len(stage["input_sha256"]) == 64 for stage in row["y_action_trace"])
+        assert all(len(stage["output_sha256"]) == 64 for stage in row["g_action_trace"])
+        assert all(0 <= stage["nested_y_action_index"] < 36
+                   for stage in row["g_action_trace"])
+        first_g_terms = [stage for stage in row["g_term_trace"]
+                         if stage["stage_index"] == 0]
+        residuals = {
+            stage["action"]: stage["residual_over_initial_rhs_norm"]
+            for stage in first_g_terms
+        }
+        assert residuals["G component 2/5*x versus exact rational term"] == pytest.approx(
+            0.4, rel=0.0, abs=1e-15,
+        )
+        assert residuals[
+            "G component 6/5*Y(x) versus exact rational term"
+        ] == pytest.approx((0.42) ** 0.5, rel=0.0, abs=1e-15)
+        assert residuals["G local scale 6/5 on actual Y output"] == 0.0
+        assert residuals["G addition rounding on the two rounded terms"] == 0.0
+        assert row["g_action_trace"][0]["residual_over_initial_rhs_norm"] == pytest.approx(
+            (1.06) ** 0.5, rel=0.0, abs=1e-15,
+        )
+        assert row["g_action_trace"][0]["output_sha256"] == row[
+            "y_action_trace"][0]["output_sha256"]
