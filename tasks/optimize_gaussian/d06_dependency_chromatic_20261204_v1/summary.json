@@ -122,9 +122,9 @@
   ],
   "schema": "optimize-d06-dependency-chromatic-diagnostic-v1",
   "source_sha256": {
-    "bounded_block_risk.py": "9a8fb24e0aa568d05d501f5b1ececb6d41507420456226e8025df8b73abdbdbb",
+    "bounded_block_risk.py": "2b5f7eff2d23504e759b48256df5a0cb6702447b1096ca4b1f608fc90fbc6c1a",
     "d06_dependency_chromatic_diagnostic.py": "2c1ff6e5d594268818f6853c3a6c2d74522e854feb1b95767dadd54b3fca47b0",
-    "test_optimize_d06_bounded_block_risk.py": "4ac391a283a64e86592245b153456effe5dcfd489d53e336c167bde814f97472"
+    "test_optimize_d06_bounded_block_risk.py": "2b4a6da55040e998f0a16389a7a9539abd512316d5dfcff04d6a6690b971a5b8"
   },
   "status": "CONDITIONAL_NOT_CERTIFIED",
   "text_flow": "same fixed synthetic paired score intervals -> alpha=1/60 for each of two contrasts and positive denominator -> Janson graph-Hoeffding radius with supplied kappa upper bound -> plot both contrast LCBs and denominator LCB -> no source-bound graph receipt, so no physical release",

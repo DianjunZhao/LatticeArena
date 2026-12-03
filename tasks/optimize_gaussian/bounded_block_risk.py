@@ -587,6 +587,9 @@ def bounded_block_risk_interval_hoeffding_decision(
             None if chromatic_upper == 1 else {
                 "chromatic_number_upper_bound": chromatic_upper,
                 "color_classes_jointly_independent_required": True,
+                "receipt_structure_validated": receipt_status.startswith(
+                    "STRUCTURE_HASH_VALID_"
+                ),
                 "receipt_verified": False,
             }
         ),

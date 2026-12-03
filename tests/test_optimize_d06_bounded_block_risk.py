@@ -253,6 +253,8 @@ def test_dependency_graph_receipt_checks_order_hash_and_proper_coloring_only():
         "STRUCTURE_HASH_VALID_GRAPH_ASSUMPTION_UNAUTHENTICATED"
     )
     assert result["dependency_graph_model_authenticated"] is False
+    assert result["dependency_graph_color_assumption"]["receipt_structure_validated"] is True
+    assert result["dependency_graph_color_assumption"]["receipt_verified"] is False
     assert result["certified"] is False
     assert result["physical_score"] is None
 
