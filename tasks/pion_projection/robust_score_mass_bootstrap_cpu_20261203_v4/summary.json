@@ -1,0 +1,7561 @@
+{
+  "arms": {
+    "candidate": {
+      "bootstrap_means_sha256": "e98dc91a56a481cea11e13d41d1f1d0b00b5ae644bfcea97f83f6e07f8aa19b1",
+      "bootstrap_variance_interval": [
+        "0.000001391757421608867821804443275467643566497031435499221029788548615",
+        "0.000001391757421608867821804443275467643566497031435499221029788710250"
+      ],
+      "late_inverse_sha256": "270e3baebc89b1402eeeb70bdfca3ade48109554a4a267e98b9ce8b21e900806",
+      "mean_sha256": "02daf37358d5eaeb47c6a937fd9464decb6ae301b733301c07227b8bbdb625b2",
+      "weights": [
+        1.0
+      ]
+    },
+    "local": {
+      "bootstrap_means_sha256": "a697e22d1a4b480e6b272df687a8879a5002b1a34e81e9fdab86b13fd1dee475",
+      "bootstrap_variance_interval": [
+        "0.000001150492785052512001797658159834200061676144806050958156438991932",
+        "0.000001150492785052512001797658159834200061676144806050958156439127832"
+      ],
+      "late_inverse_sha256": "bb52eba447b061e9917513b70365804bd9b3b90bdd92b6fabc67d3ff06e301a5",
+      "mean_sha256": "1c503708c675aebf1abd924e5230706ad6698e029ec3e36c5ba380c3280d80b4",
+      "weights": [
+        1.0
+      ]
+    }
+  },
+  "block_count": 8,
+  "bootstrap_draw_count": 12,
+  "bootstrap_index_sha256": "4ecb303a945cc4afc728e7e936b26112e9c4e6e9c9effc97db28a44f5a996273",
+  "bootstrap_masses": [
+    0.4006083681385873,
+    0.40006953195019374,
+    0.400313414375522,
+    0.400087465553288,
+    0.4003710855238396,
+    0.40090386369116326,
+    0.4004105024215505,
+    0.40066489725362964,
+    0.4010315862047761,
+    0.4004457670958842,
+    0.39991049704593346,
+    0.40093193137559807
+  ],
+  "cell_denominator": {
+    "abstained": 5,
+    "failed": 0,
+    "planned": 611,
+    "unit": "closed or retained unresolved mass cell",
+    "valid": 606
+  },
+  "certified": false,
+  "certified_arithmetic": true,
+  "channel_count": 3,
+  "classification": "SYNTHETIC_FROZEN_BOOTSTRAP_PANEL_METHOD_DIAGNOSTIC",
+  "limitations": [
+    "synthetic data only; no production, validation, held-out, gap, or sealed data was opened",
+    "the bootstrap panel is not an independent source of Markov coverage and its mass family has no coverage receipt",
+    "a small point mismatch tolerance checks formula alignment but does not certify NumPy/GPU rounding",
+    "the helper assumes the frozen late-time inverse covariance and bootstrap masses are the declared inputs"
+  ],
+  "mass_domain": [
+    "0.38",
+    "0.42"
+  ],
+  "methods": {
+    "natural": {
+      "cell_count": 511,
+      "cell_enclosures": [
+        {
+          "mass_interval": [
+            "0.38",
+            "0.380078125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.462410499412",
+            "1.378576303505"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.380078125",
+            "0.38015625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.461107652384",
+            "1.380110011176"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38015625",
+            "0.380234375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.459798618111",
+            "1.381656556688"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.380234375",
+            "0.3803125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.458483356894",
+            "1.383216100355"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3803125",
+            "0.380390625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.457161828770",
+            "1.384788805146"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.380390625",
+            "0.38046875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.455833993504",
+            "1.386374836745"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38046875",
+            "0.380546875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.454499810594",
+            "1.387974363602"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.380546875",
+            "0.380625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.453159239266",
+            "1.389587556997"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.380625",
+            "0.380703125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.451812238477",
+            "1.391214591091"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.380703125",
+            "0.38078125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.450458766915",
+            "1.392855642995"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38078125",
+            "0.380859375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.449098782996",
+            "1.394510892825"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.380859375",
+            "0.3809375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.447732244864",
+            "1.396180523770"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3809375",
+            "0.381015625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.446359110392",
+            "1.397864722155"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.381015625",
+            "0.38109375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.444979337185",
+            "1.399563677508"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38109375",
+            "0.381171875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.443592882572",
+            "1.401277582632"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.381171875",
+            "0.38125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.442199703615",
+            "1.403006633668"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38125",
+            "0.381328125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.440799757102",
+            "1.404751030176"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.381328125",
+            "0.38140625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.439392999554",
+            "1.406510975200"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38140625",
+            "0.381484375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.437979387218",
+            "1.408286675352"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.381484375",
+            "0.3815625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.436558876074",
+            "1.410078340885"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3815625",
+            "0.381640625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.435131421831",
+            "1.411886185773"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.381640625",
+            "0.38171875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.433696979931",
+            "1.413710427796"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38171875",
+            "0.381796875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.432255505548",
+            "1.415551288621"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.381796875",
+            "0.381875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.430806953590",
+            "1.417408993890"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.381875",
+            "0.381953125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.429351278698",
+            "1.419283773307"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.381953125",
+            "0.38203125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.427888435250",
+            "1.421175860733"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38203125",
+            "0.382109375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.426418377361",
+            "1.423085494275"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.382109375",
+            "0.3821484375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.578230626512",
+            "1.056229628857"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3821484375",
+            "0.3821875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.577591086231",
+            "1.056327903751"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3821875",
+            "0.3822265625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.576949603995",
+            "1.056426559514"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3822265625",
+            "0.382265625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.576306171278",
+            "1.056525598346"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.382265625",
+            "0.3823046875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.575660779507",
+            "1.056625022464"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3823046875",
+            "0.38234375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.575013420061",
+            "1.056724834102"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38234375",
+            "0.3823828125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.574364084272",
+            "1.056825035512"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3823828125",
+            "0.382421875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.573712763422",
+            "1.056925628963"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.382421875",
+            "0.3824609375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.573059448747",
+            "1.057026616740"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3824609375",
+            "0.3825"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.572404131433",
+            "1.057128001148"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3825",
+            "0.3825390625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.571746802617",
+            "1.057229784508"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3825390625",
+            "0.382578125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.571087453386",
+            "1.057331969158"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.382578125",
+            "0.3826171875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.570426074779",
+            "1.057434557458"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3826171875",
+            "0.38265625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.569762657784",
+            "1.057537551782"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38265625",
+            "0.3826953125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.569097193338",
+            "1.057640954525"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3826953125",
+            "0.382734375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.568429672329",
+            "1.057744768100"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.382734375",
+            "0.3827734375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.567760085592",
+            "1.057848994939"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3827734375",
+            "0.3828125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.567088423913",
+            "1.057953637493"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3828125",
+            "0.3828515625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.566414678025",
+            "1.058058698231"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3828515625",
+            "0.382890625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.565738838609",
+            "1.058164179644"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.382890625",
+            "0.3829296875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.565060896294",
+            "1.058270084240"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3829296875",
+            "0.38296875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.564380841658",
+            "1.058376414549"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38296875",
+            "0.3830078125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.563698665224",
+            "1.058483173118"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3830078125",
+            "0.383046875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.563014357462",
+            "1.058590362517"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.383046875",
+            "0.3830859375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.562327908790",
+            "1.058697985334"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3830859375",
+            "0.383125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.561639309571",
+            "1.058806044181"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.383125",
+            "0.3831640625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.560948550113",
+            "1.058914541687"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3831640625",
+            "0.383203125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.560255620672",
+            "1.059023480504"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.383203125",
+            "0.3832421875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.559560511447",
+            "1.059132863304"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3832421875",
+            "0.38328125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.558863212581",
+            "1.059242692782"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38328125",
+            "0.3833203125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.558163714164",
+            "1.059352971654"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3833203125",
+            "0.383359375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.557462006229",
+            "1.059463702656"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.383359375",
+            "0.3833984375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.556758078752",
+            "1.059574888547"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3833984375",
+            "0.3834375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.556051921653",
+            "1.059686532111"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3834375",
+            "0.3834765625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.555343524795",
+            "1.059798636150"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3834765625",
+            "0.383515625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.554632877983",
+            "1.059911203492"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.383515625",
+            "0.3835546875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.553919970966",
+            "1.060024236986"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3835546875",
+            "0.38359375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.553204793434",
+            "1.060137739505"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38359375",
+            "0.3836328125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.552487335018",
+            "1.060251713945"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3836328125",
+            "0.383671875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.551767585291",
+            "1.060366163226"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.383671875",
+            "0.3837109375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.551045533767",
+            "1.060481090291"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3837109375",
+            "0.38375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.550321169900",
+            "1.060596498109"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38375",
+            "0.3837890625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.549594483085",
+            "1.060712389670"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3837890625",
+            "0.383828125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.548865462655",
+            "1.060828767992"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.383828125",
+            "0.3838671875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.548134097884",
+            "1.060945636116"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3838671875",
+            "0.38390625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.547400377986",
+            "1.061062997108"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38390625",
+            "0.3839453125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.546664292111",
+            "1.061180854061"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3839453125",
+            "0.383984375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.545925829350",
+            "1.061299210090"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.383984375",
+            "0.3840234375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.545184978729",
+            "1.061418068340"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3840234375",
+            "0.3840625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.544441729215",
+            "1.061537431980"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3840625",
+            "0.3841015625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.543696069709",
+            "1.061657304204"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3841015625",
+            "0.384140625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.542947989051",
+            "1.061777688236"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.384140625",
+            "0.3841796875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.542197476017",
+            "1.061898587325"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3841796875",
+            "0.38421875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.541444519318",
+            "1.062020004746"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38421875",
+            "0.3842578125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.540689107601",
+            "1.062141943803"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3842578125",
+            "0.384296875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.539931229449",
+            "1.062264407829"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.384296875",
+            "0.3843359375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.539170873380",
+            "1.062387400182"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3843359375",
+            "0.384375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.538408027845",
+            "1.062510924251"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.384375",
+            "0.3844140625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.537642681231",
+            "1.062634983451"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3844140625",
+            "0.384453125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.536874821857",
+            "1.062759581229"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.384453125",
+            "0.3844921875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.536104437976",
+            "1.062884721058"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3844921875",
+            "0.38453125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.535331517774",
+            "1.063010406444"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38453125",
+            "0.3845703125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.534556049370",
+            "1.063136640920"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3845703125",
+            "0.384609375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.533778020815",
+            "1.063263428049"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.384609375",
+            "0.3846484375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.532997420090",
+            "1.063390771428"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3846484375",
+            "0.3846875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.532214235108",
+            "1.063518674681"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3846875",
+            "0.3847265625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.531428453716",
+            "1.063647141464"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3847265625",
+            "0.384765625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.530640063687",
+            "1.063776175465"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.384765625",
+            "0.3848046875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.529849052727",
+            "1.063905780405"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3848046875",
+            "0.38484375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.529055408469",
+            "1.064035960035"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38484375",
+            "0.3848828125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.528259118480",
+            "1.064166718139"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3848828125",
+            "0.384921875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.527460170250",
+            "1.064298058534"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.384921875",
+            "0.3849609375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.526658551202",
+            "1.064429985071"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3849609375",
+            "0.385"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.525854248685",
+            "1.064562501632"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.385",
+            "0.3850390625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.525047249976",
+            "1.064695612136"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3850390625",
+            "0.385078125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.524237542280",
+            "1.064829320534"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.385078125",
+            "0.3851171875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.523425112726",
+            "1.064963630813"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3851171875",
+            "0.38515625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.522609948373",
+            "1.065098546993"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38515625",
+            "0.3851953125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.521792036204",
+            "1.065234073131"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3851953125",
+            "0.385234375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.520971363129",
+            "1.065370213320"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.385234375",
+            "0.3852734375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.520147915980",
+            "1.065506971688"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3852734375",
+            "0.3853125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.519321681516",
+            "1.065644352400"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3853125",
+            "0.3853515625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.518492646422",
+            "1.065782359658"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3853515625",
+            "0.385390625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.517660797303",
+            "1.065920997700"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.385390625",
+            "0.3854296875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.516826120691",
+            "1.066060270803"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3854296875",
+            "0.38546875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.515988603038",
+            "1.066200183282"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38546875",
+            "0.3855078125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.515148230720",
+            "1.066340739491"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3855078125",
+            "0.385546875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.514304990037",
+            "1.066481943821"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.385546875",
+            "0.3855859375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.513458867207",
+            "1.066623800705"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3855859375",
+            "0.385625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.512609848372",
+            "1.066766314613"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.385625",
+            "0.3856640625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.511757919594",
+            "1.066909490058"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3856640625",
+            "0.385703125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.510903066856",
+            "1.067053331591"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.385703125",
+            "0.3857421875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.510045276061",
+            "1.067197843807"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3857421875",
+            "0.38578125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.509184533031",
+            "1.067343031340"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38578125",
+            "0.3858203125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.508320823508",
+            "1.067488898868"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3858203125",
+            "0.385859375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.507454133152",
+            "1.067635451109"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.385859375",
+            "0.3858984375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.506584447542",
+            "1.067782692828"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3858984375",
+            "0.3859375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.505711752175",
+            "1.067930628828"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3859375",
+            "0.3859765625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.504836032466",
+            "1.068079263962"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3859765625",
+            "0.386015625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.503957273745",
+            "1.068228603122"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.386015625",
+            "0.3860546875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.503075461262",
+            "1.068378651250"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3860546875",
+            "0.38609375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.502190580179",
+            "1.068529413328"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38609375",
+            "0.3861328125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.501302615579",
+            "1.068680894389"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3861328125",
+            "0.386171875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.500411552456",
+            "1.068833099509"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.386171875",
+            "0.3862109375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.499517375721",
+            "1.068986033814"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3862109375",
+            "0.38625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.498620070201",
+            "1.069139702473"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38625",
+            "0.3862890625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.497719620633",
+            "1.069294110708"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3862890625",
+            "0.386328125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.496816011673",
+            "1.069449263787"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.386328125",
+            "0.3863671875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.495909227886",
+            "1.069605167028"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3863671875",
+            "0.38640625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.494999253753",
+            "1.069761825798"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38640625",
+            "0.3864453125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.494086073666",
+            "1.069919245514"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3864453125",
+            "0.386484375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.493169671930",
+            "1.070077431646"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.386484375",
+            "0.3865234375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.492250032760",
+            "1.070236389713"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3865234375",
+            "0.3865625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.491327140286",
+            "1.070396125287"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3865625",
+            "0.3866015625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.490400978545",
+            "1.070556643994"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3866015625",
+            "0.386640625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.489471531486",
+            "1.070717951511"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.386640625",
+            "0.3866796875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.488538782970",
+            "1.070880053569"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3866796875",
+            "0.38671875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.487602716766",
+            "1.071042955956"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38671875",
+            "0.3867578125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.486663316553",
+            "1.071206664512"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3867578125",
+            "0.386796875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.485720565918",
+            "1.071371185135"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.386796875",
+            "0.3868359375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.484774448358",
+            "1.071536523779"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3868359375",
+            "0.386875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.483824947278",
+            "1.071702686454"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.386875",
+            "0.3869140625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.482872045990",
+            "1.071869679228"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3869140625",
+            "0.386953125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.481915727716",
+            "1.072037508229"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.386953125",
+            "0.3869921875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.480955975583",
+            "1.072206179642"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3869921875",
+            "0.38703125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.479992772625",
+            "1.072375699714"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38703125",
+            "0.3870703125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.479026101784",
+            "1.072546074749"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3870703125",
+            "0.387109375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.478055945906",
+            "1.072717311116"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.387109375",
+            "0.3871484375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.477082287745",
+            "1.072889415244"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3871484375",
+            "0.3871875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.476105109959",
+            "1.073062393625"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3871875",
+            "0.3872265625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.475124395112",
+            "1.073236252813"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3872265625",
+            "0.387265625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.474140125674",
+            "1.073410999430"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.387265625",
+            "0.3873046875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.473152284017",
+            "1.073586640159"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3873046875",
+            "0.38734375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.472160852418",
+            "1.073763181749"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38734375",
+            "0.3873828125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.471165813060",
+            "1.073940631019"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3873828125",
+            "0.387421875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.470167148027",
+            "1.074118994851"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.387421875",
+            "0.3874609375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.469164839308",
+            "1.074298280197"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3874609375",
+            "0.3875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.468158868795",
+            "1.074478494078"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3875",
+            "0.3875390625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.467149218282",
+            "1.074659643585"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3875390625",
+            "0.387578125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.466135869467",
+            "1.074841735878"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.387578125",
+            "0.3876171875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.465118803949",
+            "1.075024778190"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3876171875",
+            "0.38765625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.464098003230",
+            "1.075208777826"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38765625",
+            "0.3876953125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.463073448713",
+            "1.075393742163"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3876953125",
+            "0.387734375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.462045121704",
+            "1.075579678652"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.387734375",
+            "0.3877734375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.461013003410",
+            "1.075766594821"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3877734375",
+            "0.3878125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.459977074938",
+            "1.075954498272"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3878125",
+            "0.3878515625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.458937317297",
+            "1.076143396685"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3878515625",
+            "0.387890625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.457893711398",
+            "1.076333297815"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.387890625",
+            "0.3879296875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.456846238052",
+            "1.076524209499"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3879296875",
+            "0.38796875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.455794877970",
+            "1.076716139652"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38796875",
+            "0.3880078125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.454739611765",
+            "1.076909096269"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3880078125",
+            "0.388046875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.453680419948",
+            "1.077103087428"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.388046875",
+            "0.3880859375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.452617282932",
+            "1.077298121288"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3880859375",
+            "0.388125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.451550181031",
+            "1.077494206092"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.388125",
+            "0.3881640625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.450479094457",
+            "1.077691350169"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3881640625",
+            "0.388203125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.449404003324",
+            "1.077889561931"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.388203125",
+            "0.3882421875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.448324887645",
+            "1.078088849880"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3882421875",
+            "0.38828125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.447241727333",
+            "1.078289222603"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38828125",
+            "0.3883203125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.446154502202",
+            "1.078490688778"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3883203125",
+            "0.388359375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.445063191965",
+            "1.078693257169"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.388359375",
+            "0.3883984375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.443967776235",
+            "1.078896936637"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3883984375",
+            "0.3884375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.442868234527",
+            "1.079101736131"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3884375",
+            "0.3884765625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.441764546254",
+            "1.079307664694"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3884765625",
+            "0.388515625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.440656690730",
+            "1.079514731464"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.388515625",
+            "0.3885546875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.439544647170",
+            "1.079722945675"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3885546875",
+            "0.38859375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.438428394689",
+            "1.079932316658"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38859375",
+            "0.3886328125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.437307912304",
+            "1.080142853842"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3886328125",
+            "0.388671875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.436183178932",
+            "1.080354566755"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.388671875",
+            "0.3887109375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.435054173391",
+            "1.080567465025"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3887109375",
+            "0.38875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.433920874400",
+            "1.080781558383"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38875",
+            "0.3887890625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.432783260582",
+            "1.080996856664"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3887890625",
+            "0.388828125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.431641310460",
+            "1.081213369805"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.388828125",
+            "0.3888671875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.430495002459",
+            "1.081431107851"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3888671875",
+            "0.38890625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.429344314908",
+            "1.081650080953"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38890625",
+            "0.3889453125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.428189226040",
+            "1.081870299370"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3889453125",
+            "0.388984375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.427029713990",
+            "1.082091773473"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.388984375",
+            "0.3890234375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.425865756796",
+            "1.082314513743"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3890234375",
+            "0.3890625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.424697332403",
+            "1.082538530773"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3890625",
+            "0.3891015625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.423524418659",
+            "1.082763835271"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3891015625",
+            "0.389140625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.422346993320",
+            "1.082990438060"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.389140625",
+            "0.3891796875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.421165034045",
+            "1.083218350082"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3891796875",
+            "0.38921875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.419978518403",
+            "1.083447582395"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38921875",
+            "0.3892578125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.418787423869",
+            "1.083678146178"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3892578125",
+            "0.389296875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.417591727826",
+            "1.083910052733"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.389296875",
+            "0.3893359375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.416391407567",
+            "1.084143313483"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3893359375",
+            "0.389375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.415186440293",
+            "1.084377939978"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.389375",
+            "0.3894140625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.413976803119",
+            "1.084613943892"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3894140625",
+            "0.389453125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.412762473069",
+            "1.084851337030"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.389453125",
+            "0.3894921875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.411543427081",
+            "1.085090131324"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3894921875",
+            "0.38953125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.410319642004",
+            "1.085330338838"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38953125",
+            "0.3895703125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.409091094606",
+            "1.085571971771"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3895703125",
+            "0.389609375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.407857761568",
+            "1.085815042454"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.389609375",
+            "0.3896484375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.406619619487",
+            "1.086059563356"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3896484375",
+            "0.3896875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.405376644881",
+            "1.086305547084"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3896875",
+            "0.3897265625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.404128814186",
+            "1.086553006386"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3897265625",
+            "0.389765625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.402876103758",
+            "1.086801954151"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.389765625",
+            "0.3898046875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.401618489877",
+            "1.087052403412"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3898046875",
+            "0.38984375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.400355948746",
+            "1.087304367348"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38984375",
+            "0.3898828125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.399088456493",
+            "1.087557859283"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3898828125",
+            "0.389921875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.397815989174",
+            "1.087812892696"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.389921875",
+            "0.3899609375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.396538522771",
+            "1.088069481211"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3899609375",
+            "0.39"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.395256033199",
+            "1.088327638610"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39",
+            "0.3900390625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.393968496305",
+            "1.088587378829"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3900390625",
+            "0.390078125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.392675887868",
+            "1.088848715961"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.390078125",
+            "0.3901171875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.391378183605",
+            "1.089111664258"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3901171875",
+            "0.39015625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.390075359172",
+            "1.089376238136"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39015625",
+            "0.3901953125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.388767390162",
+            "1.089642452172"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3901953125",
+            "0.390234375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.387454252113",
+            "1.089910321110"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.390234375",
+            "0.3902734375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.386135920509",
+            "1.090179859862"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3902734375",
+            "0.3903125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.384812370779",
+            "1.090451083510"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3903125",
+            "0.3903515625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.383483578304",
+            "1.090724007309"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3903515625",
+            "0.390390625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.382149518415",
+            "1.090998646687"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.390390625",
+            "0.3904296875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.380810166402",
+            "1.091275017252"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3904296875",
+            "0.39046875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.379465497510",
+            "1.091553134788"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39046875",
+            "0.3905078125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.378115486947",
+            "1.091833015263"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3905078125",
+            "0.390546875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.376760109884",
+            "1.092114674829"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.390546875",
+            "0.3905859375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.375399341462",
+            "1.092398129821"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3905859375",
+            "0.390625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.374033156789",
+            "1.092683396769"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.390625",
+            "0.3906640625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.372661530951",
+            "1.092970492388"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3906640625",
+            "0.390703125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.371284439009",
+            "1.093259433591"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.390703125",
+            "0.3907421875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.369901856008",
+            "1.093550237486"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3907421875",
+            "0.39078125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.368513756977",
+            "1.093842921380"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39078125",
+            "0.3908203125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.367120116934",
+            "1.094137502782"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3908203125",
+            "0.390859375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.365720910892",
+            "1.094433999404"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.390859375",
+            "0.3908984375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.364316113861",
+            "1.094732429166"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3908984375",
+            "0.3909375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.362905700853",
+            "1.095032810198"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3909375",
+            "0.3909765625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.361489646888",
+            "1.095335160840"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3909765625",
+            "0.391015625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.360067926998",
+            "1.095639499650"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.391015625",
+            "0.3910546875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.358640516229",
+            "1.095945845401"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3910546875",
+            "0.39109375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.357207389651",
+            "1.096254217088"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39109375",
+            "0.3911328125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.355768522362",
+            "1.096564633931"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3911328125",
+            "0.391171875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.354323889492",
+            "1.096877115372"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.391171875",
+            "0.3912109375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.352873466207",
+            "1.097191681087"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3912109375",
+            "0.39125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.351417227720",
+            "1.097508350982"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39125",
+            "0.3912890625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.349955149294",
+            "1.097827145199"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3912890625",
+            "0.391328125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.348487206248",
+            "1.098148084116"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.391328125",
+            "0.3913671875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.347013373964",
+            "1.098471188355"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3913671875",
+            "0.39140625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.345533627896",
+            "1.098796478781"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39140625",
+            "0.3914453125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.344047943572",
+            "1.099123976507"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3914453125",
+            "0.391484375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.342556296607",
+            "1.099453702897"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.391484375",
+            "0.3915234375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.341058662707",
+            "1.099785679567"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3915234375",
+            "0.3915625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.339555017677",
+            "1.100119928391"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3915625",
+            "0.3916015625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.338045337429",
+            "1.100456471505"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3916015625",
+            "0.391640625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.336529597994",
+            "1.100795331304"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.391640625",
+            "0.3916796875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.335007775524",
+            "1.101136530454"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3916796875",
+            "0.39171875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.333479846307",
+            "1.101480091889"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39171875",
+            "0.3917578125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.331945786772",
+            "1.101826038817"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3917578125",
+            "0.391796875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.330405573502",
+            "1.102174394721"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.391796875",
+            "0.3918359375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.328859183239",
+            "1.102525183367"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3918359375",
+            "0.391875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.327306592901",
+            "1.102878428802"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.391875",
+            "0.3919140625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.325747779587",
+            "1.103234155361"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3919140625",
+            "0.391953125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.324182720587",
+            "1.103592387669"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.391953125",
+            "0.3919921875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.322611393400",
+            "1.103953150645"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3919921875",
+            "0.39203125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.321033775740",
+            "1.104316469506"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39203125",
+            "0.3920703125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.319449845549",
+            "1.104682369767"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3920703125",
+            "0.392109375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.317859581009",
+            "1.105050877251"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.392109375",
+            "0.3921484375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.316262960558",
+            "1.105422018086"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3921484375",
+            "0.3921875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.314659962899",
+            "1.105795818713"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3921875",
+            "0.3922265625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.313050567018",
+            "1.106172305887"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3922265625",
+            "0.392265625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.311434752194",
+            "1.106551506682"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.392265625",
+            "0.3923046875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.309812498016",
+            "1.106933448493"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3923046875",
+            "0.39234375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.308183784399",
+            "1.107318159042"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39234375",
+            "0.3923828125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.306548591597",
+            "1.107705666378"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3923828125",
+            "0.392421875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.304906900221",
+            "1.108095998886"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.392421875",
+            "0.3924609375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.303258691256",
+            "1.108489185283"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3924609375",
+            "0.3925"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.301603946077",
+            "1.108885254629"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3925",
+            "0.3925390625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.299942646469",
+            "1.109284236325"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3925390625",
+            "0.392578125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.298274774642",
+            "1.109686160119"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.392578125",
+            "0.3926171875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.296600313254",
+            "1.110091056111"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3926171875",
+            "0.39265625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.294919245428",
+            "1.110498954752"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39265625",
+            "0.3926953125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.293231554773",
+            "1.110909886852"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3926953125",
+            "0.392734375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.291537225407",
+            "1.111323883579"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.392734375",
+            "0.3927734375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.289836241975",
+            "1.111740976466"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3927734375",
+            "0.3928125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.288128589676",
+            "1.112161197412"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3928125",
+            "0.3928515625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.286414254283",
+            "1.112584578689"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3928515625",
+            "0.392890625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.284693222169",
+            "1.113011152937"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.392890625",
+            "0.3929296875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.282965480329",
+            "1.113440953176"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3929296875",
+            "0.39296875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.281231016410",
+            "1.113874012804"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39296875",
+            "0.3930078125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.279489818734",
+            "1.114310365601"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3930078125",
+            "0.393046875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.277741876328",
+            "1.114750045732"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.393046875",
+            "0.3930859375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.275987178950",
+            "1.115193087750"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3930859375",
+            "0.393125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.274225717121",
+            "1.115639526596"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.393125",
+            "0.3931640625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.272457482152",
+            "1.116089397607"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3931640625",
+            "0.393203125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.270682466179",
+            "1.116542736511"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.393203125",
+            "0.3932421875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.268900662195",
+            "1.116999579436"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3932421875",
+            "0.39328125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.267112064078",
+            "1.117459962907"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39328125",
+            "0.3933203125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.265316666635",
+            "1.117923923852"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3933203125",
+            "0.393359375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.263514465629",
+            "1.118391499598"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.393359375",
+            "0.3933984375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.261705457823",
+            "1.118862727879"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3933984375",
+            "0.3934375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.259889641012",
+            "1.119337646832"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3934375",
+            "0.3934765625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.258067014069",
+            "1.119816295002"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3934765625",
+            "0.393515625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.256237576982",
+            "1.120298711337"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.393515625",
+            "0.3935546875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.254401330895",
+            "1.120784935197"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3935546875",
+            "0.39359375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.252558278157",
+            "1.121275006344"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39359375",
+            "0.3936328125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.250708422363",
+            "1.121768964951"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3936328125",
+            "0.393671875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.248851768402",
+            "1.122266851596"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.393671875",
+            "0.3937109375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.246988322507",
+            "1.122768707262"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3937109375",
+            "0.39375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.245118092301",
+            "1.123274573337"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39375",
+            "0.3937890625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.243241086855",
+            "1.123784491611"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3937890625",
+            "0.393828125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.241357316736",
+            "1.124298504275"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.393828125",
+            "0.3938671875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.239466794065",
+            "1.124816653916"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3938671875",
+            "0.39390625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.237569532576",
+            "1.125338983518"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39390625",
+            "0.3939453125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.235665547672",
+            "1.125865536455"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3939453125",
+            "0.393984375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.233754856486",
+            "1.126396356486"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.393984375",
+            "0.3940234375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.231837477951",
+            "1.126931487752"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3940234375",
+            "0.3940625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.229913432857",
+            "1.127470974773"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3940625",
+            "0.3941015625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.227982743927",
+            "1.128014862435"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3941015625",
+            "0.394140625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.226045435880",
+            "1.128563195987"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.394140625",
+            "0.3941796875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.224101535511",
+            "1.129116021036"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3941796875",
+            "0.39421875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.222151071760",
+            "1.129673383531"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39421875",
+            "0.3942578125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.220194075797",
+            "1.130235329760"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3942578125",
+            "0.394296875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.218230581095",
+            "1.130801906336"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.394296875",
+            "0.3943359375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.216260623519",
+            "1.131373160185"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3943359375",
+            "0.394375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.214284241414",
+            "1.131949138536"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.394375",
+            "0.3944140625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.212301475687",
+            "1.132529888903"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3944140625",
+            "0.394453125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.210312369908",
+            "1.133115459075"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.394453125",
+            "0.3944921875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.208316970404",
+            "1.133705897093"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3944921875",
+            "0.39453125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.206315326353",
+            "1.134301251238"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39453125",
+            "0.3945703125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.204307489897",
+            "1.134901570008"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3945703125",
+            "0.394609375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.202293516240",
+            "1.135506902097"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.394609375",
+            "0.3946484375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.200273463763",
+            "1.136117296374"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3946484375",
+            "0.3946875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.198247394138",
+            "1.136732801856"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3946875",
+            "0.3947265625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.196215372446",
+            "1.137353467683"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3947265625",
+            "0.394765625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.194177467300",
+            "1.137979343089"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.394765625",
+            "0.3948046875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.192133750975",
+            "1.138610477370"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3948046875",
+            "0.39484375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.190084299536",
+            "1.139246919851"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39484375",
+            "0.3948828125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.188029192977",
+            "1.139888719852"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3948828125",
+            "0.394921875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.185968515364",
+            "1.140535926646"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.394921875",
+            "0.3949609375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.183902354980",
+            "1.141188589422"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3949609375",
+            "0.395"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.181830804477",
+            "1.141846757235"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.395",
+            "0.3950390625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.179753961039",
+            "1.142510478967"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3950390625",
+            "0.395078125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.177671926539",
+            "1.143179803266"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.395078125",
+            "0.3951171875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.175584807714",
+            "1.143854778498"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3951171875",
+            "0.39515625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.173492716337",
+            "1.144535452688"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39515625",
+            "0.3951953125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.171395769404",
+            "1.145221873454"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3951953125",
+            "0.395234375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.169294089322",
+            "1.145914087943"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.395234375",
+            "0.3952734375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.167187804105",
+            "1.146612142760"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3952734375",
+            "0.3953125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.165077047578",
+            "1.147316083887"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3953125",
+            "0.3953515625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.162961959589",
+            "1.148025956606"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3953515625",
+            "0.395390625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.160842686229",
+            "1.148741805410"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.395390625",
+            "0.3954296875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.158719380061",
+            "1.149463673906"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3954296875",
+            "0.39546875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.156592200352",
+            "1.150191604720"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39546875",
+            "0.3955078125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.154461313327",
+            "1.150925639387"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3955078125",
+            "0.395546875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.152326892414",
+            "1.151665818241"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.395546875",
+            "0.39556640625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.261349269838",
+            "0.716201845832"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39556640625",
+            "0.3955859375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.260091402548",
+            "0.715346614204"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3955859375",
+            "0.39560546875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.258830291892",
+            "0.714486383737"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39560546875",
+            "0.395625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.257565937801",
+            "0.713621111813"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.395625",
+            "0.39564453125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.256298340468",
+            "0.712750755350"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39564453125",
+            "0.3956640625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.255027500345",
+            "0.711875270787"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3956640625",
+            "0.39568359375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.253753418156",
+            "0.710994614088"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39568359375",
+            "0.395703125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.252476094904",
+            "0.710108740727"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.395703125",
+            "0.39572265625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.251195531876",
+            "0.709217605688"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39572265625",
+            "0.3957421875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.249911730647",
+            "0.708321163452"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3957421875",
+            "0.39576171875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.248624693098",
+            "0.707419367997"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39576171875",
+            "0.39578125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.247334421410",
+            "0.706512172789"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39578125",
+            "0.39580078125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.246040918084",
+            "0.705599530771"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39580078125",
+            "0.3958203125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.244744185940",
+            "0.704681394364"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3958203125",
+            "0.39583984375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.243444228131",
+            "0.703757715452"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39583984375",
+            "0.395859375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.242141048149",
+            "0.702828445382"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.395859375",
+            "0.39587890625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.240834649833",
+            "0.701893534952"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39587890625",
+            "0.3958984375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.239525037378",
+            "0.700952934404"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3958984375",
+            "0.39591796875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.238212215346",
+            "0.700006593419"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39591796875",
+            "0.3959375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.236896188672",
+            "0.699054461110"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3959375",
+            "0.39595703125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.235576962677",
+            "0.698096486010"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39595703125",
+            "0.3959765625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.234254543073",
+            "0.697132616068"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3959765625",
+            "0.39599609375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.232928935978",
+            "0.696162798640"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39599609375",
+            "0.396015625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.231600147921",
+            "0.695186980482"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.396015625",
+            "0.39603515625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.230268185859",
+            "0.694205107741"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39603515625",
+            "0.3960546875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.228933057178",
+            "0.693217125945"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3960546875",
+            "0.39607421875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.227594769713",
+            "0.692222979999"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39607421875",
+            "0.39609375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.226253331754",
+            "0.691222614172"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39609375",
+            "0.39611328125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.224908752059",
+            "0.690215972094"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39611328125",
+            "0.3961328125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.223561039865",
+            "0.689202996740"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3961328125",
+            "0.39615234375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.222210204899",
+            "0.688183630428"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39615234375",
+            "0.396171875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.220856257394",
+            "0.687157814806"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.396171875",
+            "0.39619140625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.219499208094",
+            "0.686125490844"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39619140625",
+            "0.3962109375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.218139068277",
+            "0.685086598825"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3962109375",
+            "0.39623046875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.216775849757",
+            "0.684041078337"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39623046875",
+            "0.39625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.215409564908",
+            "0.682988868260"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39625",
+            "0.39626953125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.214040226668",
+            "0.681929906761"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39626953125",
+            "0.3962890625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.212667848559",
+            "0.680864131280"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3962890625",
+            "0.39630859375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.211292444702",
+            "0.679791478523"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39630859375",
+            "0.396328125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.209914029826",
+            "0.678711884449"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.396328125",
+            "0.39634765625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.208532619289",
+            "0.677625284265"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39634765625",
+            "0.3963671875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.207148229090",
+            "0.676531612411"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3963671875",
+            "0.39638671875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.205760875886",
+            "0.675430802549"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39638671875",
+            "0.39640625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.204370577007",
+            "0.674322787557"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39640625",
+            "0.39642578125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.202977350476",
+            "0.673207499515"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39642578125",
+            "0.3964453125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.201581215021",
+            "0.672084869695"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3964453125",
+            "0.39646484375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.200182190095",
+            "0.670954828549"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39646484375",
+            "0.396484375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.198780295895",
+            "0.669817305699"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.396484375",
+            "0.39650390625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.197375553378",
+            "0.668672229925"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39650390625",
+            "0.3965234375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.195967984281",
+            "0.667519529153"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3965234375",
+            "0.39654296875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.194557611140",
+            "0.666359130446"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39654296875",
+            "0.3965625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.193144457308",
+            "0.665190959986"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3965625",
+            "0.39658203125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.191728546977",
+            "0.664014943070"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39658203125",
+            "0.3966015625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.190309905199",
+            "0.662831004092"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3966015625",
+            "0.39662109375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.188888557906",
+            "0.661639066532"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39662109375",
+            "0.396640625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.187464531930",
+            "0.660439052946"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.396640625",
+            "0.39666015625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.186037855029",
+            "0.659230884949"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39666015625",
+            "0.3966796875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.184608555907",
+            "0.658014483206"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3966796875",
+            "0.39669921875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.183176664237",
+            "0.656789767416"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39669921875",
+            "0.39671875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.181742210687",
+            "0.655556656301"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39671875",
+            "0.39673828125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.180305226944",
+            "0.654315067591"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39673828125",
+            "0.3967578125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.178865745735",
+            "0.653064918013"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3967578125",
+            "0.39677734375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.177423800859",
+            "0.651806123273"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39677734375",
+            "0.396796875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.175979427211",
+            "0.650538598047"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.396796875",
+            "0.39681640625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.174532660805",
+            "0.649262255963"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39681640625",
+            "0.3968359375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.173083538808",
+            "0.647977009588"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3968359375",
+            "0.39685546875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.171632099564",
+            "0.646682770414"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39685546875",
+            "0.396875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.170178382626",
+            "0.645379448843"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.396875",
+            "0.39689453125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.168722428783",
+            "0.644066954174"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39689453125",
+            "0.3969140625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.167264280092",
+            "0.642745194584"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3969140625",
+            "0.39693359375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.165803979910",
+            "0.641414077115"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39693359375",
+            "0.396953125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.164341572925",
+            "0.640073507661"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.396953125",
+            "0.39697265625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.162877105191",
+            "0.638723390948"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39697265625",
+            "0.3969921875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.161410624159",
+            "0.637363630522"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3969921875",
+            "0.39701171875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.159942178713",
+            "0.635994128731"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39701171875",
+            "0.39703125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.158471819206",
+            "0.634614786708"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39703125",
+            "0.39705078125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.156999597498",
+            "0.633225504358"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39705078125",
+            "0.3970703125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.155525566989",
+            "0.631826180339"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3970703125",
+            "0.39708984375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.154049782662",
+            "0.630416712048"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39708984375",
+            "0.397109375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.152572301120",
+            "0.628996995599"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.397109375",
+            "0.39712890625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.151093180626",
+            "0.627566925811"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39712890625",
+            "0.3971484375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.149612481148",
+            "0.626126396190"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3971484375",
+            "0.39716796875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.148130264398",
+            "0.624675298909"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39716796875",
+            "0.3971875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.146646593876",
+            "0.623213524795"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3971875",
+            "0.39720703125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.145161534916",
+            "0.621740963306"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39720703125",
+            "0.3972265625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.143675154733",
+            "0.620257502518"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3972265625",
+            "0.39724609375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.142187522468",
+            "0.618763029103"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39724609375",
+            "0.397265625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.140698709239",
+            "0.617257428315"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.397265625",
+            "0.39728515625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.139208788186",
+            "0.615740583969"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39728515625",
+            "0.3973046875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.137717834528",
+            "0.614212378421"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3973046875",
+            "0.39732421875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.136225925612",
+            "0.612672692556"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39732421875",
+            "0.39734375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.134733140969",
+            "0.611121405761"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39734375",
+            "0.39736328125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.133239562366",
+            "0.609558395912"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39736328125",
+            "0.3973828125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.131745273864",
+            "0.607983539353"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3973828125",
+            "0.39740234375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.130250361881",
+            "0.606396710878"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39740234375",
+            "0.397421875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.128754915243",
+            "0.604797783709"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.397421875",
+            "0.39744140625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.127259025252",
+            "0.603186629482"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39744140625",
+            "0.3974609375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.125762785750",
+            "0.601563118222"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3974609375",
+            "0.39748046875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.124266293177",
+            "0.599927118329"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39748046875",
+            "0.3975"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.122769646644",
+            "0.598278496553"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3975",
+            "0.39751953125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.121272947998",
+            "0.596617117979"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39751953125",
+            "0.3975390625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.119776301896",
+            "0.594942846006"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3975390625",
+            "0.39755859375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.118279815870",
+            "0.593255542328"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39755859375",
+            "0.397578125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.116783600410",
+            "0.591555066913"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.397578125",
+            "0.39759765625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.115287769033",
+            "0.589841277985"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39759765625",
+            "0.3976171875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.113792438366",
+            "0.588114032003"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3976171875",
+            "0.39763671875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.112297728223",
+            "0.586373183645"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39763671875",
+            "0.39765625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.110803761689",
+            "0.584618585784"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39765625",
+            "0.39767578125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.109310665208",
+            "0.582850089472"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39767578125",
+            "0.3976953125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.107818568665",
+            "0.581067543921"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3976953125",
+            "0.39771484375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.106327605477",
+            "0.579270796482"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39771484375",
+            "0.397734375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.104837912689",
+            "0.577459692626"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.397734375",
+            "0.39775390625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.103349631066",
+            "0.575634075931"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39775390625",
+            "0.3977734375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.101862905189",
+            "0.573793788054"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3977734375",
+            "0.39779296875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.100377883558",
+            "0.571938668722"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39779296875",
+            "0.3978125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.098894718694",
+            "0.570068555709"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3978125",
+            "0.39783203125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.097413567245",
+            "0.568183284821"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39783203125",
+            "0.3978515625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.095934590096",
+            "0.566282689877"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3978515625",
+            "0.39787109375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.094457952479",
+            "0.564366602695"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39787109375",
+            "0.397890625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.092983824088",
+            "0.562434853071"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.397890625",
+            "0.39791015625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.091512379202",
+            "0.560487268770"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39791015625",
+            "0.3979296875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.090043796803",
+            "0.558523675506"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3979296875",
+            "0.39794921875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.088578260702",
+            "0.556543896928"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39794921875",
+            "0.39796875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.087115959667",
+            "0.554547754608"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39796875",
+            "0.39798828125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.085657087562",
+            "0.552535068026"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39798828125",
+            "0.3980078125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.084201843474",
+            "0.550505654561"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3980078125",
+            "0.39802734375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.082750431863",
+            "0.548459329475"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39802734375",
+            "0.398046875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.081303062700",
+            "0.546395905905"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.398046875",
+            "0.39806640625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.079859951621",
+            "0.544315194853"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39806640625",
+            "0.3980859375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.078421320077",
+            "0.542217005180"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3980859375",
+            "0.39810546875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.076987395492",
+            "0.540101143594"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39810546875",
+            "0.398125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.075558411429",
+            "0.537967414649"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.398125",
+            "0.39814453125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.074134607752",
+            "0.535815620736"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39814453125",
+            "0.3981640625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.072716230806",
+            "0.533645562083"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3981640625",
+            "0.39818359375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.071303533585",
+            "0.531457036753"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39818359375",
+            "0.398203125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.069896775923",
+            "0.529249840643"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.398203125",
+            "0.39828125"
+          ],
+          "reason": "SUBDIVISION_BUDGET",
+          "risk_ratio": [
+            "0.001563827600",
+            "5.730611284640"
+          ],
+          "status": "UNRESOLVED"
+        },
+        {
+          "mass_interval": [
+            "0.39828125",
+            "0.3984375"
+          ],
+          "reason": "SUBDIVISION_BUDGET",
+          "risk_ratio": [
+            "0.000799440107",
+            "310.059514799106"
+          ],
+          "status": "UNRESOLVED"
+        },
+        {
+          "mass_interval": [
+            "0.3984375",
+            "0.39875"
+          ],
+          "reason": "SUBDIVISION_BUDGET",
+          "risk_ratio": [
+            "0.000317507851",
+            "1939.429668773310"
+          ],
+          "status": "UNRESOLVED"
+        },
+        {
+          "mass_interval": [
+            "0.39875",
+            "0.4"
+          ],
+          "reason": "SUBDIVISION_BUDGET",
+          "risk_ratio": [
+            "0.000027330819",
+            "27773.167580271304"
+          ],
+          "status": "UNRESOLVED"
+        }
+      ],
+      "global_risk_ratio_outer_enclosure": null,
+      "global_score_outer_enclosure_100": null,
+      "mass_domain": [
+        "0.38",
+        "0.42"
+      ],
+      "max_cells": 512,
+      "method": "natural",
+      "outer_enclosure_complete": false,
+      "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+      "target_ratio_width": "1.0",
+      "unresolved_count": 5,
+      "unresolved_mass_intervals": [
+        [
+          "0.398203125",
+          "0.39828125",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.39828125",
+          "0.3984375",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.3984375",
+          "0.39875",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.39875",
+          "0.4",
+          "SUBDIVISION_BUDGET"
+        ],
+        [
+          "0.4",
+          "0.42",
+          "SUBDIVISION_BUDGET_AND_UNPROVEN_DENOMINATOR: interval denominator is not proven positive"
+        ]
+      ]
+    },
+    "taylor2": {
+      "cell_count": 99,
+      "cell_enclosures": [
+        {
+          "mass_interval": [
+            "0.38",
+            "0.38125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.659964050052",
+            "0.965635674495"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38125",
+            "0.3825"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.641049442251",
+            "0.966294087745"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3825",
+            "0.38375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.619923796891",
+            "0.967499546695"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38375",
+            "0.385"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.596195910496",
+            "0.969479448759"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.385",
+            "0.38625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.569383139248",
+            "0.972569807444"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38625",
+            "0.3875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.538886127877",
+            "0.977279400865"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3875",
+            "0.38875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.503956702990",
+            "0.984401399508"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.38875",
+            "0.39"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.463658591113",
+            "0.995216713198"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39",
+            "0.39125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.416823532639",
+            "1.011885493532"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39125",
+            "0.3925"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.361825898987",
+            "1.038254241379"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3925",
+            "0.39375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.296898547182",
+            "1.082149571370"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39375",
+            "0.395"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.219454714650",
+            "1.159135141764"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.395",
+            "0.395625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.351507628017",
+            "0.586199269329"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.395625",
+            "0.39625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.308394844877",
+            "0.553184698030"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39625",
+            "0.396875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.260220806631",
+            "0.515001213162"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.396875",
+            "0.3975"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.206565572636",
+            "0.470642889502"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.3975",
+            "0.398125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.147417610479",
+            "0.419150370807"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.398125",
+            "0.39875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.084366492615",
+            "0.360242168916"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.39875",
+            "0.399375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.022777861170",
+            "0.296522453214"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.399375",
+            "0.4"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.007188589455",
+            "0.241567276583"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4",
+            "0.400625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.010542445132",
+            "0.305188023179"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.400625",
+            "0.4009375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.064352492902",
+            "0.252922005429"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4009375",
+            "0.40125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.213717009725",
+            "0.639692851400"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.40125",
+            "0.4015625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "0.567841508607",
+            "1.506594994668"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4015625",
+            "0.40171875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "1.420302744512",
+            "2.168986869246"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.40171875",
+            "0.401796875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "2.150489901627",
+            "2.629061271730"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.401796875",
+            "0.401875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "2.621758474365",
+            "3.188850610458"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.401875",
+            "0.401953125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "3.179512885910",
+            "3.842627278959"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.401953125",
+            "0.40203125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "3.830703999170",
+            "4.592035991867"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.40203125",
+            "0.402109375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "4.576904257965",
+            "5.429644728508"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.402109375",
+            "0.4021875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "5.410667351434",
+            "6.335000190779"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4021875",
+            "0.402265625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "6.311632228597",
+            "7.271818292238"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.402265625",
+            "0.40234375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "7.243759332574",
+            "8.188404923818"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.40234375",
+            "0.402421875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "8.155767732344",
+            "9.023204855263"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.402421875",
+            "0.4025"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "8.986635204861",
+            "9.715540126221"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4025",
+            "0.402578125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "9.543392532088",
+            "10.361299908637"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.402578125",
+            "0.4026171875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "10.040619258981",
+            "10.522987197217"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4026171875",
+            "0.40265625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "10.160604734143",
+            "10.695529842552"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.40265625",
+            "0.4026953125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "10.229896447286",
+            "10.812793387558"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4026953125",
+            "0.402734375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "10.251048938655",
+            "10.876199807976"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.402734375",
+            "0.4027734375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "10.227710907831",
+            "10.888612680334"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4027734375",
+            "0.4028125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "10.164316841296",
+            "10.854039937238"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4028125",
+            "0.4028515625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "10.065778190606",
+            "10.777302203872"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4028515625",
+            "0.402890625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "9.937201395797",
+            "10.663703035825"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.402890625",
+            "0.4029296875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "9.783650223959",
+            "10.518729486310"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4029296875",
+            "0.40296875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "9.609961854721",
+            "10.347801400881"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.40296875",
+            "0.4030078125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "9.420616038003",
+            "10.156077982337"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4030078125",
+            "0.403046875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "9.219653338388",
+            "9.948322042232"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.403046875",
+            "0.4030859375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "9.010635262696",
+            "9.728816662413"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4030859375",
+            "0.403125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "8.796636619367",
+            "9.501325744919"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.403125",
+            "0.4031640625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "8.580261460317",
+            "9.269088720378"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4031640625",
+            "0.403203125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "8.363674765481",
+            "9.034839929329"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.403203125",
+            "0.4032421875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "8.148643424547",
+            "8.800844311001"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4032421875",
+            "0.40328125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "7.936581548953",
+            "8.568942559212"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.40328125",
+            "0.4033203125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "7.728596516421",
+            "8.340600503160"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4033203125",
+            "0.403359375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "7.525533312484",
+            "8.116958939837"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.403359375",
+            "0.4033984375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "7.328015657531",
+            "7.898881384388"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4033984375",
+            "0.4034375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "7.136483103028",
+            "7.686998185250"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4034375",
+            "0.4034765625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "6.951223776946",
+            "7.481746184700"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4034765625",
+            "0.403515625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "6.772402793635",
+            "7.283403626311"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.403515625",
+            "0.40359375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "6.286998372752",
+            "7.258971263534"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.40359375",
+            "0.403671875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "5.984897745670",
+            "6.885271840878"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.403671875",
+            "0.40375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "5.706344181561",
+            "6.540666945165"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.40375",
+            "0.403828125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "5.449939333115",
+            "6.223764828060"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.403828125",
+            "0.40390625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "5.214085135605",
+            "5.932752540591"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.40390625",
+            "0.403984375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "4.997125807684",
+            "5.665637424513"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.403984375",
+            "0.4040625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "4.797432736159",
+            "5.420398604438"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4040625",
+            "0.404140625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "4.613455938134",
+            "5.195077759461"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.404140625",
+            "0.40421875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "4.443750598535",
+            "4.987829876506"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.40421875",
+            "0.404296875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "4.286988416643",
+            "4.796948227413"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.404296875",
+            "0.404375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "4.141959544049",
+            "4.620873169821"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.404375",
+            "0.40453125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "3.740292210141",
+            "4.625433439408"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.40453125",
+            "0.4046875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "3.529567291347",
+            "4.318346392462"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4046875",
+            "0.40484375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "3.345964361857",
+            "4.053836111142"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.40484375",
+            "0.405"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "3.184978464429",
+            "3.824389437754"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.405",
+            "0.40515625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "3.042961723102",
+            "3.624004076915"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.40515625",
+            "0.4053125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "2.916966713329",
+            "3.447870139077"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4053125",
+            "0.405625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "2.533585623550",
+            "3.504232124664"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.405625",
+            "0.4059375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "2.381843888237",
+            "3.212213966241"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4059375",
+            "0.40625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "2.256114003115",
+            "2.977476382865"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.40625",
+            "0.4065625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "2.150464381205",
+            "2.785304175536"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4065625",
+            "0.406875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "2.060586603883",
+            "2.625476212471"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.406875",
+            "0.4071875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "1.983290808340",
+            "2.490714723156"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4071875",
+            "0.4075"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "1.916173270457",
+            "2.375720480215"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4075",
+            "0.408125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "1.616395657531",
+            "2.526669687708"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.408125",
+            "0.40875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "1.555873688107",
+            "2.322635338920"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.40875",
+            "0.409375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "1.505905173889",
+            "2.165241983857"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.409375",
+            "0.41"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "1.464020936304",
+            "2.040386371318"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.41",
+            "0.410625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "1.428442414924",
+            "1.939069808879"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.410625",
+            "0.41125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "1.397868061742",
+            "1.855298283367"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.41125",
+            "0.411875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "1.371326181046",
+            "1.784934295872"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.411875",
+            "0.4125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "1.348078145780",
+            "1.725034830429"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4125",
+            "0.413125"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "1.327553321052",
+            "1.673452217968"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.413125",
+            "0.41375"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "1.309304378992",
+            "1.628584183935"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.41375",
+            "0.415"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "1.038363521373",
+            "1.937342787350"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.415",
+            "0.41625"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "1.045988379837",
+            "1.810006727832"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.41625",
+            "0.4175"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "1.050715538285",
+            "1.712183138953"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.4175",
+            "0.41875"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "1.053636457171",
+            "1.634788068325"
+          ],
+          "status": "ENCLOSED"
+        },
+        {
+          "mass_interval": [
+            "0.41875",
+            "0.42"
+          ],
+          "reason": "",
+          "risk_ratio": [
+            "1.055357987802",
+            "1.572097082527"
+          ],
+          "status": "ENCLOSED"
+        }
+      ],
+      "global_risk_ratio_outer_enclosure": [
+        "0.007188589455",
+        "10.888612680334"
+      ],
+      "global_score_outer_enclosure_100": [
+        "0.718858945563",
+        "1088.861268033383"
+      ],
+      "mass_domain": [
+        "0.38",
+        "0.42"
+      ],
+      "max_cells": 512,
+      "method": "taylor2",
+      "outer_enclosure_complete": true,
+      "status": "CONTINUOUS_INTERVAL_ENCLOSED",
+      "target_ratio_width": "1.0",
+      "unresolved_count": 0,
+      "unresolved_mass_intervals": []
+    }
+  },
+  "physical_score": null,
+  "point_checks": [
+    {
+      "candidate_risk": 0.008164881387413152,
+      "local_risk": 0.006547100384461657,
+      "mass": 0.38,
+      "ratio": 0.8018610526975395
+    },
+    {
+      "candidate_risk": 0.004798751781063725,
+      "local_risk": 0.0035969013331085178,
+      "mass": 0.385,
+      "ratio": 0.7495493614198155
+    },
+    {
+      "candidate_risk": 0.002380579461073455,
+      "local_risk": 0.0015702943448991967,
+      "mass": 0.39,
+      "ratio": 0.6596269398170465
+    },
+    {
+      "candidate_risk": 0.0008365291851002155,
+      "local_risk": 0.0003947057837243754,
+      "mass": 0.395,
+      "ratio": 0.47183743347470897
+    },
+    {
+      "candidate_risk": 9.690802488023256e-05,
+      "local_risk": 1.636088230862912e-06,
+      "mass": 0.4,
+      "ratio": 0.01688289729240621
+    },
+    {
+      "candidate_risk": 9.600672807221949e-05,
+      "local_risk": 0.0003265042932544895,
+      "mass": 0.40499999999999997,
+      "ratio": 3.4008480427421923
+    },
+    {
+      "candidate_risk": 0.0007719408674229616,
+      "local_risk": 0.0013084922915306268,
+      "mass": 0.41,
+      "ratio": 1.695068037917052
+    },
+    {
+      "candidate_risk": 0.002066492670040098,
+      "local_risk": 0.0028903897148053483,
+      "mass": 0.415,
+      "ratio": 1.3986934271338418
+    },
+    {
+      "candidate_risk": 0.003924954293024957,
+      "local_risk": 0.005018440189336356,
+      "mass": 0.42,
+      "ratio": 1.2785983771211387
+    }
+  ],
+  "point_ratio_check_rule": "Each statistics.risk() point ratio must be within the recorded absolute distance of the 64-dps outward interval; NumPy binary64 residuals are not claimed as rigorously enclosed.",
+  "point_ratio_interval_distance_max": 8.711297375710925e-14,
+  "reference_fit": {
+    "chi2": 0.0045697130501749445,
+    "dof": 1,
+    "mass": 0.4005246187952339,
+    "p_approx": 0.9461043318443435,
+    "se": 0.0003607215910553214,
+    "window": [
+      6,
+      7,
+      8
+    ]
+  },
+  "scenario_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 2,
+    "unit": "method with a full bounded risk-ratio outer enclosure",
+    "valid": 1
+  },
+  "schema": "pion-complete-variance-departure-continuous-mass-v1",
+  "seed": 20261203,
+  "source_sha256": {
+    "tasks/pion_projection/protocol.json": "0bde5f894a771ecd7d5be3fc99214c0e080dd65c3795cb6cb36ae4de56f61031",
+    "tasks/pion_projection/robust_score_mass_bootstrap_diagnostic.py": "ac8c47aa3e1384db8519b67f87dabc05c6833cfe004c233b4bc9e601fd726775",
+    "tasks/pion_projection/robust_score_mass_bootstrap_interval.py": "a96f485156cb13c83b809c19ce96f9260f3028968d00411363c8673e487a65db",
+    "tasks/pion_projection/robust_score_mass_interval.py": "090bd2947aa30b221f6b1c848b9bc1d894ed75b717a6304ae572579c14bc2c0c",
+    "tasks/pion_projection/robust_score_mass_taylor.py": "c9aa9f4681199634997cc2d7be9ba4af44f941f76db904a85313390dc35a6288",
+    "tasks/pion_projection/statistics.py": "69cda40c0f997a29179f1941388a90ea68d7f059ec686226b37a87bffc77d0e5",
+    "tests/test_pion_robust_score_mass_bootstrap.py": "b26b941920ab5ff87ae45950620cc0c3c3dd08ca57fb1e764113f91fb0171ffb"
+  },
+  "synthetic_panel_sha256": "3bb09828322f34198d90cb1b0f52c3ae5131d429bc1d5ecb85bd174a91785354",
+  "text_flow": "fixed synthetic 8-block/12-resample panel -> one shared bootstrap index matrix and fitted bootstrap masses -> statistics.risk variance + departure definition -> outward natural/Taylor2 mass cells -> point-value float cross-check with explicit tolerance -> image/CSV and retained abstentions -> physical_score=null",
+  "windows": {
+    "amplitude": [
+      6,
+      7,
+      8
+    ],
+    "score": [
+      2,
+      3,
+      4,
+      5
+    ],
+    "temporal_extent": 16
+  }
+}

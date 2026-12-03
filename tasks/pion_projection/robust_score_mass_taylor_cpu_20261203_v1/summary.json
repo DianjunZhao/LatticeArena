@@ -1,0 +1,379 @@
+{
+  "case_results": {
+    "boundary_positive_excited": {
+      "natural": {
+        "cell_count": 1023,
+        "global_risk_ratio_outer_enclosure": null,
+        "global_score_outer_enclosure_100": null,
+        "outer_enclosure_complete": false,
+        "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+        "unresolved_count": 15,
+        "unresolved_mass_intervals": [
+          [
+            "0.3030487060546875",
+            "0.303057861328125",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.303057861328125",
+            "0.303076171875",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.303076171875",
+            "0.30322265625",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.30322265625",
+            "0.303515625",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.303515625",
+            "0.3046875",
+            "interval denominator is not proven positive"
+          ],
+          [
+            "0.3046875",
+            "0.30703125",
+            "interval denominator is not proven positive"
+          ],
+          [
+            "0.30703125",
+            "0.308203125",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.308203125",
+            "0.309375",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.309375",
+            "0.31875",
+            "interval denominator is not proven positive"
+          ],
+          [
+            "0.31875",
+            "0.328125",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.328125",
+            "0.3375",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.3375",
+            "0.375",
+            "interval denominator is not proven positive"
+          ],
+          [
+            "0.375",
+            "0.4125",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.4125",
+            "0.45",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.45",
+            "0.60",
+            "interval denominator is not proven positive"
+          ]
+        ],
+        "unresolved_mass_length": "0.2969512939453125"
+      },
+      "taylor2": {
+        "cell_count": 1024,
+        "global_risk_ratio_outer_enclosure": null,
+        "global_score_outer_enclosure_100": null,
+        "outer_enclosure_complete": false,
+        "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+        "unresolved_count": 8,
+        "unresolved_mass_intervals": [
+          [
+            "0.313916015625",
+            "0.3140625",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.3140625",
+            "0.31875",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.31875",
+            "0.3375",
+            "interval denominator is not proven positive"
+          ],
+          [
+            "0.3375",
+            "0.35625",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.35625",
+            "0.375",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.375",
+            "0.45",
+            "interval denominator is not proven positive"
+          ],
+          [
+            "0.45",
+            "0.525",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.525",
+            "0.60",
+            "SUBDIVISION_BUDGET"
+          ]
+        ],
+        "unresolved_mass_length": "0.286083984375"
+      }
+    },
+    "inside_positive_excited": {
+      "natural": {
+        "cell_count": 1023,
+        "global_risk_ratio_outer_enclosure": null,
+        "global_score_outer_enclosure_100": null,
+        "outer_enclosure_complete": false,
+        "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+        "unresolved_count": 8,
+        "unresolved_mass_intervals": [
+          [
+            "0.387890625",
+            "0.3884765625",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.3884765625",
+            "0.3890625",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.3890625",
+            "0.39375",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.39375",
+            "0.4125",
+            "interval denominator is not proven positive"
+          ],
+          [
+            "0.4125",
+            "0.43125",
+            "interval denominator is not proven positive"
+          ],
+          [
+            "0.43125",
+            "0.440625",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.440625",
+            "0.45",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.45",
+            "0.60",
+            "interval denominator is not proven positive"
+          ]
+        ],
+        "unresolved_mass_length": "0.2121093750"
+      },
+      "taylor2": {
+        "cell_count": 1024,
+        "global_risk_ratio_outer_enclosure": null,
+        "global_score_outer_enclosure_100": null,
+        "outer_enclosure_complete": false,
+        "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+        "unresolved_count": 9,
+        "unresolved_mass_intervals": [
+          [
+            "0.4051483154296875",
+            "0.405157470703125",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.405157470703125",
+            "0.40517578125",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.40517578125",
+            "0.40546875",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.40546875",
+            "0.4078125",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.4078125",
+            "0.4125",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.4125",
+            "0.45",
+            "interval denominator is not proven positive"
+          ],
+          [
+            "0.45",
+            "0.525",
+            "interval denominator is not proven positive"
+          ],
+          [
+            "0.525",
+            "0.5625",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.5625",
+            "0.60",
+            "SUBDIVISION_BUDGET"
+          ]
+        ],
+        "unresolved_mass_length": "0.1948516845703125"
+      }
+    },
+    "outside_positive_excited": {
+      "natural": {
+        "cell_count": 1024,
+        "global_risk_ratio_outer_enclosure": [
+          "0.103431167455",
+          "7.825548613704"
+        ],
+        "global_score_outer_enclosure_100": [
+          "10.343116745537",
+          "782.554861370302"
+        ],
+        "outer_enclosure_complete": true,
+        "status": "ABSTAIN_UNRESOLVED_SUBBOX",
+        "unresolved_count": 2,
+        "unresolved_mass_intervals": [
+          [
+            "0.57890625",
+            "0.58125",
+            "SUBDIVISION_BUDGET"
+          ],
+          [
+            "0.58125",
+            "0.60",
+            "SUBDIVISION_BUDGET"
+          ]
+        ],
+        "unresolved_mass_length": "0.02109375"
+      },
+      "taylor2": {
+        "cell_count": 264,
+        "global_risk_ratio_outer_enclosure": [
+          "0.887328795069",
+          "0.971082805081"
+        ],
+        "global_score_outer_enclosure_100": [
+          "88.732879506965",
+          "97.108280508047"
+        ],
+        "outer_enclosure_complete": true,
+        "status": "CONTINUOUS_INTERVAL_ENCLOSED",
+        "unresolved_count": 0,
+        "unresolved_mass_intervals": [],
+        "unresolved_mass_length": "0"
+      }
+    },
+    "signed_cancellation": {
+      "natural": {
+        "cell_count": 91,
+        "global_risk_ratio_outer_enclosure": [
+          "0.000000000000",
+          "0.304675787266"
+        ],
+        "global_score_outer_enclosure_100": [
+          "0.000000000000",
+          "30.467578726523"
+        ],
+        "outer_enclosure_complete": true,
+        "status": "CONTINUOUS_INTERVAL_ENCLOSED",
+        "unresolved_count": 0,
+        "unresolved_mass_intervals": [],
+        "unresolved_mass_length": "0"
+      },
+      "taylor2": {
+        "cell_count": 33,
+        "global_risk_ratio_outer_enclosure": [
+          "0.000000000000",
+          "0.292642142840"
+        ],
+        "global_score_outer_enclosure_100": [
+          "0.000000000000",
+          "29.264214283935"
+        ],
+        "outer_enclosure_complete": true,
+        "status": "CONTINUOUS_INTERVAL_ENCLOSED",
+        "unresolved_count": 0,
+        "unresolved_mass_intervals": [],
+        "unresolved_mass_length": "0"
+      }
+    }
+  },
+  "cell_denominator": {
+    "abstained": 42,
+    "failed": 0,
+    "planned": 5518,
+    "unit": "method-specific closed or unresolved mass cell; all retained in mass_cells.csv",
+    "valid": 5476
+  },
+  "certified": false,
+  "certified_arithmetic": true,
+  "classification": "SYNTHETIC_NOISELESS_MASS_ENCLOSURE_METHOD_COMPARISON",
+  "domain": [
+    "0.30",
+    "0.60"
+  ],
+  "estimand": "same noiseless amplitude-fit departure ratio D(local;m)/D(candidate;m) as the preceding mass-interval report",
+  "limitations": [
+    "second-order Taylor bound is deterministic and conditional on positive interval denominators and differentiable amplitude model",
+    "neither method includes bootstrap variance, covariance weighting, dependent-block coverage, or physical reference uncertainty",
+    "synthetic method comparison cannot certify PP/A4P data or the released v1 score",
+    "no production, validation, or sealed input was accessed"
+  ],
+  "methods": {
+    "natural": "outward interval arithmetic with adaptive mass subdivision",
+    "shared_variable": "one common continuous mass variable is propagated through amplitude fit and early-time departure by interval jets",
+    "taylor2": "natural interval intersected with midpoint value + point first derivative * delta + 0.5 * interval second derivative * delta^2"
+  },
+  "physical_score": null,
+  "protocol": {
+    "max_cells_per_case_method": 1024,
+    "method_comparison": "same synthetic cases and domain; each method retains its own full leaf partition",
+    "target_ratio_width": "0.05"
+  },
+  "scenario_denominator": {
+    "abstained": 4,
+    "failed": 0,
+    "planned": 8,
+    "unit": "synthetic spectrum x method; valid means a full outer risk-ratio enclosure exists",
+    "valid": 4
+  },
+  "schema": "pion-noiseless-mass-natural-vs-taylor2-v1",
+  "source_sha256": {
+    "tasks/pion_projection/robust_score_mass_interval.py": "090bd2947aa30b221f6b1c848b9bc1d894ed75b717a6304ae572579c14bc2c0c",
+    "tasks/pion_projection/robust_score_mass_interval_diagnostic.py": "3dc4594b6a7472834207b0eb0d172de31a19c2cb95d73e3900aa36c22d0230f5",
+    "tasks/pion_projection/robust_score_mass_taylor.py": "c9aa9f4681199634997cc2d7be9ba4af44f941f76db904a85313390dc35a6288",
+    "tasks/pion_projection/robust_score_mass_taylor_diagnostic.py": "b0c4656cc0ced5481a4f8e60a628b7e1432dfbc3b4ad8a9c0e382ec954a023d6",
+    "tests/test_pion_robust_score_mass_taylor.py": "e07391ef96dc481881d91fbb9cf8caacb16b3353e6f5354e0275dc21cb35a64f"
+  },
+  "text_flow": "freeze original four synthetic signal cases -> run natural and second-order shared-mass Taylor on the same mass domain -> intersect sound enclosures -> split unresolved/wide cells within fixed budget -> retain every leaf and abstention -> compare outer widths and unresolved mass length -> keep physical score null"
+}

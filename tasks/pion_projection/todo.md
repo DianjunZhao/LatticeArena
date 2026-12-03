@@ -1975,3 +1975,37 @@ P(false release) <= P(m* not in A*) + P(pointwise false release)
 该量**不是** `statistics.risk()`：没有 covariance weighting、bootstrap variance、有限样本/块依赖或统计覆盖；更不是新物理 score。它只证明在连续单一质量方向上，即使已知合成谱，区间依赖性仍可令分母正性/极值 enclosure 很宽，因此不能用密网格点值替代外包络。流程为 `冻结合成信号 -> 全连续质量盒 outward interval -> 自适应二分 -> 所有子盒闭合才报告全域界，否则显式 abstain -> physical_score=null`。没有读取 PP/A4P、生产/验证/sealed 输入，未改变 v1 evaluator。
 
 **下一步（仅 CPU/synthetic，仍不得宣称物理校准）：**先用共同变量的 Taylor model、中心形式或对早时 `q-1` 向量的联合下界收紧 natural interval，重点消除两个正激发样本中各时刻区间分别跨过 1、导致候选分母下界为零的 dependency problem；比较区间宽度与节点数，并保留 `max_cells=1` 等预算弃权对照。随后将相同外包络扩展到一个冻结 bootstrap panel 的完整 `variance + departure_squared` risk，以检验其与现有 `statistics.risk()` 单点值逐点一致；每个质量子盒必须覆盖所有重采样行，缺失/失败行保留分母。统计层的 simultaneous coverage、dependent-block law、联合 PP/A4P confidence set、独立 source/anchor/reference receipts 仍是单独未决门；不得用本节的解析 enclosure 关闭它们。
+
+### 2026-12-03 连续参考质量的二阶 Taylor 与完整 bootstrap-risk 区间
+
+在无噪声区间包络之后，新增 [`robust_score_mass_taylor.py`](robust_score_mass_taylor.py)、[`robust_score_mass_taylor_diagnostic.py`](robust_score_mass_taylor_diagnostic.py)、[`robust_score_mass_ratio_taylor.py`](robust_score_mass_ratio_taylor.py)、完整风险 helper [`robust_score_mass_bootstrap_interval.py`](robust_score_mass_bootstrap_interval.py) 及 runner [`robust_score_mass_bootstrap_diagnostic.py`](robust_score_mass_bootstrap_diagnostic.py)。对应回归为 [`test_pion_robust_score_mass_taylor.py`](../../tests/test_pion_robust_score_mass_taylor.py)、[`test_pion_robust_score_mass_ratio_taylor.py`](../../tests/test_pion_robust_score_mass_ratio_taylor.py)、[`test_pion_robust_score_mass_bootstrap.py`](../../tests/test_pion_robust_score_mass_bootstrap.py)。两个图文报告分别为 [`robust_score_mass_taylor_cpu_20261203_v1/`](robust_score_mass_taylor_cpu_20261203_v1/README.md) 与 [`robust_score_mass_bootstrap_cpu_20261203_v4/`](robust_score_mass_bootstrap_cpu_20261203_v4/README.md)。
+
+对先前无噪声 departure-only estimand，二阶形式在每个子盒上计算
+
+```text
+D(m) ∈ D(m0) + D'(m0) (m-m0) + 0.5 D''(I) (m-m0)^2,
+```
+
+其中 $D'(m_0)$ 为 point interval，$D''(I)$ 由共享质量变量的 interval jets 外包，并与原 natural interval 求交。natural 和 Taylor2 使用相同 `[0.30,0.60]` 域、4 个合成谱、每情景 1,024-cell 预算与 ratio-width `.05`。在 `outside_positive_excited`，natural 有 1,024 个叶、2 个预算未决盒，风险比外包宽 `7.722117`；Taylor2 在 264 个叶上闭合为 `[0.887329,0.971083]`，宽 `0.083754`，本合成 estimand 下整段低于 1。`signed_cancellation` 两者都闭合，宽度从 `0.304676` 降到 `0.292642`，细胞数从 91 降至 33。`inside_positive_excited` 与 `boundary_positive_excited` 两法均未能给出全域界；Taylor2 的 unresolved mass 总长度分别约 `0.194852` 与 `0.286084`（natural 分别 `0.212109` 与 `0.296951`）。4 情景 × 2 方法的全域有限界分母 `8/4/0/4`；这不是全域质量域都闭合。图左为外包络/未决区，图右为 natural 对 Taylor2 的外界宽度及保留未决质量长度。
+
+在一个窄子盒 `[0.405,0.4055]` 上，进一步把 Taylor 展开施加到**整个比值** $D_l/D_c$ 的 pilot 没有胜过“分别收紧两个 $D$ 再相除”：natural 宽约 `135.873`，分量 Taylor2 宽约 `5.3754`，直接比值 Taylor2 宽约 `6.7478`。专用回归检查了该直接比值外界包含 21 个 point-interval cross-check，但也锁定了本夹具下较宽这一结果；后续先保留分量 Taylor2，不将“共享分子分母导数”描述成已证改进。前一轮一阶 center/mean-value 试探没有形成 hash-bound artifact，观察到同预算 unresolved 数未下降；它仅作为探索记录，不纳入本节的报告分母。
+
+之后按 `statistics.risk()` 的定义，构造固定 synthetic 8-block/3-channel 两态面板，使用共同的 12 行 bootstrap index 矩阵、同一组参考拟合 bootstrap masses，以及每候选臂固定的晚时 inverse covariance。窗口沿用协议中的 amplitude `[6,7,8]`、score `[2,3,4,5]`，中心质量只在诊断域 `[0.38,0.42]` 连续变化；risk interval 明确包含
+
+```text
+mean_t sample_variance_b(q_b(t), ddof=1) + mean_t (q(m,t)-1)^2.
+```
+
+固定 bootstrap masses 使第一项与中心质量无关，故先用 pairwise 方差恒等式
+`sample_variance = sum_(i<j)(q_i-q_j)^2/[B(B-1)]` 得到 outward 常量区间，再对中心 departure 加二阶 Taylor remainder。区间平方单独使用非负 `square()` 运算；不可把同一残差的通用区间乘法 `x*x` 当平方，否则跨零盒会产生假的负下界。脚本每个 mass point 另调用原 `statistics.risk()` 作实现交叉检查；9 个点的最大绝对比值差为 `8.72e-14`，预先报告检查阈值为 `1e-10`。这是公式与 binary64 point path 的容差核对，不是 NumPy 舍入外向证明。
+
+![Complete variance-plus-departure synthetic risk over continuous mass](robust_score_mass_bootstrap_cpu_20261203_v4/complete_risk_mass_profile.png)
+
+图左给所有质量子盒的风险比区间，斜线标出未决盒；natural 在 512-cell 预算下有 5 个未决盒（其中最后一个未能证明幅值拟合分母为正），无完整全域比值。Taylor2 在 99 个叶上闭合、0 个未决盒，外包络 `[0.00718859,10.88861268]`。图右将 9 个 `statistics.risk()` point ratios 及等风险线 100 放在同一对数轴上；点值从约 `0.0169` 到 `3.4008`，跨过 1，Taylor2 全域包络也跨过 1，故不能给候选胜负。完整风险的场景分母 `2/1/0/1`（计划/有限全域界/失败/弃权）；叶盒分母 `611/606/0/5`。report source hashes `7/7`、README/summary/CSV/PNG hashes `4/4`。
+
+本轮新增专用回归 **11 passed**（bootstrap 4、departure Taylor2 5、direct-ratio Taylor2 2）；`py_compile`、`git diff --check` 通过。没有读取 PP/A4P、生产或 validation blocks、gap/holdout、sealed files、gauge 或 propagator；`statistics.risk()` 的 synthetic panel 也设 `require_valid=false` 且不构成候选有效性测试。尚缺完整 binary64 outward proof、冻结质量域/coverage receipt、真实 block law、联合 PP/A4P reference set、anchor/source lineage、候选盲校准和物理 reference。故此区间仅证明 **Taylor2 有能力在指定 synthetic panel 上完成完整风险比的连续盒封闭，而 natural interval 在同预算下未闭合**；由于外界极宽且包含 1，不支持校准 GO 或物理排名。状态仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+**下一步：**针对 full-risk Taylor2 的外包络宽度做一个有停止规则的 dependency-pressure profile（固定同一已生成面板，只比较 `max_cells` 与 ratio-width，不重采样/不改 estimand）；若有限资源下外界仍包含 1 或宽度不降至预先声明的判别精度，就停止扩大这一合成面板，将投入转到真实 receipt intake：依次记录独立 Markov/block coverage、joint reference/anchor 质量集和真实 source/covariance hash。直接 quotient-Taylor 只有在窄盒回归先显示稳定优于 component-Taylor 时才重新考虑。任何 synthetic interval 都不替代真实 data/authorization gates。
+
+
+当前 PR #5 分支在本轮完整回归：`python -m pytest -q tests/test_pion_*.py --tb=short`，**493 passed in 24.42 s**。此结果覆盖本轮连续质量 Taylor / 完整 bootstrap-risk synthetic 实现；不验证真实块依赖、独立 reference/anchor 覆盖、source lineage 或 sealed 物理数据，也不提升 `NOT_READY/UNCERTIFIED` 与 `physical_score=null`。
