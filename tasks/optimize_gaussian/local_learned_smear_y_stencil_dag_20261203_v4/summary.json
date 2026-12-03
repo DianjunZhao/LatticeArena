@@ -1,0 +1,810 @@
+{
+  "accounting": {
+    "byte_match_kernel": true,
+    "byte_match_matrix_free_y": true,
+    "coefficient_multiply_nodes": 6,
+    "direction_count": 3,
+    "exact_target_residual_closure_remainder_squared": "0/1",
+    "expected_internal_nodes": 28,
+    "field_shift_nodes": 6,
+    "identity_link_matmul_nodes": 6,
+    "observed_internal_nodes_including_input": 28,
+    "ordered_accumulation_nodes": 6,
+    "primitive_group_vector_sum_matches_full_residual": true
+  },
+  "classification": "SINGLE_RHS_CPU_IDENTITY_LINK_POINTWISE_EXACT_DYADIC_LEDGER",
+  "direction_rows": [
+    {
+      "backward_coefficient_sha256": "e31bedb0d9a84d336f4601611ba5c1f0c14a22ede9bbb52afb09092dc79d6b67",
+      "backward_dagger_shift_link_sha256": "89c9c5011d27ef4c5addf49b193917b7d632f31d7f9d3a9150f4322151ea6241",
+      "direction": 0,
+      "forward_coefficient_sha256": "e31bedb0d9a84d336f4601611ba5c1f0c14a22ede9bbb52afb09092dc79d6b67",
+      "forward_link_sha256": "61c1abcb62dfe0b9f26cd747e64b74d7362093fc59d353a134ffe2ee8838b061",
+      "out_after_direction_sha256": "fbb8f86cd5ba9e550cbd45193c767bd0a7a5080713e4a6b49943674f8696ba73"
+    },
+    {
+      "backward_coefficient_sha256": "e31bedb0d9a84d336f4601611ba5c1f0c14a22ede9bbb52afb09092dc79d6b67",
+      "backward_dagger_shift_link_sha256": "89c9c5011d27ef4c5addf49b193917b7d632f31d7f9d3a9150f4322151ea6241",
+      "direction": 1,
+      "forward_coefficient_sha256": "e31bedb0d9a84d336f4601611ba5c1f0c14a22ede9bbb52afb09092dc79d6b67",
+      "forward_link_sha256": "61c1abcb62dfe0b9f26cd747e64b74d7362093fc59d353a134ffe2ee8838b061",
+      "out_after_direction_sha256": "f98dd25f2698a0335d87e961ed7df3c16873f50a40d8e713043071368967bb7d"
+    },
+    {
+      "backward_coefficient_sha256": "e31bedb0d9a84d336f4601611ba5c1f0c14a22ede9bbb52afb09092dc79d6b67",
+      "backward_dagger_shift_link_sha256": "89c9c5011d27ef4c5addf49b193917b7d632f31d7f9d3a9150f4322151ea6241",
+      "direction": 2,
+      "forward_coefficient_sha256": "e31bedb0d9a84d336f4601611ba5c1f0c14a22ede9bbb52afb09092dc79d6b67",
+      "forward_link_sha256": "61c1abcb62dfe0b9f26cd747e64b74d7362093fc59d353a134ffe2ee8838b061",
+      "out_after_direction_sha256": "9a211d47af1123e58bd1c4fe986d4840061d72f3ab71af1dda25274d0c3ec2ca"
+    }
+  ],
+  "fixture": {
+    "Y_operator_sha256": "2fb4bde92231c25b087765322d7219af30988e5b45c8a025a3077bb93ac1ab43",
+    "coefficients": "all ones",
+    "coefficients_sha256": "9ea77139a1584321c11c9b7ed81b372a4da7d0cdd71d467ff0c43730d9fd1c18",
+    "dtype": "complex128",
+    "input_sha256": "ec976e9caf3cbfa2b7036449df96f76b141360812af0ef2ba5151adad8495344",
+    "links": "periodic identity SU(3)",
+    "links_sha256": "c5b28885b92f3444a86115314fa0d185520502dabbe8e616f972c3f18b6f64e9",
+    "ncolor": 3,
+    "rhs_contract": {
+      "normalization": "binary64 Euclidean norm to one",
+      "seed": 20261203
+    },
+    "shape_zyx": [
+      4,
+      4,
+      4
+    ]
+  },
+  "limitations": [
+    "one CPU normal RHS, identity links, all-one coefficients; no general SU(3) link or learned coefficient proof",
+    "observed binary64 values converted after execution to exact dyadic fractions; this is pointwise accounting, not outward rounding",
+    "links are identity, so link shift/dagger structure is represented by a source-hashed identity-link matmul node rather than a general complex matrix product DAG",
+    "no GPU/MPI, runtime residual cap, uniform operator norm, underflow-domain contract, or risk-unit propagation"
+  ],
+  "negative_controls": {
+    "all_rejected": true,
+    "missing_final_division": "ABSTAIN_TRACE_NODE_COUNT",
+    "mutated_operator_hash": "ABSTAIN_OPERATOR_HASH",
+    "swapped_trace_rows": "ABSTAIN_TRACE_ORDER"
+  },
+  "physical_score": null,
+  "planned_valid_failed_abstained": {
+    "production_y_receipt": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    },
+    "synthetic_named_rhs": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 1,
+      "valid": 1
+    }
+  },
+  "primitive_groups": [
+    {
+      "group": "field shift",
+      "propagated_residual_norm_squared_exact": "0/1",
+      "propagated_residual_norm_upper": "0/1",
+      "source_node_count": 6,
+      "vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d"
+    },
+    {
+      "group": "identity-link matmul",
+      "propagated_residual_norm_squared_exact": "0/1",
+      "propagated_residual_norm_upper": "0/1",
+      "source_node_count": 6,
+      "vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d"
+    },
+    {
+      "group": "coefficient multiply",
+      "propagated_residual_norm_squared_exact": "0/1",
+      "propagated_residual_norm_upper": "0/1",
+      "source_node_count": 6,
+      "vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d"
+    },
+    {
+      "group": "ordered stencil accumulation",
+      "propagated_residual_norm_squared_exact": "91279/191408831393027885698148216680369618944",
+      "propagated_residual_norm_upper": "4367515415707/200000000000000000000000000000",
+      "source_node_count": 6,
+      "vector_sha256": "7f65cec59bf14061f4bb163e041729e95aa8b2a82945d8132cd3703d0ad8b28f"
+    },
+    {
+      "group": "multiply by 5I",
+      "propagated_residual_norm_squared_exact": "1237129/3062541302288446171170371466885913903104",
+      "propagated_residual_norm_upper": "20098632835887/1000000000000000000000000000000",
+      "source_node_count": 1,
+      "vector_sha256": "40a79272898ea0c6fbc804ce1a8d2cf5b329fba979edc1e2e4a67361923c5586"
+    },
+    {
+      "group": "add 5I",
+      "propagated_residual_norm_squared_exact": "27451/42535295865117307932921825928971026432",
+      "propagated_residual_norm_upper": "12702065860407/500000000000000000000000000000",
+      "source_node_count": 1,
+      "vector_sha256": "9e1fe07a9ff5984dedc6cfbbe6c66fb25f980d8df4e6e662586f050a3a28156e"
+    },
+    {
+      "group": "divide by 12",
+      "propagated_residual_norm_squared_exact": "56016581/49000660836615138738725943470174622449664",
+      "propagated_residual_norm_upper": "4226368330859/125000000000000000000000000000",
+      "source_node_count": 1,
+      "vector_sha256": "9a861227de9e25bbd1d56bc6d0728458fd1933617ae98cfbb466d5d6f50950ff"
+    }
+  ],
+  "production_status": "NOT_READY/UNCERTIFIED",
+  "residual_norm_squared_exact": "119966389/49000660836615138738725943470174622449664",
+  "residual_norm_upper": "1236997533013/25000000000000000000000000000",
+  "schema": "d11-identity-link-y-stencil-pointwise-primitive-dag-v1",
+  "source_sha256": {
+    "tasks/optimize_gaussian/features.py": "2c2f7d37fedbd101ed67377545f737580c88c61be84a7498cc8cfa464af33cf0",
+    "tasks/optimize_gaussian/kernels.py": "9b95f4d1207041f15cdddfaf18ad341c43a4c80f4e9c6071cfeac4d20fd4fc77",
+    "tasks/optimize_gaussian/local_learned_smear_full_primitive_dag.py": "c7c0ec02e8f9e8bc25ed7eaa1dad6f36cd1010f12ee5fabdf10aafc01c37ee02",
+    "tasks/optimize_gaussian/local_learned_smear_macro_error_ledger.py": "84f897754ac5c053fdcede1cea008b897733695f7fdca35713ad13406f6ef81e",
+    "tasks/optimize_gaussian/local_learned_smear_primitive_dag.py": "6597a9c44e68e20bd89d20be601d7e157ecda048ea46d1f1b0aa3e7171c722dc",
+    "tasks/optimize_gaussian/local_learned_smear_same_y_full_diagnostic.py": "205e65ed9bb2747487e1dc928ea5e1edbceea7ddf8c206cce57e2d05dcce570b",
+    "tasks/optimize_gaussian/local_learned_smear_subnormal_domain_diagnostic.py": "a991cc72efbce2af35194339ae57f2c6fb4f37cda9b21eb5bc4f7c4c0dd3c088",
+    "tasks/optimize_gaussian/local_learned_smear_y_stencil_primitive_dag.py": "8570f11ee4f639d27a49841e9c6892fd867a4d627de0efe0a304293bec7ef9f2",
+    "tests/test_optimize_local_learned_smear_y_stencil_primitive_dag.py": "22a5de8cfd0ce436e5fc56249579e22c8bd710ecd74d3080694a9ea0d4950d87"
+  },
+  "text_flow": "named normal RHS -> six periodic shifts -> identity-link forward/backward matmuls -> a/b coefficient products -> production-order direction sums -> add 5I -> divide by 12 -> exact rational Y target -> propagate local dyadic residual vectors -> grouped vectors close exactly",
+  "trace_records": [
+    {
+      "input_sha256": "ec976e9caf3cbfa2b7036449df96f76b141360812af0ef2ba5151adad8495344",
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "normal_complex_named_rhs",
+      "node_id": "n0000",
+      "operator": {
+        "dtype": "complex128",
+        "kind": "named_input",
+        "layout": "flattened site-major then color; one RHS",
+        "name": "normal_complex_named_rhs",
+        "shape": [
+          192,
+          1
+        ]
+      },
+      "operator_sha256": "dd8a0ebeea503bfd54d54c91ba81c8f2bc6d94785b9728786549e4d7059f5b51",
+      "output_sha256": "6a3487cfe49596e87fc5a803e38b9d570dce684310d9c84599bebc02cb8b4dc6",
+      "parent_output_sha256": [],
+      "parents": [],
+      "step": 0
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction0.field_shift.forward",
+      "node_id": "n0001",
+      "operator": {
+        "direction": 0,
+        "displacement": 1,
+        "kind": "periodic_field_shift",
+        "layout_zyx": [
+          4,
+          4,
+          4
+        ],
+        "operator_sha256": "71a3aa84ea92d7a4c3fd2af2b30febac00b6c7ee6435e9b206f24b4dba52e12a"
+      },
+      "operator_sha256": "d8f16bb83e5f644a9c5e2d52804005eafadc5d79b0bd95be2544afa3e63b121a",
+      "output_sha256": "02df59c6f56e232a12e54b2847507615cd768d2267869e5713e1dbd70a6fc1a6",
+      "parent_output_sha256": [
+        "6a3487cfe49596e87fc5a803e38b9d570dce684310d9c84599bebc02cb8b4dc6"
+      ],
+      "parents": [
+        "n0000"
+      ],
+      "step": 1
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction0.link_matmul.forward",
+      "node_id": "n0002",
+      "operator": {
+        "direction": 0,
+        "kind": "identity_link_matmul",
+        "links_sha256": "c5b28885b92f3444a86115314fa0d185520502dabbe8e616f972c3f18b6f64e9",
+        "links_slice_sha256": "61c1abcb62dfe0b9f26cd747e64b74d7362093fc59d353a134ffe2ee8838b061",
+        "operator_sha256": "b20250fb7fd4083750bb00b6887d8331393da0e7d91aad0c715bd6e0b2e92d20"
+      },
+      "operator_sha256": "ad3d37e0e5f7d74ab77204e16939965f8be4279ee5f50444c3c1a4ba3ff314b1",
+      "output_sha256": "02df59c6f56e232a12e54b2847507615cd768d2267869e5713e1dbd70a6fc1a6",
+      "parent_output_sha256": [
+        "02df59c6f56e232a12e54b2847507615cd768d2267869e5713e1dbd70a6fc1a6"
+      ],
+      "parents": [
+        "n0001"
+      ],
+      "step": 2
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction0.coefficient_multiply.forward_a",
+      "node_id": "n0003",
+      "operator": {
+        "coefficient_sha256": "e31bedb0d9a84d336f4601611ba5c1f0c14a22ede9bbb52afb09092dc79d6b67",
+        "direction": 0,
+        "kind": "coefficient_multiply_by_unity",
+        "operator_sha256": "b20250fb7fd4083750bb00b6887d8331393da0e7d91aad0c715bd6e0b2e92d20"
+      },
+      "operator_sha256": "4a3b5102e1603c5c745f3b892ed41d36a67943db8987568bea640b1251601447",
+      "output_sha256": "02df59c6f56e232a12e54b2847507615cd768d2267869e5713e1dbd70a6fc1a6",
+      "parent_output_sha256": [
+        "02df59c6f56e232a12e54b2847507615cd768d2267869e5713e1dbd70a6fc1a6"
+      ],
+      "parents": [
+        "n0002"
+      ],
+      "step": 3
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction0.field_shift.backward",
+      "node_id": "n0004",
+      "operator": {
+        "direction": 0,
+        "displacement": -1,
+        "kind": "periodic_field_shift",
+        "layout_zyx": [
+          4,
+          4,
+          4
+        ],
+        "operator_sha256": "472f5663c656388995621594223d2afb8c25b4b0a9c813e98ecd3e4a81ba5ea4"
+      },
+      "operator_sha256": "2c86a7827a3428f927ec5d2e08fe3c809869f1ab8f0238cab7d180f6e657e340",
+      "output_sha256": "4c96e94cdcf2369c660792a76ed5b4f2333db59173ee7fdac7489e7d1f2f70e0",
+      "parent_output_sha256": [
+        "6a3487cfe49596e87fc5a803e38b9d570dce684310d9c84599bebc02cb8b4dc6"
+      ],
+      "parents": [
+        "n0000"
+      ],
+      "step": 4
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction0.link_matmul.backward_dagger_shift",
+      "node_id": "n0005",
+      "operator": {
+        "backward_links_sha256": "89c9c5011d27ef4c5addf49b193917b7d632f31d7f9d3a9150f4322151ea6241",
+        "direction": 0,
+        "kind": "identity_link_dagger_shift_matmul",
+        "links_sha256": "c5b28885b92f3444a86115314fa0d185520502dabbe8e616f972c3f18b6f64e9",
+        "operator_sha256": "b20250fb7fd4083750bb00b6887d8331393da0e7d91aad0c715bd6e0b2e92d20"
+      },
+      "operator_sha256": "c387037f4ca2181a7e429048bb8789d863fb2c750720e28ff383242a1cb56b13",
+      "output_sha256": "4c96e94cdcf2369c660792a76ed5b4f2333db59173ee7fdac7489e7d1f2f70e0",
+      "parent_output_sha256": [
+        "4c96e94cdcf2369c660792a76ed5b4f2333db59173ee7fdac7489e7d1f2f70e0"
+      ],
+      "parents": [
+        "n0004"
+      ],
+      "step": 5
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction0.coefficient_multiply.backward_b",
+      "node_id": "n0006",
+      "operator": {
+        "coefficient_sha256": "e31bedb0d9a84d336f4601611ba5c1f0c14a22ede9bbb52afb09092dc79d6b67",
+        "direction": 0,
+        "kind": "coefficient_multiply_by_unity",
+        "operator_sha256": "b20250fb7fd4083750bb00b6887d8331393da0e7d91aad0c715bd6e0b2e92d20",
+        "source_coefficients_sha256": "9ea77139a1584321c11c9b7ed81b372a4da7d0cdd71d467ff0c43730d9fd1c18"
+      },
+      "operator_sha256": "d2f1c715926da0c296c263f2e3ab042a275d39ef2af85fb9151b97b89e5e016d",
+      "output_sha256": "4c96e94cdcf2369c660792a76ed5b4f2333db59173ee7fdac7489e7d1f2f70e0",
+      "parent_output_sha256": [
+        "4c96e94cdcf2369c660792a76ed5b4f2333db59173ee7fdac7489e7d1f2f70e0"
+      ],
+      "parents": [
+        "n0005"
+      ],
+      "step": 6
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "58825/10633823966279326983230456482242756608",
+      "local_residual_vector_sha256": "f0eb7aef6868a2ebd0660c76be979ca73341bcfa8337549b4eb325a914abe532",
+      "name": "Y.direction0.accumulate.forward",
+      "node_id": "n0007",
+      "operator": {
+        "kind": "add",
+        "right_sign_exact": "1"
+      },
+      "operator_sha256": "f4e6b7160d5039f9ec69fe54ce49a32554593c40b9d3b1d8600724ecafbe30df",
+      "output_sha256": "a3164c58ce4cd8986041b2192ae41343cf7c84a7f8e42a12630aef46f2fe77e1",
+      "parent_output_sha256": [
+        "6a3487cfe49596e87fc5a803e38b9d570dce684310d9c84599bebc02cb8b4dc6",
+        "02df59c6f56e232a12e54b2847507615cd768d2267869e5713e1dbd70a6fc1a6"
+      ],
+      "parents": [
+        "n0000",
+        "n0003"
+      ],
+      "step": 7
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "175899/21267647932558653966460912964485513216",
+      "local_residual_vector_sha256": "77ad6112bccc1f618068ffa2cd49ecbd323104d4a8e6be3fce5e2b4bc42a5234",
+      "name": "Y.direction0.accumulate.backward",
+      "node_id": "n0008",
+      "operator": {
+        "kind": "add",
+        "right_sign_exact": "1"
+      },
+      "operator_sha256": "f4e6b7160d5039f9ec69fe54ce49a32554593c40b9d3b1d8600724ecafbe30df",
+      "output_sha256": "fbb8f86cd5ba9e550cbd45193c767bd0a7a5080713e4a6b49943674f8696ba73",
+      "parent_output_sha256": [
+        "a3164c58ce4cd8986041b2192ae41343cf7c84a7f8e42a12630aef46f2fe77e1",
+        "4c96e94cdcf2369c660792a76ed5b4f2333db59173ee7fdac7489e7d1f2f70e0"
+      ],
+      "parents": [
+        "n0007",
+        "n0006"
+      ],
+      "step": 8
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction1.field_shift.forward",
+      "node_id": "n0009",
+      "operator": {
+        "direction": 1,
+        "displacement": 1,
+        "kind": "periodic_field_shift",
+        "layout_zyx": [
+          4,
+          4,
+          4
+        ],
+        "operator_sha256": "bacb7128c51d93d509ba7f1e92670822eff854220c8503e22cb15645e5ba57e6"
+      },
+      "operator_sha256": "9e0168d9bdf344852736cd50b9a8e72cef240eadda5a5e73890e4f51eb24d851",
+      "output_sha256": "2387dae6290d55a1576bf08d6d0be16f95db5e8e7cd6d1ea636b5b33f23b11ef",
+      "parent_output_sha256": [
+        "6a3487cfe49596e87fc5a803e38b9d570dce684310d9c84599bebc02cb8b4dc6"
+      ],
+      "parents": [
+        "n0000"
+      ],
+      "step": 9
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction1.link_matmul.forward",
+      "node_id": "n0010",
+      "operator": {
+        "direction": 1,
+        "kind": "identity_link_matmul",
+        "links_sha256": "c5b28885b92f3444a86115314fa0d185520502dabbe8e616f972c3f18b6f64e9",
+        "links_slice_sha256": "61c1abcb62dfe0b9f26cd747e64b74d7362093fc59d353a134ffe2ee8838b061",
+        "operator_sha256": "b20250fb7fd4083750bb00b6887d8331393da0e7d91aad0c715bd6e0b2e92d20"
+      },
+      "operator_sha256": "3955b1c833363aee4aac2d875dae8a7f0068454d5c3160fe657c94932947f6af",
+      "output_sha256": "2387dae6290d55a1576bf08d6d0be16f95db5e8e7cd6d1ea636b5b33f23b11ef",
+      "parent_output_sha256": [
+        "2387dae6290d55a1576bf08d6d0be16f95db5e8e7cd6d1ea636b5b33f23b11ef"
+      ],
+      "parents": [
+        "n0009"
+      ],
+      "step": 10
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction1.coefficient_multiply.forward_a",
+      "node_id": "n0011",
+      "operator": {
+        "coefficient_sha256": "e31bedb0d9a84d336f4601611ba5c1f0c14a22ede9bbb52afb09092dc79d6b67",
+        "direction": 1,
+        "kind": "coefficient_multiply_by_unity",
+        "operator_sha256": "b20250fb7fd4083750bb00b6887d8331393da0e7d91aad0c715bd6e0b2e92d20"
+      },
+      "operator_sha256": "5fcbe5814b8927274142ddf294ba7ad3cb63d1d3f9e2cdd6fc8e054c62b4e5b2",
+      "output_sha256": "2387dae6290d55a1576bf08d6d0be16f95db5e8e7cd6d1ea636b5b33f23b11ef",
+      "parent_output_sha256": [
+        "2387dae6290d55a1576bf08d6d0be16f95db5e8e7cd6d1ea636b5b33f23b11ef"
+      ],
+      "parents": [
+        "n0010"
+      ],
+      "step": 11
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction1.field_shift.backward",
+      "node_id": "n0012",
+      "operator": {
+        "direction": 1,
+        "displacement": -1,
+        "kind": "periodic_field_shift",
+        "layout_zyx": [
+          4,
+          4,
+          4
+        ],
+        "operator_sha256": "0e9247eb8277253174afc37e48954d53c386579d140433e39ea928ab81c2de21"
+      },
+      "operator_sha256": "f0b0d1dc9faa0bc78b6ae60ace08520454e71faedd54fc33e9ea9e18dcb5fe91",
+      "output_sha256": "e330d1127caaac5d47146fcb85ebb730d9b106afd2f11e73a34792ca85fde440",
+      "parent_output_sha256": [
+        "6a3487cfe49596e87fc5a803e38b9d570dce684310d9c84599bebc02cb8b4dc6"
+      ],
+      "parents": [
+        "n0000"
+      ],
+      "step": 12
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction1.link_matmul.backward_dagger_shift",
+      "node_id": "n0013",
+      "operator": {
+        "backward_links_sha256": "89c9c5011d27ef4c5addf49b193917b7d632f31d7f9d3a9150f4322151ea6241",
+        "direction": 1,
+        "kind": "identity_link_dagger_shift_matmul",
+        "links_sha256": "c5b28885b92f3444a86115314fa0d185520502dabbe8e616f972c3f18b6f64e9",
+        "operator_sha256": "b20250fb7fd4083750bb00b6887d8331393da0e7d91aad0c715bd6e0b2e92d20"
+      },
+      "operator_sha256": "8469ffb529735df7bfeb0f4fafeeb04d166b541864a6866a4c6a2ece37f6d2c5",
+      "output_sha256": "e330d1127caaac5d47146fcb85ebb730d9b106afd2f11e73a34792ca85fde440",
+      "parent_output_sha256": [
+        "e330d1127caaac5d47146fcb85ebb730d9b106afd2f11e73a34792ca85fde440"
+      ],
+      "parents": [
+        "n0012"
+      ],
+      "step": 13
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction1.coefficient_multiply.backward_b",
+      "node_id": "n0014",
+      "operator": {
+        "coefficient_sha256": "e31bedb0d9a84d336f4601611ba5c1f0c14a22ede9bbb52afb09092dc79d6b67",
+        "direction": 1,
+        "kind": "coefficient_multiply_by_unity",
+        "operator_sha256": "b20250fb7fd4083750bb00b6887d8331393da0e7d91aad0c715bd6e0b2e92d20",
+        "source_coefficients_sha256": "9ea77139a1584321c11c9b7ed81b372a4da7d0cdd71d467ff0c43730d9fd1c18"
+      },
+      "operator_sha256": "3e827a257877ae7cbe636873868e91af1998c1c7b45bbfcb6330278561c926f0",
+      "output_sha256": "e330d1127caaac5d47146fcb85ebb730d9b106afd2f11e73a34792ca85fde440",
+      "parent_output_sha256": [
+        "e330d1127caaac5d47146fcb85ebb730d9b106afd2f11e73a34792ca85fde440"
+      ],
+      "parents": [
+        "n0013"
+      ],
+      "step": 14
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "188471/21267647932558653966460912964485513216",
+      "local_residual_vector_sha256": "f94c14fd54f991c75a590799f3c9bd0eada874efa5d911ae7e4ba33663ae1386",
+      "name": "Y.direction1.accumulate.forward",
+      "node_id": "n0015",
+      "operator": {
+        "kind": "add",
+        "right_sign_exact": "1"
+      },
+      "operator_sha256": "f4e6b7160d5039f9ec69fe54ce49a32554593c40b9d3b1d8600724ecafbe30df",
+      "output_sha256": "487d5a530ab5effbefdc4b405c5a6ce907eef3a02af9c9f9ee0dcbbd35c7b16f",
+      "parent_output_sha256": [
+        "fbb8f86cd5ba9e550cbd45193c767bd0a7a5080713e4a6b49943674f8696ba73",
+        "2387dae6290d55a1576bf08d6d0be16f95db5e8e7cd6d1ea636b5b33f23b11ef"
+      ],
+      "parents": [
+        "n0008",
+        "n0011"
+      ],
+      "step": 15
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "243623/21267647932558653966460912964485513216",
+      "local_residual_vector_sha256": "c3b0fc23bcc52cb80d8d1a0468b97945c8064b0a16a819b5579c938fe49b5d1d",
+      "name": "Y.direction1.accumulate.backward",
+      "node_id": "n0016",
+      "operator": {
+        "kind": "add",
+        "right_sign_exact": "1"
+      },
+      "operator_sha256": "f4e6b7160d5039f9ec69fe54ce49a32554593c40b9d3b1d8600724ecafbe30df",
+      "output_sha256": "f98dd25f2698a0335d87e961ed7df3c16873f50a40d8e713043071368967bb7d",
+      "parent_output_sha256": [
+        "487d5a530ab5effbefdc4b405c5a6ce907eef3a02af9c9f9ee0dcbbd35c7b16f",
+        "e330d1127caaac5d47146fcb85ebb730d9b106afd2f11e73a34792ca85fde440"
+      ],
+      "parents": [
+        "n0015",
+        "n0014"
+      ],
+      "step": 16
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction2.field_shift.forward",
+      "node_id": "n0017",
+      "operator": {
+        "direction": 2,
+        "displacement": 1,
+        "kind": "periodic_field_shift",
+        "layout_zyx": [
+          4,
+          4,
+          4
+        ],
+        "operator_sha256": "f57fee51830619152f0764abc906d704ebc765d3c7ee62626b77851a6ac66431"
+      },
+      "operator_sha256": "a24f088ea967b76e14bf55e802dbae380e757d8d78a86c63cf6abcb9f698414a",
+      "output_sha256": "551c63d4b346c64e19033c01a3b4a2e6e5ae6fdee661779f278e989e0ec8f721",
+      "parent_output_sha256": [
+        "6a3487cfe49596e87fc5a803e38b9d570dce684310d9c84599bebc02cb8b4dc6"
+      ],
+      "parents": [
+        "n0000"
+      ],
+      "step": 17
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction2.link_matmul.forward",
+      "node_id": "n0018",
+      "operator": {
+        "direction": 2,
+        "kind": "identity_link_matmul",
+        "links_sha256": "c5b28885b92f3444a86115314fa0d185520502dabbe8e616f972c3f18b6f64e9",
+        "links_slice_sha256": "61c1abcb62dfe0b9f26cd747e64b74d7362093fc59d353a134ffe2ee8838b061",
+        "operator_sha256": "b20250fb7fd4083750bb00b6887d8331393da0e7d91aad0c715bd6e0b2e92d20"
+      },
+      "operator_sha256": "e54a8ee39993767757c2df2f64a172a9dbd7bf0f64a391f26a4761af2998b4a1",
+      "output_sha256": "551c63d4b346c64e19033c01a3b4a2e6e5ae6fdee661779f278e989e0ec8f721",
+      "parent_output_sha256": [
+        "551c63d4b346c64e19033c01a3b4a2e6e5ae6fdee661779f278e989e0ec8f721"
+      ],
+      "parents": [
+        "n0017"
+      ],
+      "step": 18
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction2.coefficient_multiply.forward_a",
+      "node_id": "n0019",
+      "operator": {
+        "coefficient_sha256": "e31bedb0d9a84d336f4601611ba5c1f0c14a22ede9bbb52afb09092dc79d6b67",
+        "direction": 2,
+        "kind": "coefficient_multiply_by_unity",
+        "operator_sha256": "b20250fb7fd4083750bb00b6887d8331393da0e7d91aad0c715bd6e0b2e92d20"
+      },
+      "operator_sha256": "2000bb1b3a908d44e4c6361c371d2196651eb577e0a55bdde49c681f831dea56",
+      "output_sha256": "551c63d4b346c64e19033c01a3b4a2e6e5ae6fdee661779f278e989e0ec8f721",
+      "parent_output_sha256": [
+        "551c63d4b346c64e19033c01a3b4a2e6e5ae6fdee661779f278e989e0ec8f721"
+      ],
+      "parents": [
+        "n0018"
+      ],
+      "step": 19
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction2.field_shift.backward",
+      "node_id": "n0020",
+      "operator": {
+        "direction": 2,
+        "displacement": -1,
+        "kind": "periodic_field_shift",
+        "layout_zyx": [
+          4,
+          4,
+          4
+        ],
+        "operator_sha256": "dce90e873ea5b78ce6e2f5724c6391167e7121d0581a3e96a5104d6108dcd000"
+      },
+      "operator_sha256": "a62b2451f96774277b33435fbe911706a29ec918b9bcf443d290fece76bcb780",
+      "output_sha256": "4270f6825b37421e48cba6dbaa593903609300d56344494d21f40b41527357f4",
+      "parent_output_sha256": [
+        "6a3487cfe49596e87fc5a803e38b9d570dce684310d9c84599bebc02cb8b4dc6"
+      ],
+      "parents": [
+        "n0000"
+      ],
+      "step": 20
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction2.link_matmul.backward_dagger_shift",
+      "node_id": "n0021",
+      "operator": {
+        "backward_links_sha256": "89c9c5011d27ef4c5addf49b193917b7d632f31d7f9d3a9150f4322151ea6241",
+        "direction": 2,
+        "kind": "identity_link_dagger_shift_matmul",
+        "links_sha256": "c5b28885b92f3444a86115314fa0d185520502dabbe8e616f972c3f18b6f64e9",
+        "operator_sha256": "b20250fb7fd4083750bb00b6887d8331393da0e7d91aad0c715bd6e0b2e92d20"
+      },
+      "operator_sha256": "79cad763e1d906e6685bc390d422af0b414a375029d8540d7740193fb5db289e",
+      "output_sha256": "4270f6825b37421e48cba6dbaa593903609300d56344494d21f40b41527357f4",
+      "parent_output_sha256": [
+        "4270f6825b37421e48cba6dbaa593903609300d56344494d21f40b41527357f4"
+      ],
+      "parents": [
+        "n0020"
+      ],
+      "step": 21
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "0/1",
+      "local_residual_vector_sha256": "1edaad582d12b31b05a4ab60481064fd5f8d59578d61e894ce3400dbbe4cf38d",
+      "name": "Y.direction2.coefficient_multiply.backward_b",
+      "node_id": "n0022",
+      "operator": {
+        "coefficient_sha256": "e31bedb0d9a84d336f4601611ba5c1f0c14a22ede9bbb52afb09092dc79d6b67",
+        "direction": 2,
+        "kind": "coefficient_multiply_by_unity",
+        "operator_sha256": "b20250fb7fd4083750bb00b6887d8331393da0e7d91aad0c715bd6e0b2e92d20",
+        "source_coefficients_sha256": "9ea77139a1584321c11c9b7ed81b372a4da7d0cdd71d467ff0c43730d9fd1c18"
+      },
+      "operator_sha256": "f7ec7e6eb8c41c31c8ce53c024d68b6531e94b16e36eef0e65452e460f617b94",
+      "output_sha256": "4270f6825b37421e48cba6dbaa593903609300d56344494d21f40b41527357f4",
+      "parent_output_sha256": [
+        "4270f6825b37421e48cba6dbaa593903609300d56344494d21f40b41527357f4"
+      ],
+      "parents": [
+        "n0021"
+      ],
+      "step": 22
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "276263/21267647932558653966460912964485513216",
+      "local_residual_vector_sha256": "47ab831658097eb4a8a97f94540fe4aa9d5eee4d3c46405c2b5cc8c5b2374280",
+      "name": "Y.direction2.accumulate.forward",
+      "node_id": "n0023",
+      "operator": {
+        "kind": "add",
+        "right_sign_exact": "1"
+      },
+      "operator_sha256": "f4e6b7160d5039f9ec69fe54ce49a32554593c40b9d3b1d8600724ecafbe30df",
+      "output_sha256": "23893df9b7781a2c82adb2288bdc2f7406f0ff66c5769a487131c967e0f2afac",
+      "parent_output_sha256": [
+        "f98dd25f2698a0335d87e961ed7df3c16873f50a40d8e713043071368967bb7d",
+        "551c63d4b346c64e19033c01a3b4a2e6e5ae6fdee661779f278e989e0ec8f721"
+      ],
+      "parents": [
+        "n0016",
+        "n0019"
+      ],
+      "step": 23
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "304039/21267647932558653966460912964485513216",
+      "local_residual_vector_sha256": "69082af27944c424ab68336c48030ee309e6b4d577e21b89295458ccf56e3564",
+      "name": "Y.direction2.accumulate.backward",
+      "node_id": "n0024",
+      "operator": {
+        "kind": "add",
+        "right_sign_exact": "1"
+      },
+      "operator_sha256": "f4e6b7160d5039f9ec69fe54ce49a32554593c40b9d3b1d8600724ecafbe30df",
+      "output_sha256": "9a211d47af1123e58bd1c4fe986d4840061d72f3ab71af1dda25274d0c3ec2ca",
+      "parent_output_sha256": [
+        "23893df9b7781a2c82adb2288bdc2f7406f0ff66c5769a487131c967e0f2afac",
+        "4270f6825b37421e48cba6dbaa593903609300d56344494d21f40b41527357f4"
+      ],
+      "parents": [
+        "n0023",
+        "n0022"
+      ],
+      "step": 24
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "1237129/21267647932558653966460912964485513216",
+      "local_residual_vector_sha256": "2df6bded4b84d86887625df781a7005d5e87102827ee8bd32a468b9f05d54d7f",
+      "name": "Y.multiply_5I",
+      "node_id": "n0025",
+      "operator": {
+        "factor_exact": "5/1",
+        "kind": "scale",
+        "runtime_factor_hex": "0x1.4000000000000p+2"
+      },
+      "operator_sha256": "80451ccd07a09ec6a333a5229d0680daf2a71ac0a4a66fe3716f3a2d6e13da34",
+      "output_sha256": "6c155c10e0ed25bd01eaf42a8e0f7f023ecb5eb565f9159588dbae823f0ae1cf",
+      "parent_output_sha256": [
+        "6a3487cfe49596e87fc5a803e38b9d570dce684310d9c84599bebc02cb8b4dc6"
+      ],
+      "parents": [
+        "n0000"
+      ],
+      "step": 25
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "247059/2658455991569831745807614120560689152",
+      "local_residual_vector_sha256": "f44e6cd1b2bb8a225621c62a882cde9e404cbe3040affff212d1ca096ff43f9d",
+      "name": "Y.add_5I",
+      "node_id": "n0026",
+      "operator": {
+        "kind": "add",
+        "right_sign_exact": "1"
+      },
+      "operator_sha256": "f4e6b7160d5039f9ec69fe54ce49a32554593c40b9d3b1d8600724ecafbe30df",
+      "output_sha256": "bec7c5b98797ae18834e6551e713bfe95d7cab2ffb9e83a808026e903cedf855",
+      "parent_output_sha256": [
+        "9a211d47af1123e58bd1c4fe986d4840061d72f3ab71af1dda25274d0c3ec2ca",
+        "6c155c10e0ed25bd01eaf42a8e0f7f023ecb5eb565f9159588dbae823f0ae1cf"
+      ],
+      "parents": [
+        "n0024",
+        "n0025"
+      ],
+      "step": 26
+    },
+    {
+      "input_sha256": null,
+      "local_residual_norm_squared_exact": "56016581/49000660836615138738725943470174622449664",
+      "local_residual_vector_sha256": "9a861227de9e25bbd1d56bc6d0728458fd1933617ae98cfbb466d5d6f50950ff",
+      "name": "Y.divide_12",
+      "node_id": "n0027",
+      "operator": {
+        "divisor": 12,
+        "kind": "binary64_division",
+        "runtime_divisor_hex": "0x1.8000000000000p+3"
+      },
+      "operator_sha256": "c297e90da932387bf75cbc92b1d99dfcc95ba01f115a4c4b3d8746365375328f",
+      "output_sha256": "adbf268a5d3609db237c3296b6c0f55c99ad9185270a89dc3f690c640fc13090",
+      "parent_output_sha256": [
+        "bec7c5b98797ae18834e6551e713bfe95d7cab2ffb9e83a808026e903cedf855"
+      ],
+      "parents": [
+        "n0026"
+      ],
+      "step": 27
+    }
+  ]
+}

@@ -90,6 +90,47 @@ def _solve_fraction_square(matrix: Sequence[Sequence[Fraction]],
     return tuple(augmented[row][-1] for row in range(size))
 
 
+def _solve_fraction_linear_system(matrix: Sequence[Sequence[Fraction]],
+                                  rhs: Sequence[Fraction]
+                                  ) -> tuple[Fraction, ...] | None:
+    """Return one exact solution to a possibly singular square system."""
+    size = len(rhs)
+    augmented = [list(matrix[row]) + [rhs[row]] for row in range(size)]
+    pivot_columns: list[int] = []
+    pivot_row = 0
+    for column in range(size):
+        selected = next((row for row in range(pivot_row, size)
+                         if augmented[row][column] != 0), None)
+        if selected is None:
+            continue
+        augmented[pivot_row], augmented[selected] = (
+            augmented[selected], augmented[pivot_row]
+        )
+        divisor = augmented[pivot_row][column]
+        augmented[pivot_row] = [value / divisor for value in augmented[pivot_row]]
+        for row in range(size):
+            if row == pivot_row:
+                continue
+            factor = augmented[row][column]
+            if factor:
+                augmented[row] = [
+                    left - factor * right
+                    for left, right in zip(augmented[row], augmented[pivot_row])
+                ]
+        pivot_columns.append(column)
+        pivot_row += 1
+        if pivot_row == size:
+            break
+    for row in range(pivot_row, size):
+        if all(augmented[row][column] == 0 for column in range(size)) \
+                and augmented[row][-1] != 0:
+            return None
+    solution = [Fraction(0) for _ in range(size)]
+    for row, column in enumerate(pivot_columns):
+        solution[column] = augmented[row][-1]
+    return tuple(solution)
+
+
 def exact_joint_creutz_stencil_extrema(
     delta_intervals: Sequence[Sequence[Any]],
     *,
@@ -398,12 +439,242 @@ def exact_ellipsoid_creutz_stencil_extrema(
             "establish their simultaneous coverage."
         ),
     }
+
+
+def exact_ellipsoid_polytope_creutz_stencil_extrema(
+    center: Sequence[Any],
+    shape_matrix: Sequence[Sequence[Any]],
+    delta_intervals: Sequence[Sequence[Any]],
+    *,
+    constraints: Sequence[Mapping[str, Any]] = (),
+    support_directions: Sequence[Sequence[Any]] = (),
+    feasibility_witness: Sequence[Any] | None = None,
+) -> dict[str, Any]:
+    """Enclose an ellipsoid-box-slab intersection with rational support cuts.
+
+    For each rational direction ``v``, the two cuts use a certified outward
+    bracket on ``sqrt(v.T @ Q @ v)``. Their intersection with the supplied
+    box and affine slabs is therefore a rational polytope containing the true
+    ellipsoid intersection. Exact vertex enumeration bounds the signed Creutz
+    stencil over that outer polytope. A supplied rational witness is checked
+    exactly against the box, slabs, and ellipsoid; without one, non-emptiness
+    remains unverified. This is a conditional geometry tool, not a coverage or
+    source-validity certificate.
+    """
+    base = exact_ellipsoid_creutz_stencil_extrema(center, shape_matrix)
+    if isinstance(delta_intervals, (str, bytes)) or len(delta_intervals) != 4:
+        raise ValueError("delta_intervals must contain four closed intervals")
+    box: list[tuple[Fraction, Fraction]] = []
+    for index, pair in enumerate(delta_intervals):
+        if isinstance(pair, (str, bytes)) or len(pair) != 2:
+            raise ValueError(f"delta_intervals[{index}] must contain lower and upper")
+        lower = _exact_fraction(pair[0], name=f"delta_intervals[{index}].lower")
+        upper = _exact_fraction(pair[1], name=f"delta_intervals[{index}].upper")
+        if lower > upper:
+            raise ValueError(f"delta_intervals[{index}] lower exceeds upper")
+        box.append((lower, upper))
+
+    mu = tuple(_exact_fraction(value, name=f"center[{index}]")
+               for index, value in enumerate(center))
+    shape = tuple(tuple(_exact_fraction(value,
+                                        name=f"shape_matrix[{row}][{column}]")
+                        for column, value in enumerate(row_values))
+                  for row, row_values in enumerate(shape_matrix))
+    if isinstance(constraints, (str, bytes)) or len(constraints) > 8:
+        raise ValueError("constraints must contain at most eight two-sided slabs")
+    normalized_constraints: list[tuple[tuple[Fraction, ...], Fraction, Fraction]] = []
+    for index, constraint in enumerate(constraints):
+        if not isinstance(constraint, Mapping) or set(constraint) != {
+                "coefficients", "lower", "upper"}:
+            raise ValueError(
+                f"constraints[{index}] must contain coefficients, lower, upper"
+            )
+        raw = constraint["coefficients"]
+        if isinstance(raw, (str, bytes)) or len(raw) != 4:
+            raise ValueError(f"constraints[{index}].coefficients must contain four entries")
+        coefficients = tuple(
+            _exact_fraction(value, name=f"constraints[{index}].coefficients[{column}]")
+            for column, value in enumerate(raw)
+        )
+        lower = _exact_fraction(constraint["lower"], name=f"constraints[{index}].lower")
+        upper = _exact_fraction(constraint["upper"], name=f"constraints[{index}].upper")
+        if lower > upper:
+            raise ValueError(f"constraints[{index}] lower exceeds upper")
+        normalized_constraints.append((coefficients, lower, upper))
+
+    objective = (Fraction(1), Fraction(-1), Fraction(-1), Fraction(1))
+    raw_directions = support_directions or (objective,)
+    if isinstance(raw_directions, (str, bytes)) or len(raw_directions) == 0:
+        raise ValueError("support_directions must contain at least one direction")
+    directions: list[tuple[Fraction, ...]] = []
+    for index, raw in enumerate(raw_directions):
+        if isinstance(raw, (str, bytes)) or len(raw) != 4:
+            raise ValueError(f"support_directions[{index}] must contain four entries")
+        direction = tuple(
+            _exact_fraction(value, name=f"support_directions[{index}][{column}]")
+            for column, value in enumerate(raw)
+        )
+        if not any(direction):
+            raise ValueError(f"support_directions[{index}] must be nonzero")
+        directions.append(direction)
+
+    # Keep exact active-set enumeration bounded and deterministic. In four
+    # dimensions, 40 halfspaces require at most C(40,4)=91,390 bases.
+    halfspace_count = 8 + 2 * len(normalized_constraints) + 2 * len(directions)
+    if halfspace_count > 40:
+        raise ValueError("box, slab, and support cuts may contain at most 40 halfspaces")
+
+    halfspaces: list[tuple[tuple[Fraction, ...], Fraction]] = []
+    for index, (lower, upper) in enumerate(box):
+        unit = tuple(Fraction(int(column == index)) for column in range(4))
+        halfspaces.append((unit, upper))
+        halfspaces.append((tuple(-value for value in unit), -lower))
+    for coefficients, lower, upper in normalized_constraints:
+        halfspaces.append((coefficients, upper))
+        halfspaces.append((tuple(-value for value in coefficients), -lower))
+
+    support_brackets: list[dict[str, Any]] = []
+    for index, direction in enumerate(directions):
+        radius_squared = sum(
+            (direction[row] * shape[row][column] * direction[column]
+             for row in range(4) for column in range(4)),
+            Fraction(0),
+        )
+        if radius_squared < 0:
+            raise ArithmeticError("PSD shape produced a negative support radius squared")
+        _, radius_upper, _ = _sqrt_fraction_bracket(radius_squared)
+        projection = sum((direction[row] * mu[row] for row in range(4)), Fraction(0))
+        upper = projection + radius_upper
+        lower = projection - radius_upper
+        halfspaces.append((direction, upper))
+        halfspaces.append((tuple(-value for value in direction), -lower))
+        support_brackets.append({
+            "direction_exact": [_fraction_text(value) for value in direction],
+            "center_projection_exact": _fraction_text(projection),
+            "radius_squared_exact": _fraction_text(radius_squared),
+            "radius_upper_exact": _fraction_text(radius_upper),
+            "support_interval_exact": [_fraction_text(lower), _fraction_text(upper)],
+        })
+
+    vertices: set[tuple[Fraction, ...]] = set()
+    for active_rows in combinations(range(len(halfspaces)), 4):
+        point = _solve_fraction_square(
+            [halfspaces[row][0] for row in active_rows],
+            [halfspaces[row][1] for row in active_rows],
+        )
+        if point is not None and all(
+                sum(coefficient * coordinate
+                    for coefficient, coordinate in zip(row, point)) <= bound
+                for row, bound in halfspaces):
+            vertices.add(point)
+
+    common_witness = None
+    if feasibility_witness is not None:
+        if isinstance(feasibility_witness, (str, bytes)) or len(feasibility_witness) != 4:
+            raise ValueError("feasibility_witness must contain four coordinates")
+        witness = tuple(
+            _exact_fraction(value, name=f"feasibility_witness[{index}]")
+            for index, value in enumerate(feasibility_witness)
+        )
+        if any(not lower <= value <= upper
+               for value, (lower, upper) in zip(witness, box)):
+            raise ValueError("feasibility_witness lies outside delta_intervals")
+        if any(not lower <= sum(a * x for a, x in zip(coefficients, witness)) <= upper
+               for coefficients, lower, upper in normalized_constraints):
+            raise ValueError("feasibility_witness violates an affine slab")
+        displacement = tuple(value - mu[index] for index, value in enumerate(witness))
+        solution = _solve_fraction_linear_system(shape, displacement)
+        if solution is None:
+            raise ValueError("feasibility_witness is outside the ellipsoid range")
+        mahalanobis_squared = sum(
+            (displacement[index] * solution[index] for index in range(4)),
+            Fraction(0),
+        )
+        if mahalanobis_squared > 1:
+            raise ValueError("feasibility_witness lies outside the ellipsoid")
+        common_witness = {
+            "coordinates_exact": [_fraction_text(value) for value in witness],
+            "ellipsoid_quadratic_form_exact": _fraction_text(mahalanobis_squared),
+            "status": "EXACT_COMMON_FEASIBILITY_WITNESS",
+        }
+
+    base_result: dict[str, Any] = {
+        "schema": "wilson-exact-ellipsoid-polytope-creutz-stencil-v1",
+        "shape_matrix_semantics": base["shape_matrix_semantics"],
+        "center_exact": base["center_exact"],
+        "shape_matrix_exact": base["shape_matrix_exact"],
+        "delta_intervals_exact": [
+            [_fraction_text(lower), _fraction_text(upper)] for lower, upper in box
+        ],
+        "constraints_exact": [
+            {"coefficients": [_fraction_text(value) for value in row],
+             "lower": _fraction_text(lower), "upper": _fraction_text(upper)}
+            for row, lower, upper in normalized_constraints
+        ],
+        "support_cuts": support_brackets,
+        "halfspace_count": len(halfspaces),
+        "basis_combinations_examined": math.comb(len(halfspaces), 4),
+        "common_feasibility_witness": common_witness,
+        "feasibility_status": (
+            "WITNESS_VERIFIED" if common_witness is not None else "NOT_CHECKED"
+        ),
+        "coverage_status": "NOT_ASSESSED",
+        "physical_score": None,
+    }
+    if not vertices:
+        return {
+            **base_result,
+            "status": "ABSTAIN_EMPTY_OUTER_POLYTOPE",
+            "exact_interval": None,
+            "exact_interval_text": None,
+            "outward_float_interval": None,
+            "feasible_vertex_count": 0,
+            "interpretation": (
+                "Even the rational outer polytope is empty, so the supplied box, "
+                "slabs, and ellipsoid cannot share a point under these inputs. "
+                "This is an input-consistency diagnostic, not a physical failure."
+            ),
+        }
+    values = {
+        point: sum((objective[index] * point[index] for index in range(4)), Fraction(0))
+        for point in vertices
+    }
+    minimum_point = min(vertices, key=values.__getitem__)
+    maximum_point = max(vertices, key=values.__getitem__)
+    minimum, maximum = values[minimum_point], values[maximum_point]
+    try:
+        outward = [
+            _fraction_outward_float(minimum, lower=True),
+            _fraction_outward_float(maximum, lower=False),
+        ]
+        float_status = "OUTWARD_BINARY64_AVAILABLE"
+    except ArithmeticError:
+        outward = None
+        float_status = "EXACT_RATIONAL_ONLY_OUTSIDE_FINITE_BINARY64"
+    return {
+        **base_result,
+        "status": "CONDITIONAL_OUTER_BOUND",
+        "exact_interval": [_fraction_json(minimum), _fraction_json(maximum)],
+        "exact_interval_text": [_fraction_text(minimum), _fraction_text(maximum)],
+        "outward_float_interval": outward,
+        "float_output_status": float_status,
+        "minimum_outer_witness_exact": [_fraction_text(value) for value in minimum_point],
+        "maximum_outer_witness_exact": [_fraction_text(value) for value in maximum_point],
+        "feasible_vertex_count": len(vertices),
+        "interpretation": (
+            "The signed objective interval is exact over a rational support-cut "
+            "outer polytope, hence encloses the ellipsoid-box-slab intersection. "
+            "A common witness proves non-emptiness only for these supplied sets; "
+            "source identity, simultaneous coverage, and physical validity remain external."
+        ),
+    }
 def creutz_ground_state_log_residual_bound(
     relative_error_bounds: Sequence[float],
     *,
     reference_force_lower: float | None = None,
     joint_delta_constraints: Sequence[Mapping[str, Any]] | None = None,
     joint_delta_ellipsoid: Mapping[str, Any] | None = None,
+    joint_delta_ellipsoid_intersection: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Bound four-cell Creutz bias given |W/W_ground - 1| <= epsilon.
 
@@ -412,6 +683,10 @@ def creutz_ground_state_log_residual_bound(
     If only ``reference_force_lower`` is known, the signed relative interval
     covers every positive reference force at or above that lower bound; the
     ``*_at_reference_lower`` field shows the narrower normalization at L itself.
+    ``joint_delta_ellipsoid_intersection`` adds a rational outer-polytope
+    tightening to the optional ellipsoid. A supplied feasibility witness is
+    accepted only when it lies inside an inward sub-box certified within the
+    computed log-residual intervals as well as the requested box/slabs/ellipsoid.
     """
     if isinstance(relative_error_bounds, (str, bytes)) or len(relative_error_bounds) != 4:
         raise ValueError("relative_error_bounds must contain the four signed-log cells")
@@ -521,6 +796,11 @@ def creutz_ground_state_log_residual_bound(
                 }
     ellipsoid_extrema = None
     ellipsoid_relative = None
+    ellipsoid_polytope = None
+    if joint_delta_ellipsoid_intersection is not None and joint_delta_ellipsoid is None:
+        raise ValueError(
+            "joint_delta_ellipsoid_intersection requires joint_delta_ellipsoid"
+        )
     if joint_delta_ellipsoid is not None:
         if (not isinstance(joint_delta_ellipsoid, Mapping)
                 or set(joint_delta_ellipsoid) != {"center", "shape_matrix"}):
@@ -532,11 +812,72 @@ def creutz_ground_state_log_residual_bound(
                 Fraction(item["numerator"], item["denominator"])
                 for item in joint_extrema["exact_interval"]
             ])
+        if joint_delta_ellipsoid_intersection is not None:
+            if not isinstance(joint_delta_ellipsoid_intersection, Mapping):
+                raise ValueError("joint_delta_ellipsoid_intersection must be a mapping")
+            allowed = {
+                "delta_intervals", "constraints", "support_directions",
+                "feasibility_witness",
+            }
+            if not set(joint_delta_ellipsoid_intersection).issubset(allowed):
+                raise ValueError(
+                    "joint_delta_ellipsoid_intersection has unsupported fields"
+                )
+            intersection_constraints = list(joint_delta_constraints or ())
+            intersection_constraints.extend(
+                joint_delta_ellipsoid_intersection.get("constraints", ())
+            )
+            if len(intersection_constraints) > 8:
+                raise ValueError("combined joint delta constraints exceed eight slabs")
+            feasibility_witness = joint_delta_ellipsoid_intersection.get(
+                "feasibility_witness",
+            )
+            if feasibility_witness is not None:
+                if (isinstance(feasibility_witness, (str, bytes))
+                        or len(feasibility_witness) != 4):
+                    raise ValueError("feasibility_witness must contain four coordinates")
+                exact_witness = tuple(
+                    _exact_fraction(value, name=f"feasibility_witness[{index}]")
+                    for index, value in enumerate(feasibility_witness)
+                )
+                if any(
+                        value < Fraction.from_float(inner[0])
+                        or value > Fraction.from_float(inner[1])
+                        for value, inner in zip(exact_witness, delta_inner_intervals)
+                ):
+                    raise ValueError(
+                        "feasibility_witness is outside the certified inward log box"
+                    )
+            ellipsoid_polytope = exact_ellipsoid_polytope_creutz_stencil_extrema(
+                joint_delta_ellipsoid["center"],
+                joint_delta_ellipsoid["shape_matrix"],
+                joint_delta_ellipsoid_intersection.get(
+                    "delta_intervals", per_corner_intervals,
+                ),
+                constraints=intersection_constraints,
+                support_directions=joint_delta_ellipsoid_intersection.get(
+                    "support_directions", (),
+                ),
+                feasibility_witness=joint_delta_ellipsoid_intersection.get(
+                    "feasibility_witness",
+                ),
+            )
+            if ellipsoid_polytope["status"] == "CONDITIONAL_OUTER_BOUND":
+                intersection_intervals.append(ellipsoid_polytope["exact_interval_text"])
         ellipsoid_extrema = exact_ellipsoid_creutz_stencil_extrema(
             joint_delta_ellipsoid["center"],
             joint_delta_ellipsoid["shape_matrix"],
             intersect_intervals=intersection_intervals,
         )
+        if ellipsoid_polytope is not None:
+            ellipsoid_extrema["delta_polytope_outer"] = ellipsoid_polytope
+            if ellipsoid_polytope["status"] == "ABSTAIN_EMPTY_OUTER_POLYTOPE":
+                ellipsoid_extrema["status"] = "ABSTAIN_EMPTY_JOINT_DELTA_ELLIPSOID_OUTER"
+                ellipsoid_extrema["intersected_outer_interval_exact"] = None
+                ellipsoid_extrema["intersected_outer_interval_float"] = None
+            elif ellipsoid_polytope["common_feasibility_witness"] is not None:
+                ellipsoid_extrema["intersection_feasibility_checked"] = True
+                ellipsoid_extrema["feasibility_witness_status"] = "WITNESS_VERIFIED"
     if reference_force_lower is None:
         reference = None
         relative = None
@@ -680,4 +1021,5 @@ def creutz_ground_state_log_residual_bound(
         "joint_signed_relative_force_bias": joint_relative,
         "ellipsoid_signed_stencil_extrema": ellipsoid_extrema,
         "ellipsoid_signed_relative_force_bias": ellipsoid_relative,
+        "ellipsoid_delta_polytope_outer": ellipsoid_polytope,
     }

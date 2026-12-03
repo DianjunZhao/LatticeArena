@@ -1,0 +1,11 @@
+# Joint ellipsoid and polytope support for the finite-T Creutz stencil
+
+This is a deterministic CPU-only synthetic geometry diagnostic. It reads no Wilson loops, production source package, or sealed data. Its output is conditional math evidence only; it does not establish source identity, joint coverage, or a physical force. C remains the finite-T Creutz lane; F remains the separate ground-state static-force lane. Both stay `NOT_READY/UNCERTIFIED`, with `physical_score=null`.
+
+The ellipsoid is `δ=μ+Q^(1/2)z`, `||z||₂≤1`, where `Q` is a shape matrix. The synthetic case uses `Q=I/10000`, the slab `δ₁+δ₂+δ₃+δ₄=3/200`, and a broad box `[-3/100,3/100]^4`. The objective is `c·δ`, `c=(+1,-1,-1,+1)`. Independent ellipsoid support gives `[-0.020000,0.020000]`; exact rational support cuts for `a`, `c`, `a+c`, and `a-c`, combined with the slab, give the outward outer interval shown in the figure. The supplied point `(3/800,...,3/800)` is checked exactly and has ellipsoid quadratic form `9/16`, proving non-emptiness of this synthetic box/slab/ellipsoid intersection.
+
+For any rational direction `v`, the support cuts use an integer-square-root upper bracket for `sqrt(vᵀQv)`, so the resulting rational polytope contains the true ellipsoid intersection. Exact four-dimensional active-set enumeration then bounds the signed objective over that outer polytope. A witness proves feasibility only when it lies in the box, every slab, and the ellipsoid range with exact quadratic form at most one. If no witness is supplied, the solver reports feasibility as unchecked. An empty outer polytope proves inconsistency among the supplied conditional sets, not a physical failure.
+
+![Joint ellipsoid and polytope support intervals](ellipsoid_polytope_support.png)
+
+Text flow: `source-bound marginal box + same-source affine slabs + ellipsoid shape/coverage receipt -> exact rational outer support cuts -> active-set extrema and optional common witness -> only then conditional tightening`. In the bridge API, a witness must also fall inside a certified inward sub-box of the four log-residual intervals. A real producer must still provide immutable source and normalization identities, the meaning and coverage multiplier of `Q`, joint coverage or an alpha ledger, and the four-cell ordering.

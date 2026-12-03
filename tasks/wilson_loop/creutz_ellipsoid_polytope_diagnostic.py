@@ -1,0 +1,171 @@
+"""Synthetic CPU diagnostic for ellipsoid-box-slab Creutz intersections."""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+from fractions import Fraction
+from pathlib import Path
+from typing import Any
+
+import matplotlib
+
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+
+from tasks.wilson_loop.creutz_ground_state_bridge import (
+    exact_ellipsoid_creutz_stencil_extrema,
+    exact_ellipsoid_polytope_creutz_stencil_extrema,
+)
+
+
+ROOT = Path(__file__).resolve().parents[2]
+DEFAULT_OUT = ROOT / "tasks/wilson_loop/creutz_ellipsoid_polytope_20261204_v1"
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def run(output: Path = DEFAULT_OUT) -> dict[str, Any]:
+    output.mkdir(parents=True, exist_ok=False)
+    shape = [[Fraction(1, 10_000) if row == column else Fraction(0)
+              for column in range(4)] for row in range(4)]
+    center = [Fraction(0)] * 4
+    objective = [Fraction(1), Fraction(-1), Fraction(-1), Fraction(1)]
+    common_mode = [Fraction(1)] * 4
+    slab = {
+        "coefficients": common_mode,
+        "lower": Fraction(3, 200),
+        "upper": Fraction(3, 200),
+    }
+    box = [[Fraction(-3, 100), Fraction(3, 100)] for _ in range(4)]
+    support_directions = [
+        objective,
+        [common_mode[index] + objective[index] for index in range(4)],
+        [common_mode[index] - objective[index] for index in range(4)],
+    ]
+    witness = [Fraction(3, 800)] * 4
+
+    ellipsoid = exact_ellipsoid_creutz_stencil_extrema(center, shape)
+    polytope = exact_ellipsoid_polytope_creutz_stencil_extrema(
+        center, shape, box, constraints=[slab],
+        support_directions=support_directions, feasibility_witness=witness,
+    )
+    analytic_radius = math.sqrt(7.0) / 200.0
+    analytic_reference = [-analytic_radius, analytic_radius]
+
+    intervals = [
+        ("Ellipsoid objective support", ellipsoid["ellipsoid_outer_interval_float"],
+         "#2563eb"),
+        ("Rational support cuts + slab", polytope["outward_float_interval"],
+         "#059669"),
+        ("Exact geometric reference", analytic_reference, "#9333ea"),
+    ]
+    fig, ax = plt.subplots(figsize=(8.8, 4.8), constrained_layout=True)
+    for row, (label, interval, color) in enumerate(intervals):
+        ax.plot(interval, [row, row], color=color, linewidth=9,
+                solid_capstyle="round", alpha=0.88)
+        ax.plot(interval, [row, row], "|", color="white", markersize=13,
+                markeredgewidth=2)
+        ax.text(0.99, row + 0.12,
+                f"[{interval[0]:.6f}, {interval[1]:.6f}]",
+                transform=ax.get_yaxis_transform(), ha="right", va="bottom",
+                fontsize=9, color=color)
+    ax.axvline(0.0, color="#111827", linewidth=1, alpha=0.6)
+    ax.set_yticks(range(len(intervals)), [item[0] for item in intervals])
+    ax.set_xlabel("signed Creutz projection  c·δ, c=(+1,−1,−1,+1)")
+    ax.set_title("Joint geometry tightens the conditional projection")
+    ax.grid(axis="x", alpha=0.22)
+    ax.set_xlim(-0.023, 0.023)
+    ax.set_ylim(-0.45, 2.45)
+    figure = output / "ellipsoid_polytope_support.png"
+    fig.savefig(figure, dpi=170)
+    plt.close(fig)
+
+    summary: dict[str, Any] = {
+        "schema": "wilson-creutz-ellipsoid-polytope-diagnostic-v1",
+        "status": "CONDITIONAL_NOT_CERTIFIED",
+        "physical_score": None,
+        "uses_production_or_sealed_data": False,
+        "shape_matrix_semantics": "Q is the ellipsoid shape matrix, not a covariance",
+        "shape_matrix_exact": [[str(value) for value in row] for row in shape],
+        "delta_box_exact": [[str(lo), str(hi)] for lo, hi in box],
+        "affine_slab_exact": {
+            "coefficients": [str(value) for value in common_mode],
+            "lower": str(slab["lower"]), "upper": str(slab["upper"]),
+        },
+        "support_directions_exact": [[str(value) for value in row]
+                                      for row in support_directions],
+        "feasibility_witness_exact": [str(value) for value in witness],
+        "ellipsoid_result": ellipsoid,
+        "polytope_result": polytope,
+        "analytic_reference": {
+            "formula": "c·δ ∈ [-sqrt(7)/200, +sqrt(7)/200] for a·δ=3/200, ||δ||₂<=1/100",
+            "interval_float": analytic_reference,
+            "role": "closed-form geometry check; not the solver output",
+        },
+        "text_flow": (
+            "exact Q and box -> exact affine slab -> rational support cuts from "
+            "sqrt(v^T Q v) upper brackets -> exact Fraction active-set LP -> "
+            "optional exact ellipsoid/box/slab witness -> outward signed-stencil "
+            "interval -> source and coverage gates remain external"
+        ),
+        "source_sha256": {
+            "creutz_ground_state_bridge.py": _sha256(
+                ROOT / "tasks/wilson_loop/creutz_ground_state_bridge.py"),
+            "test_wilson_creutz_ground_state_bridge.py": _sha256(
+                ROOT / "tests/test_wilson_creutz_ground_state_bridge.py"),
+            "creutz_ellipsoid_polytope_diagnostic.py": _sha256(Path(__file__)),
+        },
+    }
+    (output / "summary.json").write_text(
+        json.dumps(summary, indent=2, sort_keys=True) + "\n", encoding="utf-8",
+    )
+    (output / "README.md").write_text(
+        "# Joint ellipsoid and polytope support for the finite-T Creutz stencil\n\n"
+        "This is a deterministic CPU-only synthetic geometry diagnostic. It reads "
+        "no Wilson loops, production source package, or sealed data. Its output is "
+        "conditional math evidence only; it does not establish source identity, "
+        "joint coverage, or a physical force. C remains the finite-T Creutz lane; "
+        "F remains the separate ground-state static-force lane. Both stay "
+        "`NOT_READY/UNCERTIFIED`, with `physical_score=null`.\n\n"
+        "The ellipsoid is `δ=μ+Q^(1/2)z`, `||z||₂≤1`, where `Q` is a shape "
+        "matrix. The synthetic case uses `Q=I/10000`, the slab "
+        "`δ₁+δ₂+δ₃+δ₄=3/200`, and a broad box `[-3/100,3/100]^4`. The "
+        "objective is `c·δ`, `c=(+1,-1,-1,+1)`. Independent ellipsoid support "
+        "gives `[-0.020000,0.020000]`; exact rational support cuts for `a`, "
+        "`c`, `a+c`, and `a-c`, combined with the slab, give the outward outer "
+        "interval shown in the figure. The supplied point `(3/800,...,3/800)` "
+        "is checked exactly and has ellipsoid quadratic form `9/16`, proving "
+        "non-emptiness of this synthetic box/slab/ellipsoid intersection.\n\n"
+        "For any rational direction `v`, the support cuts use an integer-square-root "
+        "upper bracket for `sqrt(vᵀQv)`, so the resulting rational polytope "
+        "contains the true ellipsoid intersection. Exact four-dimensional active-set "
+        "enumeration then bounds the signed objective over that outer polytope. "
+        "A witness proves feasibility only when it lies in the box, every slab, "
+        "and the ellipsoid range with exact quadratic form at most one. If no "
+        "witness is supplied, the solver reports feasibility as unchecked. An "
+        "empty outer polytope proves inconsistency among the supplied conditional "
+        "sets, not a physical failure.\n\n"
+        "![Joint ellipsoid and polytope support intervals](ellipsoid_polytope_support.png)\n\n"
+        "Text flow: `source-bound marginal box + same-source affine slabs + "
+        "ellipsoid shape/coverage receipt -> exact rational outer support cuts -> "
+        "active-set extrema and optional common witness -> only then conditional "
+        "tightening`. In the bridge API, a witness must also fall inside a "
+        "certified inward sub-box of the four log-residual intervals. A real producer must still provide immutable source and "
+        "normalization identities, the meaning and coverage multiplier of `Q`, "
+        "joint coverage or an alpha ledger, and the four-cell ordering.\n",
+        encoding="utf-8",
+    )
+    artifacts = [output / "README.md", output / "summary.json", figure]
+    (output / "artifact_hashes.json").write_text(
+        json.dumps({path.name: _sha256(path) for path in artifacts},
+                   indent=2, sort_keys=True) + "\n",
+        encoding="utf-8",
+    )
+    return summary
+
+
+if __name__ == "__main__":
+    print(json.dumps(run(), indent=2, sort_keys=True))

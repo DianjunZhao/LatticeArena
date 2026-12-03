@@ -12,9 +12,13 @@ import pytest
 from tasks.wilson_loop.creutz_ground_state_bridge import (
     creutz_ground_state_log_residual_bound,
     exact_ellipsoid_creutz_stencil_extrema,
+    exact_ellipsoid_polytope_creutz_stencil_extrema,
     exact_joint_creutz_stencil_extrema,
 )
 from tasks.wilson_loop.creutz_ellipsoid_support_diagnostic import run as run_ellipsoid_diagnostic
+from tasks.wilson_loop.creutz_ellipsoid_polytope_diagnostic import (
+    run as run_ellipsoid_polytope_diagnostic,
+)
 
 
 def _creutz(w: dict[tuple[int, int], float], r: int, t: int) -> float:
@@ -308,6 +312,93 @@ def test_ellipsoid_support_intersects_marginal_and_fails_closed() -> None:
         )
 
 
+def test_ellipsoid_polytope_support_cuts_tighten_and_verify_witness() -> None:
+    shape = [[Fraction(1, 10_000) if i == j else 0 for j in range(4)]
+             for i in range(4)]
+    common = [Fraction(1)] * 4
+    objective = [Fraction(1), Fraction(-1), Fraction(-1), Fraction(1)]
+    constraints = [{
+        "coefficients": common,
+        "lower": Fraction(3, 200),
+        "upper": Fraction(3, 200),
+    }]
+    directions = [
+        objective,
+        [common[i] + objective[i] for i in range(4)],
+        [common[i] - objective[i] for i in range(4)],
+    ]
+    box = [[Fraction(-3, 100), Fraction(3, 100)] for _ in range(4)]
+    witness = [Fraction(3, 800)] * 4
+    result = exact_ellipsoid_polytope_creutz_stencil_extrema(
+        [0] * 4, shape, box, constraints=constraints,
+        support_directions=directions, feasibility_witness=witness,
+    )
+    lower, upper = map(float, result["outward_float_interval"])
+    assert result["status"] == "CONDITIONAL_OUTER_BOUND"
+    assert result["feasibility_status"] == "WITNESS_VERIFIED"
+    assert result["common_feasibility_witness"][
+        "ellipsoid_quadratic_form_exact"] == "9/16"
+    assert result["halfspace_count"] == 16
+    assert result["basis_combinations_examined"] == 1820
+    assert lower < -0.01328 and upper > 0.01328
+    assert abs(lower) < 0.01329 and abs(upper) < 0.01329
+    assert result["physical_score"] is None
+
+    bridged = creutz_ground_state_log_residual_bound(
+        [0.03] * 4,
+        joint_delta_ellipsoid={"center": [0] * 4, "shape_matrix": shape},
+        joint_delta_ellipsoid_intersection={
+            "delta_intervals": box,
+            "constraints": constraints,
+            "support_directions": directions,
+            "feasibility_witness": witness,
+        },
+    )
+    ellipsoid = bridged["ellipsoid_signed_stencil_extrema"]
+    assert ellipsoid["status"] == "CONDITIONAL_NOT_CERTIFIED"
+    assert ellipsoid["intersection_feasibility_checked"] is True
+    assert ellipsoid["delta_polytope_outer"]["feasibility_status"] == "WITNESS_VERIFIED"
+    assert ellipsoid["intersected_outer_interval_float"][1] <= upper
+
+
+def test_ellipsoid_polytope_abstains_on_empty_outer_and_bad_witness() -> None:
+    shape = [[Fraction(1, 10_000) if i == j else 0 for j in range(4)]
+             for i in range(4)]
+    common = [Fraction(1)] * 4
+    impossible = exact_ellipsoid_polytope_creutz_stencil_extrema(
+        [0] * 4, shape, [[-1, 1] for _ in range(4)],
+        constraints=[{"coefficients": common, "lower": 1, "upper": 1}],
+        support_directions=[common],
+    )
+    assert impossible["status"] == "ABSTAIN_EMPTY_OUTER_POLYTOPE"
+    assert impossible["exact_interval"] is None
+
+    with pytest.raises(ValueError, match="outside the ellipsoid"):
+        exact_ellipsoid_polytope_creutz_stencil_extrema(
+            [0] * 4, shape, [[-1, 1] for _ in range(4)],
+            feasibility_witness=[1, 0, 0, 0],
+        )
+    rank_one = [[Fraction(1, 400) for _ in range(4)] for _ in range(4)]
+    with pytest.raises(ValueError, match="outside the ellipsoid range"):
+        exact_ellipsoid_polytope_creutz_stencil_extrema(
+            [0] * 4, rank_one, [[-1, 1] for _ in range(4)],
+            feasibility_witness=[1, 0, 0, 0],
+        )
+    with pytest.raises(ValueError, match="certified inward log box"):
+        creutz_ground_state_log_residual_bound(
+            [0.001] * 4,
+            joint_delta_ellipsoid={
+                "center": [0] * 4,
+                "shape_matrix": [[1 if i == j else 0 for j in range(4)]
+                                 for i in range(4)],
+            },
+            joint_delta_ellipsoid_intersection={
+                "delta_intervals": [[-1, 1] for _ in range(4)],
+                "feasibility_witness": [Fraction(1, 2), 0, 0, 0],
+            },
+        )
+
+
 def test_ellipsoid_diagnostic_writes_hashed_text_and_figure(tmp_path: Path) -> None:
     output = tmp_path / "ellipsoid"
     summary = run_ellipsoid_diagnostic(output)
@@ -316,6 +407,23 @@ def test_ellipsoid_diagnostic_writes_hashed_text_and_figure(tmp_path: Path) -> N
     assert saved["physical_score"] is None
     assert saved["incompatible_result"]["status"] == "ABSTAIN_DISJOINT_OBJECTIVE_OUTERS"
     assert (output / "ellipsoid_support.png").stat().st_size > 5_000
+    for name, digest in json.loads(
+        (output / "artifact_hashes.json").read_text(encoding="utf-8")
+    ).items():
+        assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
+
+
+def test_ellipsoid_polytope_diagnostic_writes_hashed_text_and_figure(
+    tmp_path: Path,
+) -> None:
+    output = tmp_path / "ellipsoid-polytope"
+    summary = run_ellipsoid_polytope_diagnostic(output)
+    saved = json.loads((output / "summary.json").read_text(encoding="utf-8"))
+    assert summary["status"] == saved["status"] == "CONDITIONAL_NOT_CERTIFIED"
+    assert saved["uses_production_or_sealed_data"] is False
+    assert saved["polytope_result"]["feasibility_status"] == "WITNESS_VERIFIED"
+    assert saved["polytope_result"]["outward_float_interval"][1] < 0.014
+    assert (output / "ellipsoid_polytope_support.png").stat().st_size > 5_000
     for name, digest in json.loads(
         (output / "artifact_hashes.json").read_text(encoding="utf-8")
     ).items():

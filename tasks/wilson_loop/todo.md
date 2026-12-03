@@ -2683,3 +2683,24 @@ min/max c·delta = c·center ± sqrt(c^T Q c),  c=(+1,-1,-1,+1)
 ![Marginal box 与 joint ellipsoid 的 signed Creutz 投影](creutz_ellipsoid_support_20261203_v1/ellipsoid_support.png)
 
 定向 bridge/ellipsoid/图文 hash 回归 **15 passed**；包含精确 PSD 与非对称拒绝、低秩精确消元、sqrt outward bracket、与 marginal 投影相交/冲突弃权及 artifact SHA 校验。报告 source/artifact hashes 与图均核验。上述只是给定理想椭球后的条件支持函数，不建立四个 loop residual 的来源、椭球覆盖率、与 marginal receipt 的 simultaneous validity、相关残差的独立性，也未读取 C/F 物理 loops。下一步 producer 必须提供同一四格/source/normalization 的椭球定义、shape/covariance 约定、置信半径、joint coverage 或显式 alpha 分配及不可变 hash；然后对照 source-bound marginal boxes 与 joint polytope，审计 delta-space feasibility。没有这些 receipts 时不使用椭球收紧物理结论。C 仍以有限-T Creutz 为 primary，F 仍以基态静态力单独建模；两 lane 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`、sealed inputs closed。
+
+
+### 2026-12-04 C-lane ellipsoid × delta-polytope 的可行性与外包络
+
+补上上一节留下的 delta-space 几何边界：[`creutz_ground_state_bridge.py`](creutz_ground_state_bridge.py) 新增 `exact_ellipsoid_polytope_creutz_stencil_extrema`，并由 `creutz_ground_state_log_residual_bound(..., joint_delta_ellipsoid_intersection=...)` 接入。给定 exact-rational 椭球 `δ=μ+Q^(1/2)z, ||z||₂≤1`、四个 signed-log delta box、最多 8 个 affine slabs 和有理 support directions，对每个方向 `v` 加入
+
+```text
+v·δ ∈ [v·μ − sqrt(vᵀQv), v·μ + sqrt(vᵀQv)]
+```
+
+其中半径用 `isqrt` 的 dyadic rational **上界**，所以每一对线性 cut 都向外包住椭球。随后在 box + slabs + cuts 形成的有界 4D rational polytope 上枚举全部四面 active sets，并以 `Fraction` 检验可行性、精确求 signed stencil `c=(+1,−1,−1,+1)` 的 min/max，再向外转 binary64。为限制枚举量，最多 40 个总 halfspaces（最坏 `C(40,4)=91,390` 个 basis）。
+
+可选 `feasibility_witness` 也会被精确检查：令 `x=δ−μ`，对可能奇异的 PSD `Q` 解 `Qy=x`；无解表示 `x` 不在椭球 range，若有解则 `x·y` 与 null-space 选择无关，且 `xᵀQ⁺x=x·y≤1` 才接受为椭球内点。该 witness 还必须落在 delta box 并满足每条 affine slab。无 witness 时 solver 只给外包络并保持 feasibility `NOT_CHECKED`；outer polytope 为空时返回 `ABSTAIN_EMPTY_OUTER_POLYTOPE`，表示提供的条件集合互相不相容，不代表物理假设被否定。桥接 reader 只有拿到 exact common witness 才把 `intersection_feasibility_checked` 设为 true；coverage/source validity 始终另行标为未评估。
+
+合成 fixture 固定 `Q=I/10000`、`delta∈[-3/100,3/100]^4`、`sum(delta)=3/200`。只有 ellipsoid objective support 的投影是 `[-0.020000,0.020000]`；用有理方向 `{c, a+c, a−c}`、`a=(1,1,1,1)` 的 outer-polytope 解为 `[-0.013284271247461902,0.013284271247461902]`。独立闭式几何值 `±sqrt(7)/200≈±0.0132287565553` 落在该外界内。精确 witness `delta=(3/800,…,3/800)` 同时满足盒、等式与椭球，二次型恰为 `9/16`。图把基础椭球投影、联合 support-cut 外界与解析交集并排；这只证明给定合成条件集合下的几何收紧。
+
+![椭球与 delta-box/affine-slab 联合约束下的 signed Creutz 外界](creutz_ellipsoid_polytope_20261204_v1/ellipsoid_polytope_support.png)
+
+图文报告、完整 exact endpoints、witness、basis 计数及 source/artifact hashes 在 [`creutz_ellipsoid_polytope_20261204_v1/`](creutz_ellipsoid_polytope_20261204_v1/README.md)。定向回归 `python -m pytest -q tests/test_wilson_creutz_ground_state_bridge.py --tb=short`：**18 passed in 0.69 s**；覆盖秩亏 witness、越界/非 inward-log-box witness 拒绝、空 outer 弃权、bridge 接线、artifact hashes 和图生成。新增模块与测试 `py_compile`、`git diff --check` 通过。这里仍没有 production loop、独立污染界、simultaneous coverage、物理 `Q`/radius receipt 或 F-lane 谱/热污染证据；`physical_score=null`，sealed inputs closed。
+
+**给下一 producer/reviewer 的具体工作：**在一个不可变 source snapshot 中同时绑定四个 loop 的 `(R,T)` 顺序与归一化、marginal log-residual box、affine slabs/椭球 `Q` 的 shape-vs-covariance 定义、所有置信半径和共同 coverage/alpha ledger；用同一 package 给出可验证 delta witness，或接受 solver 明确的 `NOT_CHECKED`。按 producer 的误差模型生成并记录 support directions，保留完整 planned/failed denominator；若 exact outer polytope 为空，先审计约定/source，不得映射为物理 fail。外界只有在 source identity 与 simultaneous coverage 成立后才可用于 C-lane 条件 tightening。C 的 primary 仍是有限-T Creutz；F 仍是独立基态静态力，必须另给谱/热污染界和误差预算。两 lane 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`、sealed inputs closed。
