@@ -1,0 +1,280 @@
+{
+  "all_scenarios_converged": true,
+  "classification": "SYNTHETIC_CONTINUOUS_RHO_BERNSTEIN_METHOD_DIAGNOSTIC",
+  "denominators": {
+    "physical_score_cases": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    },
+    "synthetic_scenarios": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 4,
+      "valid": 4
+    }
+  },
+  "dense_grid_is_not_proof": true,
+  "estimand": "fixed-theta upper-tail probability of a stationary two-state Markov count",
+  "fixed_parameters": {
+    "count_threshold_rule": "ceil(n/2)",
+    "rho_interval": [
+      0.0,
+      0.9
+    ],
+    "subdivision_budget": 256,
+    "subdivision_tolerance": "1/10000",
+    "tail": "upper",
+    "theta": 0.2
+  },
+  "method_boundary": [
+    "This replaces a dense rho grid for the fixed-theta count-tail supremum primitive.",
+    "It does not yet integrate the supremum into inversion of both theta confidence endpoints.",
+    "If the subdivision budget is exhausted, the valid outer bound remains available with ABSTAIN_SUBDIVISION_BUDGET.",
+    "Dense 201-point rho scans are descriptive cross-checks only, not continuum certificates."
+  ],
+  "physical_score": null,
+  "scenarios": [
+    {
+      "bound": {
+        "arithmetic": "exact Fraction coefficient recursion, exact de Casteljau subdivision, outward float endpoints",
+        "coefficient_count": 8,
+        "comparison": "not_requested",
+        "comparison_resolved": false,
+        "comparison_target": null,
+        "count_threshold": 4,
+        "exact_telemetry_complete": true,
+        "leaf_cells": [
+          {
+            "local_interval": [
+              "0/1",
+              "1/1"
+            ],
+            "rho_interval": [
+              "0/1",
+              "9/10"
+            ],
+            "supremum_upper_bound_exact": "64557/78125"
+          }
+        ],
+        "max_subdivisions": 256,
+        "n": 8,
+        "remaining_cells": 1,
+        "requested_tolerance": "1/10000",
+        "rho_interval": [
+          "0",
+          "9/10"
+        ],
+        "status": "CONDITIONAL_BERNSTEIN_SUP_BOUND",
+        "subdivision_trace": [
+          {
+            "lower": 0.8263296,
+            "subdivisions": 0,
+            "upper": 0.8263296000000001
+          }
+        ],
+        "subdivisions": 0,
+        "supremum_lower_bound": 0.8263296,
+        "supremum_lower_bound_exact": "64557/78125",
+        "supremum_upper_bound": 0.8263296000000001,
+        "supremum_upper_bound_exact": "64557/78125",
+        "tail": "upper",
+        "theorem_scope": "stationary two-state refresh chain; fixed theta; true rho lies in the declared interval",
+        "theta": "1/5",
+        "width": 1.1102230246251565e-16
+      },
+      "count_threshold": 4,
+      "dense_grid_is_not_proof": true,
+      "dense_grid_maximum": 0.8263296000000001,
+      "dense_grid_points": 201,
+      "n_blocks": 8,
+      "wall_seconds": 0.0011626668274402618
+    },
+    {
+      "bound": {
+        "arithmetic": "exact Fraction coefficient recursion, exact de Casteljau subdivision, outward float endpoints",
+        "coefficient_count": 16,
+        "comparison": "not_requested",
+        "comparison_resolved": false,
+        "comparison_target": null,
+        "count_threshold": 8,
+        "exact_telemetry_complete": true,
+        "leaf_cells": [
+          {
+            "local_interval": [
+              "0/1",
+              "1/1"
+            ],
+            "rho_interval": [
+              "0/1",
+              "9/10"
+            ],
+            "supremum_upper_bound_exact": "26175850893/30517578125"
+          }
+        ],
+        "max_subdivisions": 256,
+        "n": 16,
+        "remaining_cells": 1,
+        "requested_tolerance": "1/10000",
+        "rho_interval": [
+          "0",
+          "9/10"
+        ],
+        "status": "CONDITIONAL_BERNSTEIN_SUP_BOUND",
+        "subdivision_trace": [
+          {
+            "lower": 0.8577302820618239,
+            "subdivisions": 0,
+            "upper": 0.857730282061824
+          }
+        ],
+        "subdivisions": 0,
+        "supremum_lower_bound": 0.8577302820618239,
+        "supremum_lower_bound_exact": "26175850893/30517578125",
+        "supremum_upper_bound": 0.857730282061824,
+        "supremum_upper_bound_exact": "26175850893/30517578125",
+        "tail": "upper",
+        "theorem_scope": "stationary two-state refresh chain; fixed theta; true rho lies in the declared interval",
+        "theta": "1/5",
+        "width": 1.1102230246251565e-16
+      },
+      "count_threshold": 8,
+      "dense_grid_is_not_proof": true,
+      "dense_grid_maximum": 0.8577302820618239,
+      "dense_grid_points": 201,
+      "n_blocks": 16,
+      "wall_seconds": 0.00959295779466629
+    },
+    {
+      "bound": {
+        "arithmetic": "exact Fraction coefficient recursion, exact de Casteljau subdivision, outward float endpoints",
+        "coefficient_count": 32,
+        "comparison": "not_requested",
+        "comparison_resolved": false,
+        "comparison_target": null,
+        "count_threshold": 16,
+        "exact_telemetry_complete": true,
+        "leaf_cells": [
+          {
+            "local_interval": [
+              "0/1",
+              "1/1"
+            ],
+            "rho_interval": [
+              "0/1",
+              "9/10"
+            ],
+            "supremum_upper_bound_exact": "4228360251564747822669/4656612873077392578125"
+          }
+        ],
+        "max_subdivisions": 256,
+        "n": 32,
+        "remaining_cells": 1,
+        "requested_tolerance": "1/10000",
+        "rho_interval": [
+          "0",
+          "9/10"
+        ],
+        "status": "CONDITIONAL_BERNSTEIN_SUP_BOUND",
+        "subdivision_trace": [
+          {
+            "lower": 0.9080334498088461,
+            "subdivisions": 0,
+            "upper": 0.9080334498088463
+          }
+        ],
+        "subdivisions": 0,
+        "supremum_lower_bound": 0.9080334498088461,
+        "supremum_lower_bound_exact": "4228360251564747822669/4656612873077392578125",
+        "supremum_upper_bound": 0.9080334498088463,
+        "supremum_upper_bound_exact": "4228360251564747822669/4656612873077392578125",
+        "tail": "upper",
+        "theorem_scope": "stationary two-state refresh chain; fixed theta; true rho lies in the declared interval",
+        "theta": "1/5",
+        "width": 1.1102230246251565e-16
+      },
+      "count_threshold": 16,
+      "dense_grid_is_not_proof": true,
+      "dense_grid_maximum": 0.9080334498088461,
+      "dense_grid_points": 201,
+      "n_blocks": 32,
+      "wall_seconds": 0.08286570850759745
+    },
+    {
+      "bound": {
+        "arithmetic": "exact Fraction coefficient recursion, exact de Casteljau subdivision, outward float endpoints",
+        "coefficient_count": 64,
+        "comparison": "not_requested",
+        "comparison_resolved": false,
+        "comparison_target": null,
+        "count_threshold": 32,
+        "exact_telemetry_complete": true,
+        "leaf_cells": [
+          {
+            "local_interval": [
+              "0/1",
+              "1/1"
+            ],
+            "rho_interval": [
+              "0/1",
+              "9/10"
+            ],
+            "supremum_upper_bound_exact": "520287984250283881831231090166295632869465857/542101086242752217003726400434970855712890625"
+          }
+        ],
+        "max_subdivisions": 256,
+        "n": 64,
+        "remaining_cells": 1,
+        "requested_tolerance": "1/10000",
+        "rho_interval": [
+          "0",
+          "9/10"
+        ],
+        "status": "CONDITIONAL_BERNSTEIN_SUP_BOUND",
+        "subdivision_trace": [
+          {
+            "lower": 0.9597619290091212,
+            "subdivisions": 0,
+            "upper": 0.9597619290091213
+          }
+        ],
+        "subdivisions": 0,
+        "supremum_lower_bound": 0.9597619290091212,
+        "supremum_lower_bound_exact": "520287984250283881831231090166295632869465857/542101086242752217003726400434970855712890625",
+        "supremum_upper_bound": 0.9597619290091213,
+        "supremum_upper_bound_exact": "520287984250283881831231090166295632869465857/542101086242752217003726400434970855712890625",
+        "tail": "upper",
+        "theorem_scope": "stationary two-state refresh chain; fixed theta; true rho lies in the declared interval",
+        "theta": "1/5",
+        "width": 1.1102230246251565e-16
+      },
+      "count_threshold": 32,
+      "dense_grid_is_not_proof": true,
+      "dense_grid_maximum": 0.959761929009121,
+      "dense_grid_points": 201,
+      "n_blocks": 64,
+      "wall_seconds": 0.775941957719624
+    }
+  ],
+  "source_hashes": {
+    "tasks/pion_projection/markov_rho_bernstein.py": "64f3a099ec067f4bccb4a498152df78f74c324e4ea6556cd091998474829d7e5",
+    "tasks/pion_projection/markov_rho_bernstein_diagnostic.py": "4faff3b8c0add17eafa9731904a136715ec666efac555f905a5e3807307f62a2",
+    "tasks/pion_projection/robust_score_markov.py": "43edb665803498a64532d0592478c681c87063aace8bca5b89d25fee68f3d217",
+    "tests/test_pion_markov_rho_bernstein.py": "24552a98360de756f180437e1030321d1e5c936fa204113722d081e5f507f60f"
+  },
+  "text_flow": [
+    "freeze n, theta, count tail, rho interval and subdivision budget",
+    "construct exact rational Bernstein coefficients over the whole rho interval",
+    "bound each remaining cell with its Bernstein coefficient hull",
+    "subdivide the cell with the largest upper bound until tolerance or budget",
+    "return outward float endpoints; budget stop retains a valid bound and explicit abstention"
+  ],
+  "theorem": {
+    "cell_enclosure": "each cell polynomial is between its minimum and maximum Bernstein coefficients",
+    "global_supremum": "maximum midpoint value is a lower bound; maximum leaf coefficient is a valid upper bound",
+    "recursion": "exact rational Bernstein coefficients of the finite-n count-tail polynomial on the declared rho interval",
+    "rounding": "exact Fraction endpoints are converted to outward-rounded float bounds",
+    "scope": "fixed theta; stationary two-state refresh chain; rho lies in [0,0.9]; no claim for v1 score or physical dependence law"
+  }
+}

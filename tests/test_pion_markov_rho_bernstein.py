@@ -100,14 +100,21 @@ def test_continuous_rho_supremum_encloses_dense_exact_law_and_budget_stop():
     assert lower <= dense_exact_max <= upper
 
     budget = continuous_rho_tail_supremum_bound(
-        8, theta, (Fraction(0), Fraction(9, 10)), tail="upper",
-        count_threshold=threshold, tolerance=Fraction(1, 10**12),
+        6, Fraction(1, 2), (Fraction(0), Fraction(9, 10)), tail="lower",
+        count_threshold=3, tolerance=Fraction(1, 10**12),
         max_subdivisions=0,
     )
     assert budget["status"] == "ABSTAIN_SUBDIVISION_BUDGET"
     assert budget["subdivisions"] == 0
-    assert budget["supremum_lower_bound"] <= result["supremum_lower_bound"]
-    assert budget["supremum_upper_bound"] >= result["supremum_upper_bound"]
+    budget_coefficients = count_tail_bernstein_coefficients(
+        6, Fraction(1, 2), (Fraction(0), Fraction(9, 10)),
+        tail="lower", count_threshold=3,
+    )
+    assert budget["supremum_lower_bound_exact"] == "53979863/204800000"
+    assert Fraction(budget["supremum_upper_bound_exact"]) >= max(
+        evaluate_bernstein(budget_coefficients, Fraction(index, 100))
+        for index in range(101)
+    )
 
 
 def test_invalid_inputs_are_rejected():

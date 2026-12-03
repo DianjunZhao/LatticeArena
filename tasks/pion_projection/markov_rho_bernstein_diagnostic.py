@@ -14,7 +14,7 @@ from .robust_score_markov import markov_positive_count_distribution
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUT = ROOT / "tasks/pion_projection/markov_rho_bernstein_20261203_v1"
+DEFAULT_OUT = ROOT / "tasks/pion_projection/markov_rho_bernstein_20261203_v3"
 SOURCE_FILES = (
     "tasks/pion_projection/markov_rho_bernstein.py",
     "tasks/pion_projection/markov_rho_bernstein_diagnostic.py",

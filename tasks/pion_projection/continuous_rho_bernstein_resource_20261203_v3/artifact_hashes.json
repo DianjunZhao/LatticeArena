@@ -1,0 +1,9 @@
+{
+  "files": {
+    "README.md": "b0a45ee25b346d4f6a62cd0fe0c0eb7e0a5d68a7da4a1bab778d4bb23c3ba81a",
+    "all_k_supremum_hulls.csv": "7d88749270157756cf3cf73e593af43b2402c9daadb03ac09c71f748b2e07e74",
+    "resource_and_width_profile.png": "9bb6e7a1b6a69f95a8c7f2c9f3e8416f09f22131d7374edac6388b8e6dbe5ec3",
+    "summary.json": "c583d140f29a8d5cfe1bcc90d9edb9ccc7e3cc8398ad09aa2e3e5fa9ad77f288"
+  },
+  "schema": "latticearena-artifact-hashes-v1"
+}

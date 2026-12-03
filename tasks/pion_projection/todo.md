@@ -1908,4 +1908,37 @@ Regression: `python -m pytest -q tests/test_pion_*.py --tb=short` **447 passed i
 
 ![Exact Bernstein continuous-rho supremum and dense-grid cross-check](markov_rho_bernstein_20261203_v1/continuous_rho_supremum_bounds.png)
 
-**剩余下一步：**把固定-theta 的 certified supremum 接入 `theta` 两端点反演，要求每次根搜索以有理 theta 输入和两侧 tail supremum 区间维护外包根区间；tail bound 对目标水平无法判定时，增加 rho subdivision 或对该 `K` 返回全域弃权。随后做两端点、`theta=±1`、`rho=0`、rho 上端、`alpha/2` 边界、反演预算耗尽的负控，并报告 `n=64` 每个 `K` 的时间/内存；当前只验证了固定 `theta` 的 tail-supremum primitive，不能声称连续-rho confidence interval 已实现。再后续从 open immutable PP/A4P snapshot 实际重算 block-level `q(t;f)`/amplitude 与失败分母，并由独立 receipt 证明实际 Markov/TV 依赖范围、候选盲 alpha 账本、reference-family coverage 与 calibration/score split。当前结果均为 synthetic model-theory evidence，不能转成物理保证；Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+**连续-rho 双侧区间反演已完成 CPU 方法边界（2026-12-03）：**新增 [markov_rho_bernstein_interval.py](markov_rho_bernstein_interval.py)、runner [markov_rho_bernstein_interval_diagnostic.py](markov_rho_bernstein_interval_diagnostic.py)、回归 [test_pion_markov_rho_bernstein_interval.py](../../tests/test_pion_markov_rho_bernstein_interval.py) 和图文报告 [continuous_rho_bernstein_interval_20261203_v1](continuous_rho_bernstein_interval_20261203_v1/)。每个候选 theta 都分别对包含观测 K 的上尾/下尾在整段 rho 上求 supremum；按上尾给下端、下尾给上端做有理数二分，Bernstein branch-and-bound 直接围绕 alpha/2 细分同一 heap 到符号可判或预算用尽。初始下界包括闭区间两端点及中点；每次细分再计入新 split 点和子格中点，避免真实最大值恰在端点时永远不能认证相等。根 bracket 的保守侧转换 float 时向外舍入；符号或 theta 预算不能确定时返回 [-1,1] 和显式 ABSTAIN_*。
+
+条件论证限定为平稳 refresh 两态模型 P(y|x)=rho*1(x=y)+(1-rho)*pi_theta 且真 rho 落在预先声明区间。用相同 refresh mask 和 uniform coupling，K 关于 theta 单调；固定 rho 的上尾递增、下尾递减，取同一个 rho 区间的 supremum 保持方向。真 rho 下尾概率不超过 nuisance supremum，因此双侧 inclusive exact tests 的总排除概率不超过 alpha。**覆盖保证只针对包含 ABSTAIN -> [-1,1] 的完整程序；按求根成功筛选的样本不保证覆盖。**
+
+图文报告精确枚举 n=6,8,12、theta∈{-1/2,0,1/2}、真 rho∈{0,9/20,9/10}，每个组合完整遍历 K=0..n；27 个 exact-law cell 均覆盖率 1.0000（名义 .80），但区间中位宽约 1.59–1.72，显示小样本 nuisance-supremum 的保守性。图右侧另给预算筛选负控：n=2, theta=-63/64, rho=1/4, alpha=127/2048 且仅 6 次 theta 迭代时，完整程序覆盖 32387/32768，两端弃权返回全域；成功样本概率质量为 381/32768，成功子样本覆盖为 0。这说明不得只报告 solver-success 子集。诊断图、精确分数、各 K root brackets、状态分母和 source/artifact hashes 均保存在报告目录；相关定向回归 14 passed，含端点 alpha/2 相等、单一 subdivision 预算、theta 预算弃权、nextafter 两侧外舍入及极大有理输入 fail-closed。
+
+实现边界：输入精确有理标量的 numerator/denominator bit length 超过 12,000 时明确拒绝，避免 Python 十进制整数序列化失败；内部精确 telemetry 超限会 ABSTAIN_EXACT_TELEMETRY_LIMIT。这不影响已验证小样本，但并未替代 n=64 全部 K 的时间/峰值内存测量。
+
+**仍待生产依赖证据：**从用户授权可读的 open immutable PP/A4P snapshot 按原始拟合失败口径重算 block-level q(t;f)/amplitude 与失败分母；由独立 receipt 给出平稳性/refresh-Markov 或路径-TV 依赖界及覆盖率，固定 calibration/score split、候选盲 alpha 账本和多比较合同；然后再将经过验证的真实 bounded block-risk 与参考族覆盖写入结果。先完成 n=64 全 K 的 CPU 时间/内存/弃权 profile，并与 TV-grid method 的精度和区间宽度比较，评估是否需要 polynomial-degree 降阶、递推缓存或分段 rho 范围。眼下全部只是 synthetic model-theory evidence，不认证真实链、依赖范围或 v1 非线性分数；保持 NOT_READY/UNCERTIFIED、physical_score=null、sealed data closed。
+
+![连续-rho 区间覆盖、宽度和求解器筛选负控](continuous_rho_bernstein_interval_20261203_v1/continuous_rho_interval_coverage.png)
+
+### 2026-12-03 理论复核与 n=64 连续-rho 资源边界
+
+**随机 anchor set 的 IUT 适用条件。** 对事前固定的物理目标 $m_*$，若 $P(m_*\in A_*)\ge1-\alpha_A$，且对每个固定 $(j,m_*)$ 零假设，pointwise IUT 在完整联合抽样律下有边际 size $\le\alpha_S$，错误放行事件包含在 anchor miss 与 pointwise 误拒的并集中，故 $P(\text{false release})\le\alpha_A+\alpha_S$。因此 $A_*$ 与 score path 共享随机性本身不破坏**无条件**事件并集界；若只有给定 anchor 数据/覆盖事件后的条件 size，则仍需条件有效性证明或相应独立性 receipt。完整 $A_*$ 越出分析域就整体弃权；surrogate-to-physical bridge 只在总 $C/R$ ledger 记一次。IUT 仍只给 joint pass/abstain，不替代全域同时带。
+
+**Bernstein 递推的 n=64 资源诊断。** 将 `count_tail_bernstein_coefficients` 改为 exact refresh-mask DP：第 $i$ 个 degree-63 Bernstein coefficient 对应恰有 `63-i` 个刷新边的 mask 条件 count law；一次递推同时构造 `K=0..64` 的全部系数，然后用 exact de Casteljau 限制到冻结 `rho∈[0,0.9]`。`tests/test_pion_markov_rho_bernstein.py` 与区间回归聚焦集合 **14 passed**；随后 `python -m pytest -q tests/test_pion_*.py --tb=short` 全套 **476 passed in 22.03 s**。独立有理路径枚举的现有测试保持通过。未插桩的 n=64 全 count-table DP 用时约 `0.751 s`，65 个计数、每个 degree 63，全部 Bernstein 质量系数逐阶和恰为 1。
+
+图文报告 [`continuous_rho_bernstein_resource_20261203_v3/`](continuous_rho_bernstein_resource_20261203_v3/README.md) 的可复现 profile 开启 `tracemalloc`，故 all-K pass 计为 `5.332 s` / `2.47 MB` Python peak；进程 `ru_maxrss=111,198,208` bytes（macOS 口径，含 Python/Matplotlib imports）。同一 $n=64,\alpha=.04/3$ 下，仅 `K=32` 完整区间反演用 `14.853 s`，返回 `[-.9375,.9375]`、宽 `1.875`，20 次 tail-bound 调用且该配置未触发 rho 细分；这仍只是该一格的 conditional interval。TV-grid 路线要求 4,240 knots，超过 512 cap，返回全域 `[-1,1]` 并 `ABSTAIN_GRID_BUDGET`。图左给全部 65 个 K 的 no-split tail-supremum hull widths，图中比较 all-K coefficient pass 与单个 K inversion，图右比较中央格的区间宽度。CSV 使用 LF 行尾，runner 与报告 source hash 对应。
+
+**边界和下一步。** 本轮没有完成 65 个 K 的 root inversion；profile 中 `65/65` 仅是 tail-polynomial 系数/hull，不能写成全-K 区间完成。最终 core source hash 下的连续-rho supremum 与区间图文报告分别更新到 [`markov_rho_bernstein_20261203_v3/`](markov_rho_bernstein_20261203_v3/README.md)、[`continuous_rho_bernstein_interval_20261203_v3/`](continuous_rho_bernstein_interval_20261203_v3/README.md) 和 [`continuous_rho_bernstein_resource_20261203_v3/`](continuous_rho_bernstein_resource_20261203_v3/README.md)。下一步先用共享 exact count table / memoized theta evaluations 评估 all-K root-inversion 的时间与内存，未达资源门就逐 K 显式 abstain 并完整计入；随后才把同代码接到获准 PP/A4P snapshot 的 bounded block-loss，建立独立链依赖、anchor/reference joint coverage、候选盲 alpha ledger 和 source-bound 失败分母。物理 Pion 门仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。
+
+### 2026-12-03 理论复核补充：随机 anchor set 与点位 IUT 的依赖条件
+
+对一个事前固定的真目标 $m_*$，令随机集合 $A_*$ 满足 $P(m_*\in A_*)\ge1-\alpha_A$。若三项点位 IUT 在完整联合抽样律下对每个固定 $(j,m_*)$ 零假设都有边际误放行概率不超过 $\alpha_S$，并且算法只在 $m_*\in A_*$ 时可能错误放行，则
+
+```text
+P(false release) <= P(m* not in A*) + P(pointwise false release)
+                 <= alpha_A + alpha_S.
+```
+
+因此仅为这个无条件事件并集界，$A_*$ 可与 score path 共享随机性；不能把“anchor/score 两链不独立”单独当作否定理由。关键前提是点位检验确实在完整联合抽样律下对固定真目标具有边际 size 控制。若已证明的只是“给定 anchor 数据/覆盖事件后的条件 size”，则必须另证该条件覆盖，或提供使 score 检验条件有效的独立性；不能把边际 $\alpha_S$ 偷换为条件 $\alpha_S$。此外 $A_*$ 必须完整落在固定分析域内，越界时整体弃权；若集合覆盖的是 surrogate 而非物理 $m_*$，桥接误差并入总 $C/R$ 一次，不得因重复出现在 set 与 score 两侧而重复扣减。
+
+此论证只支持三比较的 joint pass/abstain，不是整域同时置信带，也不证明当前 anchor 的边际覆盖、score-chain gap/TV 或 candidate-blind E-reference。开工时应将“检验的边际或条件有效性”作为独立 coverage-receipt 字段和图中文字，避免只记录两条链是否独立。连续-rho 区间 helper 与本节 IUT 是不同统计层：它的保证只在冻结的 refresh 两态模型和预先给定的 nuisance 区间下成立。
