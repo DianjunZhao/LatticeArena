@@ -1,0 +1,11 @@
+# C-lane slab-aware affine log bound
+
+This synthetic CPU diagnostic compares the natural monotone signed-log interval with an affine envelope that uses the same exact box/slab geometry. For `+log(x)`, concavity gives a secant lower bound and tangent upper bound. For `-log(x)`, the negative tangent is a lower bound and the negative secant is an upper bound. Each affine form is optimized over the four-dimensional positive box intersected with the frozen `g·mu` slab by exact rational vertex enumeration. Secant slopes are enclosed with `mpmath.iv`, centered at dyadic rationals, and their coefficient errors are bounded uniformly over the coordinate box. The final cell interval intersects the affine result with the existing natural interval.
+
+On the fixed pilot box, natural B&B used `3948` subdivisions; the slab-aware affine intersection used `33` (factor `119.64x` fewer) at the same per-extremum tolerance `0.03`. The KKT active-face extrema are `[-0.12188981760903689, 0.02095815845430513]`; both methods' outer intervals contain every enumerated active-face candidate. Across all fixed and seeded-random boxes, 213 active-face candidates were checked against both methods. The pilot also has a `7^4` exact rational grid with `175` feasible points checked and `0` escapes.
+
+The figure compares natural and affine outer intervals with the active-face candidate interval and shows subdivision counts for boundary, pilot, single-free-coordinate and six seeded-random fixtures. The compressed ledger stores every split and retained leaf for each method. Budget stops continue to retain all feasible cells. Method denominators are in `summary.json`; physical measurement remains `1/0/0/1` and `physical_score=null`.
+
+Text flow: `freeze box/slab -> derive concavity tangent/secant envelopes -> exact rational slab LP extrema -> add interval coefficient error -> intersect safe bounds -> compare against KKT candidates and rational grid -> retain budget-abstained leaves`.
+
+The deterministic affine enclosure is conditional only on the stored positive mean box and projection slab being valid. This report does not validate the data source, projection coverage, Markov/gap/TV conditions, paired MBB coverage, or the finite-T Creutz physical gate. C/F remain `NOT_READY/UNCERTIFIED`, sealed inputs closed.

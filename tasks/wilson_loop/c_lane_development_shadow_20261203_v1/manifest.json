@@ -1,0 +1,30 @@
+{
+  "files": {
+    "README.md": "f1240befc776ef8c93caba510d0061af0939a7f167f56f4e34c8bfe896e2b1f6",
+    "method_intervals.png": "0dd556a653b77f0bd7698c15e1b696a6ef33a7b1ca349dca90261ba4642b360d",
+    "protocol.json": "14685d85a8d4072b2845dade3ee0a41a264062c2a607939c9a7a9cd5636936b0",
+    "six_event_bounds.csv": "5ae4df698b51c90027e15c5255bec3a4d0fcb22d6aee1c8dcccb6756c4bb2a53",
+    "source_snapshot/core/io.py": "98856125064dc72543f82db6f184b609c65a69cf2cce3eb3311b441748c13cca",
+    "source_snapshot/core/npz_safety.py": "af60a75cf78a1b0812ccebaf690fc69c3522fcfd3ab54cf5c06aea925c22d750",
+    "source_snapshot/core/numerics.py": "27631552db9e2fb0879e6dc1c91bfce553f516386bb3a26b405921f33824fe47",
+    "source_snapshot/core/source_integrity.py": "45a941a63937c56dc365049617e393f4f23209dc9a432e38e4f2937a22ec26a6",
+    "source_snapshot/frozen_primary_manifest.json": "77ee744fc87e03dcf5cf00d5bb08e72575f7e9315a16c2bec0292ab4e0c62ccd",
+    "source_snapshot/frozen_primary_summary.json": "901d3b8000b33d2af52c73d832f33a1b12e8854396ac4a93e4622e2c0453a31d",
+    "source_snapshot/tasks/wilson_loop/c_lane_development_shadow.py": "3f8aac1a2e9eea93f39af1a9be6fd498f565c996bb447dc4b47cf4f8551cb57b",
+    "source_snapshot/tasks/wilson_loop/c_lane_exact_box_projection.py": "f474dd467aa32c12fb203be0cfda9f7ce96643e423d7b7fda01f623987684699",
+    "source_snapshot/tasks/wilson_loop/c_lane_interval_branch_bound.py": "454fba919b9876e42f0e24a4eda0011ce2fba49c66a374f0be3c2943a0273846",
+    "source_snapshot/tasks/wilson_loop/c_lane_open_development_diagnostic.py": "95f630265e198829313b693045f32d56a20bc59f322474a242c55fa024975cca",
+    "source_snapshot/tasks/wilson_loop/c_lane_projection_taylor.py": "1c0cf68c40a27df953d2c6b8360534811f16331c1c4f762e3943b3100deac659",
+    "source_snapshot/tests/test_wilson_c_lane_development_shadow.py": "0cd3a8bf12a312bf0811c26e5ccb161584c41f199c5e89ac776b5fbb8681ed7e",
+    "summary.json": "5ea343ff1c90c7602ed254e4fd90e4942a77440c780a83da4506db3b148de660"
+  },
+  "input_hashes": {
+    "development_commit_sha256": "0ff2766e4550d0a687d051f44376af5528cb047b05c556912b50ad5c9833951a",
+    "development_npz_sha256": "da8cc5d72481475a8cd6d821692db2e21555c0bd5b1849747dc75a946dbd7209",
+    "development_provenance_sha256": "082ad7060e776f6e724ee02ac1de9c94e706332eb875019f3b9d1c45d4e9e82b",
+    "loops_array_sha256": "513b67dde074d96c89c82395151a0079ca746be63c7dd5ac5c6ea1ae6d243dcc",
+    "read_mode": "immutable_snapshot"
+  },
+  "schema": "latticearena-diagnostic-manifest-v1",
+  "status": "RETROSPECTIVE_DEVELOPMENT_ONLY_NOT_CONFIRMATION"
+}

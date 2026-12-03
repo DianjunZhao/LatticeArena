@@ -1,0 +1,9 @@
+{
+  "files": {
+    "README.md": "5fd8583d87fc391a483cac02e6d858618fd1f2b489fcd9dec4c88ff55972212e",
+    "affine_bound_cell_ledger.jsonl.gz": "57f207d9a54504a6e3468eb4947ae42e4acb0fc2feb321f2007b1c86565a8699",
+    "natural_vs_affine_intervals.png": "71a838d37332d0358f9e312351386539ae84742b59e9254f315d7f6738c761ef",
+    "summary.json": "5fbc9b7e34c9bce31723fe7b6bfae5f0677769e1cd21e61ef2df9c036c27c30b"
+  },
+  "schema": "latticearena-artifact-hashes-v1"
+}

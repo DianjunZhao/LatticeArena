@@ -1,0 +1,2059 @@
+{
+  "active_face_candidate_count": 213,
+  "affine_bound": {
+    "negative_log_lower": "negative midpoint tangent",
+    "negative_log_upper": "negative secant chord",
+    "positive_log_lower": "secant chord",
+    "positive_log_upper": "midpoint tangent",
+    "reported_bound": "intersection of the natural monotone interval and the affine/tangent-secant envelope",
+    "slab_lp": "exact rational vertex enumeration of box intersected with one closed linear slab",
+    "transcendental_coefficients": "mpmath.iv enclosure, dyadic rational center, uniform coefficient error times coordinate upper bound"
+  },
+  "all_active_face_candidates_contained_by_both_methods": true,
+  "classification": "SYNTHETIC_C_LANE_SLAB_AWARE_AFFINE_BOUND_DIAGNOSTIC",
+  "ledger": {
+    "contains": "all split parents/children and terminal feasible leaves for both bound methods",
+    "path": "affine_bound_cell_ledger.jsonl.gz",
+    "sha256": "57f207d9a54504a6e3468eb4947ae42e4acb0fc2feb321f2007b1c86565a8699"
+  },
+  "observable": "chi=-log(mu0)+log(mu1)+log(mu2)-log(mu3) on positive box intersected with g.mu slab",
+  "physical_measurement_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "pilot_subdivision_reduction_factor": 119.63636363636364,
+  "rational_grid_crosscheck": {
+    "checked": 175,
+    "escaped": 0,
+    "feasible": 175,
+    "grid_levels_per_axis": 7,
+    "planned": 2401,
+    "scope": "finite rational grid sanity check; affine-envelope proof supplies global soundness"
+  },
+  "scenario_denominators_by_method": {
+    "affine_intersection": {
+      "abstained": 2,
+      "failed": 0,
+      "planned": 12,
+      "valid": 10
+    },
+    "natural": {
+      "abstained": 4,
+      "failed": 0,
+      "planned": 12,
+      "valid": 8
+    }
+  },
+  "scenarios": [
+    {
+      "active_face": {
+        "candidate_count": 30,
+        "candidate_intervals": [
+          [
+            -0.12188981760903689,
+            -0.12188981760903686
+          ],
+          [
+            -0.07043824326475949,
+            -0.07043824326475946
+          ],
+          [
+            -0.09349034308733889,
+            -0.09349034308733886
+          ],
+          [
+            -0.0927093981042675,
+            -0.09270939810426747
+          ],
+          [
+            -0.06453852113757119,
+            -0.06453852113757116
+          ],
+          [
+            -0.12041897953202779,
+            -0.12041897953202776
+          ],
+          [
+            -0.08096957409089595,
+            -0.08096957409089592
+          ],
+          [
+            -0.08134563945395241,
+            -0.08134563945395239
+          ],
+          [
+            -0.06449029466605169,
+            -0.06449029466605166
+          ],
+          [
+            -0.047244705861550385,
+            -0.04724470586155037
+          ],
+          [
+            -0.036090820144353684,
+            -0.03609082014435367
+          ],
+          [
+            -0.06005085466818316,
+            -0.06005085466818315
+          ],
+          [
+            -0.021528253263649516,
+            -0.02152825326364951
+          ],
+          [
+            -0.06603889651280578,
+            -0.06603889651280576
+          ],
+          [
+            -0.012750504655659084,
+            -0.01275050465565908
+          ],
+          [
+            -0.0885533973414451,
+            -0.08855339734144507
+          ],
+          [
+            -0.03555098426431891,
+            -0.035550984264318894
+          ],
+          [
+            -0.06015392281974709,
+            -0.060153922819747074
+          ],
+          [
+            -0.05611995067197539,
+            -0.05611995067197537
+          ],
+          [
+            -0.026072240309775126,
+            -0.02607224030977512
+          ],
+          [
+            -0.07987288513767787,
+            -0.07987288513767785
+          ],
+          [
+            -0.04800179464751725,
+            -0.048001794647517235
+          ],
+          [
+            -0.04800921918636061,
+            -0.0480092191863606
+          ],
+          [
+            -0.02162659023426933,
+            -0.021626590234269324
+          ],
+          [
+            -0.01894092969869859,
+            -0.018940929698698584
+          ],
+          [
+            0.006772884287428673,
+            0.0067728842874286745
+          ],
+          [
+            -0.030636969461889835,
+            -0.03063696946188983
+          ],
+          [
+            0.00908638255595733,
+            0.009086382555957333
+          ],
+          [
+            -0.034121293544500726,
+            -0.03412129354450071
+          ],
+          [
+            0.020958158454305122,
+            0.02095815845430513
+          ]
+        ],
+        "interval": [
+          -0.12188981760903689,
+          0.02095815845430513
+        ],
+        "status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA"
+      },
+      "boxes": [
+        [
+          0.24,
+          0.29
+        ],
+        [
+          0.18,
+          0.25
+        ],
+        [
+          0.2,
+          0.27
+        ],
+        [
+          0.17,
+          0.23
+        ]
+      ],
+      "budget": 5000,
+      "g": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "metadata": {},
+      "methods": {
+        "affine_intersection": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            -0.12236042329385266,
+            0.02124492140430307
+          ],
+          "maximum_extremum_bracket": [
+            -0.00861350348817,
+            0.02124492140430307
+          ],
+          "minimum_extremum_bracket": [
+            -0.12236042329385266,
+            -0.09385912711241771
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 34,
+          "status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+          "stop_reason": "tolerance",
+          "subdivisions": 33
+        },
+        "natural": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            -0.14558719911047655,
+            0.04392588114788045
+          ],
+          "maximum_extremum_bracket": [
+            0.014062781835110328,
+            0.04392588114788045
+          ],
+          "minimum_extremum_bracket": [
+            -0.14558719911047655,
+            -0.11561631389305295
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 3949,
+          "status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+          "stop_reason": "tolerance",
+          "subdivisions": 3948
+        }
+      },
+      "name": "pilot_active_slab",
+      "slab": [
+        -0.075,
+        -0.045
+      ],
+      "tolerance": "3/100"
+    },
+    {
+      "active_face": {
+        "candidate_count": 19,
+        "candidate_intervals": [
+          [
+            -2.857468478205688e-101,
+            2.857468478205688e-101
+          ],
+          [
+            -2.857468478205688e-101,
+            2.857468478205688e-101
+          ],
+          [
+            -2.857468478205688e-101,
+            2.857468478205688e-101
+          ],
+          [
+            -2.857468478205688e-101,
+            2.857468478205688e-101
+          ],
+          [
+            -2.857468478205688e-101,
+            2.857468478205688e-101
+          ],
+          [
+            -2.857468478205688e-101,
+            2.857468478205688e-101
+          ],
+          [
+            -2.857468478205688e-101,
+            2.857468478205688e-101
+          ],
+          [
+            -2.857468478205688e-101,
+            2.857468478205688e-101
+          ],
+          [
+            0.0408219945202551,
+            0.04082199452025512
+          ],
+          [
+            -2.857468478205688e-101,
+            2.857468478205688e-101
+          ],
+          [
+            -2.857468478205688e-101,
+            2.857468478205688e-101
+          ],
+          [
+            0.0408219945202551,
+            0.04082199452025512
+          ],
+          [
+            -0.04082199452025512,
+            -0.0408219945202551
+          ],
+          [
+            -2.857468478205688e-101,
+            2.857468478205688e-101
+          ],
+          [
+            -0.04082199452025512,
+            -0.0408219945202551
+          ],
+          [
+            -2.857468478205688e-101,
+            2.857468478205688e-101
+          ],
+          [
+            -2.857468478205688e-101,
+            2.857468478205688e-101
+          ],
+          [
+            -2.857468478205688e-101,
+            2.857468478205688e-101
+          ],
+          [
+            -2.857468478205688e-101,
+            2.857468478205688e-101
+          ]
+        ],
+        "interval": [
+          -0.04082199452025512,
+          0.04082199452025512
+        ],
+        "status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA"
+      },
+      "boxes": [
+        [
+          0.2,
+          0.3
+        ],
+        [
+          0.2,
+          0.3
+        ],
+        [
+          0.2,
+          0.3
+        ],
+        [
+          0.2,
+          0.3
+        ]
+      ],
+      "budget": 256,
+      "g": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "metadata": {},
+      "methods": {
+        "affine_intersection": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            -0.04146842983372746,
+            0.04146842983372746
+          ],
+          "maximum_extremum_bracket": [
+            0.0408219945202551,
+            0.04146842983372746
+          ],
+          "minimum_extremum_bracket": [
+            -0.04146842983372746,
+            -0.0408219945202551
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 108,
+          "status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+          "stop_reason": "tolerance",
+          "subdivisions": 107
+        },
+        "natural": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            -0.24294617861038942,
+            0.24323030988094704
+          ],
+          "maximum_extremum_bracket": [
+            0.0408219945202551,
+            0.24323030988094704
+          ],
+          "minimum_extremum_bracket": [
+            -0.24294617861038942,
+            -0.0408219945202551
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 257,
+          "status": "ABSTAIN_SUBDIVISION_BUDGET",
+          "stop_reason": "subdivision_budget",
+          "subdivisions": 256
+        }
+      },
+      "name": "balanced_degenerate_slab_budget",
+      "slab": [
+        0.0,
+        0.0
+      ],
+      "tolerance": "1/1000"
+    },
+    {
+      "active_face": {
+        "candidate_count": 1,
+        "candidate_intervals": [
+          [
+            0.8109302162163285,
+            0.8109302162163288
+          ]
+        ],
+        "interval": [
+          0.8109302162163285,
+          0.8109302162163288
+        ],
+        "status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA"
+      },
+      "boxes": [
+        [
+          0.25,
+          0.375
+        ],
+        [
+          0.25,
+          0.375
+        ],
+        [
+          0.25,
+          0.375
+        ],
+        [
+          0.25,
+          0.375
+        ]
+      ],
+      "budget": 10,
+      "g": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "metadata": {},
+      "methods": {
+        "affine_intersection": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            0.8109302162163285,
+            0.8109302162163288
+          ],
+          "maximum_extremum_bracket": [
+            0.8109302162163285,
+            0.8109302162163288
+          ],
+          "minimum_extremum_bracket": [
+            0.8109302162163285,
+            0.8109302162163288
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 1,
+          "status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+          "stop_reason": "tolerance",
+          "subdivisions": 0
+        },
+        "natural": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            0.8109302162163285,
+            0.8109302162163288
+          ],
+          "maximum_extremum_bracket": [
+            0.8109302162163285,
+            0.8109302162163288
+          ],
+          "minimum_extremum_bracket": [
+            0.8109302162163285,
+            0.8109302162163288
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 1,
+          "status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+          "stop_reason": "tolerance",
+          "subdivisions": 0
+        }
+      },
+      "name": "singleton_projection_corner",
+      "slab": [
+        1.0,
+        1.0
+      ],
+      "tolerance": "1/100000000"
+    },
+    {
+      "active_face": {
+        "candidate_count": 30,
+        "candidate_intervals": [
+          [
+            -0.12188981760903689,
+            -0.12188981760903686
+          ],
+          [
+            -0.07043824326475949,
+            -0.07043824326475946
+          ],
+          [
+            -0.09349034308733889,
+            -0.09349034308733886
+          ],
+          [
+            -0.0927093981042675,
+            -0.09270939810426747
+          ],
+          [
+            -0.06453852113757119,
+            -0.06453852113757116
+          ],
+          [
+            -0.12041897953202779,
+            -0.12041897953202776
+          ],
+          [
+            -0.08096957409089595,
+            -0.08096957409089592
+          ],
+          [
+            -0.08134563945395241,
+            -0.08134563945395239
+          ],
+          [
+            -0.06449029466605169,
+            -0.06449029466605166
+          ],
+          [
+            -0.047244705861550385,
+            -0.04724470586155037
+          ],
+          [
+            -0.036090820144353684,
+            -0.03609082014435367
+          ],
+          [
+            -0.06005085466818316,
+            -0.06005085466818315
+          ],
+          [
+            -0.021528253263649516,
+            -0.02152825326364951
+          ],
+          [
+            -0.06603889651280578,
+            -0.06603889651280576
+          ],
+          [
+            -0.012750504655659084,
+            -0.01275050465565908
+          ],
+          [
+            -0.0885533973414451,
+            -0.08855339734144507
+          ],
+          [
+            -0.03555098426431891,
+            -0.035550984264318894
+          ],
+          [
+            -0.06015392281974709,
+            -0.060153922819747074
+          ],
+          [
+            -0.05611995067197539,
+            -0.05611995067197537
+          ],
+          [
+            -0.026072240309775126,
+            -0.02607224030977512
+          ],
+          [
+            -0.07987288513767787,
+            -0.07987288513767785
+          ],
+          [
+            -0.04800179464751725,
+            -0.048001794647517235
+          ],
+          [
+            -0.04800921918636061,
+            -0.0480092191863606
+          ],
+          [
+            -0.02162659023426933,
+            -0.021626590234269324
+          ],
+          [
+            -0.01894092969869859,
+            -0.018940929698698584
+          ],
+          [
+            0.006772884287428673,
+            0.0067728842874286745
+          ],
+          [
+            -0.030636969461889835,
+            -0.03063696946188983
+          ],
+          [
+            0.00908638255595733,
+            0.009086382555957333
+          ],
+          [
+            -0.034121293544500726,
+            -0.03412129354450071
+          ],
+          [
+            0.020958158454305122,
+            0.02095815845430513
+          ]
+        ],
+        "interval": [
+          -0.12188981760903689,
+          0.02095815845430513
+        ],
+        "status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA"
+      },
+      "boxes": [
+        [
+          0.24,
+          0.29
+        ],
+        [
+          0.18,
+          0.25
+        ],
+        [
+          0.2,
+          0.27
+        ],
+        [
+          0.17,
+          0.23
+        ]
+      ],
+      "budget": 0,
+      "g": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "metadata": {},
+      "methods": {
+        "affine_intersection": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            -0.13646261595109302,
+            0.03258475621432147
+          ],
+          "maximum_extremum_bracket": [
+            -0.07424733526453207,
+            0.03258475621432147
+          ],
+          "minimum_extremum_bracket": [
+            -0.13646261595109302,
+            -0.07424733526453205
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 1,
+          "status": "ABSTAIN_SUBDIVISION_BUDGET",
+          "stop_reason": "subdivision_budget",
+          "subdivisions": 0
+        },
+        "natural": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            -0.616686014465468,
+            0.5034455164683682
+          ],
+          "maximum_extremum_bracket": [
+            -0.07424733526453207,
+            0.5034455164683682
+          ],
+          "minimum_extremum_bracket": [
+            -0.616686014465468,
+            -0.07424733526453205
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 1,
+          "status": "ABSTAIN_SUBDIVISION_BUDGET",
+          "stop_reason": "subdivision_budget",
+          "subdivisions": 0
+        }
+      },
+      "name": "pilot_zero_subdivision_budget",
+      "slab": [
+        -0.075,
+        -0.045
+      ],
+      "tolerance": "1/10000"
+    },
+    {
+      "active_face": {
+        "candidate_count": 0,
+        "candidate_intervals": [],
+        "interval": null,
+        "status": "ABSTAIN_EMPTY_BOX_PROJECTION_INTERSECTION"
+      },
+      "boxes": [
+        [
+          0.2,
+          0.3
+        ],
+        [
+          0.2,
+          0.3
+        ],
+        [
+          0.2,
+          0.3
+        ],
+        [
+          0.2,
+          0.3
+        ]
+      ],
+      "budget": 10,
+      "g": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "metadata": {},
+      "methods": {
+        "affine_intersection": {
+          "active_face_endpoints_contained": null,
+          "all_active_face_candidates_contained": null,
+          "extrema_interval": null,
+          "maximum_extremum_bracket": null,
+          "minimum_extremum_bracket": null,
+          "pruned_infeasible_cells": 1,
+          "retained_leaf_count": 0,
+          "status": "ABSTAIN_EMPTY_BOX_PROJECTION_INTERSECTION",
+          "stop_reason": null,
+          "subdivisions": 0
+        },
+        "natural": {
+          "active_face_endpoints_contained": null,
+          "all_active_face_candidates_contained": null,
+          "extrema_interval": null,
+          "maximum_extremum_bracket": null,
+          "minimum_extremum_bracket": null,
+          "pruned_infeasible_cells": 1,
+          "retained_leaf_count": 0,
+          "status": "ABSTAIN_EMPTY_BOX_PROJECTION_INTERSECTION",
+          "stop_reason": null,
+          "subdivisions": 0
+        }
+      },
+      "name": "empty_projection_slab",
+      "slab": [
+        10.0,
+        11.0
+      ],
+      "tolerance": "1/1000"
+    },
+    {
+      "active_face": {
+        "candidate_count": 2,
+        "candidate_intervals": [
+          [
+            -2.857468478205688e-101,
+            2.857468478205688e-101
+          ],
+          [
+            0.04879016416943199,
+            0.04879016416943201
+          ]
+        ],
+        "interval": [
+          -2.857468478205688e-101,
+          0.04879016416943201
+        ],
+        "status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA"
+      },
+      "boxes": [
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0.2,
+          0.3
+        ],
+        [
+          0.25,
+          0.25
+        ],
+        [
+          0.25,
+          0.25
+        ]
+      ],
+      "budget": 200,
+      "g": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "metadata": {},
+      "methods": {
+        "affine_intersection": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            -3.622271631530686e-71,
+            0.04879016416943201
+          ],
+          "maximum_extremum_bracket": [
+            0.045809536031294194,
+            0.04879016416943201
+          ],
+          "minimum_extremum_bracket": [
+            -3.622271631530686e-71,
+            0.003120127336243634
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 6,
+          "status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+          "stop_reason": "tolerance",
+          "subdivisions": 5
+        },
+        "natural": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            -3.622271631530686e-71,
+            0.04879016416943201
+          ],
+          "maximum_extremum_bracket": [
+            0.045809536031294194,
+            0.04879016416943201
+          ],
+          "minimum_extremum_bracket": [
+            -3.622271631530686e-71,
+            0.003120127336243634
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 6,
+          "status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+          "stop_reason": "tolerance",
+          "subdivisions": 5
+        }
+      },
+      "name": "single_free_coordinate",
+      "slab": [
+        0.0,
+        0.05
+      ],
+      "tolerance": "1/200"
+    },
+    {
+      "active_face": {
+        "candidate_count": 21,
+        "candidate_intervals": [
+          [
+            -0.09206209897803619,
+            -0.09206209897803616
+          ],
+          [
+            -0.08861281750197915,
+            -0.08861281750197912
+          ],
+          [
+            -0.0976861990850315,
+            -0.09768619908503147
+          ],
+          [
+            -0.08999186158691702,
+            -0.089991861586917
+          ],
+          [
+            -0.07325334063702188,
+            -0.07325334063702185
+          ],
+          [
+            -0.07187040197388143,
+            -0.0718704019738814
+          ],
+          [
+            -0.06537402336135918,
+            -0.06537402336135915
+          ],
+          [
+            -0.08190151119739648,
+            -0.08190151119739646
+          ],
+          [
+            -0.06779146786128715,
+            -0.06779146786128712
+          ],
+          [
+            -0.07668958565242469,
+            -0.07668958565242466
+          ],
+          [
+            -0.08999215640140634,
+            -0.08999215640140631
+          ],
+          [
+            -0.07443136805409926,
+            -0.07443136805409924
+          ],
+          [
+            -0.07212974923320702,
+            -0.07212974923320699
+          ],
+          [
+            -0.0812218855059052,
+            -0.08122188550590517
+          ],
+          [
+            -0.07453270520962016,
+            -0.07453270520962013
+          ],
+          [
+            -0.05547772078419301,
+            -0.055477720784192996
+          ],
+          [
+            -0.053973057620947285,
+            -0.05397305762094727
+          ],
+          [
+            -0.04979729353044584,
+            -0.049797293530445826
+          ],
+          [
+            -0.06718812013120397,
+            -0.06718812013120394
+          ],
+          [
+            -0.05388605461761123,
+            -0.053886054617611215
+          ],
+          [
+            -0.06279752224754873,
+            -0.0627975222475487
+          ]
+        ],
+        "interval": [
+          -0.0976861990850315,
+          -0.049797293530445826
+        ],
+        "status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA"
+      },
+      "boxes": [
+        [
+          0.26018328249655687,
+          0.2938646079569428
+        ],
+        [
+          0.25000013730686277,
+          0.2660552635034843
+        ],
+        [
+          0.2170170264272375,
+          0.23279602962580156
+        ],
+        [
+          0.21524890307500708,
+          0.2626426308382284
+        ]
+      ],
+      "budget": 600,
+      "g": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "metadata": {
+        "case_index": 0,
+        "generator": "numpy.default_rng",
+        "interior_witness": [
+          0.277551335967139,
+          0.2607978210665542,
+          0.22519926461524167,
+          0.22824590743140902
+        ],
+        "seed": 20261203,
+        "slab_half_width": 0.007991240517541987,
+        "widths": [
+          0.03368132546038588,
+          0.016055126196621562,
+          0.015779003198564057,
+          0.04739372776322134
+        ]
+      },
+      "methods": {
+        "affine_intersection": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            -0.100016955646491,
+            -0.04919426295184916
+          ],
+          "maximum_extremum_bracket": [
+            -0.0822921562902914,
+            -0.04919426295184916
+          ],
+          "minimum_extremum_bracket": [
+            -0.100016955646491,
+            -0.08229215629029137
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 1,
+          "status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+          "stop_reason": "tolerance",
+          "subdivisions": 0
+        },
+        "natural": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            -0.13942500326833868,
+            -0.013741642714662617
+          ],
+          "maximum_extremum_bracket": [
+            -0.06352425064038805,
+            -0.013741642714662617
+          ],
+          "minimum_extremum_bracket": [
+            -0.13942500326833868,
+            -0.08943247683216926
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 254,
+          "status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+          "stop_reason": "tolerance",
+          "subdivisions": 253
+        }
+      },
+      "name": "seeded_random_box_01",
+      "slab": [
+        -0.08719187138455056,
+        -0.07120939034946658
+      ],
+      "tolerance": "1/20"
+    },
+    {
+      "active_face": {
+        "candidate_count": 28,
+        "candidate_intervals": [
+          [
+            0.330909929458032,
+            0.3309099294580321
+          ],
+          [
+            0.3608908063910878,
+            0.3608908063910879
+          ],
+          [
+            0.3509685435159223,
+            0.35096854351592244
+          ],
+          [
+            0.34611037401358724,
+            0.34611037401358735
+          ],
+          [
+            0.34373889690227694,
+            0.34373889690227705
+          ],
+          [
+            0.35500109830011256,
+            0.35500109830011267
+          ],
+          [
+            0.34257862321671617,
+            0.3425786232167163
+          ],
+          [
+            0.327560320849828,
+            0.3275603208498281
+          ],
+          [
+            0.34378230172027247,
+            0.3437823017202726
+          ],
+          [
+            0.3276210448087643,
+            0.3276210448087644
+          ],
+          [
+            0.34428753771257087,
+            0.344287537712571
+          ],
+          [
+            0.34397175255795154,
+            0.34397175255795165
+          ],
+          [
+            0.3354068203885884,
+            0.3354068203885885
+          ],
+          [
+            0.34707678871038095,
+            0.34707678871038106
+          ],
+          [
+            0.3460881627569466,
+            0.3460881627569467
+          ],
+          [
+            0.36976412314655427,
+            0.3697641231465544
+          ],
+          [
+            0.3592760573329137,
+            0.3592760573329138
+          ],
+          [
+            0.3560902383858993,
+            0.3560902383858994
+          ],
+          [
+            0.3526816432629112,
+            0.3526816432629113
+          ],
+          [
+            0.362737709265698,
+            0.3627377092656981
+          ],
+          [
+            0.33632127960053704,
+            0.33632127960053715
+          ],
+          [
+            0.3507503912472565,
+            0.3507503912472566
+          ],
+          [
+            0.3517971472538556,
+            0.3517971472538557
+          ],
+          [
+            0.35213830491367454,
+            0.35213830491367465
+          ],
+          [
+            0.3525156696400619,
+            0.35251566964006203
+          ],
+          [
+            0.34455036256269206,
+            0.34455036256269217
+          ],
+          [
+            0.35679683996680456,
+            0.35679683996680467
+          ],
+          [
+            0.3357130974601179,
+            0.335713097460118
+          ]
+        ],
+        "interval": [
+          0.327560320849828,
+          0.3697641231465544
+        ],
+        "status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA"
+      },
+      "boxes": [
+        [
+          0.21014242084369422,
+          0.24853485554421928
+        ],
+        [
+          0.26084857523140587,
+          0.2788602751366061
+        ],
+        [
+          0.2259686551679237,
+          0.2738132171987157
+        ],
+        [
+          0.20450044784082516,
+          0.22066903644163866
+        ]
+      ],
+      "budget": 600,
+      "g": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "metadata": {
+        "case_index": 1,
+        "generator": "numpy.default_rng",
+        "interior_witness": [
+          0.22397389489391364,
+          0.2751324628060439,
+          0.2524298382460249,
+          0.21998117600848308
+        ],
+        "seed": 20261203,
+        "slab_half_width": 0.004213050191213044,
+        "widths": [
+          0.03839243470052506,
+          0.01801169990520025,
+          0.04784456203079204,
+          0.016168588600813487
+        ]
+      },
+      "methods": {
+        "affine_intersection": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            0.3232102020471355,
+            0.3714139956962256
+          ],
+          "maximum_extremum_bracket": [
+            0.34822026663834243,
+            0.3714139956962256
+          ],
+          "minimum_extremum_bracket": [
+            0.3232102020471355,
+            0.34822026663834255
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 1,
+          "status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+          "stop_reason": "tolerance",
+          "subdivisions": 0
+        },
+        "natural": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            0.2837533672514033,
+            0.4119912820325602
+          ],
+          "maximum_extremum_bracket": [
+            0.3620400345577803,
+            0.4119912820325602
+          ],
+          "minimum_extremum_bracket": [
+            0.2837533672514033,
+            0.33354974835074136
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 313,
+          "status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+          "stop_reason": "tolerance",
+          "subdivisions": 312
+        }
+      },
+      "name": "seeded_random_box_02",
+      "slab": [
+        0.3302158704074753,
+        0.3386419707899014
+      ],
+      "tolerance": "1/20"
+    },
+    {
+      "active_face": {
+        "candidate_count": 36,
+        "candidate_intervals": [
+          [
+            -0.4324720708943467,
+            -0.4324720708943466
+          ],
+          [
+            -0.4887643455812333,
+            -0.48876434558123316
+          ],
+          [
+            -0.4525983820390048,
+            -0.4525983820390047
+          ],
+          [
+            -0.4636117817437038,
+            -0.4636117817437037
+          ],
+          [
+            -0.44693777127567313,
+            -0.446937771275673
+          ],
+          [
+            -0.4461301412566827,
+            -0.4461301412566826
+          ],
+          [
+            -0.45100800863660034,
+            -0.45100800863660023
+          ],
+          [
+            -0.4521532833285972,
+            -0.4521532833285971
+          ],
+          [
+            -0.42678989594923095,
+            -0.42678989594923084
+          ],
+          [
+            -0.4446474152325597,
+            -0.4446474152325596
+          ],
+          [
+            -0.444279734310834,
+            -0.4442797343108339
+          ],
+          [
+            -0.48932853746210775,
+            -0.48932853746210764
+          ],
+          [
+            -0.48936011227569143,
+            -0.4893601122756913
+          ],
+          [
+            -0.45058272979462893,
+            -0.4505827297946288
+          ],
+          [
+            -0.4555594402789972,
+            -0.4555594402789971
+          ],
+          [
+            -0.46572388643818274,
+            -0.46572388643818263
+          ],
+          [
+            -0.4681906493601221,
+            -0.468190649360122
+          ],
+          [
+            -0.4266413345495212,
+            -0.4266413345495211
+          ],
+          [
+            -0.4273533857828274,
+            -0.4273533857828273
+          ],
+          [
+            -0.4611681378843476,
+            -0.46116813788434746
+          ],
+          [
+            -0.42275766780996793,
+            -0.4227576678099678
+          ],
+          [
+            -0.43833320077015603,
+            -0.4383332007701559
+          ],
+          [
+            -0.41381297204594,
+            -0.41381297204593986
+          ],
+          [
+            -0.41367235499059246,
+            -0.41367235499059235
+          ],
+          [
+            -0.4012468442123756,
+            -0.4012468442123755
+          ],
+          [
+            -0.41211971289166727,
+            -0.41211971289166716
+          ],
+          [
+            -0.4207007921103493,
+            -0.42070079211034916
+          ],
+          [
+            -0.41211123464996696,
+            -0.41211123464996685
+          ],
+          [
+            -0.4612094996581677,
+            -0.4612094996581676
+          ],
+          [
+            -0.42443597338911526,
+            -0.42443597338911515
+          ],
+          [
+            -0.4225775244248219,
+            -0.42257752442482177
+          ],
+          [
+            -0.4297223940447522,
+            -0.4297223940447521
+          ],
+          [
+            -0.4400073075367725,
+            -0.44000730753677236
+          ],
+          [
+            -0.44136259874402,
+            -0.4413625987440199
+          ],
+          [
+            -0.4010199995327492,
+            -0.4010199995327491
+          ],
+          [
+            -0.4025795707107973,
+            -0.4025795707107972
+          ]
+        ],
+        "interval": [
+          -0.48936011227569143,
+          -0.4010199995327491
+        ],
+        "status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA"
+      },
+      "boxes": [
+        [
+          0.25445210065590484,
+          0.30238492903260894
+        ],
+        [
+          0.2043992219283706,
+          0.22855910310316815
+        ],
+        [
+          0.20401732335875722,
+          0.24897158405356673
+        ],
+        [
+          0.2593517081583718,
+          0.30325478918514653
+        ]
+      ],
+      "budget": 600,
+      "g": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "metadata": {
+        "case_index": 2,
+        "generator": "numpy.default_rng",
+        "interior_witness": [
+          0.28011130121074856,
+          0.216775507485619,
+          0.2243325461133748,
+          0.2705785339974563
+        ],
+        "seed": 20261203,
+        "slab_half_width": 0.014544829753757005,
+        "widths": [
+          0.04793282837670409,
+          0.02415988117479754,
+          0.04495426069480953,
+          0.04390308102677474
+        ]
+      },
+      "methods": {
+        "affine_intersection": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            -0.49024253668261725,
+            -0.3920693212781349
+          ],
+          "maximum_extremum_bracket": [
+            -0.4166538649444938,
+            -0.3920693212781349
+          ],
+          "minimum_extremum_bracket": [
+            -0.49024253668261725,
+            -0.4563229778552466
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 5,
+          "status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+          "stop_reason": "tolerance",
+          "subdivisions": 4
+        },
+        "natural": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            -0.530416440127998,
+            -0.35802922267039383
+          ],
+          "maximum_extremum_bracket": [
+            -0.41320195582460545,
+            -0.35802922267039383
+          ],
+          "minimum_extremum_bracket": [
+            -0.530416440127998,
+            -0.47519576003891095
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 601,
+          "status": "ABSTAIN_SUBDIVISION_BUDGET",
+          "stop_reason": "subdivision_budget",
+          "subdivisions": 600
+        }
+      },
+      "name": "seeded_random_box_03",
+      "slab": [
+        -0.4528719561906012,
+        -0.42378229668308726
+      ],
+      "tolerance": "1/20"
+    },
+    {
+      "active_face": {
+        "candidate_count": 9,
+        "candidate_intervals": [
+          [
+            0.028011763713772318,
+            0.028011763713772325
+          ],
+          [
+            0.016760118638924085,
+            0.01676011863892409
+          ],
+          [
+            0.022900038975669813,
+            0.02290003897566982
+          ],
+          [
+            0.02300312328936487,
+            0.023003123289364876
+          ],
+          [
+            0.017253140069470454,
+            0.01725314006947046
+          ],
+          [
+            0.04605719387280505,
+            0.04605719387280506
+          ],
+          [
+            0.038729370993796815,
+            0.03872937099379683
+          ],
+          [
+            0.0433592038264076,
+            0.043359203826407615
+          ],
+          [
+            0.03761000965161836,
+            0.03761000965161838
+          ]
+        ],
+        "interval": [
+          0.016760118638924085,
+          0.04605719387280506
+        ],
+        "status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA"
+      },
+      "boxes": [
+        [
+          0.2168916399329381,
+          0.257361509234602
+        ],
+        [
+          0.21085695762178752,
+          0.2526229368737579
+        ],
+        [
+          0.21236625620170477,
+          0.23652816729296158
+        ],
+        [
+          0.24703509874058308,
+          0.2829679394259937
+        ]
+      ],
+      "budget": 600,
+      "g": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "metadata": {
+        "case_index": 3,
+        "generator": "numpy.default_rng",
+        "interior_witness": [
+          0.22075335017156775,
+          0.2440869736644216,
+          0.23318912391853275,
+          0.2497523504774169
+        ],
+        "seed": 20261203,
+        "slab_half_width": 0.009581468838132587,
+        "widths": [
+          0.04046986930166387,
+          0.04176597925197039,
+          0.02416191109125682,
+          0.03593284068541062
+        ]
+      },
+      "methods": {
+        "affine_intersection": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            0.014832701644944043,
+            0.048561484520221014
+          ],
+          "maximum_extremum_bracket": [
+            0.03699377465186432,
+            0.048561484520221014
+          ],
+          "minimum_extremum_bracket": [
+            0.014832701644944043,
+            0.03699377465186433
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 1,
+          "status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+          "stop_reason": "tolerance",
+          "subdivisions": 0
+        },
+        "natural": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            -0.026319715214960487,
+            0.08675372920357999
+          ],
+          "maximum_extremum_bracket": [
+            0.03699377465186432,
+            0.08675372920357999
+          ],
+          "minimum_extremum_bracket": [
+            -0.026319715214960487,
+            0.02308087370159011
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 79,
+          "status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+          "stop_reason": "tolerance",
+          "subdivisions": 78
+        }
+      },
+      "name": "seeded_random_box_04",
+      "slab": [
+        0.01750011889774629,
+        0.03666305657401146
+      ],
+      "tolerance": "1/20"
+    },
+    {
+      "active_face": {
+        "candidate_count": 13,
+        "candidate_intervals": [
+          [
+            -0.32812566838327406,
+            -0.32812566838327395
+          ],
+          [
+            -0.3258875279366498,
+            -0.3258875279366497
+          ],
+          [
+            -0.32385454607383335,
+            -0.32385454607383324
+          ],
+          [
+            -0.33234431975941625,
+            -0.33234431975941614
+          ],
+          [
+            -0.3246605847164067,
+            -0.3246605847164066
+          ],
+          [
+            -0.31405645733850485,
+            -0.31405645733850474
+          ],
+          [
+            -0.3150699633316338,
+            -0.3150699633316337
+          ],
+          [
+            -0.31093597772905357,
+            -0.31093597772905346
+          ],
+          [
+            -0.3068908635217159,
+            -0.3068908635217158
+          ],
+          [
+            -0.3184745728740578,
+            -0.31847457287405767
+          ],
+          [
+            -0.31065070612673035,
+            -0.31065070612673024
+          ],
+          [
+            -0.2982947727981693,
+            -0.2982947727981692
+          ],
+          [
+            -0.3184912714127038,
+            -0.31849127141270367
+          ]
+        ],
+        "interval": [
+          -0.33234431975941625,
+          -0.2982947727981692
+        ],
+        "status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA"
+      },
+      "boxes": [
+        [
+          0.2553502180946809,
+          0.27230787758425373
+        ],
+        [
+          0.21679645434796663,
+          0.257475451246488
+        ],
+        [
+          0.24672155420798328,
+          0.2867780844541582
+        ],
+        [
+          0.24937033489648328,
+          0.2945131874831706
+        ]
+      ],
+      "budget": 600,
+      "g": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "metadata": {
+        "case_index": 4,
+        "generator": "numpy.default_rng",
+        "interior_witness": [
+          0.26894039145539217,
+          0.2249734659073282,
+          0.24992417864767422,
+          0.286724656341831
+        ],
+        "seed": 20261203,
+        "slab_half_width": 0.007544398173576225,
+        "widths": [
+          0.01695765948957287,
+          0.040678996898521384,
+          0.0400565302461749,
+          0.04514285258668733
+        ]
+      },
+      "methods": {
+        "affine_intersection": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            -0.33330581196479464,
+            -0.295773599760303
+          ],
+          "maximum_extremum_bracket": [
+            -0.3153367344133501,
+            -0.295773599760303
+          ],
+          "minimum_extremum_bracket": [
+            -0.33330581196479464,
+            -0.31533673441335
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 1,
+          "status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+          "stop_reason": "tolerance",
+          "subdivisions": 0
+        },
+        "natural": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            -0.37471708783373514,
+            -0.2560477558133867
+          ],
+          "maximum_extremum_bracket": [
+            -0.3060132003376329,
+            -0.2560477558133867
+          ],
+          "minimum_extremum_bracket": [
+            -0.37471708783373514,
+            -0.3252119092353662
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 93,
+          "status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+          "stop_reason": "tolerance",
+          "subdivisions": 92
+        }
+      },
+      "name": "seeded_random_box_05",
+      "slab": [
+        -0.33061401114245914,
+        -0.3155252147953067
+      ],
+      "tolerance": "1/20"
+    },
+    {
+      "active_face": {
+        "candidate_count": 24,
+        "candidate_intervals": [
+          [
+            -0.058712918790972235,
+            -0.05871291879097222
+          ],
+          [
+            -0.05676034278074087,
+            -0.05676034278074086
+          ],
+          [
+            -0.0514857908515874,
+            -0.05148579085158739
+          ],
+          [
+            -0.06779911807849998,
+            -0.06779911807849995
+          ],
+          [
+            -0.06764360589486877,
+            -0.06764360589486874
+          ],
+          [
+            -0.07559284545145346,
+            -0.07559284545145344
+          ],
+          [
+            -0.06958138034536235,
+            -0.06958138034536232
+          ],
+          [
+            -0.08110777164782601,
+            -0.08110777164782598
+          ],
+          [
+            -0.06941200593558995,
+            -0.06941200593558992
+          ],
+          [
+            -0.06604241034558857,
+            -0.06604241034558854
+          ],
+          [
+            -0.05471143697066102,
+            -0.054711436970661005
+          ],
+          [
+            -0.06494150636978603,
+            -0.064941506369786
+          ],
+          [
+            -0.04476954966067727,
+            -0.044769549660677255
+          ],
+          [
+            -0.042339107700822554,
+            -0.04233910770082254
+          ],
+          [
+            -0.03434698750340542,
+            -0.0343469875034054
+          ],
+          [
+            -0.053870001221171464,
+            -0.05387000122117145
+          ],
+          [
+            -0.053331283032740096,
+            -0.05333128303274008
+          ],
+          [
+            -0.05868728612494349,
+            -0.05868728612494348
+          ],
+          [
+            -0.05224229979325959,
+            -0.052242299793259575
+          ],
+          [
+            -0.06529085600612407,
+            -0.06529085600612404
+          ],
+          [
+            -0.052251766196009256,
+            -0.05225176619600924
+          ],
+          [
+            -0.050294573161767935,
+            -0.05029457316176792
+          ],
+          [
+            -0.03763247771210753,
+            -0.037632477712107516
+          ],
+          [
+            -0.049341330171055006,
+            -0.04934133017105499
+          ]
+        ],
+        "interval": [
+          -0.08110777164782601,
+          -0.0343469875034054
+        ],
+        "status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA"
+      },
+      "boxes": [
+        [
+          0.2002477294728993,
+          0.24134535820223854
+        ],
+        [
+          0.2035731537879148,
+          0.22475948422873637
+        ],
+        [
+          0.24354595308498334,
+          0.26372403661025395
+        ],
+        [
+          0.2513104834387874,
+          0.2693034109590821
+        ]
+      ],
+      "budget": 600,
+      "g": [
+        -4.0,
+        4.0,
+        4.0,
+        -4.0
+      ],
+      "metadata": {
+        "case_index": 5,
+        "generator": "numpy.default_rng",
+        "interior_witness": [
+          0.2255057823726941,
+          0.22369594503641332,
+          0.2461634004787611,
+          0.2582267770693121
+        ],
+        "seed": 20261203,
+        "slab_half_width": 0.007271198367534268,
+        "widths": [
+          0.04109762872933926,
+          0.021186330440821577,
+          0.020178083525270635,
+          0.017992927520294664
+        ]
+      },
+      "methods": {
+        "affine_intersection": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            -0.08289498384212567,
+            -0.032160150245348296
+          ],
+          "maximum_extremum_bracket": [
+            -0.04287967230434891,
+            -0.032160150245348296
+          ],
+          "minimum_extremum_bracket": [
+            -0.08289498384212567,
+            -0.042879672304348894
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 1,
+          "status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+          "stop_reason": "tolerance",
+          "subdivisions": 0
+        },
+        "natural": {
+          "active_face_endpoints_contained": true,
+          "all_active_face_candidates_contained": true,
+          "extrema_interval": [
+            -0.12146500427745482,
+            0.006983283439963765
+          ],
+          "maximum_extremum_bracket": [
+            -0.04287967230434891,
+            0.006983283439963765
+          ],
+          "minimum_extremum_bracket": [
+            -0.12146500427745482,
+            -0.07201545653217924
+          ],
+          "pruned_infeasible_cells": 0,
+          "retained_leaf_count": 286,
+          "status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+          "stop_reason": "tolerance",
+          "subdivisions": 285
+        }
+      },
+      "name": "seeded_random_box_06",
+      "slab": [
+        -0.06276405407486137,
+        -0.04822165733979283
+      ],
+      "tolerance": "1/20"
+    }
+  ],
+  "source_hashes": {
+    "tasks/wilson_loop/c_lane_affine_log_bound_diagnostic.py": "18b71cbd02efea7b3417122c32d466be7cd015e9a2c33fc07173a6ae72cfff7c",
+    "tasks/wilson_loop/c_lane_exact_box_projection.py": "f474dd467aa32c12fb203be0cfda9f7ce96643e423d7b7fda01f623987684699",
+    "tasks/wilson_loop/c_lane_interval_branch_bound.py": "454fba919b9876e42f0e24a4eda0011ce2fba49c66a374f0be3c2943a0273846",
+    "tests/test_wilson_c_lane_affine_log_bound.py": "a443dfcc414135127d6dd866422a273e5cf89d7bf91c540ae1b4f71f560426c1"
+  },
+  "text_flow": [
+    "freeze positive mean box, projection g and closed slab",
+    "derive tangent/secant affine envelopes for signed log terms",
+    "optimize each rational-center affine form on the exact box/slab polytope",
+    "add coefficient uncertainty and intersect with the natural interval enclosure",
+    "run independent B&B and compare all active-face candidates, grid points and budget controls"
+  ],
+  "theorem_boundary": [
+    "Concavity/convexity gives the stated tangent/secant affine bounds on each positive coordinate interval.",
+    "The affine objectives are optimized over the exact box/slab polytope; secant coefficient rounding is covered by an explicit uniform error term.",
+    "The method is a sound deterministic enclosure for stored dyadic inputs; the finite rational grid is a diagnostic cross-check, not the proof.",
+    "Fixed-seed active-face comparisons and budget controls do not establish statistical coverage, data lineage, or a physical C-lane score."
+  ]
+}

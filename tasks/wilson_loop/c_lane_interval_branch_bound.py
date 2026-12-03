@@ -8,6 +8,7 @@ arithmetic. Remaining feasible boxes are retained in the result.
 from __future__ import annotations
 
 from fractions import Fraction
+from itertools import product
 import math
 from typing import Any
 
@@ -144,6 +145,142 @@ def _objective_interval(
             _outward_float_upper(upper_value.b))
 
 
+def _linear_extrema_box_slab(
+    bounds: tuple[tuple[Fraction, Fraction], ...],
+    g: tuple[Fraction, ...],
+    slab: tuple[Fraction, Fraction],
+    coefficients: tuple[Fraction, ...],
+) -> tuple[Fraction, Fraction]:
+    """Optimize a rational linear form over a box intersected with one slab.
+
+    A vertex is either a box vertex or lies on one slab face with at most one
+    coordinate not fixed to a box endpoint. Enumerating those exact rational
+    candidates covers degenerate faces as well as ordinary vertices.
+    """
+    dimension = len(bounds)
+    values: list[Fraction] = []
+
+    def add(point: tuple[Fraction, ...]) -> None:
+        if any(not lo <= value <= hi for (lo, hi), value in zip(bounds, point)):
+            return
+        projection = sum((weight * value for weight, value in zip(g, point)), Fraction(0))
+        if slab[0] <= projection <= slab[1]:
+            values.append(sum((coefficient * value for coefficient, value
+                               in zip(coefficients, point)), Fraction(0)))
+
+    for endpoint_bits in product((0, 1), repeat=dimension):
+        add(tuple(bounds[axis][bit] for axis, bit in enumerate(endpoint_bits)))
+
+    for target in dict.fromkeys(slab):
+        for free_axis in range(dimension):
+            fixed_axes = [axis for axis in range(dimension) if axis != free_axis]
+            for endpoint_bits in product((0, 1), repeat=len(fixed_axes)):
+                point: list[Fraction | None] = [None] * dimension
+                for axis, bit in zip(fixed_axes, endpoint_bits):
+                    point[axis] = bounds[axis][bit]
+                remainder = target - sum(
+                    (g[axis] * point[axis] for axis in fixed_axes), Fraction(0),
+                )
+                if g[free_axis] == 0:
+                    continue
+                point[free_axis] = remainder / g[free_axis]
+                add(tuple(value for value in point if value is not None))
+
+    if not values:
+        raise ArithmeticError("feasible box/slab intersection has no enumerated vertex")
+    return min(values), max(values)
+
+
+def _mp_fraction(ctx: Any, value: Fraction) -> Any:
+    return ctx.mpf(value.numerator) / value.denominator
+
+
+def _mp_interval_fractions(ctx: Any, value: Any) -> tuple[Fraction, Fraction]:
+    lower = math.nextafter(float(value.a), -math.inf)
+    upper = math.nextafter(float(value.b), math.inf)
+    return Fraction.from_float(lower), Fraction.from_float(upper)
+
+
+def _affine_concavity_objective_interval(
+    bounds: tuple[tuple[Fraction, Fraction], ...],
+    g: tuple[Fraction, ...],
+    slab: tuple[Fraction, Fraction],
+    ctx: Any,
+) -> tuple[float, float]:
+    """Bound signed logs by affine tangents/secants and exact slab LP extrema.
+
+    For ``+log`` the secant is a lower affine bound and a midpoint tangent is
+    an upper bound. For ``-log`` the midpoint tangent is a lower bound and the
+    negated secant is an upper bound. Transcendental secant slopes are enclosed
+    with ``mpmath.iv``, replaced by dyadic rational centers, and their uniform
+    coefficient errors are bounded over the positive coordinate box.
+    """
+    lower_coefficients_iv: list[Any] = []
+    upper_coefficients_iv: list[Any] = []
+    lower_intercept = ctx.mpf(0)
+    upper_intercept = ctx.mpf(0)
+
+    for sign, (lo, hi) in zip(_SIGNS, bounds):
+        log_lo = ctx.ln(_mp_fraction(ctx, lo))
+        if lo == hi:
+            constant = sign * log_lo
+            lower_intercept += constant
+            upper_intercept += constant
+            lower_coefficients_iv.append(ctx.mpf(0))
+            upper_coefficients_iv.append(ctx.mpf(0))
+            continue
+
+        log_hi = ctx.ln(_mp_fraction(ctx, hi))
+        width = _mp_fraction(ctx, hi - lo)
+        secant_slope = (log_hi - log_lo) / width
+        midpoint = (lo + hi) / 2
+        log_midpoint = ctx.ln(_mp_fraction(ctx, midpoint))
+
+        if sign > 0:
+            lower_coefficients_iv.append(secant_slope)
+            lower_intercept += log_lo - secant_slope * _mp_fraction(ctx, lo)
+            upper_slope = Fraction(1, 1) / midpoint
+            upper_coefficients_iv.append(_mp_fraction(ctx, upper_slope))
+            upper_intercept += log_midpoint - 1
+        else:
+            lower_slope = -Fraction(1, 1) / midpoint
+            lower_coefficients_iv.append(_mp_fraction(ctx, lower_slope))
+            lower_intercept += -log_midpoint + 1
+            upper_coefficients_iv.append(-secant_slope)
+            upper_intercept += -log_lo + secant_slope * _mp_fraction(ctx, lo)
+
+    lower_intercept_lo, _ = _mp_interval_fractions(ctx, lower_intercept)
+    _, upper_intercept_hi = _mp_interval_fractions(ctx, upper_intercept)
+
+    def rational_center_and_error(interval: Any) -> tuple[Fraction, Fraction]:
+        lo, hi = _mp_interval_fractions(ctx, interval)
+        center = (lo + hi) / 2
+        return center, max(center - lo, hi - center)
+
+    lower_coefficients = []
+    lower_error = Fraction(0)
+    for interval, (lo, hi) in zip(lower_coefficients_iv, bounds):
+        center, error = rational_center_and_error(interval)
+        lower_coefficients.append(center)
+        lower_error += error * hi
+    upper_coefficients = []
+    upper_error = Fraction(0)
+    for interval, (lo, hi) in zip(upper_coefficients_iv, bounds):
+        center, error = rational_center_and_error(interval)
+        upper_coefficients.append(center)
+        upper_error += error * hi
+
+    lower_linear, _ = _linear_extrema_box_slab(
+        bounds, g, slab, tuple(lower_coefficients),
+    )
+    _, upper_linear = _linear_extrema_box_slab(
+        bounds, g, slab, tuple(upper_coefficients),
+    )
+    lower_exact = lower_intercept_lo + lower_linear - lower_error
+    upper_exact = upper_intercept_hi + upper_linear + upper_error
+    return _outward_float_lower(lower_exact), _outward_float_upper(upper_exact)
+
+
 def _witness_interval(point: tuple[Fraction, ...], ctx: Any) -> tuple[float, float]:
     value = ctx.mpf(0)
     for sign, coordinate in zip(_SIGNS, point):
@@ -160,13 +297,16 @@ def interval_branch_bound_creutz_extrema(
     tolerance: object = Fraction(1, 1000),
     max_subdivisions: int = 20_000,
     precision_dps: int = 100,
+    objective_bound: str = "natural",
 ) -> dict[str, Any]:
     """Enclose global Creutz-log extrema on a positive mean box intersected with a slab.
 
     The exact Fraction projection test is used only to reject infeasible cells.
-    The natural signed-log interval bound may be loose, but it is sound. The
-    final interval brackets both global extrema; subdivision-budget exits keep
-    every feasible leaf cell in the returned ledger.
+    ``objective_bound='natural'`` uses monotone endpoint intervals;
+    ``'affine_intersection'`` intersects them with tangent/secant affine bounds
+    optimized exactly on the box/slab polytope. Both are sound. The final
+    interval brackets both global extrema; subdivision-budget exits keep every
+    feasible leaf cell in the returned ledger.
     """
     raw_boxes = np.asarray(loop_mean_bounds)
     raw_g = np.asarray(g_projection)
@@ -184,6 +324,8 @@ def interval_branch_bound_creutz_extrema(
         raise ValueError("max_subdivisions must be an integer >= 0")
     if isinstance(precision_dps, bool) or not isinstance(precision_dps, int) or precision_dps < 50:
         raise ValueError("precision_dps must be an integer >= 50")
+    if objective_bound not in {"natural", "affine_intersection"}:
+        raise ValueError("objective_bound must be 'natural' or 'affine_intersection'")
 
     tol = _as_fraction(tolerance, "tolerance")
     if tol <= 0:
@@ -224,6 +366,14 @@ def interval_branch_bound_creutz_extrema(
         if witness is None:
             return None
         lower, upper = _objective_interval(bounds, ctx)
+        if objective_bound == "affine_intersection":
+            affine_lower, affine_upper = _affine_concavity_objective_interval(
+                bounds, g, slab, ctx,
+            )
+            lower = max(lower, affine_lower)
+            upper = min(upper, affine_upper)
+            if lower > upper:
+                raise ArithmeticError("natural and affine objective enclosures do not intersect")
         witness_lower, witness_upper = _witness_interval(witness, ctx)
         return {
             "cell_id": cell_id,
@@ -366,8 +516,9 @@ def interval_branch_bound_creutz_extrema(
         "max_subdivisions": max_subdivisions,
         "pruned_infeasible_cells": pruned_infeasible,
         "retained_leaf_count": len(output_cells),
+        "objective_bound": objective_bound,
         "leaf_cells": output_cells,
         "split_events": split_events,
-        "arithmetic": "exact dyadic/Fraction slab feasibility and bisection; mpmath.iv natural signed-log enclosure; outward binary64 endpoints",
+        "arithmetic": "exact dyadic/Fraction slab feasibility and bisection; mpmath.iv natural signed-log enclosure; optional mpmath.iv tangent/secant affine enclosure with exact rational box/slab linear extrema; outward binary64 endpoints",
         "scope": "stored float means/projection interpreted as exact dyadics; positive four-mean box intersected with fixed linear slab",
     }

@@ -2522,4 +2522,40 @@ finite Gaussian-rational complex Gram dictionary 已有两档：support `<=2` �
 
 ![C-lane random-box active-face 候选与 B&B 外界、细分预算](c_lane_interval_branch_bound_20261203_v2/independent_extrema_enclosures.png)
 
-**仍待下一位执行者：**可研究带 slab 一致性的 signed-log bound 或安全的单约束 Taylor/凸性余项，目标是降低主 pilot 的 3,948 次 split；每条新界必须先由有理网格/精确反例检查 soundness，再与 active-face 枚举端点交叉，预算耗尽仍保留全部可行叶。随后才接同一 immutable C snapshot shadow 比较 frozen MBB primary、Taylor、exact active-face 与 B&B；真实 source/coverage、`g` 的独立构造、Markov/gap/TV 与 reviewer receipt 仍缺，不改变有限-T Creutz estimand，也不晋级 C/F production gate。C/F 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+**slab-aware signed-log bound 已完成 CPU 方法边界；下一项转为 source-bound shadow review。**新界的逐项证明和量化对照见下节；固定 seed 和精确网格只验证实现，不代替 source coverage、`g` 独立构造、Markov/gap/TV 或 reviewer receipt。后续若使用已开放 D development snapshot，只能标为 retrospective development shadow；不得称 calibration/confirmation，也不得读取 sealed IDs。C lane 仍需真实 C-loop source/coverage 与独立 receipt，有限-T Creutz estimand 不变；C/F 维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+#### 2026-12-03 C-lane slab-aware affine signed-log envelope
+
+新增 [`c_lane_affine_log_bound_diagnostic.py`](c_lane_affine_log_bound_diagnostic.py)、定向测试 [`../../tests/test_wilson_c_lane_affine_log_bound.py`](../../tests/test_wilson_c_lane_affine_log_bound.py) 和[图文报告](c_lane_affine_log_bound_20261203_v1/README.md)。对正区间 $x\in[l,u]$，`log(x)` 的 secant chord 是全区间下界，任一切线是上界；`-log(x)` 的切线是下界、负 secant 是上界。因此对
+
+```text
+chi(mu) = -log(mu0) + log(mu1) + log(mu2) - log(mu3)
+```
+
+每个四维均值 cell 都可形成下/上两个 affine enclosure。Affine slope 的 secant 对数使用 `mpmath.iv` 外包，再取 dyadic rational center；其最大系数舍入误差乘各坐标正上界后加到余项。中心 affine objective 在精确 `Fraction` box 与闭 slab 交集上作 LP：枚举 box 顶点，以及每个 slab 面上至多一个未固定坐标的所有精确有理顶点。最终将该界与原 monotone natural interval 求交；没有可行枚举顶点或两个外包不相交时 fail closed。
+
+同一 pilot、同一 `0.03` 每端宽度门下，natural interval B&B 需 `3,948` 次 split；affine intersection 需 `33` 次，约减少 `119.6×`。Minimum bracket 从 `[-0.1455872,-0.1156163]` 收紧为 `[-0.1223604,-0.0938591]`；maximum bracket 从 `[0.0140628,0.0439259]` 收紧为 `[-0.0086135,0.0212449]`。active-face/KKT extrema `[-0.1218898,0.0209582]` 的两端仍落在新 bracket 内。
+
+同一批 12 个场景对比：natural `8/12` 有效、4 弃权；affine `10/12` 有效、2 弃权；两者失败均为 0。新增界将 balanced degenerate ray 从 256 次预算弃权改为 107 次 split 闭合，将 `seeded_random_box_03` 从 600 次预算弃权改为 4 次闭合；zero-budget 和 empty-slab 仍正确弃权。213 个 active-face candidates 的每个 objective interval 均被两种 B&B 外界包含。Pilot 上 $7^4=2,401$ 个 exact rational 网格点中 175 个满足 slab，175/175 均在 affine root 外界内，0 个逃逸；网格是 sanity check，soundness 来自 affine/tangent/secant 和 LP 余项推导。定向回归 **3 passed**，覆盖根 cell 收紧、KKT containment、split 数下降和 exact rational grid 点。
+
+![Natural 与 slab-aware affine 界的全局区间和分裂次数对照](c_lane_affine_log_bound_20261203_v1/natural_vs_affine_intervals.png)
+
+文字流：`正均值盒 + 冻结投影 slab -> signed-log tangent/secant affine envelopes -> exact rational slab-LP extrema -> secant coefficient outward error -> 与 natural interval 求交 -> 独立 active-face/KKT 与 rational-grid 对照 -> 保留全部预算叶`。源/图/artifact hashes `4/4`、`4/4` 通过。该界只解决 deterministic box/slab extrema 的效率，不是 paired-MBB 覆盖、物理数据来源、finite-T 误差、或 `g` 预注册性的证明。后续可在同一开放 development snapshot 做 retrospective shadow，对照 frozen MBB primary、Taylor、active-face 和两种 B&B；只作开发诊断，不进入 confirmation。物理 gate 继续 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
+
+#### 2026-12-03 C-lane 已开放 D0–99 snapshot 的六事件 Taylor / active-face / 双 B&B 回溯影子
+
+在 [`c_lane_development_shadow.py`](c_lane_development_shadow.py) 中实现并运行了前述 source-bound method shadow，报告与图在 [`c_lane_development_shadow_20261203_v1/README.md`](c_lane_development_shadow_20261203_v1/README.md) 和 [`method_intervals.png`](c_lane_development_shadow_20261203_v1/method_intervals.png)。输入端只捕获并验证既有 `development.npz`、`development_provenance.json`、`development.commit.json` 三个文件；IDs 为 0–99，loop-array SHA-256 `513b67…d243dcc`，source transaction denominator `3/3/0/0`。primary 区间读取既有归档 summary，并核对其 manifest 中的 summary digest、四个输入 hash，再与重新计算的点值/端点比较（差异容差 `2e-12`）。未读取 validation、gap、holdout、confirmation、raw gauge 或 GPU 文件，也未将 raw transaction bytes 复制入结果包。
+
+对每个既定 `L=2,5,10`，保留原 frozen MBB primary 的 10,000 个 same-index circular draws，并以同一批 indices 构造六个经验 percentile 事件：四个正 loop means、固定 midpoint `p=(1/4)^4` 的 signed projection mean、以及同源 `U2` 上界。名义分配按 `alpha_C/6=0.0041667`，双侧事件每尾 `alpha_C/12=0.0020833`，`U2` 单侧尾 `alpha_C/6`。这些是**描述性的 MBB 分位数**，不是经过 Markov/gap/TV 或 bootstrap coverage 验证的六个置信事件；报告单独记为 retrospective development，不能进入 calibration/confirmation。
+
+| L | frozen MBB primary | six-event Taylor intersection | active-face extrema | natural B&B / splits | affine B&B / splits |
+|---:|---:|---:|---:|---:|---:|
+| 2 | `[0.095313, 0.113508]` | `[0.055290, 0.153959]` | `[0.081000, 0.128228]` | `[0.057967, 0.144727]` / 15 | `[0.080717, 0.128253]` / 3 |
+| 5 | `[0.095885, 0.113422]` | `[0.052291, 0.156521]` | `[0.080344, 0.128871]` | `[0.058079, 0.145937]` / 18 | `[0.080046, 0.128903]` / 3 |
+| 10 | `[0.097846, 0.111785]` | `[0.052281, 0.157555]` | `[0.080826, 0.129440]` | `[0.057793, 0.145924]` / 19 | `[0.080538, 0.129473]` / 3 |
+
+六事件 Taylor 每端 half-width 为 `0.0493–0.0526`，在这些经验输入上没有优于 frozen MBB 的数值宽度；但不能据此说 MBB 覆盖优于 Taylor，因为两边都没有独立覆盖证明。给定经验 box/slab 后，active-face 每个 L 检查 `30/28/28` 个候选；natural 与 affine B&B 两边对全部候选都 containment=`true`（各 `3/3`），affine 只需 3 次 split，natural 需 15–19 次。B&B 停止门是每个极值 bracket `0.03`，不是 MBB 的 `.02` half-width 精度门。图中上板并列五种区间，下板显示 half-width；虚线只标原主方法数值目标，不代表 coverage。
+
+本轮测试：C development shadow、Taylor、active-face、natural/affine B&B 五组定向集 **36 passed**；PR #6 全仓 CPU suite **1,095 passed in 214.19 s**；`py_compile` 通过；报告 manifest `17/17` SHA-256 一致。新增测试覆盖 alpha 分配、角点顺序、same-index 投影/U2 运算、错误索引形状/类型、SU(3) 支持/非有限输入 fail-closed，以及归档 primary summary 与输入 hash 的绑定。代码接口中 TV 输入设为 `0` 仅用于演示 alpha 算术；报告明确没有 independent TV bound receipt，不能解释为已证 TV=0。
+
+**结论与下一步：**本轮完成了方法传播与 deterministic enclosure 的 same-source 交叉核验，没有缩小任何统计/物理证据缺口。继续前不得复用 D0–99 声称 calibration 或 confirmation，也不应通过改 pilot、alpha、block length 或删掉 invalid draws挑选更窄区间。后续若有独立且获授权的 C calibration transaction，先对该新 split 复核路径 ID 与 trace/kernel 来源，分别提交可验证的 six-event coverage、`gamma_ps`/initial-TV 或有限依赖界、U2 support/source 证据与 independent review；再按冻结 `.02` 门做 blind confirmation。若独立输入尚未出现，只能扩展不使用 sealed data 的 synthetic stress/区间舍入负控并附失败分母。当前 C/F 仍 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed；本 TODO 保留。

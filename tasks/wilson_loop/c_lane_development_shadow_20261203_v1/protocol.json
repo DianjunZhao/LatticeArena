@@ -1,0 +1,76 @@
+{
+  "alternative_six_event_method": {
+    "B&B": {
+      "affine": "slab-aware signed-log tangent/secant bound intersected with natural bound",
+      "endpoint_tolerance": 0.03,
+      "natural": "monotone natural interval bound",
+      "subdivision_budget": 20000
+    },
+    "Taylor": "fixed support-midpoint pilot; exact-arithmetic log remainder enclosure",
+    "active_face": "rational KKT/box-face candidate enumeration with outward log intervals",
+    "alpha_per_event": 0.004166666666666667,
+    "events": [
+      "W25 mean",
+      "W26 mean",
+      "W35 mean",
+      "W36 mean",
+      "signed projection mean",
+      "projection second moment U2"
+    ],
+    "quantiles": "numpy linear empirical quantiles; not coverage calibrated",
+    "resampling": "same circular MBB draws as the frozen primary at each L"
+  },
+  "beta": 6.0,
+  "boundary_conditions": "periodic_all_directions",
+  "coverage_verified": false,
+  "estimand": "frozen finite-T Creutz (R,T)=(2,5)",
+  "frozen_primary_archive": {
+    "input_hashes_match": true,
+    "manifest_sha256": "77ee744fc87e03dcf5cf00d5bb08e72575f7e9315a16c2bec0292ab4e0c62ccd",
+    "max_endpoint_recompute_difference": 8.743006318923108e-16,
+    "point_recompute_difference": 4.440892098500626e-16,
+    "recompute_tolerance": 2e-12,
+    "summary_sha256": "901d3b8000b33d2af52c73d832f33a1b12e8854396ac4a93e4622e2c0453a31d"
+  },
+  "geometry": [
+    16,
+    16,
+    16,
+    16
+  ],
+  "kernel_id": "stout_rho0.1_n5",
+  "primary_bootstrap": {
+    "alpha": 0.025,
+    "block_lengths": [
+      2,
+      5,
+      10
+    ],
+    "draws_per_length": 10000,
+    "method": "same-index circular MBB; archived frozen primary procedure",
+    "seed_rule": "20261125 + block_length"
+  },
+  "runtime_versions": {
+    "matplotlib": "3.11.1",
+    "mpmath": "1.4.1",
+    "numpy": "2.5.1",
+    "python": "3.13.12"
+  },
+  "schema": "wilson-c-lane-development-shadow-protocol-v1",
+  "sealed_data_access": "none",
+  "source_files_read": [
+    "development.npz",
+    "development_provenance.json",
+    "development.commit.json"
+  ],
+  "source_hashes": {
+    "development_commit_sha256": "0ff2766e4550d0a687d051f44376af5528cb047b05c556912b50ad5c9833951a",
+    "development_npz_sha256": "da8cc5d72481475a8cd6d821692db2e21555c0bd5b1849747dc75a946dbd7209",
+    "development_provenance_sha256": "082ad7060e776f6e724ee02ac1de9c94e706332eb875019f3b9d1c45d4e9e82b",
+    "loops_array_sha256": "513b67dde074d96c89c82395151a0079ca746be63c7dd5ac5c6ea1ae6d243dcc",
+    "read_mode": "immutable_snapshot"
+  },
+  "split": "open D-chain development IDs 0-99 only",
+  "status": "RETROSPECTIVE_DEVELOPMENT_ONLY_NOT_CONFIRMATION",
+  "temporal_extent_Nt": 16
+}
