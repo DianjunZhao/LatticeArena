@@ -1,0 +1,2271 @@
+{
+  "classification": "SYNTHETIC_N64_CONTINUOUS_RHO_ALL_K_INTERVAL_DIAGNOSTIC",
+  "direct_inversions": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 33,
+    "valid": 33
+  },
+  "direct_solver_runtime_seconds": {
+    "max": 28.432613542303443,
+    "median": 20.305145958438516,
+    "sum": 695.9523936277255
+  },
+  "interval_denominators": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 65,
+    "valid": 65
+  },
+  "memory_measurement_scope": "resource.getrusage(RUSAGE_SELF) covers only the parent process; spawned worker RSS is not aggregated",
+  "model": "stationary two-state refresh chain; theta in [-1,1]; rho in [0,9/10]",
+  "parameters": {
+    "alpha": "1/75",
+    "max_rho_subdivisions_per_tail_call": 64,
+    "max_theta_iterations": 32,
+    "n": 64,
+    "rho_interval": [
+      "0",
+      "9/10"
+    ],
+    "rho_tolerance": "1/10000",
+    "tail_alpha_each": "1/150",
+    "theta_tolerance": "1/100"
+  },
+  "parent_process_peak_rss_raw": 25526272,
+  "parent_process_peak_rss_unit": "bytes on macOS; KiB on Linux (platform ru_maxrss convention)",
+  "physical_score": null,
+  "rows": [
+    {
+      "elapsed_seconds": 16.50272308383137,
+      "error": null,
+      "interval": [
+        -1.0,
+        0.25
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-1",
+          "-1"
+        ],
+        "iterations": 0,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 2
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 0,
+      "source_count": 0,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "31/128",
+          "1/4"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 24.925849334336817,
+      "error": null,
+      "interval": [
+        -1.0,
+        0.3046875
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-1",
+          "-127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 1,
+      "source_count": 1,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "19/64",
+          "39/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 24.742863290943205,
+      "error": null,
+      "interval": [
+        -1.0,
+        0.3515625
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-1",
+          "-127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 2,
+      "source_count": 2,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "11/32",
+          "45/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 24.847967874258757,
+      "error": null,
+      "interval": [
+        -1.0,
+        0.3984375
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-1",
+          "-127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 3,
+      "source_count": 3,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "25/64",
+          "51/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 18.777718875557184,
+      "error": null,
+      "interval": [
+        -1.0,
+        0.4375
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-1",
+          "-127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 4,
+      "source_count": 4,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "55/128",
+          "7/16"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 19.173187958076596,
+      "error": null,
+      "interval": [
+        -1.0,
+        0.46875
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-1",
+          "-127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 5,
+      "source_count": 5,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "59/128",
+          "15/32"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 19.24279433209449,
+      "error": null,
+      "interval": [
+        -1.0,
+        0.5078125
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-1",
+          "-127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 6,
+      "source_count": 6,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "1/2",
+          "65/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 19.376040333881974,
+      "error": null,
+      "interval": [
+        -1.0,
+        0.5390625
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-1",
+          "-127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 7,
+      "source_count": 7,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "17/32",
+          "69/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 20.40566729195416,
+      "error": null,
+      "interval": [
+        -1.0,
+        0.5703125
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-1",
+          "-127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 8,
+      "source_count": 8,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "9/16",
+          "73/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 19.48559349961579,
+      "error": null,
+      "interval": [
+        -1.0,
+        0.59375
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-1",
+          "-127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 9,
+      "source_count": 9,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "75/128",
+          "19/32"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 19.61996287573129,
+      "error": null,
+      "interval": [
+        -1.0,
+        0.625
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-1",
+          "-127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 10,
+      "source_count": 10,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "79/128",
+          "5/8"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 19.612568957731128,
+      "error": null,
+      "interval": [
+        -1.0,
+        0.6484375
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-1",
+          "-127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 11,
+      "source_count": 11,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "41/64",
+          "83/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 20.172924333252013,
+      "error": null,
+      "interval": [
+        -1.0,
+        0.671875
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-1",
+          "-127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 12,
+      "source_count": 12,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "85/128",
+          "43/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 20.07298954203725,
+      "error": null,
+      "interval": [
+        -1.0,
+        0.6953125
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-1",
+          "-127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 13,
+      "source_count": 13,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "11/16",
+          "89/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 20.305145958438516,
+      "error": null,
+      "interval": [
+        -0.9921875,
+        0.7109375
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-127/128",
+          "-63/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 14,
+      "source_count": 14,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "45/64",
+          "91/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 20.356296750716865,
+      "error": null,
+      "interval": [
+        -0.9921875,
+        0.734375
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-127/128",
+          "-63/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 15,
+      "source_count": 15,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "93/128",
+          "47/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 19.18825833313167,
+      "error": null,
+      "interval": [
+        -0.9921875,
+        0.75
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-127/128",
+          "-63/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 16,
+      "source_count": 16,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "95/128",
+          "3/4"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 24.327339333482087,
+      "error": null,
+      "interval": [
+        -0.9921875,
+        0.765625
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-127/128",
+          "-63/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 17,
+      "source_count": 17,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "97/128",
+          "49/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 24.708442208357155,
+      "error": null,
+      "interval": [
+        -0.9921875,
+        0.7890625
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-127/128",
+          "-63/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 18,
+      "source_count": 18,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "25/32",
+          "101/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 25.764326707459986,
+      "error": null,
+      "interval": [
+        -0.9921875,
+        0.8046875
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-127/128",
+          "-63/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 19,
+      "source_count": 19,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "51/64",
+          "103/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 28.432613542303443,
+      "error": null,
+      "interval": [
+        -0.984375,
+        0.8203125
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-63/64",
+          "-125/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 20,
+      "source_count": 20,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "13/16",
+          "105/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 23.211946916766465,
+      "error": null,
+      "interval": [
+        -0.984375,
+        0.828125
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-63/64",
+          "-125/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 21,
+      "source_count": 21,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "105/128",
+          "53/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 22.733331291936338,
+      "error": null,
+      "interval": [
+        -0.984375,
+        0.84375
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-63/64",
+          "-125/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 22,
+      "source_count": 22,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "107/128",
+          "27/32"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 21.949017375707626,
+      "error": null,
+      "interval": [
+        -0.9765625,
+        0.859375
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-125/128",
+          "-31/32"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 23,
+      "source_count": 23,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "109/128",
+          "55/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 18.753918167203665,
+      "error": null,
+      "interval": [
+        -0.9765625,
+        0.8671875
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-125/128",
+          "-31/32"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 24,
+      "source_count": 24,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "55/64",
+          "111/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 17.700035084038973,
+      "error": null,
+      "interval": [
+        -0.9765625,
+        0.8828125
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-125/128",
+          "-31/32"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 25,
+      "source_count": 25,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "7/8",
+          "113/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 17.854311416856945,
+      "error": null,
+      "interval": [
+        -0.96875,
+        0.890625
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-31/32",
+          "-123/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 26,
+      "source_count": 26,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "113/128",
+          "57/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 17.88429137505591,
+      "error": null,
+      "interval": [
+        -0.96875,
+        0.8984375
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-31/32",
+          "-123/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 27,
+      "source_count": 27,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "57/64",
+          "115/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 21.97013629041612,
+      "error": null,
+      "interval": [
+        -0.9609375,
+        0.90625
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-123/128",
+          "-61/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 28,
+      "source_count": 28,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "115/128",
+          "29/32"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 22.23432229179889,
+      "error": null,
+      "interval": [
+        -0.953125,
+        0.9140625
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-61/64",
+          "-121/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 29,
+      "source_count": 29,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "29/32",
+          "117/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 22.282109041698277,
+      "error": null,
+      "interval": [
+        -0.953125,
+        0.921875
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-61/64",
+          "-121/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 30,
+      "source_count": 30,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "117/128",
+          "59/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 22.276330749504268,
+      "error": null,
+      "interval": [
+        -0.9453125,
+        0.9296875
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-121/128",
+          "-15/16"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 31,
+      "source_count": 31,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "59/64",
+          "119/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 17.06136920955032,
+      "error": null,
+      "interval": [
+        -0.9375,
+        0.9375
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-15/16",
+          "-119/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+      "positive_count": 32,
+      "source_count": 32,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "119/128",
+          "15/16"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.9296875,
+        0.9453125
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-119/128",
+          "-59/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 33,
+      "source_count": 31,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "15/16",
+          "121/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.921875,
+        0.953125
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-59/64",
+          "-117/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 34,
+      "source_count": 30,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "121/128",
+          "61/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.9140625,
+        0.953125
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-117/128",
+          "-29/32"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 35,
+      "source_count": 29,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "121/128",
+          "61/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.90625,
+        0.9609375
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-29/32",
+          "-115/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 36,
+      "source_count": 28,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "61/64",
+          "123/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.8984375,
+        0.96875
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-115/128",
+          "-57/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 37,
+      "source_count": 27,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "123/128",
+          "31/32"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.890625,
+        0.96875
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-57/64",
+          "-113/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 38,
+      "source_count": 26,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "123/128",
+          "31/32"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.8828125,
+        0.9765625
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-113/128",
+          "-7/8"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 39,
+      "source_count": 25,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "31/32",
+          "125/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.8671875,
+        0.9765625
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-111/128",
+          "-55/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 40,
+      "source_count": 24,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "31/32",
+          "125/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.859375,
+        0.9765625
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-55/64",
+          "-109/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 41,
+      "source_count": 23,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "31/32",
+          "125/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.84375,
+        0.984375
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-27/32",
+          "-107/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 42,
+      "source_count": 22,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "125/128",
+          "63/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.828125,
+        0.984375
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-53/64",
+          "-105/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 43,
+      "source_count": 21,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "125/128",
+          "63/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.8203125,
+        0.984375
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-105/128",
+          "-13/16"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 44,
+      "source_count": 20,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "125/128",
+          "63/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.8046875,
+        0.9921875
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-103/128",
+          "-51/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 45,
+      "source_count": 19,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "63/64",
+          "127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.7890625,
+        0.9921875
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-101/128",
+          "-25/32"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 46,
+      "source_count": 18,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "63/64",
+          "127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.765625,
+        0.9921875
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-49/64",
+          "-97/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 47,
+      "source_count": 17,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "63/64",
+          "127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.75,
+        0.9921875
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-3/4",
+          "-95/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 48,
+      "source_count": 16,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "63/64",
+          "127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.734375,
+        0.9921875
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-47/64",
+          "-93/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 49,
+      "source_count": 15,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "63/64",
+          "127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.7109375,
+        0.9921875
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-91/128",
+          "-45/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 50,
+      "source_count": 14,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "63/64",
+          "127/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.6953125,
+        1.0
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-89/128",
+          "-11/16"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 51,
+      "source_count": 13,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "127/128",
+          "1"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.671875,
+        1.0
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-43/64",
+          "-85/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 52,
+      "source_count": 12,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "127/128",
+          "1"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.6484375,
+        1.0
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-83/128",
+          "-41/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 53,
+      "source_count": 11,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "127/128",
+          "1"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.625,
+        1.0
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-5/8",
+          "-79/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 54,
+      "source_count": 10,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "127/128",
+          "1"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.59375,
+        1.0
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-19/32",
+          "-75/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 55,
+      "source_count": 9,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "127/128",
+          "1"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.5703125,
+        1.0
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-73/128",
+          "-9/16"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 56,
+      "source_count": 8,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "127/128",
+          "1"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.5390625,
+        1.0
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-69/128",
+          "-17/32"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 57,
+      "source_count": 7,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "127/128",
+          "1"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.5078125,
+        1.0
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-65/128",
+          "-1/2"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 58,
+      "source_count": 6,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "127/128",
+          "1"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.46875,
+        1.0
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-15/32",
+          "-59/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 59,
+      "source_count": 5,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "127/128",
+          "1"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.4375,
+        1.0
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-7/16",
+          "-55/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 60,
+      "source_count": 4,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "127/128",
+          "1"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.3984375,
+        1.0
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-51/128",
+          "-25/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 61,
+      "source_count": 3,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "127/128",
+          "1"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.3515625,
+        1.0
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-45/128",
+          "-11/32"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 62,
+      "source_count": 2,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "127/128",
+          "1"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.3046875,
+        1.0
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-39/128",
+          "-19/64"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 63,
+      "source_count": 1,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "127/128",
+          "1"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      }
+    },
+    {
+      "elapsed_seconds": 0.0,
+      "error": null,
+      "interval": [
+        -0.25,
+        1.0
+      ],
+      "lower_root": {
+        "bracket_exact": [
+          "-1/4",
+          "-31/128"
+        ],
+        "iterations": 8,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 10
+      },
+      "method": "EXACT_SIGN_SYMMETRY",
+      "positive_count": 64,
+      "source_count": 0,
+      "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+      "upper_root": {
+        "bracket_exact": [
+          "1",
+          "1"
+        ],
+        "iterations": 0,
+        "max_remaining_cells": 1,
+        "rho_subdivisions": 0,
+        "status": "CONDITIONAL_BERNSTEIN_ROOT",
+        "supremum_calls": 2
+      }
+    }
+  ],
+  "source_hashes": {
+    "tasks/pion_projection/markov_rho_bernstein.py": "64f3a099ec067f4bccb4a498152df78f74c324e4ea6556cd091998474829d7e5",
+    "tasks/pion_projection/markov_rho_bernstein_all_k_diagnostic.py": "0ee7560ee9e6aec807c3f363fcff176e0b28b508d7540bbc91b945fa18a112bb",
+    "tasks/pion_projection/markov_rho_bernstein_interval.py": "5f4e0d71ba4f74d594f8f73a8935a936758c6e21663e5ca3f192e914ae0c37af"
+  },
+  "symmetry_derived_rows": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 32,
+    "valid": 32
+  },
+  "symmetry_identity": "P_{-theta,rho}(K=k)=P_{theta,rho}(K=n-k); exact-law nuisance-supremum intervals therefore obey C(n-k)=[-upper(C(k)),-lower(C(k))]",
+  "theorem_boundary": [
+    "All 65 count values use the full exact-Bernstein inversion result or its exact sign-reflection; both are the same conditional procedure.",
+    "Any root/subdivision budget abstention remains the full [-1,1] interval and is counted in the denominator.",
+    "The symmetry reduction uses the same frozen rho interval and equal two-sided tail alpha; it does not use physical data.",
+    "This does not calibrate the true chain dependence or authorize opening sealed PP/A4P data.",
+    "The recorded ru_maxrss is the parent process only; spawned worker RSS is not aggregated."
+  ],
+  "wall_elapsed_seconds": 181.4111863328144,
+  "workers": 4
+}

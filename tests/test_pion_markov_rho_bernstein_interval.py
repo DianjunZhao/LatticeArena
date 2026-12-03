@@ -9,12 +9,60 @@ import math
 import pytest
 
 from tasks.pion_projection.markov_rho_bernstein import (
+    count_distribution_bernstein_coefficients,
     continuous_rho_tail_supremum_bound,
+)
+from tasks.pion_projection.markov_rho_bernstein_all_k_diagnostic import (
+    _reflect_interval_row,
 )
 from tasks.pion_projection.markov_rho_bernstein_interval import (
     continuous_rho_bernstein_mean_interval,
 )
 from tasks.pion_projection.markov_rho_bernstein_interval_diagnostic import build
+
+
+def test_count_distribution_bernstein_coefficients_have_exact_sign_symmetry():
+    rho_interval = (Fraction(0), Fraction(9, 10))
+    theta = Fraction(2, 5)
+    positive = count_distribution_bernstein_coefficients(6, theta, rho_interval)
+    negative = count_distribution_bernstein_coefficients(6, -theta, rho_interval)
+    assert negative == tuple(reversed(positive))
+
+
+def test_all_k_diagnostic_reflects_root_brackets_outward():
+    source = {
+        "positive_count": 7,
+        "source_count": 7,
+        "method": "EXACT_BERNSTEIN_ROOT_INVERSION",
+        "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+        "interval": [-0.25, 0.75],
+        "lower_root": {
+            "status": "CONDITIONAL_BERNSTEIN_ROOT",
+            "bracket_exact": ["-1/4", "-1/8"],
+            "iterations": 3,
+            "supremum_calls": 5,
+            "rho_subdivisions": 2,
+            "max_remaining_cells": 1,
+        },
+        "upper_root": {
+            "status": "CONDITIONAL_BERNSTEIN_ROOT",
+            "bracket_exact": ["1/2", "3/4"],
+            "iterations": 3,
+            "supremum_calls": 5,
+            "rho_subdivisions": 4,
+            "max_remaining_cells": 2,
+        },
+        "elapsed_seconds": 1.5,
+        "error": None,
+    }
+    reflected = _reflect_interval_row(source, 57)
+    assert reflected["interval"] == [-0.75, 0.25]
+    assert reflected["method"] == "EXACT_SIGN_SYMMETRY"
+    assert reflected["source_count"] == 7
+    assert reflected["lower_root"]["bracket_exact"] == ["-3/4", "-1/2"]
+    assert reflected["upper_root"]["bracket_exact"] == ["1/8", "1/4"]
+    assert reflected["lower_root"]["rho_subdivisions"] == 4
+    assert reflected["upper_root"]["rho_subdivisions"] == 2
 
 
 def _exact_law(n: int, theta: Fraction, rho: Fraction) -> tuple[Fraction, ...]:

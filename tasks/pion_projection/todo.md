@@ -1928,7 +1928,24 @@ Regression: `python -m pytest -q tests/test_pion_*.py --tb=short` **447 passed i
 
 图文报告 [`continuous_rho_bernstein_resource_20261203_v3/`](continuous_rho_bernstein_resource_20261203_v3/README.md) 的可复现 profile 开启 `tracemalloc`，故 all-K pass 计为 `5.332 s` / `2.47 MB` Python peak；进程 `ru_maxrss=111,198,208` bytes（macOS 口径，含 Python/Matplotlib imports）。同一 $n=64,\alpha=.04/3$ 下，仅 `K=32` 完整区间反演用 `14.853 s`，返回 `[-.9375,.9375]`、宽 `1.875`，20 次 tail-bound 调用且该配置未触发 rho 细分；这仍只是该一格的 conditional interval。TV-grid 路线要求 4,240 knots，超过 512 cap，返回全域 `[-1,1]` 并 `ABSTAIN_GRID_BUDGET`。图左给全部 65 个 K 的 no-split tail-supremum hull widths，图中比较 all-K coefficient pass 与单个 K inversion，图右比较中央格的区间宽度。CSV 使用 LF 行尾，runner 与报告 source hash 对应。
 
-**边界和下一步。** 本轮没有完成 65 个 K 的 root inversion；profile 中 `65/65` 仅是 tail-polynomial 系数/hull，不能写成全-K 区间完成。最终 core source hash 下的连续-rho supremum 与区间图文报告分别更新到 [`markov_rho_bernstein_20261203_v3/`](markov_rho_bernstein_20261203_v3/README.md)、[`continuous_rho_bernstein_interval_20261203_v3/`](continuous_rho_bernstein_interval_20261203_v3/README.md) 和 [`continuous_rho_bernstein_resource_20261203_v3/`](continuous_rho_bernstein_resource_20261203_v3/README.md)。下一步先用共享 exact count table / memoized theta evaluations 评估 all-K root-inversion 的时间与内存，未达资源门就逐 K 显式 abstain 并完整计入；随后才把同代码接到获准 PP/A4P snapshot 的 bounded block-loss，建立独立链依赖、anchor/reference joint coverage、候选盲 alpha ledger 和 source-bound 失败分母。物理 Pion 门仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。
+**边界和下一步。** 上述初始 profile 当时只反演 `K=32`；全 K 的 exact interval inversion 后续已由下一节完成，不能把旧 profile 的 `65/65` tail-polynomial 系数误写成当时的 65 个区间。当前连续-rho supremum、双侧区间、资源和全 K 图文报告分别见 [`markov_rho_bernstein_20261203_v3/`](markov_rho_bernstein_20261203_v3/README.md)、[`continuous_rho_bernstein_interval_20261203_v3/`](continuous_rho_bernstein_interval_20261203_v3/README.md)、[`continuous_rho_bernstein_resource_20261203_v3/`](continuous_rho_bernstein_resource_20261203_v3/README.md) 和 [`continuous_rho_bernstein_all_k_20261203_v1/`](continuous_rho_bernstein_all_k_20261203_v1/README.md)。下一步应在获准 PP/A4P snapshot 上重算 bounded block-loss，建立独立链依赖、anchor/reference joint coverage、候选盲 alpha ledger 和 source-bound 失败分母；不能把 synthetic refresh 模型的全 K 计算当成实际链的依赖收据。物理 Pion 门仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。
+
+### 2026-12-03 连续-rho n=64 全 K 根反演：精确符号对称降本
+
+新增 [`markov_rho_bernstein_all_k_diagnostic.py`](markov_rho_bernstein_all_k_diagnostic.py)、符号对称回归及报告 [`continuous_rho_bernstein_all_k_20261203_v1/`](continuous_rho_bernstein_all_k_20261203_v1/)。对 stationary refresh chain 有精确关系
+
+```text
+P_{−theta,rho}(K=k) = P_{theta,rho}(K=n−k)
+C_(n−k) = [−upper(C_k), −lower(C_k)]
+```
+
+同一个冻结 rho nuisance 区间与等尾 alpha 下，因此只需直接解 `K=0…32` 的 33 个 rational Bernstein root inversion，再将 `K=33…64` 精确镜像；不是用插值或拟合外推。`n=6` 全计数 Bernstein 系数符号反射的 exact Fraction 回归，以及 root-bracket 反射/外舍入单元测试通过；区间诊断测试 **8 passed**。n=64 主 profile 使用 `rho∈[0,0.9]`、`alpha=1/75`、theta bracket 宽 `0.01`、rho tail bracket 宽 `1e-4`、最多 32 次 theta iteration、每次 tail 最多 64 次 rho subdivision、4 个 CPU workers。
+
+全族分母 `65/65` 条件区间有效、`0` 失败、`0` 弃权；其中 33 个直接 solver 结果 `33/33` 有效，32 个 exact symmetry rows `32/32` 有效。墙钟 `181.4 s`，直接 solver 累计 worker time `696.0 s`，单 K solver 用时中位数 `20.31 s`、最大 `28.43 s`。区间宽度中位数 `1.7422`、最小 `1.25`、最大 `1.875`；例如 `K=32` 给 `[-0.9375,0.9375]`，说明 nuisance-supremum 小样本界仍然宽。所有 65 个 CSV row 保存 status、端点 bracket、每根调用数和 subdivision 数。图左覆盖全 K 区间并区分状态，右图给直接求解成本。RSS 仅记录 parent process；未聚合 worker memory，不能解读成整组任务峰值。
+
+![连续 rho 下 n=64 的全部 K 区间与精确对称降本](continuous_rho_bernstein_all_k_20261203_v1/all_k_intervals.png)
+
+文字流：`冻结两态模型/rho/alpha -> exact Fraction Bernstein roots for K<=32 -> exact sign-reflection for K>32 -> 65/65 denominator and interval-width plot -> physical-source gate stays separate`。这关闭 synthetic method 的 n=64 all-K CPU inversion 边界，但不证明实际数据来自该 Markov family，不认证独立 block/anchor/reference 联合覆盖，也不读取 sealed data。若拿到获准 source，再将校准层换成有 receipt 支持的真实 bounded block-loss；否则保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`。
 
 ### 2026-12-03 理论复核补充：随机 anchor set 与点位 IUT 的依赖条件
 
