@@ -117,7 +117,7 @@ reader 的 fit input schema 已升为 `wilson-f-bare-basis-overlap-support-v2`�
 
 ### 2026-11-26 F-lane 有限-$N_t$ transfer trace → q/h/x 方法提案
 
-有限温 Wilson loop 的 transfer-matrix 表示含真空 sector 与静态源 sector 的迹；[Della Morte et al. (2010), Eqs. 2.5–2.6](https://arxiv.org/abs/1012.3037)给出有限-$N_t$ trace，并展示 $N_t\to\infty$ 时的静态源谱和重叠平方。基于这个结构，本轮把 F contract 的 q/h/x 解释写为**可证伪的方法默认值**，不是生产谱模型：
+有限温 Wilson loop 的 transfer-matrix 表示含真空 sector 与静态源 sector 的迹；原引用更正为 [Donnellan et al., arXiv:1012.3037 v3, §2.1, Eqs. 2.5–2.6](https://arxiv.org/html/1012.3037)。Eq. 2.5 是有限-$N_t$ trace，分子中指数分别含 $N_t-T/a-2$ 和 $T/a-2$；这是该文 HYP source/sink 算符跨三个时间片的约定。Eq. 2.6 才是 $N_t\to\infty$ 的静态源谱和重叠平方。此结构支持两 sector 的方法动机，但不能未经映射直接当成本仓 exporter 的 q/h/x 公式。基于这个结构，本轮把 F contract 的 q/h/x 解释写为**可证伪的方法默认值**，不是生产谱模型：
 
 ```text
 C_ij(R,T;N_t) = Z0(N_t)^-1 Σ_(m,n) exp[-eps_m (N_t-T)]
@@ -128,9 +128,11 @@ C_kk / C_kk^(0,0) = 1 + q_k + h_k + x_k
 delta_log = log(1 + q_k + h_k + x_k)
 ```
 
-在此拆分下，`q` 是真空基态传播到静态源激发态的正向污染，`h` 是补时间长度 $N_t-T$ 上的真空激发，`x` 同时激发两 sector。分母的 $Z_0(N_t)$ 在相对基态贡献中约去。该映射是从文献 trace 结构推导出的**推断**；矩阵元素是否能按给定端点算符分解成 $A_iA_j^*$、源/汇是否局域于声明的时间片、静态能量是否采用相同基准，都需要独立审阅本仓的 exporter 后才可用于 production。
+在此拆分下，`q` 是真空基态传播到静态源激发态的正向污染，`h` 是补时间长度 $N_t-T$ 上的真空激发，`x` 同时激发两 sector。分母的 $Z_0(N_t)$ 在相对基态贡献中约去。该映射是从文献 trace 结构推导出的**推断**；有限-$N_t$ HYP 公式中的两个 `−2` 时间偏移可吸收到状态相关 amplitude 的条件是 source/sink 时间定义、边界条件和矩阵元因子化都与 exporter 一致。此点没有被 toy 代数检验。生产前必须对照原始 [论文 §2.1](https://arxiv.org/html/1012.3037#S2) 核验 exporter 的 source/sink 时间、周期 trace/归一化、`C_ij` 指标与能量基准；若不能映射，就改用与 exporter 完全相同的有限-$N_t$ 指数后重做 q/h/x reader 和图。
 
 [`lane_contract_v2.json`](lane_contract_v2.json) 现登记 `two_sector_transfer_trace_qhx_v1`、分 sector 的 q/h/x 定义、正谱与端点假设，并标 `PROPOSED_TRACE_INTERPRETATION_REQUIRES_INDEPENDENT_REVIEW`。新增 [`f_lane_finite_nt_trace_diagnostic.py`](f_lane_finite_nt_trace_diagnostic.py) 和[图文诊断](f_lane_finite_nt_trace_diagnostic_20261126_v1/README.md)：有限态 toy 用 $R=2,3$、identity/APE/stout、$N_t=16,32$、$T=3…7$；20 个 $3\times3$ 矩阵均 Hermitian PSD，60/60 个算符格满足 `1+q+h+x` 重构，最大残差 $4.44\times10^{-16}$。图示固定 stout 算符时 `q` 不随 $N_t$ 变，而 `h/x` 在较大 $N_t$ 下按补时间指数下降；这只检查代数结构，不能证明真实热污染会如此小或满足当前误差预算。
+
+**2026-12-03 归属/端点复核：**旧 v1 报告的作者署名和适用范围已由 [`f_lane_finite_nt_trace_diagnostic_20261203_v1/README.md`](f_lane_finite_nt_trace_diagnostic_20261203_v1/README.md) 更正为 Donnellan et al. arXiv v3；原论文 Eq. 2.5 是跨三个时间片 HYP 算符的有限-$N_t$ trace，含 `T/a−2` 与 `N_t−T/a−2`，Eq. 2.6 才取 $N_t\to\infty$。当前简化 toy 将固定状态因子收入 overlap，但只在 exporter 的真实 source/sink 时序和矩阵元因子化经审阅后才可视为重参数化；未映射前不能接生产 reader。旧 v1 保留为历史快照，不作为该归属的当前引用。
 
 示例数值（手设 toy，非测量）为 $R=2,T=5,$ stout：`q=0.0503607`；$N_t=16$ 时 `h=0.0143545, x=2.51899e-4`，$N_t=32$ 时 `h=1.73193e-5, x=3.03925e-7`。相应 `delta_log` 从 `0.0629439` 变成 `0.0491504`；图中 log 纵轴与 CSV 同目录记录所有格点。残差小仅表示用同一个手设有限谱生成并重构同一对象。
 
@@ -2508,3 +2510,16 @@ finite Gaussian-rational complex Gram dictionary 已有两档：support `<=2` �
 ![Wilson C-lane active-face extrema 与独立 interval B&B 外界](c_lane_interval_branch_bound_20261203_v1/independent_extrema_enclosures.png)
 
 **后续：**再加入小批量有固定 seed 的低维随机盒，对照所有可行 active-face case 与 B&B bracket，特别把单 free coordinate、`Σ_free s_i=0` 的 ray、slab 与 box face 相切、可行集只含边界点作为单独分母；用更紧的 slab-aware log bound 评估能否降低当前 `3,948` 次分裂开销。若任一随机 KKT endpoint 落在已收敛 bracket 外，应先停用 active-face reducer 并最小化反例。之后才考虑在同一 immutable C snapshot 上 shadow 对比 frozen MBB primary、Taylor interval、exact KKT 与 B&B，沿用 `.02` half-width 门。当前交叉检查仅一组非退化主盒加精确退化/边界夹具，不等于随机空间全局证明，也不建立统计覆盖；缺 source、coverage、Markov/gap/TV 和 reviewer receipt 时继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+
+#### 2026-12-03 C-lane interval B&B 固定种子 active-face 交叉压力诊断
+
+将上一节的“单 free coordinate、退化 ray、slab/box 面相切、随机可行盒”边界落为图文版本 [`c_lane_interval_branch_bound_20261203_v2/`](c_lane_interval_branch_bound_20261203_v2/)，扩展 [`c_lane_interval_branch_bound_diagnostic.py`](c_lane_interval_branch_bound_diagnostic.py) 与 `tests/test_wilson_c_lane_interval_branch_bound.py`。在既有主 pilot、平衡退化 slab、投影极值 corner、零 subdivision 和空 slab 外，加入一个三坐标固定/单坐标可动的活动 slab，以及 `numpy.default_rng(seed=20261203)` 生成的六个窄随机正均值盒。对活动面枚举器返回的每一个可行 extremizer candidate，都检查其 outward objective interval 被独立 B&B 的全局外区间包含；同时保留全局 min/max endpoint bracket 交叉检查。
+
+诊断共 12 个方法场景：8 个达到设定外区间精度，4 个显式 abstain，无算法失败。检查了 213 个 active-face candidates；所有非空可行场景的候选值区间均落入 B&B 全局外包。单 free-coordinate 例用 5 次 split 闭合；六个随机盒中五个闭合，seeded_random_box_03 在 600 次预算后保留 601 个可行叶并弃权。balanced `Σ_free s_i=0` ray 在 256 次预算后仍保留；singleton projection corner 零分裂闭合，明确覆盖 slab 与 box face 相切且可行集退化到边界点的情况。原主 pilot 仍需 3,948 次 split 才达每端 0.03 宽度，显示 natural signed-log cell bound 的效率瓶颈没有被这轮解决。
+
+图左并列 active-face/KKT global endpoints 与独立 interval B&B 外界；图右列出每个情景 split 和 retained-leaf 数，区分通过与预算弃权。compressed exact ledger 记录所有父子盒、投影范围、外界和可行 witness。定向测试 **4 passed**，覆盖主 extrema、所有 cell ledger、预算弃权、单 free-coordinate、随机候选 containment、边界 corner/empty slab 以及 source/artifact hashes。该固定 seed 压力测试仅检查这些具体盒中的实现相容性；不等于连续随机空间的全局证明、统计覆盖或物理来源验证。
+
+![C-lane random-box active-face 候选与 B&B 外界、细分预算](c_lane_interval_branch_bound_20261203_v2/independent_extrema_enclosures.png)
+
+**仍待下一位执行者：**可研究带 slab 一致性的 signed-log bound 或安全的单约束 Taylor/凸性余项，目标是降低主 pilot 的 3,948 次 split；每条新界必须先由有理网格/精确反例检查 soundness，再与 active-face 枚举端点交叉，预算耗尽仍保留全部可行叶。随后才接同一 immutable C snapshot shadow 比较 frozen MBB primary、Taylor、exact active-face 与 B&B；真实 source/coverage、`g` 的独立构造、Markov/gap/TV 与 reviewer receipt 仍缺，不改变有限-T Creutz estimand，也不晋级 C/F production gate。C/F 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。

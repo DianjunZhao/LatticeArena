@@ -102,10 +102,18 @@ def test_diagnostic_records_bnb_comparison_and_complete_cell_ledger(tmp_path):
     summary = build(output)
     assert summary["physical_score"] is None
     assert summary["scenario_denominators"] == {
-        "planned": 5, "valid": 2, "failed": 0, "abstained": 3,
+        "planned": 12, "valid": 8, "failed": 0, "abstained": 4,
     }
     cases = {row["name"]: row for row in summary["scenarios"]}
+    assert summary["randomized_crosscheck"]["random_box_cases"] == 6
+    assert summary["randomized_crosscheck"]["active_face_candidates_checked"] > 100
+    assert summary["randomized_crosscheck"]["all_candidate_objective_intervals_contained"]
     assert cases["pilot_active_slab"]["active_face_endpoints_contained"]
+    assert cases["single_free_coordinate"]["all_active_face_candidate_values_contained"]
+    assert cases["seeded_random_box_01"]["all_active_face_candidate_values_contained"]
+    assert cases["seeded_random_box_03"]["interval_bnb_status"] == (
+        "ABSTAIN_SUBDIVISION_BUDGET"
+    )
     assert cases["balanced_degenerate_slab_budget"]["interval_bnb_status"] == (
         "ABSTAIN_SUBDIVISION_BUDGET"
     )

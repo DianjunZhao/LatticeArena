@@ -1,0 +1,501 @@
+{
+  "classification": "SYNTHETIC_C_LANE_INDEPENDENT_INTERVAL_BNB_DIAGNOSTIC",
+  "ledger": {
+    "contains": "every split parent, both exact rational child boxes and status, every retained feasible leaf, its projection range, objective enclosure, and feasible witness",
+    "gzip_mtime": 0,
+    "path": "exact_cell_ledger.jsonl.gz",
+    "sha256": "241db5e8c9da7d567a88ed478973809d005c540216ee3d34730b47a1d029f355"
+  },
+  "methods": {
+    "active_face": "enumerates box vertices and all lower/upper/free KKT active faces",
+    "independent_interval_bnb": "exact rational projection feasibility and bisection; natural signed-log interval bounds; no KKT equations"
+  },
+  "observable": "chi=log(mu_1*mu_2/(mu_0*mu_3)) over positive four-mean box intersected with g.mu slab",
+  "physical_measurement_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "randomized_crosscheck": {
+    "active_face_candidates_checked": 213,
+    "all_candidate_objective_intervals_contained": true,
+    "generator": "numpy.default_rng",
+    "random_box_cases": 6,
+    "scope": "fixed-seed implementation cross-check over finite synthetic boxes; not a global proof or statistical coverage",
+    "seed": 20261203
+  },
+  "scenario_denominators": {
+    "abstained": 4,
+    "failed": 0,
+    "planned": 12,
+    "valid": 8
+  },
+  "scenarios": [
+    {
+      "active_face_endpoints_contained": true,
+      "active_face_interval": [
+        -0.12188981760903689,
+        0.02095815845430513
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "all_active_face_candidate_values_contained": true,
+      "candidate_count_active_face": 30,
+      "extrema_interval": [
+        -0.14558719911047655,
+        0.04392588114788045
+      ],
+      "interval_bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "maximum_extremum_bracket": [
+        0.014062781835110328,
+        0.04392588114788045
+      ],
+      "metadata": {},
+      "minimum_extremum_bracket": [
+        -0.14558719911047655,
+        -0.11561631389305295
+      ],
+      "name": "pilot_active_slab",
+      "pruned_infeasible_cells": 0,
+      "retained_leaf_count": 3949,
+      "stop_reason": "tolerance",
+      "subdivisions": 3948
+    },
+    {
+      "active_face_endpoints_contained": true,
+      "active_face_interval": [
+        -0.04082199452025512,
+        0.04082199452025512
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "all_active_face_candidate_values_contained": true,
+      "candidate_count_active_face": 19,
+      "extrema_interval": [
+        -0.24294617861038942,
+        0.24323030988094704
+      ],
+      "interval_bnb_status": "ABSTAIN_SUBDIVISION_BUDGET",
+      "maximum_extremum_bracket": [
+        0.0408219945202551,
+        0.24323030988094704
+      ],
+      "metadata": {},
+      "minimum_extremum_bracket": [
+        -0.24294617861038942,
+        -0.0408219945202551
+      ],
+      "name": "balanced_degenerate_slab_budget",
+      "pruned_infeasible_cells": 0,
+      "retained_leaf_count": 257,
+      "stop_reason": "subdivision_budget",
+      "subdivisions": 256
+    },
+    {
+      "active_face_endpoints_contained": true,
+      "active_face_interval": [
+        0.8109302162163285,
+        0.8109302162163288
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "all_active_face_candidate_values_contained": true,
+      "candidate_count_active_face": 1,
+      "extrema_interval": [
+        0.8109302162163285,
+        0.8109302162163288
+      ],
+      "interval_bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "maximum_extremum_bracket": [
+        0.8109302162163285,
+        0.8109302162163288
+      ],
+      "metadata": {},
+      "minimum_extremum_bracket": [
+        0.8109302162163285,
+        0.8109302162163288
+      ],
+      "name": "singleton_projection_corner",
+      "pruned_infeasible_cells": 0,
+      "retained_leaf_count": 1,
+      "stop_reason": "tolerance",
+      "subdivisions": 0
+    },
+    {
+      "active_face_endpoints_contained": true,
+      "active_face_interval": [
+        -0.12188981760903689,
+        0.02095815845430513
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "all_active_face_candidate_values_contained": true,
+      "candidate_count_active_face": 30,
+      "extrema_interval": [
+        -0.616686014465468,
+        0.5034455164683682
+      ],
+      "interval_bnb_status": "ABSTAIN_SUBDIVISION_BUDGET",
+      "maximum_extremum_bracket": [
+        -0.07424733526453207,
+        0.5034455164683682
+      ],
+      "metadata": {},
+      "minimum_extremum_bracket": [
+        -0.616686014465468,
+        -0.07424733526453205
+      ],
+      "name": "pilot_zero_subdivision_budget",
+      "pruned_infeasible_cells": 0,
+      "retained_leaf_count": 1,
+      "stop_reason": "subdivision_budget",
+      "subdivisions": 0
+    },
+    {
+      "active_face_endpoints_contained": null,
+      "active_face_interval": null,
+      "active_face_status": "ABSTAIN_EMPTY_BOX_PROJECTION_INTERSECTION",
+      "all_active_face_candidate_values_contained": null,
+      "candidate_count_active_face": 0,
+      "extrema_interval": null,
+      "interval_bnb_status": "ABSTAIN_EMPTY_BOX_PROJECTION_INTERSECTION",
+      "maximum_extremum_bracket": null,
+      "metadata": {},
+      "minimum_extremum_bracket": null,
+      "name": "empty_projection_slab",
+      "pruned_infeasible_cells": 1,
+      "retained_leaf_count": 0,
+      "stop_reason": null,
+      "subdivisions": 0
+    },
+    {
+      "active_face_endpoints_contained": true,
+      "active_face_interval": [
+        -2.857468478205688e-101,
+        0.04879016416943201
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "all_active_face_candidate_values_contained": true,
+      "candidate_count_active_face": 2,
+      "extrema_interval": [
+        -3.1115076389305715e-61,
+        0.04879016416943201
+      ],
+      "interval_bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "maximum_extremum_bracket": [
+        0.045809536031294194,
+        0.04879016416943201
+      ],
+      "metadata": {
+        "fixture": "three coordinates fixed; one coordinate free under an active projection slab"
+      },
+      "minimum_extremum_bracket": [
+        -3.1115076389305715e-61,
+        0.003120127336243634
+      ],
+      "name": "single_free_coordinate",
+      "pruned_infeasible_cells": 0,
+      "retained_leaf_count": 6,
+      "stop_reason": "tolerance",
+      "subdivisions": 5
+    },
+    {
+      "active_face_endpoints_contained": true,
+      "active_face_interval": [
+        -0.0976861990850315,
+        -0.049797293530445826
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "all_active_face_candidate_values_contained": true,
+      "candidate_count_active_face": 21,
+      "extrema_interval": [
+        -0.13942500326833868,
+        -0.013741642714662617
+      ],
+      "interval_bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "maximum_extremum_bracket": [
+        -0.06352425064038805,
+        -0.013741642714662617
+      ],
+      "metadata": {
+        "box_widths": [
+          0.03368132546038588,
+          0.016055126196621562,
+          0.015779003198564057,
+          0.04739372776322134
+        ],
+        "case_index": 0,
+        "generator": "numpy.default_rng",
+        "interior_witness": [
+          0.277551335967139,
+          0.2607978210665542,
+          0.22519926461524167,
+          0.22824590743140902
+        ],
+        "seed": 20261203,
+        "slab_half_width": 0.007991240517541987
+      },
+      "minimum_extremum_bracket": [
+        -0.13942500326833868,
+        -0.08943247683216926
+      ],
+      "name": "seeded_random_box_01",
+      "pruned_infeasible_cells": 0,
+      "retained_leaf_count": 254,
+      "stop_reason": "tolerance",
+      "subdivisions": 253
+    },
+    {
+      "active_face_endpoints_contained": true,
+      "active_face_interval": [
+        0.327560320849828,
+        0.3697641231465544
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "all_active_face_candidate_values_contained": true,
+      "candidate_count_active_face": 28,
+      "extrema_interval": [
+        0.2837533672514033,
+        0.4119912820325602
+      ],
+      "interval_bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "maximum_extremum_bracket": [
+        0.3620400345577803,
+        0.4119912820325602
+      ],
+      "metadata": {
+        "box_widths": [
+          0.03839243470052506,
+          0.01801169990520025,
+          0.04784456203079204,
+          0.016168588600813487
+        ],
+        "case_index": 1,
+        "generator": "numpy.default_rng",
+        "interior_witness": [
+          0.22397389489391364,
+          0.2751324628060439,
+          0.2524298382460249,
+          0.21998117600848308
+        ],
+        "seed": 20261203,
+        "slab_half_width": 0.004213050191213044
+      },
+      "minimum_extremum_bracket": [
+        0.2837533672514033,
+        0.33354974835074136
+      ],
+      "name": "seeded_random_box_02",
+      "pruned_infeasible_cells": 0,
+      "retained_leaf_count": 313,
+      "stop_reason": "tolerance",
+      "subdivisions": 312
+    },
+    {
+      "active_face_endpoints_contained": true,
+      "active_face_interval": [
+        -0.48936011227569143,
+        -0.4010199995327491
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "all_active_face_candidate_values_contained": true,
+      "candidate_count_active_face": 36,
+      "extrema_interval": [
+        -0.530416440127998,
+        -0.35802922267039383
+      ],
+      "interval_bnb_status": "ABSTAIN_SUBDIVISION_BUDGET",
+      "maximum_extremum_bracket": [
+        -0.41320195582460545,
+        -0.35802922267039383
+      ],
+      "metadata": {
+        "box_widths": [
+          0.04793282837670409,
+          0.02415988117479754,
+          0.04495426069480953,
+          0.04390308102677474
+        ],
+        "case_index": 2,
+        "generator": "numpy.default_rng",
+        "interior_witness": [
+          0.28011130121074856,
+          0.216775507485619,
+          0.2243325461133748,
+          0.2705785339974563
+        ],
+        "seed": 20261203,
+        "slab_half_width": 0.014544829753757005
+      },
+      "minimum_extremum_bracket": [
+        -0.530416440127998,
+        -0.47519576003891095
+      ],
+      "name": "seeded_random_box_03",
+      "pruned_infeasible_cells": 0,
+      "retained_leaf_count": 601,
+      "stop_reason": "subdivision_budget",
+      "subdivisions": 600
+    },
+    {
+      "active_face_endpoints_contained": true,
+      "active_face_interval": [
+        0.016760118638924085,
+        0.04605719387280506
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "all_active_face_candidate_values_contained": true,
+      "candidate_count_active_face": 9,
+      "extrema_interval": [
+        -0.026319715214960487,
+        0.08675372920357999
+      ],
+      "interval_bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "maximum_extremum_bracket": [
+        0.03699377465186432,
+        0.08675372920357999
+      ],
+      "metadata": {
+        "box_widths": [
+          0.04046986930166387,
+          0.04176597925197039,
+          0.02416191109125682,
+          0.03593284068541062
+        ],
+        "case_index": 3,
+        "generator": "numpy.default_rng",
+        "interior_witness": [
+          0.22075335017156775,
+          0.2440869736644216,
+          0.23318912391853275,
+          0.2497523504774169
+        ],
+        "seed": 20261203,
+        "slab_half_width": 0.009581468838132587
+      },
+      "minimum_extremum_bracket": [
+        -0.026319715214960487,
+        0.02308087370159011
+      ],
+      "name": "seeded_random_box_04",
+      "pruned_infeasible_cells": 0,
+      "retained_leaf_count": 79,
+      "stop_reason": "tolerance",
+      "subdivisions": 78
+    },
+    {
+      "active_face_endpoints_contained": true,
+      "active_face_interval": [
+        -0.33234431975941625,
+        -0.2982947727981692
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "all_active_face_candidate_values_contained": true,
+      "candidate_count_active_face": 13,
+      "extrema_interval": [
+        -0.37471708783373514,
+        -0.2560477558133867
+      ],
+      "interval_bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "maximum_extremum_bracket": [
+        -0.3060132003376329,
+        -0.2560477558133867
+      ],
+      "metadata": {
+        "box_widths": [
+          0.01695765948957287,
+          0.040678996898521384,
+          0.0400565302461749,
+          0.04514285258668733
+        ],
+        "case_index": 4,
+        "generator": "numpy.default_rng",
+        "interior_witness": [
+          0.26894039145539217,
+          0.2249734659073282,
+          0.24992417864767422,
+          0.286724656341831
+        ],
+        "seed": 20261203,
+        "slab_half_width": 0.007544398173576225
+      },
+      "minimum_extremum_bracket": [
+        -0.37471708783373514,
+        -0.3252119092353662
+      ],
+      "name": "seeded_random_box_05",
+      "pruned_infeasible_cells": 0,
+      "retained_leaf_count": 93,
+      "stop_reason": "tolerance",
+      "subdivisions": 92
+    },
+    {
+      "active_face_endpoints_contained": true,
+      "active_face_interval": [
+        -0.08110777164782601,
+        -0.0343469875034054
+      ],
+      "active_face_status": "CONDITIONAL_EXACT_BOX_PROJECTION_EXTREMA",
+      "all_active_face_candidate_values_contained": true,
+      "candidate_count_active_face": 24,
+      "extrema_interval": [
+        -0.12146500427745482,
+        0.006983283439963765
+      ],
+      "interval_bnb_status": "CONDITIONAL_INTERVAL_BNB_EXTREMA",
+      "maximum_extremum_bracket": [
+        -0.04287967230434891,
+        0.006983283439963765
+      ],
+      "metadata": {
+        "box_widths": [
+          0.04109762872933926,
+          0.021186330440821577,
+          0.020178083525270635,
+          0.017992927520294664
+        ],
+        "case_index": 5,
+        "generator": "numpy.default_rng",
+        "interior_witness": [
+          0.2255057823726941,
+          0.22369594503641332,
+          0.2461634004787611,
+          0.2582267770693121
+        ],
+        "seed": 20261203,
+        "slab_half_width": 0.007271198367534268
+      },
+      "minimum_extremum_bracket": [
+        -0.12146500427745482,
+        -0.07201545653217924
+      ],
+      "name": "seeded_random_box_06",
+      "pruned_infeasible_cells": 0,
+      "retained_leaf_count": 286,
+      "stop_reason": "tolerance",
+      "subdivisions": 285
+    }
+  ],
+  "source_hashes": {
+    "tasks/wilson_loop/c_lane_exact_box_projection.py": "f474dd467aa32c12fb203be0cfda9f7ce96643e423d7b7fda01f623987684699",
+    "tasks/wilson_loop/c_lane_interval_branch_bound.py": "2ed4ccd7e6ada5dccf27287563cb31f2a1295df2385eb4c8b6bd1400cd28e743",
+    "tasks/wilson_loop/c_lane_interval_branch_bound_diagnostic.py": "883f6b94d0a54a9c5e93815ef4f7964005336f7fafe04d165c170e0d36dbf6b2",
+    "tasks/wilson_loop/c_lane_projection_taylor.py": "1c0cf68c40a27df953d2c6b8360534811f16331c1c4f762e3943b3100deac659",
+    "tests/test_wilson_c_lane_interval_branch_bound.py": "d6d9fbbca542be2cff32433cc8731e783036639bd10cc1600af77005fc247efd"
+  },
+  "text_flow": [
+    "freeze stored-dyadic mean box, projection vector, and slab",
+    "tighten each child by exact interval-consistency; prune only if exact projection ranges are disjoint",
+    "bound signed log by outward mpmath.iv monotone endpoint formulas",
+    "bisect the cell controlling the wider global min/max extremum gap",
+    "stop at tolerance or budget; retain all feasible leaves and exact parent-child ledger",
+    "compare independent enclosures with the active-face KKT candidates"
+  ],
+  "theorem_boundary": [
+    "Exact linear-range disjointness is sufficient to prune; retained boxes cover the feasible set after recorded bisections.",
+    "Natural interval signed-log bounds are sound but can be loose; a budget stop is abstention, not a failed physics result.",
+    "The pilot active-face endpoints are independently enclosed to tolerance 0.03 for each extremum.",
+    "Every enumerated active-face candidate value is checked against the independent B&B global outer range.",
+    "A fixed-seed sweep adds six small random boxes and a single-free-coordinate active-slab fixture.",
+    "The degenerate balanced slab and zero-budget controls remain abstentions with all feasible leaves stored.",
+    "No statistical coverage, source lineage, finite-T estimator coverage, or production C-lane certification is established."
+  ]
+}

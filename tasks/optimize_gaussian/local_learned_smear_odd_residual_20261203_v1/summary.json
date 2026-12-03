@@ -1,0 +1,186 @@
+{
+  "classification": "SYNTHETIC_D11_ODD_CLENSHAW_RESIDUAL_COMPOSITION",
+  "fixture": {
+    "degree": 5,
+    "hashes": {
+      "coefficient_hash": "b5f151cef1c83a3b990f4699dd7b9da4fa730fd4d4002feacae952bcf971d457",
+      "input_vector_hash": "74ad3d51d94ee9ab931bb0f3923b37e4e2bd5d59ec330036e0d8a0222d243536",
+      "operator_hash": "aa3c522fdd0c4a742f341e5f33a0c1802b54882e48f6fb6cd834833d6cd5b6e5",
+      "spectrum_receipt_sha256": "9506ecfaefc694921a36a2ac61e1a0348f6124f96b508b272a9fce6992c305c8"
+    },
+    "operator_fixture": "Y=diag(1/4,1/2), exact Hermitian contraction",
+    "proof_fixture": "synthetic exact diagonal Y spectrum in [1/4,1/2]"
+  },
+  "method_denominator": {
+    "abstained": 2,
+    "failed": 0,
+    "planned": 3,
+    "valid": 1
+  },
+  "negative_controls": [
+    {
+      "name": "missing_recurrence_stage",
+      "reason": "stage_rows must contain one row for every k=d,...,1",
+      "status": "ABSTAIN_INCOMPLETE_STAGE_LEDGER"
+    },
+    {
+      "name": "spectrum_outside_contraction",
+      "reason": "spectrum_interval.lower must be nonnegative",
+      "status": "ABSTAIN_INVALID_SPECTRUM_BOUND"
+    }
+  ],
+  "output_inputs": {
+    "coefficient_product": "1/32000000",
+    "output_add": "1/64000000",
+    "output_subtract": "1/16000000",
+    "u_arithmetic": "1/4000000",
+    "y_first_action": "1/1000000",
+    "y_second_action": "1/2000000",
+    "z_arithmetic": "1/8000000"
+  },
+  "physical_receipt_denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "result": {
+    "coefficient_hash": "b5f151cef1c83a3b990f4699dd7b9da4fa730fd4d4002feacae952bcf971d457",
+    "coefficient_l1_upper_bound_exact": "3/2",
+    "degree": 5,
+    "input_vector_error_contribution_exact": "3/2000000",
+    "input_vector_error_norm_upper_bound_exact": "1/1000000",
+    "input_vector_hash": "74ad3d51d94ee9ab931bb0f3923b37e4e2bd5d59ec330036e0d8a0222d243536",
+    "operator_assumption": "Hermitian Y with spectrum contained in [0,1]; hence U=4Y(I-Y) and Z=2U-I are contractions",
+    "operator_hash": "aa3c522fdd0c4a742f341e5f33a0c1802b54882e48f6fb6cd834833d6cd5b6e5",
+    "output_residual_upper_bound_exact": "1327/64000000",
+    "output_z_action_residual_upper_bound_exact": "33/1600000",
+    "schema": "d11-odd-clenshaw-residual-composition-v1",
+    "scope": "only the residual and input error bounds listed in this record are composed; any omitted kernel, layout, or reduction residual invalidates the bound",
+    "spectrum_interval_exact": [
+      "1/4",
+      "1/2"
+    ],
+    "spectrum_receipt_sha256": "9506ecfaefc694921a36a2ac61e1a0348f6124f96b508b272a9fce6992c305c8",
+    "stage_residuals": [
+      {
+        "clenshaw_stage_residual_upper_bound_exact": "1059/1280000",
+        "k": 5,
+        "z_action_residual_upper_bound_exact": "33/80000"
+      },
+      {
+        "clenshaw_stage_residual_upper_bound_exact": "1059/1024000",
+        "k": 4,
+        "z_action_residual_upper_bound_exact": "33/64000"
+      },
+      {
+        "clenshaw_stage_residual_upper_bound_exact": "353/256000",
+        "k": 3,
+        "z_action_residual_upper_bound_exact": "11/16000"
+      },
+      {
+        "clenshaw_stage_residual_upper_bound_exact": "1059/512000",
+        "k": 2,
+        "z_action_residual_upper_bound_exact": "33/32000"
+      },
+      {
+        "clenshaw_stage_residual_upper_bound_exact": "1059/256000",
+        "k": 1,
+        "z_action_residual_upper_bound_exact": "33/16000"
+      }
+    ],
+    "status": "CONDITIONAL_ARITHMETIC_BOUND_REQUIRES_INDEPENDENT_RESIDUAL_AND_SPECTRUM_RECEIPTS",
+    "total_output_error_norm_upper_bound_exact": "1211871/128000000",
+    "total_output_error_norm_upper_bound_float_for_display": 0.0094677421875
+  },
+  "source_hashes": {
+    "tasks/optimize_gaussian/local_learned_smear_clenshaw_residual.py": "4cf7a5aa1e52b5fbd4a658f42ea6b2a30fe4c5ed0d8cff9c9e98577179dba9fb",
+    "tasks/optimize_gaussian/local_learned_smear_odd_factorization.py": "830e79ef513db025d073a47b81c1220a62d6f8672b3287f518f40a9f209d02a6",
+    "tasks/optimize_gaussian/local_learned_smear_odd_residual.py": "bf28784489fc3bbc217e73ff4f726d3369ec8365eef7921cae760f87e09cf5b8",
+    "tasks/optimize_gaussian/local_learned_smear_odd_residual_diagnostic.py": "30fa5353f785029d3691a2afef54fc6131b0a81eef0ac2b47c2273cb7a5cad3b",
+    "tests/test_optimize_local_learned_smear_odd_residual.py": "5391a54b62724124e23cf7144e36e178f1c9cfde38a195841ee6bbd7b8b46186"
+  },
+  "stage_inputs": [
+    {
+      "k": 5,
+      "residuals": {
+        "clenshaw_add": "1/6400000",
+        "clenshaw_double": "1/800000",
+        "clenshaw_subtract": "1/1600000",
+        "coefficient_product": "1/3200000",
+        "u_arithmetic": "1/200000",
+        "y_first_action": "1/50000",
+        "y_second_action": "1/100000",
+        "z_arithmetic": "1/400000"
+      }
+    },
+    {
+      "k": 4,
+      "residuals": {
+        "clenshaw_add": "1/5120000",
+        "clenshaw_double": "1/640000",
+        "clenshaw_subtract": "1/1280000",
+        "coefficient_product": "1/2560000",
+        "u_arithmetic": "1/160000",
+        "y_first_action": "1/40000",
+        "y_second_action": "1/80000",
+        "z_arithmetic": "1/320000"
+      }
+    },
+    {
+      "k": 3,
+      "residuals": {
+        "clenshaw_add": "1/3840000",
+        "clenshaw_double": "1/480000",
+        "clenshaw_subtract": "1/960000",
+        "coefficient_product": "1/1920000",
+        "u_arithmetic": "1/120000",
+        "y_first_action": "1/30000",
+        "y_second_action": "1/60000",
+        "z_arithmetic": "1/240000"
+      }
+    },
+    {
+      "k": 2,
+      "residuals": {
+        "clenshaw_add": "1/2560000",
+        "clenshaw_double": "1/320000",
+        "clenshaw_subtract": "1/640000",
+        "coefficient_product": "1/1280000",
+        "u_arithmetic": "1/80000",
+        "y_first_action": "1/20000",
+        "y_second_action": "1/40000",
+        "z_arithmetic": "1/160000"
+      }
+    },
+    {
+      "k": 1,
+      "residuals": {
+        "clenshaw_add": "1/1280000",
+        "clenshaw_double": "1/160000",
+        "clenshaw_subtract": "1/320000",
+        "coefficient_product": "1/640000",
+        "u_arithmetic": "1/40000",
+        "y_first_action": "1/10000",
+        "y_second_action": "1/20000",
+        "z_arithmetic": "1/80000"
+      }
+    }
+  ],
+  "text_flow": [
+    "bind exact operator, coefficients and input bytes by SHA-256",
+    "verify external Hermitian spectrum receipt states Y in [0,1]",
+    "record each first and second Y action residual plus U/Z arithmetic residual",
+    "propagate stage k residual through the Clenshaw recurrence",
+    "add final action/combination residual and coefficient-L1 times input-vector error",
+    "return an exact rational total with arithmetic-only conditional status"
+  ],
+  "theorem_boundary": [
+    "For Hermitian 0<=Y<=I, U=4Y(I-Y) and Z=2U-I are contractions.",
+    "Two sequential Y-action residuals propagate to Z as 16*e1 + 8*e2 + 2*eU + eZ under ||Y||<=1.",
+    "Each Clenshaw recurrence stage doubles the Z-action residual; the final polynomial combination uses it once.",
+    "Input-vector error is separately bounded by the exact coefficient L1 upper bound.",
+    "The helper composes caller-supplied exact rational upper bounds and hashes; it does not prove a production residual or spectrum receipt."
+  ]
+}

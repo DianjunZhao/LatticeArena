@@ -2094,3 +2094,27 @@ p_hat(Z)v-p(Z)v = Σ(k=1..d) T_k(Z) r_k + r_out。
 ![D11 odd-factorization 谱边界误差与调用量](local_learned_smear_odd_boundary_cpu_20261203_v1/spectral_boundary_and_cost.png)
 
 该检查只用 dense 矩阵乘法充当通用 `apply_y` callback，**不是 canonical lattice `Y` stencil 的实现/验证**。误差界没有纳入 binary64 Clenshaw、`U=4Y(I-Y)` 两次 `Y` 应用、局域 `K` sandwich 或 Gaussian 外夹层的运行时 residual；没有 SU(3) source bytes、算符/布局 hash、GPU timing 或 `epsilon_num` receipt。保持 D11/Optimize `NOT_READY/UNCERTIFIED`，并按上段要求继续闭合 stage residual 的 outward 传播与 kernel review。
+
+
+### 2026-12-03 D11 odd-factorized Clenshaw 中 Y→U→Z 残差的有理组合边界
+
+为延伸上一节“GPU/source-bound residual 尚未具备”的 CPU 方法边界，新增 [`local_learned_smear_odd_residual.py`](local_learned_smear_odd_residual.py)、runner [`local_learned_smear_odd_residual_diagnostic.py`](local_learned_smear_odd_residual_diagnostic.py)、测试 [`../../tests/test_optimize_local_learned_smear_odd_residual.py`](../../tests/test_optimize_local_learned_smear_odd_residual.py) 和图文报告 [`local_learned_smear_odd_residual_20261203_v1/`](local_learned_smear_odd_residual_20261203_v1/)。前提 receipt 绑定的 Hermitian 算符满足 `0<=Y<=I`，所以 `U=4Y(I-Y)`、`Z=2U-I` 是收缩算符。对每个实际 stage 的两次顺序 Y action 误差 `e1,e2` 以及 U/Z 组合算术余项 `eU,eZ`，由 `Y_hat x=Yx+r1`、`Y_hat(Y_hat x)=Y²x+Y r1+r2` 且 `||Y||<=1` 得 `||Z_hat x-Zx|| <= 16 e1+8 e2+2 eU+eZ`。Clenshaw 中间 stage 的该项再乘 2，并加 separately recorded 的 doubling、subtract、coefficient-product 和 add residual；最终 polynomial combination 只乘一次。输入向量自身误差再用精确系数 L1 上界 `sum |c_k|` 单独计入。helper 对所有传入非负整数/Fraction 余项做 exact rational 组合，检查每个 `k=d,...,1` 的 stage 完整、算符/系数/输入和谱证明 SHA-256 格式，以及谱区间在 `[0,1]` 内。
+
+图示为 synthetic `Y=diag(1/4,1/2)`、degree 5、手工给定有理数 residual ledger。总组合上界 `1211871/128000000 = 0.009467742...`；缺失一个 recurrence stage 和把谱区间扩到负值的负控都明确弃权。场景分母 `3/1/0/2`，物理 residual receipt `1/0/0/1`；定向测试 **7 passed**，source/artifact hashes 在报告复核。
+
+![odd-factorization Y→U→Z→Clenshaw 残差组合图](local_learned_smear_odd_residual_20261203_v1/odd_factorization_residual_composition.png)
+
+该 helper 只是在给定每个 residual、输入误差和 spectrum receipt 后组合算术上界；hash 字段不验证 receipt 的事实内容。本诊断是人工 residual 合成例，未运行 canonical Y stencil/GPU，未涵盖每个 stage vector 自身的独立 source hash，也未传播 `K` 的构造、局部 `D_i` 夹积、`sqrt(6)`、`G²` sandwich、布局/reduction 与最终 whole-smear error。下一执行者若仍无获准生产 kernel，应在 CPU reference 上补齐这些复合算子项和逐 stage vector identity；只有实际 exporter 给出 outward residual 算法、SU(3)/layout/operator bytes 与独立 norm/spectrum proof 后，才能把状态写成 runtime conditional receipt。D11、D06 生产门继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-03 理论复核补充：D04 非线性拟合的卡方自由度与 D11 sandwich 误差
+
+**D04:** 在固定真模型、已知高斯协方差且 whitening support rank 为 $r$ 时，固定真参数处的 $Q(\theta_*)$ 服从 $\chi^2_r$。对任何拟合器，$Q_{\min}\le Q(\theta_*)$，所以用完整 support-rank 临界值构造保守拒绝规则是可行的：只有带证明的全局下界 $Q_{\min}^{LB}>q_{1-\alpha}(\chi^2_r)$ 才拒绝。非线性、边界/有序质量参数拟合后的 $Q_{\min}$ 一般不精确服从 $\chi^2_{r-p}$；不能把“观测数减拟合参数数”的自由度当作 exact GOF。当前 `d04_raw_reference.py` 的 `gof_p_approx` 明确是 approximate GLS diagnostic；若协方差由同一面板估计/收缩、模型被筛选、数据有依赖或存在谱失配，必须校准完整拟合流程并保留失败分母。该说明不改变现有代码输出，但确认 approximate p 不可填生产门。
+
+**D11:** 对 $P=\sum_i S_iD_iS_i$，若外部证明 $S_i=S_i^\dagger$、$\|S_i\|\le1$、$0\preceq D_i\preceq I$，且每个实现 $\widehat S_i$ 的**统一算符范数**误差 $\|\widehat S_i-S_i\|\le\epsilon_i$ 已向外认证，则
+
+```text
+||S_hat_i D_i S_hat_i - S_i D_i S_i|| <= 2 epsilon_i + epsilon_i^2
+||P_hat - P|| <= sum_i (2 epsilon_i + epsilon_i^2).
+```
+
+这可作为继续传播到 $K$、`sqrt(6)` 项及 Gaussian $G^2$ sandwich 的误差账入口；人工注入的单向量 residual 或 hash 字段不等于此 uniform operator bound。还需按实际 factorization 把每级算符应用、局域控制、系数转换、reduction 和外夹层逐项纳入，并交 source-bound outward receipt。D06 的固定效应门和两条 comparator 不因这一算符误差式而改变；同一数据/RunSpec 的 learned-W、同预算 SLSQP 与 degree-4 Chebyshev paired risk/cost 仍未获得生产输入。

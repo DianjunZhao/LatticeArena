@@ -1,0 +1,47 @@
+{
+  "artifact_manifest": "artifact_hashes.json",
+  "certified": false,
+  "denominators": {
+    "R_operator_Nt_T_decomposition_cells": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 60,
+      "unit": "R x bare_operator x N_t x T",
+      "valid": 60
+    },
+    "certification_gate": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "unit": "physical F-lane certificate",
+      "valid": 0
+    },
+    "finite_Nt_matrix_cells": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 20,
+      "unit": "R x N_t x T Hermitian PSD matrix",
+      "valid": 20
+    },
+    "physical_measurements": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 0,
+      "unit": "raw Wilson measurement",
+      "valid": 0
+    }
+  },
+  "h_decreases_when_Nt_doubles": true,
+  "max_decomposition_abs_error": 4.440892098500626e-16,
+  "minimum_matrix_eigenvalue": 8.056323974909504e-06,
+  "physical_score": null,
+  "q_nt_independent": true,
+  "schema": "wilson-f-finite-nt-transfer-trace-summary-v1",
+  "source_hashes": {
+    "diagnostic": "7d7b43c00e8282be0490bafad1e87bcf43eb4dbc56bd44550c8881450b436aee",
+    "finite_nt_toy": "fe4033882815d8fe3602bc43c0a0fa2ef0aaadb3c75feb5dc77e203dc43c65f7",
+    "lane_contract": "73558b60eee967d4ed0f282bac4d842781f230f71e826e603ac3b7b346aaa311",
+    "lane_contract_json": "b8a011eabcce9490b424df99035ff0b2933a04748ecee88d380c0f0263c43aca"
+  },
+  "status": "SYNTHETIC_TRANSFER_TRACE_DIAGNOSTIC_ONLY"
+}

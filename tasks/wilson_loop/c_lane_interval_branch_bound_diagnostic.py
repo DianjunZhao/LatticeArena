@@ -18,7 +18,7 @@ from .c_lane_interval_branch_bound import interval_branch_bound_creutz_extrema
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUT = ROOT / "tasks/wilson_loop/c_lane_interval_branch_bound_20261203_v1"
+DEFAULT_OUT = ROOT / "tasks/wilson_loop/c_lane_interval_branch_bound_20261203_v2"
 SOURCE_FILES = (
     "tasks/wilson_loop/c_lane_exact_box_projection.py",
     "tasks/wilson_loop/c_lane_interval_branch_bound.py",
@@ -32,7 +32,8 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _scenario(name: str, boxes, g, slab, *, tolerance=Fraction(3, 100), budget=5000):
+def _scenario(name: str, boxes, g, slab, *, tolerance=Fraction(3, 100), budget=5000,
+              metadata: dict | None = None):
     active = creutz_log_extrema_over_box_projection(
         loop_mean_bounds=boxes, g_projection=g,
         projected_mean_interval=slab,
@@ -42,7 +43,8 @@ def _scenario(name: str, boxes, g, slab, *, tolerance=Fraction(3, 100), budget=5
         projected_mean_interval=slab, tolerance=tolerance,
         max_subdivisions=budget, precision_dps=60,
     )
-    active_endpoints_contained = False
+    active_endpoints_contained = None
+    all_candidate_values_contained = None
     if active["interval"] is not None and interval["extrema_interval"] is not None:
         active_endpoints_contained = (
             interval["minimum_extremum_bracket"][0]
@@ -52,6 +54,12 @@ def _scenario(name: str, boxes, g, slab, *, tolerance=Fraction(3, 100), budget=5
             <= active["interval"][1]
             <= interval["maximum_extremum_bracket"][1]
         )
+        global_lower, global_upper = interval["extrema_interval"]
+        all_candidate_values_contained = all(
+            global_lower - 1e-12 <= row["objective_interval"][0]
+            <= row["objective_interval"][1] <= global_upper + 1e-12
+            for row in active.get("extremizer_candidates", [])
+        )
     return {
         "name": name,
         "boxes": boxes,
@@ -60,6 +68,8 @@ def _scenario(name: str, boxes, g, slab, *, tolerance=Fraction(3, 100), budget=5
         "active_face": active,
         "interval_bnb": interval,
         "active_face_endpoints_contained": active_endpoints_contained,
+        "all_active_face_candidate_values_contained": all_candidate_values_contained,
+        "metadata": metadata or {},
     }
 
 
@@ -93,11 +103,40 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict:
             [[0.20, 0.30]] * 4,
             g, [10.0, 11.0], tolerance=Fraction(1, 1000), budget=10,
         ),
+        _scenario(
+            "single_free_coordinate",
+            [[0.25, 0.25], [0.20, 0.30], [0.25, 0.25], [0.25, 0.25]],
+            g, [0.0, 0.05], tolerance=Fraction(1, 200), budget=200,
+            metadata={"fixture": "three coordinates fixed; one coordinate free under an active projection slab"},
+        ),
     ]
+    rng = np.random.default_rng(20261203)
+    for index in range(6):
+        centers = rng.uniform(0.21, 0.29, size=4)
+        widths = rng.uniform(0.015, 0.05, size=4)
+        boxes = np.column_stack((centers - widths / 2, centers + widths / 2)).tolist()
+        witness = np.asarray([rng.uniform(lower, upper) for lower, upper in boxes])
+        projected = float(np.dot(np.asarray(g), witness))
+        half_width = float(rng.uniform(0.003, 0.015))
+        slab = [projected - half_width, projected + half_width]
+        cases.append(_scenario(
+            f"seeded_random_box_{index + 1:02d}",
+            boxes, g, slab, tolerance=Fraction(1, 20), budget=600,
+            metadata={
+                "generator": "numpy.default_rng",
+                "seed": 20261203,
+                "case_index": index,
+                "box_widths": widths.tolist(),
+                "interior_witness": witness.tolist(),
+                "slab_half_width": half_width,
+            },
+        ))
     for row in cases:
         if row["active_face"]["interval"] is not None:
             if not row["active_face_endpoints_contained"]:
                 raise AssertionError(f"independent enclosure failed: {row['name']}")
+            if not row["all_active_face_candidate_values_contained"]:
+                raise AssertionError(f"active-face candidate escaped B&B outer range: {row['name']}")
 
     output_dir.mkdir(parents=True, exist_ok=False)
     ledger_path = output_dir / "exact_cell_ledger.jsonl.gz"
@@ -128,6 +167,10 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict:
             "minimum_extremum_bracket": bnb.get("minimum_extremum_bracket"),
             "maximum_extremum_bracket": bnb.get("maximum_extremum_bracket"),
             "active_face_endpoints_contained": row["active_face_endpoints_contained"],
+            "all_active_face_candidate_values_contained": row[
+                "all_active_face_candidate_values_contained"
+            ],
+            "metadata": row["metadata"],
             "subdivisions": bnb.get("subdivisions", 0),
             "pruned_infeasible_cells": bnb.get("pruned_infeasible_cells", 0),
             "retained_leaf_count": bnb.get("retained_leaf_count", 0),
@@ -144,6 +187,20 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict:
         "methods": {
             "active_face": "enumerates box vertices and all lower/upper/free KKT active faces",
             "independent_interval_bnb": "exact rational projection feasibility and bisection; natural signed-log interval bounds; no KKT equations",
+        },
+        "randomized_crosscheck": {
+            "seed": 20261203,
+            "generator": "numpy.default_rng",
+            "random_box_cases": sum(row["name"].startswith("seeded_random_box_") for row in cases),
+            "active_face_candidates_checked": sum(
+                row["active_face"].get("candidate_count", 0) for row in cases
+            ),
+            "all_candidate_objective_intervals_contained": all(
+                row["all_active_face_candidate_values_contained"]
+                for row in cases if row["active_face"].get("interval") is not None
+                and row["interval_bnb"].get("extrema_interval") is not None
+            ),
+            "scope": "fixed-seed implementation cross-check over finite synthetic boxes; not a global proof or statistical coverage",
         },
         "scenario_denominators": {
             "planned": len(scenario_summaries), "valid": valid,
@@ -163,6 +220,8 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict:
             "Exact linear-range disjointness is sufficient to prune; retained boxes cover the feasible set after recorded bisections.",
             "Natural interval signed-log bounds are sound but can be loose; a budget stop is abstention, not a failed physics result.",
             "The pilot active-face endpoints are independently enclosed to tolerance 0.03 for each extremum.",
+            "Every enumerated active-face candidate value is checked against the independent B&B global outer range.",
+            "A fixed-seed sweep adds six small random boxes and a single-free-coordinate active-slab fixture.",
             "The degenerate balanced slab and zero-budget controls remain abstentions with all feasible leaves stored.",
             "No statistical coverage, source lineage, finite-T estimator coverage, or production C-lane certification is established.",
         ],
@@ -201,6 +260,10 @@ bounds and statuses.
 
 The pilot box/projection fixture is independently enclosed to width 0.03 per
 extremum, and both active-face endpoints lie within their respective brackets.
+All active-face candidate objective intervals are also checked against the
+independent global outer range. The report adds a single-free-coordinate
+fixture and six small random boxes from a fixed NumPy seed. Budget-abstained
+random cases remain in the denominator with their feasible leaves preserved.
 The balanced degenerate slab deliberately reaches its 256-split budget and
 abstains; the singleton projection corner resolves with no splits; an empty
 slab abstains before branching. The figure compares the global enclosures and
@@ -230,7 +293,7 @@ or any physical C-lane gate. C/F remain `NOT_READY/UNCERTIFIED`,
 def _plot(path: Path, cases: list[dict]) -> None:
     plotted = [row for row in cases if row["active_face"].get("interval") is not None
                and row["interval_bnb"].get("extrema_interval") is not None]
-    fig, axes = plt.subplots(1, 2, figsize=(12.0, 4.8),
+    fig, axes = plt.subplots(1, 2, figsize=(13.5, 6.2),
                              gridspec_kw={"width_ratios": [1.1, 1.0]})
     y = np.arange(len(plotted))
     for index, row in enumerate(plotted):
@@ -257,13 +320,19 @@ def _plot(path: Path, cases: list[dict]) -> None:
     axes[0].grid(axis="x", alpha=0.2)
 
     short_names = {
-        "pilot_active_slab": "pilot\nconverged",
-        "balanced_degenerate_slab_budget": "degenerate\nabstain",
-        "singleton_projection_corner": "corner\nconverged",
-        "pilot_zero_subdivision_budget": "zero budget\nabstain",
-        "empty_projection_slab": "empty slab\nabstain",
+        "pilot_active_slab": "pilot",
+        "balanced_degenerate_slab_budget": "ray",
+        "singleton_projection_corner": "corner",
+        "pilot_zero_subdivision_budget": "zero",
+        "empty_projection_slab": "empty",
+        "single_free_coordinate": "1 free",
     }
-    names = [short_names[row["name"]] for row in cases]
+    names = [
+        short_names.get(
+            row["name"], row["name"].replace("seeded_random_box_", "R")
+        )
+        for row in cases
+    ]
     subdivisions = [row["interval_bnb"].get("subdivisions", 0) for row in cases]
     leaves = [row["interval_bnb"].get("retained_leaf_count", 0) for row in cases]
     x = np.arange(len(cases))
@@ -271,7 +340,7 @@ def _plot(path: Path, cases: list[dict]) -> None:
                 label="subdivisions")
     axes[1].bar(x + 0.18, leaves, width=0.36, color="#86b7bb",
                 label="retained feasible leaves")
-    axes[1].set_xticks(x, names, fontsize=7)
+    axes[1].set_xticks(x, names, fontsize=6)
     axes[1].set_yscale("symlog", linthresh=1)
     axes[1].set_ylabel("count (symlog scale)")
     axes[1].set_title("Budget stops retain unresolved cells")
@@ -286,7 +355,21 @@ def _plot(path: Path, cases: list[dict]) -> None:
 if __name__ == "__main__":
     result = build()
     print(json.dumps({
+        "classification": result["classification"],
+        "report_dir": str(DEFAULT_OUT),
         "scenario_denominators": result["scenario_denominators"],
-        "scenarios": result["scenarios"],
-        "ledger": result["ledger"],
+        "randomized_crosscheck": result["randomized_crosscheck"],
+        "scenarios": [
+            {
+                "name": row["name"],
+                "status": row["interval_bnb_status"],
+                "subdivisions": row["subdivisions"],
+                "retained_leaf_count": row["retained_leaf_count"],
+                "all_active_face_candidate_values_contained": row[
+                    "all_active_face_candidate_values_contained"
+                ],
+            }
+            for row in result["scenarios"]
+        ],
+        "ledger_sha256": result["ledger"]["sha256"],
     }, indent=2, sort_keys=True))

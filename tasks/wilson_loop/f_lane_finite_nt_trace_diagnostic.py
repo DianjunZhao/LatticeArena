@@ -19,7 +19,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 TASK_DIR = Path(__file__).resolve().parent
-DEFAULT_OUT = ROOT / "results/wilson_loop/f_lane_finite_nt_trace_diagnostic_20261126_v1"
+DEFAULT_OUT = TASK_DIR / "f_lane_finite_nt_trace_diagnostic_20261203_v1"
 R_VALUES = (2, 3)
 OPERATOR_IDS = ("identity", "APE", "stout")
 TEMPORAL_EXTENTS = (16, 32)
@@ -35,8 +35,9 @@ STATIC_ENERGIES = {
 }
 
 # Effective source/sink transition overlaps A[m,n,k], with axes
-# (R, vacuum state, static-source state, bare operator).  The overall
-# normalization absorbs time-local endpoint conventions in this toy.
+# (R, vacuum state, static-source state, bare operator). The overall
+# normalization absorbs fixed state-dependent endpoint factors in this toy;
+# it is not the three-time-slice HYP exporter formula cited below.
 TRANSITION_OVERLAPS = np.asarray(
     [
         [
@@ -362,7 +363,7 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict[str, Any]:
 
 ## Why this diagnostic was added
 
-The selected F-lane contract already separates a forward excited-state term `q`, a complementary-time thermal term `h`, and a mixed term `x`, then propagates them as `log1p(q+h+x)`. The contract did not yet state how those terms correspond to the finite temporal trace of a Wilson loop. The static-potential derivation in [Della Morte et al. (2010)](https://arxiv.org/abs/1012.3037) writes a finite-`N_t` trace with a vacuum-sector transfer matrix and a static-source-sector transfer matrix (their Eq. 2.5); in the `N_t→∞` limit it reduces to a positive sum over static-source states weighted by squared overlaps (their Eq. 2.6). The split below is my proposed interpretation of that trace, not a reviewer-approved production model.
+The selected F-lane contract already separates a forward excited-state term `q`, a complementary-time thermal term `h`, and a mixed term `x`, then propagates them as `log1p(q+h+x)`. [Donnellan et al., arXiv:1012.3037 v3, §2.1, Eqs. 2.5–2.6](https://arxiv.org/html/1012.3037) give a finite-`N_t` transfer-matrix trace for HYP-smeared Wilson loops and then its `N_t→∞` spectral limit. Their Eq. 2.5 has endpoint offsets `T/a−2` and `N_t−T/a−2`, because the spatially smeared source/sink operators occupy three time slices; Eq. 2.6 is the infinite-`N_t` limit. This citation supports the two-sector trace structure, but does not directly establish the local-insertion formula below for this repository's exporter. The toy absorbs fixed state-dependent endpoint factors into `A`; that reparameterization and the q/h/x interpretation remain proposed and require matching the real source/sink times, boundary conditions, and matrix-element convention.
 
 ## Model and mapping
 
@@ -379,7 +380,7 @@ x_k = sum_(m>0,n>0) |A_(m,n,k)/A_(0,0,k)|^2
 C_kk / C_kk^(0,0) = 1 + q_k + h_k + x_k
 ```
 
-The `q` row is the vacuum ground state `m=0` with excited static-source states `n>0`; it uses the same bare-operator identity as the selected kernel-indexed cells. `h` contains excited vacuum-sector states with the static-source ground state. `x` contains terms excited in both sectors. A real producer may have endpoint-time offsets; this toy absorbs constant endpoint factors into `A` and assumes time-local insertion operators. The production exporter must declare its exact time origin before the formula is used.
+The `q` row is the vacuum ground state `m=0` with excited static-source states `n>0`; it uses the same bare-operator identity as the selected kernel-indexed cells. `h` contains excited vacuum-sector states with the static-source ground state. `x` contains terms excited in both sectors. The cited HYP example instead has explicit three-slice endpoint shifts. A producer can absorb those fixed shifts into state-dependent overlaps only after its operator/time convention is declared and shown to factorize in the same way; the toy's local-insertion formula must not be copied verbatim into a production reader.
 
 The plotted example holds the spectrum and overlaps fixed while changing `N_t=16` to `32`. `q` is unchanged; `h` and `x` decrease with the complementary extent. For `R=2`, stout at `T=5`, the toy gives `q={trace_components(2, 'stout', 5, 16)['q']:.6g}`, `h(N_t=16)={trace_components(2, 'stout', 5, 16)['h']:.6g}`, `h(N_t=32)={trace_components(2, 'stout', 5, 32)['h']:.6g}`, and `x(N_t=16)={trace_components(2, 'stout', 5, 16)['x']:.6g}`. These values illustrate the algebra only.
 
