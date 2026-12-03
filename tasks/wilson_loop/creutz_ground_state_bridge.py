@@ -265,17 +265,9 @@ def creutz_ground_state_log_residual_bound(
     ctx.dps = 80
     signs = (1, -1, -1, 1)
     delta_intervals = []
+    delta_inner_intervals = []
     signed_stencil = ctx.mpf(0)
     symmetric_stencil_bound = ctx.mpf(0)
-    for bound, sign in zip(epsilon, signs):
-        numerator, denominator = bound.as_integer_ratio()
-        bound_iv = ctx.mpf(numerator) / denominator
-        lower_iv = ctx.ln(1 - bound_iv)
-        upper_iv = ctx.ln(1 + bound_iv)
-        delta_iv = ctx.mpf([lower_iv.a, upper_iv.b])
-        delta_intervals.append(delta_iv)
-        signed_stencil += sign * delta_iv
-        symmetric_stencil_bound += -lower_iv
 
     def outward_float(endpoint: Any, direction: float) -> float:
         if endpoint == 0:
@@ -284,6 +276,22 @@ def creutz_ground_state_log_residual_bound(
         if not math.isfinite(value):
             raise ArithmeticError("finite log-residual endpoint did not convert to binary64")
         return math.nextafter(value, direction)
+
+    for bound, sign in zip(epsilon, signs):
+        numerator, denominator = bound.as_integer_ratio()
+        bound_iv = ctx.mpf(numerator) / denominator
+        lower_iv = ctx.ln(1 - bound_iv)
+        upper_iv = ctx.ln(1 + bound_iv)
+        delta_iv = ctx.mpf([lower_iv.a, upper_iv.b])
+        delta_intervals.append(delta_iv)
+        # A rational inner box is used only to prove that the supplied joint
+        # slabs are not feasible solely in the outward-rounding fringe.
+        delta_inner_intervals.append([
+            outward_float(lower_iv.b, math.inf),
+            outward_float(upper_iv.a, -math.inf),
+        ])
+        signed_stencil += sign * delta_iv
+        symmetric_stencil_bound += -lower_iv
 
     signed_interval = [
         outward_float(signed_stencil.a, -math.inf),
@@ -310,6 +318,40 @@ def creutz_ground_state_log_residual_bound(
         joint_extrema = exact_joint_creutz_stencil_extrema(
             per_corner_intervals, constraints=joint_delta_constraints,
         )
+        if joint_extrema["status"] == "CONDITIONAL_NOT_CERTIFIED":
+            inner_witness = None
+            if all(lower <= upper for lower, upper in delta_inner_intervals):
+                inner_witness = exact_joint_creutz_stencil_extrema(
+                    delta_inner_intervals, constraints=joint_delta_constraints,
+                )
+            if (inner_witness is not None
+                    and inner_witness["status"] == "CONDITIONAL_NOT_CERTIFIED"):
+                joint_extrema["log_box_inner_feasibility"] = {
+                    "status": "INWARD_RATIONAL_WITNESS_FOUND",
+                    "witness_exact": inner_witness["minimum_witness_exact"],
+                    "meaning": (
+                        "At least one point satisfies the slabs inside a rational "
+                        "sub-box known to lie within all four exact log intervals."
+                    ),
+                }
+            else:
+                joint_extrema = {
+                    "schema": joint_extrema["schema"],
+                    "status": "ABSTAIN_JOINT_FEASIBILITY_NOT_ESTABLISHED",
+                    "physical_score": None,
+                    "outer_candidate_exact_interval": joint_extrema["exact_interval"],
+                    "outer_candidate_float_interval": joint_extrema["outward_float_interval"],
+                    "constraints_exact": joint_extrema["constraints_exact"],
+                    "log_box_inner_feasibility": (
+                        "NO_RATIONAL_WITNESS_IN_INWARD_LOG_SUBBOX"
+                    ),
+                    "interpretation": (
+                        "The outward-rounded rational box admits a candidate, but no "
+                        "feasible witness was found in a certified inward sub-box. "
+                        "This may be a boundary-only feasible set or a conflict; do "
+                        "not use the candidate joint interval as a tightening."
+                    ),
+                }
     if reference_force_lower is None:
         reference = None
         relative = None

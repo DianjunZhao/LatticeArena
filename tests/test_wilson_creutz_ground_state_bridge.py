@@ -232,3 +232,15 @@ def test_joint_lp_validation_and_bridge_integration_keep_conditional_status() ->
     assert relative["interval_at_reference_lower_outward"][0] > 0
     assert relative["all_reference_forces_ge_lower_outward"][0] == 0.0
     assert relative["all_reference_forces_ge_lower_outward"][1] > 0
+
+    marginal = creutz_ground_state_log_residual_bound([0.02] * 4)
+    outward_fringe = marginal["per_corner_signed_log_residual_intervals"][0][1]
+    fringe_only = creutz_ground_state_log_residual_bound(
+        [0.02] * 4,
+        joint_delta_constraints=[_slab([1, 0, 0, 0], outward_fringe, outward_fringe)],
+    )
+    assert fringe_only["status"] == "CONDITIONAL_NOT_CERTIFIED"
+    assert fringe_only["signed_force_bias_interval"] is not None
+    assert (fringe_only["joint_signed_stencil_extrema"]["status"]
+            == "ABSTAIN_JOINT_FEASIBILITY_NOT_ESTABLISHED")
+    assert fringe_only["joint_signed_stencil_extrema"]["outer_candidate_exact_interval"] is not None
