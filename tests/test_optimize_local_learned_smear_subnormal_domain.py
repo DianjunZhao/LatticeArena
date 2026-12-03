@@ -1,0 +1,29 @@
+from fractions import Fraction
+
+import pytest
+
+from tasks.optimize_gaussian.local_learned_smear_subnormal_domain_diagnostic import (
+    evaluate_exponent,
+)
+
+
+def test_smallest_subnormal_pointwise_residual_hits_binary64_floor() -> None:
+    row = evaluate_exponent(-1074)
+
+    assert row["expected_support_size"] == 7
+    assert row["expected_support_coefficients_over_input"] == [
+        "1/2", "1/12", "1/12", "1/12", "1/12", "1/12", "1/12",
+    ]
+    assert Fraction(row["squared_residual_over_input_norm_exact"]) >= Fraction(7, 24)
+    assert row["quantization_floor_over_input_norm"] == pytest.approx(
+        (7 / 24) ** 0.5, rel=0.0, abs=1e-15,
+    )
+
+
+def test_subnormal_probe_is_pointwise_and_rejects_unfrozen_exponents() -> None:
+    row = evaluate_exponent(-1022)
+
+    assert row["at_smallest_subnormal"] is False
+    assert row["expected_support_size"] == 7
+    with pytest.raises(ValueError, match="outside frozen scan"):
+        evaluate_exponent(-1008)
