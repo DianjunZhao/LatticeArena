@@ -1,0 +1,132 @@
+{
+  "alpha_per_bound_exact": "1/60",
+  "alpha_total_exact": "1/20",
+  "arms": [
+    "trainable_w",
+    "same_budget_slsqp",
+    "degree4_chebyshev"
+  ],
+  "bound_event_count": 3,
+  "chromatic_number_upper_bounds": [
+    1,
+    2,
+    4,
+    6,
+    8,
+    9,
+    12,
+    16,
+    32
+  ],
+  "constant_score_intervals_exact": {
+    "degree4_chebyshev": [
+      "1/5",
+      "1/5"
+    ],
+    "same_budget_slsqp": [
+      "9/50",
+      "9/50"
+    ],
+    "trainable_w": [
+      "2/25",
+      "2/25"
+    ]
+  },
+  "dependency_graph_receipt_verified": false,
+  "input_score_intervals_sha256": "10dde0f749a3aed7d7398dbb5e55394a772a3c0dc23392346fafa8308eb22a9c",
+  "interpretation": "This is a conditional sensitivity sweep. It does not estimate or authenticate the actual macroblock dependency graph.",
+  "physical_score": null,
+  "planned_blocks": 10000,
+  "rows": [
+    {
+      "chromatic_number_upper_bound": 1,
+      "degree4_chebyshev_contrast_lcb": 0.07773151358711154,
+      "familywise_release": true,
+      "graph_receipt_verified": false,
+      "same_budget_slsqp_contrast_lcb": 0.057731513587111545,
+      "status": "D06_INTERVAL_HOEFFDING_PASS_BOTH_EFFECT_THRESHOLDS_ARRAY_ONLY",
+      "trainable_w_denominator_lcb": 0.0641886116991581
+    },
+    {
+      "chromatic_number_upper_bound": 2,
+      "degree4_chebyshev_contrast_lcb": 0.06390523158611554,
+      "familywise_release": true,
+      "graph_receipt_verified": false,
+      "same_budget_slsqp_contrast_lcb": 0.04390523158611555,
+      "status": "D06_INTERVAL_HOEFFDING_PASS_BOTH_EFFECT_THRESHOLDS_ARRAY_ONLY_DEPENDENCE_ASSUMPTION",
+      "trainable_w_denominator_lcb": 0.0576393202250021
+    },
+    {
+      "chromatic_number_upper_bound": 4,
+      "degree4_chebyshev_contrast_lcb": 0.044351916063111986,
+      "familywise_release": true,
+      "graph_receipt_verified": false,
+      "same_budget_slsqp_contrast_lcb": 0.02435191606311199,
+      "status": "D06_INTERVAL_HOEFFDING_PASS_BOTH_EFFECT_THRESHOLDS_ARRAY_ONLY_DEPENDENCE_ASSUMPTION",
+      "trainable_w_denominator_lcb": 0.0483772233983162
+    },
+    {
+      "chromatic_number_upper_bound": 6,
+      "degree4_chebyshev_contrast_lcb": 0.02934812935784342,
+      "familywise_release": true,
+      "graph_receipt_verified": false,
+      "same_budget_slsqp_contrast_lcb": 0.00934812935784342,
+      "status": "D06_INTERVAL_HOEFFDING_PASS_BOTH_EFFECT_THRESHOLDS_ARRAY_ONLY_DEPENDENCE_ASSUMPTION",
+      "trainable_w_denominator_lcb": 0.041270166537925826
+    },
+    {
+      "chromatic_number_upper_bound": 8,
+      "degree4_chebyshev_contrast_lcb": 0.016699352061119988,
+      "familywise_release": false,
+      "graph_receipt_verified": false,
+      "same_budget_slsqp_contrast_lcb": -0.0033006479388800096,
+      "status": "D06_INTERVAL_HOEFFDING_NO_FAMILYWISE_RELEASE",
+      "trainable_w_denominator_lcb": 0.0352786404500042
+    },
+    {
+      "chromatic_number_upper_bound": 9,
+      "degree4_chebyshev_contrast_lcb": 0.010972318539112432,
+      "familywise_release": false,
+      "graph_receipt_verified": false,
+      "same_budget_slsqp_contrast_lcb": -0.009027681460887569,
+      "status": "D06_INTERVAL_HOEFFDING_NO_FAMILYWISE_RELEASE",
+      "trainable_w_denominator_lcb": 0.03256583509747431
+    },
+    {
+      "chromatic_number_upper_bound": 12,
+      "degree4_chebyshev_contrast_lcb": -0.004519206584423958,
+      "familywise_release": false,
+      "graph_receipt_verified": false,
+      "same_budget_slsqp_contrast_lcb": -0.02451920658442396,
+      "status": "D06_INTERVAL_HOEFFDING_NO_FAMILYWISE_RELEASE",
+      "trainable_w_denominator_lcb": 0.025227744249483385
+    },
+    {
+      "chromatic_number_upper_bound": 16,
+      "degree4_chebyshev_contrast_lcb": -0.02240727898488713,
+      "familywise_release": false,
+      "graph_receipt_verified": false,
+      "same_budget_slsqp_contrast_lcb": -0.04240727898488713,
+      "status": "D06_INTERVAL_HOEFFDING_NO_FAMILYWISE_RELEASE",
+      "trainable_w_denominator_lcb": 0.016754446796632412
+    },
+    {
+      "chromatic_number_upper_bound": 32,
+      "degree4_chebyshev_contrast_lcb": -0.07771240698887114,
+      "familywise_release": false,
+      "graph_receipt_verified": false,
+      "same_budget_slsqp_contrast_lcb": -0.09771240698887114,
+      "status": "ABSTAIN_TRAINABLE_RISK_NOT_SEPARATED_FROM_ZERO",
+      "trainable_w_denominator_lcb": -0.009442719099991588
+    }
+  ],
+  "schema": "optimize-d06-dependency-chromatic-diagnostic-v1",
+  "source_sha256": {
+    "bounded_block_risk.py": "9a8fb24e0aa568d05d501f5b1ececb6d41507420456226e8025df8b73abdbdbb",
+    "d06_dependency_chromatic_diagnostic.py": "2c1ff6e5d594268818f6853c3a6c2d74522e854feb1b95767dadd54b3fca47b0",
+    "test_optimize_d06_bounded_block_risk.py": "4ac391a283a64e86592245b153456effe5dcfd489d53e336c167bde814f97472"
+  },
+  "status": "CONDITIONAL_NOT_CERTIFIED",
+  "text_flow": "same fixed synthetic paired score intervals -> alpha=1/60 for each of two contrasts and positive denominator -> Janson graph-Hoeffding radius with supplied kappa upper bound -> plot both contrast LCBs and denominator LCB -> no source-bound graph receipt, so no physical release",
+  "uses_production_or_sealed_data": false
+}

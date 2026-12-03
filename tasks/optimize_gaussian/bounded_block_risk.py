@@ -278,20 +278,137 @@ def _sqrt_fraction_upper(value: Fraction, *, precision_bits: int = 192) -> Fract
     return Fraction(root, scale)
 
 
+def _dependency_receipt_status(
+    receipt: object | None,
+    *,
+    n_blocks: int,
+    arm_failure_mask: np.ndarray,
+    score_intervals_sha256: str,
+    chromatic_upper: int,
+) -> str:
+    """Validate receipt structure and coloring, not the scientific graph claim."""
+    if receipt is None:
+        return "NOT_VERIFIED_BY_HELPER"
+    if not isinstance(receipt, Mapping):
+        raise ValueError("dependency_graph_receipt must be a mapping")
+    required = {
+        "schema", "ordered_block_ids", "score_intervals_sha256",
+        "failure_mask_sha256", "arm_order", "joint_score_vector",
+        "target_distribution_id", "source_snapshot_sha256",
+        "dependency_method", "edges", "color_by_block",
+        "chromatic_number_upper_bound", "receipt_sha256",
+    }
+    if not required <= set(receipt):
+        raise ValueError("dependency_graph_receipt is missing required fields")
+    if receipt["schema"] != "optimize-d06-dependency-graph-receipt-v1":
+        raise ValueError("unsupported dependency graph receipt schema")
+    block_ids = receipt["ordered_block_ids"]
+    if (not isinstance(block_ids, Sequence)
+            or isinstance(block_ids, (str, bytes))
+            or len(block_ids) != n_blocks
+            or any(not isinstance(block_id, str) or not block_id for block_id in block_ids)
+            or len(set(block_ids)) != n_blocks):
+        raise ValueError("dependency receipt must bind unique ordered block IDs")
+    if receipt["score_intervals_sha256"] != score_intervals_sha256:
+        raise ValueError("dependency receipt score interval hash does not match")
+    failure_digest = hashlib.sha256(json.dumps(
+        arm_failure_mask.astype(np.uint8).tolist(), separators=(",", ":"),
+    ).encode()).hexdigest()
+    if receipt["failure_mask_sha256"] != failure_digest:
+        raise ValueError("dependency receipt failure mask hash does not match")
+    if receipt["arm_order"] != list(ARMS):
+        raise ValueError("dependency receipt must bind all three arms in canonical order")
+    if receipt["joint_score_vector"] != "one block vector in canonical arm order":
+        raise ValueError("dependency receipt must cover the paired three-arm score vector")
+    for field in ("target_distribution_id", "dependency_method"):
+        if not isinstance(receipt[field], str) or not receipt[field].strip():
+            raise ValueError(f"dependency receipt {field} must be a non-empty string")
+    source_hash = receipt["source_snapshot_sha256"]
+    if (not isinstance(source_hash, str) or len(source_hash) != 64
+            or any(character not in "0123456789abcdef" for character in source_hash)):
+        raise ValueError("dependency receipt source snapshot hash must be lowercase SHA-256")
+    receipt_chromatic = receipt["chromatic_number_upper_bound"]
+    if (isinstance(receipt_chromatic, (bool, np.bool_))
+            or not isinstance(receipt_chromatic, (int, np.integer))
+            or int(receipt_chromatic) != chromatic_upper):
+        raise ValueError("dependency receipt chromatic bound does not match requested bound")
+
+    edges_raw = receipt["edges"]
+    if not isinstance(edges_raw, Sequence) or isinstance(edges_raw, (str, bytes)):
+        raise ValueError("dependency receipt edges must be a sequence of index pairs")
+    edges: list[tuple[int, int]] = []
+    for edge in edges_raw:
+        if (not isinstance(edge, Sequence) or isinstance(edge, (str, bytes))
+                or len(edge) != 2):
+            raise ValueError("each dependency edge must contain two block indices")
+        left, right = edge
+        if (isinstance(left, (bool, np.bool_)) or isinstance(right, (bool, np.bool_))
+                or not isinstance(left, (int, np.integer))
+                or not isinstance(right, (int, np.integer))):
+            raise ValueError("dependency edge indices must be integers")
+        left, right = int(left), int(right)
+        if not (0 <= left < right < n_blocks):
+            raise ValueError("dependency edges must be canonical in-range index pairs")
+        edges.append((left, right))
+    if edges != sorted(set(edges)):
+        raise ValueError("dependency edges must be unique and lexicographically ordered")
+
+    colors_raw = receipt["color_by_block"]
+    if (not isinstance(colors_raw, Sequence)
+            or isinstance(colors_raw, (str, bytes))
+            or len(colors_raw) != n_blocks):
+        raise ValueError("dependency receipt needs one color label per ordered block")
+    colors: list[int] = []
+    for color in colors_raw:
+        if (isinstance(color, (bool, np.bool_))
+                or not isinstance(color, (int, np.integer))
+                or not 0 <= int(color) < chromatic_upper):
+            raise ValueError("dependency receipt color labels exceed the supplied bound")
+        colors.append(int(color))
+    if len(set(colors)) > chromatic_upper:
+        raise ValueError("dependency receipt uses more colors than the supplied bound")
+    if any(colors[left] == colors[right] for left, right in edges):
+        raise ValueError("dependency receipt coloring is not proper for every edge")
+
+    payload = dict(receipt)
+    declared_digest = payload.pop("receipt_sha256")
+    try:
+        canonical_payload = json.dumps(
+            payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+        ).encode()
+    except (TypeError, ValueError) as exc:
+        raise ValueError("dependency receipt must be canonical JSON data") from exc
+    actual_digest = hashlib.sha256(canonical_payload).hexdigest()
+    if declared_digest != actual_digest:
+        raise ValueError("dependency graph receipt SHA-256 does not match its payload")
+    return "STRUCTURE_HASH_VALID_GRAPH_ASSUMPTION_UNAUTHENTICATED"
+
+
 def bounded_block_risk_interval_hoeffding_decision(
     block_score_intervals: object,
     *,
     arm_failure_mask: object | None = None,
+    dependency_chromatic_number_upper_bound: int = 1,
+    dependency_graph_receipt: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Apply the paired D06 contrast test uniformly over score intervals.
 
     Each entry encloses one true macroblock/arm bounded score in [0,1]. The
-    inference uses a conservative exact-rational Hoeffding radius. Since
-    delta=1/60, log(1/delta)=log(60)<5 (e>5/2 and (5/2)^5>60), so the radius
-    uses sqrt(5/(2n)) with an integer-square-root upper bracket. This method
-    propagates score-box uncertainty into both paired contrasts and the
-    trainable-W denominator before any D06 threshold decision.
+    caller may supply a chromatic-number upper bound for a dependency graph on
+    the planned block-score vectors. A valid proper coloring must make each
+    color class jointly independent. Janson's dependency-graph Hoeffding bound
+    then gives radius ``width*sqrt(chi*log(60)/(2n))``. Since
+    ``log(60)<5``, an integer-square-root bracket gives an exact outward radius.
+    An optional receipt reader checks hash/shape consistency and proper coloring,
+    but does not authenticate the graph model or establish joint independence;
+    chi=1 recovers the existing independent-block premise.
     """
+    if (isinstance(dependency_chromatic_number_upper_bound, (bool, np.bool_))
+            or not isinstance(dependency_chromatic_number_upper_bound,
+                              (int, np.integer))
+            or int(dependency_chromatic_number_upper_bound) < 1):
+        raise ValueError("dependency_chromatic_number_upper_bound must be a positive integer")
+    chromatic_upper = int(dependency_chromatic_number_upper_bound)
     row_failure_mask = None
     if isinstance(block_score_intervals, Mapping):
         rows = block_score_intervals.get("score_interval_rows")
@@ -329,6 +446,10 @@ def bounded_block_risk_interval_hoeffding_decision(
     if raw.ndim != 3 or raw.shape[1:] != (len(ARMS), 2):
         raise ValueError("block_score_intervals must have shape (blocks, 3 arms, 2 endpoints)")
     n_blocks = int(raw.shape[0])
+    if n_blocks > 0 and chromatic_upper > n_blocks:
+        raise ValueError(
+            "dependency chromatic-number upper bound cannot exceed planned blocks"
+        )
     if row_failure_mask is None:
         failures = _failure_mask(arm_failure_mask, n_blocks)
     elif arm_failure_mask is None:
@@ -361,6 +482,13 @@ def bounded_block_risk_interval_hoeffding_decision(
     input_hash = hashlib.sha256(
         json.dumps(canonical, separators=(",", ":")).encode()
     ).hexdigest()
+    receipt_status = _dependency_receipt_status(
+        dependency_graph_receipt,
+        n_blocks=n_blocks,
+        arm_failure_mask=failures,
+        score_intervals_sha256=input_hash,
+        chromatic_upper=chromatic_upper,
+    )
     common = {
         "schema": "optimize-bounded-block-risk-interval-hoeffding-v1",
         "estimand": "paired macroblock mean of clipped q-loss, contrasts E[X_c - (10/9) X_W]",
@@ -374,12 +502,25 @@ def bounded_block_risk_interval_hoeffding_decision(
         "certified": False,
         "data_access": "caller_supplied_score_intervals_only",
         "interval_premise": "each exact input endpoint interval outwardly encloses the true per-block score",
-        "statistical_premise": "macroblocks are independent draws from a fixed target distribution",
+        "dependency_chromatic_number_upper_bound": chromatic_upper,
+        "dependency_graph_receipt_status": receipt_status,
+        "dependency_graph_model_authenticated": False,
+        "statistical_premise": (
+            "macroblocks are independent draws from a fixed target distribution"
+            if chromatic_upper == 1 else
+            "a valid dependency graph over planned block-score vectors has chromatic "
+            f"number <= {chromatic_upper}, each color class is jointly independent, "
+            "and the target distribution is fixed"
+        ),
     }
     if n_blocks < 2:
         return {
             **common,
-            "status": "ABSTAIN_INSUFFICIENT_INDEPENDENT_BLOCKS",
+            "status": (
+                "ABSTAIN_INSUFFICIENT_INDEPENDENT_BLOCKS"
+                if chromatic_upper == 1 else
+                "ABSTAIN_INSUFFICIENT_BLOCKS_FOR_THIS_BOUND"
+            ),
             "valid_blocks": 0,
             "failed_blocks": 0,
             "abstained_blocks": n_blocks,
@@ -387,7 +528,9 @@ def bounded_block_risk_interval_hoeffding_decision(
             "comparisons": None,
         }
 
-    sqrt_term_upper = _sqrt_fraction_upper(Fraction(5, 2 * n_blocks))
+    sqrt_term_upper = _sqrt_fraction_upper(
+        Fraction(5 * chromatic_upper, 2 * n_blocks),
+    )
     denominator_radius = sqrt_term_upper  # support [0,1]
     trainable_mean_lower = sum(
         (row[0][0] for row in intervals), Fraction(0),
@@ -420,7 +563,11 @@ def bounded_block_risk_interval_hoeffding_decision(
         status = "ABSTAIN_TRAINABLE_RISK_NOT_SEPARATED_FROM_ZERO"
         valid_blocks, abstained_blocks = 0, n_blocks
     elif all_contrasts_pass:
-        status = "D06_INTERVAL_HOEFFDING_PASS_BOTH_EFFECT_THRESHOLDS_ARRAY_ONLY"
+        status = (
+            "D06_INTERVAL_HOEFFDING_PASS_BOTH_EFFECT_THRESHOLDS_ARRAY_ONLY"
+            if chromatic_upper == 1 else
+            "D06_INTERVAL_HOEFFDING_PASS_BOTH_EFFECT_THRESHOLDS_ARRAY_ONLY_DEPENDENCE_ASSUMPTION"
+        )
         valid_blocks, abstained_blocks = n_blocks, 0
     else:
         status = "D06_INTERVAL_HOEFFDING_NO_FAMILYWISE_RELEASE"
@@ -436,6 +583,13 @@ def bounded_block_risk_interval_hoeffding_decision(
             for index, arm in enumerate(ARMS)
         },
         "hoeffding_log_inverse_delta_upper": "5, since log(60)<5",
+        "dependency_graph_color_assumption": (
+            None if chromatic_upper == 1 else {
+                "chromatic_number_upper_bound": chromatic_upper,
+                "color_classes_jointly_independent_required": True,
+                "receipt_verified": False,
+            }
+        ),
         "square_root_term_upper_exact": str(sqrt_term_upper),
         "trainable_w": {
             "sample_mean_lower_exact": str(trainable_mean_lower),
@@ -449,6 +603,13 @@ def bounded_block_risk_interval_hoeffding_decision(
         "assumptions": [
             "three one-sided Hoeffding events use alpha=1/60 each and union-bound to 0.05",
             "the same macroblock contributes all three paired arm scores",
+            (
+                "macroblocks are independent from a fixed target distribution"
+                if chromatic_upper == 1 else
+                "a valid graph coloring with at most the supplied chromatic-number bound "
+                "has jointly independent color classes for the vector of all arm scores"
+            ),
+            "the dependency graph and coloring are external and are not authenticated here",
             "failed optimization arms remain in the planned blocks with score interval [1,1]",
             "score intervals are deterministic outward boxes or have their own coverage alpha charged elsewhere",
             "candidate arms and score definition are fixed before confirmation",

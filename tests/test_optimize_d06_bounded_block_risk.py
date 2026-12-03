@@ -1,3 +1,5 @@
+import hashlib
+import json
 import numpy as np
 import pytest
 from fractions import Fraction
@@ -12,6 +14,9 @@ from tasks.optimize_gaussian.bounded_block_risk import (
     bounded_block_scores,
 )
 from tasks.optimize_gaussian.d06_bounded_block_risk_diagnostic import build
+from tasks.optimize_gaussian.d06_dependency_chromatic_diagnostic import (
+    run as run_dependency_chromatic_diagnostic,
+)
 
 
 def test_block_score_clips_squared_deviation_and_averages_time_within_block():
@@ -156,6 +161,122 @@ def test_interval_hoeffding_pushes_score_boxes_through_both_d06_contrasts():
     assert result["hoeffding_log_inverse_delta_upper"] == "5, since log(60)<5"
 
 
+def test_dependency_chromatic_bound_withdraws_release_as_assumed_dependence_grows():
+    n = 10_000
+    score_intervals = np.empty((n, 3, 2), dtype=object)
+    score_intervals[:, 0, :] = [Fraction(8, 100), Fraction(8, 100)]
+    score_intervals[:, 1, :] = [Fraction(18, 100), Fraction(18, 100)]
+    score_intervals[:, 2, :] = [Fraction(20, 100), Fraction(20, 100)]
+    independent = bounded_block_risk_interval_hoeffding_decision(score_intervals)
+    moderate = bounded_block_risk_interval_hoeffding_decision(
+        score_intervals, dependency_chromatic_number_upper_bound=6,
+    )
+    dependent = bounded_block_risk_interval_hoeffding_decision(
+        score_intervals, dependency_chromatic_number_upper_bound=8,
+    )
+    assert independent["status"] == (
+        "D06_INTERVAL_HOEFFDING_PASS_BOTH_EFFECT_THRESHOLDS_ARRAY_ONLY"
+    )
+    assert moderate["status"] == (
+        "D06_INTERVAL_HOEFFDING_PASS_BOTH_EFFECT_THRESHOLDS_ARRAY_ONLY_DEPENDENCE_ASSUMPTION"
+    )
+    assert dependent["status"] == "D06_INTERVAL_HOEFFDING_NO_FAMILYWISE_RELEASE"
+    assert independent["input_score_intervals_sha256"] == (
+        dependent["input_score_intervals_sha256"]
+    )
+    assert dependent["dependency_chromatic_number_upper_bound"] == 8
+    assert dependent["dependency_graph_receipt_status"] == "NOT_VERIFIED_BY_HELPER"
+    assert dependent["dependency_graph_color_assumption"]["receipt_verified"] is False
+    assert Fraction(dependent["comparisons"]["same_budget_slsqp"][
+        "contrast_lower_bound_exact"
+    ]) < 0
+    assert dependent["trainable_w"]["denominator_proved_positive"]
+    assert dependent["physical_score"] is None
+
+
+def test_dependency_chromatic_bound_rejects_unattested_invalid_counts():
+    scores = np.zeros((2, 3, 2), dtype=object)
+    for invalid in (0, -1, True, 1.5, "2"):
+        with pytest.raises(ValueError, match="positive integer"):
+            bounded_block_risk_interval_hoeffding_decision(
+                scores, dependency_chromatic_number_upper_bound=invalid,
+            )
+    with pytest.raises(ValueError, match="cannot exceed planned blocks"):
+        bounded_block_risk_interval_hoeffding_decision(
+            scores, dependency_chromatic_number_upper_bound=3,
+        )
+
+
+def _seal_dependency_graph_receipt(payload):
+    sealed = dict(payload)
+    sealed["receipt_sha256"] = hashlib.sha256(json.dumps(
+        payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    ).encode()).hexdigest()
+    return sealed
+
+
+def test_dependency_graph_receipt_checks_order_hash_and_proper_coloring_only():
+    n = 4
+    score_intervals = np.empty((n, 3, 2), dtype=object)
+    score_intervals[:, 0, :] = [Fraction(8, 100), Fraction(8, 100)]
+    score_intervals[:, 1, :] = [Fraction(18, 100), Fraction(18, 100)]
+    score_intervals[:, 2, :] = [Fraction(20, 100), Fraction(20, 100)]
+    failures = np.zeros((n, 3), dtype=bool)
+    array_only = bounded_block_risk_interval_hoeffding_decision(
+        score_intervals, dependency_chromatic_number_upper_bound=2,
+    )
+    failure_hash = hashlib.sha256(json.dumps(
+        failures.astype(np.uint8).tolist(), separators=(",", ":"),
+    ).encode()).hexdigest()
+    payload = {
+        "schema": "optimize-d06-dependency-graph-receipt-v1",
+        "ordered_block_ids": [f"block-{index:03d}" for index in range(n)],
+        "score_intervals_sha256": array_only["input_score_intervals_sha256"],
+        "failure_mask_sha256": failure_hash,
+        "arm_order": ["trainable_w", "same_budget_slsqp", "degree4_chebyshev"],
+        "joint_score_vector": "one block vector in canonical arm order",
+        "target_distribution_id": "synthetic-fixed-target-v1",
+        "source_snapshot_sha256": "a" * 64,
+        "dependency_method": "synthetic path graph for reader test only",
+        "edges": [[0, 1], [1, 2], [2, 3]],
+        "color_by_block": [0, 1, 0, 1],
+        "chromatic_number_upper_bound": 2,
+    }
+    receipt = _seal_dependency_graph_receipt(payload)
+    result = bounded_block_risk_interval_hoeffding_decision(
+        score_intervals,
+        arm_failure_mask=failures,
+        dependency_chromatic_number_upper_bound=2,
+        dependency_graph_receipt=receipt,
+    )
+    assert result["dependency_graph_receipt_status"] == (
+        "STRUCTURE_HASH_VALID_GRAPH_ASSUMPTION_UNAUTHENTICATED"
+    )
+    assert result["dependency_graph_model_authenticated"] is False
+    assert result["certified"] is False
+    assert result["physical_score"] is None
+
+    improper_payload = dict(payload)
+    improper_payload["color_by_block"] = [0, 0, 1, 0]
+    improper = _seal_dependency_graph_receipt(improper_payload)
+    with pytest.raises(ValueError, match="not proper"):
+        bounded_block_risk_interval_hoeffding_decision(
+            score_intervals,
+            dependency_chromatic_number_upper_bound=2,
+            dependency_graph_receipt=improper,
+        )
+
+    stale_payload = dict(payload)
+    stale_payload["score_intervals_sha256"] = "0" * 64
+    stale = _seal_dependency_graph_receipt(stale_payload)
+    with pytest.raises(ValueError, match="score interval hash"):
+        bounded_block_risk_interval_hoeffding_decision(
+            score_intervals,
+            dependency_chromatic_number_upper_bound=2,
+            dependency_graph_receipt=stale,
+        )
+
+
 def test_interval_uncertainty_can_remove_release_and_zero_denominator_abstains():
     n = 10_000
     score_intervals = np.empty((n, 3, 2), dtype=object)
@@ -237,3 +358,20 @@ def test_interval_hoeffding_accepts_the_d06_numeric_bound_score_rows():
     missing = {"score_interval_rows": rows[:-1]}
     with pytest.raises(ValueError, match="three rows per block"):
         bounded_block_risk_interval_hoeffding_decision(missing)
+
+
+def test_dependency_chromatic_diagnostic_writes_hashed_text_and_figure(tmp_path):
+    output = tmp_path / "dependency-chromatic"
+    summary = run_dependency_chromatic_diagnostic(output)
+    saved = json.loads((output / "summary.json").read_text(encoding="utf-8"))
+    assert summary["status"] == saved["status"] == "CONDITIONAL_NOT_CERTIFIED"
+    assert saved["dependency_graph_receipt_verified"] is False
+    rows = {row["chromatic_number_upper_bound"]: row for row in saved["rows"]}
+    assert rows[1]["familywise_release"] is True
+    assert rows[8]["familywise_release"] is False
+    assert rows[8]["trainable_w_denominator_lcb"] > 0
+    assert (output / "chromatic_bound_sensitivity.png").stat().st_size > 5_000
+    for name, digest in json.loads(
+        (output / "artifact_hashes.json").read_text(encoding="utf-8")
+    ).items():
+        assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
