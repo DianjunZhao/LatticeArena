@@ -2666,3 +2666,20 @@ Wilson 当前 CPU 回归复核：`python -m pytest -q tests/test_wilson*.py --tb
 定向测试 `tests/test_wilson_creutz_ground_state_bridge.py` **12 passed**，包括全部上述退化、空集、近奇异和外向转换夹具、最多 8 条 slab 的 10,626 组合路径、outward-fringe-only slab 的 joint 弃权、坏输入拒绝、signed relative 归一化及主 bridge 接线；最终 `py_compile`、`git diff --check` 通过。加入向内子盒 feasibility check 后完整 Wilson CPU 回归 `python -m pytest -q tests/test_wilson_*.py --tb=short` **571 passed in 98.18 s**。测试验证代码对给定有理多面体的运算，不构成 C-lane simultaneous coverage、物理 contamination bound 或 F-lane 谱/热污染证据。
 
 **交给后续 producer/reviewer 的具体工作：**给四格 `delta` 联合约束时同时附 source/normalization identity、joint coverage 声明、端点/系数舍入规则和不可变 receipt hash；复算每条约束与已核验 marginal box 的交集。满足这些来源与 simultaneous-coverage gate 后才可把 joint LP 作为 conditional tightening，与 marginal interval 并排报告；缺失、冲突或不能审计时继续用独立有效的 marginal envelope 并将物理结论置为 `NOT_READY/UNCERTIFIED`。C 的有限-T Creutz primary、F 的基态静态力 lane、`physical_score=null` 和 sealed-input closure 均不变。
+
+### 2026-12-03 C-lane joint ellipsoid signed-stencil support
+
+完成上一节指出的 joint ellipsoid 条件边界：[`creutz_ground_state_bridge.py`](creutz_ground_state_bridge.py) 新增 `exact_ellipsoid_creutz_stencil_extrema`，主 `creutz_ground_state_log_residual_bound` 可选接收 `joint_delta_ellipsoid={center, shape_matrix}`，并与已有 marginal signed-log interval 及通过 inward-feasibility gate 的 affine-LP interval 求交。这里 `Q` 明确定义为 shape matrix：
+
+```text
+delta = center + Q^(1/2) z,  ||z||_2 <= 1
+min/max c·delta = c·center ± sqrt(c^T Q c),  c=(+1,-1,-1,+1)
+```
+
+输入端点按 exact Fraction 解析，矩阵必须对称；对 4×4 实对称矩阵的全部 15 个 principal minors 作精确非负检查，以包含 PSD 的低秩/退化情形。支持半径平方保持 exact rational，平方根由 `isqrt` 建立 192-bit dyadic 上下夹并向外转换 binary64。`Q` 是几何 shape 而非协方差；置信半径因子必须由 producer 明确折入 `Q`，helper 不替 producer 推断覆盖率。不同外包络的标量投影可安全相交，但当前不证明底层 delta 集的交集非空，结果明确写 `intersection_feasibility_checked=false`。
+
+合成图文报告 [`creutz_ellipsoid_support_20261203_v1/`](creutz_ellipsoid_support_20261203_v1/README.md) 及 runner [`creutz_ellipsoid_support_diagnostic.py`](creutz_ellipsoid_support_diagnostic.py) 展示三种投影：四格 `epsilon=.02` 的 marginal box 为 `[-0.08001067,0.08001067]`；`Q=I/10000` 的 ellipsoid 为约 `[-0.02,0.02]`；`Q=11^T/400` 的 common-mode rank-one 椭球被 Creutz signed stencil 精确消去，投影为 `[0,0]`。把零形状椭球移到 `center=(1,0,0,0)` 后与 marginal 投影不相交，状态为 `ABSTAIN_DISJOINT_OBJECTIVE_OUTERS`。
+
+![Marginal box 与 joint ellipsoid 的 signed Creutz 投影](creutz_ellipsoid_support_20261203_v1/ellipsoid_support.png)
+
+定向 bridge/ellipsoid/图文 hash 回归 **15 passed**；包含精确 PSD 与非对称拒绝、低秩精确消元、sqrt outward bracket、与 marginal 投影相交/冲突弃权及 artifact SHA 校验。报告 source/artifact hashes 与图均核验。上述只是给定理想椭球后的条件支持函数，不建立四个 loop residual 的来源、椭球覆盖率、与 marginal receipt 的 simultaneous validity、相关残差的独立性，也未读取 C/F 物理 loops。下一步 producer 必须提供同一四格/source/normalization 的椭球定义、shape/covariance 约定、置信半径、joint coverage 或显式 alpha 分配及不可变 hash；然后对照 source-bound marginal boxes 与 joint polytope，审计 delta-space feasibility。没有这些 receipts 时不使用椭球收紧物理结论。C 仍以有限-T Creutz 为 primary，F 仍以基态静态力单独建模；两 lane 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`、sealed inputs closed。

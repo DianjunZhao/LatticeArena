@@ -8,7 +8,11 @@ fixed D06 effect threshold.
 
 from __future__ import annotations
 
+import hashlib
+import json
 import math
+from collections.abc import Mapping, Sequence
+from fractions import Fraction
 from typing import Any
 
 import numpy as np
@@ -219,5 +223,234 @@ def bounded_block_risk_decision(
             "missing/corrupt inputs outside a declared arm failure cause the run to abstain rather than being imputed",
             "candidate arms and the q-to-loss map are frozen before confirmation",
             "reference-fit uncertainty is handled separately and is not included here",
+        ],
+    }
+
+
+def _score_endpoint_fraction(value: Any, *, name: str) -> Fraction:
+    if isinstance(value, (bool, np.bool_)):
+        raise ValueError(f"{name} must be a finite real endpoint")
+    if isinstance(value, Fraction):
+        result = value
+    elif isinstance(value, (int, np.integer)):
+        result = Fraction(int(value))
+    elif isinstance(value, (float, np.floating)):
+        numeric = float(value)
+        if not math.isfinite(numeric):
+            raise ValueError(f"{name} must be finite")
+        result = Fraction.from_float(numeric)
+    elif isinstance(value, str):
+        try:
+            result = Fraction(value)
+        except (ValueError, ZeroDivisionError) as exc:
+            raise ValueError(f"{name} must be an exact decimal or fraction") from exc
+    else:
+        raise ValueError(f"{name} must be a finite real endpoint")
+    return result
+
+
+def _fraction_to_float_outward(value: Fraction, *, lower: bool) -> float:
+    try:
+        rounded = float(value)
+    except OverflowError as exc:
+        raise ValueError("risk bound endpoint exceeds finite binary64") from exc
+    if not math.isfinite(rounded):
+        raise ValueError("risk bound endpoint exceeds finite binary64")
+    represented = Fraction.from_float(rounded)
+    if lower and represented > value:
+        rounded = math.nextafter(rounded, -math.inf)
+    elif not lower and represented < value:
+        rounded = math.nextafter(rounded, math.inf)
+    return rounded
+
+
+def _sqrt_fraction_upper(value: Fraction, *, precision_bits: int = 192) -> Fraction:
+    """Return a dyadic upper bound for sqrt(value) using integer arithmetic."""
+    if value < 0:
+        raise ValueError("square-root input must be nonnegative")
+    if value == 0:
+        return Fraction(0)
+    scale = 1 << precision_bits
+    scaled_numerator = value.numerator * scale * scale
+    root = math.isqrt(scaled_numerator // value.denominator)
+    if root * root * value.denominator < scaled_numerator:
+        root += 1
+    return Fraction(root, scale)
+
+
+def bounded_block_risk_interval_hoeffding_decision(
+    block_score_intervals: object,
+    *,
+    arm_failure_mask: object | None = None,
+) -> dict[str, Any]:
+    """Apply the paired D06 contrast test uniformly over score intervals.
+
+    Each entry encloses one true macroblock/arm bounded score in [0,1]. The
+    inference uses a conservative exact-rational Hoeffding radius. Since
+    delta=1/60, log(1/delta)=log(60)<5 (e>5/2 and (5/2)^5>60), so the radius
+    uses sqrt(5/(2n)) with an integer-square-root upper bracket. This method
+    propagates score-box uncertainty into both paired contrasts and the
+    trainable-W denominator before any D06 threshold decision.
+    """
+    row_failure_mask = None
+    if isinstance(block_score_intervals, Mapping):
+        rows = block_score_intervals.get("score_interval_rows")
+        if not isinstance(rows, Sequence) or isinstance(rows, (str, bytes)) or len(rows) % 3:
+            raise ValueError("score_interval_rows must contain three rows per block")
+        n_rows = len(rows)
+        raw = np.empty((n_rows // 3, len(ARMS), 2), dtype=object)
+        row_failure_mask = np.zeros((n_rows // 3, len(ARMS)), dtype=bool)
+        seen: set[tuple[int, int]] = set()
+        for row in rows:
+            if not isinstance(row, Mapping):
+                raise ValueError("each score interval row must be a mapping")
+            block = row.get("block_index")
+            arm = row.get("arm")
+            if (isinstance(block, bool) or not isinstance(block, (int, np.integer))
+                    or not 0 <= int(block) < raw.shape[0] or arm not in ARMS):
+                raise ValueError("score interval row has an invalid block index or arm")
+            arm_index = ARMS.index(arm)
+            index = (int(block), arm_index)
+            if index in seen:
+                raise ValueError("score_interval_rows contains a duplicate block/arm")
+            seen.add(index)
+            if not {"exact_score_lower_fraction", "exact_score_upper_fraction"} <= set(row):
+                raise ValueError("score interval row is missing exact score endpoints")
+            raw[index[0], index[1], 0] = row["exact_score_lower_fraction"]
+            raw[index[0], index[1], 1] = row["exact_score_upper_fraction"]
+            failure = row.get("failure_override", False)
+            if not isinstance(failure, (bool, np.bool_)):
+                raise ValueError("failure_override must be boolean")
+            row_failure_mask[index] = bool(failure)
+        if len(seen) != raw.shape[0] * len(ARMS):
+            raise ValueError("score_interval_rows must cover each planned block/arm once")
+    else:
+        raw = np.asarray(block_score_intervals, dtype=object)
+    if raw.ndim != 3 or raw.shape[1:] != (len(ARMS), 2):
+        raise ValueError("block_score_intervals must have shape (blocks, 3 arms, 2 endpoints)")
+    n_blocks = int(raw.shape[0])
+    if row_failure_mask is None:
+        failures = _failure_mask(arm_failure_mask, n_blocks)
+    elif arm_failure_mask is None:
+        failures = row_failure_mask
+    else:
+        failures = _failure_mask(arm_failure_mask, n_blocks)
+        if not np.array_equal(failures, row_failure_mask):
+            raise ValueError("arm_failure_mask conflicts with score interval failure overrides")
+    intervals: list[list[tuple[Fraction, Fraction]]] = []
+    canonical: list[list[list[str]]] = []
+    for block in range(n_blocks):
+        interval_row: list[tuple[Fraction, Fraction]] = []
+        canonical_row: list[list[str]] = []
+        for arm in range(len(ARMS)):
+            lower = _score_endpoint_fraction(
+                raw[block, arm, 0], name=f"block_score_intervals[{block},{arm},0]",
+            )
+            upper = _score_endpoint_fraction(
+                raw[block, arm, 1], name=f"block_score_intervals[{block},{arm},1]",
+            )
+            if lower < 0 or upper > 1 or lower > upper:
+                raise ValueError("score intervals must be ordered subsets of [0,1]")
+            if failures[block, arm] and (lower != 1 or upper != 1):
+                raise ValueError("failed arm intervals must equal the maximum loss score [1,1]")
+            interval_row.append((lower, upper))
+            canonical_row.append([str(lower), str(upper)])
+        intervals.append(interval_row)
+        canonical.append(canonical_row)
+
+    input_hash = hashlib.sha256(
+        json.dumps(canonical, separators=(",", ":")).encode()
+    ).hexdigest()
+    common = {
+        "schema": "optimize-bounded-block-risk-interval-hoeffding-v1",
+        "estimand": "paired macroblock mean of clipped q-loss, contrasts E[X_c - (10/9) X_W]",
+        "r_star_exact": "10/9",
+        "alpha_total_exact": "1/20",
+        "alpha_per_bound_exact": "1/60",
+        "bound_event_count": BOUND_EVENTS,
+        "planned_blocks": n_blocks,
+        "input_score_intervals_sha256": input_hash,
+        "physical_score": None,
+        "certified": False,
+        "data_access": "caller_supplied_score_intervals_only",
+        "interval_premise": "each exact input endpoint interval outwardly encloses the true per-block score",
+        "statistical_premise": "macroblocks are independent draws from a fixed target distribution",
+    }
+    if n_blocks < 2:
+        return {
+            **common,
+            "status": "ABSTAIN_INSUFFICIENT_INDEPENDENT_BLOCKS",
+            "valid_blocks": 0,
+            "failed_blocks": 0,
+            "abstained_blocks": n_blocks,
+            "trainable_w": None,
+            "comparisons": None,
+        }
+
+    sqrt_term_upper = _sqrt_fraction_upper(Fraction(5, 2 * n_blocks))
+    denominator_radius = sqrt_term_upper  # support [0,1]
+    trainable_mean_lower = sum(
+        (row[0][0] for row in intervals), Fraction(0),
+    ) / n_blocks
+    trainable_lcb = trainable_mean_lower - denominator_radius
+    comparisons: dict[str, Any] = {}
+    r_star = Fraction(10, 9)
+    contrast_width = Fraction(1) + r_star  # X_c - r_star X_W in [-r_star, 1]
+    contrast_radius = contrast_width * sqrt_term_upper
+    for arm_index in (1, 2):
+        arm = ARMS[arm_index]
+        contrast_mean_lower = sum((
+            intervals[block][arm_index][0]
+            - r_star * intervals[block][0][1]
+            for block in range(n_blocks)
+        ), Fraction(0)) / n_blocks
+        contrast_lcb = contrast_mean_lower - contrast_radius
+        comparisons[arm] = {
+            "paired_contrast_mean_lower_exact": str(contrast_mean_lower),
+            "hoeffding_radius_upper_exact": str(contrast_radius),
+            "contrast_lower_bound_exact": str(contrast_lcb),
+            "contrast_lower_bound_outward": _fraction_to_float_outward(
+                contrast_lcb, lower=True,
+            ),
+            "threshold_pass": contrast_lcb > 0,
+        }
+    denominator_positive = trainable_lcb > 0
+    all_contrasts_pass = all(item["threshold_pass"] for item in comparisons.values())
+    if not denominator_positive:
+        status = "ABSTAIN_TRAINABLE_RISK_NOT_SEPARATED_FROM_ZERO"
+        valid_blocks, abstained_blocks = 0, n_blocks
+    elif all_contrasts_pass:
+        status = "D06_INTERVAL_HOEFFDING_PASS_BOTH_EFFECT_THRESHOLDS_ARRAY_ONLY"
+        valid_blocks, abstained_blocks = n_blocks, 0
+    else:
+        status = "D06_INTERVAL_HOEFFDING_NO_FAMILYWISE_RELEASE"
+        valid_blocks, abstained_blocks = n_blocks, 0
+    return {
+        **common,
+        "status": status,
+        "valid_blocks": valid_blocks,
+        "failed_blocks": 0,
+        "abstained_blocks": abstained_blocks,
+        "score_endpoint_failure_counts": {
+            arm: int(np.count_nonzero(failures[:, index]))
+            for index, arm in enumerate(ARMS)
+        },
+        "hoeffding_log_inverse_delta_upper": "5, since log(60)<5",
+        "square_root_term_upper_exact": str(sqrt_term_upper),
+        "trainable_w": {
+            "sample_mean_lower_exact": str(trainable_mean_lower),
+            "positive_lower_bound_exact": str(trainable_lcb),
+            "positive_lower_bound_outward": _fraction_to_float_outward(
+                trainable_lcb, lower=True,
+            ),
+            "denominator_proved_positive": denominator_positive,
+        },
+        "comparisons": comparisons,
+        "assumptions": [
+            "three one-sided Hoeffding events use alpha=1/60 each and union-bound to 0.05",
+            "the same macroblock contributes all three paired arm scores",
+            "failed optimization arms remain in the planned blocks with score interval [1,1]",
+            "score intervals are deterministic outward boxes or have their own coverage alpha charged elsewhere",
+            "candidate arms and score definition are fixed before confirmation",
         ],
     }

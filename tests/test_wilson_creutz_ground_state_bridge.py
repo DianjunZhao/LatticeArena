@@ -1,15 +1,20 @@
 from __future__ import annotations
 
 import itertools
+import hashlib
+import json
 import math
 from fractions import Fraction
+from pathlib import Path
 
 import pytest
 
 from tasks.wilson_loop.creutz_ground_state_bridge import (
     creutz_ground_state_log_residual_bound,
+    exact_ellipsoid_creutz_stencil_extrema,
     exact_joint_creutz_stencil_extrema,
 )
+from tasks.wilson_loop.creutz_ellipsoid_support_diagnostic import run as run_ellipsoid_diagnostic
 
 
 def _creutz(w: dict[tuple[int, int], float], r: int, t: int) -> float:
@@ -244,3 +249,74 @@ def test_joint_lp_validation_and_bridge_integration_keep_conditional_status() ->
     assert (fringe_only["joint_signed_stencil_extrema"]["status"]
             == "ABSTAIN_JOINT_FEASIBILITY_NOT_ESTABLISHED")
     assert fringe_only["joint_signed_stencil_extrema"]["outer_candidate_exact_interval"] is not None
+
+
+def test_exact_ellipsoid_support_handles_isotropic_and_singular_shapes() -> None:
+    isotropic = [[Fraction(1, 10_000) if i == j else 0 for j in range(4)]
+                 for i in range(4)]
+    result = exact_ellipsoid_creutz_stencil_extrema([0] * 4, isotropic)
+    assert result["status"] == "CONDITIONAL_NOT_CERTIFIED"
+    assert result["positive_semidefinite_exact"] is True
+    assert result["principal_minor_count"] == 15
+    low, high = map(Fraction, result["ellipsoid_outer_interval_exact"])
+    assert low <= Fraction(-1, 50) <= Fraction(1, 50) <= high
+    assert Fraction(-1, 50) - low < Fraction(1, 2**180)
+    assert high - Fraction(1, 50) < Fraction(1, 2**180)
+    assert result["coverage_status"] == "NOT_ASSESSED"
+    assert result["physical_score"] is None
+
+    # A rank-one common-mode error is orthogonal to (+,-,-,+), so its
+    # conditional objective support is exactly zero despite nonzero residuals.
+    rank_one = [[Fraction(1, 400) for _ in range(4)] for _ in range(4)]
+    common_mode = exact_ellipsoid_creutz_stencil_extrema([0] * 4, rank_one)
+    assert common_mode["support_radius_squared_exact"] == "0"
+    assert common_mode["ellipsoid_outer_interval_exact"] == ["0", "0"]
+
+
+def test_ellipsoid_support_intersects_marginal_and_fails_closed() -> None:
+    diagonal = [[Fraction(1, 10_000) if i == j else 0 for j in range(4)]
+                for i in range(4)]
+    bridged = creutz_ground_state_log_residual_bound(
+        [0.02] * 4,
+        reference_force_lower=0.2,
+        joint_delta_ellipsoid={"center": [0] * 4, "shape_matrix": diagonal},
+    )
+    ellipsoid = bridged["ellipsoid_signed_stencil_extrema"]
+    assert ellipsoid["status"] == "CONDITIONAL_NOT_CERTIFIED"
+    assert ellipsoid["intersection_count"] == 1
+    assert ellipsoid["intersection_feasibility_checked"] is False
+    assert ellipsoid["intersected_outer_interval_float"] is not None
+    assert bridged["ellipsoid_signed_relative_force_bias"][
+        "all_reference_forces_ge_lower_outward"][0] <= 0.0
+
+    disjoint = exact_ellipsoid_creutz_stencil_extrema(
+        [1, 0, 0, 0], [[0] * 4 for _ in range(4)],
+        intersect_intervals=[[-0.1, 0.1]],
+    )
+    assert disjoint["status"] == "ABSTAIN_DISJOINT_OBJECTIVE_OUTERS"
+    assert disjoint["intersected_outer_interval_exact"] is None
+
+    with pytest.raises(ValueError, match="positive semidefinite"):
+        exact_ellipsoid_creutz_stencil_extrema(
+            [0] * 4,
+            [[1, 0, 0, 0], [0, -1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]],
+        )
+    with pytest.raises(ValueError, match="exactly symmetric"):
+        exact_ellipsoid_creutz_stencil_extrema(
+            [0] * 4,
+            [[1, 1, 0, 0], [0, 1, 0, 0], [0, 0, 1, 0], [0, 0, 0, 1]],
+        )
+
+
+def test_ellipsoid_diagnostic_writes_hashed_text_and_figure(tmp_path: Path) -> None:
+    output = tmp_path / "ellipsoid"
+    summary = run_ellipsoid_diagnostic(output)
+    saved = json.loads((output / "summary.json").read_text(encoding="utf-8"))
+    assert summary["status"] == saved["status"] == "CONDITIONAL_NOT_CERTIFIED"
+    assert saved["physical_score"] is None
+    assert saved["incompatible_result"]["status"] == "ABSTAIN_DISJOINT_OBJECTIVE_OUTERS"
+    assert (output / "ellipsoid_support.png").stat().st_size > 5_000
+    for name, digest in json.loads(
+        (output / "artifact_hashes.json").read_text(encoding="utf-8")
+    ).items():
+        assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest

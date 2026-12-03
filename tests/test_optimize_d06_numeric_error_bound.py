@@ -7,7 +7,10 @@ from pathlib import Path
 
 import numpy as np
 
-from tasks.optimize_gaussian.bounded_block_risk import bounded_block_scores
+from tasks.optimize_gaussian.bounded_block_risk import (
+    bounded_block_risk_interval_hoeffding_decision,
+    bounded_block_scores,
+)
 from tasks.optimize_gaussian.d06_numeric_error_bound import (
     bound_bounded_score_roundoff,
     build_q_to_score_error_bound,
@@ -104,6 +107,25 @@ def test_failure_override_has_exact_score_one_and_is_retained_in_denominator():
         "failed_score_overrides": 1,
         "abstained": 0,
     }
+
+
+def test_numeric_score_interval_rows_feed_the_d06_risk_unit_reader():
+    q = np.empty((4, 3, 4), dtype=np.float64)
+    q[:, 0, :] = 0.72
+    q[:, 1, :] = 0.54
+    q[:, 2, :] = 0.48
+    radii = np.full_like(q, 0.005)
+    bounds = np.stack((q - radii, q + radii), axis=-1)
+    numeric = bound_bounded_score_roundoff(q, bounds)
+
+    decision = bounded_block_risk_interval_hoeffding_decision(numeric)
+
+    assert decision["planned_blocks"] == 4
+    assert decision["status"] == "ABSTAIN_TRAINABLE_RISK_NOT_SEPARATED_FROM_ZERO"
+    assert decision["abstained_blocks"] == 4
+    assert decision["input_score_intervals_sha256"]
+    assert decision["schema"] == "optimize-bounded-block-risk-interval-hoeffding-v1"
+    assert decision["physical_score"] is None
 
 
 def test_ratio_and_empty_inputs_abstain_or_reject_fail_closed():

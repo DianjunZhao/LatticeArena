@@ -2327,3 +2327,21 @@ Y=\frac{6I+\sum_{d=1}^3(A_dT_d+T_d^\dagger A_d)}{12},\qquad
 运行合同仍是显式假设：每个三项 complex color dot 的每个实分量最多 11 个 correctly-rounded primitive，渐进次正规数，有限中间量；complex array `/12` 采用每实分量至多 `2u+2η` 的局部预算。本机 NumPy 2.5.1 的单元素反例确实超过 `1u`（`x=0x1.c230e4c91c231p-4`，结果 `0x1.2c20988612c20p-7`，exact division 直接舍入为 `0x1.2c20988612c21p-7`），所以旧单次除法项被移除。不过 `2u`、BLAS reduction/FMA/threading、真实生产 dispatch 与 GPU 算子仍无 producer attestation。报告只给 bounded-domain nonlinear affine output-error，不能重命名为线性诱导算子误差或 D06 `epsilon_num`。
 
 **下一步不是再扩随机 RHS。**先做最小的 source-bound runtime receipt：冻结复数 matmul 的 reduction/FMA 路径、scalar divide/rounding、FTZ/DAZ、dtypes、布局和输入域；对所有 callback/stage 输出保存 outward residual 或证明性 primitive contract，reader 从同一个 source snapshot 对账。若 runtime 不能冻结，继续 `ABSTAIN_RUNTIME_CONTRACT`。并行补 score-map 传播：当前 [`d06_numeric_error_bound.py`](d06_numeric_error_bound.py) 已从 C/A/f0 operand boxes 用 Fraction 导出 `q=C/(Af0)` 区间并映射到 clipped block score；实际使用必须先从生产相关函数/归一化 receipt 给出 C、A、f0 的舍入盒，任一 A 或 f0 下界不正即弃权。之后才可报告 per-block/per-arm `epsilon_num`，并核对它相对于 D06 bounded-risk gap 的保守性；不得直接将 `4.57e−12` 与 `r_star=10/9` 比较。维持 degree-4 Chebyshev strong baseline、同预算 SLSQP、并列 estimand、sealed-data closure、`NOT_READY/UNCERTIFIED` 与 `physical_score=null`。
+
+### 2026-12-03 D06 score intervals 到 paired risk contrast 的 outward 传播
+
+补上上一节 `q -> bounded score -> D06 risk unit` 后半段：[`bounded_block_risk.py`](bounded_block_risk.py) 新增 `bounded_block_risk_interval_hoeffding_decision`。它既收 `(n_block,3 arms,2 endpoints)` exact/rational score boxes，也直接接收 [`d06_numeric_error_bound.py`](d06_numeric_error_bound.py) 输出的 `score_interval_rows`。对每个 comparator 使用配对下界
+
+```text
+mean_lower(c - (10/9) W) = mean_b [L_c,b - (10/9) U_W,b]
+```
+
+其随机变量固定支持为 `[-10/9,1]`；trainable-W 分母使用 `mean_b L_W,b` 与支持 `[0,1]`。沿用两个 comparator 加一个共同正分母的三事件 familywise ledger，每项 `alpha=1/60`。因为 `log(60)<5`，不用浮点近似求 log；统一取保守 Hoeffding 半径 `width*sqrt(5/(2n))`，平方根由 integer `isqrt` 构造 exact dyadic 上界，端点转 binary64 向外。只有两个 paired contrast LCB 和 trainable-W 分母 LCB 全部严格为正才给 array-only pass；分母未分离时 ABSTAIN。失败 arm 仍是 `[1,1]` 且留在 block 分母。
+
+图文诊断 [`d06_score_interval_hoeffding_20261203_v1/`](d06_score_interval_hoeffding_20261203_v1/README.md) 固定同一 deterministic 2,048-block 三臂面板，只把每格 score-box 半宽从 0 增到 0.02。数值区间误差随 `L_c-(10/9)U_W` 和 `L_W` 一起传播，图左/右两类事件统一显示在风险单位下：
+
+![D06 per-block score interval 对 paired contrast 与分母下界的影响](d06_score_interval_hoeffding_20261203_v1/score_interval_risk_lcb.png)
+
+该 synthetic fixture 在半宽 0 至 0.0075 时两对比和分母均通过条件数值门；从 0.01 起 Chebyshev contrast LCB 非正，familywise release 被撤销。它展示了区间误差可能如何使一个条件 PASS 转为 no-release，不是候选胜负或真实误差规模。定向 `tests/test_optimize_d06_bounded_block_risk.py` **20 passed**；覆盖 exact rational lower means、inward box uncertainty、两条对比/正分母、失败得分、array 输入及 `score_interval_rows` reader。
+
+**剩余生产依赖仍未关门：**此 helper 的推断要求 macroblocks 独立且目标分布固定；若输入 score boxes 只是随机覆盖区间而非确定性 outward enclosure，其覆盖失败概率必须另纳入同一个 alpha ledger。当前无生产 `C/A/f0` operand boxes、canonical runtime receipt、训练后系数输入域 receipt、真实 block/dependence coverage、source identity 或 independent review，所以这里的 array-only 通过不认证 Optimize。下一步先由真实 producer 从同一 source snapshot 交付逐 arm/block 的 `C,A,f0` boxes、配对 IDs/失败分母和 numeric enclosure provenance；经 reader 验真后才能把这里的 risk-unit LCB 与 D06 冻结 `r_star=10/9` gate 接上。与同预算 SLSQP、degree-4 Chebyshev 的两条对比及 bounded block-risk estimand 均保留，仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。

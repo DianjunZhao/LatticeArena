@@ -1,5 +1,6 @@
 import numpy as np
 import pytest
+from fractions import Fraction
 
 from tasks.optimize_gaussian.bounded_block_risk import (
     ALPHA_TOTAL,
@@ -7,6 +8,7 @@ from tasks.optimize_gaussian.bounded_block_risk import (
     DELTA_PER_BOUND,
     R_STAR,
     bounded_block_risk_decision,
+    bounded_block_risk_interval_hoeffding_decision,
     bounded_block_scores,
 )
 from tasks.optimize_gaussian.d06_bounded_block_risk_diagnostic import build
@@ -134,3 +136,104 @@ def test_small_report_has_full_denominator_and_iid_plus_dependence_cells(tmp_pat
     assert protocol["physical_score"] is None
     assert (out / "coverage_release_power.png").is_file()
     assert (out / "artifact_hashes.json").is_file()
+
+
+def test_interval_hoeffding_pushes_score_boxes_through_both_d06_contrasts():
+    n = 10_000
+    score_intervals = np.empty((n, 3, 2), dtype=object)
+    score_intervals[:, 0, :] = [Fraction(8, 100), Fraction(8, 100)]
+    score_intervals[:, 1, :] = [Fraction(18, 100), Fraction(18, 100)]
+    score_intervals[:, 2, :] = [Fraction(20, 100), Fraction(20, 100)]
+    result = bounded_block_risk_interval_hoeffding_decision(score_intervals)
+    assert result["status"] == "D06_INTERVAL_HOEFFDING_PASS_BOTH_EFFECT_THRESHOLDS_ARRAY_ONLY"
+    assert result["planned_blocks"] == result["valid_blocks"] == n
+    assert result["abstained_blocks"] == 0
+    assert result["trainable_w"]["denominator_proved_positive"]
+    assert result["comparisons"]["same_budget_slsqp"]["threshold_pass"]
+    assert result["comparisons"]["degree4_chebyshev"]["threshold_pass"]
+    assert result["physical_score"] is None
+    assert result["alpha_per_bound_exact"] == "1/60"
+    assert result["hoeffding_log_inverse_delta_upper"] == "5, since log(60)<5"
+
+
+def test_interval_uncertainty_can_remove_release_and_zero_denominator_abstains():
+    n = 10_000
+    score_intervals = np.empty((n, 3, 2), dtype=object)
+    score_intervals[:, 0, :] = [Fraction(1, 20), Fraction(3, 20)]
+    score_intervals[:, 1, :] = [Fraction(3, 20), Fraction(23, 100)]
+    score_intervals[:, 2, :] = [Fraction(17, 100), Fraction(27, 100)]
+    result = bounded_block_risk_interval_hoeffding_decision(score_intervals)
+    assert result["status"] == "D06_INTERVAL_HOEFFDING_NO_FAMILYWISE_RELEASE"
+    assert result["valid_blocks"] == n
+    assert Fraction(
+        result["comparisons"]["same_budget_slsqp"]["contrast_lower_bound_exact"]
+    ) < 0
+
+    unresolved = np.tile(
+        np.asarray([[[0, 0], [1, 1], [1, 1]]], dtype=object), (2, 1, 1),
+    )
+    abstained = bounded_block_risk_interval_hoeffding_decision(unresolved)
+    assert abstained["status"] == "ABSTAIN_TRAINABLE_RISK_NOT_SEPARATED_FROM_ZERO"
+    assert abstained["valid_blocks"] == 0
+    assert abstained["abstained_blocks"] == 2
+
+
+def test_interval_hoeffding_validates_exact_score_boxes_and_failure_outcome():
+    with pytest.raises(ValueError, match="shape"):
+        bounded_block_risk_interval_hoeffding_decision(np.ones((3, 3)))
+    with pytest.raises(ValueError, match="ordered subsets"):
+        bounded_block_risk_interval_hoeffding_decision(
+            np.asarray([[[Fraction(1, 2), Fraction(1, 3)]] * 3] * 2, dtype=object),
+        )
+    one_block = np.tile(
+        np.asarray([[[0, 0], [1, 1], [0, 1]]], dtype=object), (1, 1, 1),
+    )
+    one = bounded_block_risk_interval_hoeffding_decision(one_block)
+    assert one["status"] == "ABSTAIN_INSUFFICIENT_INDEPENDENT_BLOCKS"
+
+    failures = np.zeros((2, 3), dtype=bool)
+    failures[0, 1] = True
+    wrong_failed_score = np.tile(
+        np.asarray([[[0, 0], [0, 1], [0, 0]]], dtype=object), (2, 1, 1),
+    )
+    with pytest.raises(ValueError, match=r"\[1,1\]"):
+        bounded_block_risk_interval_hoeffding_decision(
+            wrong_failed_score, arm_failure_mask=failures,
+        )
+    right_failed_score = wrong_failed_score.copy()
+    right_failed_score[0, 1] = [1, 1]
+    failed = bounded_block_risk_interval_hoeffding_decision(
+        right_failed_score, arm_failure_mask=failures,
+    )
+    assert failed["score_endpoint_failure_counts"]["same_budget_slsqp"] == 1
+
+
+def test_interval_hoeffding_accepts_the_d06_numeric_bound_score_rows():
+    rows = []
+    for block in range(2):
+        for arm, low, high in (
+            ("trainable_w", "1/20", "3/50"),
+            ("same_budget_slsqp", "1/5", "21/100"),
+            ("degree4_chebyshev", "1/4", "13/50"),
+        ):
+            rows.append({
+                "block_index": block,
+                "arm": arm,
+                "failure_override": False,
+                "exact_score_lower_fraction": low,
+                "exact_score_upper_fraction": high,
+            })
+    payload = {"score_interval_rows": rows}
+    mapped = bounded_block_risk_interval_hoeffding_decision(payload)
+    array = np.asarray([
+        [[Fraction(1, 20), Fraction(3, 50)],
+         [Fraction(1, 5), Fraction(21, 100)],
+         [Fraction(1, 4), Fraction(13, 50)]]
+    ] * 2, dtype=object)
+    direct = bounded_block_risk_interval_hoeffding_decision(array)
+    assert mapped["input_score_intervals_sha256"] == direct["input_score_intervals_sha256"]
+    assert mapped["status"] == direct["status"]
+
+    missing = {"score_interval_rows": rows[:-1]}
+    with pytest.raises(ValueError, match="three rows per block"):
+        bounded_block_risk_interval_hoeffding_decision(missing)

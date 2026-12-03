@@ -1,0 +1,162 @@
+{
+  "alpha_per_bound_exact": "1/60",
+  "alpha_total_exact": "1/20",
+  "hoeffding_log_inverse_delta_upper": "5, because log(60)<5",
+  "nominal_score_panel": {
+    "construction": "deterministic sine/cosine panel; no random draws",
+    "degree4_chebyshev_mean": 0.18,
+    "same_budget_slsqp_mean": 0.19,
+    "trainable_w_mean": 0.08000000000000002
+  },
+  "physical_score": null,
+  "planned_macroblocks_per_setting": 2048,
+  "risk_star_exact": "10/9",
+  "scenarios": [
+    {
+      "abstained_blocks": 0,
+      "contrast_lcb": {
+        "degree4_chebyshev": 0.01735192435330554,
+        "same_budget_slsqp": 0.027351924353305548
+      },
+      "contrast_pass": {
+        "degree4_chebyshev": true,
+        "same_budget_slsqp": true
+      },
+      "planned_blocks": 2048,
+      "score_interval_half_width": 0.0,
+      "score_interval_hash": "3b0bbd64dd1f3dbdf2d4d00f3058c059bbd31a6134abf3355a4211e471e86623",
+      "status": "D06_INTERVAL_HOEFFDING_PASS_BOTH_EFFECT_THRESHOLDS_ARRAY_ONLY",
+      "trainable_w_lcb": 0.045061437851565786,
+      "valid_blocks": 2048
+    },
+    {
+      "abstained_blocks": 0,
+      "contrast_lcb": {
+        "degree4_chebyshev": 0.012074146575527757,
+        "same_budget_slsqp": 0.022074146575527764
+      },
+      "contrast_pass": {
+        "degree4_chebyshev": true,
+        "same_budget_slsqp": true
+      },
+      "planned_blocks": 2048,
+      "score_interval_half_width": 0.0025,
+      "score_interval_hash": "e65a36cb00d613d1caf40d99c74e4633985e6728a7179ae23f1e86afd81d3f6a",
+      "status": "D06_INTERVAL_HOEFFDING_PASS_BOTH_EFFECT_THRESHOLDS_ARRAY_ONLY",
+      "trainable_w_lcb": 0.042561437851565784,
+      "valid_blocks": 2048
+    },
+    {
+      "abstained_blocks": 0,
+      "contrast_lcb": {
+        "degree4_chebyshev": 0.006796368797749973,
+        "same_budget_slsqp": 0.016796368797749983
+      },
+      "contrast_pass": {
+        "degree4_chebyshev": true,
+        "same_budget_slsqp": true
+      },
+      "planned_blocks": 2048,
+      "score_interval_half_width": 0.005,
+      "score_interval_hash": "4f95b53e385cfed0a1dd6c4aa2425f154153c90da2cd81d18d29f1a03675f088",
+      "status": "D06_INTERVAL_HOEFFDING_PASS_BOTH_EFFECT_THRESHOLDS_ARRAY_ONLY",
+      "trainable_w_lcb": 0.04006143785156578,
+      "valid_blocks": 2048
+    },
+    {
+      "abstained_blocks": 0,
+      "contrast_lcb": {
+        "degree4_chebyshev": 0.0015185910199721994,
+        "same_budget_slsqp": 0.011518591019972208
+      },
+      "contrast_pass": {
+        "degree4_chebyshev": true,
+        "same_budget_slsqp": true
+      },
+      "planned_blocks": 2048,
+      "score_interval_half_width": 0.0075,
+      "score_interval_hash": "5b53e1200d1d9b042bdb1f3d8c9bf024a01a462598aa9743b38366e4398736ee",
+      "status": "D06_INTERVAL_HOEFFDING_PASS_BOTH_EFFECT_THRESHOLDS_ARRAY_ONLY",
+      "trainable_w_lcb": 0.037561437851565786,
+      "valid_blocks": 2048
+    },
+    {
+      "abstained_blocks": 0,
+      "contrast_lcb": {
+        "degree4_chebyshev": -0.0037591867578055755,
+        "same_budget_slsqp": 0.006240813242194433
+      },
+      "contrast_pass": {
+        "degree4_chebyshev": false,
+        "same_budget_slsqp": true
+      },
+      "planned_blocks": 2048,
+      "score_interval_half_width": 0.01,
+      "score_interval_hash": "5743aa215decc245bb75db408a0b65f92e4b0b9e9246928c890c672890e630c9",
+      "status": "D06_INTERVAL_HOEFFDING_NO_FAMILYWISE_RELEASE",
+      "trainable_w_lcb": 0.03506143785156579,
+      "valid_blocks": 2048
+    },
+    {
+      "abstained_blocks": 0,
+      "contrast_lcb": {
+        "degree4_chebyshev": -0.009036964535583359,
+        "same_budget_slsqp": 0.0009630354644166512
+      },
+      "contrast_pass": {
+        "degree4_chebyshev": false,
+        "same_budget_slsqp": true
+      },
+      "planned_blocks": 2048,
+      "score_interval_half_width": 0.0125,
+      "score_interval_hash": "a762e0ac38bb526a1467d2e743971ae2ece4928e07eb7e67a60f12605ae33650",
+      "status": "D06_INTERVAL_HOEFFDING_NO_FAMILYWISE_RELEASE",
+      "trainable_w_lcb": 0.03256143785156579,
+      "valid_blocks": 2048
+    },
+    {
+      "abstained_blocks": 0,
+      "contrast_lcb": {
+        "degree4_chebyshev": -0.014314742313361127,
+        "same_budget_slsqp": -0.004314742313361118
+      },
+      "contrast_pass": {
+        "degree4_chebyshev": false,
+        "same_budget_slsqp": false
+      },
+      "planned_blocks": 2048,
+      "score_interval_half_width": 0.015,
+      "score_interval_hash": "4deac8e02c4a01cb06aa5d2b22be971674ca2775b810e3f7c1453ae4d78ee08a",
+      "status": "D06_INTERVAL_HOEFFDING_NO_FAMILYWISE_RELEASE",
+      "trainable_w_lcb": 0.030061437851565787,
+      "valid_blocks": 2048
+    },
+    {
+      "abstained_blocks": 0,
+      "contrast_lcb": {
+        "degree4_chebyshev": -0.024870297868916678,
+        "same_budget_slsqp": -0.014870297868916669
+      },
+      "contrast_pass": {
+        "degree4_chebyshev": false,
+        "same_budget_slsqp": false
+      },
+      "planned_blocks": 2048,
+      "score_interval_half_width": 0.02,
+      "score_interval_hash": "5ae92b0b458f6eae17a4c50e351b6639fee0d3a71a3f440d96cfd525637f161c",
+      "status": "D06_INTERVAL_HOEFFDING_NO_FAMILYWISE_RELEASE",
+      "trainable_w_lcb": 0.025061437851565782,
+      "valid_blocks": 2048
+    }
+  ],
+  "schema": "optimize-d06-score-interval-hoeffding-diagnostic-v1",
+  "source_sha256": {
+    "bounded_block_risk.py": "625b7893e585bc4d463081d93c796bcfd1f445da52f2071097638c137b4b4c50",
+    "d06_numeric_error_bound.py": "8dfd1d437dbe09b4686d5d0e7d55db2d35a9939400ed4285176f4fb01804611b",
+    "d06_score_interval_hoeffding_diagnostic.py": "f48678a85a5de35d49ed3beef1bbc7c677b5dc0b07e4ada5a421ae38d7a6c768",
+    "test_optimize_d06_bounded_block_risk.py": "ea279b72f09ae798616e60f31e9843fe788dbe4ade2bcdee77c495bf274218c0"
+  },
+  "status": "CONDITIONAL_METHOD_DIAGNOSTIC",
+  "text_flow": "D06 numeric C/A/f0 boxes -> exact q intervals -> clipped block-score interval rows -> paired contrast lower sample means and positive-W denominator lower mean -> exact Hoeffding radius upper using sqrt(5/(2n)) -> familywise release only when both contrasts and denominator lower bounds are positive",
+  "uses_production_or_sealed_data": false
+}

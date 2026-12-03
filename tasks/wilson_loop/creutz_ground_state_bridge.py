@@ -5,7 +5,7 @@ import math
 from collections.abc import Mapping, Sequence
 from decimal import Decimal, InvalidOperation
 from fractions import Fraction
-from itertools import combinations
+from itertools import combinations, permutations
 from typing import Any
 
 from core.numerics import as_finite_real
@@ -232,11 +232,178 @@ def exact_joint_creutz_stencil_extrema(
     }
 
 
+def _determinant_fraction(matrix: Sequence[Sequence[Fraction]]) -> Fraction:
+    """Small exact determinant used to validate all principal minors."""
+    size = len(matrix)
+    if size == 0:
+        return Fraction(1)
+    total = Fraction(0)
+    for permutation in permutations(range(size)):
+        inversions = sum(
+            permutation[left] > permutation[right]
+            for left in range(size) for right in range(left + 1, size)
+        )
+        term = Fraction(-1 if inversions % 2 else 1)
+        for row, column in enumerate(permutation):
+            term *= matrix[row][column]
+        total += term
+    return total
+
+
+def _sqrt_fraction_bracket(value: Fraction, *, precision_bits: int = 192
+                           ) -> tuple[Fraction, Fraction, bool]:
+    """Return an exact dyadic lower/upper bracket for sqrt(value)."""
+    if value < 0:
+        raise ValueError("square-root input must be nonnegative")
+    if value == 0:
+        return Fraction(0), Fraction(0), True
+    numerator, denominator = value.numerator, value.denominator
+    exponent = numerator.bit_length() - denominator.bit_length()
+    if ((numerator < (denominator << exponent)) if exponent >= 0
+            else ((numerator << -exponent) < denominator)):
+        exponent -= 1
+    scale = precision_bits - exponent // 2
+    if scale >= 0:
+        scaled_numerator = numerator << (2 * scale)
+        root = math.isqrt(scaled_numerator // denominator)
+        exact = root * root * denominator == scaled_numerator
+        divisor = 1 << scale
+        return (Fraction(root, divisor),
+                Fraction(root if exact else root + 1, divisor), exact)
+    shift = -scale
+    scaled_denominator = denominator << (2 * shift)
+    root = math.isqrt(numerator // scaled_denominator)
+    exact = root * root * scaled_denominator == numerator
+    lower = Fraction(root << shift)
+    upper = Fraction((root if exact else root + 1) << shift)
+    return lower, upper, exact
+
+
+def exact_ellipsoid_creutz_stencil_extrema(
+    center: Sequence[Any],
+    shape_matrix: Sequence[Sequence[Any]],
+    *,
+    intersect_intervals: Sequence[Sequence[Any]] = (),
+) -> dict[str, Any]:
+    """Bound the signed Creutz stencil over an exact rational ellipsoid.
+
+    ``shape_matrix`` is Q in ``delta = center + Q**(1/2) z, ||z||_2 <= 1``;
+    it is a shape matrix, not a covariance matrix. Any confidence multiplier
+    must already be included in Q. The support interval is exact up to a
+    certified dyadic bracket for ``sqrt(c.T @ Q @ c)``. Optional intervals
+    are independently valid outer enclosures and can safely be intersected;
+    their source, coverage, and joint validity are not checked here.
+    """
+    if isinstance(center, (str, bytes)) or len(center) != 4:
+        raise ValueError("center must contain four entries")
+    if isinstance(shape_matrix, (str, bytes)) or len(shape_matrix) != 4:
+        raise ValueError("shape_matrix must be 4 by 4")
+    mu = tuple(_exact_fraction(value, name=f"center[{index}]")
+               for index, value in enumerate(center))
+    matrix: list[tuple[Fraction, ...]] = []
+    for row_index, row in enumerate(shape_matrix):
+        if isinstance(row, (str, bytes)) or len(row) != 4:
+            raise ValueError(f"shape_matrix[{row_index}] must contain four entries")
+        matrix.append(tuple(
+            _exact_fraction(value, name=f"shape_matrix[{row_index}][{column}]")
+            for column, value in enumerate(row)
+        ))
+    if any(matrix[row][column] != matrix[column][row]
+           for row in range(4) for column in range(4)):
+        raise ValueError("shape_matrix must be exactly symmetric")
+
+    # For a real symmetric matrix, nonnegative principal minors are necessary
+    # and sufficient for positive semidefiniteness, including singular cases.
+    principal_minors: list[Fraction] = []
+    for size in range(1, 5):
+        for indices in combinations(range(4), size):
+            minor = [[matrix[row][column] for column in indices] for row in indices]
+            determinant = _determinant_fraction(minor)
+            principal_minors.append(determinant)
+            if determinant < 0:
+                raise ValueError("shape_matrix must be positive semidefinite")
+
+    objective = (Fraction(1), Fraction(-1), Fraction(-1), Fraction(1))
+    mean = sum((objective[index] * mu[index] for index in range(4)), Fraction(0))
+    radius_squared = sum((objective[row] * matrix[row][column] * objective[column]
+                          for row in range(4) for column in range(4)), Fraction(0))
+    radius_lower, radius_upper, radius_exact = _sqrt_fraction_bracket(radius_squared)
+    ellipsoid_outer = (mean - radius_upper, mean + radius_upper)
+
+    outer_intervals: list[tuple[Fraction, Fraction]] = [ellipsoid_outer]
+    for index, pair in enumerate(intersect_intervals):
+        if isinstance(pair, (str, bytes)) or len(pair) != 2:
+            raise ValueError(f"intersect_intervals[{index}] must contain two endpoints")
+        lower = _exact_fraction(pair[0], name=f"intersect_intervals[{index}].lower")
+        upper = _exact_fraction(pair[1], name=f"intersect_intervals[{index}].upper")
+        if lower > upper:
+            raise ValueError(f"intersect_intervals[{index}] lower exceeds upper")
+        outer_intervals.append((lower, upper))
+    combined = (max(interval[0] for interval in outer_intervals),
+                min(interval[1] for interval in outer_intervals))
+    has_intersection = combined[0] <= combined[1]
+    combined_outward = None
+    if has_intersection:
+        try:
+            combined_outward = [
+                _fraction_outward_float(combined[0], lower=True),
+                _fraction_outward_float(combined[1], lower=False),
+            ]
+        except ArithmeticError:
+            combined_outward = None
+    try:
+        ellipsoid_outward = [
+            _fraction_outward_float(ellipsoid_outer[0], lower=True),
+            _fraction_outward_float(ellipsoid_outer[1], lower=False),
+        ]
+    except ArithmeticError:
+        ellipsoid_outward = None
+    return {
+        "schema": "wilson-exact-ellipsoid-creutz-stencil-v1",
+        "status": ("CONDITIONAL_NOT_CERTIFIED" if has_intersection
+                   else "ABSTAIN_DISJOINT_OBJECTIVE_OUTERS"),
+        "physical_score": None,
+        "geometry": "delta = center + shape_matrix^(1/2) z, ||z||_2 <= 1",
+        "shape_matrix_semantics": "exact rational ellipsoid shape; not covariance",
+        "center_exact": [_fraction_text(value) for value in mu],
+        "shape_matrix_exact": [[_fraction_text(value) for value in row]
+                                for row in matrix],
+        "principal_minor_count": len(principal_minors),
+        "positive_semidefinite_exact": True,
+        "objective_coefficients": [1, -1, -1, 1],
+        "objective_center_exact": _fraction_text(mean),
+        "support_radius_squared_exact": _fraction_text(radius_squared),
+        "support_radius_exact_if_dyadic": (
+            _fraction_text(radius_lower) if radius_exact else None
+        ),
+        "support_radius_dyadic_bracket_exact": [
+            _fraction_text(radius_lower), _fraction_text(radius_upper),
+        ],
+        "ellipsoid_outer_interval_exact": [
+            _fraction_text(ellipsoid_outer[0]), _fraction_text(ellipsoid_outer[1]),
+        ],
+        "ellipsoid_outer_interval_float": ellipsoid_outward,
+        "intersected_outer_interval_exact": (
+            [_fraction_text(combined[0]), _fraction_text(combined[1])]
+            if has_intersection else None
+        ),
+        "intersected_outer_interval_float": combined_outward,
+        "intersection_count": len(intersect_intervals),
+        "intersection_feasibility_checked": False,
+        "coverage_status": "NOT_ASSESSED",
+        "interpretation": (
+            "The ellipsoid support function is an exact conditional outer bound. "
+            "Intersecting independently valid objective enclosures remains an "
+            "outer bound, but does not prove the underlying sets intersect or "
+            "establish their simultaneous coverage."
+        ),
+    }
 def creutz_ground_state_log_residual_bound(
     relative_error_bounds: Sequence[float],
     *,
     reference_force_lower: float | None = None,
     joint_delta_constraints: Sequence[Mapping[str, Any]] | None = None,
+    joint_delta_ellipsoid: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Bound four-cell Creutz bias given |W/W_ground - 1| <= epsilon.
 
@@ -352,6 +519,24 @@ def creutz_ground_state_log_residual_bound(
                         "not use the candidate joint interval as a tightening."
                     ),
                 }
+    ellipsoid_extrema = None
+    ellipsoid_relative = None
+    if joint_delta_ellipsoid is not None:
+        if (not isinstance(joint_delta_ellipsoid, Mapping)
+                or set(joint_delta_ellipsoid) != {"center", "shape_matrix"}):
+            raise ValueError("joint_delta_ellipsoid must contain center and shape_matrix")
+        intersection_intervals: list[Sequence[Any]] = [signed_interval]
+        if (joint_extrema is not None
+                and joint_extrema.get("status") == "CONDITIONAL_NOT_CERTIFIED"):
+            intersection_intervals.append([
+                Fraction(item["numerator"], item["denominator"])
+                for item in joint_extrema["exact_interval"]
+            ])
+        ellipsoid_extrema = exact_ellipsoid_creutz_stencil_extrema(
+            joint_delta_ellipsoid["center"],
+            joint_delta_ellipsoid["shape_matrix"],
+            intersect_intervals=intersection_intervals,
+        )
     if reference_force_lower is None:
         reference = None
         relative = None
@@ -421,6 +606,43 @@ def creutz_ground_state_log_residual_bound(
                 "F_ref>=L is known, the signed interval also includes zero."
             ),
         }
+    if (ellipsoid_extrema is not None
+            and ellipsoid_extrema["status"] == "CONDITIONAL_NOT_CERTIFIED"
+            and reference is not None):
+        ellipsoid_lower, ellipsoid_upper = (
+            Fraction(value) for value in ellipsoid_extrema[
+                "intersected_outer_interval_exact"]
+        )
+        reference_fraction = Fraction.from_float(reference)
+        lower_at_lcb = ellipsoid_lower / reference_fraction
+        upper_at_lcb = ellipsoid_upper / reference_fraction
+        try:
+            at_lcb_float = [
+                _fraction_outward_float(lower_at_lcb, lower=True),
+                _fraction_outward_float(upper_at_lcb, lower=False),
+            ]
+            all_reference_float = [
+                _fraction_outward_float(min(Fraction(0), lower_at_lcb), lower=True),
+                _fraction_outward_float(max(Fraction(0), upper_at_lcb), lower=False),
+            ]
+            relative_float_status = "OUTWARD_BINARY64_AVAILABLE"
+        except ArithmeticError:
+            at_lcb_float = None
+            all_reference_float = None
+            relative_float_status = "EXACT_RATIONAL_ONLY_OUTSIDE_FINITE_BINARY64"
+        ellipsoid_relative = {
+            "status": "CONDITIONAL_NOT_CERTIFIED",
+            "interval_at_reference_lower_exact": [
+                _fraction_json(lower_at_lcb), _fraction_json(upper_at_lcb),
+            ],
+            "interval_at_reference_lower_outward": at_lcb_float,
+            "all_reference_forces_ge_lower_outward": all_reference_float,
+            "float_output_status": relative_float_status,
+            "interpretation": (
+                "Conditional normalization only; the source and simultaneous "
+                "coverage of both intersected enclosures are external premises."
+            ),
+        }
     return {
         "schema": "wilson-creutz-ground-state-log-residual-bound-v1",
         "status": "CONDITIONAL_NOT_CERTIFIED",
@@ -456,4 +678,6 @@ def creutz_ground_state_log_residual_bound(
         ),
         "joint_signed_stencil_extrema": joint_extrema,
         "joint_signed_relative_force_bias": joint_relative,
+        "ellipsoid_signed_stencil_extrema": ellipsoid_extrema,
+        "ellipsoid_signed_relative_force_bias": ellipsoid_relative,
     }

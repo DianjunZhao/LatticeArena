@@ -1,0 +1,324 @@
+{
+  "cases": {
+    "common_mode_rank_one": {
+      "interval": [
+        0.0,
+        0.0
+      ],
+      "meaning": "Q=11^T/400, common-mode residual cancels under (+,-,-,+)"
+    },
+    "incompatible_outer": {
+      "ellipsoid_interval": [
+        1.0,
+        1.0
+      ],
+      "marginal_interval": [
+        -0.08001066922739833,
+        0.08001066922739833
+      ],
+      "status": "ABSTAIN_DISJOINT_OBJECTIVE_OUTERS"
+    },
+    "isotropic_shape": {
+      "interval": [
+        -0.02,
+        0.02
+      ],
+      "meaning": "Q=I/10000, support radius sqrt(c^T Q c)=0.02"
+    },
+    "marginal_log_box": {
+      "interval": [
+        -0.08001066922739833,
+        0.08001066922739833
+      ],
+      "meaning": "four independent epsilon intervals, no joint restriction"
+    }
+  },
+  "common_mode_result": {
+    "center_exact": [
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "coverage_status": "NOT_ASSESSED",
+    "ellipsoid_outer_interval_exact": [
+      "0",
+      "0"
+    ],
+    "ellipsoid_outer_interval_float": [
+      0.0,
+      0.0
+    ],
+    "geometry": "delta = center + shape_matrix^(1/2) z, ||z||_2 <= 1",
+    "interpretation": "The ellipsoid support function is an exact conditional outer bound. Intersecting independently valid objective enclosures remains an outer bound, but does not prove the underlying sets intersect or establish their simultaneous coverage.",
+    "intersected_outer_interval_exact": [
+      "0",
+      "0"
+    ],
+    "intersected_outer_interval_float": [
+      0.0,
+      0.0
+    ],
+    "intersection_count": 0,
+    "intersection_feasibility_checked": false,
+    "objective_center_exact": "0",
+    "objective_coefficients": [
+      1,
+      -1,
+      -1,
+      1
+    ],
+    "physical_score": null,
+    "positive_semidefinite_exact": true,
+    "principal_minor_count": 15,
+    "schema": "wilson-exact-ellipsoid-creutz-stencil-v1",
+    "shape_matrix_exact": [
+      [
+        "1/400",
+        "1/400",
+        "1/400",
+        "1/400"
+      ],
+      [
+        "1/400",
+        "1/400",
+        "1/400",
+        "1/400"
+      ],
+      [
+        "1/400",
+        "1/400",
+        "1/400",
+        "1/400"
+      ],
+      [
+        "1/400",
+        "1/400",
+        "1/400",
+        "1/400"
+      ]
+    ],
+    "shape_matrix_semantics": "exact rational ellipsoid shape; not covariance",
+    "status": "CONDITIONAL_NOT_CERTIFIED",
+    "support_radius_dyadic_bracket_exact": [
+      "0",
+      "0"
+    ],
+    "support_radius_exact_if_dyadic": "0",
+    "support_radius_squared_exact": "0"
+  },
+  "common_mode_shape_exact": [
+    [
+      "1/400",
+      "1/400",
+      "1/400",
+      "1/400"
+    ],
+    [
+      "1/400",
+      "1/400",
+      "1/400",
+      "1/400"
+    ],
+    [
+      "1/400",
+      "1/400",
+      "1/400",
+      "1/400"
+    ],
+    [
+      "1/400",
+      "1/400",
+      "1/400",
+      "1/400"
+    ]
+  ],
+  "epsilon_binary64": [
+    0.02,
+    0.02,
+    0.02,
+    0.02
+  ],
+  "incompatible_result": {
+    "center_exact": [
+      "1",
+      "0",
+      "0",
+      "0"
+    ],
+    "coverage_status": "NOT_ASSESSED",
+    "ellipsoid_outer_interval_exact": [
+      "1",
+      "1"
+    ],
+    "ellipsoid_outer_interval_float": [
+      1.0,
+      1.0
+    ],
+    "geometry": "delta = center + shape_matrix^(1/2) z, ||z||_2 <= 1",
+    "interpretation": "The ellipsoid support function is an exact conditional outer bound. Intersecting independently valid objective enclosures remains an outer bound, but does not prove the underlying sets intersect or establish their simultaneous coverage.",
+    "intersected_outer_interval_exact": null,
+    "intersected_outer_interval_float": null,
+    "intersection_count": 1,
+    "intersection_feasibility_checked": false,
+    "objective_center_exact": "1",
+    "objective_coefficients": [
+      1,
+      -1,
+      -1,
+      1
+    ],
+    "physical_score": null,
+    "positive_semidefinite_exact": true,
+    "principal_minor_count": 15,
+    "schema": "wilson-exact-ellipsoid-creutz-stencil-v1",
+    "shape_matrix_exact": [
+      [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0",
+        "0"
+      ]
+    ],
+    "shape_matrix_semantics": "exact rational ellipsoid shape; not covariance",
+    "status": "ABSTAIN_DISJOINT_OBJECTIVE_OUTERS",
+    "support_radius_dyadic_bracket_exact": [
+      "0",
+      "0"
+    ],
+    "support_radius_exact_if_dyadic": "0",
+    "support_radius_squared_exact": "0"
+  },
+  "isotropic_result": {
+    "center_exact": [
+      "0",
+      "0",
+      "0",
+      "0"
+    ],
+    "coverage_status": "NOT_ASSESSED",
+    "ellipsoid_outer_interval_exact": [
+      "-8034690221294951377709810461705813012611014968913964176507/401734511064747568885490523085290650630550748445698208825344",
+      "8034690221294951377709810461705813012611014968913964176507/401734511064747568885490523085290650630550748445698208825344"
+    ],
+    "ellipsoid_outer_interval_float": [
+      -0.02,
+      0.02
+    ],
+    "geometry": "delta = center + shape_matrix^(1/2) z, ||z||_2 <= 1",
+    "interpretation": "The ellipsoid support function is an exact conditional outer bound. Intersecting independently valid objective enclosures remains an outer bound, but does not prove the underlying sets intersect or establish their simultaneous coverage.",
+    "intersected_outer_interval_exact": [
+      "-8034690221294951377709810461705813012611014968913964176507/401734511064747568885490523085290650630550748445698208825344",
+      "8034690221294951377709810461705813012611014968913964176507/401734511064747568885490523085290650630550748445698208825344"
+    ],
+    "intersected_outer_interval_float": [
+      -0.02,
+      0.02
+    ],
+    "intersection_count": 0,
+    "intersection_feasibility_checked": false,
+    "objective_center_exact": "0",
+    "objective_coefficients": [
+      1,
+      -1,
+      -1,
+      1
+    ],
+    "physical_score": null,
+    "positive_semidefinite_exact": true,
+    "principal_minor_count": 15,
+    "schema": "wilson-exact-ellipsoid-creutz-stencil-v1",
+    "shape_matrix_exact": [
+      [
+        "1/10000",
+        "0",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "1/10000",
+        "0",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "1/10000",
+        "0"
+      ],
+      [
+        "0",
+        "0",
+        "0",
+        "1/10000"
+      ]
+    ],
+    "shape_matrix_semantics": "exact rational ellipsoid shape; not covariance",
+    "status": "CONDITIONAL_NOT_CERTIFIED",
+    "support_radius_dyadic_bracket_exact": [
+      "4017345110647475688854905230852906506305507484456982088253/200867255532373784442745261542645325315275374222849104412672",
+      "8034690221294951377709810461705813012611014968913964176507/401734511064747568885490523085290650630550748445698208825344"
+    ],
+    "support_radius_exact_if_dyadic": null,
+    "support_radius_squared_exact": "1/2500"
+  },
+  "isotropic_shape_exact": [
+    [
+      "1/10000",
+      "0",
+      "0",
+      "0"
+    ],
+    [
+      "0",
+      "1/10000",
+      "0",
+      "0"
+    ],
+    [
+      "0",
+      "0",
+      "1/10000",
+      "0"
+    ],
+    [
+      "0",
+      "0",
+      "0",
+      "1/10000"
+    ]
+  ],
+  "marginal_signed_interval": [
+    -0.08001066922739833,
+    0.08001066922739833
+  ],
+  "physical_score": null,
+  "schema": "wilson-creutz-ellipsoid-support-diagnostic-v1",
+  "source_sha256": {
+    "creutz_ellipsoid_support_diagnostic.py": "08018d47ea2e076447b05562542944b6cd40d9fae03d1f84b1846ca9ed601fc5",
+    "creutz_ground_state_bridge.py": "76f4335beef3dfd5d8cf91ca1b840e363b88000487ec84630980481f1cbab8e3",
+    "test_wilson_creutz_ground_state_bridge.py": "81ac5e9e3583de50fcc120ba4644e3b8ec6fa93af3620ac52f117f3870042ddd"
+  },
+  "status": "CONDITIONAL_NOT_CERTIFIED",
+  "text_flow": "four marginal log bounds -> exact rational ellipsoid shape Q -> PSD check by all 15 principal minors -> support radius sqrt(c^T Q c) with integer-square-root outward bracket -> intersect objective outer intervals -> incompatible objective enclosures abstain -> no coverage or production claim",
+  "uses_production_or_sealed_data": false
+}
