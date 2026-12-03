@@ -16,6 +16,7 @@ from .local_learned_smear_rational_sqrt import (
     fixed_neumann_operator_contract,
     fixed_neumann_root_error_upper,
     fixed_neumann_sqrt_lower,
+    fixed_neumann_truncation_error_upper,
     rational_sqrt_gap_identity,
     rational_sqrt_lower,
     rational_sqrt_operator_contract,
@@ -24,7 +25,7 @@ from .local_learned_smear_rational_sqrt import (
 
 
 ROOT = Path(__file__).resolve().parents[2]
-DEFAULT_OUT = ROOT / "tasks/optimize_gaussian/local_learned_smear_rational_sqrt_20261203_v2"
+DEFAULT_OUT = ROOT / "tasks/optimize_gaussian/local_learned_smear_rational_sqrt_20261203_v3"
 SOURCE_FILES = (
     "tasks/optimize_gaussian/local_learned_smear_rational_sqrt.py",
     "tasks/optimize_gaussian/local_learned_smear_rational_sqrt_diagnostic.py",
@@ -180,6 +181,7 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict:
         root_bound = fixed_neumann_root_error_upper(count)
         fixed.append({
             "iterations": count,
+            "truncation_error_upper_exact": _f(fixed_neumann_truncation_error_upper(count)),
             "root_error_upper_exact": _f(root_bound),
             "root_error_upper_float_for_plot": float(root_bound),
             "same_degree_Bernstein_Y_actions_per_factorized_smear_vector": 4 * count + 16,
@@ -192,7 +194,7 @@ def build(output_dir: Path = DEFAULT_OUT) -> dict:
     output_dir.mkdir(parents=True, exist_ok=False)
     _plot(output_dir / "rational_sqrt_error_and_cost.png", bernstein, fixed, operator_shadow)
     summary = {
-        "schema": "d11-rational-sqrt-candidate-diagnostic-v1",
+        "schema": "d11-rational-sqrt-candidate-diagnostic-v2",
         "classification": "SYNTHETIC_EXACT_SCALAR_THEORY_FIXTURE",
         "production_status": "NOT_READY/UNCERTIFIED",
         "physical_score": None,
@@ -257,13 +259,13 @@ For Hermitian `U` with spectrum in `[0,1]`, functional calculus gives `Q(U)=2U(I
 
 `A=I+U` is Hermitian positive definite with spectrum `[1,2]` and condition number at most `2`. The exact rational action still needs an outward inverse-action error bound uniform over all unit right-hand sides. Ordinary adaptive CG is generally right-hand-side dependent; a residual from one solve is insufficient for operator-level propagation.
 
-There is also a fixed linear polynomial version. Let `E=(I-U)/2`, so `0<=E<=I/2`, and set `Q_m(U)=U sum_(j=0)^(m-1) E^j = Q(U)(I-E^m)`. Then `0<=Q_m<=Q<=sqrt(U)<=I`, `Q_m(0)=0`, `Q_m(1)=I`, and `||Q-Q_m||<=2^(-m)` uniformly for every RHS. Therefore `||sqrt(U)-Q_m||<=4/27+2^(-m)`. The full odd-root pair uses `4m` `Y` actions, so the factorized-smear total under the existing count is `16+4m`, equal to degree-`m` Bernstein at the same accounting convention. This all-RHS bound is analytic for the exact polynomial, not a binary64/GPU receipt.
+There is also a fixed linear polynomial version. Let `E=(I-U)/2`, so `0<=E<=I/2`, and set `Q_m(U)=U sum_(j=0)^(m-1) E^j = Q(U)(I-E^m)`. Then `0<=Q_m<=Q<=sqrt(U)<=I`, `Q_m(0)=0`, `Q_m(1)=I`, and `||Q-Q_m||` is bounded by `2^(1-m) m^m/(m+1)^(m+1)`: use `q(x)<=2x` and maximize `x(1-x)^m` at `x=1/(m+1)`. Therefore `||sqrt(U)-Q_m||<=4/27+2^(1-m) m^m/(m+1)^(m+1)`. This is sharper than the simpler `4/27+2^-m` bound. The full odd-root pair uses `4m` `Y` actions, so the factorized-smear total under the existing count is `16+4m`, equal to degree-`m` Bernstein at the same accounting convention. This all-RHS bound is analytic for the exact polynomial, not a binary64/GPU receipt.
 
 The callable synthetic-`Y` shadow builds the full small matrix for `Q_m` by applying the matrix-vector interface to a basis, then checks its spectral-norm discrepancy against `sqrt(U)`. It also checks positive contraction and counts calls. This fixture confirms consistency on the selected spectrum; it does not establish production-source identity, floating-point outward error, or a cost advantage on lattice data.
 
 ## Comparison and status
 
-The figure compares the exact rational scalar bound, the fixed-polynomial uniform bound `4/27+2^-m`, and the existing Bernstein bounds at equal structural `Y`-action count. At degree 4 the fixed-polynomial bound is about `0.21065` versus the Bernstein bound about `0.35355`; by degree 32 the Bernstein bound `0.125` is tighter than the fixed-polynomial floor `4/27+2^-32`. Thus the fixed polynomial is a promising small-degree bound candidate, not a measured or production winner. Total walltime, source-bound floating error, and paired D06 risk remain unmeasured.
+The figure compares the exact rational scalar bound, the sharpened fixed-polynomial uniform bound, and the existing Bernstein bounds at equal structural `Y`-action count. Exact numeric rows are in `summary.json`; by degree 32 the Bernstein bound `0.125` is tighter than the fixed-polynomial floor approaching `4/27`. Thus the fixed polynomial is a promising small-degree bound candidate, not a measured or production winner. Total walltime, source-bound floating error, and paired D06 risk remain unmeasured.
 
 ![Rational square-root error and structural cost](rational_sqrt_error_and_cost.png)
 
@@ -314,7 +316,7 @@ def _plot(path: Path, bernstein: list[dict], fixed: list[dict], operator_shadow:
     ax.plot(degrees, bernstein_errors, marker="o", label="Bernstein root bound incl. coefficient conversion")
     ax.axhline(4 / 27, color="#d62728", linestyle="--", label="rational root bound 4/27")
     fixed_errors = [row["root_error_upper_float_for_plot"] for row in fixed]
-    ax.plot(degrees, fixed_errors, marker="s", label="fixed polynomial bound 4/27 + 2^-m")
+    ax.plot(degrees, fixed_errors, marker="s", label="fixed polynomial bound with maximized Neumann tail")
     shadow_errors = [row["observed_all_rhs_operator_error_for_this_fixture"]
                      for row in operator_shadow["rows"]]
     ax.plot(degrees, shadow_errors, marker="^", linestyle=":",
@@ -338,6 +340,7 @@ if __name__ == "__main__":
     print(json.dumps({
         "output": str(DEFAULT_OUT),
         "root_error_upper_exact": result["candidate_contract"]["uniform_root_error_upper_exact"],
+        "degree4_fixed_polynomial_root_error_upper_exact": result["fixed_neumann_polynomial_comparison"][0]["root_error_upper_exact"],
         "method_denominator": result["method_denominator"],
         "physical_receipt_denominator": result["physical_receipt_denominator"],
     }, indent=2))

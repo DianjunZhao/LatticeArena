@@ -2143,7 +2143,7 @@ eH <= eG(2g+eG) + eG2_arithmetic,  g <= 8/5
 
 ### 2026-12-03 D11 正有理 `sqrt(U)` 候选的端点与误差界
 
-新增 [`local_learned_smear_rational_sqrt.py`](local_learned_smear_rational_sqrt.py)、诊断 runner [`local_learned_smear_rational_sqrt_diagnostic.py`](local_learned_smear_rational_sqrt_diagnostic.py)、测试 [`../../tests/test_optimize_local_learned_smear_rational_sqrt.py`](../../tests/test_optimize_local_learned_smear_rational_sqrt.py) 与[图文报告](local_learned_smear_rational_sqrt_20261203_v2/README.md)。精确有理候选为 `q(x)=2x/(1+x)`，对应 `Q(U)=2U(I+U)^(-1)=2[I-(I+U)^(-1)]`。令 `t=sqrt(x)∈[0,1]`，则
+新增 [`local_learned_smear_rational_sqrt.py`](local_learned_smear_rational_sqrt.py)、诊断 runner [`local_learned_smear_rational_sqrt_diagnostic.py`](local_learned_smear_rational_sqrt_diagnostic.py)、测试 [`../../tests/test_optimize_local_learned_smear_rational_sqrt.py`](../../tests/test_optimize_local_learned_smear_rational_sqrt.py) 与[最新图文报告](local_learned_smear_rational_sqrt_20261203_v3/README.md)（v2 的较松 Neumann-tail 诊断保留作历史快照）。精确有理候选为 `q(x)=2x/(1+x)`，对应 `Q(U)=2U(I+U)^(-1)=2[I-(I+U)^(-1)]`。令 `t=sqrt(x)∈[0,1]`，则
 
 ```text
 sqrt(x)-q(x) = t(1-t)^2/(1+t^2) >= 0
@@ -2153,9 +2153,9 @@ q(0)=0; q(1)=1; 0<=q(x)<=sqrt(x)<=1
 
 因此只要 `U` Hermitian 且谱在 `[0,1]`，函数演算给出 `0<=Q(U)<=sqrt(U)<=I`。在共享 odd term `S K S` 中，精确候选替换的算符误差不超过 `8/27`；再乘合同 `||G||<=8/5` 得到条件性理想外夹层上界 `(8/5)^4×(8/27)=1.941807...`。该界不含 inverse-solve/舍入残差。精确 rational 数值实现仍需给所有单位 RHS 的逆作用误差界，单次 adaptive-CG residual 不够。
 
-新增固定次数的 Neumann 多项式版本，避免将 RHS-dependent adaptive solve 错当固定线性算符。令 `A=I+U`、`E=I-A/2=(I-U)/2`，则 `0<=E<=I/2`，并定义 `Q_m(U)=U∑_{j=0}^{m-1}E^j=Q(U)(I-E^m)`。所以 `Q_m` 对 RHS 是线性的，`0<=Q_m<=Q<=sqrt(U)<=I`、`Q_m(0)=0`、`Q_m(1)=I`，且统一算符误差 `||Q-Q_m||<=2^-m`，从而 `||sqrt(U)-Q_m||<=4/27+2^-m`。全域误差界无需网格外推；浮点实现误差仍需独立 outward receipt。按既有 action 约定，degree `m` 两次 root 应用的总账为 `16+4m` 次 `Y` action，与 degree-`m` Bernstein 相同。
+新增固定次数的 Neumann 多项式版本，避免将 RHS-dependent adaptive solve 错当固定线性算符。令 `A=I+U`、`E=I-A/2=(I-U)/2`，则 `0<=E<=I/2`，并定义 `Q_m(U)=U∑_{j=0}^{m-1}E^j=Q(U)(I-E^m)`。因此 `Q_m` 对 RHS 线性，`0<=Q_m<=Q<=sqrt(U)<=I`，且精确保持 `Q_m(0)=0,Q_m(1)=I`。比通用 `||Q-Q_m||<=2^-m` 更紧的尾项界来自 `q(x)E(x)^m<=2^(1-m)x(1-x)^m`，右侧在 `x=1/(m+1)` 取最大；故 `||sqrt(U)-Q_m||<=4/27+2^(1-m)m^m/(m+1)^(m+1)`。该全域界不靠网格外推，但浮点实现误差仍需独立 outward receipt。按既有 action 约定，degree `m` 两次 root 应用的总账为 `16+4m` 次 `Y` action，与 degree-`m` Bernstein 相同。
 
-图左同时画出 `sqrt(x)`、精确 rational 下界和 `m=4` 固定多项式；图右按相同结构 `Y`-action 数比较 Bernstein 保守界、固定多项式解析界及 9×9 人工 fixture 的 all-RHS 实测矩阵 2-范数。等 action 下，degree 4/8/16 时固定多项式界分别为 `0.21065/0.15205/0.14816`，Bernstein 界为 `0.35355/0.25000/0.17678`；degree 32/64/128 时 Bernstein 的 `0.12500/0.08839/0.06250` 更紧于固定多项式 `≈0.14815`。这比较的是理论 root-error 上界及结构 action 数，不是 walltime 或物理结果。9×9 fixture 的 m=4/8/16/32/64/128 all-RHS 根算符误差约为 `0.14194/0.13488/0.13457/0.13457/0.13457/0.13457`，均低于各自解析界；浮点最小特征值在 `-4.6e-16` 至 `0` 附近，反映舍入量级而非正性 outward 证明。精确有理 scalar grid `103/101/0/2`，固定多项式精确有理网格 `606/606/0/0`，矩阵 fixture `6/6/0/0`，生产收据 `1/0/0/1`。定向测试 **10 passed**，Optimize CPU regression `tests/test_optimize*.py` **454 passed in 127.40 s**；`py_compile`、report source/artifact SHA-256 核验通过。图及文字说明都在 v2 报告；`physical_score=null`。
+图左同时画出 `sqrt(x)`、精确 rational 下界和 `m=4` 固定多项式；图右按相同结构 `Y`-action 数比较 Bernstein 保守界、固定多项式解析界及 9×9 人工 fixture 的 all-RHS 实测矩阵 2-范数。等 action 下，degree 4/8/16 时固定多项式界分别为 `0.15839/0.14849/0.14815`，Bernstein 界为 `0.35355/0.25000/0.17678`；degree 32/64/128 时 Bernstein 的 `0.12500/0.08839/0.06250` 更紧于固定多项式渐近 `4/27≈0.14815`。这比较的是理论 root-error 上界及结构 action 数，不是 walltime 或物理结果。9×9 fixture 的 m=4/8/16/32/64/128 all-RHS 根算符误差约为 `0.14194/0.13488/0.13457/0.13457/0.13457/0.13457`，均低于新解析界；浮点最小特征值在 `-4.6e-16` 至 `0` 附近，反映舍入量级而非正性 outward 证明。精确有理 scalar grid `103/101/0/2`，固定多项式精确有理网格 `606/606/0/0`，矩阵 fixture `6/6/0/0`，生产收据 `1/0/0/1`。定向测试 **10 passed**，Optimize 全量 CPU 回归 `tests/test_optimize*.py` **454 passed in 127.94 s**；`py_compile` 与 v3 report source/artifact SHA-256 通过。`physical_score=null`。
 
 文字流程：`source/spectrum receipt: U∈[0,1] -> exact rational Q(U) -> fixed Q_m=Q(I-E^m) -> uniform root error 4/27+2^-m -> odd sandwich -> full G²PG² -> add outward binary64/action receipts`。固定多项式的 all-RHS exact-arithmetic bound 已从谱演算得到；adaptive CG 单 RHS residual 仍不能当诱导算符范数。
 

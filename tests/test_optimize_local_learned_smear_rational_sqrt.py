@@ -11,6 +11,7 @@ from tasks.optimize_gaussian.local_learned_smear_rational_sqrt import (
     fixed_neumann_operator_contract,
     fixed_neumann_root_error_upper,
     fixed_neumann_sqrt_lower,
+    fixed_neumann_truncation_error_upper,
     rational_sqrt_gap_identity,
     rational_sqrt_lower,
     rational_sqrt_operator_contract,
@@ -53,6 +54,8 @@ def test_fixed_neumann_polynomial_has_uniform_bound_and_exact_endpoints():
         assert fixed_neumann_sqrt_lower(Fraction(0), iterations) == 0
         assert fixed_neumann_sqrt_lower(Fraction(1), iterations) == 1
         bound = fixed_neumann_root_error_upper(iterations)
+        assert bound == Fraction(4, 27) + fixed_neumann_truncation_error_upper(iterations)
+        assert fixed_neumann_truncation_error_upper(iterations) <= Fraction(1, 2**iterations)
         for index in range(101):
             t = Fraction(index, 100)
             x = t * t

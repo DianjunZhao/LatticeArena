@@ -55,10 +55,25 @@ def fixed_neumann_sqrt_lower(x: int | Fraction, iterations: int) -> Fraction:
 
 
 def fixed_neumann_root_error_upper(iterations: int) -> Fraction:
-    """Exact uniform bound ``4/27 + 2**(-iterations)`` to ``sqrt(x)``."""
+    """Uniform bound to ``sqrt(x)`` with a sharpened Neumann-tail maximum."""
     if isinstance(iterations, bool) or not isinstance(iterations, int) or iterations < 1:
         raise ValueError("iterations must be a positive integer")
-    return Fraction(4, 27) + Fraction(1, 2**iterations)
+    tail = fixed_neumann_truncation_error_upper(iterations)
+    return Fraction(4, 27) + tail
+
+
+def fixed_neumann_truncation_error_upper(iterations: int) -> Fraction:
+    """Exact rational upper bound for ``||Q-Q_m||`` on ``[0,1]``.
+
+    Since ``q(x) E(x)^m <= 2^(1-m) x (1-x)^m`` and the latter has its
+    maximum at ``x=1/(m+1)``, the returned bound is
+    ``2^(1-m) m^m/(m+1)^(m+1)``.
+    """
+    if isinstance(iterations, bool) or not isinstance(iterations, int) or iterations < 1:
+        raise ValueError("iterations must be a positive integer")
+    return Fraction(2, 2**iterations) * Fraction(
+        iterations**iterations, (iterations + 1) ** (iterations + 1),
+    )
 
 
 def fixed_neumann_operator_contract(iterations: int) -> dict[str, str | int | None]:
@@ -70,7 +85,9 @@ def fixed_neumann_operator_contract(iterations: int) -> dict[str, str | int | No
         "inverse_polynomial": "z_m(A)=1/2 sum_{j=0}^{m-1}[(I-U)/2]^j, A=I+U",
         "root_polynomial": "Q_m(U)=U sum_{j=0}^{m-1}[(I-U)/2]^j",
         "inverse_residual_operator_norm_upper_exact": f"1/{2**iterations}",
-        "root_truncation_error_operator_norm_upper_exact": f"1/{2**iterations}",
+        "root_truncation_error_operator_norm_upper_exact": str(
+            fixed_neumann_truncation_error_upper(iterations)
+        ),
         "root_error_upper_exact": str(fixed_neumann_root_error_upper(iterations)),
         "positivity_contraction_and_endpoints": "0<=Q_m(U)<=Q(U)<=sqrt(U)<=I; Q_m(0)=0; Q_m(1)=I",
         "right_hand_side_scope": "fixed polynomial, hence linear and uniform over every RHS; scalar spectral proof supplies the operator-norm bound",
