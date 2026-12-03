@@ -2724,3 +2724,42 @@ v·δ ∈ [v·μ − sqrt(vᵀQv), v·μ + sqrt(vᵀQv)]
 测试覆盖正定椭球的 exact containment/gap 单调收紧、秩亏椭球的 null-space cuts、bridge 可选接线、图文/hash，以及无可行 witness 和 `max_rounds=0` 时保留有效外界。定向 `python3 -m pytest -q tests/test_wilson_creutz_ground_state_bridge.py --tb=short` 为 **22 passed in 3.41 s**；完整 `python3 -m pytest -q tests/test_wilson_*.py --tb=short` 为 **581 passed in 76.11 s**（2026-12-04）；模块和 runner `py_compile` 通过。rank-one common-mode fixture 的 signed stencil 最终精确为 `[0,0]`。这些都是合成几何与软件证据；没有生产 loop、不可变 source/normalization receipt、joint coverage/alpha ledger、实测 `Q` 语义或独立 C/F contamination bounds，不能用作真实有限-T bias 或物理力误差。
 
 **下一步 producer/reviewer 仍需交付：**同一 immutable snapshot 对应的四格 `(R,T)` 顺序与 normalization、source-bound marginal log-residual box、affine slab 和 `Q` 的 shape/covariance/coverage 定义、joint coverage 或 alpha ledger、失败 denominator 与独立 reviewer；确认这些约束来自同一 source 后才可运行自适应 cuts，并在 receipt 中固定 `max_rounds`、gap tolerance、方向上限及是否有 exact witness。若方向或 40-halfspace budget 耗尽仍未达 gap，保留当前 valid outer interval 并显式记为预算未达，不得把 witness 几何可行性当覆盖率。F lane 仍须单独取得 ground-state 谱/热污染界和 force-unit error budget。C/F 均保持 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
+
+### 2026-12-04 理论输入收敛：固定 C 主点、F 误差预算和污染区间
+
+本节将已选的两条 estimand 转成 production intake 合同；下列数值是**事前设计门**，不是已达到的误差，也不解除 GPU/data/sealed gates。
+
+**C lane 主估计量冻结：**absolute finite-`T` Creutz `chi_stout(R=2,T=5)`，kernel `spatial_stout_rho0.10_n5`，先对同一配置/计划 ensemble 求四个 loop means，再取正 means 的 log：
+
+```text
+chi = -log( Wbar(3,6) Wbar(2,5) / [Wbar(3,5) Wbar(2,6)] )
+```
+
+四格按 `(R,T)` 和 kernel 在同一 source snapshot 绑定。固定 `alpha_C=.025`；paired circular MBB 主 `L=5`，敏感度 `L=2,10`，各 10,000 draws，`seed=20261125+L`，三种长度区间取 hull；任一必要 loop mean 非正/非有限即 draw invalid，invalid fraction `>1%` 或最终 Creutz 区间 half-width `>.02` 则弃权。确定性 outward mean-box 直接包进每个 draw 的 Creutz 值；四个正 mean 的几何半宽准确为 `0.5*sum_i log(U_i/L_i)`。若四角各有相同相对 half-width `e`，充足条件是 `4*atanh(e)<=.02`，即 `e<=tanh(.005)≈0.0049999583`；这只是可用的单项 preflight 上限，若还要给 sampling/statistical uncertainty 留空间，最终含全部来源误差的 hull 仍必须通过 `.02` 门。覆盖若是随机而非确定性，应先在 C lane alpha ledger 中计费，不能把 mean-box 算术当作 coverage receipt。C lane 报告的是有限时间 Creutz；不得将它重命名为基态力或用 F 的谱拟合替换。
+
+**F lane primary 与预算冻结：**绝对 stout ground-state discrete force
+`F0_stout = U0_stout(R=3)-U0_stout(R=2)`，midpoint `R=2.5`，单位 `a_s*a_t*F`；identity corners 只作 shared-spectrum/overlap consistency diagnostic。采用 v2 contract 的 `alpha_F=.025`，其中统计 `.0125`、系统 `.0125`；primary interval 与正 reference-force lower-bound 各 `.00625`。统计半宽最多为正 reference-force 的 `5%`；系统分项 `q<=1.5%`、`h<=1.5%`、`x<=1.0%`、spectral-model truncation `<=1.0%`，线性相加 systematics `<=5%`、总线性误差 `<=10%`。保留 28 个 systematics cells、每 cell `alpha=0.00044642857142857147`，同一 alpha 不得在 q/h/x 与联合力界中重复使用。没有独立正的 `F_ref` simultaneous lower bound 时，任何绝对污染界不能转成 relative force error，F 必须弃权。
+
+**可直接用于 source-bound shadow 的正谱收紧：**仅在 finite-`N_t` 正 transfer-trace 分解、正系数、端点约定和四格同时覆盖被独立审阅后，写
+`C_R(T)=C_R^(0)(T)[1+q_R(T)+h_R(T)+x_R(T)]`。正前向谱给 `0<=q_R(6)<=q_R(5)`；正 backward thermal sector 给 `0<=h_R(5)<=h_R(6)`；mixed `x` 无时间单调性，必须分别保留其两时 upper bounds。令
+
+```text
+D_R = log[(1+q_R(5)+h_R(5)+x_R(5)) /
+          (1+q_R(6)+h_R(6)+x_R(6))]
+```
+
+若同时上界为 `Q_U(R,5), H_U(R,6), X_U(R,5), X_U(R,6)`，代数上有
+`D_R in [-log1p(H_U(R,6)+X_U(R,6)), log1p(Q_U(R,5)+X_U(R,5))]`。因此 `D_3-D_2` 的力污染区间为
+
+```text
+[-log1p(H_U(3,6)+X_U(3,6)) - log1p(Q_U(2,5)+X_U(2,5)),
+ +log1p(Q_U(3,5)+X_U(3,5)) + log1p(H_U(2,6)+X_U(2,6))]
+```
+
+在仅声明这些单调关系和逐项上界的集合内，两端都可达到；它比“只用 q 单调、把 h+x 当无方向正项”保守包络少计不必要的 `h(5)`。若 source 只给 `h+x` 联合上界，不得拆出 `h` 的单调性来收紧；改用已有 joint `q+(h+x)` 区间。任何 `q/h/x` 上界必须来自相同 `(R,T,kernel,normalization)` source 和同一 28-cell alpha ledger。此区间只约束有限-`T` effective-energy proxy；要用于 `U0` 的谱拟合误差预算，还须给出 estimator-specific bridge 或把剩余差额计入 model-truncation 项。不能用正谱 synthetic fixture 证明真实 endpoint/transfer factorization，也不能以该公式替代 matched `N_t=16/32` 的 3×3 source matrices、simultaneous coverage、独立 reviewer、fit-failure denominator 或 positive-force lower bound。
+
+chain gap 也采用明确的适用条件：连续状态空间 pseudo-gap estimator 需 transition kernel 满足唯一 invariant law、每步 Lebesgue 绝对连续、Lipschitz transition density 和某个多步密度的 uniform positive lower bound；若实际 Metropolis/HMC chain 的拒绝步以正概率保持原构型，原子质量违反每步绝对连续，不能直接套用。之后只收真实 updater 支持的 minorization/contraction、经证明的有限依赖/依赖图或真正独立 full-run receipt；ESS、稀疏保存、删拒绝重复态都不能替代。假设出处：[Karagulyan, Kasprzak & Alquier, arXiv:2610.20007v2](https://arxiv.org/abs/2610.20007v2)。
+
+文字流程：`source-bound four C means -> positive-log interval + paired MBB hull -> alpha_C/.02 precision gate`; `matched F 3x3 matrices (R=2,3; Nt=16/32) -> joint two-sector spectrum -> source-covered Q/H/X + model truncation -> optional monotone D3-D2 shadow -> positive F_ref lower bound -> 5% stats + 5% systematics -> 10% total gate`。任何未覆盖 corner、非正均值、fit 不收敛、alpha ledger 冲突或谱假设未审阅均保留 denominator 并 `ABSTAIN`。
+
+**下一执行者工作包：**不再新增同族 synthetic extrema。C producer 交付 ordered four-loop source bytes、同配置 IDs/normalization、outward positive-mean boxes、MBB planned/invalid draws 与 gap/coverage/reviewer receipts，然后产生四角+Creutz/hull 图。F producer 交付 `R=2,3`、identity/APE/stout 的完整 `3x3` `N_t=16/32` matrices 和有序 IDs；沿 `t0=1,td=2,t=3..7,tmin=3,4,5,2/3-state` 冻结合同输出 `q/h/x` simultaneous intervals、model truncation 与 `F_ref` lower bound，图示 `q/h/x` upper envelopes、F interval/预算和所有失败样本。满足门前依旧 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
