@@ -2,11 +2,11 @@
 
 ## 开工单：E/reference、链与 common bias
 
-生产者可先交付一份**仅含元数据**的 manifest。用一个不可变根摘要绑定以下三张表。到获准读取时，按该摘要重算。诊断报告逐项注明证据来自哪个文件、哪一个初始律和哪一组 IDs。
+生产者可先交付一份**仅含元数据**的 parent manifest。它分别绑定 candidate-blind `E-root`（PP-even/A4P-odd reference 与 anchor bytes）和事前冻结 RunSpec 后生成的 scored root/ordered score IDs；scored root 记录 `E-root` 与 RunSpec 摘要。parent manifest 可汇总以下三张表，但不得把 scored outcomes 纳入 E/reference 的候选盲来源摘要。若存储必须共用一个物理 snapshot，仍需以角色/时间清单证明 scored outcomes 未参与 reference、anchor、训练或选择，并保留分阶段摘要。到获准读取时，对每个 root 重算 SHA-256。诊断报告逐项注明证据来自哪个文件、哪一个初始律和哪一组 IDs。
 
 | 表 | 交付字段和验收方法 |
 |---|---|
-| 来源与分母 | reference 与 anchor 默认必须绑定到同一不可变 E 根摘要；E/anchor 和 score 各列角色、ensemble、generation、split、链和有序 state/block IDs、所有计划状态及原因。E 的 PP-even/A4P-odd 原数组、单位、窗口、折叠和 covariance 映射各有摘要。若 reference 与 anchor 分用来源，须另交跨来源联合抽样律及桥接，并计入 α ledger，否则 abstain。声明该 E package 与 scored path 的共享随机量并沿文末 pointwise IUT 核对抽样律。 |
+| 来源与分母 | reference 与 anchor 默认绑定同一不可变 E-root；scored outcomes 绑定独立 scored root/子清单及冻结 RunSpec。两者各列角色、ensemble、generation、split、链和有序 state/block IDs、所有计划状态及原因，parent manifest 记录其交叠和共享随机量。E-root 的 PP-even/A4P-odd 原数组、单位、窗口、折叠和 covariance 映射各有摘要。若 reference 与 anchor 分用来源，须另交跨来源联合抽样律及桥接，并计入 α ledger，否则 abstain。沿文末 pointwise IUT 核对 E 与 scored path 的完整联合抽样律。 |
 | 初始 TV 与依赖 | producer 指明目标平稳律 π、实际 updater K、初始律 μ、burn-in b 和所用定理。例如若能证明 K 保 π 且 K^k(x,·)≥ε ν(·) 对所有 x 成立，则 Doeblin 收缩给出 δ_b=\|μK^b−π\|TV≤(1−ε)^floor(b/k) δ_0，其中 δ_0=\|μ−π\|TV≤1。共享起点沿一条完整后续路径只计一次初始-TV 扰动；m 条独立起点的联合路径可用各自 δ_b 之和作 union bound。随后仍须用适用于实际 updater 的链依赖/浓缩 receipt，不能把 burn-in bound 当作链内独立。初始化与随机数独立只支持不同 full-run 的独立性，平稳目标仍需初始偏差界。 |
 | 目标覆盖与桥接 | 在同一个联合覆盖事件上，若 surrogate 的总体值 s 属于 [l,u]，且物理质量 m* 属于 [L,U]，则 C_U=max(∣u−L∣,∣U−l∣) 是保守共偏差界。若有未降维的联合可行集，可直接外包 sup ∣s−m*∣。区间须包含谱模型偏差，随机收据的错误概率合计须计入 α_A=.01。采用 scalar 路线要求 C_U/2.9≤.01；有限样本 anchor 的随机半径另外计算。采用直接目标集合则用完整 A* 和既有全域包含门，桥接误差已在集合中时计一次。 |
 
