@@ -1,4 +1,28 @@
-# wilson_loop：CPU 验收结论与下一阶段
+# Wilson loop 两个物理量的验收与待交付证据
+
+## 当前状态与验收合同（2026-12-04，唯一有效）
+
+**C/F 均为 `NOT_READY/UNCERTIFIED`，F 为 `GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。** 当前缺独立 C 校准源、完整匹配的生产矩阵、已校准的谱与估计量误差外包、正参考力收据及独立审阅。封存样本保持关闭。两条 lane 各用 .025 的错误概率预算，分别判定，分别记录弃权原因。[冻结合同](lane_contract_v2.json)
+
+### C · 有限 T 的 Creutz 比
+
+1. **独立校准来源。** 交付有授权的 manifest、四角 loop bytes、固定 kernel/map、canonical arithmetic 和签发信息。逐个完整采样 run 列 action、$16^3\times16$、Wilson $\beta=6$、周期边界、初态、RNG stream、链祖先、有序 trajectory/cluster IDs、失败分母、权重及目标总体。核对独立于 D0–99、候选选择和确认数据，同时匹配其四角总体均值；把交集与 lineage 审核写成文本。不能证明来源独立或目标对齐，C 弃权。
+2. **覆盖与判定。** 对同配置 stout($\rho=.10$, 5 steps) 的 (3,6)、(2,5)、(3,5)、(2,6) 四个总体均值，提交覆盖概率至少 .975 的同时盒 $B$，注明支撑、采样单位、初态偏移、外向算术和覆盖定理。所有下端须严格正。令 $\chi=-\log[W(3,6)W(2,5)/(W(3,5)W(2,6))]$，由单调端点得 $J=\chi(B)$。按冻结种子作 paired circular MBB，块长 2、5、10 各 10,000 次，保留无效 draw 的最坏端点与完整分母。报告逐长度 valid/invalid、区间及总 hull $H$，并列四均值盒和 $J$。通过现有 invalid fraction ≤1% 门、端点有限、半宽 ≤.02 且 $J\subseteq H$ 才可报告。若报告且漏真值则 $B$ 必漏真均值，此界控制无条件的错误报告概率。独立校准、算术及 coverage 收据缺失时仅可报告开发结果。[C snapshot 入口](c_lane_snapshot_reader.py)
+
+### F · 中点 R=2.5 的绝对基态离散静态力
+
+| 待交付 | 可复核的结果 | 接受或弃权 |
+|---|---|---|
+| 匹配的 $N_t=16,32$ 原始谱输入 | 同 $16^3$ 空间几何、耦合、边界、格距、归一化与 operator definitions；每个计划 $(N_t,R,t,block)$ 提交完整复 $3\times3$，$R=2,3$，$t=1,\ldots,7$。source/sink 均按 identity、APE(.4,5)、spatial stout(.10,5)，记录共轭方向与端点时间。表列 IDs、缺失矩元、Hermiticity 偏差、特征值与条件数。 | 同一 block 的九元一起传播，跨 $N_t$ 按实际匹配或独立采样律处理。原始 IDs、矩阵、匹配、失败状态或来源无法复核即弃权。[原矩阵诊断](f_lane_raw_matrix_snapshot_diagnostic.py) |
+| 同时谱界 | 绑定 transfer trace 和 omitted-state 证明。按 $(m,n)$ 的 vacuum/static 激发定义 $q=(0,n>0)$、$h=(m>0,0)$、$x=(m>0,n>0)$ 相对基态项；对各裸算符/R 和 $T=5,6$ 给出 simultaneous 上界，列出六种窗口/态数变体与完整失败分母。 | 核对正谱/归一化、GEVP $t_0=1,t_d=2$、$t_{min}=3,4,5$ 至 7、2/3 态及遗漏谱。GEVP 投影不能填充各裸算符的 overlap。只得 $h+x$ 时可收紧总额，分项 $h,x$ 仍分别需要有效界。[transfer-trace 读取](f_lane_transfer_trace_reader.py) |
+| 冻结 fit 到基态的桥 | 给出联合外包 $M$，含总体矩阵、数据决定的协方差/权阵、SVD/窗口、phase、多解和选择规则。记 $g(M)$ 为冻结 fit 的力，$p(M)$ 为同道有限 T 四角 proxy。对所有可行分支外包 $g(M)-p(M)\in[a,b]$、$p(M)-F_0\in[c,d]$，报告 $[a+c,b+d]$ 或直接给 $g(M)-F_0$ 的全局外包。 | 另报 $g(\widehat M)-g(M)$ 统计区间。列区间证书、未覆盖解和逐来源误差归属。只比最佳 fit、只界 proxy 或遗漏分支，均不能释放 $F_0=U_{0,stout}(3)-U_{0,stout}(2)$。 |
+| 正参考力与总预算 | 同 matched source 给 identity proxy 的统计下界和其自身 bridge 上界，列 $L_{id}=L_{stat,id}-B^+_{id}$、stout 的 $L_{stout}$ 及 $f_L=\min(L_{id},L_{stout})$；若用 identity fit 则按该 fit 重建 bridge。逐项列四个 stout corners 的绝对与相对预算。 | 必须 $f_L>0$。统计目标与正尺度各 .00625，系统总 .0125，逐格核对 28-cell ledger；现有 v4 若缺 identity thermal/mixed 界，须经审阅的同源 identity bridge 或在既定家族总额内事前版本化配置。按 $a_sa_t F$ 的绝对界除以 $f_L$，q/h/x/model 分别 ≤1.5/1.5/1/1%，系统合计 ≤5%，统计半宽 ≤5%，线性合计 ≤10%。[F summary 入口](force_summary_reader.py) |
+| 独立审阅 | 独立 reviewer 从 owner pin 的同一 source root 重放，注明身份、独立于生产/选择的依据、所审版本、端点/谱正性、数值外包、α/失败分母、发现与签署结论。 | 摘要一致只说明字节一致。逐项收据与独立签署均通过，方可给出相应审阅结果。缺任一项维持弃权。 |
+
+## 历史记录（仅供审计）
+
+<details>
+<summary>展开开发诊断、条件推导及历次已过期的工作指引</summary>
 
 ## 开工单：独立 C 校准与 F 的估计量桥接
 
@@ -2849,3 +2873,7 @@ Delta_force = D_3 - D_2
 ### 2026-12-04 过量诊断测试精简
 
 为减少只固定一次探索报告、已停止路线或重复手算的测试代码，PR #6 删除 6 个 Wilson 测试文件：B=40→80 和 block-length sensitivity、已不进入 F gate 的 pointwise spectral profile、已结束的 static-profile warm-start continuation，以及两份仅覆盖旧 synthetic pivot-chart panel generator 的测试。相关 source 与图文历史报告保留；活动 pivot/initializer、joint MBB 基础规则、F-lane q/h/x、`3×3` reader、失败分母、force bridge、source/coverage 门仍有回归。两个块长探索不再作为后续工作项，历史数字只作为描述性记录。此次不运行测试；删除测试不等于物理验证。C finite-`T` Creutz 与 F ground-state force 的 source、校准、谱桥和 reviewer 收据仍缺，双 lane 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`。
+
+本次再删除 `test_wilson_f_lane_pivot_chart_nt32_hybrid_activation.py`：它只锁定已停止的合成 activation report 的私有 initializer floor、旧二项区间与 CSV 作图，不覆盖当前 chart 选择合同。保留 activation screen 的历史结果、生成脚本及 full-fit 复现脚本；活动 pivot 与 initializer 回归不变。未运行测试。
+
+</details>

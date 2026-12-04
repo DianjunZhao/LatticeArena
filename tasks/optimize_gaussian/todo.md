@@ -1,4 +1,25 @@
-# optimize_gaussian：CPU 验收结论与后续研究
+# Optimize Gaussian 验收与待交付证据
+
+## 当前状态与验收合同（2026-12-04，唯一有效）
+
+**D04/D06/D11 均为 `NOT_READY/UNCERTIFIED`，`physical_score=null`。** 下列各项列出收到获准生产包后可执行的判断。当前缺同源生产 operands、真实依赖与覆盖依据、实际 dispatch 的算术收据和独立审阅。封存数据保持关闭。已冻结的比较和成本规则见[研究合同](research_contract_v1.json)。
+
+| 待交付 | 审核入口与结果表 | 验收或弃权 |
+|---|---|---|
+| D04 独立 candidate-blind E-reference | [evaluate_d04_raw_snapshot](d04_raw_reference.py)；表列有序 E IDs、PP-even/A4P-odd 的单位和符号、冻结窗口/态数/协方差、全部拟合状态、GOF 与参考集合 | 逐项通过冻结的 fit/shift/GOF 门。对物理目标另证明联合参考集合覆盖，计入遗漏态和实际链律。只验证固定参考时注明条件 estimand。 |
+| D06 生产计划与结果 | owner 在运行前 pin E、split、训练参数、三臂唯一 start、时间与配对计划 IDs 的 preflight root；结果 manifest 回链此 root，并由独立可信渠道 pin 结果摘要。提交原始 solver 事件、完整成本和比对表；[预算检查](d06_budget_receipt.py)。 | 以 (preflight root,split,block,arm) 左连结果，每臂整次 RunSpec 最多 160 次 objective/gradient，包括 probes 和 retries。每个键恰好一个终态；错臂、重复、未计划或失行、无法认证的失败均使 D06 弃权。 |
+| D06 同源数值外包 | 每个完整键在 t=2,3,4,5 给 C、A、共同 f0 的字节位置、轴/端序、单位、端点 bits 或有理数、求解残差到误差的界、拟合允许域、归约顺序及算法版本。重放并列出 nominal、外向上下端、最大盒宽与对应键。[数值传播](d06_numeric_error_bound.py) | A 和 f0 的下端严格正；有符号 C 区间除以正分母，得到含 nominal 的 q 盒。由距 1 最近/最远处取 clipped square 的上下界，四时刻等权平均。认证的 solver failure 允许无 operands，唯一 score 为精确 [1,1]，保留在 planned 分母。每臂 planned=complete+authenticated failure+unresolved，要求 unresolved=0。包含 nominal 本身不能证实源盒有效。 |
+| D06 两种总体风险检验 | [有界风险 reducer](bounded_block_risk.py)、[快照读取](source_reader.py)。分别列 paired IDs、每臂失败率、成本分项、每项 LCB、依赖与 α 账本；共享 f0 的所有允许成员各自贯穿全部臂和块，然后取最坏值。 | 风险比原路线要求对 same-budget SLSQP、degree-4 Chebyshev 的两个块长 hull 下端均 >10/9 且有有效覆盖。并列 bounded-risk 的三个下界须全 >0，见下文。若两 estimand 均能触发声明，须事前登记 gatekeeping 或联合错误率分配。 |
+| D11 任意 RHS 的运行时算术 | 各提交一个 learned-smear 和 degree-4 的编译产物/dispatch 与实际运算图，附逐节点舍入、传播、动态范围表及总误差。已有 [learned-smear 条件误差诊断](local_learned_smear_total_roundoff_envelope.py)。 | 下述域内每种 dispatch 均被覆盖才接受对应统一界。只提供有限 RHS panel 时仅可交付这些样本的外包。未绑定的路径记 `ABSTAIN_RUNTIME_CONTRACT`。 |
+
+**D06 依赖和 α 的重算。** 对全部计划块，三列分别为 $X_W$、$X_S-(10/9)X_W$、$X_C-(10/9)X_W$，支持宽度 $w_j$ 为 1、19/9、19/9。用同源 score 盒计算各列均值的保守下端；与参考有关的选择、振幅和训练输出纳入同一外包。提供完整 run 的独立生成证明，或真实 block 依赖定理及参数界。单链另列初始律、burn-in、实际 transition 数和路径 TV。预分配 $\alpha_{box}+\alpha_{path}+\sum_j a_j\le .05$，$a_j>0$；随机覆盖与初态转移事件按实际依据各付一次。确定性外包无需消耗概率预算。独立等权块的单侧半径为 $w_j\sqrt{\log(1/a_j)/(2n)}$。有限计划均值若使用平稳中心，还须扣除各位置支持宽度乘边际 TV 的均值。依赖模型不可证、或 reader 固定的尾概率与所需分配不符时弃权；经验 ESS 或 percentile hull 本身不能证明覆盖。
+
+**D11 统一界的重算。** 默认域为冻结形状、dtype 及范数下的所有有限单位二范数 RHS，含零和次正规分量。每个节点绑定 coefficient bits、link/controls 来源、FMA、约化次序、除法、舍入模式、FTZ/DAZ 与不溢出证明。精确线性节点 $z_j=\sum_i L_{ji}z_i$，若实际输入上的局部外界为 $b_j$，则沿每条实际使用的边传播 $E_j\le b_j+\sum_i\|L_{ji}\|E_i$。给出根节点混合外界 $E_{root}\le a\|rhs\|+b$、适用域及外向端点；若系数本身由数据生成，也须覆盖其误差或注明固定系数目标。任意振幅推广另需缩放、重标度及最终输出范围证明。本地 complex128 除以 12 已有超出一单位相对舍入模型的反例，逐分量 primitive 的局部证明仅可用于与之相符的执行路径。
+
+## 历史记录（仅供审计）
+
+<details>
+<summary>展开开发诊断、条件推导及历次已过期的工作指引</summary>
 
 ## 开工单：三臂配对、外包盒与 D11 运行算术
 
@@ -2445,3 +2466,5 @@ mean_lower(c - (10/9) W) = mean_b [L_c,b - (10/9) U_W,b]
 对多父节点（例如 P 的四分支累加），把上式中的单输入项替换为各条入边的传播：若精确节点 `z_j=sum_i L_ji z_i`，其本次调用在实际输入上的局部绝对误差上界为 `b_j`，则 `E_j <= b_j + sum_i ||L_ji|| E_i`。共享父节点只生成一次本地误差记录，其影响须沿每条实际使用的边传播；若实现重新计算了该节点，则分别记录每次调用。固定 controls 下可按线性算符范数传播。若声明也覆盖由 links 生成 controls 的过程，须另行外包 controls 与后续乘法（例如误差项 `||Dhat-D|| ||vhat||`），并追溯到其实际生成路径。最终 receipt 应给出可重算的 `E_root <= alpha ||rhs|| + beta` 或更紧的有效外界、范数定义和适用域；单一 RHS 的残差无法确定这两个常数。[现有完整算术诊断](local_learned_smear_total_roundoff_20261203_v1/README.md)
 
 文字流程：`immutable source/event receipt -> exact planned denominator -> verified success boxes / verified failures [1,1] / unknown missing ABSTAIN -> common-f0 memberwise paired risks -> dependence/coverage alpha ledger -> two comparator gates`；D11 另走 `actual dispatch DAG -> per-stage mixed relative/absolute error + intermediate range -> outward propagated bound -> uniform receipt or ABSTAIN`。本补遗不新增测试、合成面板或生产数据；被删的 adapter 没有 source-bound 行为，删除不改变已有 risk reducer。当前可见 source 与 runtime receipts 仍不足，D04/D06/D11 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。
+
+</details>
