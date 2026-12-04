@@ -1,5 +1,19 @@
 # Pion projection: bounded block-risk calibration handoff
 
+## 开工单：E/reference、链与 common bias
+
+生产者可先交付一份**仅含元数据**的 manifest。用一个不可变根摘要绑定以下三张表。到获准读取时，按该摘要重算。诊断报告逐项注明证据来自哪个文件、哪一个初始律和哪一组 IDs。
+
+| 表 | 交付字段和验收方法 |
+|---|---|
+| 来源与分母 | E/anchor 和 score 各有角色、ensemble、generation、split、链和有序 state/block IDs、所有计划状态及原因。E 的 PP-even/A4P-odd 原数组、单位、窗口、折叠和 covariance 映射各有摘要。允许同一个 E 包充当 reference 与直接 anchor。声明其与 scored path 的共享随机量并沿文末 pointwise IUT 核对抽样律。 |
+| 初始 TV 与依赖 | producer 指明目标平稳律 π、实际 updater K、初始律 μ、burn-in b 和所用定理。例如若能证明 K 保 π 且 K^k(x,·)≥ε ν(·) 对所有 x 成立，则 Doeblin 收缩给出 δ_b=\|μK^b−π\|TV≤(1−ε)^floor(b/k) δ_0，其中 δ_0=\|μ−π\|TV≤1。共享起点沿一条完整后续路径只计一次初始-TV 扰动；m 条独立起点的联合路径可用各自 δ_b 之和作 union bound。随后仍须用适用于实际 updater 的链依赖/浓缩 receipt，不能把 burn-in bound 当作链内独立。初始化与随机数独立只支持不同 full-run 的独立性，平稳目标仍需初始偏差界。 |
+| 目标覆盖与桥接 | 在同一个联合覆盖事件上，若 surrogate 的总体值 s 属于 [l,u]，且物理质量 m* 属于 [L,U]，则 C_U=max(∣u−L∣,∣U−l∣) 是保守共偏差界。若有未降维的联合可行集，可直接外包 sup ∣s−m*∣。区间须包含谱模型偏差，随机收据的错误概率合计须计入 α_A=.01。采用 scalar 路线要求 C_U/2.9≤.01；有限样本 anchor 的随机半径另外计算。采用直接目标集合则用完整 A* 和既有全域包含门，桥接误差已在集合中时计一次。 |
+
+**交付结果。** 一张文本表列出每个比较的 planned、valid、failed、abstained，A* 端点、共同偏差/TV 的来源、各事件消耗的 α 和三条 LCB。仅有 hash、拟合稳定性或同一批数据的拟合差时，报告可确认的 manifest/条件数值及缺失字段，物理分数为 null。已审的零模与多谱反例说明，不能用 κ 或两个拟合中心的接近填 C_U。
+
+文字流：`immutable E/reference + anchor manifest -> ordered IDs/full denominator -> source-bound chain law and initial TV -> common joint target set A* or surrogate/target intervals -> C_U and alpha ledger -> bounded block-risk LCBs -> independent review -> release/ABSTAIN`。
+
 ### 当前控制状态（2026-11-28）
 
 `F=3`、bounded block-risk、score/anchor 错误预算和 Markov 覆盖路线已有明确方案及图文敏感度诊断；研究默认值已自选为 `a_t m_pi`、`R=2.9`、clip `[-1,1]`、`delta_star=0.4205`、效应门 `0.05`、score-chain `gamma_ps>=0.20`/burn-in `8`/`N=4000`/TV `<=0.001`、**anchor-chain Markov Bernstein `n_A=4000`、`gamma_A>=0.20`、burn-in `8`、TV `<=0.001`、`alpha_A=0.01`**，以及拟议 `C/R<=0.01`。选择 Markov anchor 为主路，是因为本任务的 HMC 配置不应在没有来源证明时假定为 IID；`n_A=1000` bounded-IID Hoeffding 只保留为确有 1000 个 IID stationary units 收据时的备选。候选 anchor scalar map `m_eff(4)` 有 snapshot CPU reader，但尚未独立审阅。2026-11-28 的精确无噪声反例证明：仅靠该标量和 `[0.1,3.0]` support，连正两态周期 PP 子模型都无法普遍保证 `C/R<=0.01`；在当前无 gap/overlap 限制的类上 minimax `C/R>=0.051724`。一个特定四时间向量虽能分开原反例对，但新的正多态构造又让不同 ground mass 的两组正谱在四时间特征上相撞，故“增加几个时间点”本身也不能认证全局可识别性。需另有可信的态数/gap/overlap 限制及确定性 target bridge，或直接提供可审计的 common-bias 界。通用 `core/evidence.py` schema v2 与 Pion task adapter 仍只核验 source bytes/元数据一致性，完整 statistical stage 最多到 `draft`，不认证 digest authority、reviewer 身份、统计独立性或物理有效性，也不计算物理 score。真实 score/anchor 链的 `gamma_ps`/TV、E-reference、可接受 map/common-bias `C` 收据仍缺。Pion 仍为 `NOT_READY/UNCERTIFIED`、`physical_score=null`；按用户要求，E/gap/validation/shared holdout/confirmation 保持封存，不启动 GPU/QUDA。
