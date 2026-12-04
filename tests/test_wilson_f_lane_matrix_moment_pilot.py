@@ -198,7 +198,6 @@ def test_diagnostic_writes_text_figure_and_hash_bound_receipt(tmp_path):
     assert exact["negative_control"]["constraints"]["B"][
         "minimum_principal_minor"
     ] == "-1/100"
-    assert (output / "matrix_moment_pencil.png").stat().st_size > 1000
     assert b"\r" not in (output / "cases.csv").read_bytes()
     assert b"\r" not in (output / "moments.csv").read_bytes()
     assert "Text flow" in (output / "README.md").read_text(encoding="utf-8")

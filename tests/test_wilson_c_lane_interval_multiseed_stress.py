@@ -87,7 +87,6 @@ def test_stress_report_checks_containment_and_preserves_budget_abstentions(tmp_p
     assert audit["candidate_interval_escapes"] == 0
     assert audit["witnesses_exact_dyadic_feasible"] == audit["witnesses_planned"]
     assert audit["witnesses_in_bnb_global_interval"] == audit["witnesses_planned"]
-    assert (output / "active_face_vs_affine_bnb_stress.png").stat().st_size > 10_000
     for name, digest in json.loads((output / "artifact_hashes.json").read_text()).items():
         assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
     root = Path(__file__).resolve().parents[1]

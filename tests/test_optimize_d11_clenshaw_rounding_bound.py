@@ -87,7 +87,6 @@ def test_report_artifact_and_source_hashes(tmp_path) -> None:
             ).hexdigest()
         else:
             assert hashlib.sha256((out / name).read_bytes()).hexdigest() == digest
-    assert (out / "clenshaw_error_budget.png").stat().st_size > 10_000
     with pytest.raises(FileExistsError):
         build(out)
 

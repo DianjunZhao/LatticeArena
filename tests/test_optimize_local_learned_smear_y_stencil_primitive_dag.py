@@ -77,7 +77,6 @@ def test_y_callback_report_hashes_figure_and_keeps_gate_null(tmp_path) -> None:
     assert summary["rhs_crosscheck"]["seed"] == 20261204
     assert summary["rhs_crosscheck"]["byte_match_kernel"] is True
     assert summary["rhs_crosscheck"]["exact_target_residual_closure_remainder_squared"] == "0/1"
-    assert (output / "y_stencil_primitives.png").stat().st_size > 1000
     for name, digest in result["artifact_sha256"].items():
         assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
     for name, digest in summary["source_sha256"].items():

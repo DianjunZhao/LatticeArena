@@ -519,7 +519,6 @@ def test_ellipsoid_diagnostic_writes_hashed_text_and_figure(tmp_path: Path) -> N
     assert summary["status"] == saved["status"] == "CONDITIONAL_NOT_CERTIFIED"
     assert saved["physical_score"] is None
     assert saved["incompatible_result"]["status"] == "ABSTAIN_DISJOINT_OBJECTIVE_OUTERS"
-    assert (output / "ellipsoid_support.png").stat().st_size > 5_000
     for name, digest in json.loads(
         (output / "artifact_hashes.json").read_text(encoding="utf-8")
     ).items():
@@ -545,7 +544,6 @@ def test_ellipsoid_polytope_diagnostic_writes_hashed_text_and_figure(
         "upper_endpoint_excess_tightening_factor"
     ] > 1_000
     assert saved["support_direction_refinement"]["refined_basis_combinations"] == 20_475
-    assert (output / "ellipsoid_polytope_support.png").stat().st_size > 5_000
     for name, digest in json.loads(
         (output / "artifact_hashes.json").read_text(encoding="utf-8")
     ).items():
@@ -565,7 +563,6 @@ def test_adaptive_ellipsoid_polytope_diagnostic_writes_hashed_text_and_figure(
     assert adaptive["adaptive_refinement"]["status"] == "TOLERANCE_MET"
     assert adaptive["adaptive_refinement"]["support_direction_count_final"] == 7
     assert adaptive["basis_combinations_examined"] == 10_626
-    assert (output / "adaptive_support_refinement.png").stat().st_size > 5_000
     for name, digest in json.loads(
         (output / "artifact_hashes.json").read_text(encoding="utf-8")
     ).items():

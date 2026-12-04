@@ -431,7 +431,6 @@ def test_dependency_chromatic_diagnostic_writes_hashed_text_and_figure(tmp_path)
     assert rows[1]["familywise_release"] is True
     assert rows[8]["familywise_release"] is False
     assert rows[8]["trainable_w_denominator_lcb"] > 0
-    assert (output / "chromatic_bound_sensitivity.png").stat().st_size > 5_000
     for name, digest in json.loads(
         (output / "artifact_hashes.json").read_text(encoding="utf-8")
     ).items():

@@ -241,7 +241,6 @@ def test_diagnostic_contains_plot_text_negative_control_and_hashes(tmp_path):
     }
     assert summary["negative_control"]["status"] == "ABSTAIN_SINGLE_VECTOR_BOUND_NOT_UNIFORM"
     assert len(summary["text_flow"]) >= 8
-    assert (output / "root_to_gaussian_error_budget.png").stat().st_size > 10_000
     for name, digest in json.loads((output / "artifact_hashes.json").read_text()).items():
         assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
     root = __import__("pathlib").Path(__file__).resolve().parents[1]

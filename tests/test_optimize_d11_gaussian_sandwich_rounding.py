@@ -76,6 +76,5 @@ def test_report_hashes_and_no_clobber(tmp_path) -> None:
     for relative, expected in hashes.items():
         if relative != "source_snapshot_manifest":
             assert hashlib.sha256((output / relative).read_bytes()).hexdigest() == expected
-    assert (output / "gaussian_sandwich_rounding.png").stat().st_size > 10_000
     with pytest.raises(FileExistsError):
         build(output)

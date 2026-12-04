@@ -563,15 +563,16 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
     return envelope, receipt, hashes, snapshot, measurement_bytes
 
 
-def _force_summary_input_v5():
+def _force_summary_input_v6():
     """Small shared source fixture for the selected paired-reference schema."""
     return {
-        "schema": "wilson-f-force-summary-input-v5-positive-reference-bridge",
+        "schema": "wilson-f-force-summary-input-v6-block-length-reference-bridge",
         "units": "dimensionless lattice force a_s*a_t*F",
         "stout_force_estimate": 1.03,
         "stout_force_interval_lower": 0.99,
         "stout_force_interval_upper": 1.07,
         "positive_force_scale_statistical_lower": 0.95,
+        "positive_force_scale_statistical_lower_by_block_length": {"2": 0.96, "5": 0.95, "10": 0.98},
         "positive_force_scale_estimand": REFERENCE_FORCE_STATISTICAL_ESTIMAND,
         "statistical_halfwidth": 0.04,
         "model_truncation_bound": 0.005,
@@ -723,7 +724,7 @@ def _force_fixture():
             "matched_nt32_thermal_receipts": denominator("matched Nt=32 thermal receipt", planned=1, valid=1),
         },
     )
-    raw_summary = _force_summary_input_v5()
+    raw_summary = _force_summary_input_v6()
     qhx = raw_summary["qhx_corner_bounds"]
     bridge = _force_bridge_for_summary(raw_summary)
     interval_halfwidth = max(
@@ -750,6 +751,7 @@ def _force_fixture():
         "stout_force_interval_lower": 0.99,
         "stout_force_interval_upper": 1.07,
         "positive_force_scale_statistical_lower": raw_summary["positive_force_scale_statistical_lower"],
+        "positive_force_scale_statistical_lower_by_block_length": raw_summary["positive_force_scale_statistical_lower_by_block_length"],
         "positive_force_scale_estimand": raw_summary["positive_force_scale_estimand"],
         "identity_model_truncation_bound": raw_summary["identity_model_truncation_bound"],
         "reference_force_bridge": bridge,
@@ -779,7 +781,7 @@ def _force_fixture():
 def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_ratio=0.0001):
     envelopes, receipt, _summary, routes = _force_fixture()
     protocol = selected_protocol()
-    raw_summary = _force_summary_input_v5()
+    raw_summary = _force_summary_input_v6()
     if summary_override is not None:
         raw_summary = summary_override
     summary_bytes = json.dumps(
@@ -1277,8 +1279,9 @@ def test_force_lane_verifies_all_route_source_bytes_atomically(tmp_path):
 
 
 def test_force_snapshot_reader_recomputes_qhx_force_bounds_from_captured_bytes(tmp_path):
-    raw_summary = _force_summary_input_v5()
+    raw_summary = _force_summary_input_v6()
     raw_summary["positive_force_scale_statistical_lower"] = 1.01
+    raw_summary["positive_force_scale_statistical_lower_by_block_length"] = {"2": 1.02, "5": 1.03, "10": 1.01}
     envelopes, receipt, routes, snapshots, summary_bytes = _force_summary_snapshot_bundle(
         tmp_path, summary_override=raw_summary,
     )
@@ -1378,7 +1381,7 @@ def test_force_snapshot_gate_rejects_route_snapshots_from_different_roots(tmp_pa
 
 
 def test_force_snapshot_gate_rejects_q_corners_below_same_snapshot_spectral_bound(tmp_path):
-    summary = _force_summary_input_v5()
+    summary = _force_summary_input_v6()
     summary["qhx_corner_bounds"]["q"] = [[0.0] * 4 for _ in range(2)]
     envelopes, receipt, routes, snapshots, _summary_bytes = _force_summary_snapshot_bundle(
         tmp_path, summary_override=summary, overlap_ratio=1e-18,
@@ -1405,7 +1408,7 @@ def test_force_snapshot_gate_rejects_q_corners_below_same_snapshot_spectral_boun
 
 
 def test_force_snapshot_reader_rejects_reversed_kernel_or_corner_order(tmp_path):
-    base_summary = _force_summary_input_v5()
+    base_summary = _force_summary_input_v6()
     base_summary["qhx_corner_bounds"]["q"] = [
         [0.001, 0.002, 0.003, 0.004] for _ in range(2)
     ]
@@ -1445,15 +1448,17 @@ def test_force_snapshot_reader_rejects_reversed_kernel_or_corner_order(tmp_path)
     ("field", "value", "reason_fragment"),
     [
         ("stout_force_interval_lower", 0.0, "stout_force_interval_lower"),
+        ("positive_force_scale_statistical_lower", 0.96, "minimum endpoint"),
+        ("positive_force_scale_statistical_lower_by_block_length", {"2": 0.95, "10": 0.96}, "L=2,5,10"),
         ("positive_force_scale_statistical_lower", 0.0,
          "positive_force_scale_statistical_lower"),
         ("statistical_halfwidth", 0.0, "maximum endpoint deviation"),
     ],
 )
-def test_force_summary_v5_rejects_nonpositive_or_inconsistent_stout_interval(
+def test_force_summary_v6_rejects_nonpositive_or_inconsistent_stout_interval(
     tmp_path, field, value, reason_fragment,
 ):
-    base = _force_summary_input_v5()
+    base = _force_summary_input_v6()
     if field == "statistical_halfwidth":
         # The absolute 1e-10 tolerance used to accept zero against a true
         # 1e-13 halfwidth here, despite that interval exceeding the 5% gate.
@@ -1462,6 +1467,7 @@ def test_force_summary_v5_rejects_nonpositive_or_inconsistent_stout_interval(
             "stout_force_interval_lower": 0.9e-12,
             "stout_force_interval_upper": 1.1e-12,
             "positive_force_scale_statistical_lower": 0.8e-12,
+            "positive_force_scale_statistical_lower_by_block_length": dict.fromkeys(("2", "5", "10"), 0.8e-12),
             "model_truncation_bound": 0.0,
             "identity_model_truncation_bound": 0.0,
             "qhx_corner_bounds": {
@@ -1505,7 +1511,7 @@ def test_force_snapshot_reader_rejects_mismatched_summary_routes_and_bad_qhx(tmp
 
     bad_root = tmp_path / "bad"
     bad_root.mkdir()
-    bad_summary = _force_summary_input_v5()
+    bad_summary = _force_summary_input_v6()
     bad_summary["qhx_corner_bounds"]["q"] = None
     envelopes, receipt, routes, snapshots, _summary_bytes = _force_summary_snapshot_bundle(
         bad_root, summary_override=bad_summary,

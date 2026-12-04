@@ -645,7 +645,7 @@ def apply_wilson_force_gate(
         item = counts.get(name)
         if item and item["failed"] + item["abstained"] > 0:
             reasons.append(
-                f"{name}: v5 requires zero invalid draws without a worst-completion quantile proof"
+                f"{name}: v6 requires zero invalid draws without a worst-completion quantile proof"
             )
     if isinstance(force_summary, dict):
         draw_count_contracts = (
@@ -673,7 +673,7 @@ def apply_wilson_force_gate(
                 reasons.append(f"F summary {label} total invalid count must equal its per-length counts")
             if any(per_length.values()):
                 reasons.append(
-                    f"F summary {label} has invalid draws but v5 has no worst-completion quantile proof"
+                    f"F summary {label} has invalid draws but v6 has no worst-completion quantile proof"
                 )
             for key, name in zip(("2", "5", "10"), denominator_names):
                 item = counts.get(name)
@@ -692,13 +692,17 @@ def apply_wilson_force_gate(
     else:
         if force_summary.get("units") != LATTICE_FORCE_UNITS:
             reasons.append(f"F summary units must be {LATTICE_FORCE_UNITS!r}")
-        if force_summary.get("summary_input_schema") != "wilson-f-force-summary-input-v5-positive-reference-bridge":
-            reasons.append("F summary must derive from v5-positive-reference-bridge source bytes")
+        if force_summary.get("summary_input_schema") != "wilson-f-force-summary-input-v6-block-length-reference-bridge":
+            reasons.append("F summary must derive from v6-block-length-reference-bridge source bytes")
         reference = None
         budget_replay = None
-        declared_statistical_lower = force_summary.get(
-            "positive_force_scale_statistical_lower"
-        )
+        from .force_summary_reader import paired_lower_by_length
+
+        declared_statistical_lower = None
+        try:
+            declared_statistical_lower = min(paired_lower_by_length(force_summary).values())
+        except ValueError as exc:
+            reasons.append(str(exc))
         if force_summary.get("positive_force_scale_estimand") != REFERENCE_FORCE_STATISTICAL_ESTIMAND:
             reasons.append(
                 "F summary reference scale must use the paired identity/stout-min statistical estimand"
@@ -754,7 +758,7 @@ def apply_wilson_force_gate(
             "contamination_route", "separate_q_h_x_upper",
         )
         if contamination_route != "separate_q_h_x_upper":
-            reasons.append("F summary must use the separate q/h/x v5 accounting route")
+            reasons.append("F summary must use the separate q/h/x v6 accounting route")
         if not _finite(reference) or float(reference) <= 0:
             reasons.append("F lane requires a positive replayed identity/stout ground-force lower bound")
         if (not _finite(estimate) or not _finite(interval_lower)

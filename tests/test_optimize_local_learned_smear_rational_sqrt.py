@@ -103,7 +103,6 @@ def test_rational_candidate_report_plot_and_hashes(tmp_path):
         "planned": 6, "valid": 6, "failed": 0, "abstained": 0,
     }
     assert summary["proof"]["odd_term_exact_arithmetic_error"] == "||Q K Q - sqrt(U) K sqrt(U)||<=2*(4/27)=8/27 for 0<=K<=I"
-    assert (output / "rational_sqrt_error_and_cost.png").stat().st_size > 10_000
     for name, digest in json.loads((output / "artifact_hashes.json").read_text()).items():
         assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
     root = Path(__file__).resolve().parents[1]

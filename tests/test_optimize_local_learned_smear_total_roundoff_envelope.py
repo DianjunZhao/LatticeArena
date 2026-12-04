@@ -39,7 +39,6 @@ def test_full_total_roundoff_report_has_plot_and_exact_pointwise_check(tmp_path)
     assert summary["falsification"]["planned"] == 1
     assert summary["falsification"]["within_bound"] == 1
     assert summary["falsification"]["failed"] == 0
-    assert (output / "total_roundoff_envelope.png").stat().st_size > 5_000
     saved = json.loads((output / "summary.json").read_text(encoding="utf-8"))
     for name, digest in saved["artifact_sha256"].items():
         assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest

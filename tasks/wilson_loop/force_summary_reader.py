@@ -31,12 +31,13 @@ from .spectral_q_bound_reader import (
 )
 
 
-SCHEMA = "wilson-f-force-summary-input-v5-positive-reference-bridge"
+SCHEMA = "wilson-f-force-summary-input-v6-block-length-reference-bridge"
 LEGACY_SCHEMA = "wilson-f-force-summary-input-v3"
 JOINT_HX_SCHEMA = "wilson-f-force-summary-input-v4-joint-hx"
 _COMMON_REQUIRED = frozenset({
     "schema", "units", "stout_force_estimate", "stout_force_interval_lower",
     "stout_force_interval_upper", "positive_force_scale_statistical_lower",
+    "positive_force_scale_statistical_lower_by_block_length",
     "positive_force_scale_estimand", "identity_model_truncation_bound",
     "statistical_halfwidth", "model_truncation_bound",
     "invalid_force_interval_draws", "invalid_force_scale_draws",
@@ -44,7 +45,7 @@ _COMMON_REQUIRED = frozenset({
     "invalid_force_scale_draws_by_block_length",
     "force_kernel_order", "force_corner_order",
 })
-_REQUIRED_V5 = _COMMON_REQUIRED | {"qhx_corner_bounds"}
+_REQUIRED_V6 = _COMMON_REQUIRED | {"qhx_corner_bounds"}
 
 
 def _two_kernel_corner_bounds(values: object, name: str) -> list[list[float]]:
@@ -89,6 +90,25 @@ def _finite_number(value: object, name: str, *, allow_zero: bool = False) -> flo
     return result
 
 
+def paired_lower_by_length(summary: Mapping[str, Any]) -> dict[str, float]:
+    """Validate the three producer-reported binary64 endpoints and their minimum."""
+    field = "positive_force_scale_statistical_lower_by_block_length"
+    rows = summary.get(field)
+    if not isinstance(rows, dict) or set(rows) != {"2", "5", "10"}:
+        raise ValueError(f"{field} must contain exactly L=2,5,10")
+    endpoints = {
+        length: _finite_number(value, f"{field}[{length}]")
+        for length, value in rows.items()
+    }
+    declared = _finite_number(
+        summary.get("positive_force_scale_statistical_lower"),
+        "positive_force_scale_statistical_lower",
+    )
+    if declared != min(endpoints.values()):
+        raise ValueError("positive_force_scale_statistical_lower must equal the minimum endpoint across block lengths")
+    return endpoints
+
+
 def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, Any], dict[str, Any]]:
     try:
         raw = json.loads(
@@ -104,13 +124,13 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
     if schema in (LEGACY_SCHEMA, JOINT_HX_SCHEMA):
         raise ValueError(
             "legacy force-summary schema carries a caller positive-force scalar or lacks identity h/x; "
-            "use the v5 paired identity/stout bridge schema"
+            "use the v6 paired identity/stout bridge schema"
         )
     if schema != SCHEMA:
         raise ValueError(
             f"force summary schema must be {SCHEMA!r}"
         )
-    required = _REQUIRED_V5
+    required = _REQUIRED_V6
     if set(raw) != required:
         actual = sorted(raw) if isinstance(raw, dict) else "non-object root"
         raise ValueError(f"force summary schema keys differ: {actual}")
@@ -142,10 +162,8 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
     interval_upper = _finite_number(
         raw["stout_force_interval_upper"], "stout_force_interval_upper"
     )
-    reference_statistical_lower = _finite_number(
-        raw["positive_force_scale_statistical_lower"],
-        "positive_force_scale_statistical_lower",
-    )
+    paired_lowers = paired_lower_by_length(raw)
+    reference_statistical_lower = min(paired_lowers.values())
     if raw.get("positive_force_scale_estimand") != REFERENCE_FORCE_STATISTICAL_ESTIMAND:
         raise ValueError(
             "positive_force_scale_estimand must be the paired identity/stout minimum estimator"
@@ -201,7 +219,7 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
             raise ValueError(f"{total_field} must equal the sum of per-length invalid counts")
         if any(per_length.values()):
             raise ValueError(
-                f"{field} must be zero because v5 supplies no worst-completion quantile proof"
+                f"{field} must be zero because v6 supplies no worst-completion quantile proof"
             )
         invalid_by_length[field] = dict(per_length)
 
@@ -264,6 +282,7 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
         "stout_force_estimate": estimate,
         "stout_force_interval_lower": interval_lower,
         "stout_force_interval_upper": interval_upper,
+        "positive_force_scale_statistical_lower_by_block_length": paired_lowers,
         "positive_force_scale_statistical_lower": reference_statistical_lower,
         "positive_force_scale_estimand": REFERENCE_FORCE_STATISTICAL_ESTIMAND,
         "identity_model_truncation_bound": identity_model,
@@ -310,6 +329,8 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
         },
         "stout_force_estimate": estimate,
         "stout_force_interval": [interval_lower, interval_upper],
+        "positive_force_scale_statistical_lower_by_block_length": paired_lowers,
+        "positive_force_scale_statistical_lower": reference_statistical_lower,
         "reference_force_bridge": reference_bridge,
         "positive_force_scale_lower": force_scale_lower,
         "statistical_halfwidth": statistical,
@@ -333,8 +354,8 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
             "total_gate_pass": propagated["total_gate_pass"],
         },
         "text_flow": [
-            "six route snapshots -> parse identical v5 force-summary bytes",
-            "check paired statistical lower bound for min(identity, stout), all four q/h/x corners for both kernels, and each model bound",
+            "six route snapshots -> parse identical v6 force-summary bytes",
+            "take the minimum supplied paired lower endpoint across L=2,5,10; check both kernels' four q/h/x corners and model bounds",
             "bind force-interval and positive-scale invalid counts separately to 10,000 planned draws at L=2,5,10",
             "derive symmetric signed contamination intervals with exact dyadic sums using log1p(x) <= x",
             "subtract each bias upper endpoint outward and take the smaller identity/stout ground-force lower bound",
@@ -345,7 +366,7 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
         "limitations": [
             "does not derive force intervals or positive force-scale bounds from raw loops",
             "does not validate the GEVP, matched-Nt32 thermal, mixed-sector, or model receipts",
-            "v5 requires q/h/x rows in stout-then-identity order and columns R2_T5, R2_T6, R3_T5, R3_T6",
+            "v6 requires q/h/x rows in stout-then-identity order and columns R2_T5, R2_T6, R3_T5, R3_T6",
             "does not establish joint-bootstrap coverage of the identity/stout minimum or validate the positive-spectrum premises",
             "does not authenticate input authority, reviewer identity, or independence",
             "does not certify the ground-state force or set a physical score",

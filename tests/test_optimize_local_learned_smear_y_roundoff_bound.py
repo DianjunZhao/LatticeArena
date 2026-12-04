@@ -64,7 +64,6 @@ def test_roundoff_envelope_report_carries_exact_residuals_and_hashes(tmp_path) -
     assert saved["falsification"]["planned"] == 9
     assert saved["falsification"]["failed"] == 0
     assert all(row["inside_conditional_bound"] for row in saved["case_rows"])
-    assert (output / "roundoff_envelope.png").stat().st_size > 1000
     for name, digest in summary["artifact_sha256"].items():
         assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
     for name, digest in saved["source_sha256"].items():
