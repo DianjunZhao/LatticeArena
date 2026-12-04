@@ -2167,3 +2167,9 @@ Astra 只读复核确认剩余边界已有可执行的理论合同：immutable r
 窄回归在 `tests/test_pion_evidence_adapter.py` 中验证：联合捕获仍可到达 draft-only；不同根快照被拒绝。验证结果：`python -m py_compile ...` 成功，Pion evidence adapter 文件 `16 passed`。文字图：`one package root -> one namespaced score+anchor capture -> per-file digest checks -> same captured common-bias bytes -> same-root gate -> draft-only`；不同 root、缺字节或 digest 不符都在进 gate 前弃权。
 
 **尚未完成的适配器工作：**上述修改是运行时 source-root 一致性合同，不是 candidate-blind E/reference + anchor 的 package manifest/schema 实现，也不从 PP/A4P bytes 派生生产 `A*`。当前 gate 仍消费 scalar anchor + `C/R` fallback；首选 direct physical `A*` 的 source-bound coverage receipt、target bridge、真实 chain/initial-TV 与完整失败分母尚未接入生产 reader。TODO 指定的 E/reference package 与原始数组在本轮登记路径未找到，所以这几项仍需未来一次 source intake/replay 和图文收据，继续维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-05 待执行的 E/anchor 解码和目标集合投影
+
+- [ ] Producer 在候选解盲前固定 RunSpec 和 E-root，并从受信发布记录提供预期 digest。Reviewer 从捕获字节重算 member table 的每个 slice digest。序列化须指定 dtype、shape、轴序、端序、复数实虚排列及取 slice 后的遍历序，保存 source 文件 digest 和解码后 slice digest。按计划的 role/state/observable 键左连并核对 multiplicity。拒绝步允许相邻 time-step 的场内容相同，保留两条 transition 记录。相同 payload digest 不能充当独立样本 ID。
+- [ ] 把完整路径事件、实际/平稳初始律、所用 kernel 和有序 blocks 作为同一 coverage claim 审阅。若 anchor、拟合权重或窗口选择由路径估计，事件包含这些变量及其再计算步骤。只给某个固定权重或成功子样本的路径 TV 界时，须另证该界仍覆盖实际选择。事件概率账列 theorem size 与 path-TV 加项，有限计划均值账列每项支持宽度乘边际 TV 再取平均。对同一联合事件仅计一次已证路径界。
+- [ ] 将 E 数据反演成有覆盖的可行集 S。对每个仍可行的谱/尾项分支保留已审阅约束、单位和外向端点。直接路线取各分支物理质量投影的**并集**作 A* 的外包，整集合须落在冻结域。fallback 则对同一成员 θ 联合计算 d(θ)=s(θ)−m*(θ)，用全覆盖分割计算 l ≤ inf d、u ≥ sup d，取 C_U=max(|l|,|u|)，以精确 0.029 验收。可行点的最大观测差只是 supremum 的下界。缺全域余项/覆盖或有未排除弱重叠分支时保留该分支并弃权于无法通过的门。记录覆盖方法、所有未剪枝分支、外包及停止精度，供独立重放。此清单未产生物理覆盖或改变现有 score 阈值。
