@@ -7,6 +7,8 @@
 3. 对总体风险，另附 block 生成方案、初始分布和 burn-in、跨 block/跨臂的耦合、浓缩或校准方法与适用证据。三臂共用同一 block 的配对随机性应保留。相邻链段的 block ID 不构成独立性证据。优先按现行协议报告 SLSQP 和 degree-4 强基线各自的风险比 hull 与阈值 10/9。
 4. **D11 任意 RHS 是有输入域的单独声明。** 在实际执行端记录二进制与 dispatch（CPU/GPU、具体 BLAS/kernel、编译选项和指令路径）、布局/dtype、round-to-nearest、FTZ/DAZ、复数点积 reduction/FMA、除法、系数 bits 和中间量范围。将路径逐项对应已审的局部误差常数，覆盖合同内所有 RHS；不同 dispatch 各自出具证明或限定适用域。已有 learned-smear 的 36 次 Y 账本对应其特定 DAG，degree-4 强基线须绑定自己的 DAG。报告标注目标为已存系数还是包括生成系数的误差。运行方式未落实时交付有限 panel 外包盒，任意输入栏记 `ABSTAIN_RUNTIME_CONTRACT`。
 
+**已知局部算术反例：**当前 `local_learned_smear_total_roundoff_envelope.py` 对复数数组除以 12 采用条件性的每实分量 `2u` allowance。binary64 输入 `0x1.c230e4c91c231p-4` 经 NumPy `complex128 / 12.` 得 `0x1.2c20988612c20p-7`，而对精确有理数 `x/12` 最近舍入为 `0x1.2c20988612c21p-7`；本地复算误差为 `1.137295... u |x/12|`。这否定该路径上的单次 `u` 除法假设，但不证明完整 Y 界失效；目前 `2u` 仍只是该观察支持的条件模型，不是 NumPy dispatch / BLAS / GPU 的运行保证。producer 要么为目标路径证明相同或更强的逐实分量界，要么把误差常数/适用域扩大并重新传播，不能引用一次负控代替 runtime receipt。
+
 最终文本表按臂并列 `N_planned / solver_failed / missing_receipt / paired`、score 盒宽和成本，并逐项注明估计的是固定 E-reference 条件风险还是已覆盖的物理参考风险。
 
 文字流：`冻结 RunSpec -> 完整三臂计划键 -> 绑定同源 C/A 与共同 E-reference f0 盒 -> q/score 外向传播 -> 保留 solver failure=1、缺 receipt=ABSTAIN -> 配对两项 LCB + 依赖/覆盖审查`。
