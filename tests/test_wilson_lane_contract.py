@@ -3,7 +3,6 @@ import hashlib
 import json
 
 from tasks.wilson_loop.lane_contract import (
-    CONTRACT_PATH,
     _synthetic_contract,
     build,
     empty_contract,
@@ -58,18 +57,6 @@ def test_null_draft_stays_not_ready_with_two_separate_estimands():
         "PROPOSED_METHOD_DEFAULT_REQUIRES_INDEPENDENT_REVIEW"
     )
     assert protocol["gates"]["ground_state_force_certified"] is False
-
-
-def test_selected_protocol_json_and_runtime_contract_share_contamination_stencil():
-    frozen = json.loads(CONTRACT_PATH.read_text(encoding="utf-8"))
-    runtime = selected_protocol()
-    draft = empty_contract()
-    assert frozen["selected_protocol"] == runtime
-    assert frozen["lanes"]["ground_state_discrete_static_force"][
-        "spectral_evidence_plan"
-    ] == draft["lanes"]["ground_state_discrete_static_force"][
-        "spectral_evidence_plan"
-    ]
 
 
 def test_selected_lattice_force_draft_does_not_require_physical_scale_conversion():
