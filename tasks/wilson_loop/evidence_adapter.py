@@ -793,12 +793,47 @@ def apply_wilson_force_gate(
             )
             result["source_verification"] = _missing_source_byte_receipt(source_routes)
             return result
-        return apply_evidence_bundle_gate_with_source_bytes(
+        if (isinstance(source_snapshots_by_envelope, dict)
+                and set(source_snapshots_by_envelope) == set(_F_ROUTES)
+                and all(isinstance(source_snapshots_by_envelope.get(route), SourceByteSnapshot)
+                        for route in _F_ROUTES)):
+            roots = {
+                str(Path(source_snapshots_by_envelope[route].root).resolve(strict=False))
+                for route in _F_ROUTES
+            }
+            root_binding = {
+                "status": "same_root" if len(roots) == 1 else "different_roots",
+                "root_count": len(roots),
+                "roots_disclosed": False,
+            }
+            if len(roots) != 1:
+                result = _abstain(
+                    run_state,
+                    ["all F route snapshots must resolve to the same immutable package root"],
+                    "ABSTAIN_WILSON_F_SOURCE_ROOT",
+                )
+                result["source_verification"] = {
+                    "schema": SOURCE_VERIFICATION_SCHEMA,
+                    "status": "invalid",
+                    "read_mode": "immutable_snapshot",
+                    "root_binding": root_binding,
+                    "denominator": {
+                        "unit": "package_root", "planned": 1, "valid": 0,
+                        "failed": 1, "abstained": 0, "not_run": 0,
+                    },
+                }
+                return result
+        else:
+            root_binding = None
+        result = apply_evidence_bundle_gate_with_source_bytes(
             run_state, "statistical", envelopes, receipt,
             source_snapshots_by_envelope=source_snapshots_by_envelope,
             expected_by_envelope=expected_by_route,
             required_source_hashes_by_envelope=source_routes,
         )
+        if root_binding is not None and isinstance(result.get("source_verification"), dict):
+            result["source_verification"]["root_binding"] = root_binding
+        return result
     if source_root is None or source_paths_by_envelope is None:
         result = _abstain(
             run_state,

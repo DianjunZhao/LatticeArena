@@ -2961,3 +2961,11 @@ Astra 只读复核确认 C/F 理论路径已冻结：C calibration 必须与 D0�
 另修复 direct C gate 的半宽舍入旁路：半宽现由端点精确有理差计算并向外舍入，再与 `.02` 门比较。反例 `hull=[0.09,0.1300000001]`、summary 半宽 `.02` 不再因 `1e-10` 一致性容差而误过门。
 
 文字流程：`immutable C snapshot -> bind 3 target files + canonical lineage receipt -> disjoint declared IDs/ancestry/RNG + same target -> structural result only -> reviewed coverage/interval gate`；F 仍为 `matched Nt=16/32 3x3 -> joint q/h/x -> weak-state feasible set -> estimator bridge -> identity F_ref lower bound -> 28-cell alpha/error budget -> independent replay review`。本次聚焦 CPU 检查 `3 passed, 22 deselected`；输入均为 synthetic fixture，只验证 reader/拒绝规则，不给真实独立性、覆盖、C 测量或 F 谱证据。下一步只需已授权生产包和真正独立审阅收据；当前 source package 仍缺，C/F 维持 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。
+
+### 2026-12-04 Wilson F matched-root runtime check
+
+F evidence adapter 现在要求六个 route-level `SourceByteSnapshot` 都解析到同一个 package root。不同 root 立即返回 `ABSTAIN_WILSON_F_SOURCE_ROOT`，并给出单项 `package_root` 分母；同根时在 source-byte verification 上记录 root-binding 状态，再继续原有 route-by-route digest 与共同 summary/GEVP receipt 核对。显式 `source_root/source_paths` 模式原本就在一个 root 下读取。文字诊断：`six F routes -> one declared package root -> route/source byte hashes -> shared force summary and 3x3 GEVP links -> source-root gate -> draft-only`；root 不同即在矩阵/summary进入 F gate 前弃权。
+
+回归并入现有 `test_wilson_evidence_adapter.py`，构造一个 route 从另一 root 捕获、其余五个仍来自原 root 的负控，确认根绑定失败且 `physical_score=null`。精确端点 halfwidth gate 还要求正常 synthetic fixture 的报告宽度向外覆盖端点差，故将测试默认值改为 `nextafter(0.01,+inf)`；这是 fixture 校正，不是门限放宽。本轮 D11 与 Wilson 两个 task-scoped 测试文件共 **29 passed**；没有运行 Wilson 全 suite。root 相同和 SHA 匹配仍不认证 source owner、package 不可变性、matched `N_t=16/32` 覆盖或 reviewer 独立性。
+
+当前缺少真实 C independent calibration package、F matched `N_t=16/32` 的完整 `3×3` raw matrices、共同 joint-coverage 的 `q/h/x`、finite-`T` 到基态力 estimator bridge、identity `F_ref>0` 与独立 reviewer replay。root guard 只修复跨目录 snapshots 可能混合的问题；以上生产证据均未因此补出，C/F 仍为 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。

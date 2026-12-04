@@ -2534,3 +2534,11 @@ CPU 参考对冻结 DAG、link 与系数的约定精确有理表示全程执行�
 Astra 只读复核确认理论输入已足以交给 producer：D04 继续使用 candidate-blind E-reference；D06 必须由同一 immutable root 给出三臂同源 `C/A/f0` 盒、配对 planned block IDs、经认证的失败事件与完整分母，保留同预算 SLSQP 和 degree-4 Chebyshev 两个比较及 `r_star=10/9`。共享 nuisance `f0` 要对所有臂/block 用同一可行 member 联合传播。bounded block-risk 的 `alpha_ledger` 与 per-block finite-plan TV 接口已落在 reader 中，但输入 digest 不是 coverage/依赖证明。D11 all-RHS 声明须绑定 exact admissible domain、实际 dispatch/DAG、混合舍入与动态范围；CPU 有理参考只证明其合同，不代替实际运行路径。
 
 本次不再增加 synthetic optimizer/RHS 扫描或测试。剩余 producer 包为 E/reference 与同源 solver operands、paired IDs/失败事件、依赖/coverage receipts、残差到 `C/A/f0` 外包的数值 provenance，以及实际执行端的 D11 arithmetic receipt；图文报告保留完整 planned/valid/failed/abstained 分母。以上条款是理论收敛，不是 production receipt，维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-04 D11 runtime arithmetic receipt reader
+
+新增 [`d11_runtime_arithmetic_contract.py`](d11_runtime_arithmetic_contract.py)：source-snapshot reader 先验证 receipt bytes，再要求逐项绑定 `learned_smear` 或 `degree4_chebyshev`、冻结 RHS shape/dtype、全 admissible domain 覆盖、CPU/GPU binary/kernel/compiler/runtime/architecture、rounding/FMA/reduction/division/FTZ/DAZ 与 underflow 处理。它用 `Fraction` 重算 ordered DAG 每节点 `E_j=b_j+sum_i ||L_ji||E_i`，检查所有节点都能到达输出、component 动态范围不超过 binary64 最大有限值，并对 norm-shell 方向编码误差额外计算 `||O_can||_2 delta`。finite RHS panel、未绑定的 dispatch/DAG、非保守总界、缺失局部误差/范围 receipt 均 `ABSTAIN_RUNTIME_CONTRACT`。
+
+回归并入现有 `test_optimize_d11_operator_contract_audit.py`，不新增测试文件。检查覆盖一个 source-byte-bound 的两节点有理 DAG，以及有限 panel 的拒绝；测试文件 `3 passed`。结果状态是 `RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF`，明确仍不认证 binary、reviewer、local error proof 或 DAG 完整性；它是 producer receipt 的 source-snapshot consumer，还未接入生产 D11 candidate gate。文字流：`receipt bytes -> all-RHS domain and dispatch checks -> exact node-error/range propagation -> shell delta contribution -> conservative output enclosure or ABSTAIN`。
+
+实际编译 receipt、每条 CPU/GPU dispatch 的真实 DAG、SU(3)/算子 source、逐节点局部舍入与范围证明及独立审阅仍未提供；有限 RHS 扫描不能代替统一界。此代码只补齐可审计 receipt 的读取和有理数重算，不关闭 D11 生产门，也不改变 D04/D06/D11 的 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。

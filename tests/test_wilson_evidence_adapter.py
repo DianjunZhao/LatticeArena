@@ -4,6 +4,7 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from dataclasses import replace
 from io import BytesIO
 from pathlib import Path
 
@@ -151,7 +152,7 @@ def _ready_state(*stages):
     return state
 
 
-def _creutz_fixture(*, split="C-calibration-open", halfwidth=0.01):
+def _creutz_fixture(*, split="C-calibration-open", halfwidth=math.nextafter(0.01, math.inf)):
     hashes = {
         "manifest": H[0], "loop_map": creutz_map_sha256(),
         "loop_measurements": H[1], "dependence_receipt": H[2],
@@ -1117,6 +1118,30 @@ def test_force_snapshot_reader_recomputes_qhx_force_bounds_from_captured_bytes(t
         "unit": "source_file", "planned": 53, "valid": 53,
         "failed": 0, "abstained": 0, "not_run": 0,
     }
+
+
+def test_force_snapshot_gate_rejects_route_snapshots_from_different_roots(tmp_path):
+    envelopes, receipt, routes, snapshots, _summary_bytes = _force_summary_snapshot_bundle(tmp_path)
+    snapshots["q_excited"] = replace(
+        snapshots["q_excited"], root=str(tmp_path / "second-package-root"),
+    )
+
+    result = apply_wilson_force_snapshot_gate(
+        _ready_state("operator", "reference", "numerical"),
+        envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+    )
+
+    assert result["status"] == "ABSTAIN_WILSON_F_SOURCE_ROOT"
+    assert result["source_verification"]["root_binding"] == {
+        "status": "different_roots", "root_count": 2, "roots_disclosed": False,
+    }
+    assert result["source_verification"]["denominator"] == {
+        "unit": "package_root", "planned": 1, "valid": 0,
+        "failed": 1, "abstained": 0, "not_run": 0,
+    }
+    assert result["physical_score"] is None
 
 
 def test_force_snapshot_reader_v4_propagates_joint_hx_and_counts_it_once(tmp_path):
