@@ -4,6 +4,8 @@
 
 **C/F 均为 `NOT_READY/UNCERTIFIED`，F 为 `GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。** 当前缺独立 C 校准源、完整匹配的生产矩阵、已校准的谱与估计量误差外包、正参考力收据及独立审阅。封存样本保持关闭。两条 lane 各用 .025 的错误概率预算，分别判定，分别记录弃权原因。[冻结合同](lane_contract_v2.json)
 
+**C reader 的实现边界：**当前 `apply_wilson_creutz_gate` 只检查 split 名称包含 `calibration`、来源 hash 和 envelope 中的 dependence/review 声明；它尚未从 source snapshot 读取并核验校准 run 相对 D0–99、候选选择及确认样本的完整 ancestry、configuration-ID 与 RNG-stream 交集。因此，split 名称不同或 hash 完整不能通过独立校准门。接入生产包前，须让同快照 reader 消费下述 lineage receipt、核对其与 manifest/loop IDs/review bytes 的绑定，并输出“结构已核验、独立性仍由 reviewer 负责”的状态；不得把 caller boolean 或 role claim 当成证明。
+
 ### C · 有限 T 的 Creutz 比
 
 1. **独立校准来源。** 交付有授权的 manifest、四角 loop bytes、固定 kernel/map、canonical arithmetic 和签发信息。逐个完整采样 run 列 action、$16^3\times16$、Wilson $\beta=6$、周期边界、初态、RNG stream、链祖先、有序 trajectory/cluster IDs、失败分母、权重及目标总体。核对独立于 D0–99、候选选择和确认数据，同时匹配其四角总体均值；把交集与 lineage 审核写成文本。即使配置 ID 无交集，共用随机祖先或复用随机数流仍须按实际联合律审查。计划内校准 run 的缺失四角按事前支撑作最坏补全；没有支撑证明或其他可审计的缺失覆盖依据，C 弃权。独立 reviewer 对签发的 calibration root 复核 lineage、目标对齐及缺失处理，并在同一份诊断表签署。
