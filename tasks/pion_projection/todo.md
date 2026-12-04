@@ -1,6 +1,6 @@
 # Pion projection: bounded block-risk calibration handoff
 
-## 当前开工单（2026-12-04）｜一次 source intake，三个比较共用一份判定表
+## 当前状态与验收合同（2026-12-04，唯一有效）
 
 物理状态为 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。现有 CPU 结果已给出下面的条件判据。当前 checkout 的 preflight 只找到开发归档与合成摘要。未取得授权的原始数据包或所需证明时，在首个缺口记下来源、缺少的字段及 `ABSTAIN` 原因即可结束本次 intake；不必继续扩展同族合成面板。下方按日期保留的计划值与测试数是历史记录。
 
@@ -18,13 +18,27 @@
 
 **3. 从 source-bound 覆盖集到物理目标。** 固定 $m_*=a_t m_{\pi,0}$、$D=[0.1,3.0]$、$R=2.9$。E 侧给 PP/A4P **联合**置信域 $B_E$，记录所用支持或尾界、链依赖、初始律及覆盖概率；用候选盲周期谱模型和已覆盖的遗漏态余项反演，保留所有与 $B_E$ 相容的基态质量构成 $A^*$。只有实际目标落在模型/余项类且全部随机失覆盖预算合计 $\alpha_A\le.01$ 时，才有 $P(m_*\in A^*)\ge.99$。集合为空、超出 $D$、模型余项无界或外包计算未闭合，均直接弃权。完整多分支可逐支取最坏界，或用包含所有分支且仍在 $D$ 内的区间 hull 配现有区间 reader。直接覆盖物理目标时，同一 bridge 已计入 $A^*$。
 
-若只能交付 scalar surrogate $s$，在同一联合覆盖事件上提交 $C_U\ge\sup_{(s,m)\in J}|s-m|$；只有同时盒 $s\in[l,u]$, $m_*\in[L,U]$ 时可取 $C_U=\max(|u-L|,|U-l|)$。四矩途径还须提供实际 observable 的事前支持/尾界、四矩联合盒及谱余项。合同门为 **$C_U\le0.029$（质量单位）**。因冻结的两臂预测差至多 $R$，截断平方损失差对质量的 Lipschitz 常数至多 $2/R$。若以 scalar 点估计为中心、随机覆盖半径为 $r$，LCB 扣 $2(r+C_U)/R$；若随机半径或 bridge 已通过对集合取最坏界计入，分别只扣未计入部分。无独立于拟合点差的物理偏差依据，或质量门未过，scalar 路线弃权。
+若只能交付 scalar surrogate $s$，在同一联合覆盖事件上提交 $C_U\ge\sup_{(s,m)\in J}|s-m|$；只有同时盒 $s\in[l,u]$, $m_*\in[L,U]$ 时可取 $C_U=\max(|u-L|,|U-l|)$。四矩途径还须提供实际 observable 的事前支持/尾界、四矩联合盒及谱余项。合同门为 **$C_U\le0.029$（质量单位），即 $C_U/R\le0.01$**。因冻结的两臂预测差至多 $R$，截断平方损失差对质量的 Lipschitz 常数至多 $2/R$。若以 scalar 点估计为中心、随机覆盖半径为 $r$，LCB 扣 $2(r+C_U)/R$；若随机半径或 bridge 已通过对集合取最坏界计入，分别只扣未计入部分。无独立于拟合点差的物理偏差依据，或质量门未过，scalar 路线弃权。
 
 **交付判据。** 在每个固定真目标、每个成立的分量零假设下，score 检验在包含共享 reference/anchor 随机性的完整联合律上误拒概率须 $\le.04$；若用条件检验，其 size 界须在实际条件律下几乎处处成立。对所有 $m\in A^*$ 均通过三项检验才放行。因此只要有一个真零假设，联合误放行概率至多 $.01+.04=.05$，无需假设 $A^*$ 与 score 独立。这个证明只适用于“三项全部通过”的决定。每臂报告 $L_j=\inf_{m\in A^*}\mathrm{LCB}_j(m)$；[现有 reducer](bounded_block_risk_iut_adaptive_support.py) 在其凹性假设下只需两个区间端点。每臂同时列 planned/valid/failed/abstained、失败规则、coverage 来源和各项 α 开销。事前定义的失败块按合同记 $-1$；身份缺失或未计算的块不能据此补值。仅当三项 $L_j>0.05$ 且全部收据通过审阅，才满足此联合判据；该 reducer 自身只返回 conditional decision。
 
 `核对 E 与 score 角色清单 → 选择实际抽样律的覆盖证明 → 反演完整 A* 或验证 C_U → 三项全计划最坏 LCB → 条件通过或报告首个弃权原因`
 
-### 当前控制状态（2026-11-28）
+**待交付的最小诊断。** 输出一份文本表即可，每条收据绑定被审阅的 source root、生成版本及签发者。缺件行保留 reason 和受影响的比较。
+
+| 收据 | 必须能从表中重建的量 | 当前可复用入口 |
+|---|---|---|
+| E 与 score | reference/anchor 两角色逐成员 ID 与原数组摘要、二者重叠、score 计划与实际 IDs 差集、失败事件及失败分母 | [绑定检查](iut_adaptive_support_receipt.py) |
+| 依赖与初始律 | anchor 和各 score 的目标、每步转移数、定理假设依据、路径 TV 与逐块边际 TV、事件 α 及有限计划均值扣减分别列账 | [逐块 TV 收据读取](per_block_tv_source_reader.py) |
+| 目标桥接 | 联合域、已覆盖的遗漏态、各质量分支、域外/空集检查；scalar 分支另列最坏质量对、外向上界及 $C_U/R$，指明共偏差为何对所有比较同时成立 | [谱区间方法](anchor_spectral_interval.py) |
+| 联合放行 | 画完整目标域上三项 LCB 与 0.05 门或列出严格最小值及其证书；列明每项支持、尾概率、失败和弃权分母 | [条件 IUT reducer](bounded_block_risk_iut_adaptive_support.py) |
+
+## 历史记录（仅供审计）
+
+<details>
+<summary>展开历次开发结果与已被顶部合同取代的开工指引</summary>
+
+### 2026-11-28 方法默认值快照（由 2026-12-04 开工单覆盖）
 
 `F=3`、bounded block-risk、score/anchor 错误预算和 Markov 覆盖路线已有明确方案及图文敏感度诊断；研究默认值已自选为 `a_t m_pi`、`R=2.9`、clip `[-1,1]`、`delta_star=0.4205`、效应门 `0.05`、score-chain `gamma_ps>=0.20`/burn-in `8`/`N=4000`/TV `<=0.001`、**anchor-chain Markov Bernstein `n_A=4000`、`gamma_A>=0.20`、burn-in `8`、TV `<=0.001`、`alpha_A=0.01`**，以及拟议 `C/R<=0.01`。选择 Markov anchor 为主路，是因为本任务的 HMC 配置不应在没有来源证明时假定为 IID；`n_A=1000` bounded-IID Hoeffding 只保留为确有 1000 个 IID stationary units 收据时的备选。候选 anchor scalar map `m_eff(4)` 有 snapshot CPU reader，但尚未独立审阅。2026-11-28 的精确无噪声反例证明：仅靠该标量和 `[0.1,3.0]` support，连正两态周期 PP 子模型都无法普遍保证 `C/R<=0.01`；在当前无 gap/overlap 限制的类上 minimax `C/R>=0.051724`。一个特定四时间向量虽能分开原反例对，但新的正多态构造又让不同 ground mass 的两组正谱在四时间特征上相撞，故“增加几个时间点”本身也不能认证全局可识别性。需另有可信的态数/gap/overlap 限制及确定性 target bridge，或直接提供可审计的 common-bias 界。通用 `core/evidence.py` schema v2 与 Pion task adapter 仍只核验 source bytes/元数据一致性，完整 statistical stage 最多到 `draft`，不认证 digest authority、reviewer 身份、统计独立性或物理有效性，也不计算物理 score。真实 score/anchor 链的 `gamma_ps`/TV、E-reference、可接受 map/common-bias `C` 收据仍缺。Pion 仍为 `NOT_READY/UNCERTIFIED`、`physical_score=null`；按用户要求，E/gap/validation/shared holdout/confirmation 保持封存，不启动 GPU/QUDA。
 
@@ -2078,3 +2092,5 @@ mean_t sample_variance_b(q_b(t), ddof=1) + mean_t (q(m,t)-1)^2.
 本仓库已有的 finite-plan Markov IUT 校准文字/公式含 alpha 侧 TV 项以及 raw-score 2*TV 均值扣减；本次只补 receipt schema 解释，不移除任一项。直接 A* route 的 score-anchor 联合放行不额外要求独立链：若对每个固定物理 m*，IUT 在包含共同 source/randomness 的完整联合律下边际有效，union bound 即足够；若实现只证明了给定 anchor/reference 数据的 conditional size，则不能以边际定理代替条件有效性。旧历史交接中的 score-chain 独立性须按这一分支条件解读，不作为 A* 主路线的无条件硬门。reference 与 anchor 若跨 source，仍需明确联合抽样律、桥和 alpha 预算。
 
 文字诊断： `同一完整抽样律 -> 分别标出事件覆盖 TV 与 finite-plan 中心偏移 -> 按 target_kind 选择对应修正 -> 计入 alpha ledger -> 校验固定 m* 的边际或条件 IUT size -> 输出 A*、LCB 与完整分母`。这个理论收据格式可直接冻结；实际 updater 的 minorization/TV、真实 block law、A* coverage 与 PP/A4P 来源仍需由生产 receipt 支持。Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。
+
+</details>
