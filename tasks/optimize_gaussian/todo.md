@@ -16,7 +16,16 @@
 
 **D06 依赖和 α 的重算。** 对全部计划块，三列分别为 $X_W$、$X_S-(10/9)X_W$、$X_C-(10/9)X_W$，支持宽度 $w_j$ 为 1、19/9、19/9。用同源 score 盒计算各列均值的保守下端；与参考有关的选择、振幅和训练输出纳入同一外包。提供完整 run 的独立生成证明，或真实 block 依赖定理及参数界。单链另列初始律、burn-in、实际 transition 数和路径 TV。预分配 $\alpha_{box}+\alpha_{path}+\sum_j a_j\le .05$，$a_j>0$；随机覆盖与初态转移事件按实际依据各付一次。确定性外包无需消耗概率预算。独立等权块的单侧半径为 $w_j\sqrt{\log(1/a_j)/(2n)}$。有限计划均值若使用平稳中心，还须扣除各位置支持宽度乘边际 TV 的均值。依赖模型不可证、或 reader 固定的尾概率与所需分配不符时弃权；经验 ESS 或 percentile hull 本身不能证明覆盖。
 
+若使用有限 dependency graph 而非独立完整运行，必须对每个计划 block 的三维配对结果一起绑定图、生成律和着色；各颜色类所需的联合独立不能从 ID 间距或样本相关估计推出。可审计的单侧图界为
+\[
+\epsilon_{j,graph}=\sqrt{\frac{\kappa\log(1/a_j)}{2n^2}\sum_{i=1}^n w_{ij}^2},\qquad
+\epsilon_{j,graph}=w_j\sqrt{\frac{\kappa\log(1/a_j)}{2n}}\ \text{(等宽)} ,
+\]
+其中 $\kappa$ 是来源证明的 fractional-chromatic-number 上界，$w_{ij}$ 是第 $i$ 个 planned paired block 对第 $j$ 个风险列的支持宽度；固定失效行仍按合同编码并留在 $n$ 中。图的结构/hash 检查只验证所交对象，不验证物理生成律。若三个比较共用一项联合声明，须将其族错误率显式分配到 $a_j$，并继续满足上式前的总 α 账本。
+
 **D11 统一界的重算。** 默认域为冻结形状、dtype 及范数下的所有有限单位二范数 RHS，含零和次正规分量。每个节点绑定 coefficient bits、link/controls 来源、FMA、约化次序、除法、舍入模式、FTZ/DAZ 与不溢出证明。精确线性节点 $z_j=\sum_i L_{ji}z_i$，若实际输入上的局部外界为 $b_j$，则沿每条实际使用的边传播 $E_j\le b_j+\sum_i\|L_{ji}\|E_i$。给出根节点混合外界 $E_{root}\le a\|rhs\|+b$、适用域及外向端点；若系数本身由数据生成，也须覆盖其误差或注明固定系数目标。任意振幅推广另需缩放、重标度及最终输出范围证明。本地 complex128 除以 12 已有超出一单位相对舍入模型的反例，逐分量 primitive 的局部证明仅可用于与之相符的执行路径。
+
+每个局部误差项 $b_j$ 必须来自目标 runtime 在声明输入范围内的逐操作界，包含实际中间值动态范围、乘加融合/归约顺序、次正规行为和绝对舍入项；通用 $u|x|$ 模型不能覆盖所有 NumPy complex 除法。本地 `/12` 负控已出现一 ULP 偏差，故它只否定被检验的单次舍入假设，不认证或整体否定任一完整算子界。对 learned-smear 的 $36$ 次 $Y$ 路径和 degree-4 Chebyshev 各自记录执行 DAG、根系数 bits 与 dispatch；不得把一条路径的常数移给另一条。有限 panel 只出该 panel 的外包，缺任何 runtime receipt 仍记 `ABSTAIN_RUNTIME_CONTRACT`。
 
 对声明域中任一合法 RHS，若独立外向重算给出的实际误差**下界**超过所报上界，即推翻该 dispatch 的统一界。未记录的 dispatch 或不受证明覆盖的中间溢出路径使该统一声明弃权。
 
@@ -2472,5 +2481,7 @@ mean_lower(c - (10/9) W) = mean_b [L_c,b - (10/9) U_W,b]
 对多父节点（例如 P 的四分支累加），把上式中的单输入项替换为各条入边的传播：若精确节点 `z_j=sum_i L_ji z_i`，其本次调用在实际输入上的局部绝对误差上界为 `b_j`，则 `E_j <= b_j + sum_i ||L_ji|| E_i`。共享父节点只生成一次本地误差记录，其影响须沿每条实际使用的边传播；若实现重新计算了该节点，则分别记录每次调用。固定 controls 下可按线性算符范数传播。若声明也覆盖由 links 生成 controls 的过程，须另行外包 controls 与后续乘法（例如误差项 `||Dhat-D|| ||vhat||`），并追溯到其实际生成路径。最终 receipt 应给出可重算的 `E_root <= alpha ||rhs|| + beta` 或更紧的有效外界、范数定义和适用域；单一 RHS 的残差无法确定这两个常数。[现有完整算术诊断](local_learned_smear_total_roundoff_20261203_v1/README.md)
 
 文字流程：`immutable source/event receipt -> exact planned denominator -> verified success boxes / verified failures [1,1] / unknown missing ABSTAIN -> common-f0 memberwise paired risks -> dependence/coverage alpha ledger -> two comparator gates`；D11 另走 `actual dispatch DAG -> per-stage mixed relative/absolute error + intermediate range -> outward propagated bound -> uniform receipt or ABSTAIN`。本补遗不新增测试、合成面板或生产数据；被删的 adapter 没有 source-bound 行为，删除不改变已有 risk reducer。当前可见 source 与 runtime receipts 仍不足，D04/D06/D11 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。
+
+**2026-12-04 测试精简。** 删除 `test_optimize_d06_bootstrap_coverage.py`、`test_optimize_d06_hac_coverage.py`、`test_optimize_d06_hac_grid_coverage.py`：三者只回归已判定欠覆盖、未接入验收门的 percentile/HAC 诊断生成器。保留对应源码、图文与历史结果作可审计记录；保留当前 bounded-risk、配对分母、failure、coverage reader 和 α 账本回归。没有运行测试；删除这些诊断测试不改变对欠覆盖方法的历史结论，也不构成 D06 覆盖证据。
 
 </details>

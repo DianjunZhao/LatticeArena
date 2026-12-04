@@ -19,6 +19,15 @@
 | 正参考力与总预算 | 同 matched source 给 identity proxy 的统计下界和其自身 bridge 上界，列 $L_{id}=L_{stat,id}-B^+_{id}$、stout 的 $L_{stout}$ 及 $f_L=\min(L_{id},L_{stout})$；若用 identity fit 则按该 fit 重建 bridge。逐项列四个 stout corners 的绝对与相对预算。 | 必须 $f_L>0$。统计目标与正尺度各 .00625，系统总 .0125，逐格核对 28-cell ledger；现有 v4 若缺 identity thermal/mixed 界，须经审阅的同源 identity bridge 或在既定家族总额内事前版本化配置。按 $a_sa_t F$ 的绝对界除以 $f_L$，q/h/x/model 分别 ≤1.5/1.5/1/1%，系统合计 ≤5%，统计半宽 ≤5%，线性合计 ≤10%。[F summary 入口](force_summary_reader.py) |
 | 独立审阅 | 独立 reviewer 从 owner pin 的同一 source root 重放，注明身份、独立于生产/选择的依据、所审版本、端点/谱正性、数值外包、α/失败分母、发现与签署结论。 | 摘要一致只说明字节一致。逐项收据与独立签署均通过，方可给出相应审阅结果。缺任一项维持弃权。 |
 
+**有限-$N_t$ 的可用单半径 q/h 联合界。** 在同一正 transfer-trace 谱且归一化一致时，$q_{R,6}\le q_{R,5}$、$h_{R,5}\le h_{R,6}$；不假设 mixed 项 $x$ 随时间单调。记 $Q_{R,5},H_{R,6},X_{R,T}$ 为同一 simultaneous event 上的上界，并令 $D_R=\log(1+q_{R,5}+h_{R,5}+x_{R,5})-\log(1+q_{R,6}+h_{R,6}+x_{R,6})$，则
+\[
+D_R\in[-\log(1+H_{R,6}+X_{R,6}),\ \log(1+Q_{R,5}+X_{R,5})],
+\]
+\[
+D_3-D_2\in[-\log(1+H_{3,6}+X_{3,6})-\log(1+Q_{2,5}+X_{2,5}),\ \log(1+Q_{3,5}+X_{3,5})+\log(1+H_{2,6}+X_{2,6})].
+\]
+这可替换 force 级总系统误差中的因子化 q/h/x 求和，前提是所有出现的 q/h/x 上界属于同一已覆盖事件；不另扣 α。冻结的 q、h、x 分项门仍逐项检查，总误差只计一次。仅有 $N_t=16/32$ 两组数值之差不能认证热项：还需证明两组共享同一空间 transfer Hamiltonian、相对配分函数归一化、真空能隙正下界及相关基态贡献/分母正下界；条件未建立时该路线弃权。[合成单调 q/h 敏感度报告](monotone_qh_force_budget_20261204_v1/README.md)仅验证条件公式与包络，报告中的 toy cap 未通过分项或总误差门，不提供物理覆盖。
+
 **诊断图或等价文本流程。** C 展示四角均值同时盒、Creutz 映射、MBB hull 和 `.02` 门；F 展示 matched `N_t=16/32` 的 `3×3` 谱输入、`q/h/x` 同时上界、`g(M)→p(M)→F_0` 桥、正参考下界及 28-cell 误差预算。每图或文本表注明 source hash、split、真实/合成属性、planned/valid/failed/abstained 分母和独立 reviewer 状态；没有生产 bytes 时提供明确标注的流程文本，不用空白图冒充结果。
 
 ## 历史记录（仅供审计）
@@ -693,7 +702,7 @@ q_v(T) = Σ_{n>0} |Z_n(v0)/Z_0(v0)|² exp[-(E_n-E_0)T],  T∈{5,6}.
 
 ### 2026-11-26 joint GLS 区间的失配与块相关压力诊断
 
-按上一节明确的 CPU-only 下一步，新增 [`f_lane_joint_spectral_stress_diagnostic.py`](f_lane_joint_spectral_stress_diagnostic.py)、[`test_wilson_f_lane_joint_spectral_stress_diagnostic.py`](../../tests/test_wilson_f_lane_joint_spectral_stress_diagnostic.py) 和[图文审阅包](f_lane_joint_spectral_stress_20261126_v1/README.md)。固定六种正向谱场景：matched 三态独立高斯块、四态真值由三态模型拟合、首激发能隙 `E1-E0=0.025`、裸算符 2 的基态 overlap `|Z0|=0.04`、每 panel 内 stationary AR(1) 块相关 `rho=0.75`、以及协方差匹配的独立 Student-t5 块创新。每种 80 个独立 panel，每 panel 96 blocks、相对噪声 4%、拟合时间 `t=1…7`；每种场景前 40 panels 作 split-conformal 校准、后 40 作留出。AR(1) 的近似有效 block 数为 `96*(1-rho)/(1+rho)≈13.7`，而被测 GLS 仍使用 IID 样本协方差除以 96，正好暴露独立块假设失效时的风险。所有 q 都在 bare operators 0/2、`T=5,6` 逐点评估；不控制 q/h/x 联合家族错误率。
+按上一节明确的 CPU-only 下一步，新增 [`f_lane_joint_spectral_stress_diagnostic.py`](f_lane_joint_spectral_stress_diagnostic.py)、该诊断当时的 `test_wilson_f_lane_joint_spectral_stress_diagnostic.py`（2026-12-04 已按测试精简记录删除）和[图文审阅包](f_lane_joint_spectral_stress_20261126_v1/README.md)。固定六种正向谱场景：matched 三态独立高斯块、四态真值由三态模型拟合、首激发能隙 `E1-E0=0.025`、裸算符 2 的基态 overlap `|Z0|=0.04`、每 panel 内 stationary AR(1) 块相关 `rho=0.75`、以及协方差匹配的独立 Student-t5 块创新。每种 80 个独立 panel，每 panel 96 blocks、相对噪声 4%、拟合时间 `t=1…7`；每种场景前 40 panels 作 split-conformal 校准、后 40 作留出。AR(1) 的近似有效 block 数为 `96*(1-rho)/(1+rho)≈13.7`，而被测 GLS 仍使用 IID 样本协方差除以 96，正好暴露独立块假设失效时的风险。所有 q 都在 bare operators 0/2、`T=5,6` 逐点评估；不控制 q/h/x 联合家族错误率。
 
 六类生成器共 `480/480/0/0`（planned/valid/failed/abstained）拟合 panel、`1920/1920/0/0` q cells；其中 `960/960/0/0` 留出 q cells 有效，24/24 conformal strata 有有限校准量。delta upper 的留出覆盖率分别为 matched `0.950`、第四态遗漏 `0.875`、近简并 `0.875–0.900`、小 overlap `0.775–0.875`、AR(1) `0.500–0.750`、Student-t5 `0.975`；除 matched 与 Student-t5 外，其余场景各 4 个 q cell 的 Wilson 95% Monte Carlo 上限均低于 0.975。split-conformal 的点覆盖分别为 `1.000`、`0.975–1.000`、`1.000`、`0.925–0.975`、`0.975`、`1.000`；小 overlap 场景仍有 2/4 cell 的 Monte Carlo 上限低于目标，不能由有限样本点估计宣称逐 cell 覆盖达标。各场景 conformal median `q_upper/q_true` 范围依次为 `1.120–1.233`、`1.078–1.210`、`2.195–2.456`、`1.366–1.700`、`1.227–1.456`、`1.068–1.153`；近简并上的覆盖改善伴随约 2.2–2.5 倍保守上界。独立 Student-t5 下 delta 与 conformal 都覆盖较好，但只说明这次有限样本和自由度 5 的协方差匹配生成器。图中蓝点为 delta、橙色空心点为 split-conformal，误差条为各 40 个留出 panel 的 Wilson 95% 区间。
 
@@ -2839,6 +2848,8 @@ Delta_force = D_3 - D_2
 **2026-12-04 测试精简复核：**删除 `tests/test_wilson_monotone_qh_force_bound.py` 中独立的 1,500 draw 随机谱循环；诊断 runner 已完成相同的正谱压力采样，报告烟雾测试仍验证分母、图、源/hash 与 no-clobber。解析端点、单调性负控、输入拒收和报告烟雾测试保留。精简后定向回归 **12 passed in 0.75 s**，Wilson task suite `python3 -m pytest -q tests/test_wilson_*.py --tb=short` **593 passed in 111.24 s**。既有 v1 报告与其 generation-time test source hash 保留为历史记录，没有改写旧 artifact。
 
 **2026-12-04 当前 checkout 的 Wilson 数组输入复核：**仅检查 `tasks/wilson_loop` 与 `results/wilson_loop` 的文件名、后缀和最近父目录 README，排除 `sealed/validation/holdout/confirmation/private` 路径；未加载任何数组 payload。任务目录有 322 个数组文件，最近 README 将其中 321 个归为 synthetic/fixture/toy 诊断；余下 1 个归入 D0–99 `RETROSPECTIVE_DEVELOPMENT_ONLY_NOT_CONFIRMATION`。`results/wilson_loop` 未发现数组文件。文字流：`322 task arrays -> README lineage classification: 321 synthetic diagnostics + 1 consumed development artifact -> 0 result arrays -> no matched production C calibration or Nt=16/32 F package in this checkout`。这仅说明当前 checkout 可见内容，不能推断外部获准存储；也不能把旧 D0–99 数据改称独立 calibration。
+
+**2026-12-04 测试精简。** 删除 `test_wilson_c_lane_fixed_midpoint_pilot.py`（C lane 已选 finite-$T$ Creutz/MBB，固定中点 Taylor pilot 不再参与合同）与 `test_wilson_f_lane_joint_spectral_stress_diagnostic.py`（该 GLS stress route 仅为已归档的欠覆盖反例，不是当前 F gate）。保留对应生成脚本和图文报告；保留当前 C source/coverage、F `3×3` reader、谱门、q/h/x、失败分母、force bridge、identity 正尺度与独立 review 回归。未运行测试；报告历史 hash 不变，两个物理 lane 仍未认证。
 
 **下一步 producer/reviewer 工作：**从同一个不可变 snapshot 提供匹配的 `(R,T,kernel,N_t)`、源汇及 normalization；确认 q/h/x 定义来自正 transfer trace，并逐项检查 q 前向与 h 反向谱单调条件；为 24 个 q/h/x cells 使用同一 28-cell alpha ledger 给出 simultaneous intervals 和失败拟合 denominator。若只能给 `h+x` 联合界、不能分别证明 `h(5)<=h(6)`，必须退回已存在的 q+(h+x) joint helper。即使这些代数门通过，仍要提供有限-T residual 到 `U0` force fit 的 estimator-specific bridge（或把余量计入 spectral-model truncation）、正 `F_ref` simultaneous lower bound、同源配对 statistical interval 和独立 reviewer，之后才可比较真实 force budget。缺一项仍 abstain；不读封存输入、不运行未授权 GPU/QUDA。C/F 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。
 
