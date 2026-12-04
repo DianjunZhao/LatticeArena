@@ -3016,6 +3016,10 @@ F 的 source schema 已升级到 `wilson-f-force-summary-input-v5-positive-refer
 
 **F reference 下端的块长核对（v6）。** 输入须列出 `positive_force_scale_statistical_lower_by_block_length`，键恰为 `"2","5","10"`，每值为有限正的 binary64 端点。reader 与 direct gate 取三者最小值，要求与报告的汇总端点严格相等，并用重算值继续传播；缺键、额外键、汇总值不等于最小端点或非正端点均弃权，JSON 重键拒收。诊断列三个端点与最小值。旧 v5 标量源需生产者回到原结果补齐逐长度端点。仍需逐长度的共同配对 draws、冻结 quantile 规则及适用的联合覆盖证明，才能验证每个端点本身。
 
+### 2026-12-05 公开来源核查：未找到可替代的生产输入
+
+检查了 [JLDG 当前公开配置目录](https://www.jldg.org/ildg-data/)：目录列出 7 组公开 ensemble，列出的条目为含动力学夸克数据，没有本任务所需的 quenched (N_f=0)、Wilson plaquette、(16^4)、β=6.0 raw package。另检查了一篇报告该参数下 SU(3) pure-gauge Wilson 测量的[论文](https://www.sciencedirect.com/science/article/pii/S0920563208004787)；其正文报告相关函数曲线，但所检查 PDF 没有数据下载/availability 指引，且该 observable 不是本任务 C 的 calibration cluster 或 F 的 matched (N_t=16/32) 三算符矩阵。它只能证明有参数相近的发表测量，不能代替 raw IDs、链 lineage、loop bytes 或谱矩阵。此搜索范围仅是 JLDG 公共目录和该论文，不宣称外部没有其他档案；当前 C/F 生产输入仍未找到，两个 source TODO 保留。
+
 ### 2026-12-05 测试精简：删除 PNG 字节数阈值
 
 从 Wilson 测试中删除 5 个只检查 PNG 大小是否超过固定字节数的断言；这些图已经由 artifact SHA 校验，字节数阈值不验证图像内容。图文报告的生成、存在性和 hash 检查保留；没有删除有限温 Creutz、`3×3` 矩阵、谱/热桥、q/h/x、覆盖或 source-reader 的行为测试。此次仅删无语义的尺寸阈值，不运行全套 Wilson 测试，不代表校准或物理 gate 通过。
