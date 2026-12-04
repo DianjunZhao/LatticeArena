@@ -61,6 +61,28 @@ def _loss_interval(lower: Fraction, upper: Fraction) -> tuple[Fraction, Fraction
     return loss_lower, loss_upper
 
 
+def _checked_failure_mask(value: object | None, shape: tuple[int, ...]) -> np.ndarray:
+    if value is None:
+        return np.zeros(shape, dtype=bool)
+    failures = np.asarray(value)
+    if failures.dtype.kind != "b" or failures.shape != shape:
+        raise ValueError(f"arm_failure_mask must be boolean with shape {shape}")
+    return failures.copy()
+
+
+def _input_digest(named_arrays: tuple[tuple[str, np.ndarray], ...], failures: np.ndarray) -> str:
+    digest = hashlib.sha256()
+    for name, value in named_arrays:
+        array = np.ascontiguousarray(value)
+        digest.update(name.encode("utf-8") + b"\0")
+        digest.update(array.dtype.str.encode("ascii") + b"\0")
+        digest.update(json.dumps(array.shape, separators=(",", ":")).encode("ascii") + b"\0")
+        digest.update(array.tobytes())
+    digest.update(b"arm_failure_mask\0")
+    digest.update(np.ascontiguousarray(failures).tobytes())
+    return digest.hexdigest()
+
+
 def derive_q_interval_bounds(
     c_bounds: object,
     a_bounds: object,
@@ -160,27 +182,32 @@ def bound_bounded_score_roundoff(
     result yields a single absolute per-arm/per-block error cap ``epsilon_num``.
     The result is conditional on the q boxes enclosing the true operands.
     """
-    q = np.asarray(nominal_q)
-    if (q.dtype.kind != "f" or q.dtype.itemsize > 8 or q.ndim != 3
-            or q.shape[0] < 1 or q.shape[1:] != (3, 4)):
+    raw_q = np.asarray(nominal_q)
+    if (raw_q.dtype.kind != "f" or raw_q.dtype.itemsize > 8 or raw_q.ndim != 3
+            or raw_q.shape[0] < 1 or raw_q.shape[1:] != (3, 4)):
         raise ValueError("nominal_q must be binary floating data with shape (blocks,3,4)")
-    q = np.asarray(q, dtype=np.float64)
-    bounds = _float_array(
-        q_interval_bounds, name="q_interval_bounds", shape=(*q.shape, 2),
-    )
-    if not np.isfinite(q).all():
-        raise ValueError("nominal_q must be finite")
-    if np.any(bounds[..., 1] < bounds[..., 0]):
-        raise ValueError("q_interval_bounds must have ordered endpoints")
-    if np.any(q < bounds[..., 0]) or np.any(q > bounds[..., 1]):
+    raw_bounds = np.asarray(q_interval_bounds)
+    if (raw_bounds.dtype.kind != "f" or raw_bounds.dtype.itemsize > 8
+            or raw_bounds.shape != (*raw_q.shape, 2)):
+        raise ValueError("q_interval_bounds must be binary floating data with shape (blocks,3,4,2)")
+    failures = _checked_failure_mask(arm_failure_mask, (int(raw_q.shape[0]), len(ARMS)))
+    complete_cells = np.broadcast_to(~failures[:, :, None], raw_q.shape)
+    complete_bounds = np.broadcast_to(complete_cells[..., None], raw_bounds.shape)
+    q = np.asarray(raw_q, dtype=np.float64).copy()
+    bounds = np.asarray(raw_bounds, dtype=np.float64).copy()
+    if not np.isfinite(q[complete_cells]).all() or not np.isfinite(bounds[complete_bounds]).all():
+        raise ValueError("non-finite q or q interval values are allowed only for declared failed arms")
+    if (np.any(bounds[..., 1][complete_cells] < bounds[..., 0][complete_cells])
+            or np.any(q[complete_cells] < bounds[..., 0][complete_cells])
+            or np.any(q[complete_cells] > bounds[..., 1][complete_cells])):
         raise ValueError("nominal_q lies outside its q interval")
+    # Failed arms are represented by their fixed loss-one outcome; their
+    # missing optimizer outputs and operand intervals do not enter arithmetic.
+    q_failed = np.broadcast_to(failures[:, :, None], q.shape)
+    q[q_failed] = 1.0
+    bounds_failed = np.broadcast_to(q_failed[..., None], bounds.shape)
+    bounds[bounds_failed] = 1.0
     n_blocks = int(q.shape[0])
-    if arm_failure_mask is None:
-        failures = np.zeros((n_blocks, len(ARMS)), dtype=bool)
-    else:
-        failures = np.asarray(arm_failure_mask)
-        if failures.dtype.kind != "b" or failures.shape != (n_blocks, len(ARMS)):
-            raise ValueError("arm_failure_mask must be boolean with shape (blocks,3)")
     nominal_scores = bounded_block_scores(q, arm_failure_mask=failures)
     score_rows: list[dict[str, Any]] = []
     max_error = Fraction(0)
@@ -273,6 +300,8 @@ def bound_bounded_score_roundoff(
             "failure_mask": hashlib.sha256(failure_bytes).hexdigest(),
             "computed_scores": hashlib.sha256(scores_bytes).hexdigest(),
         },
+        "masked_failed_arm_values": int(np.count_nonzero(q_failed)),
+        "failure_mask_authenticated": False,
         "q_interval_enclosure_verified": False,
         "input_bytes_authenticated": False,
         "physical_score": None,
@@ -294,8 +323,40 @@ def build_q_to_score_error_bound(
     arm_failure_mask: object | None = None,
 ) -> dict[str, Any]:
     """Compose operand ratio enclosures and exact bounded-score error bound."""
+    raw_c = np.asarray(c_bounds)
+    raw_a = np.asarray(a_bounds)
+    raw_f0 = np.asarray(f0_bounds)
+    raw_q = np.asarray(nominal_q)
+    if (raw_c.dtype.kind != "f" or raw_c.dtype.itemsize > 8 or raw_c.ndim != 4
+            or raw_c.shape[0] < 1 or raw_c.shape[1:] != (len(ARMS), len(TIMES), 2)):
+        raise ValueError("c_bounds must have shape (blocks,3,4,2) and real binary floating values")
+    if (raw_a.dtype.kind != "f" or raw_a.dtype.itemsize > 8 or raw_a.shape != raw_c.shape
+            or raw_f0.dtype.kind != "f" or raw_f0.dtype.itemsize > 8 or raw_f0.shape != raw_c.shape):
+        raise ValueError("a_bounds and f0_bounds must match c_bounds shape and use real binary floating values")
+    if (raw_q.dtype.kind != "f" or raw_q.dtype.itemsize > 8
+            or raw_q.shape != raw_c.shape[:-1]):
+        raise ValueError("nominal_q must have shape (blocks,3,4) and real binary floating values")
+    failures = _checked_failure_mask(arm_failure_mask, (int(raw_c.shape[0]), len(ARMS)))
+    input_sha256 = _input_digest((
+        ("c_bounds", raw_c), ("a_bounds", raw_a),
+        ("f0_bounds", raw_f0), ("nominal_q", raw_q),
+    ), failures)
+    planned = int(raw_c.shape[0]) * len(ARMS)
+    failed_count = int(np.count_nonzero(failures))
+    c = np.asarray(raw_c, dtype=np.float64).copy()
+    a = np.asarray(raw_a, dtype=np.float64).copy()
+    f0 = np.asarray(raw_f0, dtype=np.float64).copy()
+    q = np.asarray(raw_q, dtype=np.float64).copy()
+    failed_operands = np.broadcast_to(failures[:, :, None, None], c.shape)
+    failed_q = np.broadcast_to(failures[:, :, None], q.shape)
+    # Placeholder values are used only to satisfy the complete-row array API;
+    # the downstream failure mask replaces every such score with exactly one.
+    c[failed_operands] = 1.0
+    a[failed_operands] = 1.0
+    f0[failed_operands] = 1.0
+    q[failed_q] = 1.0
     q_result = derive_q_interval_bounds(
-        c_bounds, a_bounds, f0_bounds, nominal_q=nominal_q,
+        c, a, f0, nominal_q=q,
     )
     if q_result["status"] != "OUTWARD_Q_INTERVALS_DERIVED":
         return {
@@ -303,11 +364,46 @@ def build_q_to_score_error_bound(
             "status": q_result["status"],
             "q_interval_derivation": q_result,
             "epsilon_num": None,
+            "input_sha256": input_sha256,
+            "input_sha256_semantics": "digest of caller-supplied arrays and failure mask; not a source-root or owner receipt",
+            "masked_failed_arm_count": failed_count,
+            "failure_mask_authenticated": False,
+            "failure_mask_assumption": "the caller supplies only source-authenticated solver failures",
+            "numeric_enclosure_denominator": {
+                "planned_arm_block_scores": planned,
+                "valid": failed_count,
+                "failed_score_overrides": failed_count,
+                "abstained": planned - failed_count,
+            },
             "physical_score": None,
         }
+    # The dense ratio helper saw harmless scratch values for failed rows. Do not
+    # expose their synthetic q=1 result as an operand enclosure or provenance.
+    masked_positions = [
+        [block, arm]
+        for block in range(failures.shape[0])
+        for arm in range(failures.shape[1])
+        if failures[block, arm]
+    ]
+    q_boxes = np.asarray(q_result["q_interval_bounds"], dtype=np.float64).copy()
+    failed_q_cells = np.broadcast_to(failures[:, :, None], q_boxes.shape[:-1])
+    q_boxes[np.broadcast_to(failed_q_cells[..., None], q_boxes.shape)] = np.nan
+    q_result["q_interval_bounds"] = q_boxes
+    q_result["input_sha256_semantics"] = "digest of sanitized scratch arrays passed to ratio helper; not source bytes"
+    q_result["caller_input_sha256"] = input_sha256
+    q_result["failure_mask_authenticated"] = False
+    q_result["masked_failure_positions"] = masked_positions
+    q_result["masked_failure_values_are_not_operand_enclosures"] = True
+    for row in q_result["q_interval_exact_fractions"]:
+        block, arm, _time = row["index"]
+        if failures[block, arm]:
+            row["q_lower_fraction"] = None
+            row["q_upper_fraction"] = None
+            row["observed_q_added_to_box"] = False
+            row["masked_failure_override"] = True
     score_result = bound_bounded_score_roundoff(
         nominal_q, q_result["q_interval_bounds"],
-        arm_failure_mask=arm_failure_mask,
+        arm_failure_mask=failures,
     )
     return {
         "schema": "optimize-d06-q-to-score-error-v1",
@@ -315,5 +411,18 @@ def build_q_to_score_error_bound(
         "q_interval_derivation": q_result,
         "score_error_bound": score_result,
         "epsilon_num": score_result["epsilon_num"],
+        "input_sha256": input_sha256,
+        "input_sha256_semantics": "digest of caller-supplied arrays and failure mask; not a source-root or owner receipt",
+        "masked_failed_arm_count": failed_count,
+        "failure_mask_authenticated": False,
+        "failure_mask_assumption": "the caller supplies only source-authenticated solver failures",
+        "numeric_enclosure_denominator": score_result["denominators"],
+        "numeric_enclosure_provenance": {
+            "input_endpoints": "exact values of the supplied binary16/32/64 arrays after exact widening to binary64",
+            "ratio_extrema": "exact Fraction arithmetic on denominator and numerator box corners",
+            "q_endpoints": "directed outward binary64 conversion of exact rational extrema",
+            "score_map": "exact rational image of min((q-1)^2,1) over each outward q interval",
+            "runtime_bytes_or_source_owner_authenticated": False,
+        },
         "physical_score": None,
     }

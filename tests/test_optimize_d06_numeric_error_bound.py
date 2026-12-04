@@ -89,24 +89,41 @@ def test_score_error_cap_covers_exact_loss_values_through_clipping():
 
 def test_failure_override_has_exact_score_one_and_is_retained_in_denominator():
     q = np.full((1, 3, 4), 1.2, dtype=np.float64)
-    bounds = np.stack((q - 1e-6, q + 1e-6), axis=-1)
+    c = np.full((1, 3, 4, 2), 1.2, dtype=np.float64)
+    a = np.ones_like(c)
+    f0 = np.ones_like(c)
     failures = np.zeros((1, 3), dtype=bool)
     failures[0, 1] = True
+    q[0, 1, :] = np.nan
+    c[0, 1, :, :] = np.nan
+    a[0, 1, :, :] = np.nan
+    f0[0, 1, :, :] = np.nan
 
-    result = bound_bounded_score_roundoff(q, bounds, arm_failure_mask=failures)
+    result = build_q_to_score_error_bound(c, a, f0, q, arm_failure_mask=failures)
+    score_result = result["score_error_bound"]
+    failed_q_bounds = result["q_interval_derivation"]["q_interval_bounds"][0, 1]
+    failed_q_rows = [
+        row for row in result["q_interval_derivation"]["q_interval_exact_fractions"]
+        if row["index"][1] == 1
+    ]
 
-    row = next(row for row in result["score_interval_rows"]
+    row = next(row for row in score_result["score_interval_rows"]
                if row["arm"] == "same_budget_slsqp")
     assert row["failure_override"] is True
     assert row["exact_score_lower_fraction"] == "1/1"
     assert row["exact_score_upper_fraction"] == "1/1"
     assert row["absolute_error_upper_fraction"] == "0/1"
-    assert result["denominators"] == {
+    assert score_result["denominators"] == {
         "planned_arm_block_scores": 3,
         "valid": 3,
         "failed_score_overrides": 1,
         "abstained": 0,
     }
+    assert result["failure_mask_authenticated"] is False
+    assert np.isnan(failed_q_bounds).all()
+    assert all(row["q_lower_fraction"] is None and row["q_upper_fraction"] is None
+               for row in failed_q_rows)
+    assert result["q_interval_derivation"]["masked_failure_values_are_not_operand_enclosures"] is True
 
 
 def test_numeric_score_interval_rows_feed_the_d06_risk_unit_reader():
