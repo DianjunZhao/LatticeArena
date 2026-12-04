@@ -10,6 +10,14 @@
 | 初始 TV 与依赖 | producer 指明目标平稳律 π、实际 updater K、初始律 μ、burn-in b 和所用定理。例如若能证明 K 保 π 且 K^k(x,·)≥ε ν(·) 对所有 x 成立，则 Doeblin 收缩给出 δ_b=\|μK^b−π\|TV≤(1−ε)^floor(b/k) δ_0，其中 δ_0=\|μ−π\|TV≤1。共享起点沿一条完整后续路径只计一次初始-TV 扰动；m 条独立起点的联合路径可用各自 δ_b 之和作 union bound。随后仍须用适用于实际 updater 的链依赖/浓缩 receipt，不能把 burn-in bound 当作链内独立。初始化与随机数独立只支持不同 full-run 的独立性，平稳目标仍需初始偏差界。 |
 | 目标覆盖与桥接 | 在同一个联合覆盖事件上，若 surrogate 的总体值 s 属于 [l,u]，且物理质量 m* 属于 [L,U]，则 C_U=max(∣u−L∣,∣U−l∣) 是保守共偏差界。若有未降维的联合可行集，可直接外包 sup ∣s−m*∣。区间须包含谱模型偏差，随机收据的错误概率合计须计入 α_A=.01。采用 scalar 路线要求 C_U/2.9≤.01；有限样本 anchor 的随机半径另外计算。采用直接目标集合则用完整 A* 和既有全域包含门，桥接误差已在集合中时计一次。 |
 
+## 统计目标与独立性解释（当前直接 A* 主路线）
+
+默认 source package 仍把 candidate-blind E/reference 与 anchor 绑定到同一不可变 E-root，并保留完整计划 IDs。这个同源安排是 lineage 与联合覆盖的默认实现，不等于 score path 必须独立。对固定物理目标 m*，若 A* 有 99% 边际覆盖，且每个固定 m* 的 pointwise IUT 在包含共享随机量的**完整联合抽样律**下具有边际 size 控制，则错误放行可用 alpha_A+alpha_S 的并集界；anchor/reference 与 score 可以相关，但这不代表链内样本独立；各自链依赖与初始 TV 仍须按真实抽样律校准。若 producer 只有给定 anchor 数据后的条件 size，则必须另证条件覆盖/有效性或使用满足条件检验前提的独立来源。四矩 scalar fallback 的支持、C bridge 与其自身有效性条件不因此豁免。
+
+依赖 receipt 必须另写 estimand target_kind：stationary_target 或 finite_plan_target。前者的覆盖事件若由初始律 nu 相对平稳律 pi 的 TV<=delta 转移，则 P_nu(E)<=P_pi(E)+delta；后者若目标是 mu_nu=n^-1 sum_i E_nu[Z_i]，而推断以平稳目标 mu_pi 为中心，则再给 |mu_nu-mu_pi|<=n^-1 sum_i w_i*delta_i，其中 Z_i 支持宽度 w_i，delta_i 是对应 planned block 的边际 TV；共同 delta 且 Z_i in [-1,1] 时保守项为 2*delta。事件覆盖的 TV alpha inflation 与 estimand 均值 shift 是两项不同账，当前有限计划路径保留两项，不得互相替代。图和文本需标出 target_kind、初始律/TV、anchor 与 score 共享随机量、A* 完整集合、三条 LCB 和 planned/failed/abstained 分母。
+
+文字流：candidate-blind immutable E root -> declare stationary_target vs finite_plan_target -> TV probability correction + any finite-plan mean shift -> full-joint pointwise IUT or justified conditional-size route -> A* wholly inside domain -> three LCBs / denominator -> release or ABSTAIN.
+
 **交付结果。** 一张文本表列出每个比较的 planned、valid、failed、abstained，A* 端点、共同偏差/TV 的来源、各事件消耗的 α 和三条 LCB。仅有 hash、拟合稳定性或同一批数据的拟合差时，报告可确认的 manifest/条件数值及缺失字段，物理分数为 null。已审的零模与多谱反例说明，不能用 κ 或两个拟合中心的接近填 C_U。
 
 文字流：`immutable E/reference + anchor manifest -> ordered IDs/full denominator -> source-bound chain law and initial TV -> common joint target set A* or surrogate/target intervals -> C_U and alpha ledger -> bounded block-risk LCBs -> independent review -> release/ABSTAIN`。
@@ -2059,3 +2067,12 @@ mean_t sample_variance_b(q_b(t), ddof=1) + mean_t (q(m,t)-1)^2.
 文字流程：`candidate-blind E package -> same-target A* and 99% marginal coverage -> A* wholly inside [0.1,3.0] -> fixed-m* pointwise IUT / alpha ledger -> bounded block-risk lower bounds -> release only if all three exceed 0.05; otherwise ABSTAIN`。若 source intake 只能提供四矩 scalar，则改走 `observable support + spectral/tail + C_U<=0.029 + alpha_A=.01 -> full four-moment set -> score`，不能退回 uniform inverse 假设。
 
 **下一执行者的唯一新工作包：**不再重复理论零模或 synthetic coverage；收到授权的 immutable E/score package 后，先绑定有序全计划 IDs、PP/A4P 原数组、fold/map/covariance hashes、失败状态和 reviewer/coverage receipts；随后实际产生 `A*`、证明其边际覆盖和全域包含，按完整 block 分母计算三条同源 LCB，并画出三条 LCB、完整 `A*`、`0.05` 门和 planned/valid/failed/abstained。没有这些 source/coverage receipts 时仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
+
+
+### 2026-12-04 stationary 与 finite-plan TV 账本
+
+现有 Markov 方法不应把 TV 只写成一个不带目标定义的数字。收据至少同时声明平稳目标 pi、实际初始律 nu、burn-in 后逐位置/逐 block 的 delta_i=||nu_i-pi||TV、score 支持宽度及覆盖事件针对的 estimand。对于 stationary_target 的事件 E，使用平稳链定理得到概率界后，初始律差异以 P_nu(E)<=P_pi(E)+delta 进入错误概率预算；对 finite_plan_target mu_nu=n^-1 sum_i E_nu Z_i，若统计集中界以 mu_pi 为中心，另扣 bias 1/n sum_i w_i*delta_i，其中 w_i 是 Z_i 的固定支持宽度。有限计划 score 处于 [-1,1] 且有共同 delta 时，这一均值偏移至多 2*delta。前一项是 coverage probability inflation，后一项是目标中心变化，两项不能混记或只保留较小者。
+
+本仓库已有的 finite-plan Markov IUT 校准文字/公式含 alpha 侧 TV 项以及 raw-score 2*TV 均值扣减；本次只补 receipt schema 解释，不移除任一项。直接 A* route 的 score-anchor 联合放行不额外要求独立链：若对每个固定物理 m*，IUT 在包含共同 source/randomness 的完整联合律下边际有效，union bound 即足够；若实现只证明了给定 anchor/reference 数据的 conditional size，则不能以边际定理代替条件有效性。旧历史交接中的 score-chain 独立性须按这一分支条件解读，不作为 A* 主路线的无条件硬门。reference 与 anchor 若跨 source，仍需明确联合抽样律、桥和 alpha 预算。
+
+文字诊断： `同一完整抽样律 -> 分别标出事件覆盖 TV 与 finite-plan 中心偏移 -> 按 target_kind 选择对应修正 -> 计入 alpha ledger -> 校验固定 m* 的边际或条件 IUT size -> 输出 A*、LCB 与完整分母`。这个理论收据格式可直接冻结；实际 updater 的 minorization/TV、真实 block law、A* coverage 与 PP/A4P 来源仍需由生产 receipt 支持。Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。
