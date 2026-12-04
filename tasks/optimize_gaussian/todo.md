@@ -31,6 +31,8 @@
 
 **诊断图或等价文本流程。** 每次交付用一张 source→preflight→完整计划左连接→operand enclosure→paired score/风险→dependence 与 α→decision 流程图，或等价的分步文本表；按 arm/block/time 列 planned、complete、authenticated failure、unresolved、abstained。D04 附各窗口/态数与拟合失败表；D11 附实际算子 DAG 的逐节点误差传播表。图注/文本注明 synthetic、archive 或 production 来源、source hash 和未验证门。
 
+**配对及共享参考的手算诊断。** 一个完整 block 内令三臂在四个时刻均有 $C/A=1$，共同参考成员取常数 $f_0=1$ 或 2。由 $X=\min((1/f_0-1)^2,1)$，每个成员的三臂损失分别全为 0 或全为 $1/4$；两个基线各自的对比 $X_{base}-(10/9)X_W$ 都只能为 0 或 $-1/36$。若声称得到正对比 $1/4$，可直接定位到交叉使用参考成员的错误。仅有逐臂边际盒时仍可保守外包，但外包另一端不可当作可达的配对改善。这个例子只检查 reducer 的配对语义。
+
 ## 历史记录（仅供审计）
 
 <details>
