@@ -22,6 +22,14 @@ from core.source_integrity import SourceByteSnapshot, verify_source_snapshot
 
 
 SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v2"
+FULL_RANGE_SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v3"
+FULL_RANGE_SCOPE = "all_finite_encoded_rhs"
+FULL_RANGE_NORM = (
+    "all finite binary64 real components, including zeros and subnormals; "
+    "exact encoded RHS is the target input"
+)
+_DISPATCH_PROOFS = {"dispatch_binary": "binary_sha256", "dispatch_kernel": "kernel_sha256",
+                    "runtime_config": "runtime_config_sha256", "compiler_flags": "compiler_flags_sha256"}
 PROOF_SCHEMA = "optimize-d11-runtime-proof-bytes-v1"
 REVIEW_SCHEMA = "optimize-d11-runtime-review-v1"
 REVIEW_SCOPE = (
@@ -139,8 +147,8 @@ def verify_d11_runtime_arithmetic_receipt(
     """Replay exact DAG error bounds for a declared uniform RHS domain.
 
     The input scope must cover every finite RHS of the frozen shape and dtype
-    whose exact dyadic norm is one, or a source-bound norm shell around that
-    domain. A finite RHS panel is intentionally rejected as non-uniform.
+    in the declared domain: exact units, a source-bound norm shell, or (v3)
+    the complete finite binary64 component range, including the zero vector.
     """
     if not isinstance(receipt, dict):
         return _abstain(["receipt must be a mapping"])
@@ -151,8 +159,9 @@ def verify_d11_runtime_arithmetic_receipt(
     if set(receipt) != required:
         return _abstain(["runtime receipt fields do not match the frozen schema"])
     reasons: list[str] = []
-    if receipt.get("schema") != SCHEMA:
-        reasons.append(f"schema must be {SCHEMA!r}")
+    full_range = receipt.get("schema") == FULL_RANGE_SCHEMA
+    if not full_range and receipt.get("schema") != SCHEMA:
+        reasons.append("unrecognized runtime arithmetic schema")
     implementation = receipt.get("implementation")
     if (not isinstance(implementation, str)
             or implementation not in {"learned_smear", "degree4_chebyshev"}):
@@ -171,7 +180,11 @@ def verify_d11_runtime_arithmetic_receipt(
         reasons.append("input_domain fields are incomplete or contain unknown claims")
         domain = {}
     scope = domain.get("scope")
-    if (not isinstance(scope, str)
+    if full_range:
+        if (scope != FULL_RANGE_SCOPE or "delta_bound_exact" in domain
+                or "direction_encoding_receipt_sha256" in domain):
+            reasons.append("v3 requires every finite encoded RHS without a unit-direction claim")
+    elif (not isinstance(scope, str)
             or scope not in {"all_exact_dyadic_unit_rhs", "all_rhs_in_certified_norm_shell"}):
         reasons.append("input_domain must cover all admissible RHS, not a finite panel")
     elif scope == "all_exact_dyadic_unit_rhs" and (
@@ -198,6 +211,8 @@ def verify_d11_runtime_arithmetic_receipt(
         if scope == "all_exact_dyadic_unit_rhs"
         else "encoded RHS has exact dyadic L2 distance at most delta from its intended exact unit RHS"
     )
+    if full_range:
+        expected_norm = FULL_RANGE_NORM
     if domain.get("norm_definition") != expected_norm:
         reasons.append("input_domain.norm_definition does not match its declared scope")
     try:
@@ -254,9 +269,16 @@ def verify_d11_runtime_arithmetic_receipt(
         "rounding_mode", "fma_policy", "reduction_order", "division_path",
         "ftz", "daz", "underflow_bound_included",
     }
+    if full_range:
+        arithmetic_fields.update({"scaling_policy", "reassociation_policy"})
     if not isinstance(arithmetic, dict) or set(arithmetic) != arithmetic_fields:
         reasons.append("arithmetic must declare rounding, FMA, reduction, division and subnormal policy")
         arithmetic = {}
+    if full_range:
+        if arithmetic.get("scaling_policy") not in ("none", "all normalization and rescaling included in DAG"):
+            reasons.append("v3 must cover the executed normalization and rescaling, including zero inputs")
+        if arithmetic.get("reassociation_policy") not in ("fixed instruction order", "all permitted orders covered"):
+            reasons.append("v3 must cover the executed reassociation policy")
     if arithmetic.get("rounding_mode") != "roundTiesToEven":
         reasons.append("arithmetic.rounding_mode must be roundTiesToEven")
     if (not isinstance(arithmetic.get("fma_policy"), str)
@@ -428,7 +450,14 @@ def verify_d11_runtime_arithmetic_receipt(
         reasons.append("executed exact-operator digest must match the ordered runtime DAG")
     if scope == "all_rhs_in_certified_norm_shell":
         direction_contribution = canonical_operator_norm * delta
-    operator_model_contribution = operator_difference * (1 + delta)
+    rhs_norm_upper = 1 + delta
+    if full_range and isinstance(shape, list) and shape and all(type(d) is int and d > 0 for d in shape):
+        # A complex entry contributes two independently finite real components.
+        # Compute ceil(sqrt(k) * DBL_MAX) in integers, without runtime overflow.
+        k = prod(shape) * (2 if domain.get("dtype") == "complex128" else 1)
+        squared = k * int(float_info.max) ** 2
+        rhs_norm_upper = Fraction(1 + isqrt(squared - 1))
+    operator_model_contribution = operator_difference * rhs_norm_upper
     computed_dag_error = errors[output_name] if valid_output_name else Fraction(0)
     computed = computed_dag_error + operator_model_contribution + direction_contribution
     if reported < computed:
@@ -441,6 +470,7 @@ def verify_d11_runtime_arithmetic_receipt(
         "status": "RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF",
         "implementation": implementation,
         "input_domain_scope": scope,
+        "encoded_rhs_norm_upper_exact": str(rhs_norm_upper),
         "direction_encoding_receipt_sha256": direction_receipt,
         "dispatch_sha256": dispatch_digest,
         "dag_sha256": dag_digest,
@@ -638,6 +668,8 @@ def _verify_proof_bundle(
         {"direction_encoding_b64"}
         if scope == "all_rhs_in_certified_norm_shell" else set()
     )
+    if scope == FULL_RANGE_SCOPE:
+        expected_fields.update(role + "_b64" for role in _DISPATCH_PROOFS)
     if (set(proof_bundle) != expected_fields
             or proof_bundle.get("schema") != PROOF_SCHEMA):
         raise ValueError("runtime proof bundle keys/schema do not match the declared RHS domain")
@@ -664,6 +696,9 @@ def _verify_proof_bundle(
             receipt["error_claim"]["operator_relation_receipt_sha256"],
         ),
     }
+    if scope == FULL_RANGE_SCOPE:
+        for role, field in _DISPATCH_PROOFS.items():
+            claims[role] = (proof_bundle[role + "_b64"], receipt["dispatch"][field])
     if scope == "all_rhs_in_certified_norm_shell":
         claims["direction_encoding"] = (
             proof_bundle.get("direction_encoding_b64"),
