@@ -2207,6 +2207,12 @@ CCS 的[当前数据库索引](https://www2.ccs.tsukuba.ac.jp/ccs/databases/inde
 
 从该文件只抽查 `x=y=z=0`、`t=0..31`、四个方向共 128 个链接矩阵：最大 `||U†U-I||_F=1.2562e-11`，最大 `|det(U)-1|=9.9064e-12`。这是抽样 SU(3) 结构 sanity check，不是 524,288 个链接的完整检验，也不是 plaquette、Wilson loop、链平衡或 physics validation。读取 tar/ZIP headers 与这些链接数据总计使用有界 Range 请求；另一个慢速顺序下载在约 16 MiB 后停止，临时文件已删。未得到或验证 Zenodo 页面 MD5 `dd7812a832c7b1101195a8210ad2fc9e`，未执行 pickle、未保存 payload、未访问 sealed input。
 
+### 2026-12-04 Zenodo 单成员定位与完整性请求
+
+重新读取 [Zenodo record 17494830](https://zenodo.org/records/17494830) 的公开 API metadata，确认许可 `CC BY 4.0`、tar 长度 `755,005,440` bytes，页面摘要仍为 `md5:dd7812a832c7b1101195a8210ad2fc9e`。`Range: bytes=0-32767` 返回 `206` 且 `Content-Range: bytes 0-32767/755005440`；tar 头将 `ens_004_selected/config_282.pt` 定位为 payload offset `1024`、长度 `75,498,731` bytes。随后对该完整成员发起范围请求 `bytes=1024-75499754`，远端传输持续限速/停滞；约两分钟后中断，未取得完整 body，故**没有成员 SHA-256，也没有验证 archive MD5**。没有写入临时文件或覆盖本地 ignored 输入。
+
+文字诊断：`Zenodo license/manifest -> valid tar header + config_282 member offset/size -> full-member range incomplete -> member digest unverified -> selected-data lead only; no ordered chain, BC, Nt16 match, 3x3 matrices, or physical denominator`。可继续复用已有 GitHub `Q0.pt` 的 pinned-hash parser/plaquette/identity-loop development report；本次 Zenodo archive 交叉校验未完成，不可把 GitHub convenience-file hash 当作 tar member receipt，也不改变 F 或 C gate。
+
 文字诊断：
 
 ```text
