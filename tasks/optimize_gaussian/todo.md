@@ -2522,3 +2522,9 @@ CPU 参考对冻结 DAG、link 与系数的约定精确有理表示全程执行�
 文字诊断：`冻结总 alpha=0.05 -> 留出 score-box/path-transfer 预算 -> 三个配对事件各自分配 alpha -> 有理 log 与 sqrt 向外包络 -> 单列 path-event coverage 与 finite-plan B_TV -> 扣减 W denominator 和 SLSQP/Cheb 两个 contrast -> array-only 通过或 abstain`。更新的是 bounded-block-risk 统计 helper，不是 Markov/block-law、同源 `C/A/f0` boxes、paired IDs、solver residual provenance 或 source coverage 的生产 receipt；这些输入及完整失败分母仍未到位。
 
 原有 `tests/test_optimize_d06_bounded_block_risk.py` 内加入非均匀 alpha、预算超限拒绝及 per-block TV 扣偏差检查（未新增测试文件）。该定向文件 **24 passed**，实现/测试 `py_compile` 与 `git diff --check` 通过；未运行全仓套件。Optimize 的 D04 reference、D06 三臂生产校准和 D11 实际 runtime DAG 收据仍未满足，因此任务状态保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-04 Kunshan 指定路径 source preflight
+
+只读 SSH 到登记主机成功（远端 `hostname=login07`）。只检查现有 TODO 指定的生产/开发数据路径 `/data/jinchen/ensembles/S16T16`、`/data/jinchen/ensembles/S16T16D`、`/data/jinchen/ensembles/S16T16E`，以及登记项目目录 `/public/home/acwzoxdwvj/LatticeArena`；四者均不存在。没有遍历远端 home 或其他目录，因此这是有限路径负结果，不表示远端不存在任何数据。它和当前 checkout 未提供 immutable E-reference、三臂同源 `C/A/f0`、paired block IDs、solver residual/runtime receipts 的记录一致；不提交 GPU 作业，不读取 sealed split。
+
+文字诊断：`registered host reachable -> 4 exact planned locations absent -> no authorized source root -> no operand enclosure or paired-risk replay -> D04/D06/D11 remain NOT_READY/UNCERTIFIED`。只有 source 按授权路径出现后才可执行既定 intake；`physical_score=null`、sealed inputs closed。
