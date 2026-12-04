@@ -2195,3 +2195,5 @@ C_U/R=\max_j\max(|l_j|,|u_j|)/2.9,
 并逐项比较 receipt 声明、caller 上界和冻结的 `0.01` 门槛；拒绝区间倒置、分支 ID 重复、branch-set hash 不符、标量低报或超限。已有 source-root / reference hash / map / review-scope 绑定仍必须通过。定向验证合并进原有 `tests/test_pion_evidence_adapter.py`，**18 passed**，其中含一条故意把标量写成 `0.01`、但分支区间实际给出 `C_U/R=1/50` 的拒绝诊断。
 
 文字流：`one captured anchor receipt -> branch IDs + signed [l,u] -> recompute max_j max(|l|,|u|)/2.9 -> compare receipt/caller/cap -> draft-only or abstain`。这关闭了“只核对一个 caller-supplied C/R 数字”的算术缺口；它不证明 branch coverage digest 的权威性、可行分支完整性、谱尾余项、真实 `C/R` 或物理质量覆盖。直接 `A*` 并集路线和真实 E/reference、anchor、score source package 仍未接入，因此生产 TODO 保留，`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+执行 C/R fallback 时，anchor source map 另需 `branch_coverage_receipt` 的实际文件。reader 从同一快照验证该角色的 bytes，并要求其观测 SHA 等于 common-bias 声明中的 `branch_coverage_receipt_sha256`。原有 `coverage_receipt` 负责 anchor 抽样覆盖；分支覆盖文件则须支持原始 E 可行集合的全部分支均已外包。缺文件或错指 SHA 时弃权。当前只完成字节绑定，分支完备性和来源权威仍待实际证明与复核。

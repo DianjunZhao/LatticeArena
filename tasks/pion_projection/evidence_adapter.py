@@ -42,6 +42,7 @@ _SCORE_SOURCE_KEYS = frozenset({
 })
 _ANCHOR_SOURCE_KEYS = frozenset({
     "manifest", "scalar_map", "coverage_receipt", "common_bias_receipt",
+    "branch_coverage_receipt",
     "anchor_chain_receipt", "gamma_ps_receipt", "initial_law_tv_receipt",
     "support_receipt", "score_anchor_independence_receipt", "review_receipt",
 })
@@ -309,6 +310,7 @@ def _common_bias_receipt_reasons(
     anchor_scalar_map_sha256: str,
     common_bias_bound_over_R: float,
     target_reference_sha256: object,
+    observed_branch_coverage_sha256: str | None,
 ) -> tuple[list[str], dict[str, Any]]:
     """Check that the byte-bound C/R claim matches the current map/reference.
 
@@ -393,8 +395,9 @@ def _common_bias_receipt_reasons(
                 reasons.append("caller C/R is smaller than the captured common-bias receipt bound")
 
     try:
-        if not _sha256(receipt.get("branch_coverage_receipt_sha256")):
-            raise ValueError("branch_coverage_receipt_sha256 must be a SHA-256")
+        if (observed_branch_coverage_sha256 is None or
+                receipt.get("branch_coverage_receipt_sha256") != observed_branch_coverage_sha256):
+            raise ValueError("branch coverage digest differs from verified anchor branch_coverage_receipt bytes")
         rows = receipt.get("branch_difference_intervals")
         if not isinstance(rows, list) or not rows:
             raise ValueError("branch_difference_intervals must be a nonempty list")
@@ -726,6 +729,7 @@ def apply_pion_statistical_evidence_gate(
                     bias_bytes = None
                 if bias_bytes is not None:
                     target_hash = run_state.evidence_hash.get("reference")
+                    coverage_entry = source_verification["entries"].get("anchor::branch_coverage_receipt", {})
                     bias_reasons, bias_replay = _common_bias_receipt_reasons(
                         bias_bytes,
                         envelopes=envelopes,
@@ -733,6 +737,9 @@ def apply_pion_statistical_evidence_gate(
                         anchor_scalar_map_sha256=anchor_scalar_map_sha256,
                         common_bias_bound_over_R=float(common_bias_bound_over_R),
                         target_reference_sha256=target_hash,
+                        observed_branch_coverage_sha256=(
+                            coverage_entry.get("observed_sha256") if coverage_entry.get("status") == "valid" else None
+                        ),
                     )
                     common_bias_verification = _common_bias_receipt_verification(
                         bias_reasons, bias_replay,
