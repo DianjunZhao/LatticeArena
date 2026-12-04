@@ -83,6 +83,13 @@ def test_snapshot_reader_binds_bytes_order_law_and_lcb_source_digest(tmp_path):
     assert result["tv_source_reader"]["tv_bound_derivation_authenticated"] is False
     assert result["physical_score"] is None and result["certified"] is False
 
+    outward = read_per_block_tv_bounds(
+        _snapshot(tmp_path / "outward", _payload(bounds=[0.3] * len(BLOCK_IDS))),
+        source_name="tv_bounds", expected_target_law_id="stationary-v1",
+        expected_burn_in_blocks=8, expected_ordered_block_ids=BLOCK_IDS,
+    )
+    assert outward["tv_upper_bounds"][0] == np.nextafter(0.3, np.inf)
+
 
 def test_score_range_schema_binds_contract_and_only_tightens_mean_shift(tmp_path):
     payload = _payload(score_oscillation=1.0)

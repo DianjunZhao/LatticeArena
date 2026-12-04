@@ -21,6 +21,7 @@ from .bounded_block_risk_markov_varying import (
     markov_time_varying_score_lcb_from_gap_bound,
 )
 from .bounded_block_risk_setwise import _normalized_difference
+from .bounded_block_risk_setwise_markov import _fraction_as_float_upper
 
 
 def iut_joint_markov_score_decision(
@@ -39,6 +40,7 @@ def iut_joint_markov_score_decision(
     initial_law_mode: str,
     burn_in_blocks: int,
     initial_law_tv_bound: float,
+    finite_plan_tv_bounds: object | None = None,
     anchor_score_shift_bound: float,
     gamma_ps_lower_receipt_sha256: str,
     dependence_evidence_receipt_sha256: str,
@@ -57,9 +59,20 @@ def iut_joint_markov_score_decision(
     interval implies that the pointwise test for ``(j0, m_star)`` rejected.
     Thus the joint false-release probability is at most ``alpha_score`` on the
     score event, plus ``alpha_anchor`` for target-set noncoverage. No factor of
-    the number of comparisons is applied. The score is affine in its target
-    argument on the fixed support domain, and the support-gap Markov radius is
-    target-independent, so only the two target-set endpoints need evaluation.
+    the number of comparisons is applied. If the target and all valid
+    predictions lie in a common interval of width at most ``score_scale_R``,
+    each squared loss is in ``[0, R**2]`` and clipping is inactive. The score is
+    then affine in the target; with a target-independent Markov radius and
+    additive error ledger, only the two enclosing target-set endpoints need
+    evaluation.
+
+    ``valid_blocks`` may be shared by all comparisons or give a separate mask
+    per comparison. False entries must already have been classified upstream
+    as authenticated failures and are coded as ``-1``. Missing or unresolved
+    rows must be rejected by the caller rather than represented as failures.
+    Optional ``finite_plan_tv_bounds`` contains one source-bound marginal-TV
+    upper bound per planned block; absent those values, the whole-path TV is a
+    conservative fallback for the mean-shift penalty.
 
     The returned endpoint values are decision statistics, not simultaneous
     confidence bands. Hashes bind caller-supplied evidence identifiers only;
@@ -67,7 +80,7 @@ def iut_joint_markov_score_decision(
     """
     reference = as_real_float_array(reference_values, name="reference_values")
     candidate = as_real_float_array(candidate_values, name="candidate_values")
-    valid = np.asarray(valid_blocks)
+    raw_valid = np.asarray(valid_blocks)
     if (reference.ndim != 2 or reference.shape[0] == 0
             or reference.shape[1] == 0):
         raise ValueError(
@@ -75,8 +88,17 @@ def iut_joint_markov_score_decision(
         )
     if candidate.shape != reference.shape:
         raise ValueError("candidate_values must match reference_values")
-    if valid.shape != (reference.shape[0],) or valid.dtype != np.bool_:
-        raise ValueError("valid_blocks must be a matching boolean vector")
+    if raw_valid.dtype != np.bool_:
+        raise ValueError("valid_blocks must be a boolean vector or matrix")
+    shared_valid_mask = raw_valid.shape == (reference.shape[0],)
+    if shared_valid_mask:
+        valid = np.broadcast_to(raw_valid[:, None], reference.shape).copy()
+    elif raw_valid.shape == reference.shape:
+        valid = raw_valid.copy()
+    else:
+        raise ValueError(
+            "valid_blocks must match planned blocks or (planned blocks, comparisons)"
+        )
     if (not np.isfinite(reference[valid]).all()
             or not np.isfinite(candidate[valid]).all()):
         raise ValueError("valid-block predictions must be finite")
@@ -130,6 +152,20 @@ def iut_joint_markov_score_decision(
     tv = as_finite_real(initial_law_tv_bound, name="initial_law_tv_bound")
     if not 0.0 <= tv <= 1.0:
         raise ValueError("initial_law_tv_bound must be finite and in [0, 1]")
+    if finite_plan_tv_bounds is None:
+        finite_plan_tv_penalty = 2.0 * tv
+    else:
+        raw_tv_bounds = np.asarray(finite_plan_tv_bounds, dtype=object)
+        if raw_tv_bounds.shape != (reference.shape[0],):
+            raise ValueError("finite_plan_tv_bounds must have one entry per planned block")
+        exact_tv_bounds = []
+        for value in raw_tv_bounds:
+            bound = as_finite_real(value, name="finite_plan_tv_bounds entry")
+            if not 0.0 <= bound <= 1.0:
+                raise ValueError("finite_plan_tv_bounds entries must lie in [0, 1]")
+            exact_tv_bounds.append(Fraction.from_float(bound))
+        mean_shift = 2 * sum(exact_tv_bounds, Fraction()) / reference.shape[0]
+        finite_plan_tv_penalty = _fraction_as_float_upper(mean_shift)
     shift = as_finite_real(
         anchor_score_shift_bound, name="anchor_score_shift_bound",
     )
@@ -169,10 +205,28 @@ def iut_joint_markov_score_decision(
     comparisons: list[dict[str, Any]] = []
     if not no_valid and not domain_abstention and intersection[0] <= intersection[1]:
         for comparison in range(n_comparisons):
+            comparison_valid = valid[:, comparison]
+            comparison_valid_count = int(comparison_valid.sum())
+            comparison_denominators = {
+                "planned_blocks": int(n_blocks),
+                "valid_blocks": comparison_valid_count,
+                "failed_blocks": int(n_blocks - comparison_valid_count),
+            }
+            if comparison_valid_count == 0:
+                comparisons.append({
+                    "comparison_index": comparison,
+                    "status": "ABSTAIN_NO_VALID_BLOCKS",
+                    "target_interval_endpoint_tests": [],
+                    "decision_lower_envelope": None,
+                    "threshold": threshold_value,
+                    "threshold_exceeded": False,
+                    "block_denominators": comparison_denominators,
+                })
+                continue
             endpoint_rows = []
             for target in intersection:
                 scores = np.full(n_blocks, -1.0, dtype=float)
-                for index in np.flatnonzero(valid):
+                for index in np.flatnonzero(comparison_valid):
                     scores[index] = _normalized_difference(
                         target,
                         float(reference[index, comparison]),
@@ -181,7 +235,7 @@ def iut_joint_markov_score_decision(
                     )
                 bound = markov_time_varying_score_lcb_from_gap_bound(
                     scores,
-                    valid_blocks=valid,
+                    valid_blocks=comparison_valid,
                     gamma_ps_lower=gamma,
                     family=1,
                     alpha_score=alpha_score,
@@ -201,12 +255,17 @@ def iut_joint_markov_score_decision(
                 endpoint_rows.append({
                     "target": target,
                     "sample_mean": bound["planned_mean"],
-                    "pointwise_lcb": bound["normalized_lower_bound"],
+                    "pointwise_lcb": (
+                        bound["normalized_lower_bound"]
+                        + bound["initial_law_mean_shift_penalty"]
+                        - finite_plan_tv_penalty
+                    ),
                     "radius": bound["radius"],
                     "family_size": 1,
                     "stationary_alpha": bound["stationary_alpha"],
                     "familywise_tv_cost": bound["familywise_tv_cost"],
-                    "mean_shift_penalty": bound["initial_law_mean_shift_penalty"],
+                    "mean_shift_penalty": finite_plan_tv_penalty,
+                    "path_tv_event_cost": bound["familywise_tv_cost"],
                     "status": bound["status"],
                 })
             # The support-gap radius and additive penalties do not depend on
@@ -225,10 +284,12 @@ def iut_joint_markov_score_decision(
             )
             comparisons.append({
                 "comparison_index": comparison,
+                "status": "CONDITIONAL_POINTWISE_LCB",
                 "target_interval_endpoint_tests": endpoint_rows,
                 "decision_lower_envelope": lower_envelope,
                 "threshold": threshold_value,
                 "threshold_exceeded": lower_envelope > threshold_value,
+                "block_denominators": comparison_denominators,
             })
 
     if no_valid:
@@ -243,10 +304,10 @@ def iut_joint_markov_score_decision(
         status = "CONDITIONAL_IUT_JOINT_ABSTAIN"
 
     passed = sum(bool(row["threshold_exceeded"]) for row in comparisons)
-    decision_valid = bool(comparisons)
+    evaluated = sum(bool(row["target_interval_endpoint_tests"]) for row in comparisons)
     tv_cost = tv
     return {
-        "schema": "pion-bounded-block-risk-pointwise-iut-v1",
+        "schema": "pion-bounded-block-risk-pointwise-iut-v2",
         "status": status,
         "estimand": "joint decision that all predeclared bounded-score comparisons exceed threshold at fixed m_star",
         "decision_scope": "joint pass/abstain only; no simultaneous confidence band over the prediction domain",
@@ -271,20 +332,33 @@ def iut_joint_markov_score_decision(
             "joint_false_release_bound": float(alpha_score + alpha_anchor),
             "total_alpha": float(alpha_total),
             "multiplicity_division": "none; intersection-union logic tests the fixed true null component",
-            "finite_plan_mean_shift_penalty": 2.0 * tv_cost,
+            "finite_plan_mean_shift_penalty": finite_plan_tv_penalty,
+            "finite_plan_tv_source": (
+                "per_block_marginal_bounds"
+                if finite_plan_tv_bounds is not None else "whole_path_tv_fallback"
+            ),
         },
         "comparisons": comparisons,
         "decision_denominators": {
             "planned_comparisons": n_comparisons,
-            "evaluated_comparisons": len(comparisons),
+            "evaluated_comparisons": evaluated,
             "threshold_exceeded": passed,
-            "not_exceeded": len(comparisons) - passed,
-            "abstained": n_comparisons - len(comparisons),
+            "not_exceeded": evaluated - passed,
+            "abstained": n_comparisons - evaluated,
         },
         "block_denominators": {
             "planned_blocks": int(n_blocks),
-            "valid_blocks": int(valid.sum()),
-            "failed_blocks": int(n_blocks - valid.sum()),
+            **({
+                "valid_blocks": int(raw_valid.sum()),
+                "failed_blocks": int(n_blocks - raw_valid.sum()),
+            } if shared_valid_mask else {}),
+            "valid_blocks_by_comparison": [
+                int(valid[:, index].sum()) for index in range(n_comparisons)
+            ],
+            "failed_blocks_by_comparison": [
+                int(n_blocks - valid[:, index].sum())
+                for index in range(n_comparisons)
+            ],
         },
         "confidence_coverage": None,
         "certified": False,
@@ -295,16 +369,18 @@ def iut_joint_markov_score_decision(
             "the full random target interval has caller-supplied marginal coverage at least 1-alpha_anchor",
             "the complete target interval lies in the prediction domain, or an external m_star-in-domain receipt is supplied",
             "candidate identities, predictions, score maps, and failure mask are fixed before confirmation scoring",
-            "scores are affine in m_star on the fixed support domain and the support-gap Markov radius is target-independent",
+            "target and valid predictions lie in a common interval of width at most R, so each squared loss lies in [0,R^2], clipping is inactive, and the score is affine in m_star",
+            "each comparison has its own authenticated validity mask; failed planned blocks remain -1 in that comparison's full denominator",
             "Markov pseudo-gap, initial-law TV, score-schedule, anchor-shift, and source receipts apply",
+            "finite-plan mean shift uses 2/N times the sum of the supplied per-block marginal TV bounds, or the whole-path TV fallback",
             "receipt hashes identify evidence only and are not authenticated here",
         ],
         "text_flow": [
             "freeze all comparison maps and the planned failure mask",
             "obtain full target interval A_star with marginal coverage 1-alpha_anchor",
             "require A_star subset of the fixed prediction domain or reviewed external target support",
-            "for each fixed comparison, compute pointwise Markov LCBs at A_star endpoints with family size one",
-            "take the minimum endpoint LCB; affine score and target-independent radius cover A_star for the decision only",
+            "for each fixed comparison, use its own complete planned-block mask and compute pointwise Markov LCBs at the enclosing A_star endpoints with family size one",
+            "take the minimum endpoint LCB; the score is affine on the frozen domain and the Markov radius and additive error ledger are target-independent",
             "joint release implies rejection at a fixed true null component; combine alpha_score and alpha_anchor by a union bound",
             "report joint pass/abstain, never an all-domain confidence band",
         ],

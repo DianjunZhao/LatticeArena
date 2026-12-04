@@ -2211,3 +2211,15 @@ C_U/R=\max_j\max(|l_j|,|u_j|)/2.9,
 执行 C/R fallback 时，anchor source map 另需 `branch_coverage_receipt` 的实际文件。reader 从同一快照验证 SHA 后，按严格 JSON schema 检查 `target_reference_sha256`、`anchor_scalar_map_sha256`、`review_scope_sha256`、重算的 signed `branch_set_sha256`、有序且一致的 `branch_ids`、`coverage_scope=all-feasible-spectrum-branches` 与非空 `coverage_method`；该摘要必须与 common-bias receipt 的目标、map、审阅范围和区间行相互绑定。原有 `coverage_receipt` 仍负责 anchor 抽样覆盖。reader 现回报 `branch_coverage_structurally_validated=true`，同时固定 `branch_coverage_authenticated=false`：结构一致不证明发件人身份、原始 E 可行谱集合完整或分支外包有效。错字段/错 IDs/重复 JSON key/缺文件/错 SHA 均弃权；synthetic adapter 回归为 **20 passed**。
 
 文字流程：`same captured anchor bytes -> common-bias signed intervals -> recompute branch-set digest -> strict branch-coverage JSON -> cross-bind E/reference + scalar map + review scope + ordered IDs -> C_U/R arithmetic replay -> draft-only / abstain`。尚待实际 producer 提供 E/reference 与 anchor/score 同源不可变 package、候选盲的谱分支全集和尾项余量、chain/transition/初始律、路径或逐块 TV/coverage 账本、目标质量 `A*` 直接覆盖或完整 `C/R` 共偏差证明，以及外部独立 review。结构收据只能防止内部错配，不能把上述生产门升级；继续保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-05 Astra 复核：直接 A* reducer 与 finite-plan TV
+
+冻结预测域为 `[0.1,3.0]`、`R=2.9`。若目标 `m` 和每项有效预测 `r,c` 都在该域内，则 `0≤(m-r)^2,(m-c)^2≤R²`；故差值已在 `[-R²,R²]`，clip 不起作用，
+`s(m) = (c-r)(2m-r-c)/R²`
+对 `m` 仿射。认证失败的计划格固定赋 `-1`。在共同目标区间外包上，固定比较的最坏 LCB 可用两个端点；不同 comparator 可用不同有效/失败掩码，且各自保留完整计划分母。`A*` 若为不相连分支，使用其区间凸包仍是保守外包。该端点结论以目标/预测支持检查通过为前提；域外值应拒绝，不能用 clip breakpoint 网格代替支持合同。
+
+`bounded_block_risk_iut.py` 现接受 `(planned_blocks, comparisons)` 掩码；IUT 对每个比较分别列 `planned/valid/failed`，零有效分量记 `ABSTAIN`，不会从其他比较借用 denominator。`per_block_tv_source_reader.py` 将 JSON 十进制 TV 上界向外转换为 binary64，并把有序 bounds 暴露给 production intake。Reducer 分开记账：完整路径 TV 只作为 score-event 的概率成本一次扣进 `.04`；finite-plan 均值另扣 `B_TV=2/N Σ_i δ_i`，或在没有逐块值时用 `2*TV_path` 保守替代；目标投影 miss 为 `.01`。共享 anchor/score 随机性可由固定真目标点的 IUT + 并集界处理，不要求链独立，但条件 size 不能替代边际 size。返回仍标 `CONDITIONAL_*`，`certified=false`、`physical_score=null`。
+
+**尚需执行的 source intake。** 当前 `production_source_reader` 只重放 E、RunSpec、path/coverage、逐块 TV 和目标桥，未读取真实三臂 score prediction/event 表，也未把它送进 IUT。producer 需在同一 root 增加覆盖完整笛卡尔积 `(score_block_id, comparison_id)` 的有序表/归档（计划数 `4000×3`）：成功行提供有限且在冻结域内的 reference/candidate；经审计的 solver failure 明确标 `authenticated_failure` 并编码 `-1`；缺行、冲突、来源不明失败标 unresolved 并整项弃权。reader 以 ID join，不得按行号配对，并绑定 RunSpec、E-root、score map、lineage、TV receipt 和 review scope。输出每项 `planned/valid/failed/abstained`、两端 sample mean、Markov radius、path-TV event cost、`B_TV`、anchor miss 及距 `.05` 的 margin。图可画三条 LCB 与 `.05` 门；缺 package 时输出相同字段的 `NOT_COMPUTED` 表。此接口缺失前，直接 reducer 的 CPU 单测不代表生产 route 已接通。
+
+**测试精简。** 删除 `test_pion_ground_overlap_moment_box_screen.py` 中只重复重建报告、重算自存源码/图 SHA、检查 PNG 字节数及 no-clobber 的用例；保留有理数 gap/mass-support 证明和两谱 24-cell witness/分母的行为检查。新增回归只覆盖必要的新行为：每比较独立失败分母、零有效分量弃权、path-TV 与逐块 TV 分账及 TV 上界向外转换；不再新增重复的 synthetic sweep 或 report-hash smoke test。定向四文件 **38 passed**，`py_compile` 与 `git diff --check` 通过；未运行全套测试，也未使用 production package。

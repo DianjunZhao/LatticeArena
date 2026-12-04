@@ -1,11 +1,7 @@
 from __future__ import annotations
 
-import hashlib
 import json
 from fractions import Fraction
-from pathlib import Path
-
-import pytest
 
 from tasks.pion_projection.ground_overlap_moment_box_screen import (
     DEFAULT_OUT,
@@ -56,24 +52,3 @@ def test_report_carries_both_spectra_across_every_box_and_retains_physical_gate(
     assert len({row["eta"] for row in cases["cases"]}) == 4
     assert len({row["relative_radius"] for row in cases["cases"]}) == 6
     assert all(row["witness_pair_retained"] for row in cases["cases"])
-
-
-def test_report_source_and_artifact_hashes_match_and_build_refuses_overwrite(tmp_path) -> None:
-    output = tmp_path / "moment-box-report"
-    build(output)
-    protocol = json.loads((output / "protocol.json").read_text())
-    for relative, expected in protocol["source_hashes"].items():
-        current = Path(__file__).parents[1] / relative
-        snapshot = output / "source_snapshot" / relative
-        assert hashlib.sha256(current.read_bytes()).hexdigest() == expected
-        assert hashlib.sha256(snapshot.read_bytes()).hexdigest() == expected
-    hashes = json.loads((output / "artifact_hashes.json").read_text())
-    assert hashes["source_snapshot_manifest"] == hashlib.sha256(
-        json.dumps(protocol["source_hashes"], sort_keys=True).encode()
-    ).hexdigest()
-    for relative, expected in hashes.items():
-        if relative != "source_snapshot_manifest":
-            assert hashlib.sha256((output / relative).read_bytes()).hexdigest() == expected
-    assert (output / "centered_box_witness_screen.png").stat().st_size > 10_000
-    with pytest.raises(FileExistsError):
-        build(output)

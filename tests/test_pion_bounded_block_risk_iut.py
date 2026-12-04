@@ -142,10 +142,46 @@ def test_iut_rejects_domain_escape_and_all_failed_denominators():
         np.zeros(4, dtype=bool), [1.0, 2.0],
     )
     assert no_valid["status"] == "ABSTAIN_NO_VALID_BLOCKS"
-    assert no_valid["block_denominators"] == {
-        "planned_blocks": 4, "valid_blocks": 0, "failed_blocks": 4,
-    }
+    assert no_valid["block_denominators"]["planned_blocks"] == 4
+    assert no_valid["block_denominators"]["valid_blocks"] == 0
+    assert no_valid["block_denominators"]["failed_blocks"] == 4
     assert no_valid["decision_denominators"]["abstained"] == 3
+
+
+def test_iut_preserves_comparison_specific_failure_denominators():
+    n = 8
+    reference = np.full((n, 3), 1.0)
+    candidate = np.full((n, 3), 2.0)
+    valid = np.zeros((n, 3), dtype=bool)
+    valid[:3, 0] = True
+    valid[[0, 2, 3], 1] = True
+    reference[~valid] = np.nan
+    candidate[~valid] = np.nan
+
+    result = _call(
+        reference, candidate, valid, [1.2, 1.4],
+        finite_plan_tv_bounds=[0.0001] * n,
+    )
+
+    assert result["status"] == "CONDITIONAL_IUT_JOINT_ABSTAIN"
+    assert result["block_denominators"]["valid_blocks_by_comparison"] == [3, 3, 0]
+    assert result["block_denominators"]["failed_blocks_by_comparison"] == [5, 5, 8]
+    assert result["alpha_allocation"]["initial_law_tv_cost_for_pointwise_test"] == 0.001
+    assert result["alpha_allocation"]["finite_plan_mean_shift_penalty"] == pytest.approx(0.0002)
+    assert result["alpha_allocation"]["finite_plan_mean_shift_penalty"] < 0.002
+    assert [row["block_denominators"] for row in result["comparisons"]] == [
+        {"planned_blocks": 8, "valid_blocks": 3, "failed_blocks": 5},
+        {"planned_blocks": 8, "valid_blocks": 3, "failed_blocks": 5},
+        {"planned_blocks": 8, "valid_blocks": 0, "failed_blocks": 8},
+    ]
+    assert result["comparisons"][2]["status"] == "ABSTAIN_NO_VALID_BLOCKS"
+    assert result["decision_denominators"] == {
+        "planned_comparisons": 3,
+        "evaluated_comparisons": 2,
+        "threshold_exceeded": 0,
+        "not_exceeded": 2,
+        "abstained": 1,
+    }
 
 
 def test_iut_rejects_invalid_error_ledger_and_prediction_support():

@@ -231,6 +231,7 @@ def _inspect(snapshot, expected_root, expected_plan, reference):
             raise ValueError("C/R claim understates the joint signed branches or exceeds 0.01")
     return {"e_root_sha256": root, "reference_sha256": reference, "raw_e_sha256": raw_hash,
             "paths": paths, "ordered_score_marginal_tv_sha256": marginal["source_sha256"],
+            "ordered_score_marginal_tv_upper_bounds": marginal["tv_upper_bounds"],
             "target_route": route, "branches": len(intervals),
             "branch_intervals": {key: [str(lo), str(hi)] for key, (lo, hi) in zip(branches, intervals)},
             "interval_hull": [str(lower), str(upper)],

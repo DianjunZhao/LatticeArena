@@ -13,6 +13,8 @@ import json
 import math
 import numbers
 from collections.abc import Mapping, Sequence
+from decimal import Decimal
+from fractions import Fraction
 from typing import Any
 
 from core.source_integrity import SourceByteSnapshot
@@ -48,6 +50,28 @@ def _canonical_sha256(payload: Mapping[str, Any]) -> str:
         allow_nan=False,
     ).encode("utf-8")
     return hashlib.sha256(raw).hexdigest()
+
+
+def _upper_float(value: object, *, maximum: float = 1.0) -> float:
+    """Convert an exact JSON decimal to float64 without rounding a bound down."""
+    if isinstance(value, bool) or not isinstance(value, (numbers.Real, Decimal)):
+        raise ValueError("TV bound must be a real JSON number")
+    if isinstance(value, Decimal):
+        if not value.is_finite():
+            raise ValueError("TV bound must be finite")
+        exact = Fraction(value)
+    else:
+        if not math.isfinite(float(value)):
+            raise ValueError("TV bound must be finite")
+        exact = Fraction.from_float(float(value))
+    if exact < 0 or exact > Fraction.from_float(maximum):
+        raise ValueError(f"upper bound must lie in [0, {maximum}]")
+    result = float(exact)
+    if not math.isfinite(result):
+        raise ValueError("TV bound is outside finite float64 range")
+    if Fraction.from_float(result) < exact:
+        result = math.nextafter(result, math.inf)
+    return result
 
 
 def read_per_block_tv_bounds(
@@ -93,6 +117,7 @@ def read_per_block_tv_bounds(
     try:
         payload = json.loads(
             raw.decode("utf-8"), object_pairs_hook=_unique_object,
+            parse_float=Decimal,
             parse_constant=_reject_constant,
         )
     except (UnicodeDecodeError, json.JSONDecodeError, ValueError):
@@ -153,11 +178,8 @@ def read_per_block_tv_bounds(
     valid_bounds = isinstance(bounds, list) and len(bounds) == len(planned_ids)
     if valid_bounds:
         for value in bounds:
-            if isinstance(value, bool) or not isinstance(value, numbers.Real):
-                valid_bounds = False
-                break
             try:
-                number = float(value)
+                number = _upper_float(value)
             except (OverflowError, TypeError, ValueError):
                 valid_bounds = False
                 break
@@ -184,11 +206,11 @@ def read_per_block_tv_bounds(
             and len(score_contract_sha256) == 64
             and set(score_contract_sha256) <= _HASH_CHARS
             and not isinstance(raw_oscillation, bool)
-            and isinstance(raw_oscillation, numbers.Real)
+            and isinstance(raw_oscillation, (numbers.Real, Decimal))
         )
         if valid_score_bounds:
             try:
-                number = float(raw_oscillation)
+                number = _upper_float(raw_oscillation, maximum=2.0)
             except (OverflowError, TypeError, ValueError):
                 valid_score_bounds = False
             else:
@@ -232,6 +254,7 @@ def read_per_block_tv_bounds(
         "source_name": source_name,
         "source_sha256": source_sha256,
         "ordered_block_ids": list(ids),
+        "tv_upper_bounds": numeric_bounds,
         "tv_receipt": receipt,
         "score_contract_id": score_contract_id,
         "score_contract_sha256": score_contract_sha256,
