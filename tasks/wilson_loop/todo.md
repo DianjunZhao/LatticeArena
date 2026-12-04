@@ -2869,6 +2869,22 @@ Delta_force = D_3 - D_2
 本节只澄清冻结 estimand 与现有 reader 的接口差异，没有修改 lane_contract_v2.json（其 map hash 覆盖整个 F contract 段），没有读入生产矩阵，也没有更新 physical_score。F 仍 NOT_READY/UNCERTIFIED / GROUND_STATE_FORCE_UNCERTIFIED；必须由 matched source package 和独立 review 补齐实际 identity bridge 后才能关闭。
 
 
+### 2026-12-04 Wilson 公开数据源筛查
+
+为寻找 C 独立校准与 F 匹配 `N_t=16/32` 的原始输入，只查了公开论文/目录元数据；没有下载、解析或读取任何 gauge-field payload，也没有联系数据持有人。
+
+| 来源 | 页面直接支持的事实 | 对当前门的作用 |
+|---|---|---|
+| [arXiv:hep-lat/0506031](https://arxiv.org/abs/hep-lat/0506031) 的论文与 PDF | 报告 quenched SU(3) Wilson action；表中有 `β=6.0, 16^4, 1000` configurations；正文称使用 Cabibbo–Marinari heatbath 与 Creutz over-relaxation，并在测量间隔 100 sweeps。论文没有给出这些 gauge links 的下载 manifest 或配置 checksum。 | 是 `N_t=16` 的元数据线索，不是原始配置包或 `3×3` 矩阵 receipt。由论文读取到的分析结果不能代替 raw source。 |
+| [arXiv:hep-lat/0609016](https://arxiv.org/abs/hep-lat/0609016) 的论文/学位论文表 4.1 | 报告作者生成的 quenched SU(3) Wilson ensembles；`β=6.0` 列有 `16^4`（40 confs）、`32^4`（40）、`48^4`（20），及 `24^3×48`、`32^3×64`、`16^3×128` 等几何，但没有 `16^3×32` 这一匹配项。正文只说明另一组 dynamical QCDSF 配置由 ILDG 提供。 | 进一步核对了一个真实 `N_t=16` 元数据样本，但并未给出同一 `L=16` 的 `N_t=32` raw pair，也没有本任务所需的原始 gauge package；不能把论文图表当输入。 |
+| [DESY Shared Lattices](https://www.desy.de/user/projects/Lattice/SharedData.html) | 页面自称历史共享清单，注明资料“可能可用”并需联系持有人；quenched 项列出 `16^3×32, β=6.0, 149` configurations（Kogut et al.）和 `16^3×24, β=6.0, 100` configurations（Kilcup et al.）。页面标记的最后更新为 1996-12-16，未提供可核验的文件 manifest。 | `N_t=32` 的候选来源线索；现状、Wilson plaquette 作用量细节、边界条件、ordered IDs 和实际访问权限均未由该页面证明。不能与前一论文的 `16^4` 条目仅凭相同 `β` 拼成 matched package。 |
+| [JLDG ensembles/configurations](https://www.jldg.org/ildg-data/) 与其 [QCDml Faceted Navigation](https://www.jldg.org/facetnavi/) | JLDG 页面列出七组数据，所列条目是近期 full-QCD、clover/domain-wall/overlap 等数据；页面说明数据按 ILDG/JLDG VO 身份访问，faceted catalog 可提供 QCDml 与 LFN。所列七组中没有可直接确认的 quenched Wilson-plaquette `β=6.0`、同一 `16^3` 空间体积且同时覆盖 `N_t=16/32` 的条目。 | 只否定“当前 JLDG 首页所列七组已显式提供目标 pair”这一窄说法；不证明全 ILDG 或外部获授权存储中没有其他 ensemble。Faceted page 在本次文本读取中没有返回可核验的目标 QCDml/ LFNs。 |
+
+**诊断结论。** 文献/目录线索 `4` 项，已取得的 task-compatible raw package `0` 项，生产 Wilson-loop 矩阵 `0` 组。元数据层面找到 `N_t=16` 与 `N_t=32` 的候选几何，但候选并未提供可校验的共同 action/边界约定、QCDml/source manifest、原始文件 bytes/checksums、ordered IDs/失败分母，也没有任何按冻结 source convention 重算的 `R={2,3}`、identity/APE/stout 复数 `3×3` matrices。由此不能认定 F 的 transfer-trace、matched geometry/operator/normalization 或 joint coverage 合同成立；也不能把旧 D0–99 开发样本提升为 C calibration。
+
+文字诊断流：`两篇 β=6.0 论文的 16^4 元数据 + DESY 历史 16^3×32 清单 + JLDG 当前目录 -> 4 条候选线索 / 0 个可核验原始包 -> C calibration source 未建立、F matched Nt=16/32 矩阵未建立 -> 不运行 loop/spectral estimator -> 保持 NOT_READY/UNCERTIFIED`。下一次 intake 只接收带有授权/许可说明的不可变包：先验证 QCDml/action/geometry/boundary/normalization 与 ordered full IDs、原文件 checksum、updater lineage 和失败分母；然后由固定 kernel 分别生成 C 四角与 F 两个 Nt 臂的矩阵和 simultaneous coverage。若 16/32 是独立配置流，保留各自 IDs 与联合区间，不按行号伪配对。若公开目录不能给出该包，记录具体缺失的 catalog/LFN 或权限项并停止该来源分支；不发送外部请求、不解封本地 sealed split。C/F 仍 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。
+
+
 ### 2026-12-04 理论输入合同：独立 C calibration 与 matched-Nt F bridge
 
 **C lane 独立校准 source。** 增加独立于 D0–99、候选选择与确认样本的 calibration manifest，绑定 source_root_sha256、ensemble/action/geometry/BC、updater/RNG lineage、ordered full-run IDs、four-corner map、stout/kernel、units、cluster weighting/initial law 和 failed-run denominator；不得复用同一 gauge state、seed stream 或结果驱动筛选。独立性与同一 estimand 是两项门：calibration 与确认数据须对应相同四角总体均值向量、同一 action/ensemble/几何/边界、归一化和 kernel；来源不相交本身不保证校准覆盖目标总体。用真正独立 full-run clusters（或适用于实际 updater 的已证定理）构造四个同配置 loop means 的联合正值 confidence box B，联合失覆盖预算 alpha_C=.025。source manifest 须事前列全体计划 cluster IDs 和状态；任何 failed/unreadable cluster 留在原分母，若先验 observable support 可用则以该 cluster 的全支持区间作最坏补全，否则 calibration abstain，禁止只在成功子集上套 Hoeffding。若第 i 个 loop 的 cluster-level observable 事前有界、支持宽度为 w_i 且有 n_i 个 planned iid full-run clusters，可给每个 mean 分配双侧 alpha_i=.00625；Hoeffding 半宽为 `w_i*sqrt(log(2/alpha_i)/(2*n_i)) = w_i*sqrt(log(320)/(2*n_i))`，四个区间以 Bonferroni 合成 B。非等权 cluster 需按实际固定权重重推支持宽度；没有有界支持或真实 cluster 独立性证明时不能调用。冻结 reader 的 Creutz map chi 在正盒 B 上按原公式的单调端点求外包 J=chi(B)。只有 J 完全包含于三个块长的现有 MBB hull、全 hull 过既定 invalid-denominator 门且 half-width <=.02 时才可报告；否则 abstain。其保证是无条件 selective validity：令真实四维均值为 \(\mu\)，若 report 且 \(\chi(\mu)\notin H\)，在 \(J=\chi(B)\subseteq H\) 下必有 \(\mu\notin B\)，故错误报告概率不超过 .025。它不证明 MBB 自身有效，也不保证条件于 release 的覆盖率；独立 source 的 bytes/lineage、定理输入、失败分母及 reviewer 缺一即不产生校准收据。
