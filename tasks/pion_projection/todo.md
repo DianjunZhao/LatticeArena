@@ -1,26 +1,28 @@
 # Pion projection: bounded block-risk calibration handoff
 
-## 开工单：E/reference、链与 common bias
+## 当前开工单（2026-12-04）｜一次 source intake，三个比较共用一份判定表
 
-生产者可先交付一份**仅含元数据**的 parent manifest。它分别绑定 candidate-blind `E-root`（PP-even/A4P-odd reference 与 anchor bytes）和事前冻结 RunSpec 后生成的 scored root/ordered score IDs；scored root 记录 `E-root` 与 RunSpec 摘要。parent manifest 可汇总以下三张表，但不得把 scored outcomes 纳入 E/reference 的候选盲来源摘要。若存储必须共用一个物理 snapshot，仍需以角色/时间清单证明 scored outcomes 未参与 reference、anchor、训练或选择，并保留分阶段摘要。到获准读取时，对每个 root 重算 SHA-256。诊断报告逐项注明证据来自哪个文件、哪一个初始律和哪一组 IDs。
+物理状态为 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。现有 CPU 结果已给出下面的条件判据。当前 checkout 的 preflight 只找到开发归档与合成摘要。未取得授权的原始数据包或所需证明时，在首个缺口记下来源、缺少的字段及 `ABSTAIN` 原因即可结束本次 intake；不必继续扩展同族合成面板。下方按日期保留的计划值与测试数是历史记录。
 
-| 表 | 交付字段和验收方法 |
+**1. Producer 交付一个可复核的来源清单。** 同一个已认证 E run 足以同时提供 reference 和 anchor。一个 candidate-blind E-root 绑定两种角色的成员表、按序 state IDs、PP-even/A4P-odd 原数组字节摘要；同一数组复用时，两表引用同一摘要和对应行。列明 ensemble/generation/split、action、边界、单位、fold/sign、fit window、covariance/map 及运行版本。另记事前冻结的 RunSpec（比较、score map/support、训练筛选规则、计划 score IDs）；读取 score outcomes 后生成的 scored root 回链 E-root 与 RunSpec。可共用物理存储，需保留角色访问与冻结时间记录、成员交叠及共享随机量。经授权的 reader 重算摘要并核对来源责任方确认的预期 root 与角色；[immutable-binding wrapper](iut_adaptive_support_receipt.py) 只检查一致性。若采用跨来源 reference/anchor，须记录联合抽样律、target 对齐和误差预算。
+
+**2. Producer 给出真实抽样律下的覆盖依据。** 对 anchor 特征和三组 score 分别说明目标总体、单位是状态或 block、初始律、burn-in、已保存状态间实际 transition 数、完整计划映射及所用定理。共享数据时，一份证明可按角色引用。选择与来源相符的一条路径即可。
+
+| 真实生成方式 | 最小可验条件 |
 |---|---|
-| 来源与分母 | reference 与 anchor 默认绑定同一不可变 E-root；scored outcomes 绑定独立 scored root/子清单及冻结 RunSpec。两者各列角色、ensemble、generation、split、链和有序 state/block IDs、所有计划状态及原因，parent manifest 记录其交叠和共享随机量。E-root 的 PP-even/A4P-odd 原数组、单位、窗口、折叠和 covariance 映射各有摘要。若 reference 与 anchor 分用来源，须另交跨来源联合抽样律及桥接，并计入 α ledger，否则 abstain。沿文末 pointwise IUT 核对 E 与 scored path 的完整联合抽样律。 |
-| 初始 TV 与依赖 | producer 指明目标平稳律 π、实际 updater K、初始律 μ、burn-in b 和所用定理。例如若能证明 K 保 π 且 K^k(x,·)≥ε ν(·) 对所有 x 成立，则 Doeblin 收缩给出 δ_b=\|μK^b−π\|TV≤(1−ε)^floor(b/k) δ_0，其中 δ_0=\|μ−π\|TV≤1。共享起点沿一条完整后续路径只计一次初始-TV 扰动；m 条独立起点的联合路径可用各自 δ_b 之和作 union bound。随后仍须用适用于实际 updater 的链依赖/浓缩 receipt，不能把 burn-in bound 当作链内独立。初始化与随机数独立只支持不同 full-run 的独立性，平稳目标仍需初始偏差界。 |
-| 目标覆盖与桥接 | 在同一个联合覆盖事件上，若 surrogate 的总体值 s 属于 [l,u]，且物理质量 m* 属于 [L,U]，则 C_U=max(∣u−L∣,∣U−l∣) 是保守共偏差界。若有未降维的联合可行集，可直接外包 sup ∣s−m*∣。区间须包含谱模型偏差，随机收据的错误概率合计须计入 α_A=.01。采用 scalar 路线要求 C_U/2.9≤.01；有限样本 anchor 的随机半径另外计算。采用直接目标集合则用完整 A* 和既有全域包含门，桥接误差已在集合中时计一次。 |
+| 单条 Markov 链 | 绑定实际 updater、平稳律与 scored block kernel，证明所用浓缩定理需要的参数界（如 block-chain pseudo-gap 的正下界），另给初始 TV 上界。举例，若实际 $K$ 保持 $\pi$ 且全域 $K^k(x,\cdot)\ge\epsilon\nu(\cdot)$，则 $\delta_b\le(1-\epsilon)^{\lfloor b/k\rfloor}\delta_0$；也可用实际 $k$ 步中心化 $L^2$ 收缩 $\beta<1$ 和初始密度距离 $M$ 得 $\delta_b\le M\beta^{\lfloor b/k\rfloor}/2$。两式只给 burn-in 界，尚须将浓缩定理映射到实际 score。 |
+| 独立的完整运行 | 证明所用各 run 的初态和更新随机性形成乘积律，并处理共用的随机训练、参考或调参量。对有界的每个完整 run 均值按其计划块数加权作 [Hoeffding 界](independent_run_hoeffding.py)，run 内可任意相关。这直接覆盖该生成计划的均值；若主张平稳总体，另给初态/总体偏移界。 |
+| 已证有限依赖 | 交付覆盖所有计划单位的依赖图、着色及生成律证明，使定理要求的无边集合联合独立，并给各分数的事前支持。样本自相关、ESS 或配置间隔不足以确定该图。 |
 
-## 统计目标与独立性解释（当前直接 A* 主路线）
+用平稳路径定理转移到实际初态时，若完整事件路径 TV 上界为 $d$，在相应的 anchor 或 score 预算内只为这次转移扣一次 $d$；扣除后定理所用尾概率须为正。若目标是实际有限计划均值而统计界以平稳均值为中心，还须在 LCB 中扣 $N^{-1}\sum_i\operatorname{osc}(Z_i)\delta_i$，其中 $\delta_i$ 是第 $i$ 个计划 block 的边际 TV。逐块边际不能充作任意联合事件的路径 TV。直接针对实际抽样律的定理按自身假设记账。
 
-默认 source package 仍把 candidate-blind E/reference 与 anchor 绑定到同一不可变 E-root，并保留完整计划 IDs。这个同源安排是 lineage 与联合覆盖的默认实现，不等于 score path 必须独立。对固定物理目标 m*，若 A* 有 99% 边际覆盖，且每个固定 m* 的 pointwise IUT 在包含共享随机量的**完整联合抽样律**下具有边际 size 控制，则错误放行可用 alpha_A+alpha_S 的并集界；anchor/reference 与 score 可以相关，但这不代表链内样本独立；各自链依赖与初始 TV 仍须按真实抽样律校准。若 producer 只有给定 anchor 数据后的条件 size，则必须另证条件覆盖/有效性或使用满足条件检验前提的独立来源。四矩 scalar fallback 的支持、C bridge 与其自身有效性条件不因此豁免。
+**3. 从 source-bound 覆盖集到物理目标。** 固定 $m_*=a_t m_{\pi,0}$、$D=[0.1,3.0]$、$R=2.9$。E 侧给 PP/A4P **联合**置信域 $B_E$，记录所用支持或尾界、链依赖、初始律及覆盖概率；用候选盲周期谱模型和已覆盖的遗漏态余项反演，保留所有与 $B_E$ 相容的基态质量构成 $A^*$。只有实际目标落在模型/余项类且全部随机失覆盖预算合计 $\alpha_A\le.01$ 时，才有 $P(m_*\in A^*)\ge.99$。集合为空、超出 $D$、模型余项无界或外包计算未闭合，均直接弃权。完整多分支可逐支取最坏界，或用包含所有分支且仍在 $D$ 内的区间 hull 配现有区间 reader。直接覆盖物理目标时，同一 bridge 已计入 $A^*$。
 
-依赖 receipt 必须另写 estimand target_kind：stationary_target 或 finite_plan_target。前者的覆盖事件若由初始律 nu 相对平稳律 pi 的 TV<=delta 转移，则 P_nu(E)<=P_pi(E)+delta；后者若目标是 mu_nu=n^-1 sum_i E_nu[Z_i]，而推断以平稳目标 mu_pi 为中心，则再给 |mu_nu-mu_pi|<=n^-1 sum_i w_i*delta_i，其中 Z_i 支持宽度 w_i，delta_i 是对应 planned block 的边际 TV；共同 delta 且 Z_i in [-1,1] 时保守项为 2*delta。事件覆盖的 TV alpha inflation 与 estimand 均值 shift 是两项不同账，当前有限计划路径保留两项，不得互相替代。图和文本需标出 target_kind、初始律/TV、anchor 与 score 共享随机量、A* 完整集合、三条 LCB 和 planned/failed/abstained 分母。
+若只能交付 scalar surrogate $s$，在同一联合覆盖事件上提交 $C_U\ge\sup_{(s,m)\in J}|s-m|$；只有同时盒 $s\in[l,u]$, $m_*\in[L,U]$ 时可取 $C_U=\max(|u-L|,|U-l|)$。四矩途径还须提供实际 observable 的事前支持/尾界、四矩联合盒及谱余项。合同门为 **$C_U\le0.029$（质量单位）**。因冻结的两臂预测差至多 $R$，截断平方损失差对质量的 Lipschitz 常数至多 $2/R$。若以 scalar 点估计为中心、随机覆盖半径为 $r$，LCB 扣 $2(r+C_U)/R$；若随机半径或 bridge 已通过对集合取最坏界计入，分别只扣未计入部分。无独立于拟合点差的物理偏差依据，或质量门未过，scalar 路线弃权。
 
-文字流：candidate-blind immutable E root -> declare stationary_target vs finite_plan_target -> TV probability correction + any finite-plan mean shift -> full-joint pointwise IUT or justified conditional-size route -> A* wholly inside domain -> three LCBs / denominator -> release or ABSTAIN.
+**交付判据。** 在每个固定真目标、每个成立的分量零假设下，score 检验在包含共享 reference/anchor 随机性的完整联合律上误拒概率须 $\le.04$；若用条件检验，其 size 界须在实际条件律下几乎处处成立。对所有 $m\in A^*$ 均通过三项检验才放行。因此只要有一个真零假设，联合误放行概率至多 $.01+.04=.05$，无需假设 $A^*$ 与 score 独立。这个证明只适用于“三项全部通过”的决定。每臂报告 $L_j=\inf_{m\in A^*}\mathrm{LCB}_j(m)$；[现有 reducer](bounded_block_risk_iut_adaptive_support.py) 在其凹性假设下只需两个区间端点。每臂同时列 planned/valid/failed/abstained、失败规则、coverage 来源和各项 α 开销。事前定义的失败块按合同记 $-1$；身份缺失或未计算的块不能据此补值。仅当三项 $L_j>0.05$ 且全部收据通过审阅，才满足此联合判据；该 reducer 自身只返回 conditional decision。
 
-**交付结果。** 一张文本表列出每个比较的 planned、valid、failed、abstained，A* 端点、共同偏差/TV 的来源、各事件消耗的 α 和三条 LCB。仅有 hash、拟合稳定性或同一批数据的拟合差时，报告可确认的 manifest/条件数值及缺失字段，物理分数为 null。已审的零模与多谱反例说明，不能用 κ 或两个拟合中心的接近填 C_U。
-
-文字流：`immutable E/reference + anchor manifest -> ordered IDs/full denominator -> source-bound chain law and initial TV -> common joint target set A* or surrogate/target intervals -> C_U and alpha ledger -> bounded block-risk LCBs -> independent review -> release/ABSTAIN`。
+`核对 E 与 score 角色清单 → 选择实际抽样律的覆盖证明 → 反演完整 A* 或验证 C_U → 三项全计划最坏 LCB → 条件通过或报告首个弃权原因`
 
 ### 当前控制状态（2026-11-28）
 
@@ -2076,18 +2078,3 @@ mean_t sample_variance_b(q_b(t), ddof=1) + mean_t (q(m,t)-1)^2.
 本仓库已有的 finite-plan Markov IUT 校准文字/公式含 alpha 侧 TV 项以及 raw-score 2*TV 均值扣减；本次只补 receipt schema 解释，不移除任一项。直接 A* route 的 score-anchor 联合放行不额外要求独立链：若对每个固定物理 m*，IUT 在包含共同 source/randomness 的完整联合律下边际有效，union bound 即足够；若实现只证明了给定 anchor/reference 数据的 conditional size，则不能以边际定理代替条件有效性。旧历史交接中的 score-chain 独立性须按这一分支条件解读，不作为 A* 主路线的无条件硬门。reference 与 anchor 若跨 source，仍需明确联合抽样律、桥和 alpha 预算。
 
 文字诊断： `同一完整抽样律 -> 分别标出事件覆盖 TV 与 finite-plan 中心偏移 -> 按 target_kind 选择对应修正 -> 计入 alpha ledger -> 校验固定 m* 的边际或条件 IUT size -> 输出 A*、LCB 与完整分母`。这个理论收据格式可直接冻结；实际 updater 的 minorization/TV、真实 block law、A* coverage 与 PP/A4P 来源仍需由生产 receipt 支持。Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。
-
-
-### 2026-12-04 理论输入合同收敛：E/reference、anchor、依赖与目标桥
-
-本节冻结 producer 可执行的充分合同；公式和字段不是生产数据、授权或覆盖率收据。
-
-**不可变来源与候选盲。** candidate-blind E-root SHA-256 绑定 PP-even/A4P-odd reference arrays 与 anchor arrays、有序 role/state 子清单及 ensemble/generation/split、action、边界、fold/sign/time/units、fit/covariance/map/runtime digests；不把 scored outcomes 预先混入 E-root。score map、比较臂、support、训练/筛选规则和 ordered scored-state IDs 必须在打开 scored outcomes 前冻结。之后的 scored root/子清单须绑定 E-root digest、冻结 RunSpec digest 和完整 planned state IDs，并逐状态记 planned/valid/failed/abstained。若存储必须共用一个物理 snapshot，则 manifest 另须给出事前角色权限/时间顺序，证明 scored outcomes 未参与 E-reference、anchor、训练或选择；只靠同一 root hash 不满足候选盲。无论同 root 还是不同 root，成员关系与交叠都须可复算；来源共用不证明随机独立或有权代表目标总体。不同 root 另需联合抽样律和 source-to-target bridge。source owner 或独立 reviewer 须把预期 root、角色、来源说明与签署绑定。
-
-**依赖和初始分布 receipt。** 选定一条可证路线，并完整记录 target_kind、target_law_id、updater/kernel digest、ordered state IDs、block map、burn-in、saved transition counts、initial law ID 和 alpha ledger。优先路线是实际 updater 保持目标 \(\pi\) 且有全状态 minorization \(K^m(x,\cdot)\ge\epsilon\nu(\cdot)\)；结合初始界 \(\delta_0=TV(\mu_0,\pi)\)，第 \(s\) 次 transition 的边际界为 \(\delta_s\le\min(\delta_0,(1-\epsilon)^{\lfloor s/m\rfloor})\)。若用 L2 收缩，必须另给真实 \(m\) 步 \(\beta<1\) 及初始密度 \(\|d\mu_0/d\pi-1\|_2\le M\)，此时 \(\delta_s\le\min(\delta_0,M\beta^{\lfloor s/m\rfloor}/2)\)。whole-path event 的 TV 只在 receipt 证明完整初态到整条路径的转移时计一次；finite-plan 均值另扣 \(N^{-1}\sum_i \operatorname{osc}(f_i)\delta_i\)（\(f_i\in[-1,1]\) 时为 \(2N^{-1}\sum_i\delta_i\)）。只有逐块边际 TV 而没有 whole-path 证明，不得用来减少事件 alpha。无法证明 updater、首态映射或全计划 coverage 时按完整分母 ABSTAIN；ESS/稀疏保存不作替代。
-
-**目标桥和 C/R 共偏差。** 主路为 candidate-blind E-reference 联合覆盖域 \(B_E\)，通过预先审阅且含遗漏态余项的周期谱模型反演成完整 \(A^*\)，要求 \(P(m^*=a_t m_{\pi,0}\in A^*)\ge.99\)；总失覆盖预算 \(\alpha_A=.01\)，随机失效计入该账，确定性模型差异直接外包。若反演得到空集，立即 `ABSTAIN_EMPTY_TARGET_SET`，不能把“对所有 \(m\in A^*\)”的比较按空真放行；非空的多解/多分支必须全部保留并对每一支检验，最终取最坏下界。越出 \([.1,3]\)、遗漏态余项无界或计算未闭合均弃权。每个 \(m\in A^*\) 上的三项 fixed-target pointwise IUT 共用 \(\alpha_S=.04\)，可与 scored path 共用随机性，但必须对完整联合抽样律有效；若已证明在实际联合律下几乎处处有 \(P(\mathrm{false\ release}\mid A)\le\alpha_S\)，取全期望即得边际 size，无需独立 anchor。若证明只针对固定外部输入，须另证其适用于实际复用/数据依赖的 anchor，或采用合格的独立来源。由此 joint decision \(\alpha\le.05\)，不是同时置信带。集合若直接覆盖 \(m^*\)，同一 bridge 不再另扣。
-
-标量 fallback 在同一 joint confidence event 上定义 \(C_U=\sup|m_{\rm surrogate}-m^*|\)。只有共同可行集 \(J\) 才允许声称 co-dependence bound；若只有同时边际盒 \(s\in[l,u]\)、\(m^*\in[L,U]\)，使用保守 \(C_U=\max(|u-L|,|U-l|)\)，不假设独立。要求 \(C_U/R\le.01\)、\(R=2.9\)，随机上界失覆盖计入 \(.01\) anchor ledger。这里 `.01` 是质量偏差门，不是归一化 score shift 门。若随机覆盖半径 \(r_{\rm random}\) 与 \(C_U\) 同以质量单位表示，须取总半径 \(B\ge r_{\rm random}+C_U\)，按既有 LCB 扣 \(2B/R\)。对 \(Z(m)=\operatorname{clip}(((m-y_{\rm ref})^2-(m-y_{\rm cand})^2)/R^2,-1,1)\)，在 \(|y_{\rm ref}-y_{\rm cand}|\le R\) 下有 \(|Z(m)-Z(m^*)|\le2|m-m^*|/R\)，故单独 common-bias 最大可贡献 \(2C_U/R\le.02\) score shift；若已把桥并入 \(A^*\)，不能再次扣此项。诊断输入输出 \(A^*\)、\(C_U\)、三项 worst-case LCB 及 planned/valid/failed/abstained，并标注每个 coverage event 的 alpha。
-
-文本流程：E-root + ordered role/state manifests -> PP/A4P joint set + reviewed spectral remainder -> A* coverage OR joint C_U/R bridge -> updater + initial-TV/whole-path receipt -> full planned denominator -> three worst-case LCBs -> joint PASS / ABSTAIN。理论合同已冻结；producer 仍须提供真实 bytes、抽样律/初态、coverage 与独立 review。物理状态保持 NOT_READY/UNCERTIFIED、physical_score=null、sealed inputs closed。
