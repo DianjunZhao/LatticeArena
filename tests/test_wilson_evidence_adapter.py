@@ -1400,6 +1400,30 @@ def test_force_lane_abstains_without_positive_force_scale_or_with_overbudget_bou
     assert result["status"] == "ABSTAIN_WILSON_F_LANE"
     assert any("finite_T_thermal" in reason for reason in result["reasons"])
 
+    envelopes, receipt, summary, routes = _force_fixture()
+    summary.update({
+        "stout_force_estimate": 1e-12,
+        "stout_force_interval_lower": 0.8e-12,
+        "stout_force_interval_upper": 1.2e-12,
+        "positive_force_scale_lower": 0.8e-12,
+        "statistical_halfwidth": 0.0,
+    })
+    scale = 1e-12
+    summary["force_component_bounds"] = {
+        name: value * scale
+        for name, value in summary["force_component_bounds"].items()
+    }
+    summary["systematic_total_bound"] *= scale
+    summary["total_linear_bound"] = 0.23e-12
+    result = apply_wilson_force_gate(
+        _ready_state("operator", "reference", "numerical"),
+        envelopes, receipt, summary,
+        required_source_hashes_by_envelope=routes,
+        require_source_bytes=False,
+    )
+    assert result["status"] == "ABSTAIN_WILSON_F_LANE"
+    assert any("statistical halfwidth" in reason for reason in result["reasons"])
+
 
 def test_force_lane_requires_complete_GEVP_thermal_denominators_and_separate_runstate():
     envelopes, receipt, summary, routes = _force_fixture()
