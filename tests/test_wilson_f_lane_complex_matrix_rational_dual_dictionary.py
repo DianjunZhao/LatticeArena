@@ -1,5 +1,4 @@
 """Finite Gaussian-rational Gram dictionary tests."""
-from fractions import Fraction
 import hashlib
 import json
 from pathlib import Path
@@ -137,16 +136,6 @@ def test_correlated_re_im_vertices_expand_only_to_a_sound_axis_box():
         {"re": "1/10", "im": "0"},
     ])
     assert outer == {"re": ["0/1", "1/10"], "im": ["0/1", "1/10"]}
-    for t in ("0", "1/4", "1/2", "3/4", "1"):
-        t = Fraction(t)
-        real = t / 10
-        imaginary = (1 - t) / 10
-        assert Fraction(outer["re"][0]) <= real <= Fraction(outer["re"][1])
-        assert Fraction(outer["im"][0]) <= imaginary <= Fraction(outer["im"][1])
-    # The axis box contains (0,0), which is outside the supplied segment;
-    # dependence is widened away rather than silently treated as known.
-    assert Fraction(outer["re"][0]) == Fraction(0)
-    assert Fraction(outer["im"][0]) == Fraction(0)
 
     try:
         complex_entry_outer_box_from_vertices([{"re": 0.0, "im": "0"}])

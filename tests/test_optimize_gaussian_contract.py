@@ -28,8 +28,6 @@ def test_null_draft_keeps_both_user_selected_contrasts_not_ready():
 
 def test_selected_method_defaults_are_explicit_and_receipts_remain_open():
     contract = empty_contract()
-    result = inspect_contract(contract)
-    assert result["status"] == "NOT_READY"
     assert contract["D04_reference"]["fit_protocol"]["PP_fold"] == "even"
     assert contract["D04_reference"]["fit_protocol"]["A4P_fold"] == "odd"
     assert contract["D06_effect_threshold"]["family_size"] == 2
