@@ -13,6 +13,7 @@ import hashlib
 import json
 import math
 import re
+from fractions import Fraction
 from numbers import Real
 from pathlib import Path
 from typing import Any
@@ -137,6 +138,18 @@ def force_map_sha256(route: str) -> str:
 def _finite(value: object) -> bool:
     return (isinstance(value, Real) and not isinstance(value, bool)
             and math.isfinite(float(value)))
+
+
+def _outward_interval_halfwidth(lower: float, upper: float) -> float:
+    """Return a binary64 upper enclosure of half the exact endpoint distance."""
+    exact = (Fraction.from_float(upper) - Fraction.from_float(lower)) / 2
+    try:
+        rounded = float(exact)
+    except OverflowError:
+        return math.inf
+    if Fraction.from_float(rounded) < exact:
+        rounded = math.nextafter(rounded, math.inf)
+    return rounded
 
 
 def _hash(value: object) -> bool:
@@ -339,13 +352,14 @@ def apply_wilson_creutz_gate(
                 invalid, planned = -1, -1
             else:
                 invalid, planned = invalid_value, planned_value
-            if upper < lower or abs(halfwidth - (upper - lower) / 2.0) > 1e-10:
-                reasons.append("C reported halfwidth must equal half the interval-hull width")
+            endpoint_halfwidth = math.inf if upper < lower else _outward_interval_halfwidth(lower, upper)
+            if upper < lower or halfwidth < endpoint_halfwidth:
+                reasons.append("C reported halfwidth must conservatively cover the endpoint-derived interval width")
             if planned != _PAIRED_DRAWS or (draws and planned != draws["planned"]):
                 reasons.append("C interval summary planned draw count differs from the frozen 3x10,000 plan")
             if invalid < 0 or invalid / _PAIRED_DRAWS > 0.01:
                 reasons.append("C invalid paired-draw fraction exceeds the selected 1% limit")
-            if halfwidth > 0.02:
+            if halfwidth > 0.02 or endpoint_halfwidth > 0.02:
                 reasons.append("C interval halfwidth exceeds the selected 0.02 dimensionless target")
             if draws and draws["failed"] + draws["abstained"] != invalid:
                 reasons.append("C invalid draw summary differs from failed plus abstained denominator")

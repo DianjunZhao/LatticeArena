@@ -49,6 +49,12 @@ from tasks.wilson_loop.c_lane_snapshot_reader import (
     SUMMARY_SCHEMA as C_SUMMARY_SCHEMA,
     apply_wilson_creutz_snapshot_gate,
 )
+from tasks.wilson_loop.c_lane_lineage import (
+    LINEAGE_SCHEMA as C_LINEAGE_SCHEMA,
+    calibration_source_root_sha256,
+    canonical_json_bytes,
+    selected_target_contract_sha256,
+)
 from tasks.wilson_loop.c_lane_finite_precision_support import (
     CORNER_LENGTHS,
     canonical_mean_enclosure,
@@ -244,7 +250,7 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
     )
     measurement_bytes = npz_stream.getvalue()
     seed_base = protocol["finite_T_Creutz"]["bootstrap_seed_base"]
-    common_bytes = b"synthetic C dependence, coverage, review, and authorization receipts"
+    common_bytes = b"synthetic C coverage, review, and authorization receipts"
     map_bytes = json.dumps({
         "protocol_id": protocol["protocol_id"],
         "finite_T_Creutz": c_lane,
@@ -254,11 +260,43 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
         "manifest": hashlib.sha256(manifest_bytes).hexdigest(),
         "loop_map": hashlib.sha256(map_bytes).hexdigest(),
         "loop_measurements": hashlib.sha256(measurement_bytes).hexdigest(),
-        "dependence_receipt": hashlib.sha256(common_bytes).hexdigest(),
         "coverage_calibration_receipt": hashlib.sha256(common_bytes).hexdigest(),
         "review_receipt": hashlib.sha256(common_bytes).hexdigest(),
         "authorization_receipt": hashlib.sha256(common_bytes).hexdigest(),
     }
+    target_hash = selected_target_contract_sha256(hashes["loop_map"])
+    lineage = {
+        "schema": C_LINEAGE_SCHEMA,
+        "target_contract_sha256": target_hash,
+        "manifest_sha256": hashes["manifest"],
+        "loop_measurements_sha256": hashes["loop_measurements"],
+        "loop_map_sha256": hashes["loop_map"],
+        "calibration": {
+            "source_root_sha256": calibration_source_root_sha256(hashes),
+            "configuration_ids": ids,
+            "run_ids": ["cal-run-1"], "state_ids": ["cal-state-1"],
+            "ancestor_run_ids": ["cal-parent-1"], "rng_stream_ids": ["cal-rng-1"],
+        },
+        "comparison_sources": {},
+        "review": {
+            "status": "independently_reviewed", "owner_id": "synthetic-owner",
+            "reviewer_id": "synthetic-independent-reviewer",
+            "scope_sha256": H[50], "receipt_sha256": hashes["review_receipt"],
+            "decision": "lineage_review_pass",
+        },
+    }
+    for name, start in (("d0_99", 100), ("candidate_selection", 200),
+                        ("confirmation_plan", 300)):
+        lineage["comparison_sources"][name] = {
+            "source_root_sha256": hashlib.sha256(name.encode()).hexdigest(),
+            "configuration_ids": list(range(start, start + 4)),
+            "run_ids": [f"{name}-run"], "state_ids": [f"{name}-state"],
+            "ancestor_run_ids": [f"{name}-parent"],
+            "rng_stream_ids": [f"{name}-rng"],
+            "target_contract_sha256": target_hash,
+        }
+    dependence_bytes = canonical_json_bytes(lineage)
+    hashes["dependence_receipt"] = hashlib.sha256(dependence_bytes).hexdigest()
     loop_arithmetic = {name: 1e-12 for name in CORNER_LENGTHS}
     finite_precision_receipt = {
         "schema": "wilson-c-canonical-factor-error-receipt-v2",
@@ -393,8 +431,8 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
     (tmp_path / "interval-summary.json").write_bytes(summary_bytes)
     (tmp_path / "common.bin").write_bytes(common_bytes)
     (tmp_path / "loop-map.json").write_bytes(map_bytes)
+    (tmp_path / "lineage.json").write_bytes(dependence_bytes)
     hashes.update({
-        "dependence_receipt": hashlib.sha256(common_bytes).hexdigest(),
         "coverage_calibration_receipt": hashlib.sha256(common_bytes).hexdigest(),
         "interval_summary": hashlib.sha256(summary_bytes).hexdigest(),
         "review_receipt": hashlib.sha256(common_bytes).hexdigest(),
@@ -406,7 +444,7 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
     paths = {
         "manifest": "manifest.json", "loop_map": "loop-map.json",
         "loop_measurements": "loops.npz", "interval_summary": "interval-summary.json",
-        "dependence_receipt": "common.bin", "coverage_calibration_receipt": "common.bin",
+        "dependence_receipt": "lineage.json", "coverage_calibration_receipt": "common.bin",
         "review_receipt": "common.bin", "authorization_receipt": "common.bin",
     }
     snapshot = capture_source_snapshot(tmp_path, hashes, paths)
@@ -748,8 +786,8 @@ def test_creutz_snapshot_reader_recomputes_interval_from_same_loop_bytes(tmp_pat
     assert reader["resampling_protocol"]["seed_rule"] == "seed = seed_base + block_length"
     assert reader["resampling_protocol"]["block_lengths"] == [2, 5, 10]
     assert reader["source_denominator"] == {
-        "unit": "C calibration input file", "planned": 5,
-        "valid": 5, "failed": 0, "abstained": 0,
+        "unit": "C calibration input file", "planned": 6,
+        "valid": 6, "failed": 0, "abstained": 0,
     }
     assert reader["configuration_denominator"] == {
         "unit": "paired saved gauge configuration", "planned": 12,
@@ -765,6 +803,8 @@ def test_creutz_snapshot_reader_recomputes_interval_from_same_loop_bytes(tmp_pat
     assert reader["canonical_point_interval_dimensionless"]["lower"] < reader[
         "canonical_point_interval_dimensionless"]["upper"]
     assert reader["interval_summary"]["finite_precision_receipt_sha256"]
+    assert reader["lineage_validation"]["status"] == "LINEAGE_SCHEMA_COMPLETE_NOT_INDEPENDENCE_PROOF"
+    assert reader["lineage_validation"]["independence_proven"] is False
     assert reader["text_flow"]
     assert result["source_verification"]["denominator"] == {
         "unit": "source_file", "planned": 8, "valid": 8,
@@ -782,6 +822,32 @@ def test_production_creutz_snapshot_rejects_legacy_summary_without_precision_rec
     )
     assert result["status"] == "ABSTAIN_WILSON_C_LANE"
     assert result["creutz_snapshot_reader"]["status"] == "ABSTAIN_C_SUMMARY_SCHEMA"
+    assert result["physical_score"] is None
+
+
+def test_production_creutz_snapshot_rejects_overlapping_calibration_ids(tmp_path):
+    envelope, receipt, hashes, snapshot, _measurement_bytes = _creutz_snapshot_fixture(tmp_path)
+    lineage = json.loads((tmp_path / "lineage.json").read_bytes())
+    lineage["comparison_sources"]["d0_99"]["configuration_ids"] = [0, 1, 2, 3]
+    lineage_bytes = canonical_json_bytes(lineage)
+    (tmp_path / "lineage.json").write_bytes(lineage_bytes)
+    hashes["dependence_receipt"] = hashlib.sha256(lineage_bytes).hexdigest()
+    envelope["source_hashes"] = hashes
+    updated_snapshot = capture_source_snapshot(
+        tmp_path, hashes, dict(snapshot.source_paths),
+    )
+
+    result = apply_wilson_creutz_snapshot_gate(
+        _ready_state("operator", "numerical"), envelope, receipt,
+        required_source_hashes=hashes, source_snapshot=updated_snapshot,
+    )
+
+    assert result["status"] == "ABSTAIN_WILSON_C_LANE"
+    assert result["creutz_snapshot_reader"]["status"] == "ABSTAIN_C_LINEAGE"
+    assert any(
+        "share configuration IDs" in reason
+        for reason in result["creutz_snapshot_reader"]["lineage_validation"]["reasons"]
+    )
     assert result["physical_score"] is None
 
 
@@ -852,6 +918,16 @@ def test_creutz_lane_abstains_on_bad_precision_or_closed_split():
     assert result["status"] == "ABSTAIN_WILSON_C_LANE"
     assert state.status["statistical"] == "abstained"
     assert any("halfwidth" in reason for reason in result["reasons"])
+
+    envelope, receipt, summary, hashes = _creutz_fixture()
+    summary.update({"hull_lower": 0.09, "hull_upper": 0.1300000001, "halfwidth": 0.02})
+    state = _ready_state("operator", "numerical")
+    result = apply_wilson_creutz_gate(
+        state, envelope, receipt, summary, required_source_hashes=hashes,
+        require_source_bytes=False,
+    )
+    assert result["status"] == "ABSTAIN_WILSON_C_LANE"
+    assert any("endpoint-derived" in reason or "0.02" in reason for reason in result["reasons"])
 
     envelope, receipt, summary, hashes = _creutz_fixture(split="C-sealed-confirmation")
     state = _ready_state("operator", "numerical")

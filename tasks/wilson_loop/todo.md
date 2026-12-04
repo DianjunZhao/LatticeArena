@@ -2951,3 +2951,13 @@ rho <= p_0,16 + (1-p_0,16)*exp(-16*Delta_vac) <= 1.
 
 文字诊断：`exact 16⁴/β6/quenched metadata -> arXiv article has no visible data URL -> checked shared-lattice catalogue lists different geometries/counts -> raw-link manifest and ordered IDs absent from inspected records -> stop this paper-only source branch pending a package pointer`。不联系作者、不下载其他候选数据、不读取 sealed split；Wilson C/F 的 source 与测量 denominator 不变，继续 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
 </details>
+
+### 2026-12-04 Astra 合同复核与 C reader 闭环
+
+Astra 只读复核确认 C/F 理论路径已冻结：C calibration 必须与 D0–99、候选选择和确认 lineage 分离，同时对齐同一有限-$T$ Creutz 四角、kernel、几何和单位；F 需要 matched `N_t=16/32` 的完整 `3×3` 矩阵、同一个 joint coverage set 的 `q/h/x`、弱重叠敏感度、finite-$T$ estimator bridge、identity-specific `F_ref>0` 以及独立 reviewer。现有 identity-q-only receipt 不能代替 identity `h+x` 或 full bridge。
+
+本次把 C 的可执行结构合同落到 [`c_lane_lineage.py`](c_lane_lineage.py) 并接入 canonical same-snapshot reader：`dependence_receipt` 绑定 manifest/loop matrix/loop-map hashes 与 calibration snapshot root，核对 calibration 与 D0–99、candidate-selection、confirmation-plan 的配置/run/state/ancestor/RNG IDs 不重叠及共同 target hash；review 身份和 receipt hash 一并列出。成功状态刻意命名为 `LINEAGE_SCHEMA_COMPLETE_NOT_INDEPENDENCE_PROOF`，`independence_proven=false`：hash/JSON 结构不能认证 reviewer 身份或其 inventory 完整性。reader 分母现为 6 个 C 校准输入文件。
+
+另修复 direct C gate 的半宽舍入旁路：半宽现由端点精确有理差计算并向外舍入，再与 `.02` 门比较。反例 `hull=[0.09,0.1300000001]`、summary 半宽 `.02` 不再因 `1e-10` 一致性容差而误过门。
+
+文字流程：`immutable C snapshot -> bind 3 target files + canonical lineage receipt -> disjoint declared IDs/ancestry/RNG + same target -> structural result only -> reviewed coverage/interval gate`；F 仍为 `matched Nt=16/32 3x3 -> joint q/h/x -> weak-state feasible set -> estimator bridge -> identity F_ref lower bound -> 28-cell alpha/error budget -> independent replay review`。本次聚焦 CPU 检查 `3 passed, 22 deselected`；输入均为 synthetic fixture，只验证 reader/拒绝规则，不给真实独立性、覆盖、C 测量或 F 谱证据。下一步只需已授权生产包和真正独立审阅收据；当前 source package 仍缺，C/F 维持 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。

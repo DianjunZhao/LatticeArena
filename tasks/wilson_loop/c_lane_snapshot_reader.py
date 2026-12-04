@@ -40,6 +40,11 @@ from .c_lane_finite_precision_support import (
     rectangle_canonical_transfer_bound,
 )
 from .lane_contract import selected_protocol
+from .c_lane_lineage import (
+    selected_target_contract_sha256,
+    target_contract_sha256,
+    validate_lineage_document,
+)
 
 
 MEASUREMENT_SCHEMA = "wilson-c-calibration-loop-matrix-v1"
@@ -223,7 +228,7 @@ def read_creutz_calibration_snapshot(
     route; it cannot be used by that production wrapper.
     """
     canonical_mode = require_canonical_transfer is True
-    reader_names = (*_NAMES, "loop_map", "review_receipt") if canonical_mode else _NAMES
+    reader_names = (*_NAMES, "loop_map", "review_receipt", "dependence_receipt") if canonical_mode else _NAMES
     denominator = {"unit": "C calibration input file", "planned": len(reader_names),
                    "valid": 0, "failed": 0, "abstained": 0}
 
@@ -289,6 +294,39 @@ def read_creutz_calibration_snapshot(
         return abstain("ABSTAIN_C_SUMMARY_SCHEMA", "C summary keys/schema differ from the frozen reader")
     if manifest.get("split_id") != split_id:
         return abstain("ABSTAIN_C_SPLIT_MISMATCH", "manifest split_id differs from the selected calibration split")
+
+    lineage_validation = None
+    if canonical_mode:
+        try:
+            lineage_document = _strict_json(
+                payloads["dependence_receipt"], "C calibration lineage receipt",
+            )
+            actual_target = target_contract_sha256(
+                manifest, required_source_hashes["loop_map"],
+            )
+            expected_target = selected_target_contract_sha256(
+                required_source_hashes["loop_map"],
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            return abstain("ABSTAIN_C_LINEAGE_PARSE", str(exc))
+        if actual_target != expected_target:
+            return abstain(
+                "ABSTAIN_C_TARGET_CONTRACT",
+                "captured C manifest does not match the frozen geometry/kernel/Creutz target",
+            )
+        lineage_validation = validate_lineage_document(
+            lineage_document,
+            required_source_hashes=required_source_hashes,
+            expected_target_contract_sha256=expected_target,
+            manifest_config_ids=manifest.get("config_ids"),
+        )
+        if lineage_validation["status"] != "LINEAGE_SCHEMA_COMPLETE_NOT_INDEPENDENCE_PROOF":
+            result = abstain(
+                "ABSTAIN_C_LINEAGE",
+                "; ".join(lineage_validation["reasons"]),
+            )
+            result["lineage_validation"] = lineage_validation
+            return result
 
     selected = selected_protocol()
     common = selected["ensemble_design"]
@@ -576,6 +614,7 @@ def read_creutz_calibration_snapshot(
         "source_hashes": {
             name: hashlib.sha256(payloads[name]).hexdigest() for name in reader_names
         },
+        "lineage_validation": lineage_validation,
         "point_estimate_dimensionless": point,
         "four_required_loop_means": {
             "W(3,6)": float(means[2, 2]),
@@ -606,7 +645,7 @@ def read_creutz_calibration_snapshot(
         },
         "draw_denominator": draw_denominator,
         "text_flow": [
-            ("explicit C calibration manifest + loop matrix + loop map + reviewer receipt + canonical interval summary snapshots"
+            ("explicit C manifest + loop matrix + loop map + dependence/lineage receipt + reviewer receipt + canonical interval summary snapshots"
              if canonical_mode else
              "explicit C calibration manifest + loop matrix + interval summary snapshots"),
             "split/geometry/action/boundary/kernel/R/T/ID/hash preflight",

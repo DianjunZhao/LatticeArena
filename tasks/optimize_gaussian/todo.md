@@ -2528,3 +2528,9 @@ CPU 参考对冻结 DAG、link 与系数的约定精确有理表示全程执行�
 只读 SSH 到登记主机成功（远端 `hostname=login07`）。只检查现有 TODO 指定的生产/开发数据路径 `/data/jinchen/ensembles/S16T16`、`/data/jinchen/ensembles/S16T16D`、`/data/jinchen/ensembles/S16T16E`，以及登记项目目录 `/public/home/acwzoxdwvj/LatticeArena`；四者均不存在。没有遍历远端 home 或其他目录，因此这是有限路径负结果，不表示远端不存在任何数据。它和当前 checkout 未提供 immutable E-reference、三臂同源 `C/A/f0`、paired block IDs、solver residual/runtime receipts 的记录一致；不提交 GPU 作业，不读取 sealed split。
 
 文字诊断：`registered host reachable -> 4 exact planned locations absent -> no authorized source root -> no operand enclosure or paired-risk replay -> D04/D06/D11 remain NOT_READY/UNCERTIFIED`。只有 source 按授权路径出现后才可执行既定 intake；`physical_score=null`、sealed inputs closed。
+
+### 2026-12-04 Astra 理论合同交叉审阅
+
+Astra 只读复核确认理论输入已足以交给 producer：D04 继续使用 candidate-blind E-reference；D06 必须由同一 immutable root 给出三臂同源 `C/A/f0` 盒、配对 planned block IDs、经认证的失败事件与完整分母，保留同预算 SLSQP 和 degree-4 Chebyshev 两个比较及 `r_star=10/9`。共享 nuisance `f0` 要对所有臂/block 用同一可行 member 联合传播。bounded block-risk 的 `alpha_ledger` 与 per-block finite-plan TV 接口已落在 reader 中，但输入 digest 不是 coverage/依赖证明。D11 all-RHS 声明须绑定 exact admissible domain、实际 dispatch/DAG、混合舍入与动态范围；CPU 有理参考只证明其合同，不代替实际运行路径。
+
+本次不再增加 synthetic optimizer/RHS 扫描或测试。剩余 producer 包为 E/reference 与同源 solver operands、paired IDs/失败事件、依赖/coverage receipts、残差到 `C/A/f0` 外包的数值 provenance，以及实际执行端的 D11 arithmetic receipt；图文报告保留完整 planned/valid/failed/abstained 分母。以上条款是理论收敛，不是 production receipt，维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
