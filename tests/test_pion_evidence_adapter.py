@@ -935,7 +935,7 @@ def test_direct_physical_target_route_runs_source_bound_iut(tmp_path, monkeypatc
     result = _apply(
         _ready_state(), envelopes, hashes,
         anchor_map_hash=anchor_map_hash,
-        common_bias=0.0,
+        common_bias=None,
         source_root=tmp_path,
         source_paths_by_envelope=paths,
         require_source_bytes=True,
