@@ -16,6 +16,8 @@
 
 **D11 统一界的重算。** 默认域为冻结形状、dtype 及范数下的所有有限单位二范数 RHS，含零和次正规分量。每个节点绑定 coefficient bits、link/controls 来源、FMA、约化次序、除法、舍入模式、FTZ/DAZ 与不溢出证明。精确线性节点 $z_j=\sum_i L_{ji}z_i$，若实际输入上的局部外界为 $b_j$，则沿每条实际使用的边传播 $E_j\le b_j+\sum_i\|L_{ji}\|E_i$。给出根节点混合外界 $E_{root}\le a\|rhs\|+b$、适用域及外向端点；若系数本身由数据生成，也须覆盖其误差或注明固定系数目标。任意振幅推广另需缩放、重标度及最终输出范围证明。本地 complex128 除以 12 已有超出一单位相对舍入模型的反例，逐分量 primitive 的局部证明仅可用于与之相符的执行路径。
 
+**诊断图或等价文本流程。** 每次交付用一张 source→preflight→完整计划左连接→operand enclosure→paired score/风险→dependence 与 α→decision 流程图，或等价的分步文本表；按 arm/block/time 列 planned、complete、authenticated failure、unresolved、abstained。D04 附各窗口/态数与拟合失败表；D11 附实际算子 DAG 的逐节点误差传播表。图注/文本注明 synthetic、archive 或 production 来源、source hash 和未验证门。
+
 ## 历史记录（仅供审计）
 
 <details>

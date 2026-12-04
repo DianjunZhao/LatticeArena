@@ -19,6 +19,8 @@
 | 正参考力与总预算 | 同 matched source 给 identity proxy 的统计下界和其自身 bridge 上界，列 $L_{id}=L_{stat,id}-B^+_{id}$、stout 的 $L_{stout}$ 及 $f_L=\min(L_{id},L_{stout})$；若用 identity fit 则按该 fit 重建 bridge。逐项列四个 stout corners 的绝对与相对预算。 | 必须 $f_L>0$。统计目标与正尺度各 .00625，系统总 .0125，逐格核对 28-cell ledger；现有 v4 若缺 identity thermal/mixed 界，须经审阅的同源 identity bridge 或在既定家族总额内事前版本化配置。按 $a_sa_t F$ 的绝对界除以 $f_L$，q/h/x/model 分别 ≤1.5/1.5/1/1%，系统合计 ≤5%，统计半宽 ≤5%，线性合计 ≤10%。[F summary 入口](force_summary_reader.py) |
 | 独立审阅 | 独立 reviewer 从 owner pin 的同一 source root 重放，注明身份、独立于生产/选择的依据、所审版本、端点/谱正性、数值外包、α/失败分母、发现与签署结论。 | 摘要一致只说明字节一致。逐项收据与独立签署均通过，方可给出相应审阅结果。缺任一项维持弃权。 |
 
+**诊断图或等价文本流程。** C 展示四角均值同时盒、Creutz 映射、MBB hull 和 `.02` 门；F 展示 matched `N_t=16/32` 的 `3×3` 谱输入、`q/h/x` 同时上界、`g(M)→p(M)→F_0` 桥、正参考下界及 28-cell 误差预算。每图或文本表注明 source hash、split、真实/合成属性、planned/valid/failed/abstained 分母和独立 reviewer 状态；没有生产 bytes 时提供明确标注的流程文本，不用空白图冒充结果。
+
 ## 历史记录（仅供审计）
 
 <details>
