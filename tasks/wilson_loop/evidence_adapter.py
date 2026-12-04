@@ -579,16 +579,35 @@ def apply_wilson_force_gate(
             reasons.append("F summary must provide a positive stout-force interval containing its estimate")
         elif _finite(reference) and float(reference) > float(interval_lower):
             reasons.append("F force-scale lower bound must not exceed the stout interval lower bound")
+        interval_halfwidth = None
+        if (_finite(estimate) and _finite(interval_lower) and _finite(interval_upper)
+                and float(interval_lower) <= float(estimate) <= float(interval_upper)):
+            endpoint_deviations = (
+                float(estimate) - float(interval_lower),
+                float(interval_upper) - float(estimate),
+            )
+            interval_halfwidth = max(
+                math.nextafter(value, math.inf) if value > 0.0 else 0.0
+                for value in endpoint_deviations
+            )
         if not _finite(stat) or float(stat) < 0:
             reasons.append("F statistical halfwidth must be finite and nonnegative in lattice-force units")
-        elif (_finite(estimate) and _finite(interval_lower) and _finite(interval_upper)
-              and abs(float(stat) - max(float(estimate) - float(interval_lower),
-                                        float(interval_upper) - float(estimate)))
-              > 1e-10 * max(1.0, abs(float(stat)))):
+            effective_stat = None
+        elif interval_halfwidth is None:
+            effective_stat = None
+        elif not math.isclose(
+            float(stat), interval_halfwidth, rel_tol=1e-10, abs_tol=0.0,
+        ):
             reasons.append("F statistical halfwidth must equal the stout interval's maximum endpoint deviation")
+            effective_stat = max(float(stat), interval_halfwidth)
+        else:
+            # Use the outward endpoint-derived value for budgets, even when
+            # the reported scalar differs slightly within metadata tolerance.
+            effective_stat = max(float(stat), interval_halfwidth)
         if not isinstance(components, dict) or set(components) != set(expected_components):
             reasons.append("F summary must report all four propagated force-unit systematic components")
-        if _finite(reference) and float(reference) > 0 and _finite(stat) and isinstance(components, dict):
+        if (_finite(reference) and float(reference) > 0
+                and effective_stat is not None and isinstance(components, dict)):
             ref = float(reference)
             component_values: dict[str, float] = {}
             for name, fraction in expected_components.items():
@@ -602,6 +621,7 @@ def apply_wilson_force_gate(
                     reasons.append(f"F component {name} exceeds its {fraction:.1%} reference-force budget")
             total_systematic = force_summary.get("systematic_total_bound")
             total_linear = force_summary.get("total_linear_bound")
+            expected_systematic = None
             if not _finite(total_systematic) or not _finite(total_linear):
                 reasons.append("F systematic and total linear bounds must be finite")
             elif len(component_values) == len(expected_components):
@@ -614,7 +634,9 @@ def apply_wilson_force_gate(
                         joint_hx = float(joint_hx)
                         for component_name in ("finite_T_thermal", "mixed"):
                             value = component_values[component_name]
-                            if abs(value - joint_hx) > 1e-10 * max(1.0, abs(value), abs(joint_hx)):
+                            if not math.isclose(
+                                value, joint_hx, rel_tol=1e-10, abs_tol=0.0,
+                            ):
                                 reasons.append(
                                     f"F joint h+x force bound must equal the reported {component_name} gate envelope"
                                 )
@@ -628,20 +650,30 @@ def apply_wilson_force_gate(
                         reasons.append(
                             "F separate q/h/x route must not include a joint h+x force bound"
                         )
-                if expected_systematic is not None and abs(float(total_systematic) - expected_systematic) > 1e-10 * max(1.0, expected_systematic):
+                if expected_systematic is not None and not math.isclose(
+                    float(total_systematic), expected_systematic,
+                    rel_tol=1e-10, abs_tol=0.0,
+                ):
                     if joint_hx_route:
                         reasons.append(
                             "F joint h+x systematic total must equal q plus joint h+x plus model bounds, counting h+x once"
                         )
                     else:
                         reasons.append("F systematic total must equal the sum of its four force-unit components")
-                if float(total_systematic) > 0.05 * ref:
+                if expected_systematic is not None and expected_systematic > 0.05 * ref:
                     reasons.append("F total systematic bound exceeds 5% of the positive reference-force lower bound")
-                if float(stat) > 0.05 * ref:
+                if effective_stat > 0.05 * ref:
                     reasons.append("F statistical halfwidth exceeds 5% of the reference-force lower bound")
-                if expected_systematic is not None and abs(float(total_linear) - (expected_systematic + float(stat))) > 1e-10 * max(1.0, expected_systematic + float(stat)):
+                expected_linear = (
+                    expected_systematic + effective_stat
+                    if expected_systematic is not None else None
+                )
+                if expected_linear is not None and not math.isclose(
+                    float(total_linear), expected_linear,
+                    rel_tol=1e-10, abs_tol=0.0,
+                ):
                     reasons.append("F total linear bound must equal systematic plus statistical bounds")
-                if float(total_linear) > 0.10 * ref:
+                if expected_linear is not None and expected_linear > 0.10 * ref:
                     reasons.append("F total linear error exceeds 10% of the reference-force lower bound")
 
     expected_by_route: dict[str, dict[str, Any]] = {}

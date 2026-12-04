@@ -1274,7 +1274,7 @@ def test_force_snapshot_reader_rejects_reversed_kernel_or_corner_order(tmp_path)
     [
         ("stout_force_interval_lower", 0.0, "stout_force_interval_lower"),
         ("positive_force_scale_lower", 1.0, "must not exceed"),
-        ("statistical_halfwidth", 0.01, "maximum endpoint deviation"),
+        ("statistical_halfwidth", 0.0, "maximum endpoint deviation"),
     ],
 )
 def test_force_summary_v3_rejects_nonpositive_or_inconsistent_stout_interval(
@@ -1299,6 +1299,15 @@ def test_force_summary_v3_rejects_nonpositive_or_inconsistent_stout_interval(
             "x": [[0.0005] * 4 for _ in range(2)],
         },
     }
+    if field == "statistical_halfwidth":
+        # The absolute 1e-10 tolerance used to accept zero against a true
+        # 1e-13 halfwidth here, despite that interval exceeding the 5% gate.
+        base.update({
+            "stout_force_estimate": 1e-12,
+            "stout_force_interval_lower": 0.9e-12,
+            "stout_force_interval_upper": 1.1e-12,
+            "positive_force_scale_lower": 0.9e-12,
+        })
     base[field] = value
     case_dir = tmp_path / field
     case_dir.mkdir()

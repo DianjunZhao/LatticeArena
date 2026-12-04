@@ -156,14 +156,26 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
         raise ValueError(
             "positive_force_scale_lower must not exceed the simultaneous stout interval lower bound"
         )
-    statistical = _finite_number(
+    reported_statistical = _finite_number(
         raw["statistical_halfwidth"], "statistical_halfwidth", allow_zero=True
     )
-    interval_halfwidth = max(estimate - interval_lower, interval_upper - estimate)
-    if abs(statistical - interval_halfwidth) > 1e-10 * max(1.0, abs(statistical)):
+    endpoint_deviations = (
+        estimate - interval_lower, interval_upper - estimate,
+    )
+    interval_halfwidth = max(
+        math.nextafter(value, math.inf) if value > 0.0 else 0.0
+        for value in endpoint_deviations
+    )
+    if not math.isclose(
+        reported_statistical, interval_halfwidth, rel_tol=1e-10, abs_tol=0.0,
+    ):
         raise ValueError(
             "statistical_halfwidth must equal the stout interval's maximum endpoint deviation"
         )
+    # Keep the endpoint-derived value in every budget. Even within the
+    # metadata-consistency tolerance, a rounded-down caller scalar must not
+    # make the statistical gate smaller than its source interval.
+    statistical = max(reported_statistical, interval_halfwidth)
     model = _finite_number(
         raw["model_truncation_bound"], "model_truncation_bound", allow_zero=True
     )
@@ -259,6 +271,8 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
         "stout_force_interval_upper": interval_upper,
         "positive_force_scale_lower": force_scale_lower,
         "statistical_halfwidth": statistical,
+        "reported_statistical_halfwidth": reported_statistical,
+        "interval_derived_statistical_halfwidth": interval_halfwidth,
         "force_kernel_order": expected_kernel_order,
         "force_corner_order": expected_corner_order,
         "q_corner_bounds": [list(row) for row in q_corners],
@@ -301,6 +315,8 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
         "stout_force_interval": [interval_lower, interval_upper],
         "positive_force_scale_lower": force_scale_lower,
         "statistical_halfwidth": statistical,
+        "reported_statistical_halfwidth": reported_statistical,
+        "interval_derived_statistical_halfwidth": interval_halfwidth,
         "force_kernel_order": expected_kernel_order,
         "force_corner_order": expected_corner_order,
         "primary_force_kernel": expected_kernel_order[0],
