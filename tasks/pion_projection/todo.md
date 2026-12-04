@@ -2132,4 +2132,10 @@ gamma_ps(P_B) >= (1-beta^2)/k_min.
 **文本诊断与下一工作包：** `immutable root -> candidate-blind E/reference + anchor -> ordered full-path/dependence + initial-TV receipt -> separate event-alpha and finite-plan bias -> direct physical A* (preferred) OR one joint C/R<=0.01 bridge -> three bounded-risk LCBs and full planned/valid/failed/abstained denominator`。以上冻结的是理论合同，不是实际 source/coverage receipt。收到 source 后只做一次同快照 intake/replay；缺 root、完整失败分母、依赖/初始 TV、99% target coverage 或共偏差界中的任一项，输出 `ABSTAIN` 并保留 `NOT_READY/UNCERTIFIED`，不得用新 synthetic panel 替代。
 
 **轻量测试精简。** 删除 [`test_pion_anchor_overlap_tail_diagnostic.py`](../../tests/test_pion_anchor_overlap_tail_diagnostic.py)：其单一用例只重建六个固定 synthetic overlap/tail 场景并校验报告/hash。保留 [`test_pion_anchor_overlap_tail_theory_audit.py`](../../tests/test_pion_anchor_overlap_tail_theory_audit.py) 的独立闭式公式与反例核对，以及 source reader、score、依赖/覆盖合同测试。保留诊断脚本、图和历史输出；本轮未运行测试，删除报告烟雾测试不改变任何物理状态。
+
+### 2026-12-04 Kunshan 指定 source 路径 preflight
+
+只读 SSH 到任务登记的 Kunshan 主机成功（远端 `hostname=login07`），随后只检查 TODO 所列的精确路径：`/data/jinchen/ensembles/S16T16`、`S16T16D`、`S16T16E` 和登记项目目录 `/public/home/acwzoxdwvj/LatticeArena`；四者均不存在。没有搜索远端 home 或其他私人目录。结合本 checkout 中 `.cache/pion_projection/propagators` 不存在，本次可见范围内仍没有不可变 E/reference、anchor、PP/A4P 原始数组或 score blocks package；未创建任何合成物理替代，也未触碰 sealed/validation/holdout 数据。
+
+文字诊断：`authorized exact-path preflight -> SSH reachable -> 4/4 named paths absent -> source denominator remains 1/0/0/1 -> no intake/replay -> Pion NOT_READY/UNCERTIFIED`。该检查仅限上述命名路径，不推断其他未检查存储；下一步仅在可审计 package 按授权路径出现后执行同快照 intake。`physical_score=null`、sealed inputs closed。
 </details>
