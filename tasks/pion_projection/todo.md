@@ -2183,3 +2183,15 @@ Astra 只读复核确认剩余边界已有可执行的理论合同：immutable r
 **依赖图和验收记录（待 producer 填写）。** 从冻结的 E/reference、anchor 与 score 的计划键生成 lineage 表，每个 block 一行，列出父链、实际 transition 闭区间、共享初态/RNG、训练或拟合使用的其他 blocks、输出所依赖的随机量及 source digest。另列图的每条边和来源理由、所用着色、对无边两组节点联合独立的证明及其条件变量。transition 时间线描述的是生成顺序；Markov 链中时间不相邻的两组仍可相关。不同 seed 字符串、零样本相关或一张稀疏时间线均不能证明无边。运行时若按给定 reference 条件化，证明须覆盖该条件律。没有这类证明时可按上文对实际 updater 做 path-kernel/TV 证明，缺两类依据则依赖门弃权。
 
 提交一张表或等价文本，逐项列出 `target_kind | event | theorem + source digest | nominal size | path-TV upper | adjusted size | finite-plan bias`。把采用的联合事件和共享随机量写在表中，分别核对 anchor 与 score 的 .01/.04 账。另一表从同一 root 列出计划/有效/失败/弃权 IDs、失败处理、每个可行谱分支的物理质量区间或有符号差区间、三条最坏 LCB 与 .05 的距离。保留全部计划 ID；缺输入时把端点和 LCB 标为未计算。当前缺受信 E/anchor 发布清单、生产路径律和共同谱覆盖证据，仍为 `NOT_READY/UNCERTIFIED`、`physical_score=null`。
+
+### 2026-12-05 C/R fallback 有符号分支外包重放
+
+`evidence_adapter.py` 的 common-bias receipt 已升级到 v2：它要求给出所有声称可行谱分支的有符号区间 `[l_j,u_j]`、branch-set digest 与 branch-coverage receipt digest。reader 从捕获的同一 source bytes 精确重算
+
+\[
+C_U/R=\max_j\max(|l_j|,|u_j|)/2.9,
+\]
+
+并逐项比较 receipt 声明、caller 上界和冻结的 `0.01` 门槛；拒绝区间倒置、分支 ID 重复、branch-set hash 不符、标量低报或超限。已有 source-root / reference hash / map / review-scope 绑定仍必须通过。定向验证合并进原有 `tests/test_pion_evidence_adapter.py`，**18 passed**，其中含一条故意把标量写成 `0.01`、但分支区间实际给出 `C_U/R=1/50` 的拒绝诊断。
+
+文字流：`one captured anchor receipt -> branch IDs + signed [l,u] -> recompute max_j max(|l|,|u|)/2.9 -> compare receipt/caller/cap -> draft-only or abstain`。这关闭了“只核对一个 caller-supplied C/R 数字”的算术缺口；它不证明 branch coverage digest 的权威性、可行分支完整性、谱尾余项、真实 `C/R` 或物理质量覆盖。直接 `A*` 并集路线和真实 E/reference、anchor、score source package 仍未接入，因此生产 TODO 保留，`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。

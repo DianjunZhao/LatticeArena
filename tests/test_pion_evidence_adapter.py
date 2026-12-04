@@ -1,6 +1,7 @@
 import copy
 import hashlib
 import json
+from decimal import Decimal
 
 from core.evidence import evidence_envelope
 from core.receipts import denominator, run_receipt, scenario_spec
@@ -181,9 +182,17 @@ def _score_map_bytes():
     return encoded
 
 
-def _common_bias_receipt_bytes(map_hash, *, bound=0.01, target_hash=H[14]):
+def _common_bias_receipt_bytes(map_hash, *, bound=0.01, branch_bound=None,
+                               target_hash=H[14]):
+    branch_bound = bound if branch_bound is None else branch_bound
+    branch_radius = Decimal(str(branch_bound)) * Decimal("2.9")
+    branch_rows = [{
+        "branch_id": "all-feasible-branches",
+        "lower": str(-branch_radius),
+        "upper": str(branch_radius),
+    }]
     payload = {
-        "schema": "pion-anchor-common-bias-receipt-v1",
+        "schema": "pion-anchor-common-bias-receipt-v2",
         "status": "reviewed_claim",
         "map_id": ANCHOR_MAP_ID,
         "map_sha256": map_hash,
@@ -192,6 +201,11 @@ def _common_bias_receipt_bytes(map_hash, *, bound=0.01, target_hash=H[14]):
         "quantity": "abs(E[anchor_scalar_map]-m_star)/R",
         "bound_over_R": bound,
         "support_interval": [0.1, 3.0],
+        "branch_coverage_receipt_sha256": H[18],
+        "branch_difference_intervals": branch_rows,
+        "branch_set_sha256": hashlib.sha256(json.dumps(
+            branch_rows, sort_keys=True, separators=(",", ":"),
+        ).encode()).hexdigest(),
     }
     return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
 
@@ -385,7 +399,9 @@ def test_pion_source_byte_gate_is_required_and_verified_bundle_stops_at_draft(tm
         "abstained": 0,
         "not_run": 0,
     }
-    assert result["common_bias_receipt_verification"]["status"] == "internally_consistent_claim"
+    assert result["common_bias_receipt_verification"]["status"] == (
+        "branch_arithmetic_replayed_not_certified"
+    )
     assert result["common_bias_receipt_verification"]["denominator"] == {
         "unit": "captured_common_bias_receipt_claim", "planned": 1,
         "valid": 1, "failed": 0, "abstained": 0, "not_run": 0,
@@ -503,6 +519,36 @@ def test_snapshot_common_bias_receipt_cannot_be_understated_by_caller(tmp_path):
     assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
     assert result["common_bias_receipt_verification"]["denominator"]["valid"] == 1
     assert state.status["statistical"] == "draft"
+    assert result["physical_score"] is None
+
+
+def test_snapshot_common_bias_replays_all_signed_branch_intervals(tmp_path):
+    envelopes, hashes = _envelopes()
+    paths, anchor_map_hash = _materialize_source_bytes(tmp_path, envelopes, hashes)
+    receipt_path = tmp_path / paths["anchor"]["common_bias_receipt"]
+    payload = _common_bias_receipt_bytes(
+        anchor_map_hash, bound=0.01, branch_bound=0.02,
+    )
+    receipt_path.write_bytes(payload)
+    digest = hashlib.sha256(payload).hexdigest()
+    hashes["anchor"]["common_bias_receipt"] = digest
+    envelopes["anchor"]["source_hashes"]["common_bias_receipt"] = digest
+    snapshots = {
+        route: capture_source_snapshot(tmp_path, hashes[route], paths[route])
+        for route in ("score", "anchor")
+    }
+
+    result = _apply(
+        _ready_state(), envelopes, hashes,
+        common_bias=0.01, anchor_map_hash=anchor_map_hash,
+        source_snapshots_by_envelope=snapshots, require_source_bytes=True,
+    )
+
+    assert result["status"] == "ABSTAIN_PION_COMMON_BIAS_RECEIPT"
+    assert any("understates the replayed branch envelope" in reason
+               for reason in result["reasons"])
+    assert result["common_bias_receipt_verification"]["branch_count"] == 1
+    assert result["common_bias_receipt_verification"]["computed_C_over_R_exact"] == "1/50"
     assert result["physical_score"] is None
 
 

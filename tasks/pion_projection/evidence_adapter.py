@@ -16,6 +16,7 @@ import json
 import math
 import re
 from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -44,10 +45,12 @@ _ANCHOR_SOURCE_KEYS = frozenset({
     "anchor_chain_receipt", "gamma_ps_receipt", "initial_law_tv_receipt",
     "support_receipt", "score_anchor_independence_receipt", "review_receipt",
 })
-_COMMON_BIAS_RECEIPT_SCHEMA = "pion-anchor-common-bias-receipt-v1"
+_COMMON_BIAS_RECEIPT_SCHEMA = "pion-anchor-common-bias-receipt-v2"
 _COMMON_BIAS_RECEIPT_KEYS = frozenset({
     "schema", "status", "map_id", "map_sha256", "target_reference_sha256",
     "review_scope_sha256", "quantity", "bound_over_R", "support_interval",
+    "branch_coverage_receipt_sha256", "branch_difference_intervals",
+    "branch_set_sha256",
 })
 _COMMON_BIAS_QUANTITY = "abs(E[anchor_scalar_map]-m_star)/R"
 
@@ -306,7 +309,7 @@ def _common_bias_receipt_reasons(
     anchor_scalar_map_sha256: str,
     common_bias_bound_over_R: float,
     target_reference_sha256: object,
-) -> list[str]:
+) -> tuple[list[str], dict[str, Any]]:
     """Check that the byte-bound C/R claim matches the current map/reference.
 
     A successful check verifies internal links only. It does not authenticate
@@ -314,6 +317,11 @@ def _common_bias_receipt_reasons(
     valid; the evidence bundle can still advance only to draft.
     """
     reasons: list[str] = []
+    replay: dict[str, Any] = {
+        "branch_count": 0,
+        "computed_C_over_R_exact": None,
+        "branch_coverage_authenticated": False,
+    }
 
     def no_duplicates(pairs):
         result = {}
@@ -333,9 +341,9 @@ def _common_bias_receipt_reasons(
                 ValueError(f"non-finite JSON token {token}")),
         )
     except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
-        return [f"anchor common-bias receipt is not strict JSON: {exc}"]
+        return [f"anchor common-bias receipt is not strict JSON: {exc}"], replay
     if not isinstance(receipt, dict) or set(receipt) != _COMMON_BIAS_RECEIPT_KEYS:
-        return ["anchor common-bias receipt keys do not match the selected schema"]
+        return ["anchor common-bias receipt keys do not match the selected schema"], replay
     if receipt.get("schema") != _COMMON_BIAS_RECEIPT_SCHEMA:
         reasons.append("anchor common-bias receipt schema mismatch")
     if receipt.get("status") != "reviewed_claim":
@@ -374,15 +382,70 @@ def _common_bias_receipt_reasons(
             "common_bias_bound_C_max_over_R"
         ]))
         try:
-            captured_bound = bound if isinstance(bound, Decimal) else Decimal(str(bound))
-            caller_bound = Decimal(str(common_bias_bound_over_R))
+            captured_bound = Fraction(bound if isinstance(bound, Decimal) else Decimal(str(bound)))
+            caller_bound = Fraction(Decimal(str(common_bias_bound_over_R)))
         except (InvalidOperation, ValueError):
             reasons.append("anchor common-bias C/R cannot be represented as an exact decimal")
         else:
-            if captured_bound > cap:
+            if captured_bound > Fraction(cap):
                 reasons.append("captured common-bias receipt bound_over_R exceeds the selected maximum")
             if caller_bound < captured_bound:
                 reasons.append("caller C/R is smaller than the captured common-bias receipt bound")
+
+    try:
+        if not _sha256(receipt.get("branch_coverage_receipt_sha256")):
+            raise ValueError("branch_coverage_receipt_sha256 must be a SHA-256")
+        rows = receipt.get("branch_difference_intervals")
+        if not isinstance(rows, list) or not rows:
+            raise ValueError("branch_difference_intervals must be a nonempty list")
+        branch_ids: set[str] = set()
+        signed_bounds: list[Fraction] = []
+        for index, row in enumerate(rows):
+            if not isinstance(row, dict) or set(row) != {"branch_id", "lower", "upper"}:
+                raise ValueError(f"branch_difference_intervals[{index}] has invalid fields")
+            branch_id = row.get("branch_id")
+            if not isinstance(branch_id, str) or not branch_id.strip() or branch_id in branch_ids:
+                raise ValueError(f"branch_difference_intervals[{index}].branch_id must be unique and nonempty")
+            branch_ids.add(branch_id)
+            endpoints = []
+            for side in ("lower", "upper"):
+                raw = row.get(side)
+                if not isinstance(raw, str):
+                    raise ValueError(f"branch_difference_intervals[{index}].{side} must be an exact decimal string")
+                value = Decimal(raw)
+                if not value.is_finite():
+                    raise ValueError(f"branch_difference_intervals[{index}].{side} must be finite")
+                endpoints.append(Fraction(value))
+            if endpoints[0] > endpoints[1]:
+                raise ValueError(f"branch_difference_intervals[{index}] has reversed endpoints")
+            signed_bounds.append(max(abs(endpoints[0]), abs(endpoints[1])))
+        canonical_rows = json.dumps(
+            rows, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+            allow_nan=False,
+        ).encode("utf-8")
+        expected_branch_set_sha = hashlib.sha256(canonical_rows).hexdigest()
+        if receipt.get("branch_set_sha256") != expected_branch_set_sha:
+            raise ValueError("branch_set_sha256 does not match the frozen signed-interval rows")
+        score_range = Fraction(Decimal(str(selected_protocol()["score"]["R"])))
+        computed = max(signed_bounds) / score_range
+        replay.update({
+            "branch_count": len(rows),
+            "computed_C_over_R_exact": f"{computed.numerator}/{computed.denominator}",
+            "branch_coverage_receipt_sha256": receipt["branch_coverage_receipt_sha256"],
+        })
+        if isinstance(bound, (int, float, Decimal)) and not isinstance(bound, bool):
+            captured_exact = Fraction(Decimal(str(bound)))
+            if captured_exact < computed:
+                reasons.append("captured common-bias C/R understates the replayed branch envelope")
+        caller_exact = Fraction(Decimal(str(common_bias_bound_over_R)))
+        if caller_exact < computed:
+            reasons.append("caller C/R is smaller than the replayed branch envelope")
+        if computed > Fraction(Decimal(str(selected_protocol()["anchor_design"][
+                "common_bias_bound_C_max_over_R"]
+        ))):
+            reasons.append("replayed branch envelope exceeds the selected common-bias maximum")
+    except (InvalidOperation, TypeError, ValueError, ZeroDivisionError) as exc:
+        reasons.append(f"anchor common-bias branch envelope cannot be replayed: {exc}")
     anchor_result = inspect_evidence_envelope(
         envelopes.get("anchor") if isinstance(envelopes, dict) else None,
         require_review=True,
@@ -393,14 +456,16 @@ def _common_bias_receipt_reasons(
             reasons.append("anchor common-bias receipt review scope does not match the envelope")
     else:
         reasons.append("anchor envelope is unavailable for common-bias receipt binding")
-    return reasons
+    return reasons, replay
 
 
-def _common_bias_receipt_verification(reasons: list[str]) -> dict[str, Any]:
+def _common_bias_receipt_verification(
+    reasons: list[str], replay: dict[str, Any] | None = None,
+) -> dict[str, Any]:
     valid = not reasons
     return {
-        "schema": "pion-anchor-common-bias-consistency-v1",
-        "status": "internally_consistent_claim" if valid else "rejected",
+        "schema": "pion-anchor-common-bias-replay-v2",
+        "status": "branch_arithmetic_replayed_not_certified" if valid else "rejected",
         "claim_status": "reviewed_claim",
         "authority": "not_authenticated",
         "denominator": {
@@ -412,6 +477,7 @@ def _common_bias_receipt_verification(reasons: list[str]) -> dict[str, Any]:
             "not_run": 0,
         },
         "reasons": list(reasons),
+        **(replay or {}),
     }
 
 
@@ -660,7 +726,7 @@ def apply_pion_statistical_evidence_gate(
                     bias_bytes = None
                 if bias_bytes is not None:
                     target_hash = run_state.evidence_hash.get("reference")
-                    bias_reasons = _common_bias_receipt_reasons(
+                    bias_reasons, bias_replay = _common_bias_receipt_reasons(
                         bias_bytes,
                         envelopes=envelopes,
                         anchor_scalar_map_id=anchor_scalar_map_id,
@@ -669,7 +735,7 @@ def apply_pion_statistical_evidence_gate(
                         target_reference_sha256=target_hash,
                     )
                     common_bias_verification = _common_bias_receipt_verification(
-                        bias_reasons
+                        bias_reasons, bias_replay,
                     )
                     if bias_reasons:
                         run_state.abstain(STAGE, "; ".join(bias_reasons))
