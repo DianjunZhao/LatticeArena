@@ -2139,3 +2139,9 @@ gamma_ps(P_B) >= (1-beta^2)/k_min.
 
 文字诊断：`authorized exact-path preflight -> SSH reachable -> 4/4 named paths absent -> source denominator remains 1/0/0/1 -> no intake/replay -> Pion NOT_READY/UNCERTIFIED`。该检查仅限上述命名路径，不推断其他未检查存储；下一步仅在可审计 package 按授权路径出现后执行同快照 intake。`physical_score=null`、sealed inputs closed。
 </details>
+
+### 2026-12-04 Astra 理论合同交叉审阅
+
+Astra 只读复核确认剩余边界已有可执行的理论合同：immutable root 同时绑定 candidate-blind E/reference、anchor、原始 PP/A4P/fold/map/covariance 与完整 planned/failed IDs；路径事件的 initial-TV/coverage 概率账与 finite-plan 均值偏差 `N^{-1} sum_i osc(Z_i) delta_i` 分开；首选直接 `A*` 覆盖固定物理 `m*`，要求 `.99` 边际覆盖、`A*⊂[0.1,3.0]`、三条同源最坏 LCB 均严格超过 `.05`，其 `alpha_A=.01, alpha_S=.04` 已冻结。仅 surrogate 路线才用同一联合集合的 `C_U/R<=.01`、`R=2.9`；anchor 与 score path 可共享随机性，但必须证明固定 `m*` 下完整联合律的 IUT 边际 size，条件 size 不能偷换成边际结论。
+
+此审阅没有新增长仿真或测试，也没有发现需要另行选择的理论阈值。剩余唯一工作包是获准 source 到位后的一次 immutable intake/replay，产出 `A*`/coverage、实际链与 TV/依赖、共偏差或直接目标桥、三条 LCB、失败分母和独立 review 图文收据；当前精确路径预检仍为 `4/4 absent`，故不把理论合同标成生产证据，保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
