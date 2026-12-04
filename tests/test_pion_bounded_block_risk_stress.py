@@ -42,7 +42,6 @@ def test_strict_boundary_at_one_abstains_instead_of_clipping():
     assert row["required_valid_mean_boundary"] == pytest.approx(
         math.sqrt(2 * math.log(40))
     )
-    assert row["required_valid_mean_boundary"] > 1.0
     assert row["status"] == "ABSTAIN_UNATTAINABLE_MEAN"
 
 

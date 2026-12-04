@@ -61,7 +61,6 @@ def test_positive_two_state_spectrum_maps_to_ground_mass_set():
     assert result["midpoint_minimax_radius_over_R"] == pytest.approx(
         effective / (2.0 * 2.9)
     )
-    assert result["midpoint_minimax_radius_over_R"] > 0.01
     assert result["status"] == "PARTIAL_IDENTIFICATION_NOT_CERTIFIED"
     assert result["target_bridge_status"] == "unverified_for_independent_E_reference"
     assert result["physical_score"] is None and not result["certified"]
