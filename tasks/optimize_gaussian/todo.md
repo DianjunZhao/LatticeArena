@@ -2486,4 +2486,29 @@ mean_lower(c - (10/9) W) = mean_b [L_c,b - (10/9) U_W,b]
 
 **2026-12-04 测试精简。** 删除 `test_optimize_d06_bootstrap_coverage.py`、`test_optimize_d06_hac_coverage.py`、`test_optimize_d06_hac_grid_coverage.py`：三者只回归已判定欠覆盖、未接入验收门的 percentile/HAC 诊断生成器。保留对应源码、图文与历史结果作可审计记录；保留当前 bounded-risk、配对分母、failure、coverage reader 和 α 账本回归。没有运行测试；删除这些诊断测试不改变对欠覆盖方法的历史结论，也不构成 D06 覆盖证据。
 
+
+### 2026-12-04 Astra 输入收敛：同源 operand enclosure 与 D11 runtime arithmetic
+
+**D06 的可复核数值起点。** `C/A/f0` 外包盒必须由同一 immutable result root、同一个 RHS/block、同一时间索引与拟合分支生成；把对应 `block_id × arm` 左连到冻结的 paired planned IDs，任何缺行、重复键或无 solver-event 的失败都保留在完整失败分母并使该 arm/比较弃权。原始 solver 证据至少绑定矩阵/右端/解的字节、算子及预条件器、范数、停止准则、舍入环境与 residual outward bound，不能把 solver 的终止标志当作解误差界。
+
+可用 source-bound 预条件残差把解误差接入 correlator：若对实际矩阵 `M` 和预条件器 `P` 证明 `||I-PM||_2<=eta<1`，且 `r=b-M*xhat` 有向外上界，则
+
+```text
+||x-xhat||_2 <= ||P r||_2/(1-eta).
+```
+
+这比要求全配置族的 `sigma_min(M)` 统一正下界更可执行；`eta`、`||Pr||`、`M/P/b/xhat` 必须来自同一配置与 source root。对实际双线性收缩 `x† Γ y`，将两侧误差界 `eps_x,eps_y` 传播为 `||Γ||_2 [eps_x||yhat||_2 + ||xhat||_2 eps_y + eps_x eps_y]`，再加复数归约和 correlator 归一化的向外舍入项。`A` 的拟合与共同 `f0` nuisance set 也要在同一 block/coverage event 下联合外包；不允许跨不同 source 拼点值或逐 arm 选有利 `f0`。这是 producer provenance 合同，不是当前 synthetic suite 已提供的真实盒。
+
+**D11 runtime 算术合同的可执行域。** 把“任意 RHS”解释为冻结 RunSpec 形状、dtype 与算子 DAG 下的统一方向界；先提供一个 CPU 参考执行路径：binary64 输入按其精确 dyadic 分量读入，只有当 `sum(Fraction(Re(v_i))^2+Fraction(Im(v_i))^2)==1` 才属于默认 exact-unit domain。普通浮点 `normalize(v)` 的结果通常不满足这个精确等式，因此不得静默归入该域。若实际方向 `u` 经编码得到 `v` 且有证明 `||v-u||_2<=delta`，则把 admissible input 改成完整外壳 `||v|| in [1-delta,1+delta]`，并在输出界额外加 `||O_can||_2*delta`；没有 source-bound `delta` 就不能声称覆盖任意单位方向。
+
+CPU 参考对冻结 DAG、link 与系数的约定精确有理表示全程执行，只在最后对 `d` 个复分量的实/虚输出各作一次 round-to-nearest binary64；在无溢出、未改变 rounding mode 的条件下，目标界为
+
+```text
+||y_float - O_can v||_2 <= u ||O_can||_2 ||v||_2 + sqrt(2d)*2^-1075,
+ u=2^-53.
+```
+
+生产交付须向外证明 `||O_can||_2`、精确系数/link 与 canonical 算子的对应关系，并明确次正规数处理、非有限输出拒绝及参考路径成本；若输入 link/系数只是近似存储，另加其算子扰动界。此 CPU reference 只是一种可重放统一合同，不认证现有 NumPy/GPU/QUDA dispatch，也不替代 D06 实测 bounded block-risk。
+
+**图文诊断和剩余输入。** `immutable preflight root -> same-source RHS/M/solver event -> residual/preconditioner enclosure -> C/A/f0 boxes -> paired arms + complete failure denominator -> dependency/coverage and alpha ledger -> bounded block-risk`; `exact dyadic unit RHS -> exact-rational CPU DAG -> final binary64 rounding + underflow allowance -> all-direction bound or ABSTAIN_RUNTIME_CONTRACT`。当前 checkout 仍无 production E-reference、同源三臂 `C/A/f0`、有效 paired-block receipts 或设备算术 receipt；下一执行者只接入一次已授权 immutable package 并按上式重放。理论条款补齐不改变 `NOT_READY/UNCERTIFIED`、`physical_score=null` 或 sealed-data 状态。
 </details>

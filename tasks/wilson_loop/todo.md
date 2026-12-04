@@ -2922,4 +2922,24 @@ GPT-6.2-Sol 对本地 `force_summary_reader.py` 与 `evidence_adapter.py` 的静
 
 定向负控已并入现有 `test_wilson_evidence_adapter.py` 的 reader 参数化与 force-gate 回归，没有新增测试文件；该反例只需 CPU 即可复核。本轮选跑 reader v3、reader v4 与 direct force-gate 三类相关用例：**5 passed, 19 deselected**；两处 reader/adapter `py_compile` 与 `git diff --check` 通过。未跑 Wilson 全 suite。该修正不提供真实 `I_stat`、identity `F_ref` bridge、matched `N_t=16/32` matrices、谱正性、coverage、alpha ledger、失败分母或独立 review。文字流：`immutable force-summary bytes -> endpoint-derived outward halfwidth -> source-derived q/h+x force bounds -> recomputed systematic + statistical total -> 5%/10% gates -> independent review`。代码 gate 变得保守不改变 F/C `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null` 或 sealed-input 状态。
 
+
+### 2026-12-04 Astra 理论收敛：弱重叠态、partition-ratio 与独立审阅
+
+**可冻结的谱限制。** 对只观测有限个时间片的 `3×3` 矩阵，若允许残数任意小的低能静态态，则可向同一谱矩阵加入 `epsilon*v*v† K_N(E',t)`；其有限时窗元素变化至多 `epsilon*max_{N,t}|K_N(E',t)|*||v||^2`，但最低静态能级可变成 `E'`。因此没有最小 overlap/能隙/谱尾限制时，有限 `N_t` 矩阵不能单独给出有限基态力的充分识别；这针对所声明的宽谱类，不表示实际谱必有此态。F lane 必须把弱态纳入同一 joint feasible set 并对冻结 estimator 与 `F_ref` 取最坏界，或给出与 source/算符一致、由外部证据支持的 overlap/gap/tail 界。若 `inf F_ref<=0`，不得转成相对污染百分比，保持 `GROUND_STATE_FORCE_UNCERTIFIED`。
+
+**配分函数比的可选来源界。** 同一 transfer Hamiltonian 将真空能移为 `E_0=0`，令 `Z_N=Tr exp(-N H)`、`p_{n,16}=exp(-16E_n)/Z_16`，则
+
+```text
+rho = Z_32/Z_16 = sum_n p_{n,16} exp(-16 E_n)
+rho >= p_0,16
+rho <= p_0,16 + (1-p_0,16)*exp(-16*Delta_vac) <= 1.
+```
+
+只有独立审阅了共同真空归一化，并有同一 joint coverage set 中的 `p_0,16` 与严格正真空 sector gap `Delta_vac` 下界时，这才可收紧 `rho` 并进入现有 `D=C_16-rho*C_32` 的 thermal/mixed 外包。`Delta_vac` 是真空 sector gap，不能以 static-sector gap 代替；只有 `rho<=1` 通常不足以证明 `h+x` 界。它不提供数值 gap 或 `p_0`，也不替代 matched 数据和谱 reviewer。
+
+**生产验收顺序保持冻结。** C 使用与候选选择/确认分离的 calibration lineage，但必须和目标总体共享同一有限-`T` Creutz estimand、四角、kernel、单位、action 与几何；四个正 loop-mean 盒及其 source/coverage/失败分母通过现有 `.025` alpha、MBB hull containment 与 `.02` precision 门。F 的输入仍为匹配的 `N_t=16/32`、每个 `(R=2,3,t=1..7,block_id)` 一张完整复数 `3×3` 矩阵；合法 block pairing 由显式 ID map 证明，否则两 Nt 保留各自 IDs 并做联合覆盖。`q/h/x` 必须由同一个 joint spectrum/confidence set 同时界定，alpha 仅记一次；再按既有 estimator bridge 将 finite-`T` proxy 误差传播到 `F0_stout`，给 identity `F_ref` 的同时正下界，最后由不参与数据选择/拟合的 reviewer 独立重算矩阵约定、时间/归一化、谱假设、端点、bridge 与 force error budget。任何一个缺项均输出完整分母和 `ABSTAIN`。
+
+**文字诊断：** `independent C calibration lineage -> positive four-loop box + same-estimand coverage -> Creutz hull/precision gate`; `matched Nt=16/32 3x3 matrices -> simultaneous joint q/h/x set (+ optional reviewed rho bound) -> weak-state sensitivity included -> finite-T estimator bridge -> identity F_ref lower bound > 0 -> 5%+5% budget -> independent replay review`。这是已补齐的理论验收路径；当前 checkout 没有相应 production matrix/calibration package，不能从理论不等式造出 `rho`、`Delta_vac`、`F_ref` 或 reviewer receipt。
+
+**轻量测试精简。** 删除 `tests/test_wilson_finite_nt_randomized_stress.py`（重复固定 seed 的合成正谱随机循环和报告/hash smoke；有限 `N_t` 恒等式与 `q/h/x` 包络仍由 `test_wilson_finite_nt_toy.py` 直接检查）及 `tests/test_wilson_f_lane_qhx_covariance_stress.py`（只扫描假设相关矩阵网格、没有 production covariance/fit/coverage；相关几何仍由 `test_wilson_f_lane_qhx_design_identifiability.py` 检查）。对应诊断脚本、图、CSV 和历史结果保留；本轮未运行测试，也不改写历史测试计数。
 </details>
