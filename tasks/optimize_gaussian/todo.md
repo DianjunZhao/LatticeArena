@@ -3,11 +3,11 @@
 ## 开工单：三臂配对、外包盒与 D11 运行算术
 
 1. 从冻结的 RunSpec 导出主键 `(snapshot, split, block_id, arm, time)` 的**完整计划表**。三个臂使用同一 block 顺序、相同 fit/eval 切分及同一个 candidate-blind E/reference 摘要。将实际结果左连接到计划表，列出重复、意外或缺失的键，按臂列出 callback 账、求解失败和缺证据数。明确 solver failure 按既有合同记 loss=1；缺运行记录不能改填为失败，整项确认性判定弃权。
-2. 对冻结定义 `q_theta(t)=C_theta(t)/(A_theta*f0(t))`，在每个计划 block/arm/time 行附上 C、A、f0 的带方向端点、单位、生成输入与算法摘要。C/A 必须来自同一评分 snapshot；f0 必须来自同一个 candidate-blind E/reference package，并在三臂间按合同共享。逐项标明每个盒是**确定性算术外界**还是**随机覆盖集**：前者复算求解误差、收缩、求和与归一化，后者写明共同覆盖事件和 α。联合传播对应的质量盒，并要求 `A_L>0`、`f0_L>0`；否则该行拒绝出 q/score 区间。汇总每个 block/arm 的 score 盒、两项对比下界和全计划分母。有限 panel 可先交条件数值表，但不得标为已覆盖的总体风险。
+2. 对冻结定义 `q_theta(t)=C_theta(t)/(A_theta*f0(t))`，先以 source-bound RunSpec/solver-event ledger 按 (snapshot, split, block_id, arm) 分流，再处理数值量。COMPLETE 臂必须给四个冻结时间点的同源 C/A 与共同 candidate-blind f0 外向盒、单位、生成输入/算法摘要，并要求 A_L>0、f0_L>0；AUTHENTICATED_SOLVER_FAILURE 臂须有与计划键相符的失败事件和预注册失败范围，可没有 C/A/f0/q，直接生成 failure_override=true、exact_score_lower_fraction=exact_score_upper_fraction=1/1 的 planned score row；MISSING、冲突、重复键、错臂、无匹配失败日志的缺量一律整项 ABSTAIN。不得给失败行填 dummy operands/NaN 后送入稠密数值 helper。对 COMPLETE 行逐项区分确定性算术外界与随机覆盖集，完整传播到 clipped score interval；全部 planned block/arm 行左连接后再交现有 score_interval_rows reducer。
 3. 对总体风险，另附 block 生成方案、初始分布和 burn-in、跨 block/跨臂的耦合、浓缩或校准方法与适用证据。三臂共用同一 block 的配对随机性应保留。相邻链段的 block ID 不构成独立性证据。优先按现行协议报告 SLSQP 和 degree-4 强基线各自的风险比 hull 与阈值 10/9。
 4. **D11 任意 RHS 是有输入域的单独声明。** 在实际执行端记录二进制与 dispatch（CPU/GPU、具体 BLAS/kernel、编译选项和指令路径）、布局/dtype、round-to-nearest、FTZ/DAZ、复数点积 reduction/FMA、除法、系数 bits 和中间量范围。将路径逐项对应已审的局部误差常数，覆盖合同内所有 RHS；不同 dispatch 各自出具证明或限定适用域。已有 learned-smear 的 36 次 Y 账本对应其特定 DAG，degree-4 强基线须绑定自己的 DAG。报告标注目标为已存系数还是包括生成系数的误差。运行方式未落实时交付有限 panel 外包盒，任意输入栏记 `ABSTAIN_RUNTIME_CONTRACT`。
 
-**已知局部算术反例：**当前 `local_learned_smear_total_roundoff_envelope.py` 对复数数组除以 12 采用条件性的每实分量 `2u` allowance。binary64 输入 `0x1.c230e4c91c231p-4` 经 NumPy `complex128 / 12.` 得 `0x1.2c20988612c20p-7`，而对精确有理数 `x/12` 最近舍入为 `0x1.2c20988612c21p-7`；本地复算误差为 `1.137295... u |x/12|`。这否定该路径上的单次 `u` 除法假设，但不证明完整 Y 界失效；目前 `2u` 仍只是该观察支持的条件模型，不是 NumPy dispatch / BLAS / GPU 的运行保证。producer 要么为目标路径证明相同或更强的逐实分量界，要么把误差常数/适用域扩大并重新传播，不能引用一次负控代替 runtime receipt。
+**已知局部算术反例：**当前 `local_learned_smear_total_roundoff_envelope.py` 对复数数组除以 12 采用条件性的每实分量 `2u` allowance。binary64 输入 `0x1.c230e4c91c231p-4` 经 NumPy `complex128 / 12.` 得 `0x1.2c20988612c20p-7`，而对精确有理数 `x/12` 最近舍入为 `0x1.2c20988612c21p-7`；本地复算误差为 `1.137295... u |x/12|`。这否定该路径上的单次 `u` 除法假设，但不证明完整 Y 界失效；目前 `2u` 仍只是该观察支持的条件模型，不是 NumPy dispatch / BLAS / GPU 的运行保证。producer 要么为目标路径证明相同或更强的逐实分量界，要么把误差常数/适用域扩大并重新传播，不能引用一次负控代替 runtime receipt。一个可审计的局部替代是实、虚分量分别乘记录位模式的 binary64 常数 r；精确条件界与它不能替代的全链证明见本文末 D11 /12 primitive 精化。 一种待验证的局部替代是对实、虚分量分别乘精确记录的 binary64 近似常数 r=0x1.5555555555555p-4；推导及其适用条件见文末 2026-12-04 D11 /12 primitive 精化。
 
 最终文本表按臂并列 `N_planned / solver_failed / missing_receipt / paired`、score 盒宽和成本，并逐项注明估计的是固定 E-reference 条件风险还是已覆盖的物理参考风险。
 
@@ -2394,3 +2394,16 @@ mean_lower(c - (10/9) W) = mean_b [L_c,b - (10/9) U_W,b]
 文字流程：`candidate-blind E reference -> frozen conditional target / covered F0 union -> three paired arms with all costs charged -> actual C/A/f0 outward boxes -> score intervals -> rho hulls at L=2/5/10 -> both strict lower bounds >10/9 -> otherwise ABSTAIN`；独立 D11 路线为 `fixed H/Y/P4/G²PG² contract -> either finite-panel score boxes or all-RHS stage residual proof -> no extrapolation between evidence classes`。
 
 **下一执行者工作包：**不再扩充同族 synthetic optimizer 或 RHS panel。producer 先交付同一 source 的 E-reference arrays/IDs 与六门 receipts、freeze 的 fit/eval manifests、三臂 RunSpec 及对账成本、真实依赖/coverage ledger，然后只生成实际 panel 的 `C/A/f0 -> q -> score` outward boxes 和 full denominator 图文。D11 producer 若无 all-RHS 算术合同，只需把 finite-panel 数值 receipt 标成局部，不得声称统一算符证明。所有 production source、GPU/QUDA 和 independent review gate 未通过前继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。
+
+
+### 2026-12-04 D06 failure-row 接口与 D11 /12 primitive 精化
+
+**D06 failure-row 接口。** 当前 source reader 允许通过 arm_failure_mask 声明整臂失败并按最大损失保留，但只验证输入快照/掩码结构，不会自行认证 solver event 的真实性；dense operand helper 先要求完整有限的 C/A/f0 和 nominal q，不能直接接收缺少这些量的失败臂。接口应分成 source-bound planned-key join 与数值传播：先按 RunSpec 和实际 solver event ledger 认证 (snapshot, split, block_id, arm)；再对 COMPLETE 臂逐时间外包 operands，对 AUTHENTICATED_SOLVER_FAILURE 生成 [1,1] 行，最后通过 score_interval_rows 做 paired 风险汇总。两类情况必须分别展示：有 hash/RunSpec 匹配的失败记录且 q 缺失时，失败臂仍在 planned 分母并得到 [1,1]；同样缺 q 但没有匹配失败凭据时整项 ABSTAIN。全臂 RunSpec 预算失败只有在预注册规则明确其影响所有 planned keys 时，才可扩展为这些键的失败记录；不能从一个 run-level status 推断孤立 block 的 solver failure。现有代码足以消费 [1,1] rows；source-bound 分流与 producer receipt 尚未实现，故此为接口合同完成，不是生产接线完成。
+
+**D11 /12 primitive。** 当前 NumPy complex128 / 12. 的单分量控制用 x=0x1.c230e4c91c231p-4 得到 0x1.2c20988612c20p-7，精确 x/12 最近舍入为 0x1.2c20988612c21p-7，误差为约 1.137295 u |x/12|，因此不能再将该 complex-array division 描述成单次 u 误差。一个可审计的替代 primitive 是对实、虚分量分别执行 RN(r*t)，其中 u=2^-53、eta=2^-1075、r=0x1.5555555555555p-4=(1-u/2)/12。在 binary64 round-to-nearest、正确舍入标量乘法、渐进下溢且不溢出的前提下，
+|RN(r*t)-t/12| <= (3u/2-u^2/2)|t/12| + eta。
+若有 n_c 个 complex entries，逐分量绝对项的二范数可取 eta*sqrt(2*n_c)；全链仍须按实际向量布局和 stage operator ledger 传播。该式只闭合 /12 的局部 primitive；若不替换或绑定当前 NumPy dispatch，仍沿用条件性的 2u+2eta 预算并保持 runtime_uniform_receipt=false。即便替换，点积/reduction/FMA、link 存储误差、stencil 累加、Bernstein/Clenshaw、G sandwich、编译与 FTZ/DAZ、无溢出输入域仍需同一执行路径的合同和收据；不得据此宣称任意硬件或所有 binary64 向量均已覆盖。
+
+文字流：完整 planned keys -> authenticated success/failure branch -> COMPLETE operands -> q/score enclosure; AUTHENTICATED_FAILURE -> [1,1]; unauthenticated missing -> ABSTAIN；/12 native-complex control -> componentwise primitive and exact coefficient identity -> local bound -> stage-by-stage arithmetic contract -> dispatch receipt or ABSTAIN_RUNTIME_CONTRACT。
+
+本节没有新增测试、合成 RHS 或数值面板。代码接口审阅确认现有 score_interval_rows 支持按 planned (block,arm) 恰好一行并验证 failed row 必须精确 [1,1]；测试只在未来实现 source-bound wrapper 时保留两个上述分支负控，不新增重复的随机压力循环。D04/D06/D11 仍需真实 E-reference、paired source/coverage 与 runtime receipt，故维持 NOT_READY/UNCERTIFIED、physical_score=null，sealed data closed。

@@ -2809,3 +2809,18 @@ Delta_force = D_3 - D_2
 **2026-12-04 当前 checkout 的 Wilson 数组输入复核：**仅检查 `tasks/wilson_loop` 与 `results/wilson_loop` 的文件名、后缀和最近父目录 README，排除 `sealed/validation/holdout/confirmation/private` 路径；未加载任何数组 payload。任务目录有 322 个数组文件，最近 README 将其中 321 个归为 synthetic/fixture/toy 诊断；余下 1 个归入 D0–99 `RETROSPECTIVE_DEVELOPMENT_ONLY_NOT_CONFIRMATION`。`results/wilson_loop` 未发现数组文件。文字流：`322 task arrays -> README lineage classification: 321 synthetic diagnostics + 1 consumed development artifact -> 0 result arrays -> no matched production C calibration or Nt=16/32 F package in this checkout`。这仅说明当前 checkout 可见内容，不能推断外部获准存储；也不能把旧 D0–99 数据改称独立 calibration。
 
 **下一步 producer/reviewer 工作：**从同一个不可变 snapshot 提供匹配的 `(R,T,kernel,N_t)`、源汇及 normalization；确认 q/h/x 定义来自正 transfer trace，并逐项检查 q 前向与 h 反向谱单调条件；为 24 个 q/h/x cells 使用同一 28-cell alpha ledger 给出 simultaneous intervals 和失败拟合 denominator。若只能给 `h+x` 联合界、不能分别证明 `h(5)<=h(6)`，必须退回已存在的 q+(h+x) joint helper。即使这些代数门通过，仍要提供有限-T residual 到 `U0` force fit 的 estimator-specific bridge（或把余量计入 spectral-model truncation）、正 `F_ref` simultaneous lower bound、同源配对 statistical interval 和独立 reviewer，之后才可比较真实 force budget。缺一项仍 abstain；不读封存输入、不运行未授权 GPU/QUDA。C/F 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。
+
+
+### 2026-12-04 F_ref identity scale 与逐长度分母
+
+冻结合同中的 F 主 estimand 是 stout 绝对基态离散力 U0_stout(3)-U0_stout(2)；预算所用 F_ref 则是 identity 参考 stencil U0_identity(3)-U0_identity(2)。两者不可因共用谱而静默合并。现有 force adapter 要求统计力区间与 positive-force-scale route 绑定同一 chain/manifest/split，因此最省额外数据的路线是从同一 matched R={2,3}、identity/APE/stout、N_t=16/32 的完整 3×3 snapshot 保留 identity diagonal 与同一 paired block IDs；不另造独立 ensemble，也不把 stout q/h/x 直接解释成 identity 的污染界。
+
+令 p_id 为 identity 有限-T 四角 effective-force proxy。用正值、同 block IDs 的 identity statistic 单侧覆盖下界 L_stat,id（alpha .00625），并在 .0125 系统误差家族内得到同源 identity bridge 上界 B_id^+，则 L_id=L_stat,id-B_id^+ 是 identity F_ref 的候选正下界。若改用冻结谱拟合 g_id，必须由该 estimator 的 joint-spectrum/truncation bridge 重建 L_id，不能沿用 proxy 公式。与现有 reader 的结构约束兼容时可取 f_L=min(L_id,L_stout)，其中 L_stout 是其要求的 stout interval lower endpoint；必须在 receipt 中另存 L_id、L_stout、bridge、alpha 与原始 paired endpoints，不能只留下 f_L 一个 scalar。这个最小值是 identity F_ref 的更保守下界，不是 stout 物理力的额外系统误差证明；stout primary 仍须单独通过其谱桥和误差预算。
+
+当前 force_summary_reader 的 v4 joint-h+x summary 仅覆盖 identity q，没有 identity h/x cells；它本身不足以形成 B_id^+。producer 必须给同源 identity h+x simultaneous upper bound，或给经 review 的 identity-specific full-spectrum/truncation bridge。该 identity 项必须落在冻结 .0125 系统家族的既有 alpha 账本内；若 28-cell family 未覆盖所需 identity 项，先版本化重排该 .0125 内部预算，不能额外消费 alpha 或修改冻结 contract map。两个 .00625 统计事件和 .0125 系统家族合计仍为 F lane .025；同源数据的相关性由 union bound 控制，不构成独立性要求。当前 reader 消费的是 producer 提供的正下界 scalar，不会证明它确实来自 identity estimator，因此 source semantics、匹配 IDs、桥与独立 reviewer 都须留在 receipt。
+
+**逐长度失败分母。** 每个 L={2,5,10} 的 10,000 个 paired MBB draws 都要单独报告 planned/valid/invalid 数与端点定义。合计无效率不超过 1% 是必要门，不足以保证尾分位数有限。若预先采用 ±infinity worst-completion 和线性插值分位数 ((N-1)p)，identity 单侧 .00625 下界在 63 个 invalid draws 时已可能落到 -infinity；stout 双侧总 .00625、单尾 .003125 下界在 32 个 invalid draws 时可能无界，触发精度/弃权门。不得删除 invalid draws 后按成功子样本取分位数；如使用其他方法，须在生产前冻结其 coverage 论证与失败处理，并同时满足现有 1% 总门和 .05 相对统计半宽目标。
+
+文字流：matched 3x3 Nt=16/32 snapshot -> paired identity/stout IDs -> identity L_stat - B_id^+ -> preserve raw L_id and L_stout -> f_L=min(...) -> check f_L>0 and stout interval -> independent review；per L: planned -> valid/invalid -> worst-completion quantile -> finite endpoint and precision gate。
+
+本节只澄清冻结 estimand 与现有 reader 的接口差异，没有修改 lane_contract_v2.json（其 map hash 覆盖整个 F contract 段），没有读入生产矩阵，也没有更新 physical_score。F 仍 NOT_READY/UNCERTIFIED / GROUND_STATE_FORCE_UNCERTIFIED；必须由 matched source package 和独立 review 补齐实际 identity bridge 后才能关闭。
