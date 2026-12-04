@@ -2119,4 +2119,17 @@ gamma_ps(P_B) >= (1-beta^2)/k_min.
 
 执行收据新增一行即可复核这一映射：`updater/kernel digest, pi definition, L, saved-state stride s, inter-block gap g, actual transition clock including rejections, ordered block IDs, overlap=false, path-dependent selection=false, source-bound (m,beta), initial TV/density bound`。图文流：`actual updater timeline -> fixed non-overlap path blocks -> endpoint-kernel exponent k*g+(k-1)*ell -> pseudo-gap bound -> initial/path TV and finite-plan bias as separate entries -> score coverage`; 任一 mapping 或 source 参数缺失时，依赖门仍 `ABSTAIN`。
 
+### 2026-12-04 Astra 理论收敛：source-root、弱重叠谱与目标共偏差
+
+**冻结的优先交付形状。** E/reference 与 anchor 必须由同一个不可变 package root 捕获；root 逐项绑定 candidate-blind split、ensemble/generation、action/几何/边界、有序 configuration/state/block IDs、PP/A4P 原始数组字节、fold/map/covariance/fit 合同、完整 planned 与失败状态。若客观上使用不同 source，必须在一个联合 root 中分别绑定两边 bytes、lineage、IDs、抽样律与桥接；不能只比较两个独立 SHA 或按行号配对。每个输出 anchor/reference receipt 回链该 root，reader 从同一快照派生支持集和原始 score blocks。
+
+依赖 receipt 至少给出实际 updater/kernel digest、目标不变分布、transition clock（包含拒绝更新）、burn-in、固定保存 stride、block 长度/间隙、ordered IDs、非重叠与 path-dependent selection 标记，以及收缩/依赖证明的输入和独立审阅。初始 TV 和 coverage 分两本账：若有完整 scored-path law 界 `TV(P_nu^path,P_pi^path)<=delta_0`，该概率覆盖修正对同一预先冻结的联合事件只计一次；仅有逐块边际 `delta_i` 时不得减小联合事件的 alpha。finite-plan 目标中心另扣 `B_TV=N^-1 sum_i osc(f_i)*delta_i`，不得拿覆盖失效概率代替均值偏差。receipt 必须分别保存 target kind、`delta_0`/逐块 `delta_i`、覆盖事件、alpha 分配和计算支持宽度。
+
+**目标桥的理论选择。** 主路线让 candidate-blind E/reference 的 `A*` 直接覆盖物理目标 `m*=a_t m_{pi,0}`，要求 `P(m* in A*)>=.99` 且整个 `A*` 落入冻结分析域；此时 anchor 到物理目标的额外桥偏差为零，不再另扣一次。若 `A*` 只覆盖 surrogate，则在同一个联合 source/coverage set 上定义 `C_U=sup |b_target+b_anchor/reference|`，用共同尺度 `R=2.9` 验收 `C_U/R<=.01`（等价 `C_U<=.029`）；不得将相关项各自的 marginal maxima 当独立量拼接，也不得在 `A*` 和 score 两处重复扣同一误差。四矩 scalar route 继续是 fallback，不能用观测样本极值制造支持下界。
+
+**弱重叠限制。** 只要允许未知态具有任意小但非零的 source/sink overlap，有限个时间片的相关函数就不能单独识别最低能量：在已拟合谱上加入正半定残数 `epsilon*v*v†` 和一个较低能态，有限时窗的每个矩阵元改变至多 `epsilon*max_t|K(E',t)|*||v||^2`，但渐近基态能量会变成 `E'`。这是对“无最小 overlap/能隙限制的谱类”的不可识别结论，不声称实际 QCD 必有此态。生产可行集必须包含这类弱态并对 `A*` 作最坏情形，或引用与实际算符/源一致的外部最小 overlap、能隙或尾部证据；仅有拟合点值或有限 `t` residual 不够。
+
+**文本诊断与下一工作包：** `immutable root -> candidate-blind E/reference + anchor -> ordered full-path/dependence + initial-TV receipt -> separate event-alpha and finite-plan bias -> direct physical A* (preferred) OR one joint C/R<=0.01 bridge -> three bounded-risk LCBs and full planned/valid/failed/abstained denominator`。以上冻结的是理论合同，不是实际 source/coverage receipt。收到 source 后只做一次同快照 intake/replay；缺 root、完整失败分母、依赖/初始 TV、99% target coverage 或共偏差界中的任一项，输出 `ABSTAIN` 并保留 `NOT_READY/UNCERTIFIED`，不得用新 synthetic panel 替代。
+
+**轻量测试精简。** 删除 [`test_pion_anchor_overlap_tail_diagnostic.py`](../../tests/test_pion_anchor_overlap_tail_diagnostic.py)：其单一用例只重建六个固定 synthetic overlap/tail 场景并校验报告/hash。保留 [`test_pion_anchor_overlap_tail_theory_audit.py`](../../tests/test_pion_anchor_overlap_tail_theory_audit.py) 的独立闭式公式与反例核对，以及 source reader、score、依赖/覆盖合同测试。保留诊断脚本、图和历史输出；本轮未运行测试，删除报告烟雾测试不改变任何物理状态。
 </details>
