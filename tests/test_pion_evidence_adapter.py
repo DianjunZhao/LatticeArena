@@ -372,6 +372,11 @@ def test_pion_source_byte_gate_is_required_and_verified_bundle_stops_at_draft(tm
 
     assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
     assert result["source_byte_identity_verified"] is True
+    assert result["source_verification"]["root_binding"] == {
+        "status": "same_root", "root_count": 1, "roots_disclosed": False,
+    }
+    assert result["source_verification"]["capture_mode"] == "single_composite_capture"
+    assert len(result["source_verification"]["snapshot_bundle_sha256"]) == 64
     assert result["source_verification"]["denominator"] == {
         "unit": "source_file",
         "planned": 16,
@@ -386,6 +391,39 @@ def test_pion_source_byte_gate_is_required_and_verified_bundle_stops_at_draft(tm
         "valid": 1, "failed": 0, "abstained": 0, "not_run": 0,
     }
     assert result["run_state"]["status"]["statistical"] == "draft"
+    assert result["physical_score"] is None
+
+
+def test_pion_source_snapshot_bundle_rejects_different_package_roots(tmp_path):
+    envelopes, hashes = _envelopes()
+    score_root = tmp_path / "score-package"
+    anchor_root = tmp_path / "anchor-package"
+    score_root.mkdir()
+    anchor_root.mkdir()
+    score_paths, _ = _materialize_source_bytes(score_root, envelopes, hashes)
+    anchor_paths, anchor_map_hash = _materialize_source_bytes(anchor_root, envelopes, hashes)
+    snapshots = {
+        "score": capture_source_snapshot(
+            score_root, hashes["score"], score_paths["score"],
+        ),
+        "anchor": capture_source_snapshot(
+            anchor_root, hashes["anchor"], anchor_paths["anchor"],
+        ),
+    }
+
+    result = _apply(
+        _ready_state(), envelopes, hashes,
+        anchor_map_hash=anchor_map_hash,
+        source_snapshots_by_envelope=snapshots,
+        require_source_bytes=True,
+    )
+
+    assert result["status"] == "ABSTAIN_PION_SOURCE_ROOT_MISMATCH"
+    assert result["source_verification"]["root_binding"] == {
+        "status": "different_roots", "root_count": 2, "roots_disclosed": False,
+    }
+    assert result["source_verification"]["denominator"]["planned"] == 16
+    assert result["run_state"]["status"]["statistical"] == "abstained"
     assert result["physical_score"] is None
 
 

@@ -212,6 +212,10 @@ def _snapshot_source_verification(
     snapshots: dict[str, SourceByteSnapshot],
     required_hashes: dict[str, dict[str, str]],
 ) -> dict[str, Any]:
+    roots = {
+        str(Path(snapshots[route].root).resolve(strict=False))
+        for route in ("score", "anchor")
+    }
     entries: dict[str, dict[str, Any]] = {}
     for route in ("score", "anchor"):
         verification = verify_source_snapshot(snapshots[route], required_hashes[route])
@@ -222,16 +226,75 @@ def _snapshot_source_verification(
         key: sum(entry.get("status") == key for entry in all_entries)
         for key in ("valid", "failed", "abstained")
     }
+    root_binding = {
+        "status": "same_root" if len(roots) == 1 else "different_roots",
+        "root_count": len(roots),
+        "roots_disclosed": False,
+    }
+    bundle_payload = {
+        "root_sha256": hashlib.sha256("\0".join(sorted(roots)).encode()).hexdigest(),
+        "sources": {
+            name: entry.get("observed_sha256")
+            for name, entry in sorted(entries.items())
+        },
+    }
+    bundle_sha256 = hashlib.sha256(
+        json.dumps(bundle_payload, sort_keys=True, separators=(",", ":")).encode()
+    ).hexdigest()
     return {
         "schema": "latticearena-source-byte-verification-v1",
-        "status": "verified" if counts["valid"] == len(all_entries) else "incomplete",
+        "status": "verified" if counts["valid"] == len(all_entries) and len(roots) == 1 else "incomplete",
         "read_mode": "immutable_snapshot",
+        "root_binding": root_binding,
+        "snapshot_bundle_sha256": bundle_sha256,
         "denominator": {
             "unit": "source_file", "planned": len(all_entries),
             **counts, "not_run": 0,
         },
         "entries": entries,
     }
+
+
+def _capture_pion_source_snapshots(
+    source_root: str | Path,
+    source_hashes: dict[str, dict[str, str]],
+    source_paths: dict[str, dict[str, str]],
+) -> dict[str, SourceByteSnapshot]:
+    """Capture both evidence routes in one immutable package-root read."""
+    flat_hashes: dict[str, str] = {}
+    flat_paths: dict[str, str] = {}
+    for route in ("score", "anchor"):
+        if not isinstance(source_paths.get(route), dict):
+            raise ValueError(f"{route}: source paths must be a mapping")
+        for name, digest in source_hashes[route].items():
+            key = f"{route}::{name}"
+            flat_hashes[key] = digest
+            if name in source_paths[route]:
+                flat_paths[key] = source_paths[route][name]
+
+    # Match the previous per-route 64 MiB limit while capturing the joint root.
+    bundle = capture_source_snapshot(
+        source_root, flat_hashes, flat_paths, max_total_bytes=128 * 1024 * 1024,
+    )
+    snapshots: dict[str, SourceByteSnapshot] = {}
+    for route in ("score", "anchor"):
+        hashes = dict(source_hashes[route])
+        paths = {name: source_paths[route].get(name) for name in hashes}
+        snapshots[route] = SourceByteSnapshot(
+            root=bundle.root,
+            expected_hashes=hashes,
+            source_paths=paths,
+            source_bytes={
+                name: bundle.source_bytes[f"{route}::{name}"]
+                for name in hashes if f"{route}::{name}" in bundle.source_bytes
+            },
+            capture_entries={
+                name: bundle.capture_entries[f"{route}::{name}"]
+                for name in hashes if f"{route}::{name}" in bundle.capture_entries
+            },
+            max_total_bytes=bundle.max_total_bytes,
+        )
+    return snapshots
 
 
 def _common_bias_receipt_reasons(
@@ -487,6 +550,7 @@ def apply_pion_statistical_evidence_gate(
             }
 
         snapshots = source_snapshots_by_envelope
+        snapshot_capture_mode = "caller_snapshots_same_root"
         if snapshots is None and (source_root is not None or source_paths_by_envelope is not None):
             if source_root is None or source_paths_by_envelope is None:
                 reason = "source-byte gate requires both source_root and source_paths_by_envelope"
@@ -502,24 +566,20 @@ def apply_pion_statistical_evidence_gate(
                 if (not isinstance(source_paths_by_envelope, dict)
                         or set(source_paths_by_envelope) != {"score", "anchor"}):
                     raise ValueError("source path map must contain score and anchor routes")
-                snapshots = {
-                    route: capture_source_snapshot(
-                        source_root, source_hashes[route], source_paths_by_envelope[route],
-                    )
-                    for route in ("score", "anchor")
-                }
-            except (OSError, TypeError, ValueError) as exc:
-                return apply_evidence_bundle_gate_with_source_bytes(
-                    run_state,
-                    STAGE,
-                    envelopes,
-                    receipt,
-                    source_root=source_root,
-                    source_paths_by_envelope=source_paths_by_envelope,
-                    expected_by_envelope=expected,
-                    required_source_hashes_by_envelope=source_hashes,
-                    distinct_chain_pairs=(("anchor", "score"),),
+                snapshots = _capture_pion_source_snapshots(
+                    source_root, source_hashes, source_paths_by_envelope,
                 )
+            except (OSError, TypeError, ValueError) as exc:
+                reason = f"single package-root source snapshot failed: {exc}"
+                run_state.abstain(STAGE, reason)
+                return {
+                    "status": "ABSTAIN_PION_SOURCE_SNAPSHOT",
+                    "reasons": [reason],
+                    "run_state": run_state.summary(),
+                    "certified": False,
+                    "physical_score": None,
+                }
+            snapshot_capture_mode = "single_composite_capture"
 
         if snapshots is None:
             if not require_source_bytes:
@@ -546,11 +606,24 @@ def apply_pion_statistical_evidence_gate(
             }
 
         common_bias_verification = None
+        source_verification = None
         if (isinstance(snapshots, dict) and set(snapshots) == {"score", "anchor"}
                 and all(isinstance(snapshots.get(route), SourceByteSnapshot)
                         for route in ("score", "anchor"))):
             anchor_snapshot = snapshots["anchor"]
             source_verification = _snapshot_source_verification(snapshots, source_hashes)
+            source_verification["capture_mode"] = snapshot_capture_mode
+            if source_verification["root_binding"]["status"] != "same_root":
+                reason = "score and anchor source snapshots must resolve to the same package root"
+                run_state.abstain(STAGE, reason)
+                return {
+                    "status": "ABSTAIN_PION_SOURCE_ROOT_MISMATCH",
+                    "reasons": [reason],
+                    "run_state": run_state.summary(),
+                    "source_verification": source_verification,
+                    "certified": False,
+                    "physical_score": None,
+                }
             source_entry = source_verification["entries"].get("anchor::common_bias_receipt")
             if source_entry is not None and source_entry.get("status") == "valid":
                 try:
@@ -592,6 +665,15 @@ def apply_pion_statistical_evidence_gate(
             required_source_hashes_by_envelope=source_hashes,
             distinct_chain_pairs=(("anchor", "score"),),
         )
+        if (isinstance(source_verification, dict)
+                and isinstance(result.get("source_verification"), dict)):
+            result["source_verification"]["root_binding"] = source_verification[
+                "root_binding"
+            ]
+            result["source_verification"]["capture_mode"] = snapshot_capture_mode
+            result["source_verification"]["snapshot_bundle_sha256"] = source_verification[
+                "snapshot_bundle_sha256"
+            ]
         if common_bias_verification is not None:
             result["common_bias_receipt_verification"] = common_bias_verification
         return result

@@ -2145,3 +2145,11 @@ gamma_ps(P_B) >= (1-beta^2)/k_min.
 Astra 只读复核确认剩余边界已有可执行的理论合同：immutable root 同时绑定 candidate-blind E/reference、anchor、原始 PP/A4P/fold/map/covariance 与完整 planned/failed IDs；路径事件的 initial-TV/coverage 概率账与 finite-plan 均值偏差 `N^{-1} sum_i osc(Z_i) delta_i` 分开；首选直接 `A*` 覆盖固定物理 `m*`，要求 `.99` 边际覆盖、`A*⊂[0.1,3.0]`、三条同源最坏 LCB 均严格超过 `.05`，其 `alpha_A=.01, alpha_S=.04` 已冻结。仅 surrogate 路线才用同一联合集合的 `C_U/R<=.01`、`R=2.9`；anchor 与 score path 可共享随机性，但必须证明固定 `m*` 下完整联合律的 IUT 边际 size，条件 size 不能偷换成边际结论。
 
 此审阅没有新增长仿真或测试，也没有发现需要另行选择的理论阈值。剩余唯一工作包是获准 source 到位后的一次 immutable intake/replay，产出 `A*`/coverage、实际链与 TV/依赖、共偏差或直接目标桥、三条 LCB、失败分母和独立 review 图文收据；当前精确路径预检仍为 `4/4 absent`，故不把理论合同标成生产证据，保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-04 Pion source-root runtime binding
+
+`evidence_adapter.py` 现在把 score 与 anchor 的路径输入扁平为 `score::name` / `anchor::name` 后，用一次联合 `capture_source_snapshot` 保存全部可读字节，再拆成 reader/gate 使用的只读视图；调用方分别传入的 snapshots 必须解析到同一个 root，否则整个 statistical stage 直接 `ABSTAIN_PION_SOURCE_ROOT_MISMATCH`。source capture 抛错时也直接 abstain，不再退回只做路径 hash preflight、从而绕过同快照 common-bias receipt 检查的分支。收据增加不披露路径的 root-binding 状态和 snapshot-bundle SHA；哈希校验、same-root 与单次读取只证明本次读取字节及其内部一致性，**不**证明目录不可变、root receipt 权威、成员表完整、source lineage 真实或独立审阅有效。
+
+窄回归在 `tests/test_pion_evidence_adapter.py` 中验证：联合捕获仍可到达 draft-only；不同根快照被拒绝。验证结果：`python -m py_compile ...` 成功，Pion evidence adapter 文件 `16 passed`。文字图：`one package root -> one namespaced score+anchor capture -> per-file digest checks -> same captured common-bias bytes -> same-root gate -> draft-only`；不同 root、缺字节或 digest 不符都在进 gate 前弃权。
+
+**尚未完成的适配器工作：**上述修改是运行时 source-root 一致性合同，不是 candidate-blind E/reference + anchor 的 package manifest/schema 实现，也不从 PP/A4P bytes 派生生产 `A*`。当前 gate 仍消费 scalar anchor + `C/R` fallback；首选 direct physical `A*` 的 source-bound coverage receipt、target bridge、真实 chain/initial-TV 与完整失败分母尚未接入生产 reader。TODO 指定的 E/reference package 与原始数组在本轮登记路径未找到，所以这几项仍需未来一次 source intake/replay 和图文收据，继续维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
