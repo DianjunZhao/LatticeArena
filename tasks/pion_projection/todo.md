@@ -4,6 +4,18 @@
 
 物理状态为 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。现有 CPU 结果已给出下面的条件判据。当前 checkout 的 preflight 只找到开发归档与合成摘要；2026-12-04 另核查了协议指定的 `/data/jinchen/ensembles/S16T16`，本地和 Kunshan 该精确路径均不存在。此结果只排除本轮可见的指定路径，不证明其他位置或公开归档中全局不存在匹配输入；本轮未打开原始或 sealed 内容。未取得授权的原始数据包或所需证明时，在首个缺口记下来源、缺少的字段及 `ABSTAIN` 原因即可结束本次 intake；不必继续扩展同族合成面板。下方按日期保留的计划值与测试数是历史记录。
 
+### 同一 E 包的结构验收入口
+
+在获准的开放校准包上，将下表角色一次性传给 `capture_source_snapshot`。调用 [read_pion_production_snapshot](production_source_reader.py) 时传入事前留存的 `expected_run_spec_sha256`、发布的 `expected_e_root_sha256` 和上游 `expected_reference_sha256`。三者均与捕获字节复算。该入口返回 `STRUCTURALLY_REPLAYED_NOT_CERTIFIED` 或带首个拒绝原因的 `ABSTAIN_PION_PRODUCTION_INTAKE`。独立读取不修改 RunState。现有 [statistical gate](evidence_adapter.py) 的 source-byte 默认模式为 `production`：同一次 `source_root/source_paths_by_envelope` 捕获中，生产角色放在 anchor route，另传独立固定的 E-root 与 RunSpec SHA。此 gate 必须先通过上述 reader，再把两条链的实际登记摘要/依赖参数与 score、anchor envelopes 核对；scalar fallback 还逐项核对两边的 signed branch IDs 和端点。生产模式不能通过 `require_source_bytes=false` 降级为 metadata-only；已有预捕获的单独 score/anchor 视图不证明同次捕获，它们仅用于显式 `source_byte_mode="legacy_diagnostic"` 重放。直接物理集合可在 intake 中复算，目前的 scalar statistical gate 对这一路线弃权，待接 setwise score reducer。
+
+| 捕获角色 | 可核对的内容 |
+|---|---|
+| `run_spec`、`e_root`、`reference_claim`、`e_correlators` | RunSpec 固定 E/score chain、target law、校准 split、ensemble、通道/fold、`pp_order`、`dimension_order=configuration,channel,time`、E 的 configuration/trajectory IDs 和 4000 个 score block IDs。E manifest 的 reference 与 anchor 均指向相同的整个 E 数组及全部行；可以直接按 ID 比较。仅接受 `optimize-d04-raw-correlators-v1` 的开放交换格式：NPZ 中有 schema、两个 ID 向量、实数 PP(configuration, PP_n0/n8/n16, t=0..15) 与 local A4P(configuration, t=0..15)。要求整数 ID 严格递增、两角色全行共用、数组有限且恰有 4000 个 E 单位。#5 不依赖 #6 的拟合代码；原始硬件布局、按角色取不同切片、不同来源或重排数组需另附映射，此 reader 不解释这些格式。 |
+| 每个 `{anchor,score}_lineage`、`_updater`、`_initial_law`、`_coverage`、`_coverage_proof`；另有 `score_marginal_tv` | lineage 引用同一 E-root、chain、target law 与 updater 摘要。有序 block IDs 匹配计划，定步长 timeline 从登记的 burn-in 前时钟到首样本至少经过 8 个相应单位，anchor 逐状态对齐 E trajectories；score 每五个有序保存步组成一块。coverage 绑定该 lineage、初态和 theorem 文件，并重算每条完整路径声明的 stationary size 加 TV，anchor ≤.01、各 score 分量 ≤.04。另用已有 marginal TV reader 核对全体 score blocks 的单独 TV 输入；边际收据不会替代路径定理。 |
+| `target_receipt`、`target_proof`；surrogate 路线另含 `scalar_map` | 同根与 anchor coverage 摘要相符，且覆盖说明绑定 target proof 的捕获字节。各分支端点为精确数值字符串，projection 额外失覆盖与 anchor 路径分配之和 ≤.01。direct 路线输出所有物理质量分支和整体 hull，要求均在 [0.1,3]；surrogate 路线必须声明 `branch_quantity=anchor_scalar_minus_m_star`，绑定 scalar map，逐分支重算有符号差的最大绝对值除以 2.9，要求所报 C/R 不低报且 ≤.01。 |
+
+**诊断读法。** `预注册 RunSpec → 同一 E 字节全部行 → 两条有序路径及各自覆盖声明 → A* 分支或有符号 C/R → 结构验收状态`。三个未完成的生产项仍需获准的原始 correlators、真实 chain/updater 与初态依据、全谱与遗漏态覆盖、权威发布及独立审阅。当前 reader 只核对格式、字段引用和区间算术，不重新拟合 E、不重建原始测量谱、不推导实际 gap/TV、也不认证 target proof 内容；恒定 stride 和 non-overlap 是本格式的适用条件。生产 score outcomes 与每个失败 block 的证据和三项 LCB 仍须由原评分链提供，`physical_score=null`。
+
 ### 已选主方案与可复算阈值
 
 - **来源与目标。** 参考拟合和 anchor 使用同一个 candidate-blind E 快照的同一批有序状态，预先冻结同一 ensemble 的独立 score run 及训练产物。E 的原始行键为 `(generation,chain,trajectory,channel,source,time)`，两角色保留相同的原数组引用、fold 和单位。用 PP(n=0,8,16) 偶折叠与 local A4P 奇折叠做协议的共享两态主拟合（$t=3,\ldots,8$），并保留窗口与三态检查。anchor 直接使用这些原始相关函数的**总体均值向量**。一个构型的有效质量和一个拟合得到的点质量均不充作该向量。[冻结参数](bounded_block_risk_contract_v1.json)

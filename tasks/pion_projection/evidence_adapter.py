@@ -32,6 +32,7 @@ from core.source_integrity import (
     verify_source_snapshot,
 )
 from .bounded_block_risk_contract import selected_protocol
+from .production_source_reader import read_pion_production_snapshot
 
 
 STAGE = "statistical"
@@ -475,6 +476,10 @@ def _common_bias_receipt_reasons(
         computed = max(signed_bounds) / score_range
         replay.update({
             "branch_count": len(rows),
+            "signed_branch_intervals": {
+                row["branch_id"]: [str(Fraction(Decimal(row[k]))) for k in ("lower", "upper")]
+                for row in rows
+            },
             "computed_C_over_R_exact": f"{computed.numerator}/{computed.denominator}",
             "branch_coverage_receipt_sha256": receipt["branch_coverage_receipt_sha256"],
             "branch_coverage_structurally_validated": True,
@@ -587,6 +592,9 @@ def apply_pion_statistical_evidence_gate(
     source_paths_by_envelope: object = None,
     source_snapshots_by_envelope: dict[str, SourceByteSnapshot] | None = None,
     require_source_bytes: bool = True,
+    source_byte_mode: str = "production",
+    expected_e_root_sha256: str | None = None,
+    expected_run_spec_sha256: str | None = None,
 ) -> dict[str, Any]:
     """Apply the Pion statistical metadata gate and optionally verify bytes.
 
@@ -594,6 +602,8 @@ def apply_pion_statistical_evidence_gate(
     receipts. When source bytes are required, the common-bias JSON claim is read
     from the same immutable snapshot as the byte gate and checked against the
     map, validated reference-stage hash, review scope, and caller C/R value.
+    Production bytes must also pass the E-root intake with separately pinned
+    E and RunSpec hashes. Legacy diagnostic replay is explicitly labelled.
     Those consistency checks do not authenticate hash authority or prove the
     scientific bound. The adapter requires the operator, reference and
     numerical stages to be validated first and accepts only the selected
@@ -625,6 +635,8 @@ def apply_pion_statistical_evidence_gate(
         }
 
     reasons: list[str] = []
+    if source_byte_mode not in ("production", "legacy_diagnostic"):
+        reasons.append("source_byte_mode must be production or legacy_diagnostic")
     for stage in ("operator", "reference", "numerical"):
         if run_state.status.get(stage) != "validated":
             reasons.append(f"upstream {stage} stage must be validated before statistical evidence")
@@ -678,6 +690,16 @@ def apply_pion_statistical_evidence_gate(
 
     paths_supplied = (source_root is not None or source_paths_by_envelope is not None
                       or source_snapshots_by_envelope is not None)
+    if source_byte_mode == "production" and not require_source_bytes and not paths_supplied:
+        reason = "production mode requires source bytes; metadata-only replay must select legacy_diagnostic"
+        run_state.abstain(STAGE, reason)
+        return {
+            "status": "ABSTAIN_PION_PRODUCTION_STATISTICAL_GATE",
+            "reasons": [reason],
+            "run_state": run_state.summary(),
+            "certified": False,
+            "physical_score": None,
+        }
     if require_source_bytes or paths_supplied:
         if (source_snapshots_by_envelope is not None
                 and (source_root is not None or source_paths_by_envelope is not None)):
@@ -748,6 +770,7 @@ def apply_pion_statistical_evidence_gate(
             }
 
         common_bias_verification = None
+        production_intake = None
         source_verification = None
         if (isinstance(snapshots, dict) and set(snapshots) == {"score", "anchor"}
                 and all(isinstance(snapshots.get(route), SourceByteSnapshot)
@@ -766,6 +789,44 @@ def apply_pion_statistical_evidence_gate(
                     "certified": False,
                     "physical_score": None,
                 }
+            if source_byte_mode == "production":
+                production_intake = read_pion_production_snapshot(
+                    anchor_snapshot, expected_e_root_sha256=expected_e_root_sha256,
+                    expected_run_spec_sha256=expected_run_spec_sha256,
+                    expected_reference_sha256=run_state.evidence_hash.get("reference"),
+                )
+                if production_intake["status"] != "STRUCTURALLY_REPLAYED_NOT_CERTIFIED":
+                    reasons.append(production_intake["reason"])
+                elif production_intake["target_route"] == "direct_physical_A_star":
+                    reasons.append("direct physical A* needs its setwise score reducer; scalar gate inapplicable")
+                else:
+                    if Fraction(str(common_bias_bound_over_R)) < Fraction(production_intake["common_bias_over_R"]):
+                        reasons.append("scalar gate C/R is below the E-bound joint branch envelope")
+                    for route, chain_key in (("score", "block_chain_receipt"), ("anchor", "anchor_chain_receipt")):
+                        links = {chain_key: route + "_lineage", "gamma_ps_receipt": route + "_coverage_proof",
+                                 "initial_law_tv_receipt": route + "_coverage"}
+                        if route == "anchor":
+                            links["coverage_receipt"] = "anchor_coverage"
+                        if any(source_hashes[route].get(role) != source_hashes["anchor"].get(source)
+                               for role, source in links.items()):
+                            reasons.append(f"{route}: envelope source differs from production path receipts")
+                        dependence = envelopes[route]["dependence"]
+                        path = production_intake["paths"][route]
+                        if (envelopes[route]["chain"]["chain_id"] != path["chain_id"]
+                                or Fraction(str(dependence["gamma_ps_lower"])) > Fraction(path["gamma_ps_lower"])
+                                or Fraction(str(dependence["tv_bound_after_burn_in"])) < Fraction(path["path_tv_upper"])
+                                or dependence["burn_in"]["count"] != path["burn_in_units"]):
+                            reasons.append(f"{route}: envelope dependence claim differs from the source scope")
+                if snapshot_capture_mode != "single_composite_capture":
+                    reasons.append("production statistical gate requires one score/anchor composite capture")
+                if (source_verification["status"] != "verified"
+                        or set(anchor_snapshot.expected_hashes) != set(source_hashes["anchor"])):
+                    reasons.append("production intake requires every captured anchor role in the verified envelope")
+                if reasons:
+                    run_state.abstain(STAGE, "; ".join(reasons))
+                    return {"status": "ABSTAIN_PION_PRODUCTION_STATISTICAL_GATE", "reasons": reasons,
+                            "production_intake": production_intake, "source_verification": source_verification,
+                            "run_state": run_state.summary(), "certified": False, "physical_score": None}
             source_entry = source_verification["entries"].get("anchor::common_bias_receipt")
             if source_entry is not None and source_entry.get("status") == "valid":
                 try:
@@ -794,6 +855,9 @@ def apply_pion_statistical_evidence_gate(
                         ),
                         branch_coverage_payload=branch_coverage_bytes,
                     )
+                    if (production_intake is not None and not bias_reasons
+                            and bias_replay.get("signed_branch_intervals") != production_intake["branch_intervals"]):
+                        bias_reasons.append("scalar and E-source signed branch intervals differ")
                     common_bias_verification = _common_bias_receipt_verification(
                         bias_reasons, bias_replay,
                     )
@@ -828,6 +892,9 @@ def apply_pion_statistical_evidence_gate(
             result["source_verification"]["snapshot_bundle_sha256"] = source_verification[
                 "snapshot_bundle_sha256"
             ]
+        result["source_byte_mode"] = source_byte_mode
+        if production_intake is not None:
+            result["production_intake"] = production_intake
         if common_bias_verification is not None:
             result["common_bias_receipt_verification"] = common_bias_verification
         return result

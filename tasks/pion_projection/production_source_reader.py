@@ -1,0 +1,250 @@
+"""Read the open Pion E/anchor package and its statistical claims in one snapshot.
+
+This is an intake, not a release gate. An accepted row records which source
+claims were replayed. It confers no authority on their issuer or theorems.
+"""
+from __future__ import annotations
+
+from fractions import Fraction
+from hashlib import sha256
+from io import BytesIO
+from zipfile import BadZipFile
+
+import numpy as np
+
+from core.npz_safety import validate_npz_payload
+from core.source_integrity import SourceByteSnapshot, verify_source_snapshot
+from .anchor_scalar_reader import _strict_json
+from .bounded_block_risk_contract import selected_protocol
+from .per_block_tv_source_reader import read_per_block_tv_bounds
+
+
+def _digest(snapshot, role):
+    value = sha256(snapshot.read_bytes(role)).hexdigest()
+    if value != snapshot.expected_hashes.get(role):
+        raise ValueError(f"{role}: captured digest mismatch")
+    return value
+
+
+def _exact(value):
+    # Requiring a string avoids parsing a near-threshold input through binary64.
+    if not isinstance(value, str):
+        raise ValueError("statistical endpoints must be exact numeric strings")
+    return Fraction(value)
+
+
+def _ordered(values):
+    return (isinstance(values, list) and bool(values)
+            and all(type(item) is int and item >= 0 for item in values)
+            and all(a < b for a, b in zip(values, values[1:])))
+
+
+def _read_e_rows(snapshot, plan, n_anchor):
+    payload = snapshot.read_bytes("e_correlators")
+    validate_npz_payload(payload, max_uncompressed_bytes=64 * 1024 * 1024)
+    with np.load(BytesIO(payload), allow_pickle=False) as arrays:
+        if set(arrays.files) != {"schema", "configuration_ids", "trajectory_ids", "pp", "a4p"}:
+            raise ValueError("E member axes require configuration_ids, trajectory_ids, pp, a4p")
+        schema = arrays["schema"]
+        if schema.shape != () or schema.dtype.kind != "U" or schema.item() != "optimize-d04-raw-correlators-v1":
+            raise ValueError("unsupported E correlator archive schema")
+        for key in ("configuration_ids", "trajectory_ids"):
+            ids = arrays[key]
+            if (ids.dtype.kind not in "iu" or ids.shape != (n_anchor,)
+                    or (ids.dtype.kind == "u" and np.any(ids > np.iinfo(np.int64).max))
+                    or not _ordered(plan.get(key)) or ids.tolist() != plan[key]):
+                raise ValueError(f"E {key} differ from the frozen whole-row plan")
+        for key, shape in (("pp", (n_anchor, 3, 16)), ("a4p", (n_anchor, 16))):
+            array = arrays[key]
+            if (array.shape != shape or array.dtype.kind != "f"
+                    or not np.isfinite(array).all()):
+                raise ValueError(f"E {key} must have finite real entries and shape {shape}")
+
+
+def _read_path(snapshot, route, plan, root, protocol):
+    path = _strict_json(snapshot, route + "_lineage")
+    if set(path) != {
+        "schema", "route", "e_root_sha256", "chain_id", "target_law_id",
+        "block_ids", "clock", "saved_transition_steps",
+        "transition_step_before_burn_in", "save_stride", "updater_sha256",
+    }:
+        raise ValueError(f"{route}: lineage fields differ from the selected receipt schema")
+    anchor = route == "anchor"
+    design = protocol["anchor_design" if anchor else "dependence_design"]
+    burn = design["burn_in_units" if anchor else "burn_in_blocks"]
+    length = 1 if anchor else 5
+    ids = [str(x) for x in plan["configuration_ids"]] if anchor else plan["score_block_ids"]
+    target_law = plan["target_law_id"]
+    chain = plan[route + "_chain_id"]
+    if (path.get("schema") != "pion-production-lineage-v1" or path.get("route") != route
+            or path.get("e_root_sha256") != root or path.get("chain_id") != chain
+            or path.get("target_law_id") != target_law or path.get("block_ids") != ids
+            or path.get("clock") != "updater transitions including rejections"
+            or path.get("updater_sha256") != _digest(snapshot, route + "_updater")):
+        raise ValueError(f"{route}: chain, ordered plan or actual updater binding mismatch")
+    steps = path.get("saved_transition_steps")
+    stride = path.get("save_stride")
+    if (not _ordered(steps) or len(steps) != length * len(ids)
+            or type(stride) is not int or stride < 1
+            or any(b - a != stride for a, b in zip(steps, steps[1:]))):
+        raise ValueError(f"{route}: invalid timeline for the ordered non-overlapping blocks")
+    origin = path.get("transition_step_before_burn_in")
+    if type(origin) is not int or origin < 0 or steps[0] - origin < burn * length * stride:
+        raise ValueError(f"{route}: transition clock does not cover the declared burn-in")
+    if anchor and steps != plan["trajectory_ids"]:
+        raise ValueError("anchor transitions differ from the E trajectories")
+    receipt = _strict_json(snapshot, route + "_coverage")
+    coverage_fields = {
+        "schema", "lineage_sha256", "event_scope", "theorem_sha256",
+        "initial_law_sha256", "burn_in_units", "path_tv_upper",
+        "gamma_ps_lower", "stationary_event_size",
+    }
+    if route == "score":
+        coverage_fields.add("marginal_tv_sha256")
+    if set(receipt) != coverage_fields:
+        raise ValueError(f"{route}: coverage receipt fields differ from the selected schema")
+    if (receipt.get("schema") != "pion-production-path-coverage-v1"
+            or receipt.get("lineage_sha256") != _digest(snapshot, route + "_lineage")
+            or receipt.get("event_scope") != "whole predeclared scored path including selection"
+            or receipt.get("theorem_sha256") != _digest(snapshot, route + "_coverage_proof")
+            or receipt.get("initial_law_sha256") != _digest(snapshot, route + "_initial_law")
+            or type(receipt.get("burn_in_units")) is not int or receipt["burn_in_units"] != burn):
+        raise ValueError(f"{route}: initial-law, path event, or coverage proof binding mismatch")
+    tv, gamma = _exact(receipt.get("path_tv_upper")), _exact(receipt.get("gamma_ps_lower"))
+    size = _exact(receipt.get("stationary_event_size"))
+    budget = Fraction(1 if anchor else 4, 100)
+    if (not 0 <= tv <= Fraction(1, 1000) or not Fraction(1, 5) <= gamma <= 1
+            or size < 0 or size + tv > budget):
+        raise ValueError(f"{route}: path-TV, gap or error budget exceeds the frozen design")
+    return {"blocks": len(ids), "chain_id": chain, "gamma_ps_lower": str(gamma),
+            "burn_in_units": burn, "path_tv_upper": str(tv),
+            "adjusted_event_size": str(size + tv)}
+
+
+def _inspect(snapshot, expected_root, expected_plan, reference):
+    if not isinstance(snapshot, SourceByteSnapshot):
+        raise ValueError("Pion production intake needs one captured SourceByteSnapshot")
+    if not snapshot.expected_hashes:
+        raise ValueError("Pion production snapshot has no pinned source hashes")
+    source_verification = verify_source_snapshot(snapshot, dict(snapshot.expected_hashes))
+    if source_verification.get("status") != "verified":
+        raise ValueError("Pion production snapshot contains missing or hash-mismatched bytes")
+    root = _digest(snapshot, "e_root")
+    manifest = _strict_json(snapshot, "e_root")
+    if root != expected_root or manifest.get("schema") != "pion-production-e-root-v1":
+        raise ValueError("pinned E-root mismatch")
+    plan = _strict_json(snapshot, "run_spec")
+    protocol = selected_protocol()
+    plan_fields = {
+        "schema", "split", "protocol_id", "ensemble", "channels", "folding",
+        "temporal_boundary", "score_chain_id", "anchor_chain_id", "target_law_id",
+        "configuration_ids", "trajectory_ids", "score_block_ids", "pp_order",
+        "dimension_order",
+    }
+    if (set(plan) != plan_fields
+            or plan.get("schema") != "pion-production-plan-v1"
+            or plan.get("split") != "open candidate-blind E calibration"
+            or plan.get("protocol_id") != protocol["protocol_id"]
+            or plan.get("ensemble") != protocol["target"]["ensemble"]
+            or plan.get("channels") != protocol["reference_fit"]["channels"]
+            or plan.get("pp_order") != protocol["reference_fit"]["channels"][:3]
+            or plan.get("dimension_order") != "configuration,channel,time"
+            or plan.get("folding") != protocol["reference_fit"]["folding"]
+            or plan.get("temporal_boundary") != "periodic"
+            or manifest.get("run_spec_sha256") != expected_plan
+            or expected_plan != _digest(snapshot, "run_spec")):
+        raise ValueError("RunSpec E split, channels, ensemble, or folding mismatch")
+    if set(manifest) != {
+        "schema", "run_spec_sha256", "reference_claim_sha256",
+        "reference_members", "anchor_members",
+    }:
+        raise ValueError("E-root manifest has unknown or missing members")
+    if (any(not isinstance(plan.get(key), str) or not plan[key].strip()
+            for key in ("score_chain_id", "anchor_chain_id", "target_law_id"))
+            or plan["score_chain_id"] == plan["anchor_chain_id"]):
+        raise ValueError("distinct planned anchor and score chains are required")
+    # Both roles consume every ordered time/channel of the very same E rows.
+    raw_hash = _digest(snapshot, "e_correlators")
+    if (manifest.get("reference_members") != {"scope": "all E rows", "source_sha256": raw_hash}
+            or manifest.get("anchor_members") != manifest["reference_members"]
+            or manifest.get("reference_claim_sha256") != reference
+            or reference != _digest(snapshot, "reference_claim")):
+        raise ValueError("reference and anchor must share frozen E members and reference claim")
+    _read_e_rows(snapshot, plan, protocol["anchor_design"]["planned_anchor_units"])
+    ids = plan.get("score_block_ids")
+    if (not isinstance(ids, list) or len(ids) != protocol["dependence_design"]["planned_scored_blocks"]
+            or not all(isinstance(i, str) and i.strip() for i in ids) or len(set(ids)) != len(ids)):
+        raise ValueError("score plan must list every unique block ID")
+    paths = {r: _read_path(snapshot, r, plan, root, protocol) for r in ("score", "anchor")}
+    marginal = read_per_block_tv_bounds(
+        snapshot, source_name="score_marginal_tv", expected_target_law_id=plan["target_law_id"],
+        expected_burn_in_blocks=protocol["dependence_design"]["burn_in_blocks"],
+        expected_ordered_block_ids=ids)
+    score_path = _strict_json(snapshot, "score_coverage")
+    if (marginal["status"] != "VALID_SOURCE_BINDING"
+            or score_path.get("marginal_tv_sha256") != _digest(snapshot, "score_marginal_tv")):
+        raise ValueError("score marginal TV does not match the full ordered plan and coverage receipt")
+    target = _strict_json(snapshot, "target_receipt")
+    if (target.get("schema") != "pion-production-target-v1" or target.get("e_root_sha256") != root
+            or target.get("units") != protocol["target"]["units"]
+            or target.get("target") != protocol["target"]["observable"]
+            or target.get("scope") != "all feasible spectral branches"
+            or target.get("anchor_coverage_sha256") != _digest(snapshot, "anchor_coverage")
+            or target.get("branch_coverage_proof_sha256") != _digest(snapshot, "target_proof")):
+        raise ValueError("target is not bound to E, the physical units, and captured coverage sources")
+    route = target.get("route")
+    if route not in ("direct_physical_A_star", "surrogate_signed_difference"):
+        raise ValueError("unknown target bridge route")
+    if route == "surrogate_signed_difference" and target.get("scalar_map_sha256") != _digest(snapshot, "scalar_map"):
+        raise ValueError("surrogate signed differences must bind the captured scalar map")
+    fields = {"schema", "e_root_sha256", "units", "target", "scope", "anchor_coverage_sha256",
+              "branch_coverage_proof_sha256", "route", "branch_intervals", "projection_miss_upper"}
+    if route == "surrogate_signed_difference":
+        fields.update({"scalar_map_sha256", "bound_over_R", "branch_quantity"})
+        if target.get("branch_quantity") != "anchor_scalar_minus_m_star":
+            raise ValueError("C/R branches must be signed anchor_scalar minus physical m_star")
+    if set(target) != fields:
+        raise ValueError("target receipt must use exactly one selected route")
+    miss = _exact(target["projection_miss_upper"])
+    if miss < 0 or miss + Fraction(paths["anchor"]["adjusted_event_size"]) > Fraction(1, 100):
+        raise ValueError("target projection and anchor event exhaust the 0.01 budget")
+    branches = target.get("branch_intervals")
+    if not isinstance(branches, dict) or not branches:
+        raise ValueError("nonempty named spectral branches required")
+    intervals = []
+    for key, endpoints in branches.items():
+        if not key.strip() or not isinstance(endpoints, list) or len(endpoints) != 2:
+            raise ValueError("malformed branch endpoints")
+        lo, hi = map(_exact, endpoints)
+        if lo > hi:
+            raise ValueError("reversed branch interval")
+        intervals.append((lo, hi))
+    lower = min(lo for lo, _ in intervals)
+    upper = max(hi for _, hi in intervals)
+    ratio = None
+    if route == "direct_physical_A_star":
+        if lower < Fraction(1, 10) or upper > 3:
+            raise ValueError("physical A* is outside the frozen mass domain")
+    else:
+        ratio = max(abs(lower), abs(upper)) / Fraction(29, 10)
+        if not ratio <= _exact(target["bound_over_R"]) <= Fraction(1, 100):
+            raise ValueError("C/R claim understates the joint signed branches or exceeds 0.01")
+    return {"e_root_sha256": root, "reference_sha256": reference, "raw_e_sha256": raw_hash,
+            "paths": paths, "ordered_score_marginal_tv_sha256": marginal["source_sha256"],
+            "target_route": route, "branches": len(intervals),
+            "branch_intervals": {key: [str(lo), str(hi)] for key, (lo, hi) in zip(branches, intervals)},
+            "interval_hull": [str(lower), str(upper)],
+            "common_bias_over_R": None if ratio is None else str(ratio)}
+
+
+def read_pion_production_snapshot(
+    snapshot, *, expected_e_root_sha256, expected_run_spec_sha256, expected_reference_sha256,
+):
+    """Inspect a single independently pinned open package without changing RunState."""
+    result = {"certified": False, "physical_score": None, "source_authority_authenticated": False,
+              "coverage_authenticated": False, "source_independence_authenticated": False}
+    try:
+        replay = _inspect(snapshot, expected_e_root_sha256, expected_run_spec_sha256, expected_reference_sha256)
+    except (ValueError, TypeError, KeyError, OSError, ZeroDivisionError, EOFError, BadZipFile) as exc:
+        return {**result, "status": "ABSTAIN_PION_PRODUCTION_INTAKE", "reason": str(exc)}
+    return {**result, "status": "STRUCTURALLY_REPLAYED_NOT_CERTIFIED", **replay}

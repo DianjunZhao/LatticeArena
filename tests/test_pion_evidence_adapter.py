@@ -300,7 +300,7 @@ def _materialize_source_bytes(root, envelopes, hashes):
 def _apply(state, envelopes, hashes, receipt=None, *, common_bias=0.01,
            anchor_map_hash=ANCHOR_MAP_HASH, source_root=None,
            source_paths_by_envelope=None, source_snapshots_by_envelope=None,
-           require_source_bytes=False):
+           require_source_bytes=False, source_byte_mode="legacy_diagnostic", **pins):
     return apply_pion_statistical_evidence_gate(
         state,
         envelopes,
@@ -312,7 +312,7 @@ def _apply(state, envelopes, hashes, receipt=None, *, common_bias=0.01,
         source_root=source_root,
         source_paths_by_envelope=source_paths_by_envelope,
         source_snapshots_by_envelope=source_snapshots_by_envelope,
-        require_source_bytes=require_source_bytes,
+        require_source_bytes=require_source_bytes, source_byte_mode=source_byte_mode, **pins,
     )
 
 
@@ -437,6 +437,20 @@ def test_pion_source_byte_gate_is_required_and_verified_bundle_stops_at_draft(tm
         require_source_bytes=True,
     )
 
+    production = _apply(
+        _ready_state(), envelopes, hashes, anchor_map_hash=anchor_map_hash,
+        source_root=tmp_path, source_paths_by_envelope=paths, require_source_bytes=True,
+        source_byte_mode="production",
+    )
+    assert production["status"] == "ABSTAIN_PION_PRODUCTION_STATISTICAL_GATE"
+    assert production["production_intake"]["status"] == "ABSTAIN_PION_PRODUCTION_INTAKE"
+    bypass = _apply(
+        _ready_state(), envelopes, hashes, anchor_map_hash=anchor_map_hash,
+        require_source_bytes=False, source_byte_mode="production",
+    )
+    assert bypass["status"] == "ABSTAIN_PION_PRODUCTION_STATISTICAL_GATE"
+    assert any("production mode requires source bytes" in item for item in bypass["reasons"])
+    assert result["source_byte_mode"] == "legacy_diagnostic"
     assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
     assert result["source_byte_identity_verified"] is True
     assert result["source_verification"]["root_binding"] == {
@@ -726,3 +740,78 @@ def test_snapshot_common_bias_receipt_rejects_duplicate_json_keys(tmp_path):
     }
     assert result["common_bias_receipt_verification"]["denominator"]["failed"] == 1
     assert result["physical_score"] is None
+
+
+def test_production_intake_replays_both_routes_and_rejects_crossed_lineage(tmp_path):
+    from io import BytesIO
+    import numpy as np
+    from tasks.pion_projection.production_source_reader import read_pion_production_snapshot
+
+    sources = {}
+    def put(name, value):
+        data = value if isinstance(value, bytes) else json.dumps(value).encode()
+        (tmp_path / name).write_bytes(data)
+        sources[name] = hashlib.sha256(data).hexdigest()
+        return sources[name]
+
+    protocol = selected_protocol()
+    n = protocol["anchor_design"]["planned_anchor_units"]
+    ids = list(range(8, 8 + n))
+    blocks = [str(i) for i in ids]
+    edges = {"configuration_ids": ids, "trajectory_ids": ids}
+    data = BytesIO()
+    np.savez(data, **edges, schema="optimize-d04-raw-correlators-v1",
+             pp=np.ones((n, 3, 16)), a4p=np.ones((n, 16)))
+    raw = {"source_sha256": put("e_correlators", data.getvalue()), "scope": "all E rows"}
+    plan = put("run_spec", {**edges, "schema": "pion-production-plan-v1",
+        "split": "open candidate-blind E calibration", "protocol_id": protocol["protocol_id"],
+        "ensemble": protocol["target"]["ensemble"], "channels": protocol["reference_fit"]["channels"],
+        "folding": protocol["reference_fit"]["folding"], "temporal_boundary": "periodic",
+        "pp_order": protocol["reference_fit"]["channels"][:3],
+        "dimension_order": "configuration,channel,time",
+        "score_chain_id": "S", "anchor_chain_id": "E", "target_law_id": "pi", "score_block_ids": blocks})
+    ref = put("reference_claim", b"fixture reference")
+    root = put("e_root", {"schema": "pion-production-e-root-v1", "run_spec_sha256": plan,
+        "reference_claim_sha256": ref, "reference_members": raw, "anchor_members": raw})
+    marginal = put("score_marginal_tv", {"schema": "pion.per-block-tv-bounds-source.v1",
+        "scope": "each_scored_block_marginal", "target_law_id": "pi", "burn_in_blocks": 8,
+        "ordered_block_ids": blocks, "tv_upper_bounds": [0.001] * n})
+    for role, chain, steps in (("anchor", "E", ids), ("score", "S", list(range(40, 40 + 5*n)))):
+        lineage = put(role + "_lineage", {"schema": "pion-production-lineage-v1", "route": role,
+            "e_root_sha256": root, "chain_id": chain, "target_law_id": "pi", "block_ids": blocks,
+            "clock": "updater transitions including rejections", "saved_transition_steps": steps,
+            "transition_step_before_burn_in": 0, "save_stride": 1,
+            "updater_sha256": put(role + "_updater", b"fixture updater")})
+        coverage = {"schema": "pion-production-path-coverage-v1", "lineage_sha256": lineage,
+            "event_scope": "whole predeclared scored path including selection",
+            "theorem_sha256": put(role + "_coverage_proof", b"fixture coverage theorem"),
+            "initial_law_sha256": put(role + "_initial_law", b"fixture initial law"),
+            "burn_in_units": 8, "path_tv_upper": ".001", "gamma_ps_lower": ".2",
+            "stationary_event_size": ".009" if role == "anchor" else ".039"}
+        if role == "score":
+            coverage["marginal_tv_sha256"] = marginal
+        put(role + "_coverage", coverage)
+    target = {"schema": "pion-production-target-v1", "e_root_sha256": root,
+        "units": protocol["target"]["units"], "target": protocol["target"]["observable"],
+        "scope": "all feasible spectral branches", "anchor_coverage_sha256": sources["anchor_coverage"],
+        "branch_coverage_proof_sha256": put("target_proof", b"fixture spectral branches"),
+        "route": "direct_physical_A_star", "projection_miss_upper": "0",
+        "branch_intervals": {"weak": ["0.21", "0.4"], "other": ["0.5", "0.6"]}}
+    def replay():
+        put("target_receipt", target)
+        snap = capture_source_snapshot(tmp_path, sources, {k: k for k in sources})
+        return read_pion_production_snapshot(snap, expected_e_root_sha256=root,
+                                             expected_reference_sha256=ref, expected_run_spec_sha256=plan)
+
+    result = replay()
+    assert result["interval_hull"] == ["21/100", "3/5"] and result["coverage_authenticated"] is False
+    target.update(route="surrogate_signed_difference", scalar_map_sha256=put("scalar_map", b"map"),
+                  branch_quantity="anchor_scalar_minus_m_star", bound_over_R=".01",
+                  branch_intervals={"weak": ["-.029", ".01"]})
+    assert replay()["common_bias_over_R"] == "1/100"
+    target["branch_quantity"] = "m_star_minus_anchor_scalar"
+    assert "signed anchor_scalar minus physical m_star" in replay()["reason"]
+    target["branch_quantity"] = "anchor_scalar_minus_m_star"
+    coverage["lineage_sha256"] = sources["anchor_lineage"]
+    put("score_coverage", coverage)
+    assert "coverage proof binding mismatch" in replay()["reason"]
