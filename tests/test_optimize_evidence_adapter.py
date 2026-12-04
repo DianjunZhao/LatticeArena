@@ -1,6 +1,7 @@
 """CPU-only contracts for Optimize task evidence adapters."""
 from __future__ import annotations
 
+import base64
 import hashlib
 from io import BytesIO
 import json
@@ -26,6 +27,10 @@ from tasks.optimize_gaussian.evidence_adapter import (
 )
 from tasks.optimize_gaussian.d11_runtime_arithmetic_contract import (
     d11_runtime_dag_sha256,
+    d11_runtime_claim_sha256,
+    PROOF_SCHEMA as D11_PROOF_SCHEMA,
+    REVIEW_SCHEMA as D11_REVIEW_SCHEMA,
+    REVIEW_SCOPE as D11_REVIEW_SCOPE,
 )
 from tasks.optimize_gaussian.source_reader import (
     SCHEMA as D06_SCORE_SCHEMA,
@@ -132,9 +137,35 @@ def _d04_fixture(*, p_value=0.02):
     return envelope, receipt, summary, hashes
 
 
-def _d11_runtime_documents():
-    runtime_review = b"synthetic D11 arithmetic review receipt"
-    runtime_review_hash = hashlib.sha256(runtime_review).hexdigest()
+def _d11_runtime_documents(source_root_hashes=None):
+    source_root_hashes = source_root_hashes or {
+        "link_manifest": H[7], "operator_map": d11_operator_map_sha256(),
+        "kernel_source": H[9], "su3_receipt": H[10],
+    }
+    proof_payloads = {
+        "coverage": b"synthetic all-RHS coverage proof",
+        "dag": b"synthetic ordered DAG proof",
+        "local": {"apply": b"synthetic apply local roundoff proof"},
+        "range": {"apply": b"synthetic apply range proof"},
+        "reviewed": b"synthetic reviewed total-bound proof",
+    }
+    proof_hash = lambda value: hashlib.sha256(value).hexdigest()
+    proof_bundle = {
+        "schema": D11_PROOF_SCHEMA,
+        "coverage_proof_b64": base64.b64encode(proof_payloads["coverage"]).decode(),
+        "dag_proof_b64": base64.b64encode(proof_payloads["dag"]).decode(),
+        "node_local_bounds_b64": {
+            name: base64.b64encode(value).decode()
+            for name, value in proof_payloads["local"].items()
+        },
+        "node_ranges_b64": {
+            name: base64.b64encode(value).decode()
+            for name, value in proof_payloads["range"].items()
+        },
+        "reviewed_bound_b64": base64.b64encode(proof_payloads["reviewed"]).decode(),
+    }
+    proof_bundle_bytes = _canonical_json_bytes(proof_bundle)
+    proof_bundle_hash = proof_hash(proof_bundle_bytes)
     dispatch = {
         "id": "synthetic-cpu-reference-v1",
         "binary_sha256": H[29], "kernel_sha256": H[30],
@@ -148,14 +179,14 @@ def _d11_runtime_documents():
     dag = {
         "sha256": "0" * 64,
         "output_node": "apply",
-        "proof_receipt_sha256": H[33],
+        "proof_receipt_sha256": proof_hash(proof_payloads["dag"]),
         "nodes": [{
             "name": "apply", "parents": ["rhs"],
             "edge_operator_norms": {"rhs": "1"},
             "local_roundoff_bound_exact": "1/100",
-            "local_bound_receipt_sha256": H[34],
+            "local_bound_receipt_sha256": proof_hash(proof_payloads["local"]["apply"]),
             "component_abs_upper_bound_exact": "4",
-            "range_receipt_sha256": H[35],
+            "range_receipt_sha256": proof_hash(proof_payloads["range"]["apply"]),
         }],
     }
     dag["sha256"] = d11_runtime_dag_sha256(dag)
@@ -167,7 +198,7 @@ def _d11_runtime_documents():
             "shape": [12, 8, 8, 8], "zero_components_allowed": True,
             "subnormal_components_allowed": True,
             "norm_definition": "exact dyadic L2 norm of the frozen real/complex vector equals one",
-            "coverage_proof_sha256": H[36],
+            "coverage_proof_sha256": proof_hash(proof_payloads["coverage"]),
         },
         "dispatch": dispatch,
         "arithmetic": {
@@ -179,26 +210,54 @@ def _d11_runtime_documents():
         "error_claim": {
             "reported_total_error_bound_exact": "1/100",
             "operator_output_norm_upper_exact": "1",
-            "reviewed_bound_receipt_sha256": H[37],
+            "reviewed_bound_receipt_sha256": proof_hash(proof_payloads["reviewed"]),
         },
-        "review_receipt_sha256": runtime_review_hash,
+        "proof_bundle_sha256": proof_bundle_hash,
+        "review_receipt_sha256": "0" * 64,
     }
+    claim_hash = d11_runtime_claim_sha256(runtime_receipt)
+    source_root_hash = hashlib.sha256(_canonical_json_bytes({
+        **source_root_hashes,
+        "runtime_claim_sha256": claim_hash,
+        "runtime_proofs_sha256": proof_bundle_hash,
+    })).hexdigest()
+    runtime_review = _canonical_json_bytes({
+        "schema": D11_REVIEW_SCHEMA,
+        "runtime_claim_sha256": claim_hash,
+        "runtime_proofs_sha256": proof_bundle_hash,
+        "source_root_sha256": source_root_hash,
+        "source_owner_id": "synthetic-runtime-owner",
+        "reviewer_id": "synthetic-runtime-reviewer",
+        "review_status": "independently_reviewed",
+        "independence_attested": True,
+        "review_scope": D11_REVIEW_SCOPE,
+        "decision": "accept",
+    })
+    runtime_receipt["review_receipt_sha256"] = proof_hash(runtime_review)
     runtime_bytes = _canonical_json_bytes(runtime_receipt)
-    return runtime_bytes, runtime_review, dispatch_hash, dag["sha256"]
+    return runtime_bytes, runtime_review, proof_bundle_bytes, dispatch_hash, dag["sha256"]
 
 
 def _d11_fixture(*, split="production-links-calibration", su3=True):
-    runtime_bytes, runtime_review, dispatch_hash, dag_hash = _d11_runtime_documents()
-    hashes = {
+    base_hashes = {
         "link_manifest": H[7],
         "operator_map": d11_operator_map_sha256(),
-        "operator_summary": H[8],
         "kernel_source": H[9],
         "su3_receipt": H[10],
         "review_receipt": H[11],
         "authorization_receipt": H[12],
+    }
+    runtime_bytes, runtime_review, proof_bundle_bytes, dispatch_hash, dag_hash = (
+        _d11_runtime_documents({key: base_hashes[key] for key in (
+            "link_manifest", "operator_map", "kernel_source", "su3_receipt",
+        )})
+    )
+    hashes = {
+        **base_hashes,
+        "operator_summary": H[8],
         "runtime_arithmetic_receipt": hashlib.sha256(runtime_bytes).hexdigest(),
         "runtime_arithmetic_review": hashlib.sha256(runtime_review).hexdigest(),
+        "runtime_arithmetic_proofs": hashlib.sha256(proof_bundle_bytes).hexdigest(),
     }
     envelope = evidence_envelope(
         "optimize_gaussian", "d11_production_operator",
@@ -242,6 +301,7 @@ def _d11_fixture(*, split="production-links-calibration", su3=True):
         "clenshaw_reference_agrees": True,
         "runtime_arithmetic_receipt_sha256": hashes["runtime_arithmetic_receipt"],
         "runtime_arithmetic_review_sha256": hashes["runtime_arithmetic_review"],
+        "runtime_arithmetic_proofs_sha256": hashes["runtime_arithmetic_proofs"],
         "runtime_dispatch_sha256": dispatch_hash,
         "runtime_dag_sha256": dag_hash,
     }
@@ -277,9 +337,22 @@ def _capture_task_summary(tmp_path, envelope, hashes, summary, *, task):
     }
     payloads[map_role] = _canonical_json_bytes(map_values)
     if task == "d11":
-        runtime_bytes, runtime_review, _dispatch_hash, _dag_hash = _d11_runtime_documents()
+        root_hashes = {
+            role: hashlib.sha256(payloads[role]).hexdigest()
+            for role in ("link_manifest", "operator_map", "kernel_source", "su3_receipt")
+        }
+        runtime_bytes, runtime_review, proof_bundle_bytes, dispatch_hash, dag_hash = (
+            _d11_runtime_documents(root_hashes)
+        )
         payloads["runtime_arithmetic_receipt"] = runtime_bytes
         payloads["runtime_arithmetic_review"] = runtime_review
+        payloads["runtime_arithmetic_proofs"] = proof_bundle_bytes
+        summary["runtime_arithmetic_receipt_sha256"] = hashlib.sha256(runtime_bytes).hexdigest()
+        summary["runtime_arithmetic_review_sha256"] = hashlib.sha256(runtime_review).hexdigest()
+        summary["runtime_arithmetic_proofs_sha256"] = hashlib.sha256(proof_bundle_bytes).hexdigest()
+        summary["runtime_dispatch_sha256"] = dispatch_hash
+        summary["runtime_dag_sha256"] = dag_hash
+        summary["summary_content_sha256"] = summary_content_sha256(summary)
     if task == "d04":
         calibration_payload = {
             "schema": "optimize-d04-gof-calibration-receipt-v1",
@@ -969,8 +1042,8 @@ def test_d11_operator_gate_requires_explicit_source_bytes_by_default():
     assert any("captured all-input runtime arithmetic receipt" in reason
                for reason in result["reasons"])
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 9, "valid": 0,
-        "failed": 0, "abstained": 9, "not_run": 0,
+        "unit": "source_file", "planned": 10, "valid": 0,
+        "failed": 0, "abstained": 10, "not_run": 0,
     }
 
 
@@ -983,8 +1056,8 @@ def test_d11_operator_gate_accepts_snapshot_input_and_keeps_missing_files_abstai
     )
     assert result["status"] == "ABSTAIN_SOURCE_BYTES"
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 9, "valid": 0,
-        "failed": 0, "abstained": 9, "not_run": 0,
+        "unit": "source_file", "planned": 10, "valid": 0,
+        "failed": 0, "abstained": 10, "not_run": 0,
     }
 
 
@@ -997,9 +1070,21 @@ def test_d11_operator_gate_reads_summary_from_the_same_captured_snapshot(tmp_pat
     )
     assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 9, "valid": 9,
+        "unit": "source_file", "planned": 10, "valid": 10,
         "failed": 0, "abstained": 0, "not_run": 0,
     }
+
+    proof_name = "runtime_arithmetic_proofs"
+    proof_path = tmp_path / snapshot.source_paths[proof_name]
+    proof_path.write_bytes(snapshot.read_bytes(proof_name) + b" ")
+    tampered_snapshot = capture_source_snapshot(
+        tmp_path, hashes, dict(snapshot.source_paths),
+    )
+    result = apply_optimize_d11_operator_gate(
+        RunState(), envelope, receipt, None,
+        required_source_hashes=hashes, source_snapshot=tampered_snapshot,
+    )
+    assert result["status"] == "ABSTAIN_SOURCE_BYTES"
 
 
 def test_bounded_d06_bundle_gates_both_contrasts_and_shared_denominator():

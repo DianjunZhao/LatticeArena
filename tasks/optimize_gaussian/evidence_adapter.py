@@ -88,6 +88,7 @@ _D11_SOURCE_KEYS = frozenset({
     "link_manifest", "operator_map", "operator_summary", "kernel_source",
     "su3_receipt", "review_receipt", "authorization_receipt",
     "runtime_arithmetic_receipt", "runtime_arithmetic_review",
+    "runtime_arithmetic_proofs",
 })
 _D04_SUMMARY_FIELDS = frozenset({
     "reference_mass", "reference_mass_error", "relative_mass_error_max",
@@ -100,6 +101,7 @@ _D11_SUMMARY_FIELDS = frozenset({
     "unitarity_valid", "finite_values_valid", "bernstein_constraints_valid",
     "spectral_interval_valid", "clenshaw_reference_agrees",
     "runtime_arithmetic_receipt_sha256", "runtime_arithmetic_review_sha256",
+    "runtime_arithmetic_proofs_sha256",
     "runtime_dispatch_sha256", "runtime_dag_sha256", "summary_content_sha256",
 })
 
@@ -786,6 +788,7 @@ def apply_optimize_d11_operator_gate(
         for summary_key, source_key in (
             ("runtime_arithmetic_receipt_sha256", "runtime_arithmetic_receipt"),
             ("runtime_arithmetic_review_sha256", "runtime_arithmetic_review"),
+            ("runtime_arithmetic_proofs_sha256", "runtime_arithmetic_proofs"),
         ):
             expected_digest = hashes.get(source_key) if isinstance(hashes, dict) else None
             if operator_summary.get(summary_key) != expected_digest:
@@ -803,6 +806,12 @@ def apply_optimize_d11_operator_gate(
             expected_receipt_sha256=hashes.get("runtime_arithmetic_receipt"),
             review_source_name="runtime_arithmetic_review",
             expected_review_receipt_sha256=hashes.get("runtime_arithmetic_review"),
+            proofs_source_name="runtime_arithmetic_proofs",
+            expected_proofs_sha256=hashes.get("runtime_arithmetic_proofs"),
+            source_root_hashes={
+                key: hashes.get(key)
+                for key in ("link_manifest", "operator_map", "kernel_source", "su3_receipt")
+            },
             expected_implementation="degree4_chebyshev",
             expected_dispatch_sha256=operator_summary.get("runtime_dispatch_sha256"),
             expected_dag_sha256=operator_summary.get("runtime_dag_sha256"),

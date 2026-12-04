@@ -7,9 +7,12 @@ are verified by the production intake path.
 """
 from __future__ import annotations
 
+import base64
+import binascii
 import hashlib
 import json
 import re
+from collections.abc import Mapping
 from fractions import Fraction
 from sys import float_info
 from typing import Any
@@ -18,8 +21,53 @@ from core.source_integrity import SourceByteSnapshot, verify_source_snapshot
 
 
 SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v1"
+PROOF_SCHEMA = "optimize-d11-runtime-proof-bytes-v1"
+REVIEW_SCHEMA = "optimize-d11-runtime-review-v1"
+REVIEW_SCOPE = (
+    "all-rhs-domain; dispatch; ordered-dag; local-roundoff-and-range-bounds; "
+    "proof-bytes; exact-rational-replay"
+)
+_SOURCE_ROOT_KEYS = frozenset({"link_manifest", "operator_map", "kernel_source", "su3_receipt"})
 _HASH = re.compile(r"^[0-9a-f]{64}$")
 _RATIONAL = re.compile(r"^(?:0|[1-9][0-9]*)(?:/[1-9][0-9]*)?$")
+
+
+def _canonical_sha256(value: object) -> str:
+    payload = json.dumps(
+        value, sort_keys=True, separators=(",", ":"),
+        ensure_ascii=False, allow_nan=False,
+    ).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def d11_runtime_claim_sha256(receipt: object) -> str:
+    """Hash the runtime claim without its review-file digest (no review cycle)."""
+    if not isinstance(receipt, dict) or "review_receipt_sha256" not in receipt:
+        raise ValueError("runtime claim must contain review_receipt_sha256")
+    return _canonical_sha256({
+        key: value for key, value in receipt.items() if key != "review_receipt_sha256"
+    })
+
+
+def _strict_json_object(payload: bytes, label: str) -> dict[str, Any]:
+    def reject_duplicates(pairs):
+        result = {}
+        for key, value in pairs:
+            if key in result:
+                raise ValueError(f"{label} has duplicate JSON key {key!r}")
+            result[key] = value
+        return result
+
+    def reject_constant(value):
+        raise ValueError(f"{label} has non-finite JSON token {value}")
+
+    value = json.loads(
+        payload.decode("utf-8"), object_pairs_hook=reject_duplicates,
+        parse_constant=reject_constant,
+    )
+    if not isinstance(value, dict):
+        raise ValueError(f"{label} root must be a JSON object")
+    return value
 
 
 def d11_runtime_dag_sha256(dag: object) -> str:
@@ -82,7 +130,7 @@ def verify_d11_runtime_arithmetic_receipt(
         return _abstain(["receipt must be a mapping"])
     required = {
         "schema", "implementation", "input_domain", "dispatch", "arithmetic",
-        "dag", "error_claim", "review_receipt_sha256",
+        "dag", "error_claim", "proof_bundle_sha256", "review_receipt_sha256",
     }
     if set(receipt) != required:
         return _abstain(["runtime receipt fields do not match the frozen schema"])
@@ -329,6 +377,10 @@ def verify_d11_runtime_arithmetic_receipt(
         _hash(receipt.get("review_receipt_sha256"), "review_receipt_sha256")
     except ValueError as exc:
         reasons.append(str(exc))
+    try:
+        _hash(receipt.get("proof_bundle_sha256"), "proof_bundle_sha256")
+    except ValueError as exc:
+        reasons.append(str(exc))
     if scope == "all_rhs_in_certified_norm_shell":
         direction_contribution = operator_norm * delta
     computed_dag_error = errors[output_name] if valid_output_name else Fraction(0)
@@ -369,48 +421,52 @@ def verify_d11_runtime_arithmetic_snapshot(
     expected_receipt_sha256: str,
     review_source_name: str,
     expected_review_receipt_sha256: str,
+    proofs_source_name: str,
+    expected_proofs_sha256: str,
+    source_root_hashes: Mapping[str, str],
     expected_implementation: str | None = None,
     expected_dispatch_sha256: str | None = None,
     expected_dag_sha256: str | None = None,
 ) -> dict[str, Any]:
-    """Read and replay the runtime contract from a hash-checked snapshot byte."""
+    """Replay runtime, proof, and review bytes from one hash-checked snapshot."""
     try:
         expected_hash = _hash(expected_receipt_sha256, "expected_receipt_sha256")
         expected_review_hash = _hash(
             expected_review_receipt_sha256, "expected_review_receipt_sha256",
         )
+        expected_proof_hash = _hash(expected_proofs_sha256, "expected_proofs_sha256")
     except ValueError as exc:
         return _abstain([str(exc)])
     if not isinstance(snapshot, SourceByteSnapshot):
         return _abstain(["runtime arithmetic receipt requires an immutable source snapshot"])
-    if (not isinstance(source_name, str) or not source_name.strip()
-            or not isinstance(review_source_name, str) or not review_source_name.strip()
-            or source_name == review_source_name):
-        return _abstain(["runtime receipt and review receipt need distinct captured source names"])
+    source_names = (source_name, review_source_name, proofs_source_name)
+    if (any(not isinstance(name, str) or not name.strip() for name in source_names)
+            or len(set(source_names)) != len(source_names)):
+        return _abstain(["runtime, review, and proof bundle need distinct captured source names"])
+    if (not isinstance(source_root_hashes, Mapping)
+            or set(source_root_hashes) != _SOURCE_ROOT_KEYS):
+        return _abstain(["runtime review source root must bind manifest, map, kernel, and SU(3) hashes"])
+    try:
+        for role, digest in source_root_hashes.items():
+            _hash(digest, f"source_root_hashes.{role}")
+    except ValueError as exc:
+        return _abstain([str(exc)])
     try:
         source_result = verify_source_snapshot(snapshot, {
             source_name: expected_hash,
             review_source_name: expected_review_hash,
+            proofs_source_name: expected_proof_hash,
         })
         if source_result.get("status") != "verified":
             return {
-                **_abstain(["runtime arithmetic or review receipt bytes are missing or hash-mismatched"]),
+                **_abstain(["runtime, review, or proof bundle bytes are missing or hash-mismatched"]),
                 "source_verification": source_result,
             }
         payload = snapshot.read_bytes(source_name)
         review_payload = snapshot.read_bytes(review_source_name)
-
-        def reject_duplicates(pairs):
-            result = {}
-            for key, value in pairs:
-                if key in result:
-                    raise ValueError(f"duplicate JSON key: {key}")
-                result[key] = value
-            return result
-
         receipt = json.loads(
             payload.decode("utf-8"),
-            object_pairs_hook=reject_duplicates,
+            object_pairs_hook=lambda pairs: _unique_pairs(pairs, "runtime receipt"),
             parse_float=lambda value: (_ for _ in ()).throw(
                 ValueError(f"non-rational JSON number is not allowed: {value}")),
             parse_constant=lambda value: (_ for _ in ()).throw(
@@ -418,10 +474,19 @@ def verify_d11_runtime_arithmetic_snapshot(
         )
         if not isinstance(receipt, dict):
             raise ValueError("receipt root must be a JSON object")
+        review = _strict_json_object(review_payload, "runtime arithmetic review receipt")
+        proof_bundle = _strict_json_object(
+            snapshot.read_bytes(proofs_source_name), "runtime arithmetic proof bundle",
+        )
     except (UnicodeDecodeError, json.JSONDecodeError, OSError, TypeError, ValueError) as exc:
         return {
             **_abstain([f"runtime arithmetic source snapshot could not be parsed: {exc}"]),
             "source_verification": locals().get("source_result"),
+        }
+    if receipt.get("proof_bundle_sha256") != expected_proof_hash:
+        return {
+            **_abstain(["runtime arithmetic receipt does not bind the captured proof bundle"]),
+            "source_verification": source_result,
         }
     result = verify_d11_runtime_arithmetic_receipt(
         receipt,
@@ -429,15 +494,142 @@ def verify_d11_runtime_arithmetic_snapshot(
         expected_dispatch_sha256=expected_dispatch_sha256,
         expected_dag_sha256=expected_dag_sha256,
     )
+    if result.get("status") != "RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF":
+        result["source_verification"] = source_result
+        return result
     if receipt.get("review_receipt_sha256") != expected_review_hash:
         result = _abstain([
             "runtime arithmetic receipt does not bind the captured independent-review bytes",
         ])
         result["source_verification"] = source_result
         return result
+    try:
+        claim_hash = d11_runtime_claim_sha256(receipt)
+        source_root = _canonical_sha256({
+            **dict(source_root_hashes),
+            "runtime_claim_sha256": claim_hash,
+            "runtime_proofs_sha256": expected_proof_hash,
+        })
+        _verify_review_receipt(
+            review, claim_hash=claim_hash, proofs_hash=expected_proof_hash,
+            source_root_hash=source_root,
+        )
+        proof_summary = _verify_proof_bundle(receipt, proof_bundle)
+    except (TypeError, ValueError, binascii.Error) as exc:
+        return {
+            **_abstain([str(exc)]),
+            "source_verification": source_result,
+        }
     result["source_verification"] = source_result
     result["source_sha256"] = expected_hash
     result["source_name"] = source_name
     result["review_source_sha256"] = expected_review_hash
     result["review_source_name"] = review_source_name
+    result["proof_bundle_sha256"] = expected_proof_hash
+    result["proof_source_name"] = proofs_source_name
+    result["runtime_claim_sha256"] = claim_hash
+    result["review_identity_authenticated"] = False
+    result["proof_byte_verification"] = proof_summary
     return result
+
+
+def _unique_pairs(pairs, label: str) -> dict[str, Any]:
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError(f"{label} has duplicate JSON key {key!r}")
+        result[key] = value
+    return result
+
+
+def _verify_review_receipt(
+    review: dict[str, Any], *, claim_hash: str,
+    proofs_hash: str, source_root_hash: str,
+) -> None:
+    required = {
+        "schema", "runtime_claim_sha256", "runtime_proofs_sha256",
+        "source_root_sha256", "source_owner_id", "reviewer_id",
+        "review_status", "independence_attested", "review_scope", "decision",
+    }
+    if set(review) != required or review.get("schema") != REVIEW_SCHEMA:
+        raise ValueError("runtime review receipt keys/schema differ from the frozen contract")
+    if (review.get("runtime_claim_sha256") != claim_hash
+            or review.get("runtime_proofs_sha256") != proofs_hash
+            or review.get("source_root_sha256") != source_root_hash):
+        raise ValueError("runtime review receipt does not bind the exact claim, proof bundle, and source root")
+    owner = review.get("source_owner_id")
+    reviewer = review.get("reviewer_id")
+    if (not isinstance(owner, str) or not owner.strip()
+            or not isinstance(reviewer, str) or not reviewer.strip()
+            or owner.strip() == reviewer.strip()):
+        raise ValueError("runtime review must declare a reviewer distinct from the source owner")
+    if (review.get("review_status") != "independently_reviewed"
+            or review.get("independence_attested") is not True
+            or review.get("review_scope") != REVIEW_SCOPE
+            or review.get("decision") != "accept"):
+        raise ValueError("runtime review status, attestation, scope, or decision is invalid")
+
+
+def _verify_proof_bundle(
+    receipt: dict[str, Any], proof_bundle: dict[str, Any],
+) -> dict[str, Any]:
+    scope = receipt["input_domain"]["scope"]
+    base_fields = {
+        "schema", "coverage_proof_b64", "dag_proof_b64",
+        "node_local_bounds_b64", "node_ranges_b64", "reviewed_bound_b64",
+    }
+    expected_fields = base_fields | (
+        {"direction_encoding_b64"}
+        if scope == "all_rhs_in_certified_norm_shell" else set()
+    )
+    if (set(proof_bundle) != expected_fields
+            or proof_bundle.get("schema") != PROOF_SCHEMA):
+        raise ValueError("runtime proof bundle keys/schema do not match the declared RHS domain")
+    dag = receipt["dag"]
+    nodes = dag["nodes"]
+    node_names = {node["name"] for node in nodes}
+    local_bounds = proof_bundle.get("node_local_bounds_b64")
+    ranges = proof_bundle.get("node_ranges_b64")
+    if (not isinstance(local_bounds, dict) or set(local_bounds) != node_names
+            or not isinstance(ranges, dict) or set(ranges) != node_names):
+        raise ValueError("proof bundle must contain exactly one local-bound and range byte payload per DAG node")
+    claims: dict[str, tuple[object, str]] = {
+        "coverage_proof": (
+            proof_bundle.get("coverage_proof_b64"),
+            receipt["input_domain"]["coverage_proof_sha256"],
+        ),
+        "dag_proof": (proof_bundle.get("dag_proof_b64"), dag["proof_receipt_sha256"]),
+        "reviewed_bound": (
+            proof_bundle.get("reviewed_bound_b64"),
+            receipt["error_claim"]["reviewed_bound_receipt_sha256"],
+        ),
+    }
+    if scope == "all_rhs_in_certified_norm_shell":
+        claims["direction_encoding"] = (
+            proof_bundle.get("direction_encoding_b64"),
+            receipt["input_domain"]["direction_encoding_receipt_sha256"],
+        )
+    for node in nodes:
+        name = node["name"]
+        claims[f"node:{name}:local_bound"] = (
+            local_bounds[name], node["local_bound_receipt_sha256"],
+        )
+        claims[f"node:{name}:range"] = (
+            ranges[name], node["range_receipt_sha256"],
+        )
+    checked = {}
+    for role, (encoded, expected_digest) in claims.items():
+        _hash(expected_digest, f"proof reference {role}")
+        if not isinstance(encoded, str) or not encoded:
+            raise ValueError(f"proof bundle payload {role} must be nonempty base64")
+        payload = base64.b64decode(encoded, validate=True)
+        if not payload or hashlib.sha256(payload).hexdigest() != expected_digest:
+            raise ValueError(f"proof bundle payload {role} does not match its source digest")
+        checked[role] = expected_digest
+    return {
+        "schema": PROOF_SCHEMA,
+        "denominator": {
+            "planned": len(claims), "valid": len(checked), "failed": 0, "abstained": 0,
+        },
+        "payload_sha256": checked,
+    }
