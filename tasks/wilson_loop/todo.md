@@ -1,5 +1,17 @@
 # wilson_loop：CPU 验收结论与下一阶段
 
+## 开工单：独立 C 校准与 F 的估计量桥接
+
+**C 校准。** producer 在 calibration manifest 中列明采样生成、链/起点、bootstrap 输入单位、有序配置和四个 loop 的映射。核对校准来源与 D0–99、候选选择及确认集的底层配置/祖先及随机数关系；只有 lineage 与实际抽样律支持时才称为独立，分开的文件名或有间隔的 ID 不够。若共享链/配置，则须给联合依赖模型与覆盖预算；没有模型就不得用独立校准门。按文末冻结的四角顺序、kernel、精度和重采样规则，报告四个均值盒、有效/失败 draws 和三条区间 hull。校准须说明覆盖真值来自何种独立 receipt 或适用于实际 updater 的定理，并列出适用条件与不确定度。10,000 次重采样只控制重采样 Monte Carlo 数值精度，不建立原始统计覆盖。
+
+**F 谱输入。** 将两个体积的时间长度 N_t=16、32 及各自空间几何、作用量、格距、边界、端点方向和归一化同时写入 manifest。每个 R=2,3 保留 identity/APE/stout 的完整复相关矩阵、两个算符索引顺序、每个计划 block 的状态；跨 N_t 给出物理参数匹配和抽样相关性，按真实采样设计配对或独立传播。用同一覆盖事件产生 q/h/x 或已有 h+x fallback 的四角上界。注明正 transfer trace 的适用依据、遗漏谱和 mixed sector 的控制，以及 28-cell ledger 中每项的归属。
+
+**把有限 T 上界用到指定的 F fit。** 令 M 为全体精确 ensemble 矩阵均值，g(M) 为冻结谱拟合规则作用在这些总体均值上的力，p(M) 为同一谱道四角的 effective-force proxy。已有条件界约束 p(M)−F₀。若能在同一可行域上外包 g(M)−p(M)∈[a,b]、p(M)−F₀∈[c,d]，两区间的端点相加即给出 g(M)−F₀ 的系统界；样本拟合 g(M̂)−g(M) 的统计误差另计。对每个相容 M 和所有允许的拟合解、遗漏态及窗口给出全局外界；单个最佳拟合点的差不能替代该上确界。也可直接全局外包 g(M)−F₀。分别标出哪些来源进入 model-truncation 项，避免同一污染付两次。独立校准的正力下界 f_L>0 与绝对预算共用既有 alpha ledger；用 max(|下端|,|上端|)/f_L 进入对应相对预算。
+
+**交付。** 一张表列出各谱角的 upper bounds 和适用的同时事件、所有失败拟合、桥接宽度、正 reference 下界 `f_L`、统计/分项/总误差及门限。独立 reviewer 对同一 snapshot 核查谱正性、估计量桥接和 α 分配，给出审阅对象摘要、具体发现与结论；缺少 reviewer 身份/独立性或签署内容时保持 `ABSTAIN`。只有开发结果时，C 与 F 均只出开发诊断，ground-state force 继续标明 UNCERTIFIED。
+
+文字流：`C 独立 calibration lineage + 四角 paired loops -> simultaneous Creutz hull`; `Nt=16/32 matched 3x3 matrices -> q/h/x joint bounds -> g(Mhat)-g(M) statistical interval + [g(M)-p(M)] + [p(M)-F0] systematic bridge -> positive f_L normalization -> independent review -> release/ABSTAIN`。
+
 ### 最近 task-scoped CPU 验证（2026-12-03）
 
 当前 Wilson 相关 `tests/test_wilson*.py` **511 passed in 58.03 s**；Optimize 相关 `tests/test_optimize_*.py` 另一次运行 **411 passed in 124.31 s**。这是两个 task-scoped 回归，不是同一次全仓测试；2026-11-28 的全仓 **613 passed** 仅保留作历史快照。本轮未修改 Pion / PR #5，也未重跑其 suite。这些结果都是 CPU 软件/合成诊断证据，未读取 Wilson 生产测量或 sealed split，也没有 GPU/QUDA 执行。物理状态仍为 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
@@ -2791,5 +2803,7 @@ Delta_force = D_3 - D_2
 ![F lane q/h 联合条件界、合成压力样本与门控数据流](monotone_qh_force_budget_20261204_v1/monotone_qh_joint_bound.png)
 
 `python3 -m tasks.wilson_loop.monotone_qh_joint_force_budget_diagnostic` 写出 4,096/4,096/0/0（planned/valid/failed/abstained）；图文、summary、PNG 的 artifact SHA 与 helper/runner/test source SHA 固定在该目录。新增定向测试在 source-hash refresh 后 **13 passed in 0.63 s**；完整 Wilson CPU 回归 `python3 -m pytest -q tests/test_wilson_*.py --tb=short` **594 passed in 88.26 s**，之后只清理测试文件末尾空行并复跑定向 13 项。三个 Python 文件 `py_compile` 与 `git diff --check` 通过。生产测量输入为 0/0/0/0；F certification gate 为 1/0/0/1，`physical_score=null`。
+
+**2026-12-04 测试精简复核：**删除 `tests/test_wilson_monotone_qh_force_bound.py` 中独立的 1,500 draw 随机谱循环；诊断 runner 已完成相同的正谱压力采样，报告烟雾测试仍验证分母、图、源/hash 与 no-clobber。解析端点、单调性负控、输入拒收和报告烟雾测试保留。精简后定向回归 **12 passed in 0.75 s**，Wilson task suite `python3 -m pytest -q tests/test_wilson_*.py --tb=short` **593 passed in 111.24 s**。既有 v1 报告与其 generation-time test source hash 保留为历史记录，没有改写旧 artifact。
 
 **下一步 producer/reviewer 工作：**从同一个不可变 snapshot 提供匹配的 `(R,T,kernel,N_t)`、源汇及 normalization；确认 q/h/x 定义来自正 transfer trace，并逐项检查 q 前向与 h 反向谱单调条件；为 24 个 q/h/x cells 使用同一 28-cell alpha ledger 给出 simultaneous intervals 和失败拟合 denominator。若只能给 `h+x` 联合界、不能分别证明 `h(5)<=h(6)`，必须退回已存在的 q+(h+x) joint helper。即使这些代数门通过，仍要提供有限-T residual 到 `U0` force fit 的 estimator-specific bridge（或把余量计入 spectral-model truncation）、正 `F_ref` simultaneous lower bound、同源配对 statistical interval 和独立 reviewer，之后才可比较真实 force budget。缺一项仍 abstain；不读封存输入、不运行未授权 GPU/QUDA。C/F 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。

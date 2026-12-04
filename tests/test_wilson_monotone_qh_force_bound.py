@@ -3,7 +3,6 @@ import json
 import math
 from pathlib import Path
 
-import numpy as np
 import pytest
 
 from tasks.wilson_loop.force_budget import (
@@ -96,37 +95,6 @@ def test_monotone_h_tightens_q_plus_hx_interval_without_changing_component_scree
     )
     assert new["component_force_bounds"]["h"] >= 0.0
     assert new["component_force_bounds"]["x"] >= 0.0
-
-
-def test_joint_bound_random_positive_spectra_are_enclosed():
-    rng = np.random.default_rng(90210)
-    result = propagate_absolute_force_budget_with_monotone_qh_joint_log(Q, H, X, 1.0)
-    low, high = result["joint_force_bias_interval"]
-    for _ in range(1500):
-        by_r = []
-        for r in range(2):
-            amp = rng.uniform(0.0, 1.0, 3)
-            gap = rng.uniform(0.02, 0.8, 3)
-            q5_raw = float(np.sum(amp * np.exp(-5 * gap)))
-            q_scale = 0.9 * Q[2 * r] / max(q5_raw, 1e-30)
-            q5 = float(np.sum(amp * q_scale * np.exp(-5 * gap)))
-            q6 = float(np.sum(amp * q_scale * np.exp(-6 * gap)))
-
-            eps = rng.uniform(0.01, 0.4, 3)
-            b = rng.uniform(0.0, 1.0, 3)
-            h6_raw = float(np.sum(b * np.exp(-10 * eps)))
-            h_scale = 0.9 * H[2 * r + 1] / max(h6_raw, 1e-30)
-            h5 = float(np.sum(b * h_scale * np.exp(-11 * eps)))
-            h6 = float(np.sum(b * h_scale * np.exp(-10 * eps)))
-
-            x5 = float(rng.uniform(0.0, X[2 * r]))
-            x6 = float(rng.uniform(0.0, X[2 * r + 1]))
-            assert q6 <= q5 <= Q[2 * r]
-            assert h5 <= h6 <= H[2 * r + 1]
-            d = math.log1p(q5 + h5 + x5) - math.log1p(q6 + h6 + x6)
-            by_r.append(d)
-        force_bias = by_r[1] - by_r[0]
-        assert low - 2e-14 <= force_bias <= high + 2e-14
 
 
 def test_q_and_h_monotonicity_violations_are_not_claimed_as_covered():

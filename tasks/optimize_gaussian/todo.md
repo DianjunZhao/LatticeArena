@@ -1,5 +1,16 @@
 # optimize_gaussian：CPU 验收结论与后续研究
 
+## 开工单：三臂配对、外包盒与 D11 运行算术
+
+1. 从冻结的 RunSpec 导出主键 `(snapshot, split, block_id, arm, time)` 的**完整计划表**。三个臂使用同一 block 顺序、相同 fit/eval 切分及同一个 candidate-blind E/reference 摘要。将实际结果左连接到计划表，列出重复、意外或缺失的键，按臂列出 callback 账、求解失败和缺证据数。明确 solver failure 按既有合同记 loss=1；缺运行记录不能改填为失败，整项确认性判定弃权。
+2. 对冻结定义 `q_theta(t)=C_theta(t)/(A_theta*f0(t))`，在每个计划 block/arm/time 行附上 C、A、f0 的带方向端点、单位、生成输入与算法摘要。C/A 必须来自同一评分 snapshot；f0 必须来自同一个 candidate-blind E/reference package，并在三臂间按合同共享。逐项标明每个盒是**确定性算术外界**还是**随机覆盖集**：前者复算求解误差、收缩、求和与归一化，后者写明共同覆盖事件和 α。联合传播对应的质量盒，并要求 `A_L>0`、`f0_L>0`；否则该行拒绝出 q/score 区间。汇总每个 block/arm 的 score 盒、两项对比下界和全计划分母。有限 panel 可先交条件数值表，但不得标为已覆盖的总体风险。
+3. 对总体风险，另附 block 生成方案、初始分布和 burn-in、跨 block/跨臂的耦合、浓缩或校准方法与适用证据。三臂共用同一 block 的配对随机性应保留。相邻链段的 block ID 不构成独立性证据。优先按现行协议报告 SLSQP 和 degree-4 强基线各自的风险比 hull 与阈值 10/9。
+4. **D11 任意 RHS 是有输入域的单独声明。** 在实际执行端记录二进制与 dispatch（CPU/GPU、具体 BLAS/kernel、编译选项和指令路径）、布局/dtype、round-to-nearest、FTZ/DAZ、复数点积 reduction/FMA、除法、系数 bits 和中间量范围。将路径逐项对应已审的局部误差常数，覆盖合同内所有 RHS；不同 dispatch 各自出具证明或限定适用域。已有 learned-smear 的 36 次 Y 账本对应其特定 DAG，degree-4 强基线须绑定自己的 DAG。报告标注目标为已存系数还是包括生成系数的误差。运行方式未落实时交付有限 panel 外包盒，任意输入栏记 `ABSTAIN_RUNTIME_CONTRACT`。
+
+最终文本表按臂并列 `N_planned / solver_failed / missing_receipt / paired`、score 盒宽和成本，并逐项注明估计的是固定 E-reference 条件风险还是已覆盖的物理参考风险。
+
+文字流：`冻结 RunSpec -> 完整三臂计划键 -> 绑定同源 C/A 与共同 E-reference f0 盒 -> q/score 外向传播 -> 保留 solver failure=1、缺 receipt=ABSTAIN -> 配对两项 LCB + 依赖/覆盖审查`。
+
 ### 当前控制状态（2026-12-03；以下替代早期“等待选择”交接）
 
 研究合同已给出可审阅的方法默认值：D04 用独立、candidate-blind E-chain PP/A4P 联合拟合；D06 保留 trainable-$W$ 对同预算 SLSQP 和 degree-4 Chebyshev 两项对比、`F=2`、`r_star=10/9`；bounded block-risk 是用户已接受的并列 estimand；D11 degree-4 Bernstein/Chebyshev 强谱算符和 160-call 单任务预算也已写入合同。D06 bounded-risk Markov 路线现除两态 reversible stress 外，又有非可逆 19 态已知-gap/初始-TV 图文校准，但仍只是合成覆盖证据。D04 iid 与 AR(1) nested-bootstrap reader 已改成将失败 refit 作为最不利上尾超越计入保守 p 值；既有 v1 报告的所有内层拟合均成功，因此历史数值不变。D11 已有 O(d) Clenshaw 机制诊断、uniform residual 到 Gaussian sandwich 的有理误差预算，并新增正且端点保持的有理根候选 `Q(U)=2U(I+U)^{-1}`；其标量理论上界为 `4/27`，但 solver 的 uniform residual 和总成本尚未测量。局域 learned-smear toy 的收敛比较仍只代表同族教师的 operator-mimic 表达能力，不是物理优势。Wilson F-lane 有限-$N_t$ q/h/x sector 对应也已作为独立审阅前的方法提案登记，见 [`tasks/wilson_loop/todo.md`](../wilson_loop/todo.md)。TODO 仍开着，因为 E-reference 与配对 solver receipts、独立统计/算符审阅、生产成本测量和相应授权缺失。维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`；不读封存 split、不启动 GPU/QUDA。下方早期时间戳条目保留审计历史，方法选择以本节和文末最新 handoff 为准。
