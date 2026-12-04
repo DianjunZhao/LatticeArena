@@ -2602,3 +2602,7 @@ helper 以整数平方根和 `Fraction` 生成精确有理数，reader 绑定并
 ### 2026-12-05 Optimize 测试集精简
 
 删除 `test_d11_refreshed_report_matches_current_sources_and_artifacts`：它要求有日期的历史报告永远与当前源码 hash 完全一致，和活动 D11 gate/算术合同无关，也会把源码更新误报为功能失败。删除 `test_optimize_d06_hac_fieller.py`：其 Fieller/HAC stress 在 TODO 已记录的 54 个 DGP cell 中未达到全网格 coverage 标准，属于未选中的历史替代方法；生成脚本、图文报告和结论保留。另从 Optimize 测试删去 9 个 PNG 字节数阈值；artifact SHA 已校验文件完整性，字节数不会额外证明图像内容。保留临时目录中的 `audit()`→`build()` 产物完整性测试、D11 rational DAG 成功/拒绝路径、source-byte tamper gate 及 D04/D06/Wilson 各自的输入边界测试。此次只移除非活动方法的重复测试和无信息断言，不将此精简解释为任何生产校准通过。
+
+本轮又把 Gaussian-sandwich 与 matrix-free-Clenshaw 两份相同的 report-hash/no-clobber 测试合成一个参数化用例；两个 builder 的报告摘要、源码快照摘要、artifact hashes 和拒绝覆盖仍逐一检查。两个相关测试文件 **12 passed**；该改动净删 20 行重复测试。
+
+**D11 算术负例需要保留在合同中。** 本机 NumPy 2.5.1 可复现：`complex128` 的 `x=0x1.c230e4c91c231p-4` 经数组表达式 `x/12` 得 `0x1.2c20988612c20p-7`，而对精确 binary64 输入用 `Fraction(x)/12` 后单次 RN-even 得 `0x1.2c20988612c21p-7`。这是该环境中一次 `complex128 / 12` 与“理想实数运算后单次舍入”不等价的具体反例，不说明所有 NumPy 运算或生产 backend 都有相同偏差；它足以禁止把实际除法默认为一条正确舍入 primitive。D11 local-bound receipt 必须绑定真实除法/倒数乘法执行图和对应的已审阅局部界，并覆盖所有允许的 reduction/FMA/runtime 分支。复现只用 `float.hex()`、`Fraction` 和一元素 NumPy 数组；未增加重复测试。文字诊断：`source-level exact DAG -> actual primitive mismatch counterexample -> broaden/review local enclosure -> uniform all-RHS claim or ABSTAIN`；生产编译/设备与 GPU 执行仍未提供，D11 不升级认证。
