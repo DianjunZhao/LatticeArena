@@ -2579,6 +2579,10 @@ runtime snapshot schema 增加 `runtime_arithmetic_proofs` source role。bundle 
 - [ ] 由 producer 绑定 block 选择及适用于**实际**三臂分数的依赖定理。对随机共同 reference 可在已证条件抽样律下应用集中界，或先为固定真实 reference 证明边际事件，再以同时覆盖的 score 盒确定性下包该事件所需样本中心。第二条仅支持预先固定的真实 reference，不能用逐点 size 声称全族同时覆盖。输出各项置信半径、路径失覆盖与 finite-plan 偏差并逐项重算门槛。
 - [ ] D11 每个节点随 proof bytes 提供同一范数下的全域局部误差 ε、父边增益 L 和包含真实及扰动输入的范围。独立复核员验证对每个合规 operand 有局部舍入误差 ≤ ε，精确节点在此范围满足父边扰动和界；有理 replay 再算 e(v)=ε(v)+Σ L(v,p)e(p)。乘法节点可用 |ab−a'b'| ≤ |b|·|a−a'|+|a'|·|b−b'|，其中范围须含扰动值。重复 operand 的贡献合并到同父边。逐 dispatch 检查编译器重关联/FMA、库归约顺序、overflow、次正规数策略和可达分支，若顺序可变则需覆盖全部允许顺序。加回既有方向编码及 canonical operator 扰动预算。字节和有理递推可独立重放，节点不等式的前提、binary 对 DAG 的忠实性与全输入覆盖仍需实际编译/设备记录和外部复核。
 
+**D06 重放输出。** 每个计划 block 同列三臂；各臂列出事件、共同 reference member、所用时间、C/A/f0 区间、分母距零下界及 score 端点。给出残差到解误差、收缩、拟合、舍入四步各自的来源与外包；同键已认证 solver failure 记 [1,1]，未知缺量计 unresolved 并弃权。按 arm 与配对 block 各列一次分母；任一臂有认证失败的配对 block 仍参加两项比较。另一表列 SLSQP、degree-4 与 W 正分母的原始下界、各自统计半径、finite-plan TV 扣减、最终 LCB，另列 score-box/path 的失覆盖预算与实际依赖图或 kernel 证明。图可用三个 LCB 对零的误差条，缺包则用上述列头及弃权原因。D06 只在三项均严格正且其余冻结门满足时支持条件风险判定；三项 LCB 本身只检验冻结门槛，风险比区间仍需相应的区间证据。
+
+**D11 统一误差的比较对象。** 对 shell 中编码输入 v、理想单位方向 u、执行 DAG 的精确算子 O_d 与目标 O_c，用同一输出范数记 E_DAG 为 shell 上实际 dispatch 相对于 O_d v 的统一绝对误差。若证明 $\|v-u\|\le\delta$ 及 $\|O_d-O_c\|\le\eta$，则三角不等式给出 $E_{\rm DAG}+\eta(1+\delta)+\|O_c\|\delta$；exact-unit 取 v=u、δ=0。η 只含尚未在 DAG 中计入的系数/link/算子近似。shell 半径本身不能推出给定方向的距离（反向单位向量也在 shell 内）。节点表列 dispatch、binary digest、RHS 域、节点数/已证明/失败/弃权、输出误差各项与其所对的精确算子，另列各计划 dispatch 的完整分母。不得用单位域上的绝对误差乘任意 RHS 模长外推到所有幅度；若声明含非单位输入，须新证实际缩放、极端幅度与 overflow/underflow。当前缺同源生产 operand/依赖收据和经过审阅的实际 binary 算术证明，D06、D11 仍为 `NOT_READY/UNCERTIFIED`、`physical_score=null`。
+
 ### 2026-12-05 Optimize 测试集精简
 
-删除 `test_d11_refreshed_report_matches_current_sources_and_artifacts`：它要求有日期的历史报告永远与当前源码 hash 完全一致，和活动 D11 gate/算术合同无关，也会把源码更新误报为功能失败。保留临时目录中的 `audit()`→`build()` 产物完整性测试、D11 rational DAG 成功/拒绝路径、source-byte tamper gate 及 D04/D06/Wilson 各自的输入边界测试。仅删除冗余历史快照断言，不将此精简解释为任何生产校准通过。
+删除 `test_d11_refreshed_report_matches_current_sources_and_artifacts`：它要求有日期的历史报告永远与当前源码 hash 完全一致，和活动 D11 gate/算术合同无关，也会把源码更新误报为功能失败。另删 diagnostic PNG 的 `st_size > 1000` 断言；文件大小不能判断诊断图表达的内容，报告 artifact hash 仍检查文件完整性。保留临时目录中的 `audit()`→`build()` 产物完整性测试、D11 rational DAG 成功/拒绝路径、source-byte tamper gate 及 D04/D06/Wilson 各自的输入边界测试。仅删除冗余历史快照/文件大小断言，不将此精简解释为任何生产校准通过。
