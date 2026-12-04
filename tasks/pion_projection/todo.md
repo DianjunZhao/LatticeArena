@@ -16,6 +16,12 @@
 
 用平稳路径定理转移到实际初态时，若完整事件路径 TV 上界为 $d$，在相应的 anchor 或 score 预算内只为这次转移扣一次 $d$；扣除后定理所用尾概率须为正。若目标是实际有限计划均值而统计界以平稳均值为中心，还须在 LCB 中扣 $N^{-1}\sum_i\operatorname{osc}(Z_i)\delta_i$，其中 $\delta_i$ 是第 $i$ 个计划 block 的边际 TV。逐块边际不能充作任意联合事件的路径 TV。直接针对实际抽样律的定理按自身假设记账。
 
+**有限依赖图的定量入口。** 对 $N$ 个 planned block 分数 $Z_i\in[a_i,b_i]$，若有来源绑定的 dependency graph，且每个 color class 的分数向量确为联合独立，给出其 fractional chromatic number 的上界 $\kappa\ge\chi^*$，则 Janson Theorem 2.1 给出一侧均值惩罚
+\[
+\epsilon_{graph}=\sqrt{\frac{\kappa\log(F/\alpha_S)}{2N^2}\sum_{i=1}^{N}(b_i-a_i)^2}.
+\]
+等宽 $w$ 时为 $w\sqrt{\kappa\log(F/\alpha_S)/(2N)}$；普通 proper coloring 的颜色数可作 $\chi^*$ 的保守上界。当前三比较 pointwise IUT 对每个分量分别以 $F=1,\alpha_S=.04$ 控制 marginal size，再与 $\alpha_A=.01$ 的目标集覆盖按并集界合并；只有要报告三项 simultaneous confidence bounds 时，才把 $F=3$（或等价 Bonferroni 分配）放入公式。失败 block 按预注册规则编码后仍在同一 planned 分母和 dependency graph 中。该入口不能由 trajectory spacing、经验相关或 ESS 推出 graph/颜色类独立性；图与着色的结构校验也不认证其物理生成律。[Janson (2004), Theorem 2.1](https://www2.math.uu.se/~svantejs/papers/sj150.pdf#page=3)
+
 **3. 从 source-bound 覆盖集到物理目标。** 固定 $m_*=a_t m_{\pi,0}$、$D=[0.1,3.0]$、$R=2.9$。E 侧给 PP/A4P **联合**置信域 $B_E$，记录所用支持或尾界、链依赖、初始律及覆盖概率；用候选盲周期谱模型和已覆盖的遗漏态余项反演，保留所有与 $B_E$ 相容的基态质量构成 $A^*$。只有实际目标落在模型/余项类且全部随机失覆盖预算合计 $\alpha_A\le.01$ 时，才有 $P(m_*\in A^*)\ge.99$。集合为空、超出 $D$、模型余项无界或外包计算未闭合，均直接弃权。完整多分支可逐支取最坏界，或用包含所有分支且仍在 $D$ 内的区间 hull 配现有区间 reader。直接覆盖物理目标时，同一 bridge 已计入 $A^*$。
 
 若只能交付 scalar surrogate $s$，在同一联合覆盖事件上提交 $C_U\ge\sup_{(s,m)\in J}|s-m|$；只有同时盒 $s\in[l,u]$, $m_*\in[L,U]$ 时可取 $C_U=\max(|u-L|,|U-l|)$。四矩途径还须提供实际 observable 的事前支持/尾界、四矩联合盒及谱余项。合同门为 **$C_U\le0.029$（质量单位），即 $C_U/R\le0.01$**。因冻结的两臂预测差至多 $R$，截断平方损失差对质量的 Lipschitz 常数至多 $2/R$。若以 scalar 点估计为中心、随机覆盖半径为 $r$，LCB 扣 $2(r+C_U)/R$；若随机半径或 bridge 已通过对集合取最坏界计入，分别只扣未计入部分。在同一事件中，对每个可行的 $(s,m)$ 和每项比较使用同一个目标偏移 $s-m$；$C_U$ 与 $R$ 均以 $a_t m$ 表示，$C_U/R$ 无量纲。分别拟合所得的三个边际偏差上限，须先证明共同覆盖或在 .01 内分配失覆盖概率。无独立于拟合点差的物理偏差依据，或质量门未过，scalar 路线弃权。
