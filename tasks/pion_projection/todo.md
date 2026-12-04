@@ -6,7 +6,7 @@
 
 | 表 | 交付字段和验收方法 |
 |---|---|
-| 来源与分母 | E/anchor 和 score 各有角色、ensemble、generation、split、链和有序 state/block IDs、所有计划状态及原因。E 的 PP-even/A4P-odd 原数组、单位、窗口、折叠和 covariance 映射各有摘要。允许同一个 E 包充当 reference 与直接 anchor。声明其与 scored path 的共享随机量并沿文末 pointwise IUT 核对抽样律。 |
+| 来源与分母 | reference 与 anchor 默认必须绑定到同一不可变 E 根摘要；E/anchor 和 score 各列角色、ensemble、generation、split、链和有序 state/block IDs、所有计划状态及原因。E 的 PP-even/A4P-odd 原数组、单位、窗口、折叠和 covariance 映射各有摘要。若 reference 与 anchor 分用来源，须另交跨来源联合抽样律及桥接，并计入 α ledger，否则 abstain。声明该 E package 与 scored path 的共享随机量并沿文末 pointwise IUT 核对抽样律。 |
 | 初始 TV 与依赖 | producer 指明目标平稳律 π、实际 updater K、初始律 μ、burn-in b 和所用定理。例如若能证明 K 保 π 且 K^k(x,·)≥ε ν(·) 对所有 x 成立，则 Doeblin 收缩给出 δ_b=\|μK^b−π\|TV≤(1−ε)^floor(b/k) δ_0，其中 δ_0=\|μ−π\|TV≤1。共享起点沿一条完整后续路径只计一次初始-TV 扰动；m 条独立起点的联合路径可用各自 δ_b 之和作 union bound。随后仍须用适用于实际 updater 的链依赖/浓缩 receipt，不能把 burn-in bound 当作链内独立。初始化与随机数独立只支持不同 full-run 的独立性，平稳目标仍需初始偏差界。 |
 | 目标覆盖与桥接 | 在同一个联合覆盖事件上，若 surrogate 的总体值 s 属于 [l,u]，且物理质量 m* 属于 [L,U]，则 C_U=max(∣u−L∣,∣U−l∣) 是保守共偏差界。若有未降维的联合可行集，可直接外包 sup ∣s−m*∣。区间须包含谱模型偏差，随机收据的错误概率合计须计入 α_A=.01。采用 scalar 路线要求 C_U/2.9≤.01；有限样本 anchor 的随机半径另外计算。采用直接目标集合则用完整 A* 和既有全域包含门，桥接误差已在集合中时计一次。 |
 
