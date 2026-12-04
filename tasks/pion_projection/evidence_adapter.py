@@ -54,6 +54,12 @@ _COMMON_BIAS_RECEIPT_KEYS = frozenset({
     "branch_set_sha256",
 })
 _COMMON_BIAS_QUANTITY = "abs(E[anchor_scalar_map]-m_star)/R"
+_BRANCH_COVERAGE_RECEIPT_SCHEMA = "pion-anchor-branch-coverage-v1"
+_BRANCH_COVERAGE_RECEIPT_KEYS = frozenset({
+    "schema", "target_reference_sha256", "anchor_scalar_map_sha256",
+    "review_scope_sha256", "branch_set_sha256", "branch_ids",
+    "coverage_scope", "coverage_method",
+})
 
 
 def _sha256(value: object) -> bool:
@@ -311,6 +317,7 @@ def _common_bias_receipt_reasons(
     common_bias_bound_over_R: float,
     target_reference_sha256: object,
     observed_branch_coverage_sha256: str | None,
+    branch_coverage_payload: bytes | None,
 ) -> tuple[list[str], dict[str, Any]]:
     """Check that the byte-bound C/R claim matches the current map/reference.
 
@@ -323,6 +330,7 @@ def _common_bias_receipt_reasons(
         "branch_count": 0,
         "computed_C_over_R_exact": None,
         "branch_coverage_authenticated": False,
+        "branch_coverage_structurally_validated": False,
     }
 
     def no_duplicates(pairs):
@@ -398,6 +406,10 @@ def _common_bias_receipt_reasons(
         if (observed_branch_coverage_sha256 is None or
                 receipt.get("branch_coverage_receipt_sha256") != observed_branch_coverage_sha256):
             raise ValueError("branch coverage digest differs from verified anchor branch_coverage_receipt bytes")
+        if branch_coverage_payload is None:
+            raise ValueError("captured anchor branch_coverage_receipt bytes are unavailable")
+        if hashlib.sha256(branch_coverage_payload).hexdigest() != observed_branch_coverage_sha256:
+            raise ValueError("branch coverage payload digest differs from captured source digest")
         rows = receipt.get("branch_difference_intervals")
         if not isinstance(rows, list) or not rows:
             raise ValueError("branch_difference_intervals must be a nonempty list")
@@ -429,12 +441,45 @@ def _common_bias_receipt_reasons(
         expected_branch_set_sha = hashlib.sha256(canonical_rows).hexdigest()
         if receipt.get("branch_set_sha256") != expected_branch_set_sha:
             raise ValueError("branch_set_sha256 does not match the frozen signed-interval rows")
+
+        coverage = json.loads(
+            branch_coverage_payload.decode("utf-8"),
+            object_pairs_hook=no_duplicates,
+            parse_constant=lambda token: (_ for _ in ()).throw(
+                ValueError(f"non-finite JSON token {token}")),
+        )
+        if not isinstance(coverage, dict) or set(coverage) != _BRANCH_COVERAGE_RECEIPT_KEYS:
+            raise ValueError("branch coverage receipt keys do not match the selected schema")
+        if coverage.get("schema") != _BRANCH_COVERAGE_RECEIPT_SCHEMA:
+            raise ValueError("branch coverage receipt schema mismatch")
+        expected_links = {
+            "target_reference_sha256": target_reference_sha256,
+            "anchor_scalar_map_sha256": anchor_scalar_map_sha256,
+            "review_scope_sha256": receipt.get("review_scope_sha256"),
+            "branch_set_sha256": expected_branch_set_sha,
+        }
+        for field, expected in expected_links.items():
+            if coverage.get(field) != expected:
+                raise ValueError(f"branch coverage receipt {field} mismatch")
+        expected_branch_ids = [row["branch_id"] for row in rows]
+        coverage_branch_ids = coverage.get("branch_ids")
+        if (not isinstance(coverage_branch_ids, list)
+                or coverage_branch_ids != expected_branch_ids):
+            raise ValueError("branch coverage receipt branch_ids do not match signed interval rows")
+        if coverage.get("coverage_scope") != "all-feasible-spectrum-branches":
+            raise ValueError("branch coverage receipt must claim all-feasible-spectrum-branches scope")
+        if (not isinstance(coverage.get("coverage_method"), str)
+                or not coverage["coverage_method"].strip()):
+            raise ValueError("branch coverage receipt coverage_method must be nonempty")
         score_range = Fraction(Decimal(str(selected_protocol()["score"]["R"])))
         computed = max(signed_bounds) / score_range
         replay.update({
             "branch_count": len(rows),
             "computed_C_over_R_exact": f"{computed.numerator}/{computed.denominator}",
             "branch_coverage_receipt_sha256": receipt["branch_coverage_receipt_sha256"],
+            "branch_coverage_structurally_validated": True,
+            "branch_coverage_scope": coverage["coverage_scope"],
+            "branch_coverage_method": coverage["coverage_method"],
         })
         if isinstance(bound, (int, float, Decimal)) and not isinstance(bound, bool):
             captured_exact = Fraction(Decimal(str(bound)))
@@ -730,6 +775,13 @@ def apply_pion_statistical_evidence_gate(
                 if bias_bytes is not None:
                     target_hash = run_state.evidence_hash.get("reference")
                     coverage_entry = source_verification["entries"].get("anchor::branch_coverage_receipt", {})
+                    try:
+                        branch_coverage_bytes = (
+                            anchor_snapshot.read_bytes("branch_coverage_receipt")
+                            if coverage_entry.get("status") == "valid" else None
+                        )
+                    except ValueError:
+                        branch_coverage_bytes = None
                     bias_reasons, bias_replay = _common_bias_receipt_reasons(
                         bias_bytes,
                         envelopes=envelopes,
@@ -740,6 +792,7 @@ def apply_pion_statistical_evidence_gate(
                         observed_branch_coverage_sha256=(
                             coverage_entry.get("observed_sha256") if coverage_entry.get("status") == "valid" else None
                         ),
+                        branch_coverage_payload=branch_coverage_bytes,
                     )
                     common_bias_verification = _common_bias_receipt_verification(
                         bias_reasons, bias_replay,

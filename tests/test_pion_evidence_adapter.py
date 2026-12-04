@@ -185,6 +185,24 @@ def _score_map_bytes():
     return encoded
 
 
+def _branch_coverage_receipt_bytes(map_hash, rows, *, target_hash=H[14],
+                                   branch_ids=None):
+    branch_set_hash = hashlib.sha256(json.dumps(
+        rows, sort_keys=True, separators=(",", ":"),
+    ).encode()).hexdigest()
+    payload = {
+        "schema": "pion-anchor-branch-coverage-v1",
+        "target_reference_sha256": target_hash,
+        "anchor_scalar_map_sha256": map_hash,
+        "review_scope_sha256": H[11],
+        "branch_set_sha256": branch_set_hash,
+        "branch_ids": branch_ids or [row["branch_id"] for row in rows],
+        "coverage_scope": "all-feasible-spectrum-branches",
+        "coverage_method": "synthetic fixture only",
+    }
+    return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+
+
 def _common_bias_receipt_bytes(map_hash, *, bound=0.01, branch_bound=None,
                                target_hash=H[14]):
     branch_bound = bound if branch_bound is None else branch_bound
@@ -194,6 +212,9 @@ def _common_bias_receipt_bytes(map_hash, *, bound=0.01, branch_bound=None,
         "lower": str(-branch_radius),
         "upper": str(branch_radius),
     }]
+    branch_coverage = _branch_coverage_receipt_bytes(
+        map_hash, branch_rows, target_hash=target_hash,
+    )
     payload = {
         "schema": "pion-anchor-common-bias-receipt-v2",
         "status": "reviewed_claim",
@@ -204,13 +225,37 @@ def _common_bias_receipt_bytes(map_hash, *, bound=0.01, branch_bound=None,
         "quantity": "abs(E[anchor_scalar_map]-m_star)/R",
         "bound_over_R": bound,
         "support_interval": [0.1, 3.0],
-        "branch_coverage_receipt_sha256": hashlib.sha256(b"synthetic:anchor:branch_coverage_receipt").hexdigest(),
+        "branch_coverage_receipt_sha256": hashlib.sha256(branch_coverage).hexdigest(),
         "branch_difference_intervals": branch_rows,
         "branch_set_sha256": hashlib.sha256(json.dumps(
             branch_rows, sort_keys=True, separators=(",", ":"),
         ).encode()).hexdigest(),
     }
     return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+
+
+def _rewrite_common_bias_pair(root, paths, hashes, envelopes, map_hash, *,
+                              bound=0.01, branch_bound=None, coverage_ids=None):
+    document = json.loads(_common_bias_receipt_bytes(
+        map_hash, bound=bound, branch_bound=branch_bound,
+    ))
+    coverage_payload = _branch_coverage_receipt_bytes(
+        map_hash, document["branch_difference_intervals"],
+        branch_ids=coverage_ids,
+    )
+    coverage_path = root / paths["anchor"]["branch_coverage_receipt"]
+    coverage_path.write_bytes(coverage_payload)
+    document["branch_coverage_receipt_sha256"] = hashlib.sha256(
+        coverage_payload,
+    ).hexdigest()
+    bias_payload = json.dumps(document, sort_keys=True, separators=(",", ":")).encode()
+    bias_path = root / paths["anchor"]["common_bias_receipt"]
+    bias_path.write_bytes(bias_payload)
+    for name, payload in (("branch_coverage_receipt", coverage_payload),
+                          ("common_bias_receipt", bias_payload)):
+        digest = hashlib.sha256(payload).hexdigest()
+        hashes["anchor"][name] = digest
+        envelopes["anchor"]["source_hashes"][name] = digest
 
 
 def _materialize_source_bytes(root, envelopes, hashes):
@@ -225,6 +270,11 @@ def _materialize_source_bytes(root, envelopes, hashes):
                 payload = b"synthetic:anchor:scalar_map"
             elif route == "anchor" and name == "common_bias_receipt":
                 payload = _common_bias_receipt_bytes(anchor_map_hash)
+            elif route == "anchor" and name == "branch_coverage_receipt":
+                rows = json.loads(_common_bias_receipt_bytes(anchor_map_hash))[
+                    "branch_difference_intervals"
+                ]
+                payload = _branch_coverage_receipt_bytes(anchor_map_hash, rows)
             else:
                 payload = f"synthetic:{route}:{name}".encode()
             digest = hashlib.sha256(payload).hexdigest()
@@ -502,11 +552,9 @@ def test_pion_source_byte_gate_abstains_if_one_receipt_file_is_tampered(tmp_path
 def test_snapshot_common_bias_receipt_cannot_be_understated_by_caller(tmp_path):
     envelopes, hashes = _envelopes()
     paths, anchor_map_hash = _materialize_source_bytes(tmp_path, envelopes, hashes)
-    receipt_path = tmp_path / paths["anchor"]["common_bias_receipt"]
-    receipt_path.write_bytes(_common_bias_receipt_bytes(anchor_map_hash, bound=0.005))
-    digest = hashlib.sha256(receipt_path.read_bytes()).hexdigest()
-    hashes["anchor"]["common_bias_receipt"] = digest
-    envelopes["anchor"]["source_hashes"]["common_bias_receipt"] = digest
+    _rewrite_common_bias_pair(
+        tmp_path, paths, hashes, envelopes, anchor_map_hash, bound=0.005,
+    )
     snapshots = {
         route: capture_source_snapshot(tmp_path, hashes[route], paths[route])
         for route in ("score", "anchor")
@@ -528,14 +576,10 @@ def test_snapshot_common_bias_receipt_cannot_be_understated_by_caller(tmp_path):
 def test_snapshot_common_bias_replays_all_signed_branch_intervals(tmp_path):
     envelopes, hashes = _envelopes()
     paths, anchor_map_hash = _materialize_source_bytes(tmp_path, envelopes, hashes)
-    receipt_path = tmp_path / paths["anchor"]["common_bias_receipt"]
-    payload = _common_bias_receipt_bytes(
-        anchor_map_hash, bound=0.01, branch_bound=0.02,
+    _rewrite_common_bias_pair(
+        tmp_path, paths, hashes, envelopes, anchor_map_hash,
+        bound=0.01, branch_bound=0.02,
     )
-    receipt_path.write_bytes(payload)
-    digest = hashlib.sha256(payload).hexdigest()
-    hashes["anchor"]["common_bias_receipt"] = digest
-    envelopes["anchor"]["source_hashes"]["common_bias_receipt"] = digest
     snapshots = {
         route: capture_source_snapshot(tmp_path, hashes[route], paths[route])
         for route in ("score", "anchor")
@@ -558,11 +602,9 @@ def test_snapshot_common_bias_replays_all_signed_branch_intervals(tmp_path):
 def test_source_root_and_snapshot_routes_abstain_on_the_same_bias_claim(tmp_path):
     envelopes, hashes = _envelopes()
     paths, anchor_map_hash = _materialize_source_bytes(tmp_path, envelopes, hashes)
-    receipt_path = tmp_path / paths["anchor"]["common_bias_receipt"]
-    receipt_path.write_bytes(_common_bias_receipt_bytes(anchor_map_hash, bound=0.005))
-    digest = hashlib.sha256(receipt_path.read_bytes()).hexdigest()
-    hashes["anchor"]["common_bias_receipt"] = digest
-    envelopes["anchor"]["source_hashes"]["common_bias_receipt"] = digest
+    _rewrite_common_bias_pair(
+        tmp_path, paths, hashes, envelopes, anchor_map_hash, bound=0.005,
+    )
     snapshots = {
         route: capture_source_snapshot(tmp_path, hashes[route], paths[route])
         for route in ("score", "anchor")
@@ -619,15 +661,22 @@ def test_snapshot_common_bias_receipt_preserves_decimal_precision_at_frozen_cap(
     assert result["physical_score"] is None
 
 
-@pytest.mark.parametrize(("override", "reason"), [
-    ({"target_reference_sha256": H[13]}, "reference"),
-    ({"branch_coverage_receipt_sha256": H[13]}, "branch coverage digest"),
+@pytest.mark.parametrize(("override", "coverage_ids", "reason"), [
+    ({"target_reference_sha256": H[13]}, None, "reference"),
+    ({"branch_coverage_receipt_sha256": H[13]}, None, "branch coverage digest"),
+    ({}, ["different-feasible-branch"], "branch_ids do not match"),
 ])
-def test_snapshot_common_bias_receipt_must_bind_captured_sources(tmp_path, override, reason):
+def test_snapshot_common_bias_receipt_must_bind_captured_sources(
+    tmp_path, override, coverage_ids, reason,
+):
     envelopes, hashes = _envelopes()
     paths, anchor_map_hash = _materialize_source_bytes(tmp_path, envelopes, hashes)
     receipt_path = tmp_path / paths["anchor"]["common_bias_receipt"]
-    document = json.loads(_common_bias_receipt_bytes(anchor_map_hash))
+    _rewrite_common_bias_pair(
+        tmp_path, paths, hashes, envelopes, anchor_map_hash,
+        coverage_ids=coverage_ids,
+    )
+    document = json.loads(receipt_path.read_bytes())
     receipt_path.write_bytes(json.dumps({**document, **override}).encode())
     digest = hashlib.sha256(receipt_path.read_bytes()).hexdigest()
     hashes["anchor"]["common_bias_receipt"] = digest
