@@ -41,8 +41,8 @@ _F_SYSTEMATIC_ALPHA = 0.0125
 _F_SYSTEMATIC_CELLS = 28
 _C_SOURCE_KEYS = frozenset({
     "manifest", "loop_map", "loop_measurements", "dependence_receipt",
-    "coverage_calibration_receipt", "interval_summary", "review_receipt",
-    "authorization_receipt",
+    "coverage_calibration_receipt", "coverage_review_receipt",
+    "interval_summary", "review_receipt", "authorization_receipt",
 })
 _F_ROUTES = (
     "force_interval", "positive_force_scale", "q_excited",
@@ -377,8 +377,15 @@ def apply_wilson_creutz_gate(
             or interval_summary.get("coverage_receipt_sha256")
             != (required_source_hashes.get("coverage_calibration_receipt")
                 if isinstance(required_source_hashes, dict) else None)
+            or interval_summary.get("coverage_review_binding")
+            != "CLAIM_HASH_MATCHED_REVIEW_RECEIPT_NOT_IDENTITY_AUTHENTICATED"
+            or interval_summary.get("coverage_review_claim_sha256")
+            != interval_summary.get("coverage_claim_sha256")
+            or interval_summary.get("coverage_review_receipt_sha256")
+            != (required_source_hashes.get("coverage_review_receipt")
+                if isinstance(required_source_hashes, dict) else None)
         ):
-            reasons.append("C production snapshot must bind the parsed coverage receipt and containment result")
+            reasons.append("C production snapshot must bind its coverage claim digest, review bytes, and containment result")
     reasons.extend(_summary_hash_matches(required_source_hashes, interval_summary))
     reasons.extend(_open_calibration_split(envelope))
     reasons.extend(_link_sources(

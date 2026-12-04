@@ -96,8 +96,22 @@ _COVERAGE_KEYS = frozenset({
     "mean_box_exact", "coverage_probability_lower_bound_exact",
     "coverage_method_id", "planned_configuration_ids",
     "valid_configuration_ids", "failed_configuration_ids",
-    "abstained_configuration_ids", "review_receipt_sha256",
+    "abstained_configuration_ids", "coverage_claim_sha256",
 })
+_COVERAGE_REVIEW_SCHEMA = "wilson-c-creutz-coverage-review-v1"
+_COVERAGE_REVIEW_KEYS = frozenset({
+    "schema", "coverage_claim_sha256", "coverage_source_root_sha256",
+    "target_contract_sha256", "coverage_method_id", "source_owner_id",
+    "reviewer_id", "review_status", "independence_attested",
+    "review_scope", "decision",
+})
+_COVERAGE_REVIEW_SCOPE = (
+    "target-alignment; coverage-method; simultaneous-four-mean-box; "
+    "planned-failure-accounting"
+)
+_COVERAGE_REVIEW_BINDING = (
+    "CLAIM_HASH_MATCHED_REVIEW_RECEIPT_NOT_IDENTITY_AUTHENTICATED"
+)
 _COVERAGE_CORNER_ORDER = ["W(3,6)", "W(2,5)", "W(3,5)", "W(2,6)"]
 _RATIONAL = re.compile(r"^(?:0|[1-9][0-9]*)(?:/[1-9][0-9]*)?$")
 
@@ -178,6 +192,7 @@ def _decimal_float_outward(value: Decimal, *, lower: bool) -> float:
 
 def _read_creutz_coverage_box(
     payload: bytes,
+    review_payload: bytes,
     *,
     manifest: Mapping[str, Any],
     required_source_hashes: Mapping[str, str],
@@ -186,6 +201,12 @@ def _read_creutz_coverage_box(
     receipt = _strict_json(payload, "C simultaneous mean-box coverage receipt")
     if set(receipt) != _COVERAGE_KEYS or receipt.get("schema") != _COVERAGE_SCHEMA:
         raise ValueError("C coverage receipt keys/schema differ from the frozen mean-box contract")
+    coverage_claim = {
+        key: value for key, value in receipt.items() if key != "coverage_claim_sha256"
+    }
+    coverage_claim_sha256 = _canonical_json_sha256(coverage_claim)
+    if receipt.get("coverage_claim_sha256") != coverage_claim_sha256:
+        raise ValueError("C coverage claim digest does not match the canonical claim fields")
     for field in ("target_contract_sha256", "manifest_sha256",
                   "loop_measurements_sha256", "loop_map_sha256"):
         expected = (target_contract_sha256 if field == "target_contract_sha256"
@@ -225,9 +246,36 @@ def _read_creutz_coverage_box(
         raise ValueError(
             "C coverage receipt must retain the full planned denominator; current reader requires every planned configuration valid"
         )
-    if (receipt.get("review_receipt_sha256")
-            != required_source_hashes.get("review_receipt")):
-        raise ValueError("C coverage receipt does not bind the captured review receipt")
+    if hashlib.sha256(review_payload).hexdigest() != required_source_hashes.get(
+            "coverage_review_receipt"):
+        raise ValueError("C coverage review bytes do not match the captured source hash")
+    review = _strict_json(review_payload, "C coverage independent-review receipt")
+    if (set(review) != _COVERAGE_REVIEW_KEYS
+            or review.get("schema") != _COVERAGE_REVIEW_SCHEMA):
+        raise ValueError("C coverage review receipt keys/schema differ from the frozen review contract")
+    coverage_source_root_sha256 = _canonical_json_sha256({
+        "target_contract_sha256": target_contract_sha256,
+        "manifest_sha256": required_source_hashes.get("manifest"),
+        "loop_measurements_sha256": required_source_hashes.get("loop_measurements"),
+        "loop_map_sha256": required_source_hashes.get("loop_map"),
+        "coverage_claim_sha256": coverage_claim_sha256,
+    })
+    if (review.get("coverage_claim_sha256") != coverage_claim_sha256
+            or review.get("coverage_source_root_sha256") != coverage_source_root_sha256
+            or review.get("target_contract_sha256") != target_contract_sha256
+            or review.get("coverage_method_id") != method):
+        raise ValueError("C review receipt does not bind the exact coverage claim and source root")
+    owner_id = review.get("source_owner_id")
+    reviewer_id = review.get("reviewer_id")
+    if (not isinstance(owner_id, str) or not owner_id.strip()
+            or not isinstance(reviewer_id, str) or not reviewer_id.strip()
+            or owner_id.strip() == reviewer_id.strip()):
+        raise ValueError("C coverage review must attest a reviewer distinct from the source owner")
+    if (review.get("review_status") != "independently_reviewed"
+            or review.get("independence_attested") is not True
+            or review.get("review_scope") != _COVERAGE_REVIEW_SCOPE
+            or review.get("decision") != "accept"):
+        raise ValueError("C coverage review status, independence attestation, scope, or decision is invalid")
     box = receipt.get("mean_box_exact")
     if not isinstance(box, list) or len(box) != 4:
         raise ValueError("C coverage mean_box_exact must contain four ordered intervals")
@@ -251,6 +299,13 @@ def _read_creutz_coverage_box(
         "coverage_method_id": method,
         "coverage_probability_lower_bound_exact": str(probability),
         "mean_box_exact": [[str(lo), str(hi)] for lo, hi in intervals],
+        "coverage_claim_sha256": coverage_claim_sha256,
+        "coverage_review_binding": _COVERAGE_REVIEW_BINDING,
+        "coverage_review_receipt_sha256": required_source_hashes["coverage_review_receipt"],
+        "source_owner_id_claim": owner_id,
+        "reviewer_id_claim": reviewer_id,
+        "independence_attested": True,
+        "review_identity_authenticated": False,
         "creutz_interval_dimensionless": {
             "lower": creutz_lower, "upper": creutz_upper,
         },
@@ -259,7 +314,6 @@ def _read_creutz_coverage_box(
             "planned": len(planned), "valid": len(valid),
             "failed": len(failed), "abstained": len(abstained),
         },
-        "review_receipt_sha256": receipt["review_receipt_sha256"],
         "coverage_authenticated": False,
     }
 
@@ -370,7 +424,7 @@ def read_creutz_calibration_snapshot(
     """
     canonical_mode = require_canonical_transfer is True
     reader_names = (*_NAMES, "loop_map", "review_receipt", "dependence_receipt",
-                    "coverage_calibration_receipt") if canonical_mode else _NAMES
+                    "coverage_calibration_receipt", "coverage_review_receipt") if canonical_mode else _NAMES
     denominator = {"unit": "C calibration input file", "planned": len(reader_names),
                    "valid": 0, "failed": 0, "abstained": 0}
 
@@ -586,6 +640,7 @@ def read_creutz_calibration_snapshot(
         try:
             coverage_box = _read_creutz_coverage_box(
                 payloads["coverage_calibration_receipt"],
+                payloads["coverage_review_receipt"],
                 manifest=manifest,
                 required_source_hashes=required_source_hashes,
                 target_contract_sha256=actual_target,
@@ -683,6 +738,12 @@ def read_creutz_calibration_snapshot(
         derived["coverage_mbb_containment"] = "PASS_STRUCTURAL_CLAIM"
         derived["coverage_receipt_sha256"] = required_source_hashes[
             "coverage_calibration_receipt"
+        ]
+        derived["coverage_review_binding"] = coverage_box["coverage_review_binding"]
+        derived["coverage_claim_sha256"] = coverage_box["coverage_claim_sha256"]
+        derived["coverage_review_claim_sha256"] = coverage_box["coverage_claim_sha256"]
+        derived["coverage_review_receipt_sha256"] = coverage_box[
+            "coverage_review_receipt_sha256"
         ]
         derived["coverage_box_diagnostics"] = coverage_box
     canonical_point_interval = None

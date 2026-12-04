@@ -158,6 +158,7 @@ def _creutz_fixture(*, split="C-calibration-open", halfwidth=math.nextafter(0.01
         "loop_measurements": H[1], "dependence_receipt": H[2],
         "coverage_calibration_receipt": H[3], "interval_summary": H[4],
         "review_receipt": H[5], "authorization_receipt": H[6],
+        "coverage_review_receipt": H[57],
     }
     envelope = evidence_envelope(
         "wilson_loop", "finite_t_creutz_interval",
@@ -206,6 +207,10 @@ def _creutz_fixture(*, split="C-calibration-open", halfwidth=math.nextafter(0.01
         "coverage_box_interval_dimensionless": {"lower": 0.095, "upper": 0.105},
         "coverage_mbb_containment": "PASS_STRUCTURAL_CLAIM",
         "coverage_receipt_sha256": hashes["coverage_calibration_receipt"],
+        "coverage_review_binding": "CLAIM_HASH_MATCHED_REVIEW_RECEIPT_NOT_IDENTITY_AUTHENTICATED",
+        "coverage_claim_sha256": H[56],
+        "coverage_review_claim_sha256": H[56],
+        "coverage_review_receipt_sha256": hashes["coverage_review_receipt"],
     }
     return envelope, receipt, summary, hashes
 
@@ -213,7 +218,7 @@ def _creutz_fixture(*, split="C-calibration-open", halfwidth=math.nextafter(0.01
 def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_delta=0.0,
                             summary_seed_base=None, legacy_summary=False,
                             finite_precision_mutation=None, coverage_mean_box=None,
-                            coverage_probability="39/40"):
+                            coverage_probability="39/40", coverage_review_failure=None):
     envelope, receipt, _summary, _hashes = _creutz_fixture(split=split)
     protocol = selected_protocol()
     c_lane = protocol["finite_T_Creutz"]
@@ -286,10 +291,43 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
         "valid_configuration_ids": ids,
         "failed_configuration_ids": [],
         "abstained_configuration_ids": [],
-        "review_receipt_sha256": hashes["review_receipt"],
     }
+    coverage_document["coverage_claim_sha256"] = hashlib.sha256(
+        canonical_json_bytes(coverage_document)
+    ).hexdigest()
+    coverage_source_root = hashlib.sha256(canonical_json_bytes({
+        "target_contract_sha256": target_hash,
+        "manifest_sha256": hashes["manifest"],
+        "loop_measurements_sha256": hashes["loop_measurements"],
+        "loop_map_sha256": hashes["loop_map"],
+        "coverage_claim_sha256": coverage_document["coverage_claim_sha256"],
+    })).hexdigest()
+    coverage_review = {
+        "schema": "wilson-c-creutz-coverage-review-v1",
+        "coverage_claim_sha256": coverage_document["coverage_claim_sha256"],
+        "coverage_source_root_sha256": coverage_source_root,
+        "target_contract_sha256": target_hash,
+        "coverage_method_id": coverage_document["coverage_method_id"],
+        "source_owner_id": "synthetic-coverage-owner",
+        "reviewer_id": "synthetic-coverage-independent-reviewer",
+        "review_status": "independently_reviewed",
+        "independence_attested": True,
+        "review_scope": (
+            "target-alignment; coverage-method; simultaneous-four-mean-box; "
+            "planned-failure-accounting"
+        ),
+        "decision": "accept",
+    }
+    if coverage_review_failure == "stale_claim":
+        coverage_review["coverage_claim_sha256"] = H[58]
+    elif coverage_review_failure == "stale_root":
+        coverage_review["coverage_source_root_sha256"] = H[58]
+    elif coverage_review_failure == "same_identity":
+        coverage_review["reviewer_id"] = coverage_review["source_owner_id"]
     coverage_bytes = canonical_json_bytes(coverage_document)
     hashes["coverage_calibration_receipt"] = hashlib.sha256(coverage_bytes).hexdigest()
+    coverage_review_bytes = canonical_json_bytes(coverage_review)
+    hashes["coverage_review_receipt"] = hashlib.sha256(coverage_review_bytes).hexdigest()
     lineage = {
         "schema": C_LINEAGE_SCHEMA,
         "target_contract_sha256": target_hash,
@@ -455,6 +493,7 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
     (tmp_path / "loops.npz").write_bytes(measurement_bytes)
     (tmp_path / "interval-summary.json").write_bytes(summary_bytes)
     (tmp_path / "coverage.json").write_bytes(coverage_bytes)
+    (tmp_path / "coverage-review.json").write_bytes(coverage_review_bytes)
     (tmp_path / "common.bin").write_bytes(common_bytes)
     (tmp_path / "loop-map.json").write_bytes(map_bytes)
     (tmp_path / "lineage.json").write_bytes(dependence_bytes)
@@ -470,6 +509,7 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
         "manifest": "manifest.json", "loop_map": "loop-map.json",
         "loop_measurements": "loops.npz", "interval_summary": "interval-summary.json",
         "dependence_receipt": "lineage.json", "coverage_calibration_receipt": "coverage.json",
+        "coverage_review_receipt": "coverage-review.json",
         "review_receipt": "common.bin", "authorization_receipt": "common.bin",
     }
     snapshot = capture_source_snapshot(tmp_path, hashes, paths)
@@ -718,8 +758,8 @@ def test_creutz_lane_requires_explicit_source_bytes_by_default():
     assert state.status["statistical"] == "abstained"
     assert any("source-byte verification requires" in reason for reason in result["reasons"])
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 8, "valid": 0,
-        "failed": 0, "abstained": 8, "not_run": 0,
+        "unit": "source_file", "planned": 9, "valid": 0,
+        "failed": 0, "abstained": 9, "not_run": 0,
     }
 
 
@@ -746,6 +786,7 @@ def test_creutz_lane_verifies_explicit_source_bytes_before_draft(tmp_path):
     envelope["review"]["receipt_sha256"] = common_hash
     summary["summary_sha256"] = common_hash
     summary["coverage_receipt_sha256"] = common_hash
+    summary["coverage_review_receipt_sha256"] = common_hash
     source_paths = {
         name: ("creutz-map.json" if name == "loop_map" else "common.bin")
         for name in hashes
@@ -761,7 +802,7 @@ def test_creutz_lane_verifies_explicit_source_bytes_before_draft(tmp_path):
     assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
     assert result["source_byte_identity_verified"] is True
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 8, "valid": 8,
+        "unit": "source_file", "planned": 9, "valid": 9,
         "failed": 0, "abstained": 0, "not_run": 0,
     }
 
@@ -775,7 +816,7 @@ def test_creutz_lane_verifies_explicit_source_bytes_before_draft(tmp_path):
         source_snapshot=snapshot,
     )
     assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
-    assert result["source_verification"]["denominator"]["valid"] == 8
+    assert result["source_verification"]["denominator"]["valid"] == 9
 
     (tmp_path / "common.bin").write_bytes(b"tampered Wilson C receipt")
     state = _ready_state("operator", "numerical")
@@ -787,8 +828,8 @@ def test_creutz_lane_verifies_explicit_source_bytes_before_draft(tmp_path):
     )
     assert result["status"] == "ABSTAIN_SOURCE_BYTES"
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 8, "valid": 1,
-        "failed": 7, "abstained": 0, "not_run": 0,
+        "unit": "source_file", "planned": 9, "valid": 1,
+        "failed": 8, "abstained": 0, "not_run": 0,
     }
 
 
@@ -813,8 +854,8 @@ def test_creutz_snapshot_reader_recomputes_interval_from_same_loop_bytes(tmp_pat
     assert reader["resampling_protocol"]["seed_rule"] == "seed = seed_base + block_length"
     assert reader["resampling_protocol"]["block_lengths"] == [2, 5, 10]
     assert reader["source_denominator"] == {
-        "unit": "C calibration input file", "planned": 7,
-        "valid": 7, "failed": 0, "abstained": 0,
+        "unit": "C calibration input file", "planned": 8,
+        "valid": 8, "failed": 0, "abstained": 0,
     }
     assert reader["interval_summary"]["coverage_mbb_containment"] == "PASS_STRUCTURAL_CLAIM"
     assert reader["interval_summary"]["coverage_box_interval_dimensionless"]["lower"] <= \
@@ -835,9 +876,15 @@ def test_creutz_snapshot_reader_recomputes_interval_from_same_loop_bytes(tmp_pat
     assert reader["interval_summary"]["finite_precision_receipt_sha256"]
     assert reader["lineage_validation"]["status"] == "LINEAGE_SCHEMA_COMPLETE_NOT_INDEPENDENCE_PROOF"
     assert reader["lineage_validation"]["independence_proven"] is False
+    assert reader["interval_summary"]["coverage_review_binding"] == (
+        "CLAIM_HASH_MATCHED_REVIEW_RECEIPT_NOT_IDENTITY_AUTHENTICATED"
+    )
+    assert reader["interval_summary"]["coverage_box_diagnostics"][
+        "review_identity_authenticated"
+    ] is False
     assert reader["text_flow"]
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 8, "valid": 8,
+        "unit": "source_file", "planned": 9, "valid": 9,
         "failed": 0, "abstained": 0, "not_run": 0,
     }
 
@@ -965,6 +1012,22 @@ def test_creutz_snapshot_reader_rejects_coverage_image_outside_mbb_hull(tmp_path
     assert result["status"] == "ABSTAIN_WILSON_C_LANE"
     assert state.status["statistical"] == "abstained"
     assert result["creutz_snapshot_reader"]["status"] == "ABSTAIN_C_CLOSED_SPLIT"
+    assert result["physical_score"] is None
+
+
+@pytest.mark.parametrize("failure", ["stale_claim", "stale_root", "same_identity"])
+def test_creutz_snapshot_reader_rejects_unbound_coverage_review(tmp_path, failure):
+    envelope, receipt, hashes, snapshot, _measurement_bytes = _creutz_snapshot_fixture(
+        tmp_path, coverage_review_failure=failure,
+    )
+
+    result = apply_wilson_creutz_snapshot_gate(
+        _ready_state("operator", "numerical"), envelope, receipt,
+        required_source_hashes=hashes, source_snapshot=snapshot,
+    )
+
+    assert result["status"] == "ABSTAIN_WILSON_C_LANE"
+    assert result["creutz_snapshot_reader"]["status"] == "ABSTAIN_C_COVERAGE_RECEIPT"
     assert result["physical_score"] is None
 
 
