@@ -2,9 +2,9 @@
 
 ## 当前状态与验收合同（2026-12-04，唯一有效）
 
-物理状态为 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。现有 CPU 结果已给出下面的条件判据。当前 checkout 的 preflight 只找到开发归档与合成摘要。未取得授权的原始数据包或所需证明时，在首个缺口记下来源、缺少的字段及 `ABSTAIN` 原因即可结束本次 intake；不必继续扩展同族合成面板。下方按日期保留的计划值与测试数是历史记录。
+物理状态为 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。现有 CPU 结果已给出下面的条件判据。当前 checkout 的 preflight 只找到开发归档与合成摘要；2026-12-04 另核查了协议指定的 `/data/jinchen/ensembles/S16T16`，本地和 Kunshan 该精确路径均不存在。此结果只排除本轮可见的指定路径，不证明其他位置或公开归档中全局不存在匹配输入；本轮未打开原始或 sealed 内容。未取得授权的原始数据包或所需证明时，在首个缺口记下来源、缺少的字段及 `ABSTAIN` 原因即可结束本次 intake；不必继续扩展同族合成面板。下方按日期保留的计划值与测试数是历史记录。
 
-**1. Producer 交付一个可复核的来源清单。** 同一个已认证 E run 足以同时提供 reference 和 anchor。一个 candidate-blind E-root 绑定两种角色的成员表、按序 state IDs、PP-even/A4P-odd 原数组字节摘要；同一数组复用时，两表引用同一摘要和对应行。列明 ensemble/generation/split、action、边界、单位、fold/sign、fit window、covariance/map 及运行版本。另记事前冻结的 RunSpec（比较、score map/support、训练筛选规则、计划 score IDs）；读取 score outcomes 后生成的 scored root 回链 E-root 与 RunSpec。可共用物理存储，需保留角色访问与冻结时间记录、成员交叠及共享随机量。经授权的 reader 重算摘要并核对来源责任方确认的预期 root 与角色；[immutable-binding wrapper](iut_adaptive_support_receipt.py) 只检查一致性。若采用跨来源 reference/anchor，须记录联合抽样律、target 对齐和误差预算。
+**1. Producer 交付一个可复核的来源清单。** 同一个已认证 E run 足以同时提供 reference 和 anchor。一个 candidate-blind E-root 绑定两种角色的成员表、按序 state IDs、PP-even/A4P-odd 原数组字节摘要；同一数组复用时，两表引用同一摘要和对应行。列明 ensemble/generation/split、action、边界、单位、fold/sign、fit window、covariance/map 及运行版本。另记事前冻结的 RunSpec（比较、score map/support、训练筛选规则、计划 score IDs）；读取 score outcomes 后生成的 scored root 回链 E-root 与 RunSpec。可共用物理存储，需保留角色访问与冻结时间记录、成员交叠及共享随机量。经授权的 reader 重算摘要并核对来源责任方确认的预期 root 与角色；[immutable-binding wrapper](iut_adaptive_support_receipt.py) 只检查一致性。验收时先按 (generation, chain, trajectory) 连接两份角色清单、列出共享及独有状态；对共享状态按 observable 与源位置核对原数组切片及摘要。相同成员解析到不同原字节、无来源行号或 score 使用了冻结后重选的 anchor，均弃权。若采用跨来源 reference/anchor，须记录联合抽样律、target 对齐和误差预算。
 
 **2. Producer 给出真实抽样律下的覆盖依据。** 对 anchor 特征和三组 score 分别说明目标总体、单位是状态或 block、初始律、burn-in、已保存状态间实际 transition 数、完整计划映射及所用定理。共享数据时，一份证明可按角色引用。选择与来源相符的一条路径即可。
 
@@ -18,7 +18,7 @@
 
 **3. 从 source-bound 覆盖集到物理目标。** 固定 $m_*=a_t m_{\pi,0}$、$D=[0.1,3.0]$、$R=2.9$。E 侧给 PP/A4P **联合**置信域 $B_E$，记录所用支持或尾界、链依赖、初始律及覆盖概率；用候选盲周期谱模型和已覆盖的遗漏态余项反演，保留所有与 $B_E$ 相容的基态质量构成 $A^*$。只有实际目标落在模型/余项类且全部随机失覆盖预算合计 $\alpha_A\le.01$ 时，才有 $P(m_*\in A^*)\ge.99$。集合为空、超出 $D$、模型余项无界或外包计算未闭合，均直接弃权。完整多分支可逐支取最坏界，或用包含所有分支且仍在 $D$ 内的区间 hull 配现有区间 reader。直接覆盖物理目标时，同一 bridge 已计入 $A^*$。
 
-若只能交付 scalar surrogate $s$，在同一联合覆盖事件上提交 $C_U\ge\sup_{(s,m)\in J}|s-m|$；只有同时盒 $s\in[l,u]$, $m_*\in[L,U]$ 时可取 $C_U=\max(|u-L|,|U-l|)$。四矩途径还须提供实际 observable 的事前支持/尾界、四矩联合盒及谱余项。合同门为 **$C_U\le0.029$（质量单位），即 $C_U/R\le0.01$**。因冻结的两臂预测差至多 $R$，截断平方损失差对质量的 Lipschitz 常数至多 $2/R$。若以 scalar 点估计为中心、随机覆盖半径为 $r$，LCB 扣 $2(r+C_U)/R$；若随机半径或 bridge 已通过对集合取最坏界计入，分别只扣未计入部分。无独立于拟合点差的物理偏差依据，或质量门未过，scalar 路线弃权。
+若只能交付 scalar surrogate $s$，在同一联合覆盖事件上提交 $C_U\ge\sup_{(s,m)\in J}|s-m|$；只有同时盒 $s\in[l,u]$, $m_*\in[L,U]$ 时可取 $C_U=\max(|u-L|,|U-l|)$。四矩途径还须提供实际 observable 的事前支持/尾界、四矩联合盒及谱余项。合同门为 **$C_U\le0.029$（质量单位），即 $C_U/R\le0.01$**。因冻结的两臂预测差至多 $R$，截断平方损失差对质量的 Lipschitz 常数至多 $2/R$。若以 scalar 点估计为中心、随机覆盖半径为 $r$，LCB 扣 $2(r+C_U)/R$；若随机半径或 bridge 已通过对集合取最坏界计入，分别只扣未计入部分。在同一事件中，对每个可行的 $(s,m)$ 和每项比较使用同一个目标偏移 $s-m$；$C_U$ 与 $R$ 均以 $a_t m$ 表示，$C_U/R$ 无量纲。分别拟合所得的三个边际偏差上限，须先证明共同覆盖或在 .01 内分配失覆盖概率。无独立于拟合点差的物理偏差依据，或质量门未过，scalar 路线弃权。
 
 **交付判据。** 在每个固定真目标、每个成立的分量零假设下，score 检验在包含共享 reference/anchor 随机性的完整联合律上误拒概率须 $\le.04$；若用条件检验，其 size 界须在实际条件律下几乎处处成立。对所有 $m\in A^*$ 均通过三项检验才放行。因此只要有一个真零假设，联合误放行概率至多 $.01+.04=.05$，无需假设 $A^*$ 与 score 独立。这个证明只适用于“三项全部通过”的决定。每臂报告 $L_j=\inf_{m\in A^*}\mathrm{LCB}_j(m)$；[现有 reducer](bounded_block_risk_iut_adaptive_support.py) 在其凹性假设下只需两个区间端点。每臂同时列 planned/valid/failed/abstained、失败规则、coverage 来源和各项 α 开销。事前定义的失败块按合同记 $-1$；身份缺失或未计算的块不能据此补值。仅当三项 $L_j>0.05$ 且全部收据通过审阅，才满足此联合判据；该 reducer 自身只返回 conditional decision。
 
@@ -29,7 +29,7 @@
 | 收据 | 必须能从表中重建的量 | 当前可复用入口 |
 |---|---|---|
 | E 与 score | reference/anchor 两角色逐成员 ID 与原数组摘要、二者重叠、score 计划与实际 IDs 差集、失败事件及失败分母 | [绑定检查](iut_adaptive_support_receipt.py) |
-| 依赖与初始律 | anchor 和各 score 的目标、每步转移数、定理假设依据、路径 TV 与逐块边际 TV、事件 α 及有限计划均值扣减分别列账 | [逐块 TV 收据读取](per_block_tv_source_reader.py) |
+| 依赖与初始律 | anchor 和各 score 的目标、生成轨迹→保存状态→计划块→分数的映射（含拒绝后重复状态及相邻块共用状态）、每步转移数、定理假设依据、路径 TV 与逐块边际 TV、事件 α 及有限计划均值扣减分别列账 | [逐块 TV 收据读取](per_block_tv_source_reader.py) |
 | 目标桥接 | 联合域、已覆盖的遗漏态、各质量分支、域外/空集检查；scalar 分支另列最坏质量对、外向上界及 $C_U/R$，指明共偏差为何对所有比较同时成立 | [谱区间方法](anchor_spectral_interval.py) |
 | 联合放行 | 画完整目标域上三项 LCB 与 0.05 门或列出严格最小值及其证书；列明每项支持、尾概率、失败和弃权分母 | [条件 IUT reducer](bounded_block_risk_iut_adaptive_support.py) |
 
