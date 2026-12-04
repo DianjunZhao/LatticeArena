@@ -139,6 +139,16 @@ def test_d11_runtime_receipt_replays_exact_dag_and_rejects_finite_panel():
     assert result["status"] == "ABSTAIN_RUNTIME_CONTRACT"
     assert any("dag.sha256" in reason for reason in result["reasons"])
 
+    exact_domain_with_shell_claims = json.loads(json.dumps(receipt))
+    exact_domain_with_shell_claims["input_domain"].update({
+        "scope": "all_exact_dyadic_unit_rhs",
+        "norm_definition": "exact dyadic L2 norm of the frozen real/complex vector equals one",
+    })
+    result = verify_d11_runtime_arithmetic_receipt(exact_domain_with_shell_claims)
+    assert result["status"] == "ABSTAIN_RUNTIME_CONTRACT"
+    assert any("exact-unit input_domain must not include norm-shell" in reason
+               for reason in result["reasons"])
+
     receipt["input_domain"]["scope"] = "finite_rhs_panel"
     result = verify_d11_runtime_arithmetic_receipt(receipt)
     assert result["status"] == "ABSTAIN_RUNTIME_CONTRACT"

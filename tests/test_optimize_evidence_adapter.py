@@ -26,6 +26,7 @@ from tasks.optimize_gaussian.evidence_adapter import (
     summary_content_sha256,
 )
 from tasks.optimize_gaussian.d11_runtime_arithmetic_contract import (
+    componentwise_binary64_encoding_delta_exact,
     d11_runtime_dag_sha256,
     d11_runtime_claim_sha256,
     PROOF_SCHEMA as D11_PROOF_SCHEMA,
@@ -142,9 +143,23 @@ def _d11_runtime_documents(source_root_hashes=None):
         "link_manifest": H[7], "operator_map": d11_operator_map_sha256(),
         "kernel_source": H[9], "su3_receipt": H[10],
     }
+    shape = [12, 8, 8, 8]
+    dtype = "complex128"
+    direction_delta = componentwise_binary64_encoding_delta_exact(shape, dtype)
     proof_payloads = {
         "coverage": b"synthetic all-RHS coverage proof",
         "dag": b"synthetic ordered DAG proof",
+        "direction": _canonical_json_bytes({
+            "schema": "optimize-d11-direction-encoding-proof-v1",
+            "method": "componentwise_binary64_round_to_nearest_ties_to_even",
+            "source_representation": "exact_dyadic_unit_vector_before_cast",
+            "shape": shape,
+            "dtype": dtype,
+            "rounding_mode": "roundTiesToEven",
+            "subnormal_mode": "gradual_underflow",
+            "delta_formula": "2^-53 + ceil(sqrt(n_real_components))*2^-1075",
+            "delta_bound_exact": direction_delta,
+        }),
         "operator_relation": b"synthetic canonical-to-executed operator relation proof",
         "local": {"apply": b"synthetic apply local roundoff proof"},
         "range": {"apply": b"synthetic apply range proof"},
@@ -167,6 +182,7 @@ def _d11_runtime_documents(source_root_hashes=None):
             proof_payloads["operator_relation"]
         ).decode(),
         "reviewed_bound_b64": base64.b64encode(proof_payloads["reviewed"]).decode(),
+        "direction_encoding_b64": base64.b64encode(proof_payloads["direction"]).decode(),
     }
     proof_bundle_bytes = _canonical_json_bytes(proof_bundle)
     proof_bundle_hash = proof_hash(proof_bundle_bytes)
@@ -198,10 +214,12 @@ def _d11_runtime_documents(source_root_hashes=None):
         "schema": "optimize-d11-runtime-arithmetic-receipt-v2",
         "implementation": "degree4_chebyshev",
         "input_domain": {
-            "scope": "all_exact_dyadic_unit_rhs", "dtype": "complex128",
-            "shape": [12, 8, 8, 8], "zero_components_allowed": True,
+            "scope": "all_rhs_in_certified_norm_shell", "dtype": dtype,
+            "shape": shape, "zero_components_allowed": True,
             "subnormal_components_allowed": True,
-            "norm_definition": "exact dyadic L2 norm of the frozen real/complex vector equals one",
+            "norm_definition": "encoded RHS has exact dyadic L2 distance at most delta from its intended exact unit RHS",
+            "delta_bound_exact": direction_delta,
+            "direction_encoding_receipt_sha256": proof_hash(proof_payloads["direction"]),
             "coverage_proof_sha256": proof_hash(proof_payloads["coverage"]),
         },
         "dispatch": dispatch,
@@ -212,7 +230,7 @@ def _d11_runtime_documents(source_root_hashes=None):
         },
         "dag": dag,
         "error_claim": {
-            "reported_total_error_bound_exact": "1/50",
+            "reported_total_error_bound_exact": "3/100",
             "executed_exact_operator_sha256": dag["sha256"],
             "canonical_target_operator_sha256": source_root_hashes["operator_map"],
             "operator_difference_bound_exact": "1/100",
@@ -834,7 +852,10 @@ def _d06_snapshot_bundle(tmp_path, *, release_signal=True, receipt_gamma=1.0,
             filename = f"{name}{suffix}"
             (route_root / filename).write_bytes(payload)
             paths[name] = filename
-        snapshots[route] = capture_source_snapshot(route_root, hashes, paths)
+        snapshots[route] = capture_source_snapshot(
+            tmp_path, hashes,
+            {name: f"{route}/{path}" for name, path in paths.items()},
+        )
 
     receipt = run_receipt(
         scenario_spec(
@@ -1209,7 +1230,9 @@ def test_bounded_d06_bundle_verifies_all_mapped_source_bytes(tmp_path):
         "unit": "source_file", "planned": 30, "valid": 30,
         "failed": 0, "abstained": 0, "not_run": 0,
     }
-
+    assert result["source_verification"]["root_binding"] == {
+        "status": "same_root", "route_count": 3, "distinct_root_count": 1,
+    }
     (tmp_path / "common.bin").write_bytes(b"tampered D06 source receipt")
     state = _upstream_ready()
     result = apply_optimize_bounded_block_risk_gate(
@@ -1346,6 +1369,31 @@ def test_d06_snapshot_reader_reconciles_arrays_receipt_and_atomic_byte_gate(tmp_
         "unit": "source_file", "planned": 30, "valid": 30,
         "failed": 0, "abstained": 0, "not_run": 0,
     }
+    assert result["source_verification"]["root_binding"] == {
+        "status": "same_root", "route_count": 3, "distinct_root_count": 1,
+    }
+    split_route = _D06_ROUTES[0]
+    split_root = tmp_path / "separate-package-root"
+    split_root.mkdir()
+    split_paths = {}
+    for name, relative in snapshots[split_route].source_paths.items():
+        filename = Path(relative).name
+        (split_root / filename).write_bytes(
+            (Path(snapshots[split_route].root) / relative).read_bytes(),
+        )
+        split_paths[name] = filename
+    split_snapshots = dict(snapshots)
+    split_snapshots[split_route] = capture_source_snapshot(
+        split_root, routes[split_route], split_paths,
+    )
+    mismatch = apply_optimize_bounded_block_risk_gate(
+        _upstream_ready(), envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=split_snapshots,
+    )
+    assert mismatch["status"] == "ABSTAIN_OPTIMIZE_D06_BOUNDED_RISK"
+    assert any("one immutable source root" in reason for reason in mismatch["reasons"])
+    assert mismatch["source_verification"]["root_binding"]["distinct_root_count"] == 2
     assert set(result["reader_summary"]) == set(_D06_ROUTES)
     assert all(row["source_read_mode"] == "immutable_snapshot"
                for row in result["reader_summary"].values())
@@ -1379,12 +1427,12 @@ def _rewrite_d06_budget_receipt(tmp_path, envelopes, routes, snapshots, payload)
         routes[route]["budget_receipt"] = digest
         envelopes[route]["source_hashes"] = routes[route]
         paths = {
-            name: f"{name}.npz" if name == "score_matrix"
-            else f"{name}.json" if name == "score_map"
-            else f"{name}.bin"
+            name: f"{route}/{name}.npz" if name == "score_matrix"
+            else f"{route}/{name}.json" if name == "score_map"
+            else f"{route}/{name}.bin"
             for name in routes[route]
         }
-        snapshots[route] = capture_source_snapshot(root, routes[route], paths)
+        snapshots[route] = capture_source_snapshot(tmp_path, routes[route], paths)
 
 
 def test_d06_snapshot_gate_abstains_when_one_arm_exceeds_call_cap(tmp_path):
@@ -1503,7 +1551,9 @@ def test_d06_iut_snapshot_gate_abstains_when_numerical_receipt_is_missing(tmp_pa
         for name in routes[route] if name != "numerical_error_receipt"
     }
     snapshots[route] = capture_source_snapshot(
-        tmp_path / route, routes[route], paths,
+        tmp_path, routes[route], {
+            name: f"{route}/{path}" for name, path in paths.items()
+        },
     )
     state = _upstream_ready()
     result = _apply_d06_snapshot_gate(

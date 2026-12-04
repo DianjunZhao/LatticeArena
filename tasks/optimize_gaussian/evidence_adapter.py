@@ -1270,8 +1270,33 @@ def apply_optimize_bounded_block_risk_gate(
                 if len(values) != 1:
                     reasons.append(f"D06 {key} must be shared across the paired bundle")
 
+    snapshot_root_binding = None
+    if (source_snapshots_by_envelope is not None
+            and isinstance(source_snapshots_by_envelope, dict)
+            and set(source_snapshots_by_envelope) == set(_D06_ROUTES)
+            and all(isinstance(source_snapshots_by_envelope[route], SourceByteSnapshot)
+                    for route in _D06_ROUTES)):
+        try:
+            roots = {
+                str(Path(source_snapshots_by_envelope[route].root).resolve(strict=True))
+                for route in _D06_ROUTES
+            }
+        except (OSError, ValueError):
+            roots = set()
+        snapshot_root_binding = {
+            "status": "same_root" if len(roots) == 1 else "mismatch",
+            "route_count": len(_D06_ROUTES),
+            "distinct_root_count": len(roots),
+        }
+        if len(roots) != 1:
+            reasons.append("D06 route snapshots must resolve to one immutable source root")
+
     if reasons:
-        return _abstain(run_state, stage, reasons, "ABSTAIN_OPTIMIZE_D06_BOUNDED_RISK")
+        result = _abstain(run_state, stage, reasons, "ABSTAIN_OPTIMIZE_D06_BOUNDED_RISK")
+        if snapshot_root_binding is not None and snapshot_root_binding["status"] != "same_root":
+            result["source_verification"] = _missing_source_byte_receipt(source_routes)
+            result["source_verification"]["root_binding"] = snapshot_root_binding
+        return result
     if (require_source_bytes is False and source_root is None
             and source_paths_by_envelope is None and source_snapshots_by_envelope is None):
         return apply_evidence_bundle_gate(
@@ -1288,12 +1313,17 @@ def apply_optimize_bounded_block_risk_gate(
             )
             result["source_verification"] = _missing_source_byte_receipt(source_routes)
             return result
-        return apply_evidence_bundle_gate_with_source_bytes(
+        result = apply_evidence_bundle_gate_with_source_bytes(
             run_state, stage, envelopes, receipt,
             source_snapshots_by_envelope=source_snapshots_by_envelope,
             expected_by_envelope=expected_by_route,
             required_source_hashes_by_envelope=source_routes,
         )
+        if snapshot_root_binding is not None:
+            verification = result.get("source_verification")
+            if isinstance(verification, dict):
+                verification["root_binding"] = snapshot_root_binding
+        return result
     if source_root is None or source_paths_by_envelope is None:
         result = _abstain(
             run_state, stage,
@@ -1302,10 +1332,18 @@ def apply_optimize_bounded_block_risk_gate(
         )
         result["source_verification"] = _missing_source_byte_receipt(source_routes)
         return result
-    return apply_evidence_bundle_gate_with_source_bytes(
+    result = apply_evidence_bundle_gate_with_source_bytes(
         run_state, stage, envelopes, receipt,
         source_root=str(source_root),
         source_paths_by_envelope=source_paths_by_envelope,
         expected_by_envelope=expected_by_route,
         required_source_hashes_by_envelope=source_routes,
     )
+    verification = result.get("source_verification")
+    if isinstance(verification, dict):
+        verification["root_binding"] = {
+            "status": "same_root",
+            "route_count": len(_D06_ROUTES),
+            "distinct_root_count": 1,
+        }
+    return result

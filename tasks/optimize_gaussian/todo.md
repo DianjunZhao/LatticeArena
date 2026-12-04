@@ -33,7 +33,7 @@ bounded-risk 默认采用实际三臂配对结果的来源绑定 dependency grap
 \[
 e_{\rm DAG}+(1+\delta)\|\widetilde O-O\|_2+\delta\|O\|_2 .
 \]
-每个 learned-smear 与 degree-4 dispatch 分别 pin binary、调用形状、系数和 link bytes，逐节点提交局部误差、输入及扰动范围和父边增益，按实际 DAG 向前重算 $e_v=\epsilon_v+\sum_p L_{vp}e_p$。覆盖 FMA/重关联、全部允许归约顺序、溢出与 FTZ/DAZ。现有 complex128 除以 12 的负控排除了将该路径视作一次正确舍入的假设。当前 reader 重算 DAG 与方向两项；若 DAG 未包含 canonical 系数扰动，独立复核必须将中间项单独外向加回。任意振幅推广另需重标度与溢出证明。
+每个 learned-smear 与 degree-4 dispatch 分别 pin binary、调用形状、系数和 link bytes，逐节点提交局部误差、输入及扰动范围和父边增益，按实际 DAG 向前重算 $e_v=\epsilon_v+\sum_p L_{vp}e_p$。覆盖 FMA/重关联、全部允许归约顺序、溢出与 FTZ/DAZ。对于 exact dyadic unit vector 逐实/虚分量作一次 binary64 RN-even 编码且 gradual underflow，reader 可重算统一 $δ=2^{-53}+\lceil\sqrt{2d}\rceil2^{-1075}$；若输入来自浮点归一化或经过额外投影，必须另证并合并其方向误差。现有 complex128 除以 12 的负控排除了将该路径视作一次正确舍入的假设。当前 runtime reader 已分别重算 DAG 项、$η(1+δ)$ 算子桥与 $δ\|O\|$ 方向项，且 exact-unit 域拒绝混入 shell 专属 delta 字段；norm-shell 还要求结构化方向编码 proof 与 shape-derived $δ$ 完全一致。任意振幅推广另需重标度与溢出证明。
 
 对声明域中任一合法 RHS，若独立外向重算给出的实际误差**下界**超过所报上界，即推翻该 dispatch 的统一界。未记录的 dispatch 或不受证明覆盖的中间溢出路径使该统一声明弃权。
 
@@ -2579,11 +2579,19 @@ runtime receipt 已升级 v2，统一比较对象明确为冻结目标 `O_c u`�
 
 文字流：`pinned operator map O_c + runtime DAG O_d -> node-wise E_DAG -> eta(1+delta) + ||O_c||delta -> exact Fraction total -> proof/review-byte binding -> draft-only / ABSTAIN`。这让 reader 对声明的算术合同闭合；proof hash 仍不证明 proof 前提、device binary 忠实执行、任意输入域的范围或外部审阅身份。真实 dispatch proof、D04/D06 source operands、paired IDs、全失败分母、覆盖/依赖收据继续未认证。
 
+### 2026-12-05 Optimize reader 合同复核补丁
+
+D06 的 per-route `SourceByteSnapshot` 入口现在拒绝三个 route 来自不同 root 的 bundle，并在 source verification 中回报 `root_binding`；单一 `source_root + source_paths` 入口明确回报一个共同 root。D11 现在拒绝 exact-unit input domain 携带 norm-shell 专属 `delta_bound_exact`/方向 proof 字段。Norm-shell proof 改为结构化、严格 JSON：对长度 $d$ 的 complex128 向量，每个精确单位方向的 $2d$ 个实分量各做一次 RN-even binary64 转换且 gradual underflow 时，
+\[
+\|\hat v-v\|_2\le 2^{-53}+\lceil\sqrt{2d}\rceil 2^{-1075}.
+\]
+helper 以整数平方根和 `Fraction` 生成精确有理数，reader 绑定并重算 shape/dtype/formula/rounding/underflow 后才接受相等的 delta。推导只覆盖“exact dyadic unit vector -> 一次直接分量转换”；float normalization、投影、field header/layout 映射和实际 binary 是否遵守该 primitive 仍需独立证明。现有 Optimize 测试文件复用既有测试函数：两份定向文件 **38 passed**。文字流：`three route snapshots -> canonical root equality -> source hash gate`；`exact unit vector -> componentwise cast bound from dimension -> direction proof bytes -> DAG/operator bridge -> draft-only or abstain`。source root 与 SHA 相同只表明 package/bytes 的内部指向一致，不能代替来源 authority、真实 paired production data 或 reviewer 身份。当前 D04/D06/D11 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`。
+
 ### 2026-12-05 待执行的 D06 联合外包和 D11 节点证明复算
 
 - [ ] 由同一 immutable source root 捕获的生产 reference、RunSpec、原始 operand、C/A/f0 区间、solver-event 与 numeric-enclosure provenance 重建三臂全计划表。逐个 paired block ID 核对三臂均来自相同预注册单位/时间窗；按 ID 显式连接，不得按数组行序配对、删除缺臂 ID 或以成功行重命名。逐行核对 planned = complete + authenticated_failure + unresolved，完整列出各 arm 的 planned/valid/failed/abstained。重算 C/A/f0、残差到 contraction 的放大界、拟合分支和舍入外包。对共同 f0 可行集合 S 的每个覆盖子域 D 和每个计划 block i，保留原有 score 外端点 l(i,j,D)、u(i,j,D)。对照 j 的样本中心下界为 min_D mean_i[l(i,j,D)−(10/9)u(i,W,D)]，W 分母下界为 min_D mean_i l(i,W,D)。这个次序允许对同一 D 的区间作保守解耦，且保证一个共同 nuisance 落入至少一个覆盖子域。不得只取最优子域或把各 block 的最佳拟合成员拼成一个 reference。未覆盖 S 或存在 unresolved 行即弃权。两项比较分别列结果。
 - [ ] 由 producer 绑定 block 选择及适用于**实际**三臂分数的依赖定理。对随机共同 reference 可在已证条件抽样律下应用集中界，或先为固定真实 reference 证明边际事件，再以同时覆盖的 score 盒确定性下包该事件所需样本中心。第二条仅支持预先固定的真实 reference，不能用逐点 size 声称全族同时覆盖。输出各项置信半径、路径失覆盖与 finite-plan 偏差并逐项重算门槛。
-- [ ] D11 每个节点随 proof bytes 提供同一范数下的全域局部误差 ε、父边增益 L 和包含真实及扰动输入的范围。独立复核员验证对每个合规 operand 有局部舍入误差 ≤ ε，精确节点在此范围满足父边扰动和界；有理 replay 再算 e(v)=ε(v)+Σ L(v,p)e(p)。乘法节点可用 |ab−a'b'| ≤ |b|·|a−a'|+|a'|·|b−b'|，其中范围须含扰动值。重复 operand 的贡献合并到同父边。逐 dispatch 检查编译器重关联/FMA、库归约顺序、overflow、次正规数策略和可达分支，若顺序可变则需覆盖全部允许顺序。加回既有方向编码及 canonical operator 扰动预算。字节和有理递推可独立重放，节点不等式的前提、binary 对 DAG 的忠实性与全输入覆盖仍需实际编译/设备记录和外部复核。
+- [ ] D11 每个节点随 proof bytes 提供同一范数下的全域局部误差 ε、父边增益 L 和包含真实及扰动输入的范围。独立复核员验证对每个合规 operand 有局部舍入误差 ≤ ε，精确节点在此范围满足父边扰动和界；有理 replay 再算 e(v)=ε(v)+Σ L(v,p)e(p)。乘法节点可用 |ab−a'b'| ≤ |b|·|a−a'|+|a'|·|b−b'|，其中范围须含扰动值。重复 operand 的贡献合并到同父边。逐 dispatch 检查编译器重关联/FMA、库归约顺序、overflow、次正规数策略和可达分支，若顺序可变则需覆盖全部允许顺序。方向编码的 direct-cast 理论上界已由 shape-derived helper 重算；尚须 source proof 证明生产 RHS 是 exact unit vector 且只经历一次 RN-even 编码，并证明计划 field/header 的 shape/dtype/layout 映射、任何预归一化误差及实际 dispatch 次正规数策略。再加入 canonical operator 扰动预算。字节和有理递推可独立重放，节点不等式的前提、binary 对 DAG 的忠实性与全输入覆盖仍需实际编译/设备记录和外部复核。
 
 **D06 重放输出。** 每个计划 block 同列三臂；各臂列出事件、共同 reference member、所用时间、C/A/f0 区间、分母距零下界及 score 端点。给出残差到解误差、收缩、拟合、舍入四步各自的来源与外包；同键已认证 solver failure 记 [1,1]，未知缺量计 unresolved 并弃权。按 arm 与配对 block 各列一次分母；任一臂有认证失败的配对 block 仍参加两项比较。另一表列 SLSQP、degree-4 与 W 正分母的原始下界、各自统计半径、finite-plan TV 扣减、最终 LCB，另列 score-box/path 的失覆盖预算与实际依赖图或 kernel 证明。图可用三个 LCB 对零的误差条，缺包则用上述列头及弃权原因。D06 只在三项均严格正且其余冻结门满足时支持条件风险判定；三项 LCB 本身只检验冻结门槛，风险比区间仍需相应的区间证据。
 

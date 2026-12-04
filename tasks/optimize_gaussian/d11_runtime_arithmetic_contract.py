@@ -11,6 +11,7 @@ import base64
 import binascii
 import hashlib
 import json
+from math import isqrt, prod
 import re
 from collections.abc import Mapping
 from fractions import Fraction
@@ -30,6 +31,21 @@ REVIEW_SCOPE = (
 _SOURCE_ROOT_KEYS = frozenset({"link_manifest", "operator_map", "kernel_source", "su3_receipt"})
 _HASH = re.compile(r"^[0-9a-f]{64}$")
 _RATIONAL = re.compile(r"^(?:0|[1-9][0-9]*)(?:/[1-9][0-9]*)?$")
+
+
+def componentwise_binary64_encoding_delta_exact(shape: list[int], dtype: str) -> str:
+    """Uniform L2 error for one RN-even cast of an exact unit vector to binary64."""
+    if (not isinstance(shape, list) or not shape
+            or any(type(axis) is not int or axis <= 0 for axis in shape)
+            or not isinstance(dtype, str)
+            or dtype not in {"float64", "complex128"}):
+        raise ValueError("shape and dtype do not define a binary64 vector")
+    real_components = prod(shape) * (2 if dtype == "complex128" else 1)
+    root = isqrt(real_components)
+    if root * root < real_components:
+        root += 1
+    delta = Fraction(1, 1 << 53) + Fraction(root, 1 << 1075)
+    return f"{delta.numerator}/{delta.denominator}"
 
 
 def _canonical_sha256(value: object) -> str:
@@ -158,6 +174,14 @@ def verify_d11_runtime_arithmetic_receipt(
     if (not isinstance(scope, str)
             or scope not in {"all_exact_dyadic_unit_rhs", "all_rhs_in_certified_norm_shell"}):
         reasons.append("input_domain must cover all admissible RHS, not a finite panel")
+    elif scope == "all_exact_dyadic_unit_rhs" and (
+            "delta_bound_exact" in domain
+            or "direction_encoding_receipt_sha256" in domain):
+        reasons.append("exact-unit input_domain must not include norm-shell delta claims")
+    elif scope == "all_rhs_in_certified_norm_shell" and not {
+            "delta_bound_exact", "direction_encoding_receipt_sha256"
+    }.issubset(domain):
+        reasons.append("norm-shell input_domain requires delta and direction-encoding receipt")
     if (not isinstance(domain.get("dtype"), str)
             or domain.get("dtype") not in {"float64", "complex128"}):
         reasons.append("input_domain.dtype must be frozen as float64 or complex128")
@@ -654,6 +678,7 @@ def _verify_proof_bundle(
             ranges[name], node["range_receipt_sha256"],
         )
     checked = {}
+    checked_payloads = {}
     for role, (encoded, expected_digest) in claims.items():
         _hash(expected_digest, f"proof reference {role}")
         if not isinstance(encoded, str) or not encoded:
@@ -662,10 +687,53 @@ def _verify_proof_bundle(
         if not payload or hashlib.sha256(payload).hexdigest() != expected_digest:
             raise ValueError(f"proof bundle payload {role} does not match its source digest")
         checked[role] = expected_digest
+        checked_payloads[role] = payload
+    direction_summary = None
+    if scope == "all_rhs_in_certified_norm_shell":
+        domain = receipt["input_domain"]
+        arithmetic = receipt["arithmetic"]
+        proof = _strict_json_object(
+            checked_payloads["direction_encoding"], "direction-encoding proof",
+        )
+        direction_fields = {
+            "schema", "method", "source_representation", "shape", "dtype",
+            "rounding_mode", "subnormal_mode", "delta_formula", "delta_bound_exact",
+        }
+        if set(proof) != direction_fields or proof.get("schema") != (
+                "optimize-d11-direction-encoding-proof-v1"):
+            raise ValueError("direction-encoding proof fields/schema differ from the frozen contract")
+        if (proof.get("method") != "componentwise_binary64_round_to_nearest_ties_to_even"
+                or proof.get("source_representation") != "exact_dyadic_unit_vector_before_cast"
+                or proof.get("shape") != domain.get("shape")
+                or proof.get("dtype") != domain.get("dtype")
+                or proof.get("rounding_mode") != "roundTiesToEven"
+                or proof.get("subnormal_mode") != "gradual_underflow"
+                or proof.get("delta_formula") != (
+                    "2^-53 + ceil(sqrt(n_real_components))*2^-1075"
+                )):
+            raise ValueError("direction-encoding proof does not bind the direct binary64 cast contract")
+        if arithmetic.get("ftz") is not False or arithmetic.get("daz") is not False:
+            raise ValueError("direct direction-encoding bound requires gradual underflow without FTZ/DAZ")
+        expected_delta = componentwise_binary64_encoding_delta_exact(
+            domain["shape"], domain["dtype"],
+        )
+        if proof.get("delta_bound_exact") != expected_delta:
+            raise ValueError("direction-encoding proof delta does not match the shape-derived rounding bound")
+        if domain.get("delta_bound_exact") != expected_delta:
+            raise ValueError("input_domain delta must equal the verified direct-cast rounding bound")
+        direction_summary = {
+            "status": "shape_derived_direct_cast_bound_replayed",
+            "delta_bound_exact": expected_delta,
+            "real_component_count": prod(domain["shape"]) * (
+                2 if domain["dtype"] == "complex128" else 1
+            ),
+        }
     return {
         "schema": PROOF_SCHEMA,
         "denominator": {
             "planned": len(claims), "valid": len(checked), "failed": 0, "abstained": 0,
         },
         "payload_sha256": checked,
+        **({"direction_encoding": direction_summary}
+           if direction_summary is not None else {}),
     }

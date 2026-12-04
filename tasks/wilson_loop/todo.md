@@ -3023,3 +3023,17 @@ F 的 source schema 已升级到 `wilson-f-force-summary-input-v5-positive-refer
 ### 2026-12-05 测试精简：删除 PNG 字节数阈值
 
 从 Wilson 测试中删除 5 个只检查 PNG 大小是否超过固定字节数的断言；这些图已经由 artifact SHA 校验，字节数阈值不验证图像内容。图文报告的生成、存在性和 hash 检查保留；没有删除有限温 Creutz、`3×3` 矩阵、谱/热桥、q/h/x、覆盖或 source-reader 的行为测试。此次仅删无语义的尺寸阈值，不运行全套 Wilson 测试，不代表校准或物理 gate 通过。
+
+### 2026-12-05 Astra 理论输入与余下 intake 字段
+
+**F paired-min 的块长多重性可由单个预选长度控制。** 令同一有限-$T$ estimand 为 $\theta=\min(g_{id},g_{stout})$，最终 reader 输出 $L_{min}=\min_{L\in\{2,5,10\}}L_L$。在观测前固定任意 $L_0\in\{2,5,10\}$；因 $L_{min}\le L_{L_0}$，有
+\[
+\Pr(L_{min}>\theta)\le \Pr(L_{L_0}>\theta).
+\]
+因此只要 $L_{L_0}$ 对实际配对总体满足单侧错误率 $\le0.00625$，`min` hull 保留同一保证，不需再对三种 block length 分 alpha。$L_0$ 必须事前固定，且该保证应直接覆盖 $\min(g_{id},g_{stout})$，包含两力相等/近等；这只消除长度选择的额外 Bonferroni，不校准 percentile bootstrap、不证明独立/Markov 抽样，也不证明其他长度本身各自覆盖。现 reader 重算三个报告端点的最小值，但没有 `anchor_L`/覆盖 proof/原始 paired draws，因此只核对代数，仍未验证这个概率前提。
+
+**C calibration source intake（和 confirmation 分根保存）。** 每份 immutable package 应有 `target_contract`（16⁴、Wilson β=6、边界条件、stout 参数、四角和 configuration-equal stationary mean）、`calibration_manifest`（source/parent chain IDs、初始状态、更新器/kernel 与版本 hash、完整 transition clock 含拒绝、保存 stride、ordered configuration IDs、RNG lineage、loop-exporter hash）、`confirmation_design`（事前 sample unit、权重、shared preprocessing/选择数据政策）和 `coverage_calibration_receipt`（校准方法、单侧/双侧端点、alpha=.025、每个独立 calibration cluster 的完整 planned/valid/failed/abstained、invalid-draw 处置、精度半宽 .02、失败原因）。必须证明 calibration cluster 与目标确认总体对齐；若按运行等权而非 configuration 等权，需证明对同一个四角均值目标的识别。不同 ID、随机 seed 标签和 MBB 长度都不证明独立。独立 reviewer 要从原始四 loop means 重算正均值/log/有限-$T$ Creutz 区间 $J$、检查同时盒 $B$ 及 $J\subset H$；D0–99 不得再充作独立 calibration/confirmation。
+
+**F matched-spectrum intake 和 estimator bridge。** 每个已获准的 `N_t=16/32` package 应绑定同一空间 action/几何/β/边界/静态源和 operator convention，另列实际 temporal extent 与 ensemble ID；如果两个 ensemble 没有共同配置，须声明跨-$N_t$ 推断的联合抽样律，不能伪装 paired IDs。原始 complex `3×3` 矩阵按 `(kernel, config/block, R=2,3, t=1..7, i,j)` 保存九矩元、source/sink 顺序与复共轭规则、dtype/shape/轴序/归一化、byte slice hash 和失败行。以同一覆盖集合 $S$ 对两 kernel、四个 `(R,T)=(2,3)\times(5,6)` corners 联合传播 q/h/x（24 项）及模型项（4 项），固定总 systematic alpha=.0125/28；保留弱重叠、未解析态和热迹分支，不能以最佳拟合点剪枝。对每个 kernel $k$，同一 $S$ 给出有符号 estimator bridge $g_k^{finiteT}-p_k$ 与 $p_k-F_{0,k}$（或直接 $g_k^{finiteT}-F_{0,k}$）的外向区间；已有 q/h/x 已覆盖的偏差不能再塞入 $M_k$ 重扣，$M_k$ 只包含尚未支付的模型/estimator 残差。配对数据上预先固定 $L_0$ 后验证 $L_{L_0}\le\min(g_{id},g_{stout})$ 的 0.00625 覆盖，再令 $B_k=\sum_{4 corners}(q+h+x)+M_k$、$L_k=L_{pair}-B_k$、$F_{ref,L}=\min_k L_k$，并要求 $F_{ref,L}>0$。独立复核应从原始矩阵重建 $S$、重算热权重/四角传播、逐项核查 alpha 与 overlap/尾项，确认没有双重扣除。
+
+文字流程：`独立 C calibration package -> chain/source/design/weights -> 四角正均值盒 -> outward chi interval J -> compare calibrated H and .02 precision`；`matched Nt=16/32 raw 3x3 -> common spectral feasible set S -> joint q/h/x + model residual -> preselected-L0 paired-min lower bound -> signed estimator bridge -> positive F_ref,L -> stout force budget -> independent replay`。Astra 给出的结构字段与不等式是研究合同，不是生产 receipt。本轮没有得到 C calibration IDs、F matched matrices、联合覆盖、bridge bounds 或 reviewer 签署；所以不勾选现有 C/F open items，保持 `NOT_READY/UNCERTIFIED`、`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。继续的 agent 应先做获准 package intake/replay 和对应的表/图文分母；若 package 未提供，只报告 `planned/valid/failed/abstained=...` 缺项行与弃权理由，不生成 toy 代替生产结果。
