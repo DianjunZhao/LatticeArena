@@ -21,7 +21,7 @@
 \epsilon_{j,graph}=\sqrt{\frac{\kappa\log(1/a_j)}{2n^2}\sum_{i=1}^n w_{ij}^2},\qquad
 \epsilon_{j,graph}=w_j\sqrt{\frac{\kappa\log(1/a_j)}{2n}}\ \text{(等宽)} ,
 \]
-其中 $\kappa$ 是来源证明的 fractional-chromatic-number 上界，$w_{ij}$ 是第 $i$ 个 planned paired block 对第 $j$ 个风险列的支持宽度；固定失效行仍按合同编码并留在 $n$ 中。图的结构/hash 检查只验证所交对象，不验证物理生成律。若三个比较共用一项联合声明，须将其族错误率显式分配到 $a_j$，并继续满足上式前的总 α 账本。
+其中 $\kappa$ 是来源证明的 fractional-chromatic-number 上界，$w_{ij}$ 是第 $i$ 个 planned paired block 对第 $j$ 个风险列的支持宽度；固定失效行仍按合同编码并留在 $n$ 中。图的结构/hash 检查只验证所交对象，不验证物理生成律。若三个比较共用一项联合声明，须将其族错误率显式分配到 $a_j$，并继续满足上式前的总 α 账本。[Janson (2004), Theorem 2.1](https://www2.math.uu.se/~svantejs/papers/sj150.pdf#page=3)
 
 **D11 统一界的重算。** 默认域为冻结形状、dtype 及范数下的所有有限单位二范数 RHS，含零和次正规分量。每个节点绑定 coefficient bits、link/controls 来源、FMA、约化次序、除法、舍入模式、FTZ/DAZ 与不溢出证明。精确线性节点 $z_j=\sum_i L_{ji}z_i$，若实际输入上的局部外界为 $b_j$，则沿每条实际使用的边传播 $E_j\le b_j+\sum_i\|L_{ji}\|E_i$。给出根节点混合外界 $E_{root}\le a\|rhs\|+b$、适用域及外向端点；若系数本身由数据生成，也须覆盖其误差或注明固定系数目标。任意振幅推广另需缩放、重标度及最终输出范围证明。本地 complex128 除以 12 已有超出一单位相对舍入模型的反例，逐分量 primitive 的局部证明仅可用于与之相符的执行路径。
 
