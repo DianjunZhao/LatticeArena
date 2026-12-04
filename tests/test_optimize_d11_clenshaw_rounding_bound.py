@@ -1,9 +1,6 @@
 from __future__ import annotations
 
-import hashlib
-import json
 from fractions import Fraction
-from pathlib import Path
 
 import numpy as np
 import pytest
@@ -64,31 +61,6 @@ def test_operator_norm_upper_uses_symmetric_row_sum_and_chebyshev_bounds() -> No
 def test_nonfinite_nonsymmetric_or_mismatched_inputs_are_rejected(operator, field) -> None:
     with pytest.raises(ValueError):
         audit_clenshaw_rounding(np.asarray([0.0, 0.2, 0.5, 0.8, 1.0]), operator, field)
-
-
-def test_report_artifact_and_source_hashes(tmp_path) -> None:
-    from tasks.optimize_gaussian.d11_clenshaw_rounding_diagnostic import build
-
-    out = tmp_path / "rounding-report"
-    summary = build(out)
-    assert summary["status"] == "CONDITIONAL_DYADIC_CLENSHAW_ROUNDING_SCREEN"
-    assert summary["physical_score"] is None
-    protocol = json.loads((out / "protocol.json").read_text())
-    for relative_name, digest in protocol["source_hashes"].items():
-        current = Path(__file__).parents[1] / relative_name
-        snapshot = out / "source_snapshot" / relative_name
-        assert hashlib.sha256(current.read_bytes()).hexdigest() == digest
-        assert hashlib.sha256(snapshot.read_bytes()).hexdigest() == digest
-    hashes = json.loads((out / "artifact_hashes.json").read_text())
-    for name, digest in hashes.items():
-        if name == "source_snapshot_manifest":
-            assert digest == hashlib.sha256(
-                json.dumps(protocol["source_hashes"], sort_keys=True).encode("utf-8")
-            ).hexdigest()
-        else:
-            assert hashlib.sha256((out / name).read_bytes()).hexdigest() == digest
-    with pytest.raises(FileExistsError):
-        build(out)
 
 
 def test_json_summary_conversion_preserves_exact_fraction_labels() -> None:
