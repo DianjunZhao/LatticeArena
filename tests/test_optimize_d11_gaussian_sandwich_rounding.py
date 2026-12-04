@@ -12,6 +12,9 @@ from tasks.optimize_gaussian.d11_gaussian_sandwich_diagnostic import (
     _fixtures,
     build,
 )
+from tasks.optimize_gaussian.d11_matrix_free_clenshaw_diagnostic import (
+    build as build_matrix_free,
+)
 from tasks.optimize_gaussian.d11_gaussian_sandwich_rounding import (
     audit_gaussian_sandwich_rounding,
 )
@@ -57,9 +60,13 @@ def test_nonunitary_links_and_invalid_step_counts_are_rejected() -> None:
         )
 
 
-def test_report_hashes_and_no_clobber(tmp_path) -> None:
-    output = tmp_path / "sandwich-report"
-    summary = build(output)
+@pytest.mark.parametrize(
+    ("builder", "report_name"),
+    [(build, "sandwich-report"), (build_matrix_free, "matrix-free-report")],
+)
+def test_report_hashes_and_no_clobber(tmp_path, builder, report_name) -> None:
+    output = tmp_path / report_name
+    summary = builder(output)
     assert summary["cases"] == {"planned": 3, "valid": 3, "failed": 0, "abstained": 0}
     assert summary["physical_status"] == "NOT_READY/UNCERTIFIED"
     assert summary["physical_score"] is None
@@ -77,4 +84,4 @@ def test_report_hashes_and_no_clobber(tmp_path) -> None:
         if relative != "source_snapshot_manifest":
             assert hashlib.sha256((output / relative).read_bytes()).hexdigest() == expected
     with pytest.raises(FileExistsError):
-        build(output)
+        builder(output)
