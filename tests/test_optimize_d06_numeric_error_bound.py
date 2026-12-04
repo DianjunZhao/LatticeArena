@@ -13,6 +13,7 @@ from tasks.optimize_gaussian.bounded_block_risk import (
 )
 from tasks.optimize_gaussian.d06_numeric_error_bound import (
     bound_bounded_score_roundoff,
+    build_failure_aware_score_interval_rows,
     build_q_to_score_error_bound,
     derive_q_interval_bounds,
 )
@@ -126,6 +127,75 @@ def test_numeric_score_interval_rows_feed_the_d06_risk_unit_reader():
     assert decision["input_score_intervals_sha256"]
     assert decision["schema"] == "optimize-bounded-block-risk-interval-hoeffding-v1"
     assert decision["physical_score"] is None
+
+
+def _failure_aware_fixture():
+    snapshot, split, failed_key = "snapshot-a", "calibration-open", (10, "same_budget_slsqp")
+    planned = [
+        {"snapshot": snapshot, "split": split, "block_id": block, "arm": arm}
+        for block in (10, 11)
+        for arm in ("trainable_w", "same_budget_slsqp", "degree4_chebyshev")
+    ]
+    failure_hash = "a" * 64
+    records = []
+    for key in planned:
+        if (key["block_id"], key["arm"]) == failed_key:
+            records.append({**key, "status": "AUTHENTICATED_SOLVER_FAILURE",
+                            "failure_event_sha256": failure_hash})
+        else:
+            records.append({
+                **key, "status": "COMPLETE", "c_bounds": [[0.79, 0.81]] * 4,
+                "a_bounds": [[1.0, 1.0]] * 4, "f0_bounds": [[1.0, 1.0]] * 4,
+                "nominal_q": [0.80] * 4,
+            })
+    event_key = (snapshot, split, *failed_key)
+    return planned, records, {event_key: failure_hash}, event_key
+
+
+def test_failure_with_no_q_uses_verified_row_and_keeps_planned_denominator():
+    planned, records, event_hashes, failed_key = _failure_aware_fixture()
+
+    result = build_failure_aware_score_interval_rows(
+        planned, records, verified_failure_event_hashes=event_hashes,
+    )
+
+    assert result["status"] == "CONDITIONAL_SCORE_INTERVAL_ROWS_DERIVED"
+    assert result["denominators"] == {
+        "planned_arm_block_scores": 6,
+        "complete": 5,
+        "failed_score_overrides": 1,
+        "missing_or_invalid": 0,
+        "abstained": 0,
+    }
+    failure_row = next(
+        row for row in result["score_interval_rows"]
+        if (row["snapshot"], row["split"], row["block_id"], row["arm"]) == failed_key
+    )
+    assert failure_row["failure_override"] is True
+    assert failure_row["exact_score_lower_fraction"] == "1/1"
+    assert failure_row["exact_score_upper_fraction"] == "1/1"
+    assert result["input_bytes_authenticated"] is False
+    assert result["failure_events_authenticated"] is False
+
+    decision = bounded_block_risk_interval_hoeffding_decision(result)
+    assert decision["planned_blocks"] == 2
+    assert decision["physical_score"] is None
+
+
+def test_missing_q_without_failure_receipt_abstains_instead_of_imputing_failure():
+    planned, records, _, failed_key = _failure_aware_fixture()
+    for row in records:
+        if (row["snapshot"], row["split"], row["block_id"], row["arm"]) == failed_key:
+            row["status"] = "COMPLETE"
+            row.pop("failure_event_sha256")
+            break
+
+    result = build_failure_aware_score_interval_rows(planned, records)
+
+    assert result["status"] == "ABSTAIN_INVALID_OPERAND_BOX"
+    assert result["score_interval_rows"] is None
+    assert result["denominators"]["planned_arm_block_scores"] == 6
+    assert result["denominators"]["abstained"] == 6
 
 
 def test_ratio_and_empty_inputs_abstain_or_reject_fail_closed():
