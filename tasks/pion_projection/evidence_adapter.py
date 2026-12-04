@@ -32,7 +32,11 @@ from core.source_integrity import (
     verify_source_snapshot,
 )
 from .bounded_block_risk_contract import selected_protocol
-from .production_source_reader import read_pion_production_snapshot
+from .bounded_block_risk_iut import iut_joint_markov_score_decision
+from .production_source_reader import (
+    read_pion_production_snapshot,
+    read_pion_score_prediction_table,
+)
 
 
 STAGE = "statistical"
@@ -42,10 +46,12 @@ _SCORE_SOURCE_KEYS = frozenset({
     "initial_law_tv_receipt", "review_receipt",
 })
 _ANCHOR_SOURCE_KEYS = frozenset({
-    "manifest", "scalar_map", "coverage_receipt", "common_bias_receipt",
-    "branch_coverage_receipt",
+    "manifest", "scalar_map", "coverage_receipt",
     "anchor_chain_receipt", "gamma_ps_receipt", "initial_law_tv_receipt",
     "support_receipt", "score_anchor_independence_receipt", "review_receipt",
+})
+_ANCHOR_SCALAR_BRIDGE_KEYS = frozenset({
+    "common_bias_receipt", "branch_coverage_receipt",
 })
 _COMMON_BIAS_RECEIPT_SCHEMA = "pion-anchor-common-bias-receipt-v2"
 _COMMON_BIAS_RECEIPT_KEYS = frozenset({
@@ -167,14 +173,48 @@ def _validate_denominators(receipt: object) -> list[str]:
             )
         if counts["not_run"] != 0:
             reasons.append(f"{name}: {counts['not_run']} planned units remain not_run")
-        if counts["valid"] != expected_count or counts["failed"] or counts["abstained"]:
+        if name == "score_family_blocks":
+            if (counts["valid"] + counts["failed"] != expected_count
+                    or counts["abstained"]):
+                reasons.append(
+                    f"{name}: every planned score needs a value or a declared failure loss"
+                )
+        elif (counts["valid"] != expected_count or counts["failed"]
+              or counts["abstained"]):
             reasons.append(
                 f"{name}: expected all {expected_count} units to yield a bounded task value"
             )
     return reasons
 
 
-def _validate_source_hash_routes(value: object) -> list[str]:
+def _score_table_denominator_reasons(receipt: object, score_table: dict[str, Any]) -> list[str]:
+    """Require the run receipt to match source-bound per-comparison outcomes."""
+    if not isinstance(receipt, dict):
+        return ["score table has no matching run receipt"]
+    try:
+        normalized = normalize_run_receipt(
+            receipt.get("scenario"), receipt.get("denominators"),
+            artifact_hashes=receipt.get("artifact_hashes"),
+            text_flow=receipt.get("text_flow"), reason_rows=receipt.get("reason_rows"),
+        )
+    except (TypeError, ValueError) as exc:
+        return [f"score table run receipt cannot be normalized: {exc}"]
+    recorded = normalized["denominators"].get("score_family_blocks")
+    planned = sum(row["planned"] for row in score_table["comparison_denominators"].values())
+    complete = sum(row["valid"] for row in score_table["comparison_denominators"].values())
+    failed = sum(row["failed"] for row in score_table["comparison_denominators"].values())
+    unresolved = sum(row["unresolved"] for row in score_table["comparison_denominators"].values())
+    if recorded is None or (
+            recorded["planned"] != planned or recorded["valid"] != complete
+            or recorded["failed"] != failed or recorded["abstained"] != unresolved
+            or recorded["not_run"] != 0):
+        return ["score table outcomes do not match the receipt's planned/valid/failed/abstained denominator"]
+    return []
+
+
+def _validate_source_hash_routes(
+    value: object, *, allow_direct_target_route: bool = False,
+) -> list[str]:
     if not isinstance(value, dict) or set(value) != {"score", "anchor"}:
         return ["required_source_hashes_by_envelope must contain exactly score and anchor routes"]
     reasons: list[str] = []
@@ -183,13 +223,47 @@ def _validate_source_hash_routes(value: object) -> list[str]:
         if not isinstance(hashes, dict):
             reasons.append(f"{route}: required source hashes must be a mapping")
             continue
-        missing = sorted(required - set(hashes))
+        route_required = required
+        if route == "anchor":
+            route_required = (
+                route_required
+                if allow_direct_target_route
+                else route_required | _ANCHOR_SCALAR_BRIDGE_KEYS
+            )
+        missing = sorted(route_required - set(hashes))
         if missing:
             reasons.append(f"{route}: missing required source hashes {missing}")
         for name, digest in hashes.items():
             if not _sha256(digest):
                 reasons.append(f"{route}: source hash {name!r} is not lowercase SHA-256")
     return reasons
+
+
+def _outward_float(value: Fraction, *, lower: bool) -> float:
+    """Convert an exact endpoint to the corresponding outward float64 bound."""
+    result = float(value)
+    represented = Fraction.from_float(result)
+    if lower and represented > value:
+        result = math.nextafter(result, -math.inf)
+    elif not lower and represented < value:
+        result = math.nextafter(result, math.inf)
+    return result
+
+
+def _direct_target_interval(production_intake: dict[str, Any]) -> list[float]:
+    exact_lower, exact_upper = map(Fraction, production_intake["interval_hull"])
+    score_domain = selected_protocol()["score"]["prediction_domain"]
+    lower, upper = map(float, score_domain)
+    # The source reader already proves the exact interval lies in the domain;
+    # clamp only the outward floating conversion at those frozen endpoints.
+    return [
+        max(lower, _outward_float(exact_lower, lower=True)),
+        min(upper, _outward_float(exact_upper, lower=False)),
+    ]
+
+
+def _score_path_float(path: dict[str, Any], name: str, *, lower: bool) -> float:
+    return _outward_float(Fraction(path[name]), lower=lower)
 
 
 def _validate_source_hash_links(envelopes: object,
@@ -586,7 +660,7 @@ def apply_pion_statistical_evidence_gate(
     *,
     anchor_scalar_map_id: str,
     anchor_scalar_map_sha256: str,
-    common_bias_bound_over_R: float,
+    common_bias_bound_over_R: float | None = None,
     required_source_hashes_by_envelope: object,
     source_root: str | Path | None = None,
     source_paths_by_envelope: object = None,
@@ -599,11 +673,12 @@ def apply_pion_statistical_evidence_gate(
     """Apply the Pion statistical metadata gate and optionally verify bytes.
 
     The anchor map and evidence source hashes must come from externally reviewed
-    receipts. When source bytes are required, the common-bias JSON claim is read
-    from the same immutable snapshot as the byte gate and checked against the
-    map, validated reference-stage hash, review scope, and caller C/R value.
-    Production bytes must also pass the E-root intake with separately pinned
-    E and RunSpec hashes. Legacy diagnostic replay is explicitly labelled.
+    receipts. In the production scalar-fallback route, the common-bias JSON
+    claim is checked against the captured map, reference hash, review scope, and
+    caller C/R bound. The preferred direct physical-A* route instead reads the
+    source-bound score table and does not apply a surrogate C/R correction.
+    Production bytes must pass the E-root intake with separately pinned E and
+    RunSpec hashes. Legacy diagnostic replay is explicitly labelled.
     Those consistency checks do not authenticate hash authority or prove the
     scientific bound. The adapter requires the operator, reference and
     numerical stages to be validated first and accepts only the selected
@@ -645,17 +720,24 @@ def apply_pion_statistical_evidence_gate(
         reasons.append("anchor scalar map ID is missing")
     if not _sha256(anchor_scalar_map_sha256):
         reasons.append("anchor scalar map hash is missing or invalid")
-    if (not isinstance(common_bias_bound_over_R, (int, float))
+    if common_bias_bound_over_R is not None and (
+            not isinstance(common_bias_bound_over_R, (int, float))
             or isinstance(common_bias_bound_over_R, bool)
             or not math.isfinite(float(common_bias_bound_over_R))
             or common_bias_bound_over_R < 0):
         reasons.append("common-bias bound C/R must be a finite nonnegative number")
-    elif Decimal(str(common_bias_bound_over_R)) > Decimal(str(selected_protocol()[
+    elif (common_bias_bound_over_R is not None
+          and Decimal(str(common_bias_bound_over_R)) > Decimal(str(selected_protocol()[
         "anchor_design"]["common_bias_bound_C_max_over_R"]
-    )):
+    ))):
         reasons.append("common-bias bound C/R exceeds the selected maximum")
+    elif common_bias_bound_over_R is None and source_byte_mode != "production":
+        reasons.append("scalar target route requires a common-bias bound C/R")
 
-    reasons.extend(_validate_source_hash_routes(required_source_hashes_by_envelope))
+    reasons.extend(_validate_source_hash_routes(
+        required_source_hashes_by_envelope,
+        allow_direct_target_route=(source_byte_mode == "production"),
+    ))
     reasons.extend(_validate_source_hash_links(
         envelopes, required_source_hashes_by_envelope
     ))
@@ -771,6 +853,7 @@ def apply_pion_statistical_evidence_gate(
 
         common_bias_verification = None
         production_intake = None
+        direct_score_decision = None
         source_verification = None
         if (isinstance(snapshots, dict) and set(snapshots) == {"score", "anchor"}
                 and all(isinstance(snapshots.get(route), SourceByteSnapshot)
@@ -798,9 +881,99 @@ def apply_pion_statistical_evidence_gate(
                 if production_intake["status"] != "STRUCTURALLY_REPLAYED_NOT_CERTIFIED":
                     reasons.append(production_intake["reason"])
                 elif production_intake["target_route"] == "direct_physical_A_star":
-                    reasons.append("direct physical A* needs its setwise score reducer; scalar gate inapplicable")
+                    table = read_pion_score_prediction_table(
+                        snapshots["score"],
+                        expected_e_root_sha256=production_intake["e_root_sha256"],
+                        expected_run_spec_sha256=production_intake["run_spec_sha256"],
+                        expected_score_map_sha256=source_hashes["score"]["score_map"],
+                        expected_ordered_block_ids=production_intake[
+                            "ordered_score_block_ids"
+                        ],
+                    )
+                    production_intake["score_table"] = {
+                        key: value for key, value in table.items()
+                        if key not in {
+                            "reference_values", "candidate_values", "valid_blocks",
+                            "failure_blocks",
+                        }
+                    }
+                    if table["status"] != "STRUCTURALLY_REPLAYED_NOT_AUTHENTICATED":
+                        reasons.append(table.get("reason", "score prediction table is not replayable"))
+                    else:
+                        denominator_reasons = _score_table_denominator_reasons(
+                            receipt, table,
+                        )
+                        try:
+                            if denominator_reasons:
+                                raise ValueError("; ".join(denominator_reasons))
+                            protocol = selected_protocol()
+                            family = protocol["comparison_family"]
+                            score_path = production_intake["paths"]["score"]
+                            target_miss = Fraction(
+                                production_intake["target_coverage_miss_upper"]
+                            )
+                            if target_miss > Fraction(1, 100):
+                                raise ValueError("direct A* coverage exceeds the frozen 0.01 budget")
+                            direct_score_decision = iut_joint_markov_score_decision(
+                                table["reference_values"],
+                                table["candidate_values"],
+                                valid_blocks=table["valid_blocks"],
+                                target_interval=_direct_target_interval(production_intake),
+                                prediction_domain=protocol["score"]["prediction_domain"],
+                                target_domain_policy="coverage_interval_subset_of_domain",
+                                score_scale_R=protocol["score"]["R"],
+                                gamma_ps_lower=_score_path_float(
+                                    score_path, "gamma_ps_lower", lower=True,
+                                ),
+                                alpha_score=family["alpha_score"],
+                                alpha_anchor=family["alpha_anchor"],
+                                alpha_total=family["alpha_total"],
+                                initial_law_mode="post_burn_in_tv",
+                                burn_in_blocks=score_path["burn_in_units"],
+                                initial_law_tv_bound=_score_path_float(
+                                    score_path, "path_tv_upper", lower=False,
+                                ),
+                                finite_plan_tv_bounds=production_intake[
+                                    "ordered_score_marginal_tv_upper_bounds"
+                                ],
+                                anchor_score_shift_bound=0.0,
+                                gamma_ps_lower_receipt_sha256=score_path[
+                                    "coverage_proof_sha256"
+                                ],
+                                dependence_evidence_receipt_sha256=score_path[
+                                    "coverage_proof_sha256"
+                                ],
+                                block_chain_receipt_sha256=score_path[
+                                    "lineage_sha256"
+                                ],
+                                initial_law_receipt_sha256=score_path[
+                                    "initial_law_sha256"
+                                ],
+                                anchor_shift_receipt_sha256=production_intake[
+                                    "target_proof_sha256"
+                                ],
+                                score_schedule_receipt_sha256=production_intake[
+                                    "run_spec_sha256"
+                                ],
+                                target_set_coverage_receipt_sha256=production_intake[
+                                    "target_proof_sha256"
+                                ],
+                                prediction_domain_receipt_sha256=source_hashes[
+                                    "score"
+                                ]["score_map"],
+                            )
+                            direct_score_decision["target_bridge"] = "direct_physical_A_star"
+                            direct_score_decision["common_bias_bound_over_R_applied"] = False
+                        except (KeyError, TypeError, ValueError, ArithmeticError) as exc:
+                            reasons.append(f"direct physical A* IUT could not be replayed: {exc}")
                 else:
-                    if Fraction(str(common_bias_bound_over_R)) < Fraction(production_intake["common_bias_over_R"]):
+                    if (common_bias_bound_over_R is None
+                            or "common_bias_receipt" not in source_hashes["anchor"]
+                            or "branch_coverage_receipt" not in source_hashes["anchor"]):
+                        reasons.append("surrogate target route requires the signed C/R source receipts")
+                    if (common_bias_bound_over_R is not None
+                            and Fraction(str(common_bias_bound_over_R))
+                            < Fraction(production_intake["common_bias_over_R"])):
                         reasons.append("scalar gate C/R is below the E-bound joint branch envelope")
                     for route, chain_key in (("score", "block_chain_receipt"), ("anchor", "anchor_chain_receipt")):
                         links = {chain_key: route + "_lineage", "gamma_ps_receipt": route + "_coverage_proof",
@@ -828,7 +1001,13 @@ def apply_pion_statistical_evidence_gate(
                             "production_intake": production_intake, "source_verification": source_verification,
                             "run_state": run_state.summary(), "certified": False, "physical_score": None}
             source_entry = source_verification["entries"].get("anchor::common_bias_receipt")
-            if source_entry is not None and source_entry.get("status") == "valid":
+            if (production_intake is None
+                    or production_intake.get("target_route") == "surrogate_signed_difference"):
+                common_bias_route_active = True
+            else:
+                common_bias_route_active = False
+            if (common_bias_route_active and source_entry is not None
+                    and source_entry.get("status") == "valid"):
                 try:
                     bias_bytes = anchor_snapshot.read_bytes("common_bias_receipt")
                 except ValueError:
@@ -895,6 +1074,8 @@ def apply_pion_statistical_evidence_gate(
         result["source_byte_mode"] = source_byte_mode
         if production_intake is not None:
             result["production_intake"] = production_intake
+        if direct_score_decision is not None:
+            result["direct_target_iut"] = direct_score_decision
         if common_bias_verification is not None:
             result["common_bias_receipt_verification"] = common_bias_verification
         return result

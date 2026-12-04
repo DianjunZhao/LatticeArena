@@ -61,6 +61,133 @@ def _read_e_rows(snapshot, plan, n_anchor):
                 raise ValueError(f"E {key} must have finite real entries and shape {shape}")
 
 
+def read_pion_score_prediction_table(
+    snapshot, *, expected_e_root_sha256, expected_run_spec_sha256,
+    expected_score_map_sha256, expected_ordered_block_ids,
+):
+    """Read the source-bound 4000 x F score outcomes table.
+
+    Status labels and source hashes are structurally checked only. In
+    particular, ``authenticated_failure`` remains a producer/reviewer claim;
+    the reader does not authenticate its issuer or failure evidence.
+    """
+    result = {
+        "status": "ABSTAIN_PION_SCORE_TABLE",
+        "failure_authority_authenticated": False,
+        "certified": False,
+        "physical_score": None,
+    }
+    if not isinstance(snapshot, SourceByteSnapshot):
+        return {**result, "reason": "score table requires a captured SourceByteSnapshot"}
+    if "score_predictions" not in snapshot.expected_hashes:
+        return {**result, "reason": "score_predictions role is not pinned in the source snapshot"}
+    try:
+        raw = snapshot.read_bytes("score_predictions")
+        digest = sha256(raw).hexdigest()
+        if digest != snapshot.expected_hashes["score_predictions"]:
+            raise ValueError("score_predictions captured digest mismatch")
+        validate_npz_payload(raw, max_uncompressed_bytes=64 * 1024 * 1024)
+        protocol = selected_protocol()
+        comparison_ids = protocol["comparison_family"]["ids"]
+        domain_lower, domain_upper = protocol["score"]["prediction_domain"]
+        planned_ids = list(expected_ordered_block_ids)
+        if (not planned_ids or not all(isinstance(item, str) and item.strip()
+                                       for item in planned_ids)
+                or len(planned_ids) != len(set(planned_ids))):
+            raise ValueError("expected ordered score block IDs are invalid")
+        with np.load(BytesIO(raw), allow_pickle=False) as arrays:
+            required = {
+                "schema", "e_root_sha256", "run_spec_sha256", "score_map_sha256",
+                "block_ids", "comparison_ids", "reference_values",
+                "candidate_values", "outcomes",
+            }
+            if set(arrays.files) != required:
+                raise ValueError("score prediction archive has unknown or missing members")
+
+            def scalar_text(name):
+                value = arrays[name]
+                if value.shape != () or value.dtype.kind != "U":
+                    raise ValueError(f"score prediction {name} must be a Unicode scalar")
+                return str(value.item())
+
+            if scalar_text("schema") != "pion-production-score-table-v1":
+                raise ValueError("unsupported score prediction archive schema")
+            if (scalar_text("e_root_sha256") != expected_e_root_sha256
+                    or scalar_text("run_spec_sha256") != expected_run_spec_sha256
+                    or scalar_text("score_map_sha256") != expected_score_map_sha256):
+                raise ValueError("score prediction table is not bound to E-root, RunSpec and score map")
+            block_ids = arrays["block_ids"]
+            comparisons = arrays["comparison_ids"]
+            if (block_ids.dtype.kind != "U" or block_ids.shape != (len(planned_ids),)
+                    or block_ids.tolist() != planned_ids):
+                raise ValueError("score prediction block IDs differ from the frozen ordered plan")
+            if (comparisons.dtype.kind != "U" or comparisons.shape != (len(comparison_ids),)
+                    or comparisons.tolist() != comparison_ids):
+                raise ValueError("score prediction comparison IDs differ from the frozen F=3 order")
+            expected_shape = (len(planned_ids), len(comparison_ids))
+            reference = arrays["reference_values"]
+            candidate = arrays["candidate_values"]
+            outcomes = arrays["outcomes"]
+            if (reference.dtype != np.dtype("float64")
+                    or candidate.dtype != np.dtype("float64")
+                    or reference.shape != expected_shape or candidate.shape != expected_shape):
+                raise ValueError("score prediction values must be float64 arrays with shape (planned, F)")
+            if outcomes.dtype.kind != "U" or outcomes.shape != expected_shape:
+                raise ValueError("score outcomes must be a Unicode array with shape (planned, F)")
+            allowed = {"success", "authenticated_failure", "unresolved"}
+            if not set(outcomes.reshape(-1).tolist()) <= allowed:
+                raise ValueError("score table contains an unknown outcome status")
+            valid = outcomes == "success"
+            failures = outcomes == "authenticated_failure"
+            unresolved = outcomes == "unresolved"
+            if (not np.isfinite(reference[valid]).all()
+                    or not np.isfinite(candidate[valid]).all()
+                    or np.any(reference[valid] < domain_lower)
+                    or np.any(reference[valid] > domain_upper)
+                    or np.any(candidate[valid] < domain_lower)
+                    or np.any(candidate[valid] > domain_upper)):
+                raise ValueError("successful score predictions must be finite and inside the frozen domain")
+            if (not np.isnan(reference[~valid]).all()
+                    or not np.isnan(candidate[~valid]).all()):
+                raise ValueError("failure/unresolved rows must not carry prediction values")
+            counts = {
+                comparison_ids[index]: {
+                    "planned": len(planned_ids),
+                    "valid": int(valid[:, index].sum()),
+                    "failed": int(failures[:, index].sum()),
+                    "unresolved": int(unresolved[:, index].sum()),
+                }
+                for index in range(len(comparison_ids))
+            }
+            if np.any(unresolved):
+                return {
+                    **result,
+                    "status": "ABSTAIN_PION_SCORE_TABLE_UNRESOLVED",
+                    "reason": "unresolved score rows remain in the full planned denominator",
+                    "source_sha256": digest,
+                    "comparison_denominators": counts,
+                    "comparison_ids": list(comparison_ids),
+                    "block_ids": planned_ids,
+                }
+            return {
+                **result,
+                "status": "STRUCTURALLY_REPLAYED_NOT_AUTHENTICATED",
+                "source_sha256": digest,
+                "e_root_sha256": expected_e_root_sha256,
+                "run_spec_sha256": expected_run_spec_sha256,
+                "score_map_sha256": expected_score_map_sha256,
+                "comparison_ids": list(comparison_ids),
+                "block_ids": planned_ids,
+                "reference_values": reference.copy(),
+                "candidate_values": candidate.copy(),
+                "valid_blocks": valid.copy(),
+                "failure_blocks": failures.copy(),
+                "comparison_denominators": counts,
+            }
+    except (ValueError, TypeError, KeyError, OSError, BadZipFile, EOFError) as exc:
+        return {**result, "reason": str(exc)}
+
+
 def _read_path(snapshot, route, plan, root, protocol):
     path = _strict_json(snapshot, route + "_lineage")
     if set(path) != {
@@ -118,7 +245,11 @@ def _read_path(snapshot, route, plan, root, protocol):
         raise ValueError(f"{route}: path-TV, gap or error budget exceeds the frozen design")
     return {"blocks": len(ids), "chain_id": chain, "gamma_ps_lower": str(gamma),
             "burn_in_units": burn, "path_tv_upper": str(tv),
-            "adjusted_event_size": str(size + tv)}
+            "adjusted_event_size": str(size + tv),
+            "lineage_sha256": _digest(snapshot, route + "_lineage"),
+            "coverage_sha256": _digest(snapshot, route + "_coverage"),
+            "coverage_proof_sha256": _digest(snapshot, route + "_coverage_proof"),
+            "initial_law_sha256": _digest(snapshot, route + "_initial_law")}
 
 
 def _inspect(snapshot, expected_root, expected_plan, reference):
@@ -230,11 +361,19 @@ def _inspect(snapshot, expected_root, expected_plan, reference):
         if not ratio <= _exact(target["bound_over_R"]) <= Fraction(1, 100):
             raise ValueError("C/R claim understates the joint signed branches or exceeds 0.01")
     return {"e_root_sha256": root, "reference_sha256": reference, "raw_e_sha256": raw_hash,
+            "run_spec_sha256": _digest(snapshot, "run_spec"),
             "paths": paths, "ordered_score_marginal_tv_sha256": marginal["source_sha256"],
             "ordered_score_marginal_tv_upper_bounds": marginal["tv_upper_bounds"],
+            "ordered_score_block_ids": list(ids),
             "target_route": route, "branches": len(intervals),
             "branch_intervals": {key: [str(lo), str(hi)] for key, (lo, hi) in zip(branches, intervals)},
+            "target_proof_sha256": _digest(snapshot, "target_proof"),
             "interval_hull": [str(lower), str(upper)],
+            "projection_miss_upper": str(miss),
+            "anchor_event_adjusted_size": paths["anchor"]["adjusted_event_size"],
+            "target_coverage_miss_upper": str(
+                miss + Fraction(paths["anchor"]["adjusted_event_size"])
+            ),
             "common_bias_over_R": None if ratio is None else str(ratio)}
 
 

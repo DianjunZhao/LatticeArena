@@ -815,3 +815,135 @@ def test_production_intake_replays_both_routes_and_rejects_crossed_lineage(tmp_p
     coverage["lineage_sha256"] = sources["anchor_lineage"]
     put("score_coverage", coverage)
     assert "coverage proof binding mismatch" in replay()["reason"]
+
+
+def test_score_prediction_reader_preserves_failure_and_unresolved_denominators(tmp_path):
+    from io import BytesIO
+    import numpy as np
+    from tasks.pion_projection.production_source_reader import (
+        read_pion_score_prediction_table,
+    )
+
+    protocol = selected_protocol()
+    block_ids = ["b0", "b1", "b2"]
+    comparison_ids = protocol["comparison_family"]["ids"]
+    outcomes = np.full((3, 3), "success", dtype="U24")
+    outcomes[1, 0] = "authenticated_failure"
+    reference = np.full((3, 3), 2.0, dtype=np.float64)
+    candidate = np.full((3, 3), 1.0, dtype=np.float64)
+    reference[1, 0] = candidate[1, 0] = np.nan
+
+    def capture(statuses):
+        content = BytesIO()
+        np.savez(
+            content, schema="pion-production-score-table-v1",
+            e_root_sha256=H[20], run_spec_sha256=H[21],
+            score_map_sha256=score_map_sha256(),
+            block_ids=np.asarray(block_ids),
+            comparison_ids=np.asarray(comparison_ids),
+            reference_values=reference, candidate_values=candidate,
+            outcomes=statuses,
+        )
+        raw = content.getvalue()
+        (tmp_path / "score-predictions.npz").write_bytes(raw)
+        return capture_source_snapshot(
+            tmp_path,
+            {"score_predictions": hashlib.sha256(raw).hexdigest()},
+            {"score_predictions": "score-predictions.npz"},
+        )
+
+    kwargs = dict(
+        expected_e_root_sha256=H[20], expected_run_spec_sha256=H[21],
+        expected_score_map_sha256=score_map_sha256(),
+        expected_ordered_block_ids=block_ids,
+    )
+    valid = read_pion_score_prediction_table(capture(outcomes), **kwargs)
+    assert valid["status"] == "STRUCTURALLY_REPLAYED_NOT_AUTHENTICATED"
+    assert valid["failure_authority_authenticated"] is False
+    assert valid["comparison_denominators"][comparison_ids[0]] == {
+        "planned": 3, "valid": 2, "failed": 1, "unresolved": 0,
+    }
+    assert not bool(valid["valid_blocks"][1, 0])
+    assert bool(valid["failure_blocks"][1, 0])
+
+    unresolved = outcomes.copy()
+    unresolved[2, 1] = "unresolved"
+    unresolved_reference = reference.copy()
+    unresolved_candidate = candidate.copy()
+    unresolved_reference[2, 1] = unresolved_candidate[2, 1] = np.nan
+    reference[:] = unresolved_reference
+    candidate[:] = unresolved_candidate
+    result = read_pion_score_prediction_table(capture(unresolved), **kwargs)
+    assert result["status"] == "ABSTAIN_PION_SCORE_TABLE_UNRESOLVED"
+    assert result["comparison_denominators"][comparison_ids[1]]["unresolved"] == 1
+
+
+def test_direct_physical_target_route_runs_source_bound_iut(tmp_path, monkeypatch):
+    import numpy as np
+    from tasks.pion_projection import evidence_adapter as adapter
+
+    envelopes, hashes = _envelopes()
+    hashes["score"]["score_predictions"] = H[20]
+    envelopes["score"]["source_hashes"]["score_predictions"] = H[20]
+    paths, anchor_map_hash = _materialize_source_bytes(tmp_path, envelopes, hashes)
+    protocol = selected_protocol()
+    n = protocol["dependence_design"]["planned_scored_blocks"]
+    comparison_ids = protocol["comparison_family"]["ids"]
+    block_ids = [f"block-{index:04d}" for index in range(n)]
+    predicted = {
+        "status": "STRUCTURALLY_REPLAYED_NOT_AUTHENTICATED",
+        "failure_authority_authenticated": False,
+        "comparison_denominators": {
+            item: {"planned": n, "valid": n, "failed": 0, "unresolved": 0}
+            for item in comparison_ids
+        },
+        "comparison_ids": comparison_ids,
+        "block_ids": block_ids,
+        "reference_values": np.full((n, 3), 3.0),
+        "candidate_values": np.full((n, 3), 1.55),
+        "valid_blocks": np.ones((n, 3), dtype=bool),
+        "failure_blocks": np.zeros((n, 3), dtype=bool),
+    }
+    proof_hash = H[23]
+    monkeypatch.setattr(
+        adapter, "read_pion_production_snapshot",
+        lambda *args, **kwargs: {
+            "status": "STRUCTURALLY_REPLAYED_NOT_CERTIFIED",
+            "certified": False, "physical_score": None,
+            "target_route": "direct_physical_A_star",
+            "target_proof_sha256": proof_hash,
+            "target_coverage_miss_upper": "0",
+            "interval_hull": ["1.54", "1.56"],
+            "run_spec_sha256": H[22],
+            "e_root_sha256": H[24],
+            "ordered_score_block_ids": block_ids,
+            "ordered_score_marginal_tv_upper_bounds": [0.0] * n,
+            "paths": {"score": {
+                "gamma_ps_lower": "1",
+                "path_tv_upper": "0",
+                "burn_in_units": 8,
+                "lineage_sha256": H[25],
+                "coverage_proof_sha256": H[26],
+                "initial_law_sha256": H[27],
+            }},
+        },
+    )
+    monkeypatch.setattr(
+        adapter, "read_pion_score_prediction_table",
+        lambda *args, **kwargs: predicted,
+    )
+    result = _apply(
+        _ready_state(), envelopes, hashes,
+        anchor_map_hash=anchor_map_hash,
+        common_bias=0.0,
+        source_root=tmp_path,
+        source_paths_by_envelope=paths,
+        require_source_bytes=True,
+        source_byte_mode="production",
+        expected_e_root_sha256=H[24],
+        expected_run_spec_sha256=H[22],
+    )
+    assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
+    assert result["direct_target_iut"]["status"] == "CONDITIONAL_IUT_JOINT_PASS"
+    assert result["direct_target_iut"]["certified"] is False
+    assert result["direct_target_iut"]["physical_score"] is None
