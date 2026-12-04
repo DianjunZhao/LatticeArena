@@ -2564,3 +2564,13 @@ runtime snapshot schema 增加 `runtime_arithmetic_proofs` source role。bundle 
 文字诊断：`one D11 snapshot -> parse runtime receipt + proof bundle + review JSON -> verify each child proof byte against its receipt digest -> recompute rational DAG error -> check non-cyclic claim and external source-root review binding -> RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF / ABSTAIN`。结果显式给出 proof-byte planned/valid 分母与 `review_identity_authenticated=false`。这证明被审 payload 的字节和引用关系匹配；不证明 proof 内容的定理前提成立、reviewer 身份真实或实际 CPU/GPU binary 执行与声明一致。仍需已授权、实际 dispatch-specific 编译/设备 receipt、各节点可信误差与范围证明和外部独立 review。
 
 改动只扩展现有 `d11_runtime_arithmetic_contract.py`、D11 gate 和两份现有测试文件，没有新建测试文件。定向验证：`test_optimize_d11_operator_contract_audit.py` **3 passed**；`test_optimize_evidence_adapter.py -k d11` **4 passed**。合成 fixtures 仅检查结构、SHA 回链、非循环 review 和 tampered bundle 拒收。D04 同源 reference/fit、D06 三臂 `C/A/f0`、paired block/failure denominator、数值 provenance、依赖与覆盖 receipts，以及真实 D11 runtime proof 仍缺；所有 task 状态保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-05 待执行的 D06 联合外包和 D11 节点证明复算
+
+- [ ] 由同一已固定的 reference、RunSpec、operand 和 solver-event 字节重建三臂全计划表，逐行核对 planned = complete + authenticated_failure + unresolved。重算 C/A/f0、残差到 contraction 的放大界、拟合分支和舍入外包。对共同 f0 可行集合 S 的每个覆盖子域 D 和每个计划 block i，保留原有 score 外端点 l(i,j,D)、u(i,j,D)。对照 j 的样本中心下界为 min_D mean_i[l(i,j,D)−(10/9)u(i,W,D)]，W 分母下界为 min_D mean_i l(i,W,D)。这个次序允许对同一 D 的区间作保守解耦，且保证一个共同 nuisance 落入至少一个覆盖子域。不得只取最优子域或把各 block 的最佳拟合成员拼成一个 reference。未覆盖 S 或存在 unresolved 行即弃权。两项比较分别列结果。
+- [ ] 由 producer 绑定 block 选择及适用于**实际**三臂分数的依赖定理。对随机共同 reference 可在已证条件抽样律下应用集中界，或先为固定真实 reference 证明边际事件，再以同时覆盖的 score 盒确定性下包该事件所需样本中心。第二条仅支持预先固定的真实 reference，不能用逐点 size 声称全族同时覆盖。输出各项置信半径、路径失覆盖与 finite-plan 偏差并逐项重算门槛。
+- [ ] D11 每个节点随 proof bytes 提供同一范数下的全域局部误差 ε、父边增益 L 和包含真实及扰动输入的范围。独立复核员验证对每个合规 operand 有局部舍入误差 ≤ ε，精确节点在此范围满足父边扰动和界；有理 replay 再算 e(v)=ε(v)+Σ L(v,p)e(p)。乘法节点可用 |ab−a'b'| ≤ |b|·|a−a'|+|a'|·|b−b'|，其中范围须含扰动值。重复 operand 的贡献合并到同父边。逐 dispatch 检查编译器重关联/FMA、库归约顺序、overflow、次正规数策略和可达分支，若顺序可变则需覆盖全部允许顺序。加回既有方向编码及 canonical operator 扰动预算。字节和有理递推可独立重放，节点不等式的前提、binary 对 DAG 的忠实性与全输入覆盖仍需实际编译/设备记录和外部复核。
+
+### 2026-12-05 Optimize 测试集精简
+
+删除 `test_d11_refreshed_report_matches_current_sources_and_artifacts`：它要求有日期的历史报告永远与当前源码 hash 完全一致，和活动 D11 gate/算术合同无关，也会把源码更新误报为功能失败。保留临时目录中的 `audit()`→`build()` 产物完整性测试、D11 rational DAG 成功/拒绝路径、source-byte tamper gate 及 D04/D06/Wilson 各自的输入边界测试。仅删除冗余历史快照断言，不将此精简解释为任何生产校准通过。
