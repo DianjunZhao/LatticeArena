@@ -2076,3 +2076,18 @@ mean_t sample_variance_b(q_b(t), ddof=1) + mean_t (q(m,t)-1)^2.
 本仓库已有的 finite-plan Markov IUT 校准文字/公式含 alpha 侧 TV 项以及 raw-score 2*TV 均值扣减；本次只补 receipt schema 解释，不移除任一项。直接 A* route 的 score-anchor 联合放行不额外要求独立链：若对每个固定物理 m*，IUT 在包含共同 source/randomness 的完整联合律下边际有效，union bound 即足够；若实现只证明了给定 anchor/reference 数据的 conditional size，则不能以边际定理代替条件有效性。旧历史交接中的 score-chain 独立性须按这一分支条件解读，不作为 A* 主路线的无条件硬门。reference 与 anchor 若跨 source，仍需明确联合抽样律、桥和 alpha 预算。
 
 文字诊断： `同一完整抽样律 -> 分别标出事件覆盖 TV 与 finite-plan 中心偏移 -> 按 target_kind 选择对应修正 -> 计入 alpha ledger -> 校验固定 m* 的边际或条件 IUT size -> 输出 A*、LCB 与完整分母`。这个理论收据格式可直接冻结；实际 updater 的 minorization/TV、真实 block law、A* coverage 与 PP/A4P 来源仍需由生产 receipt 支持。Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。
+
+
+### 2026-12-04 理论输入合同收敛：E/reference、anchor、依赖与目标桥
+
+本节冻结 producer 可执行的充分合同；公式和字段不是生产数据、授权或覆盖率收据。
+
+**同一不可变来源。** 一个 E-root SHA-256 必须绑定 PP-even/A4P-odd reference arrays、anchor arrays、score arrays 及有序 role 子清单；记录 ensemble/generation/split、action、边界、fold/sign/time/units、fit/covariance/map/runtime digests。每个 planned state 用 (root, role, chain_id, trajectory_id, state_id, block_id) 标识，逐项列出 planned/valid/failed/abstained。reference/anchor/score 可以是预先分离的子集，但成员关系与交叠必须可复算；同一 root 只证明共同来源，不证明独立。若是不同 root，额外给联合抽样律和 source-to-target bridge。score map、比较臂、support、训练/筛选规则必须在读 scored outcomes 前冻结。
+
+**依赖和初始分布 receipt。** 选定一条可证路线，并完整记录 target_kind、target_law_id、updater/kernel digest、ordered state IDs、block map、burn-in、saved transition counts、initial law ID 和 alpha ledger。优先路线是实际 updater 保持目标 \(\pi\) 且有全状态 minorization \(K^m(x,\cdot)\ge\epsilon\nu(\cdot)\)；结合初始界 \(\delta_0=TV(\mu_0,\pi)\)，第 \(s\) 次 transition 的边际界为 \(\delta_s\le\min(\delta_0,(1-\epsilon)^{\lfloor s/m\rfloor})\)。若用 L2 收缩，必须另给真实 \(m\) 步 \(\beta<1\) 及初始密度 \(\|d\mu_0/d\pi-1\|_2\le M\)，此时 \(\delta_s\le\min(\delta_0,M\beta^{\lfloor s/m\rfloor}/2)\)。whole-path event 的 TV 只在 receipt 证明完整初态到整条路径的转移时计一次；finite-plan 均值另扣 \(N^{-1}\sum_i \operatorname{osc}(f_i)\delta_i\)（\(f_i\in[-1,1]\) 时为 \(2N^{-1}\sum_i\delta_i\)）。只有逐块边际 TV 而没有 whole-path 证明，不得用来减少事件 alpha。无法证明 updater、首态映射或全计划 coverage 时按完整分母 ABSTAIN；ESS/稀疏保存不作替代。
+
+**目标桥和 C/R 共偏差。** 主路为 candidate-blind E-reference 联合覆盖域 \(B_E\)，通过预先审阅且含遗漏态余项的周期谱模型反演成完整 \(A^*\)，要求 \(P(m^*=a_t m_{\pi,0}\in A^*)\ge.99\)；总失覆盖预算 \(\alpha_A=.01\)，随机失效计入该账，确定性模型差异直接外包。空集、多解只保留所有解；越出 \([.1,3]\)、遗漏态余项无界或计算未闭合均弃权。每个 \(m\in A^*\) 上的三项 fixed-target pointwise IUT 共用 \(\alpha_S=.04\)，可与 scored path 共用随机性，但必须对完整联合抽样律有效；这给 joint decision \(\alpha\le.05\)，不是同时置信带。集合若直接覆盖 \(m^*\)，同一 bridge 不再另扣。
+
+标量 fallback 在同一 joint confidence event 上定义 \(C_U=\sup|m_{\rm surrogate}-m^*|\)。只有共同可行集 \(J\) 才允许声称 co-dependence bound；若只有同时边际盒 \(s\in[l,u]\)、\(m^*\in[L,U]\)，使用保守 \(C_U=\max(|u-L|,|U-l|)\)，不假设独立。要求 \(C_U/R\le.01\)、\(R=2.9\)，随机上界失覆盖计入 \(.01\) anchor ledger。对 \(Z(m)=\operatorname{clip}(((m-y_{\rm ref})^2-(m-y_{\rm cand})^2)/R^2,-1,1)\)，在 \(|y_{\rm ref}-y_{\rm cand}|\le R\) 下有 \(|Z(m)-Z(m^*)|\le2|m-m^*|/R\)；若已把桥并入 \(A^*\)，不能再次扣此项。诊断输入输出 \(A^*\)、\(C_U\)、三项 worst-case LCB 及 planned/valid/failed/abstained，并标注每个 coverage event 的 alpha。
+
+文本流程：E-root + ordered role/state manifests -> PP/A4P joint set + reviewed spectral remainder -> A* coverage OR joint C_U/R bridge -> updater + initial-TV/whole-path receipt -> full planned denominator -> three worst-case LCBs -> joint PASS / ABSTAIN。理论合同已冻结；producer 仍须提供真实 bytes、抽样律/初态、coverage 与独立 review。物理状态保持 NOT_READY/UNCERTIFIED、physical_score=null、sealed inputs closed。
