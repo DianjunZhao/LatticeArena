@@ -2099,4 +2099,24 @@ mean_t sample_variance_b(q_b(t), ddof=1) + mean_t (q(m,t)-1)^2.
 
 文字诊断： `同一完整抽样律 -> 分别标出事件覆盖 TV 与 finite-plan 中心偏移 -> 按 target_kind 选择对应修正 -> 计入 alpha ledger -> 校验固定 m* 的边际或条件 IUT size -> 输出 A*、LCB 与完整分母`。这个理论收据格式可直接冻结；实际 updater 的 minorization/TV、真实 block law、A* coverage 与 PP/A4P 来源仍需由生产 receipt 支持。Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。
 
+### 2026-12-04 path-block gap 与保存 stride 的理论合同
+
+为将已核对的有限状态 path-block 恒等式接到真实单链收据，显式定义时钟。设同质实际 updater `K` 保持 `pi`；每个有序 scored block 含 `L` 个保存态，相邻保存态之间实际执行 `s` 次 transition，则块内首末间隔为 `ell=(L-1)s`；前一块末态到下一块首态间隔为 `g` 次 transition（标准连续、无重叠保存时 `g=s`）。对固定布局、固定 stride、非重叠 blocks，完整 block-chain 满足
+
+```text
+||P_B^k - Pi_B||_(L2(Pi_B)->L2(Pi_B))
+    = ||K^(k*g + (k-1)*ell) - Pi||_(L2(pi)->L2(pi)),  k >= 1.
+```
+
+理由是两块间的条件转移只经由前块末态到后块首态；将 block functions 条件期望到首/末 state，是不增范数的条件期望映射，而完整路径保留首态，故对应的奇异范数等于上述 updater 幂的算子范数。若 source-bound 证明 `||K^m-Pi||<=beta<1`，取
+
+```text
+k_min = ceil((m+ell)/(g+ell))
+gamma_ps(P_B) >= (1-beta^2)/k_min.
+```
+
+该下界只适用于上述同一个 `K`、平稳律、固定保存时钟和完整 block-path kernel；实际执行中的拒绝更新仍按一次 transition 计时。若保存间隔非均匀、跨 blocks 重叠、使用不同 kernel、训练/拟合/成功筛选依赖整条路径，必须针对实际 score process 另证 transfer，不能把这个公式直接套用。完全保留初态并经同一后续 updater 生成路径时，初始整段 block-path law 与平稳 block-path law 的 TV 等于首态 TV；映射成分数后 TV 不增。路径事件的 TV 仍只进入一次概率账，平稳中心的 finite-plan 均值另扣 `N^-1 sum_i osc(Z_i)*delta_i`，两者不合并。
+
+执行收据新增一行即可复核这一映射：`updater/kernel digest, pi definition, L, saved-state stride s, inter-block gap g, actual transition clock including rejections, ordered block IDs, overlap=false, path-dependent selection=false, source-bound (m,beta), initial TV/density bound`。图文流：`actual updater timeline -> fixed non-overlap path blocks -> endpoint-kernel exponent k*g+(k-1)*ell -> pseudo-gap bound -> initial/path TV and finite-plan bias as separate entries -> score coverage`; 任一 mapping 或 source 参数缺失时，依赖门仍 `ABSTAIN`。
+
 </details>
