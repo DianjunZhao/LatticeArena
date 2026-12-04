@@ -104,18 +104,18 @@ def test_qhx_caps_are_post_propagation_and_bind_the_four_stout_corner_formula():
     propagation = force["force_bound_propagation"]
     assert force["estimand"] == "absolute_ground_state_discrete_static_force"
     assert force["formula"] == "U0_stout(3)-U0_stout(2)"
-    assert force["reference_formula"] == "U0_identity(3)-U0_identity(2)"
-    assert "not the primary estimand" in force["reference_role"]
+    assert force["reference_formula"].startswith("F_ref,L=min_k[")
+    assert "paired circular-block bootstrap draw" in force["reference_role"]
     assert len(force["force_stencil"]) == 2
     assert len(force["reference_force_stencil"]) == 2
     assert propagation["corner_count"] == 4
     assert len(propagation["corner_layout"]) == 4
     assert propagation["uniform_raw_loop_cap"] == (
-        "expm1(force_fraction*positive_force_scale_lower/4)"
+        "force_fraction*positive_force_scale_lower/4"
     )
     for row in force["spectral_bounds"]:
         assert "post-propagation absolute stout-force component budget" in row["scope"]
-        assert row["uniform_raw_loop_cap_formula"].endswith("/4)")
+        assert row["uniform_raw_loop_cap_formula"].endswith("/4")
 
 
 def test_identity_force_stencil_is_a_separate_consistency_check():

@@ -25,8 +25,20 @@ from core.evidence import (
     apply_evidence_gate_with_source_bytes,
 )
 from core.receipts import RECEIPT_SCHEMA, run_receipt as normalize_run_receipt
-from core.source_integrity import SOURCE_VERIFICATION_SCHEMA, SourceByteSnapshot
+from core.source_integrity import (
+    SOURCE_VERIFICATION_SCHEMA,
+    SourceByteSnapshot,
+    capture_source_snapshot,
+)
+from .force_budget import (
+    REFERENCE_FORCE_STATISTICAL_ESTIMAND,
+    derive_positive_force_reference_bridge,
+    propagate_absolute_force_budget,
+    sum_nonnegative_bounds_outward,
+    within_fraction_budget,
+)
 from .lane_contract import LATTICE_FORCE_UNITS, selected_protocol
+from .spectral_q_bound_reader import FORCE_Q_CORNER_LABELS, FORCE_Q_KERNEL_ORDER
 
 
 TASK = "wilson_loop"
@@ -545,11 +557,65 @@ def apply_wilson_force_gate(
     for route in _F_ROUTES:
         reasons.extend(_check_sources(source_routes.get(route), _F_SOURCE_KEYS[route], f"F {route}"))
 
+    if require_source_bytes:
+        force_route_hashes = source_routes.get("force_interval")
+        summary_digest = (
+            force_route_hashes.get("force_summary")
+            if isinstance(force_route_hashes, dict) else None
+        )
+        summary_payload = None
+        try:
+            if isinstance(source_snapshots_by_envelope, dict):
+                snapshot = source_snapshots_by_envelope.get("force_interval")
+                if isinstance(snapshot, SourceByteSnapshot):
+                    summary_payload = snapshot.read_bytes("force_summary")
+            elif (source_root is not None
+                    and isinstance(source_paths_by_envelope, dict)
+                    and isinstance(source_paths_by_envelope.get("force_interval"), dict)):
+                relative_path = source_paths_by_envelope["force_interval"].get("force_summary")
+                if isinstance(summary_digest, str) and isinstance(relative_path, str):
+                    snapshot = capture_source_snapshot(
+                        source_root,
+                        {"force_summary": summary_digest},
+                        {"force_summary": relative_path},
+                    )
+                    summary_payload = snapshot.read_bytes("force_summary")
+        except (OSError, TypeError, ValueError) as exc:
+            reasons.append(f"F force-summary source bytes cannot be captured: {exc}")
+        if (summary_payload is None
+                and (source_snapshots_by_envelope is not None
+                     or source_root is not None
+                     or source_paths_by_envelope is not None)):
+            reasons.append(
+                "F force-summary source-byte verification requires captured summary bytes"
+            )
+        if summary_payload is not None and isinstance(force_summary, dict):
+            observed_digest = hashlib.sha256(summary_payload).hexdigest()
+            if observed_digest != summary_digest:
+                reasons.append("F force-summary bytes do not match the declared source digest")
+            else:
+                try:
+                    # Local import avoids the reader/adapter module cycle. The
+                    # parser runs only after both modules have finished loading.
+                    from .force_summary_reader import _parse_summary_bytes
+
+                    parsed_summary, _ = _parse_summary_bytes(summary_payload, observed_digest)
+                    if force_summary != parsed_summary:
+                        reasons.append(
+                            "F caller summary differs from the strict replay of its captured bytes"
+                        )
+                except (TypeError, ValueError, OverflowError, FloatingPointError) as exc:
+                    reasons.append(f"F force-summary source bytes cannot be replayed: {exc}")
+
     normalized, receipt_reasons = _check_receipt(
         receipt,
         {
-            "force_interval_draws": _PAIRED_DRAWS,
-            "positive_force_scale_draws": _PAIRED_DRAWS,
+            "force_interval_draws_L2": _DRAWS_PER_BLOCK_LENGTH,
+            "force_interval_draws_L5": _DRAWS_PER_BLOCK_LENGTH,
+            "force_interval_draws_L10": _DRAWS_PER_BLOCK_LENGTH,
+            "positive_force_scale_draws_L2": _DRAWS_PER_BLOCK_LENGTH,
+            "positive_force_scale_draws_L5": _DRAWS_PER_BLOCK_LENGTH,
+            "positive_force_scale_draws_L10": _DRAWS_PER_BLOCK_LENGTH,
             "gevp_fit_variants": 36,
             "force_systematic_cells": _F_SYSTEMATIC_CELLS,
             "matched_nt32_thermal_receipts": 1,
@@ -559,21 +625,54 @@ def apply_wilson_force_gate(
     if normalized is None or not isinstance(normalized.get("scenario"), dict) or normalized["scenario"].get("name") != "wilson-ground-state-force-calibration":
         reasons.append("F receipt scenario must be wilson-ground-state-force-calibration")
     counts = {} if normalized is None else normalized["denominators"]
-    for name in ("force_interval_draws", "positive_force_scale_draws"):
+    interval_draw_names = (
+        "force_interval_draws_L2",
+        "force_interval_draws_L5",
+        "force_interval_draws_L10",
+    )
+    positive_scale_draw_names = (
+        "positive_force_scale_draws_L2",
+        "positive_force_scale_draws_L5",
+        "positive_force_scale_draws_L10",
+    )
+    for name in (*interval_draw_names, *positive_scale_draw_names):
         item = counts.get(name)
-        if item and item["failed"] + item["abstained"] > 0.01 * item["planned"]:
-            reasons.append(f"{name}: invalid draw fraction exceeds the selected 1% limit")
+        if item and item["failed"] + item["abstained"] > 0:
+            reasons.append(
+                f"{name}: v5 requires zero invalid draws without a worst-completion quantile proof"
+            )
     if isinstance(force_summary, dict):
-        invalid_summary = {
-            "force_interval_draws": force_summary.get("invalid_force_interval_draws"),
-            "positive_force_scale_draws": force_summary.get("invalid_force_scale_draws"),
-        }
-        for name, value in invalid_summary.items():
-            item = counts.get(name)
-            if isinstance(value, bool) or not isinstance(value, int):
-                reasons.append(f"F summary {name} invalid count must be an integer")
-            elif item and value != item["failed"] + item["abstained"]:
-                reasons.append(f"F summary {name} disagrees with its receipt denominator")
+        draw_count_contracts = (
+            (
+                "force interval", "invalid_force_interval_draws",
+                "invalid_force_interval_draws_by_block_length", interval_draw_names,
+            ),
+            (
+                "positive-force scale", "invalid_force_scale_draws",
+                "invalid_force_scale_draws_by_block_length", positive_scale_draw_names,
+            ),
+        )
+        for label, total_key, per_length_key, denominator_names in draw_count_contracts:
+            total_invalid = force_summary.get(total_key)
+            per_length = force_summary.get(per_length_key)
+            if (not isinstance(per_length, dict)
+                    or set(per_length) != {"2", "5", "10"}
+                    or any(type(value) is not int or value < 0
+                           for value in per_length.values())):
+                reasons.append(f"F summary must provide {label} invalid counts for L=2,5,10")
+                continue
+            if isinstance(total_invalid, bool) or not isinstance(total_invalid, int):
+                reasons.append(f"F summary {total_key} must be an integer")
+            elif total_invalid != sum(per_length.values()):
+                reasons.append(f"F summary {label} total invalid count must equal its per-length counts")
+            if any(per_length.values()):
+                reasons.append(
+                    f"F summary {label} has invalid draws but v5 has no worst-completion quantile proof"
+                )
+            for key, name in zip(("2", "5", "10"), denominator_names):
+                item = counts.get(name)
+                if item and per_length[key] != item["failed"] + item["abstained"]:
+                    reasons.append(f"F summary {label} invalid draws for L={key} disagree with its receipt denominator")
     for name in ("gevp_fit_variants", "force_systematic_cells", "matched_nt32_thermal_receipts"):
         item = counts.get(name)
         if item and (item["valid"] != item["planned"] or item["failed"] or item["abstained"]):
@@ -587,7 +686,53 @@ def apply_wilson_force_gate(
     else:
         if force_summary.get("units") != LATTICE_FORCE_UNITS:
             reasons.append(f"F summary units must be {LATTICE_FORCE_UNITS!r}")
-        reference = force_summary.get("positive_force_scale_lower")
+        if force_summary.get("summary_input_schema") != "wilson-f-force-summary-input-v5-positive-reference-bridge":
+            reasons.append("F summary must derive from v5-positive-reference-bridge source bytes")
+        reference = None
+        budget_replay = None
+        declared_statistical_lower = force_summary.get(
+            "positive_force_scale_statistical_lower"
+        )
+        if force_summary.get("positive_force_scale_estimand") != REFERENCE_FORCE_STATISTICAL_ESTIMAND:
+            reasons.append(
+                "F summary reference scale must use the paired identity/stout-min statistical estimand"
+            )
+        if force_summary.get("force_kernel_order") != list(FORCE_Q_KERNEL_ORDER):
+            reasons.append("F summary force_kernel_order must be stout then identity")
+        if force_summary.get("force_corner_order") != list(FORCE_Q_CORNER_LABELS):
+            reasons.append("F summary force_corner_order must use R2_T5, R2_T6, R3_T5, R3_T6")
+        qhx_corners = force_summary.get("qhx_corner_bounds")
+        if isinstance(qhx_corners, dict) and set(qhx_corners) == {"q", "h", "x"}:
+            qhx_by_kernel = {
+                kernel: {
+                    name: qhx_corners[name][index]
+                    for name in ("q", "h", "x")
+                    if isinstance(qhx_corners.get(name), list)
+                    and len(qhx_corners[name]) == 2
+                }
+                for index, kernel in enumerate(("stout", "identity"))
+            }
+            try:
+                reference_bridge = derive_positive_force_reference_bridge(
+                    declared_statistical_lower,
+                    qhx_by_kernel,
+                    {
+                        "stout": force_summary.get("model_truncation_bound"),
+                        "identity": force_summary.get("identity_model_truncation_bound"),
+                    },
+                )
+                reference = reference_bridge["positive_force_scale_lower"]
+                if reference <= 0:
+                    raise ValueError("derived ground-force lower bound is not positive")
+                if force_summary.get("reference_force_bridge") != reference_bridge:
+                    reasons.append("F summary reference-force bridge does not match replayed source bounds")
+                declared_reference = force_summary.get("positive_force_scale_lower")
+                if not _finite(declared_reference) or float(declared_reference) != reference:
+                    reasons.append("F summary positive_force_scale_lower does not equal the replayed bridge")
+            except (TypeError, ValueError, OverflowError, FloatingPointError) as exc:
+                reasons.append(f"F reference-force bridge cannot be replayed: {exc}")
+        else:
+            reasons.append("F summary must provide q/h/x corner bounds for stout and identity")
         estimate = force_summary.get("stout_force_estimate")
         interval_lower = force_summary.get("stout_force_interval_lower")
         interval_upper = force_summary.get("stout_force_interval_upper")
@@ -602,20 +747,15 @@ def apply_wilson_force_gate(
         contamination_route = force_summary.get(
             "contamination_route", "separate_q_h_x_upper",
         )
-        if contamination_route not in (
-            "separate_q_h_x_upper", "joint_nonnegative_h_plus_x_upper",
-        ):
-            reasons.append("F summary contamination_route is not a supported accounting route")
-        joint_hx_route = contamination_route == "joint_nonnegative_h_plus_x_upper"
+        if contamination_route != "separate_q_h_x_upper":
+            reasons.append("F summary must use the separate q/h/x v5 accounting route")
         if not _finite(reference) or float(reference) <= 0:
-            reasons.append("F lane requires a positive simultaneous stout-force scale lower bound")
+            reasons.append("F lane requires a positive replayed identity/stout ground-force lower bound")
         if (not _finite(estimate) or not _finite(interval_lower)
                 or not _finite(interval_upper)
                 or float(interval_lower) <= 0
                 or not float(interval_lower) <= float(estimate) <= float(interval_upper)):
             reasons.append("F summary must provide a positive stout-force interval containing its estimate")
-        elif _finite(reference) and float(reference) > float(interval_lower):
-            reasons.append("F force-scale lower bound must not exceed the stout interval lower bound")
         interval_halfwidth = None
         if (_finite(estimate) and _finite(interval_lower) and _finite(interval_upper)
                 and float(interval_lower) <= float(estimate) <= float(interval_upper)):
@@ -641,6 +781,22 @@ def apply_wilson_force_gate(
             # Use the outward endpoint-derived value for budgets, even when
             # the reported scalar differs slightly within metadata tolerance.
             effective_stat = max(float(stat), interval_halfwidth)
+        if (_finite(reference) and float(reference) > 0 and effective_stat is not None
+                and isinstance(qhx_corners, dict)
+                and set(qhx_corners) == {"q", "h", "x"}):
+            try:
+                primary_qhx = {
+                    name: qhx_corners[name][0]
+                    for name in ("q", "h", "x")
+                }
+                budget_replay = propagate_absolute_force_budget(
+                    primary_qhx,
+                    float(reference),
+                    model_truncation_bound=force_summary.get("model_truncation_bound"),
+                    statistical_halfwidth=effective_stat,
+                )
+            except (IndexError, TypeError, ValueError, OverflowError, FloatingPointError) as exc:
+                reasons.append(f"F stout force budget cannot be replayed from source corners: {exc}")
         if not isinstance(components, dict) or set(components) != set(expected_components):
             reasons.append("F summary must report all four propagated force-unit systematic components")
         if (_finite(reference) and float(reference) > 0
@@ -654,7 +810,16 @@ def apply_wilson_force_gate(
                     continue
                 value = float(value)
                 component_values[name] = value
-                if value > fraction * ref:
+                if budget_replay is not None:
+                    replayed = {
+                        "excited_state_force": budget_replay["component_force_bounds"]["q"],
+                        "finite_T_thermal": budget_replay["component_force_bounds"]["h"],
+                        "mixed": budget_replay["component_force_bounds"]["x"],
+                        "spectral_model_truncation": force_summary.get("model_truncation_bound"),
+                    }[name]
+                    if not _finite(replayed) or value != float(replayed):
+                        reasons.append(f"F component {name} does not match the source-bound budget replay")
+                if not within_fraction_budget(value, fraction, ref):
                     reasons.append(f"F component {name} exceeds its {fraction:.1%} reference-force budget")
             total_systematic = force_summary.get("systematic_total_bound")
             total_linear = force_summary.get("total_linear_bound")
@@ -662,55 +827,28 @@ def apply_wilson_force_gate(
             if not _finite(total_systematic) or not _finite(total_linear):
                 reasons.append("F systematic and total linear bounds must be finite")
             elif len(component_values) == len(expected_components):
-                if joint_hx_route:
-                    joint_hx = force_summary.get("joint_hx_force_bound")
-                    if not _finite(joint_hx) or float(joint_hx) < 0:
-                        reasons.append("F joint h+x force bound must be finite and nonnegative")
-                        expected_systematic = None
-                    else:
-                        joint_hx = float(joint_hx)
-                        for component_name in ("finite_T_thermal", "mixed"):
-                            value = component_values[component_name]
-                            if not math.isclose(
-                                value, joint_hx, rel_tol=1e-10, abs_tol=0.0,
-                            ):
-                                reasons.append(
-                                    f"F joint h+x force bound must equal the reported {component_name} gate envelope"
-                                )
-                        expected_systematic = math.fsum((
-                            component_values["excited_state_force"], joint_hx,
-                            component_values["spectral_model_truncation"],
-                        ))
-                else:
-                    expected_systematic = math.fsum(component_values.values())
-                    if "joint_hx_force_bound" in force_summary:
-                        reasons.append(
-                            "F separate q/h/x route must not include a joint h+x force bound"
-                        )
-                if expected_systematic is not None and not math.isclose(
-                    float(total_systematic), expected_systematic,
-                    rel_tol=1e-10, abs_tol=0.0,
-                ):
-                    if joint_hx_route:
-                        reasons.append(
-                            "F joint h+x systematic total must equal q plus joint h+x plus model bounds, counting h+x once"
-                        )
-                    else:
-                        reasons.append("F systematic total must equal the sum of its four force-unit components")
-                if expected_systematic is not None and expected_systematic > 0.05 * ref:
+                expected_systematic = sum_nonnegative_bounds_outward(
+                    list(component_values.values())
+                )
+                if total_systematic != expected_systematic:
+                    reasons.append("F systematic total must equal the sum of its four force-unit components")
+                if budget_replay is not None:
+                    replayed_systematic = budget_replay["systematic_force_bound"]
+                    if float(total_systematic) != replayed_systematic:
+                        reasons.append("F systematic total does not match the source-bound budget replay")
+                if (expected_systematic is not None
+                        and not within_fraction_budget(expected_systematic, 0.05, ref)):
                     reasons.append("F total systematic bound exceeds 5% of the positive reference-force lower bound")
-                if effective_stat > 0.05 * ref:
+                if not within_fraction_budget(effective_stat, 0.05, ref):
                     reasons.append("F statistical halfwidth exceeds 5% of the reference-force lower bound")
                 expected_linear = (
-                    expected_systematic + effective_stat
+                    sum_nonnegative_bounds_outward([expected_systematic, effective_stat])
                     if expected_systematic is not None else None
                 )
-                if expected_linear is not None and not math.isclose(
-                    float(total_linear), expected_linear,
-                    rel_tol=1e-10, abs_tol=0.0,
-                ):
+                if expected_linear is not None and float(total_linear) != expected_linear:
                     reasons.append("F total linear bound must equal systematic plus statistical bounds")
-                if expected_linear is not None and expected_linear > 0.10 * ref:
+                if (expected_linear is not None
+                        and not within_fraction_budget(expected_linear, 0.10, ref)):
                     reasons.append("F total linear error exceeds 10% of the reference-force lower bound")
 
     expected_by_route: dict[str, dict[str, Any]] = {}

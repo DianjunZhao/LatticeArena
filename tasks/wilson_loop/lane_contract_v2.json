@@ -75,8 +75,8 @@
       "candidate_kernel_id": "spatial_stout_rho0.10_n5",
       "reference_kernel_id": "identity",
       "formula": "U0_stout(3)-U0_stout(2)",
-      "reference_formula": "U0_identity(3)-U0_identity(2)",
-      "reference_role": "identity is an operator-overlap and shared-spectrum consistency check; the ground-state force difference is not the primary estimand",
+      "reference_formula": "F_ref,L=min_k[l_pair,min - B_k], where l_pair,min is a paired one-sided lower confidence bound for min(g_identity^finiteT,g_stout^finiteT), and B_k bounds the signed finite-T plus model correction for kernel k",
+      "reference_role": "stout remains the ground-state force estimand; for each paired circular-block bootstrap draw compute min(g_identity^finiteT,g_stout^finiteT), take the one-sided 0.00625 lower endpoint at block lengths 2,5,10, and report the minimum endpoint as the statistical input; identity also supplies a shared-spectrum comparison",
       "units": "dimensionless lattice force a_s*a_t*F",
       "spectral_evidence_plan": {
         "basis": [
@@ -148,7 +148,7 @@
         "matched_thermal_Nt": 32
       },
       "relative_error_budget": {
-        "reference": "positive simultaneous lower confidence bound for f_reference is required; otherwise abstain",
+        "reference": "derive a strictly positive F_ref,L from the paired one-sided confidence lower bound for min(identity,stout finite-T force), minus kernel-specific signed q/h/x and model bias enclosures; otherwise abstain",
         "excited_state_q_max_fraction": 0.015,
         "thermal_h_max_fraction": 0.015,
         "mixed_x_max_fraction": 0.01,
@@ -158,9 +158,10 @@
         "linear_total_max_fraction": 0.1,
         "q_h_x_cells": 24,
         "model_truncation_cells": 4,
+        "model_truncation_cell_layout": "two kernels (identity,stout) x two radii (R=2,3), simultaneously covered",
         "systematic_cell_alpha": 0.00044642857142857147
       },
-      "error_propagation": "use log(1+q+h+x) at the four stout R=2,3 and T=5,6 corners, then apply Delta_R Delta_t before the force-unit gate; identity corners are comparison diagnostics only",
+      "error_propagation": "For each kernel k in stout,identity sum q+h+x over the four ordered (R=2,3;T=5,6) corners to bound the absolute signed finite-T force correction using log1p(z)<=z, add its model bound B_k, and subtract outward from the same paired LCB of min(g_identity^finiteT,g_stout^finiteT); set F_ref,L=min_k(l_pair,min-B_k)>0. Recompute this bridge from source q/h/x/model inputs. Apply the primary force-unit budget only to the four stout corners with the derived F_ref,L.",
       "evidence_receipts": {
         "gevp_and_overlap": null,
         "excited_state_q": null,
@@ -291,11 +292,11 @@
         }
       ],
       "formula": "U0_stout(3)-U0_stout(2)",
-      "reference_formula": "U0_identity(3)-U0_identity(2)",
-      "reference_role": "identity is an operator-overlap and shared-spectrum consistency check; the ground-state force difference is not the primary estimand",
+      "reference_formula": "F_ref,L=min_k[l_pair,min - B_k], where l_pair,min is a paired one-sided lower confidence bound for min(g_identity^finiteT,g_stout^finiteT), and B_k bounds the signed finite-T plus model correction for kernel k",
+      "reference_role": "stout remains the ground-state force estimand; for each paired circular-block bootstrap draw compute min(g_identity^finiteT,g_stout^finiteT), take the one-sided 0.00625 lower endpoint at block lengths 2,5,10, and report the minimum endpoint as the statistical input; identity also supplies a shared-spectrum comparison",
       "units": "dimensionless lattice force a_s*a_t*F",
       "force_bound_propagation": {
-        "assumption": "q,h,x are nonnegative loop-level upper bounds and each correction is log(1+q+h+x)",
+        "assumption": "q,h,x are nonnegative loop-level upper bounds; log1p(q+h+x)<=q+h+x for each corner",
         "corner_count": 4,
         "corner_layout": [
           "stout_R2_T5",
@@ -303,9 +304,10 @@
           "stout_R3_T5",
           "stout_R3_T6"
         ],
-        "component_force_bound": "sum over the four stout corners of log1p(component_bound)",
-        "uniform_raw_loop_cap": "expm1(force_fraction*positive_force_scale_lower/4)",
-        "identity_comparison_corners": 4,
+        "component_force_bound": "outward exact sum over the four stout corners using log1p(z)<=z",
+        "positive_reference_force_bridge": "for identity and stout separately, B_k=sum(q+h+x) over the four corners plus M_k; F_ref,L=min_k(l_pair,min-B_k)",
+        "uniform_raw_loop_cap": "force_fraction*positive_force_scale_lower/4",
+        "identity_reference_bridge_corners": 4,
         "evidence_status": "FORMULA_ONLY_INPUT_RECEIPTS_MISSING"
       },
       "spectral_bounds": [
@@ -315,8 +317,8 @@
           "units": "dimensionless",
           "proposed_relative_cap": 0.015,
           "evidence_sha256": null,
-          "scope": "proposed 1.5% post-propagation absolute stout-force component budget; derive raw corner cap from the positive force-scale lower bound",
-          "uniform_raw_loop_cap_formula": "expm1(0.015*positive_force_scale_lower/4)",
+          "scope": "proposed 1.5% post-propagation absolute stout-force component budget; use the conservative log1p(z)<=z raw-corner cap",
+          "uniform_raw_loop_cap_formula": "0.015*positive_force_scale_lower/4",
           "independent_review_receipt": null
         },
         {
@@ -325,8 +327,8 @@
           "units": "dimensionless",
           "proposed_relative_cap": 0.015,
           "evidence_sha256": null,
-          "scope": "proposed 1.5% post-propagation absolute stout-force component budget; derive raw corner cap from the positive force-scale lower bound",
-          "uniform_raw_loop_cap_formula": "expm1(0.015*positive_force_scale_lower/4)",
+          "scope": "proposed 1.5% post-propagation absolute stout-force component budget; use the conservative log1p(z)<=z raw-corner cap",
+          "uniform_raw_loop_cap_formula": "0.015*positive_force_scale_lower/4",
           "independent_review_receipt": null
         },
         {
@@ -335,8 +337,8 @@
           "units": "dimensionless",
           "proposed_relative_cap": 0.01,
           "evidence_sha256": null,
-          "scope": "proposed 1.0% post-propagation absolute stout-force component budget; derive raw corner cap from the positive force-scale lower bound",
-          "uniform_raw_loop_cap_formula": "expm1(0.01*positive_force_scale_lower/4)",
+          "scope": "proposed 1.0% post-propagation absolute stout-force component budget; use the conservative log1p(z)<=z raw-corner cap",
+          "uniform_raw_loop_cap_formula": "0.01*positive_force_scale_lower/4",
           "independent_review_receipt": null
         }
       ],
@@ -374,7 +376,7 @@
           "units": "dimensionless lattice force a_s*a_t*F",
           "proposed_relative_cap": 0.01,
           "evidence_sha256": null,
-          "scope": "four stout-corner model-truncation bounds combined in force units",
+          "scope": "four simultaneous model cells are (kernel in {identity,stout}) x (R in {2,3}); each bounds the absolute model residual at that kernel/radius, and the two radii combine into M_k for the signed force bridge. The same alpha family covers both kernels; the primary budget charges stout M once, while identity M enters F_ref,L",
           "independent_review_receipt": null
         }
       ],

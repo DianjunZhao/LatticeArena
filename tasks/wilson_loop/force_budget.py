@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Mapping, Sequence
+from fractions import Fraction
 
 from core.numerics import as_finite_real
 
@@ -42,13 +43,13 @@ def _flatten_corner_bounds(values: Sequence[Sequence[float]], name: str) -> list
 def uniform_loop_cap(force_fraction: float, reference_force_lower: float) -> float:
     """Maximum equal per-corner q, h, or x bound for one force budget.
 
-    If a component has the same upper bound `c` at all eight kernel/R/time
-    corners, its propagated force envelope is `8*log1p(c)`. Solving
-    `8*log1p(c) <= force_fraction*reference_force_lower` gives this cap.
+    The cap uses ``log1p(c) <= c`` and exact dyadic arithmetic, so four/eight
+    corner callers may compare it without relying on libm rounding.
     """
     fraction = _positive(force_fraction, "force_fraction", allow_zero=True)
     reference = _positive(reference_force_lower, "reference_force_lower")
-    return math.expm1(fraction * reference / FORCE_CORNER_COUNT)
+    exact = Fraction(str(fraction)) * Fraction.from_float(reference) / FORCE_CORNER_COUNT
+    return _fraction_to_binary64_outward(exact, upward=False)
 
 
 def _flatten_absolute_corner_bounds(values: Sequence[float], name: str) -> list[float]:
@@ -60,12 +61,139 @@ def _flatten_absolute_corner_bounds(values: Sequence[float], name: str) -> list[
     ]
 
 
+REFERENCE_FORCE_BRIDGE_METHOD = (
+    "paired_lcb_of_min_identity_stout_finite_T_force_minus_signed_bias_envelopes-v1"
+)
+REFERENCE_FORCE_STATISTICAL_ESTIMAND = (
+    "paired_circular_block_bootstrap_hull_lcb0.00625_min(identity_finite_T_force,stout_finite_T_force)_block_lengths_2_5_10-v1"
+)
+
+
+def _fraction_to_binary64_outward(value: Fraction, *, upward: bool) -> float:
+    """Round an exact rational outward to a finite binary64 endpoint."""
+    try:
+        result = float(value)
+    except (OverflowError, ValueError) as exc:
+        raise ValueError("reference-force bridge endpoint exceeds binary64 range") from exc
+    if not math.isfinite(result):
+        raise ValueError("reference-force bridge endpoint exceeds binary64 range")
+    represented = Fraction.from_float(result)
+    if upward and represented < value:
+        result = math.nextafter(result, math.inf)
+    elif not upward and represented > value:
+        result = math.nextafter(result, -math.inf)
+    if not math.isfinite(result):
+        raise ValueError("reference-force bridge endpoint exceeds binary64 range")
+    return result
+
+
+def sum_nonnegative_bounds_outward(values: Sequence[float]) -> float:
+    """Sum nonnegative binary64 bounds exactly and round the result upward."""
+    exact = Fraction(0)
+    for index, value in enumerate(values):
+        bound = _positive(value, f"bound[{index}]", allow_zero=True)
+        exact += Fraction.from_float(bound)
+    return _fraction_to_binary64_outward(exact, upward=True)
+
+
+def within_fraction_budget(bound: float, fraction: float, reference_lower: float) -> bool:
+    """Compare an upper bound to a decimal fraction of a lower reference."""
+    upper = _positive(bound, "bound", allow_zero=True)
+    limit = Fraction(str(_positive(fraction, "fraction", allow_zero=True)))
+    reference = Fraction.from_float(_positive(reference_lower, "reference_lower"))
+    return Fraction.from_float(upper) <= limit * reference
+
+
+def _ratio_upper(numerator: float, denominator: float) -> float:
+    numerator_value = _positive(numerator, "numerator", allow_zero=True)
+    denominator_value = _positive(denominator, "denominator")
+    return _fraction_to_binary64_outward(
+        Fraction.from_float(numerator_value) / Fraction.from_float(denominator_value),
+        upward=True,
+    )
+
+
+def derive_positive_force_reference_bridge(
+    statistical_min_lower: float,
+    qhx_bounds_by_kernel: Mapping[str, Mapping[str, Sequence[float]]],
+    model_bounds_by_kernel: Mapping[str, float],
+) -> dict:
+    """Derive a conservative positive scale from a paired two-kernel LCB.
+
+    ``statistical_min_lower`` must be a source-bound one-sided lower confidence
+    bound for ``min(g_identity, g_stout)`` on the same paired bootstrap draw.
+    For each kernel, the four-corner finite-T force bias is bounded in absolute
+    value by ``sum(q+h+x)`` because ``log(1+x) <= x`` for ``x >= 0``; the
+    supplied model bound is then added.  Subtracting each bias upper endpoint
+    gives a lower bound for that kernel's ground-state force.  The minimum is
+    a conservative lower bound for their common positive reference scale.
+
+    This is exact rational propagation of the declared binary64 endpoints,
+    not evidence that the statistical or spectral inputs cover production.
+    """
+    statistical_lower = _positive(
+        statistical_min_lower,
+        "statistical_min_lower",
+    )
+    kernels = {"identity", "stout"}
+    if (not isinstance(qhx_bounds_by_kernel, Mapping)
+            or set(qhx_bounds_by_kernel) != kernels
+            or not isinstance(model_bounds_by_kernel, Mapping)
+            or set(model_bounds_by_kernel) != kernels):
+        raise ValueError("reference bridge requires identity and stout q/h/x/model bounds")
+
+    bias_upper: dict[str, float] = {}
+    lower_by_kernel: dict[str, float] = {}
+    for kernel in ("identity", "stout"):
+        components = qhx_bounds_by_kernel[kernel]
+        if not isinstance(components, Mapping) or set(components) != {"q", "h", "x"}:
+            raise ValueError(f"{kernel} reference bridge requires q, h, and x corners")
+        exact_bias = Fraction(0)
+        for component in ("q", "h", "x"):
+            values = _flatten_absolute_corner_bounds(
+                components[component], f"{kernel}.{component}",
+            )
+            exact_bias += sum((Fraction.from_float(value) for value in values), Fraction(0))
+        model = _positive(
+            model_bounds_by_kernel[kernel],
+            f"{kernel}.model_truncation_bound",
+            allow_zero=True,
+        )
+        exact_bias += Fraction.from_float(model)
+        bias = _fraction_to_binary64_outward(exact_bias, upward=True)
+        lower = _fraction_to_binary64_outward(
+            Fraction.from_float(statistical_lower) - Fraction.from_float(bias),
+            upward=False,
+        )
+        bias_upper[kernel] = bias
+        lower_by_kernel[kernel] = lower
+
+    scale_lower = min(lower_by_kernel.values())
+    return {
+        "schema": "wilson-f-positive-reference-bridge-v1",
+        "method": REFERENCE_FORCE_BRIDGE_METHOD,
+        "status": "COMPUTED_FROM_DECLARED_BOUNDS_NOT_COVERAGE_CERTIFIED",
+        "statistical_min_lower": statistical_lower,
+        "systematic_bias_interval_by_kernel": {
+            kernel: [-bias_upper[kernel], bias_upper[kernel]]
+            for kernel in ("identity", "stout")
+        },
+        "ground_force_lower_by_kernel": lower_by_kernel,
+        "positive_force_scale_lower": scale_lower,
+        "inequality": "log1p(q+h+x) <= q+h+x for nonnegative q/h/x, summed over four force corners",
+        "certified": False,
+        "physical_score": None,
+    }
+
+
 def uniform_absolute_loop_cap(force_fraction: float,
                               positive_force_scale_lower: float) -> float:
-    """Equal per-corner cap for one absolute stout-force component budget."""
+    """Conservative equal per-corner cap for one stout-force component budget."""
     fraction = _positive(force_fraction, "force_fraction", allow_zero=True)
     reference = _positive(positive_force_scale_lower, "positive_force_scale_lower")
-    return math.expm1(fraction * reference / ABSOLUTE_FORCE_CORNER_COUNT)
+    exact = Fraction(str(fraction)) * Fraction.from_float(reference) / ABSOLUTE_FORCE_CORNER_COUNT
+    # log1p(c) <= c, so this slightly conservative cap is safe without libm.
+    return _fraction_to_binary64_outward(exact, upward=False)
 
 
 def _log1p_nonnegative_sum(left: float, right: float) -> float:
@@ -120,26 +248,35 @@ def propagate_absolute_force_budget(
     statistical = _positive(statistical_halfwidth, "statistical_halfwidth",
                              allow_zero=True)
 
+    # log1p(z) <= z for z >= 0. Use this exact algebraic upper bound and exact
+    # dyadic accumulation instead of nearest-rounded libm/log summation.
     component_bounds = {
-        name: math.fsum(math.log1p(value) for value in values)
+        name: sum_nonnegative_bounds_outward(values)
         for name, values in qhx.items()
     }
-    combined_corner_bound = math.fsum(
-        math.log1p(q + h + x)
+    combined_corner_bounds = [
+        sum_nonnegative_bounds_outward([q, h, x])
         for q, h, x in zip(qhx["q"], qhx["h"], qhx["x"])
+    ]
+    combined_corner_bound = sum_nonnegative_bounds_outward(combined_corner_bounds)
+    component_sum = sum_nonnegative_bounds_outward(list(component_bounds.values()))
+    systematic_bound = sum_nonnegative_bounds_outward(
+        [*component_bounds.values(), model]
     )
-    component_sum = math.fsum(component_bounds.values())
-    relative = {name: bound / reference
+    total_bound = sum_nonnegative_bounds_outward([systematic_bound, statistical])
+    relative = {name: _ratio_upper(bound, reference)
                 for name, bound in component_bounds.items()}
-    relative["model_truncation"] = model / reference
-    relative["statistical"] = statistical / reference
-    systematic_relative = (component_sum + model) / reference
-    total_relative = (component_sum + model + statistical) / reference
-    component_pass = all(relative[name] <= fractions[name] + 1e-14
-                         for name in ("q", "h", "x"))
-    model_pass = relative["model_truncation"] <= model_fraction + 1e-14
-    statistical_pass = relative["statistical"] <= statistical_fraction + 1e-14
-    total_pass = total_relative <= total_fraction + 1e-14
+    relative["model_truncation"] = _ratio_upper(model, reference)
+    relative["statistical"] = _ratio_upper(statistical, reference)
+    systematic_relative = _ratio_upper(systematic_bound, reference)
+    total_relative = _ratio_upper(total_bound, reference)
+    component_pass = all(
+        within_fraction_budget(component_bounds[name], fractions[name], reference)
+        for name in ("q", "h", "x")
+    )
+    model_pass = within_fraction_budget(model, model_fraction, reference)
+    statistical_pass = within_fraction_budget(statistical, statistical_fraction, reference)
+    total_pass = within_fraction_budget(total_bound, total_fraction, reference)
     return {
         "physical_score": None,
         "force_estimand": "absolute_stout_ground_state_discrete_static_force",
@@ -148,6 +285,8 @@ def propagate_absolute_force_budget(
         "component_force_bounds": component_bounds,
         "combined_log_corner_bound": combined_corner_bound,
         "factorized_qhx_bound": component_sum,
+        "systematic_force_bound": systematic_bound,
+        "total_force_bound": total_bound,
         "component_relative_bounds": relative,
         "systematic_relative_bound": systematic_relative,
         "total_relative_bound": total_relative,
@@ -269,7 +408,7 @@ def propagate_absolute_force_budget_with_combined_hx(
         "certification_status": "NOT_CERTIFIED_REQUIRES_INDEPENDENT_RECEIPTS_AND_REVIEW",
         "text_flow": [
             "four stout corners receive simultaneous q_U and combined S_U >= h+x bounds",
-            "compute direct log1p(q_U+S_U) correction and a shared h+x force-unit envelope",
+            "compute a conservative linear q/h/x envelope with exact outward sums",
             "apply that envelope to both original h and x gates; the tighter x limit controls",
             "count the joint h+x envelope once in the total bound, then add q, model, and statistics",
             "retain the same force-unit and positive-reference requirements",

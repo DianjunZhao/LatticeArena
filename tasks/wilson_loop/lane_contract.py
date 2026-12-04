@@ -167,10 +167,12 @@ def selected_protocol() -> dict[str, Any]:
             "candidate_kernel_id": "spatial_stout_rho0.10_n5",
             "reference_kernel_id": "identity",
             "formula": "U0_stout(3)-U0_stout(2)",
-            "reference_formula": "U0_identity(3)-U0_identity(2)",
+            "reference_formula": "F_ref,L=min_k[l_pair,min - B_k], where l_pair,min is a paired one-sided lower confidence bound for min(g_identity^finiteT,g_stout^finiteT), and B_k bounds the signed finite-T plus model correction for kernel k",
             "reference_role": (
-                "identity is an operator-overlap and shared-spectrum consistency check; "
-                "the ground-state force difference is not the primary estimand"
+                "stout remains the ground-state force estimand; for each paired circular-block "
+                "bootstrap draw compute min(g_identity^finiteT,g_stout^finiteT), take the one-sided "
+                "0.00625 lower endpoint at block lengths 2,5,10, and report the minimum endpoint "
+                "as the statistical input; identity also supplies a shared-spectrum comparison"
             ),
             "units": LATTICE_FORCE_UNITS,
             "spectral_evidence_plan": {
@@ -207,7 +209,7 @@ def selected_protocol() -> dict[str, Any]:
                 "matched_thermal_Nt": 32,
             },
             "relative_error_budget": {
-                "reference": "positive simultaneous lower confidence bound for f_reference is required; otherwise abstain",
+            "reference": "derive a strictly positive F_ref,L from the paired one-sided confidence lower bound for min(identity,stout finite-T force), minus kernel-specific signed q/h/x and model bias enclosures; otherwise abstain",
                 "excited_state_q_max_fraction": 0.015,
                 "thermal_h_max_fraction": 0.015,
                 "mixed_x_max_fraction": 0.01,
@@ -217,9 +219,10 @@ def selected_protocol() -> dict[str, Any]:
                 "linear_total_max_fraction": 0.10,
                 "q_h_x_cells": 24,
                 "model_truncation_cells": 4,
+                "model_truncation_cell_layout": "two kernels (identity,stout) x two radii (R=2,3), simultaneously covered",
                 "systematic_cell_alpha": 0.0125 / 28,
             },
-            "error_propagation": "use log(1+q+h+x) at the four stout R=2,3 and T=5,6 corners, then apply Delta_R Delta_t before the force-unit gate; identity corners are comparison diagnostics only",
+            "error_propagation": "For each kernel k in stout,identity sum q+h+x over the four ordered (R=2,3;T=5,6) corners to bound the absolute signed finite-T force correction using log1p(z)<=z, add its model bound B_k, and subtract outward from the same paired LCB of min(g_identity^finiteT,g_stout^finiteT); set F_ref,L=min_k(l_pair,min-B_k)>0. Recompute this bridge from source q/h/x/model inputs. Apply the primary force-unit budget only to the four stout corners with the derived F_ref,L.",
             "evidence_receipts": {
                 "gevp_and_overlap": None, "excited_state_q": None,
                 "thermal_h_Nt32": None, "mixed_x": None,
@@ -313,39 +316,42 @@ def empty_contract() -> dict[str, Any]:
                     {"R": 2, "kernel_id": "identity", "coefficient": -1},
                 ],
                 "formula": "U0_stout(3)-U0_stout(2)",
-                "reference_formula": "U0_identity(3)-U0_identity(2)",
+                "reference_formula": "F_ref,L=min_k[l_pair,min - B_k], where l_pair,min is a paired one-sided lower confidence bound for min(g_identity^finiteT,g_stout^finiteT), and B_k bounds the signed finite-T plus model correction for kernel k",
                 "reference_role": (
-                    "identity is an operator-overlap and shared-spectrum consistency check; "
-                    "the ground-state force difference is not the primary estimand"
+                    "stout remains the ground-state force estimand; for each paired circular-block "
+                    "bootstrap draw compute min(g_identity^finiteT,g_stout^finiteT), take the one-sided "
+                    "0.00625 lower endpoint at block lengths 2,5,10, and report the minimum endpoint "
+                    "as the statistical input; identity also supplies a shared-spectrum comparison"
                 ),
                 "units": LATTICE_FORCE_UNITS,
                 "force_bound_propagation": {
-                    "assumption": "q,h,x are nonnegative loop-level upper bounds and each correction is log(1+q+h+x)",
+                    "assumption": "q,h,x are nonnegative loop-level upper bounds; log1p(q+h+x)<=q+h+x for each corner",
                     "corner_count": 4,
                     "corner_layout": [
                         "stout_R2_T5", "stout_R2_T6",
                         "stout_R3_T5", "stout_R3_T6",
                     ],
-                    "component_force_bound": "sum over the four stout corners of log1p(component_bound)",
-                    "uniform_raw_loop_cap": "expm1(force_fraction*positive_force_scale_lower/4)",
-                    "identity_comparison_corners": 4,
+                    "component_force_bound": "outward exact sum over the four stout corners using log1p(z)<=z",
+                    "positive_reference_force_bridge": "for identity and stout separately, B_k=sum(q+h+x) over the four corners plus M_k; F_ref,L=min_k(l_pair,min-B_k)",
+                    "uniform_raw_loop_cap": "force_fraction*positive_force_scale_lower/4",
+                    "identity_reference_bridge_corners": 4,
                     "evidence_status": "FORMULA_ONLY_INPUT_RECEIPTS_MISSING",
                 },
                 "spectral_bounds": [
                     {"component": "q", "bound": None, "units": QHX_UNITS,
                      "proposed_relative_cap": 0.015, "evidence_sha256": None,
-                     "scope": "proposed 1.5% post-propagation absolute stout-force component budget; derive raw corner cap from the positive force-scale lower bound",
-                     "uniform_raw_loop_cap_formula": "expm1(0.015*positive_force_scale_lower/4)",
+                     "scope": "proposed 1.5% post-propagation absolute stout-force component budget; use the conservative log1p(z)<=z raw-corner cap",
+                     "uniform_raw_loop_cap_formula": "0.015*positive_force_scale_lower/4",
                      "independent_review_receipt": None},
                     {"component": "h", "bound": None, "units": QHX_UNITS,
                      "proposed_relative_cap": 0.015, "evidence_sha256": None,
-                     "scope": "proposed 1.5% post-propagation absolute stout-force component budget; derive raw corner cap from the positive force-scale lower bound",
-                     "uniform_raw_loop_cap_formula": "expm1(0.015*positive_force_scale_lower/4)",
+                     "scope": "proposed 1.5% post-propagation absolute stout-force component budget; use the conservative log1p(z)<=z raw-corner cap",
+                     "uniform_raw_loop_cap_formula": "0.015*positive_force_scale_lower/4",
                      "independent_review_receipt": None},
                     {"component": "x", "bound": None, "units": QHX_UNITS,
                      "proposed_relative_cap": 0.01, "evidence_sha256": None,
-                     "scope": "proposed 1.0% post-propagation absolute stout-force component budget; derive raw corner cap from the positive force-scale lower bound",
-                     "uniform_raw_loop_cap_formula": "expm1(0.01*positive_force_scale_lower/4)",
+                     "scope": "proposed 1.0% post-propagation absolute stout-force component budget; use the conservative log1p(z)<=z raw-corner cap",
+                     "uniform_raw_loop_cap_formula": "0.01*positive_force_scale_lower/4",
                      "independent_review_receipt": None},
                 ],
                 "systematic_bounds": [
@@ -367,7 +373,7 @@ def empty_contract() -> dict[str, Any]:
                     {"component": "spectral_model_truncation", "bound": None,
                      "units": LATTICE_FORCE_UNITS, "proposed_relative_cap": 0.01,
                      "evidence_sha256": None,
-                     "scope": "four stout-corner model-truncation bounds combined in force units",
+                     "scope": "four simultaneous model cells are (kernel in {identity,stout}) x (R in {2,3}); each bounds the absolute model residual at that kernel/radius, and the two radii combine into M_k for the signed force bridge. The same alpha family covers both kernels; the primary budget charges stout M once, while identity M enters F_ref,L",
                      "independent_review_receipt": None},
                 ],
                 "spectral_evidence_plan": {
@@ -746,9 +752,9 @@ def _check_force(lane: Any, common: Any) -> list[str]:
     if not _mapping(propagation) or propagation.get("corner_count") != 4:
         issues.append(f"{label}.force_bound_propagation: absolute force requires four stout corners")
     elif propagation.get("uniform_raw_loop_cap") != (
-        "expm1(force_fraction*positive_force_scale_lower/4)"
+        "force_fraction*positive_force_scale_lower/4"
     ):
-        issues.append(f"{label}.force_bound_propagation: raw loop cap must use four stout corners")
+        issues.append(f"{label}.force_bound_propagation: raw loop cap must use the conservative four-corner bound")
 
     qhx = lane.get("spectral_bounds")
     issues.extend(_check_evidence_rows(qhx, QHX_TERMS,
@@ -915,15 +921,17 @@ def _synthetic_contract(*, complete_creutz: bool,
                 {"R": 2, "kernel_id": "SYNTHETIC_ONLY_reference", "coefficient": -1},
             ],
             "formula": "U0_stout(3)-U0_stout(2)",
-            "reference_formula": "U0_identity(3)-U0_identity(2)",
+            "reference_formula": "F_ref,L=min_k[l_pair,min - B_k], where l_pair,min is a paired one-sided lower confidence bound for min(g_identity^finiteT,g_stout^finiteT), and B_k bounds the signed finite-T plus model correction for kernel k",
             "reference_role": (
-                "identity is an operator-overlap and shared-spectrum consistency check; "
-                "the ground-state force difference is not the primary estimand"
+                "stout remains the ground-state force estimand; for each paired circular-block "
+                "bootstrap draw compute min(g_identity^finiteT,g_stout^finiteT), take the one-sided "
+                "0.00625 lower endpoint at block lengths 2,5,10, and report the minimum endpoint "
+                "as the statistical input; identity also supplies a shared-spectrum comparison"
             ),
-            "force_bound_propagation": {
-                "corner_count": 4,
-                "uniform_raw_loop_cap": "expm1(force_fraction*positive_force_scale_lower/4)",
-            },
+                "force_bound_propagation": {
+                    "corner_count": 4,
+                    "uniform_raw_loop_cap": "force_fraction*positive_force_scale_lower/4",
+                },
             "units": force_units,
             "spectral_bounds": evidence_rows(QHX_TERMS, QHX_UNITS),
             "systematic_bounds": evidence_rows(F_BOUND_COMPONENTS, force_units),
@@ -1021,12 +1029,12 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
         "paired loop IDs and 10,000 circular block-bootstrap draws (length 5; lengths 2/10 sensitivity)",
         "  -> C: positive ensemble means -> logs -> finite-T stout chi(2,5) -> dimensionless halfwidth <=0.02",
         "  -> F: independent 3x3 GEVP + Nt16/Nt32 joint spectrum -> q/h/x and model bounds",
-        "  -> propagate log(1+q+h+x) through the four stout Delta_R Delta_t corners -> compare force-unit systematic/statistical budget",
+        "  -> sum stout q/h/x corner bounds outward using log1p(z)<=z -> compare force-unit systematic/statistical budget",
         "  -> missing receipt, nonpositive stout force-scale lower bound, >1% invalid draws, or failed precision => lane-specific ABSTAIN",
         "  -> independent review and data/GPU authorization remain separate; physical_score stays null",
         "```",
         "",
-        "For Lane F, q/h/x bounds propagate through the four stout corners only. The identity four-corner propagation is retained as a comparison diagnostic and does not double the primary budget. The q/h/x limits are relative to a positive simultaneous lower confidence bound for the stout-force scale; they are not themselves force units. The 28 simultaneous systematic/model cells each receive alpha=0.0125/28. Statistical alpha=0.0125 is split equally between the stout-force interval and its positive scale lower-bound gate.",
+        "For Lane F, identity and stout q/h/x plus model bounds first form signed bias intervals and a positive F_ref,L from the paired-min statistical LCB. The primary error budget then propagates the four stout corners only using exact outward sums under log1p(z)<=z. The 28 simultaneous systematic/model cells each receive alpha=0.0125/28; the paired-min lower bound uses one-sided alpha=0.00625.",
         "",
         "Structural completeness is not physics validation. Even a fully populated synthetic fixture can only reach `CONTRACT_COMPLETE_REQUIRES_HUMAN_REVIEW`; the tool never sets a certified or ready state.",
         "",
@@ -1087,7 +1095,7 @@ def build(output: str | Path = DEFAULT_OUT) -> dict[str, Any]:
         "## Next work after the selected protocol defaults",
         "",
         "1. Keep the selected C estimand fixed: obtain an independently authorized calibration manifest for stout `chi(2,5)` and preserve four paired loop means, positive-mean/log checks, failed-draw reasons, the 10,000-draw length-5 bootstrap, and the length-2/10 interval hull. Do not reuse observed D0–99 as confirmation.",
-        "2. Keep the absolute stout F estimand fixed: obtain separate calibration receipts for the R=2,3 three-operator GEVP, two/three-state and time-window diagnostics, matched Nt=32 thermal comparison, mixed-sector bound, and all force-unit propagated error cells. Propagate q/h/x and model truncation through the four stout corners; save identity-kernel results as a shared-spectrum consistency diagnostic with planned/valid/failed/abstained counts.",
+        "2. Keep the absolute stout F estimand fixed: obtain separate calibration receipts for the R=2,3 three-operator GEVP, two/three-state and time-window diagnostics, matched Nt=32 thermal comparison, mixed-sector bound, and all force-unit propagated error cells. First bridge paired-min identity/stout finite-T force to a positive F_ref,L with same-source q/h/x/model enclosures; then propagate the primary error budget through the four stout corners.",
         "3. Have an independent reviewer check coverage, force-unit propagation, correlated terms and any double counting; only after calibration passes request separate authorization for fresh, unobserved confirmation IDs and GPU/QUDA resources.",
         "4. Until these receipts and authorizations exist, retain both lane statuses as `NOT_READY/UNCERTIFIED`, keep the force lane `GROUND_STATE_FORCE_UNCERTIFIED`, do not open sealed data, and leave `physical_score=null`.",
         "",

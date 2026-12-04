@@ -27,6 +27,12 @@ from tasks.wilson_loop.evidence_adapter import (
 from tasks.wilson_loop.lane_contract import selected_protocol
 from tasks.wilson_loop.force_summary_reader import (
     apply_wilson_force_snapshot_gate,
+    read_force_summary_snapshots,
+)
+from tasks.wilson_loop.force_budget import (
+    REFERENCE_FORCE_STATISTICAL_ESTIMAND,
+    derive_positive_force_reference_bridge,
+    propagate_absolute_force_budget,
 )
 from tasks.wilson_loop.spectral_q_bound_reader import (
     CONTAMINATION_TIMES,
@@ -516,6 +522,49 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
     return envelope, receipt, hashes, snapshot, measurement_bytes
 
 
+def _force_summary_input_v5():
+    """Small shared source fixture for the selected paired-reference schema."""
+    return {
+        "schema": "wilson-f-force-summary-input-v5-positive-reference-bridge",
+        "units": "dimensionless lattice force a_s*a_t*F",
+        "stout_force_estimate": 1.03,
+        "stout_force_interval_lower": 0.99,
+        "stout_force_interval_upper": 1.07,
+        "positive_force_scale_statistical_lower": 0.95,
+        "positive_force_scale_estimand": REFERENCE_FORCE_STATISTICAL_ESTIMAND,
+        "statistical_halfwidth": 0.04,
+        "model_truncation_bound": 0.005,
+        "identity_model_truncation_bound": 0.005,
+        "invalid_force_interval_draws": 0,
+        "invalid_force_scale_draws": 0,
+        "invalid_force_interval_draws_by_block_length": {"2": 0, "5": 0, "10": 0},
+        "invalid_force_scale_draws_by_block_length": {"2": 0, "5": 0, "10": 0},
+        "force_kernel_order": list(FORCE_Q_KERNEL_ORDER),
+        "force_corner_order": list(FORCE_Q_CORNER_LABELS),
+        "qhx_corner_bounds": {
+            "q": [[0.001] * 4 for _ in range(2)],
+            "h": [[0.001] * 4 for _ in range(2)],
+            "x": [[0.0005] * 4 for _ in range(2)],
+        },
+    }
+
+
+def _force_bridge_for_summary(raw):
+    qhx = raw["qhx_corner_bounds"]
+    by_kernel = {
+        kernel: {name: qhx[name][index] for name in ("q", "h", "x")}
+        for index, kernel in enumerate(("stout", "identity"))
+    }
+    return derive_positive_force_reference_bridge(
+        raw["positive_force_scale_statistical_lower"],
+        by_kernel,
+        {
+            "stout": raw["model_truncation_bound"],
+            "identity": raw["identity_model_truncation_bound"],
+        },
+    )
+
+
 def _force_fixture():
     envelopes = {}
     routes = {}
@@ -567,7 +616,7 @@ def _force_fixture():
                 "family_size": cells,
             }
         if route == "positive_force_scale":
-            support = {"lower": 0.95, "upper": 1.1, "unit": "dimensionless lattice force a_s*a_t*F"}
+            support = {"lower": 0.90, "upper": 1.1, "unit": "dimensionless lattice force a_s*a_t*F"}
         elif route == "force_interval":
             support = {"lower": 0.99, "upper": 1.07, "unit": "dimensionless lattice force a_s*a_t*F"}
         elif route in ("q_excited", "h_thermal_nt32", "x_mixed"):
@@ -612,7 +661,7 @@ def _force_fixture():
                 if route in ("force_interval", "positive_force_scale")
                 else "joint_3x3_finite_Nt_spectral_envelope",
                 "version": "selected-F-v1",
-                "assumptions": ["primary force bounds use the four stout corners; identity corners are comparison diagnostics"],
+                "assumptions": ["stout corners set the primary budget; identity/stout corners both enter the paired positive-reference bridge"],
             },
             dependence=dependence,
             confidence=confidence,
@@ -622,30 +671,65 @@ def _force_fixture():
     receipt = _receipt(
         "wilson-ground-state-force-calibration",
         {
-            "force_interval_draws": denominator("force interval paired draw", planned=PAIRED_DRAWS, valid=PAIRED_DRAWS),
-            "positive_force_scale_draws": denominator("positive force reference draw", planned=PAIRED_DRAWS, valid=PAIRED_DRAWS),
+            "force_interval_draws_L2": denominator("force interval draw L=2", planned=10_000, valid=10_000),
+            "force_interval_draws_L5": denominator("force interval draw L=5", planned=10_000, valid=10_000),
+            "force_interval_draws_L10": denominator("force interval draw L=10", planned=10_000, valid=10_000),
+            "positive_force_scale_draws_L2": denominator("positive force reference draw L=2", planned=10_000, valid=10_000),
+            "positive_force_scale_draws_L5": denominator("positive force reference draw L=5", planned=10_000, valid=10_000),
+            "positive_force_scale_draws_L10": denominator("positive force reference draw L=10", planned=10_000, valid=10_000),
             "gevp_fit_variants": denominator("3x3 GEVP fit variant", planned=36, valid=36),
             "force_systematic_cells": denominator("simultaneous force systematic cell", planned=28, valid=28),
             "matched_nt32_thermal_receipts": denominator("matched Nt=32 thermal receipt", planned=1, valid=1),
         },
     )
+    raw_summary = _force_summary_input_v5()
+    qhx = raw_summary["qhx_corner_bounds"]
+    bridge = _force_bridge_for_summary(raw_summary)
+    interval_halfwidth = max(
+        math.nextafter(1.03 - 0.99, math.inf),
+        math.nextafter(1.07 - 1.03, math.inf),
+    )
+    budget = propagate_absolute_force_budget(
+        {name: qhx[name][0] for name in ("q", "h", "x")},
+        bridge["positive_force_scale_lower"],
+        model_truncation_bound=raw_summary["model_truncation_bound"],
+        statistical_halfwidth=interval_halfwidth,
+    )
+    force_components = {
+        "excited_state_force": budget["component_force_bounds"]["q"],
+        "finite_T_thermal": budget["component_force_bounds"]["h"],
+        "mixed": budget["component_force_bounds"]["x"],
+        "spectral_model_truncation": raw_summary["model_truncation_bound"],
+    }
+    systematic = budget["systematic_force_bound"]
     summary = {
+        "summary_input_schema": raw_summary["schema"],
         "units": "dimensionless lattice force a_s*a_t*F",
         "stout_force_estimate": 1.03,
         "stout_force_interval_lower": 0.99,
         "stout_force_interval_upper": 1.07,
-        "positive_force_scale_lower": 0.95,
-        "statistical_halfwidth": 0.04,
-        "force_component_bounds": {
-            "excited_state_force": 0.01,
-            "finite_T_thermal": 0.01,
-            "mixed": 0.005,
-            "spectral_model_truncation": 0.005,
-        },
-        "systematic_total_bound": 0.03,
-        "total_linear_bound": 0.07,
+        "positive_force_scale_statistical_lower": raw_summary["positive_force_scale_statistical_lower"],
+        "positive_force_scale_estimand": raw_summary["positive_force_scale_estimand"],
+        "identity_model_truncation_bound": raw_summary["identity_model_truncation_bound"],
+        "reference_force_bridge": bridge,
+        "positive_force_scale_lower": bridge["positive_force_scale_lower"],
+        "statistical_halfwidth": interval_halfwidth,
+        "model_truncation_bound": raw_summary["model_truncation_bound"],
+        "force_kernel_order": raw_summary["force_kernel_order"],
+        "force_corner_order": raw_summary["force_corner_order"],
+        "qhx_corner_bounds": qhx,
+        "contamination_route": "separate_q_h_x_upper",
+        "force_component_bounds": force_components,
+        "systematic_total_bound": systematic,
+        "total_linear_bound": budget["total_force_bound"],
         "invalid_force_interval_draws": 0,
         "invalid_force_scale_draws": 0,
+        "invalid_force_interval_draws_by_block_length": raw_summary[
+            "invalid_force_interval_draws_by_block_length"
+        ],
+        "invalid_force_scale_draws_by_block_length": raw_summary[
+            "invalid_force_scale_draws_by_block_length"
+        ],
         "summary_sha256": summary_hash,
     }
     return envelopes, receipt, summary, routes
@@ -654,25 +738,7 @@ def _force_fixture():
 def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_ratio=0.0001):
     envelopes, receipt, _summary, routes = _force_fixture()
     protocol = selected_protocol()
-    raw_summary = {
-        "schema": "wilson-f-force-summary-input-v3",
-        "units": "dimensionless lattice force a_s*a_t*F",
-        "stout_force_estimate": 1.03,
-        "stout_force_interval_lower": 0.99,
-        "stout_force_interval_upper": 1.07,
-        "positive_force_scale_lower": 0.95,
-        "statistical_halfwidth": 0.04,
-        "model_truncation_bound": 0.005,
-        "invalid_force_interval_draws": 0,
-        "invalid_force_scale_draws": 0,
-        "force_kernel_order": list(FORCE_Q_KERNEL_ORDER),
-        "force_corner_order": list(FORCE_Q_CORNER_LABELS),
-        "qhx_corner_bounds": {
-            "q": [[0.001] * 4 for _ in range(2)],
-            "h": [[0.001] * 4 for _ in range(2)],
-            "x": [[0.0005] * 4 for _ in range(2)],
-        },
-    }
+    raw_summary = _force_summary_input_v5()
     if summary_override is not None:
         raw_summary = summary_override
     summary_bytes = json.dumps(
@@ -1095,46 +1161,14 @@ def test_force_lane_requires_explicit_source_bytes_by_default():
 
 
 def test_force_lane_verifies_all_route_source_bytes_atomically(tmp_path):
-    envelopes, receipt, summary, routes = _force_fixture()
-    common_bytes = b"synthetic shared Wilson F receipt"
-    (tmp_path / "common.bin").write_bytes(common_bytes)
-    common_hash = hashlib.sha256(common_bytes).hexdigest()
-    protocol = selected_protocol()
-    force = protocol["ground_state_discrete_static_force"]
-    source_paths = {}
-
-    for route, envelope in envelopes.items():
-        map_bytes = json.dumps({
-            "protocol_id": protocol["protocol_id"],
-            "estimand": force["estimand"],
-            "formula": force["formula"],
-            "reference_formula": force["reference_formula"],
-            "reference_role": force["reference_role"],
-            "units": force["units"],
-            "error_propagation": force["error_propagation"],
-            "spectral_evidence_plan": force["spectral_evidence_plan"],
-            "lane_contract": json.loads(CONTRACT_PATH.read_text())[
-                "lanes"]["ground_state_discrete_static_force"],
-            "role": route,
-            "support_unit": _F_UNITS[route],
-        }, sort_keys=True, separators=(",", ":")).encode()
-        assert hashlib.sha256(map_bytes).hexdigest() == force_map_sha256(route)
-        map_name = f"{route}-map.json"
-        (tmp_path / map_name).write_bytes(map_bytes)
-        route_hashes = {
-            name: (force_map_sha256(route) if name == "observable_map" else common_hash)
-            for name in routes[route]
-        }
-        routes[route] = route_hashes
-        envelope["chain"]["manifest_sha256"] = common_hash
-        envelope["source_hashes"] = route_hashes
-        envelope["review"]["receipt_sha256"] = common_hash
-        source_paths[route] = {
-            name: (map_name if name == "observable_map" else "common.bin")
-            for name in route_hashes
-        }
-
-    summary["summary_sha256"] = common_hash
+    envelopes, receipt, routes, snapshots, _summary_bytes = _force_summary_snapshot_bundle(tmp_path)
+    source_paths = {
+        route: dict(snapshot.source_paths)
+        for route, snapshot in snapshots.items()
+    }
+    read = read_force_summary_snapshots(snapshots, routes)
+    assert read["status"] == "F_SUMMARY_READ_NOT_CERTIFIED"
+    summary = read["summary"]
     state = _ready_state("operator", "reference", "numerical")
     result = apply_wilson_force_gate(
         state, envelopes, receipt, summary,
@@ -1149,10 +1183,18 @@ def test_force_lane_verifies_all_route_source_bytes_atomically(tmp_path):
         "failed": 0, "abstained": 0, "not_run": 0,
     }
 
-    snapshots = {
-        route: capture_source_snapshot(tmp_path, routes[route], source_paths[route])
-        for route in _F_ROUTES
-    }
+    forged_summary = dict(summary)
+    forged_summary["positive_force_scale_lower"] *= 0.5
+    result = apply_wilson_force_gate(
+        _ready_state("operator", "reference", "numerical"),
+        envelopes, receipt, forged_summary,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+    )
+    assert result["status"] == "ABSTAIN_WILSON_F_LANE"
+    assert any("caller summary differs from the strict replay" in reason
+               for reason in result["reasons"])
+
     assert json.loads(
         snapshots["force_interval"].read_bytes("observable_map")
     )["role"] == "force_interval"
@@ -1176,13 +1218,17 @@ def test_force_lane_verifies_all_route_source_bytes_atomically(tmp_path):
     )
     assert result["status"] == "ABSTAIN_SOURCE_BYTES"
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 53, "valid": 6,
-        "failed": 47, "abstained": 0, "not_run": 0,
+        "unit": "source_file", "planned": 53, "valid": 16,
+        "failed": 37, "abstained": 0, "not_run": 0,
     }
 
 
 def test_force_snapshot_reader_recomputes_qhx_force_bounds_from_captured_bytes(tmp_path):
-    envelopes, receipt, routes, snapshots, summary_bytes = _force_summary_snapshot_bundle(tmp_path)
+    raw_summary = _force_summary_input_v5()
+    raw_summary["positive_force_scale_statistical_lower"] = 1.01
+    envelopes, receipt, routes, snapshots, summary_bytes = _force_summary_snapshot_bundle(
+        tmp_path, summary_override=raw_summary,
+    )
     (tmp_path / "force-summary.json").write_bytes(b"changed after immutable capture")
 
     result = apply_wilson_force_snapshot_gate(
@@ -1207,10 +1253,22 @@ def test_force_snapshot_reader_recomputes_qhx_force_bounds_from_captured_bytes(t
     assert reader["diagnostic"]["source_read_mode"] == "immutable_snapshot"
     assert reader["diagnostic"]["force_kernel_order"] == list(FORCE_Q_KERNEL_ORDER)
     assert reader["diagnostic"]["force_corner_order"] == list(FORCE_Q_CORNER_LABELS)
+    parsed_summary = read_force_summary_snapshots(snapshots, routes)["summary"]
+    bridge = reader["diagnostic"]["reference_force_bridge"]
+    assert bridge["method"] == "paired_lcb_of_min_identity_stout_finite_T_force_minus_signed_bias_envelopes-v1"
+    assert bridge["status"] == "COMPUTED_FROM_DECLARED_BOUNDS_NOT_COVERAGE_CERTIFIED"
+    assert bridge["ground_force_lower_by_kernel"] == {
+        "identity": bridge["positive_force_scale_lower"],
+        "stout": bridge["positive_force_scale_lower"],
+    }
+    assert bridge["positive_force_scale_lower"] > parsed_summary["stout_force_interval_lower"]
+    assert bridge["systematic_bias_interval_by_kernel"]["identity"][0] < 0
+    assert bridge["systematic_bias_interval_by_kernel"]["identity"][1] > 0
+    assert bridge["positive_force_scale_lower"] < bridge["statistical_min_lower"]
     components = reader["diagnostic"]["q_h_x_force_unit_bounds"]
-    assert abs(components["excited_state_force"] - 4 * math.log1p(0.001)) < 1e-14
-    assert abs(components["finite_T_thermal"] - 4 * math.log1p(0.001)) < 1e-14
-    assert abs(components["mixed"] - 4 * math.log1p(0.0005)) < 1e-14
+    assert components["excited_state_force"] == 0.004
+    assert components["finite_T_thermal"] == 0.004
+    assert components["mixed"] == 0.002
     assert reader["diagnostic"]["comparison_diagnostic"]["force_corner_count"] == 8
     assert reader["diagnostic"]["primary_force_kernel"] == "spatial_stout_rho0.10_n5"
     assert reader["diagnostic"]["force_budget_recalculation"] == {
@@ -1266,156 +1324,9 @@ def test_force_snapshot_gate_rejects_route_snapshots_from_different_roots(tmp_pa
     assert result["physical_score"] is None
 
 
-def test_force_snapshot_reader_v4_propagates_joint_hx_and_counts_it_once(tmp_path):
-    summary = {
-        "schema": "wilson-f-force-summary-input-v4-joint-hx",
-        "units": "dimensionless lattice force a_s*a_t*F",
-        "stout_force_estimate": 1.03,
-        "stout_force_interval_lower": 0.99,
-        "stout_force_interval_upper": 1.07,
-        "positive_force_scale_lower": 0.95,
-        "statistical_halfwidth": 0.04,
-        "model_truncation_bound": 0.005,
-        "invalid_force_interval_draws": 0,
-        "invalid_force_scale_draws": 0,
-        "force_kernel_order": list(FORCE_Q_KERNEL_ORDER),
-        "force_corner_order": list(FORCE_Q_CORNER_LABELS),
-        "q_corner_bounds": [[0.001] * 4 for _ in range(2)],
-        "h_plus_x_stout_corner_bounds": [0.0015] * 4,
-    }
-    envelopes, receipt, routes, snapshots, _ = _force_summary_snapshot_bundle(
-        tmp_path, summary_override=summary,
-    )
-    result = apply_wilson_force_snapshot_gate(
-        _ready_state("operator", "reference", "numerical"),
-        envelopes, receipt,
-        required_source_hashes_by_envelope=routes,
-        source_snapshots_by_envelope=snapshots,
-    )
-
-    debug = result.get("force_summary_reader", {}).get("diagnostic", {})
-    assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION", {
-        "reasons": result.get("reasons"),
-        "components": debug.get("q_h_x_force_unit_bounds"),
-        "joint_hx": debug.get("joint_hx_force_bound"),
-        "systematic": debug.get("systematic_total_bound"),
-    }
-    assert result["physical_score"] is None and result["certified"] is False
-    reader = result["force_summary_reader"]
-    assert reader["status"] == "F_SUMMARY_READ_NOT_CERTIFIED"
-    diagnostic = reader["diagnostic"]
-    assert diagnostic["contamination_route"] == "joint_nonnegative_h_plus_x_upper"
-    assert diagnostic["comparison_diagnostic"]["status"] == "NOT_PROVIDED_BY_JOINT_HX_SCHEMA"
-    components = diagnostic["q_h_x_force_unit_bounds"]
-    q_bound = 4 * math.log1p(0.001)
-    joint_hx_bound = 4 * math.log1p(0.0015)
-    expected_systematic = q_bound + joint_hx_bound + 0.005
-    assert abs(components["excited_state_force"] - q_bound) < 1e-14
-    assert abs(components["finite_T_thermal"] - joint_hx_bound) < 1e-14
-    assert abs(components["mixed"] - joint_hx_bound) < 1e-14
-    assert abs(diagnostic["joint_hx_force_bound"] - joint_hx_bound) < 1e-14
-    assert abs(diagnostic["systematic_total_bound"] - expected_systematic) < 1e-14
-    assert diagnostic["text_flow"][2].startswith("schema v4:")
-    assert result["spectral_q_reconciliation"]["status"] == "Q_FORCE_CORNERS_RECONCILED"
-
-
-def test_force_snapshot_reader_v4_rejects_malformed_joint_hx_corner_shape(tmp_path):
-    summary = {
-        "schema": "wilson-f-force-summary-input-v4-joint-hx",
-        "units": "dimensionless lattice force a_s*a_t*F",
-        "stout_force_estimate": 1.03,
-        "stout_force_interval_lower": 0.99,
-        "stout_force_interval_upper": 1.07,
-        "positive_force_scale_lower": 0.95,
-        "statistical_halfwidth": 0.04,
-        "model_truncation_bound": 0.005,
-        "invalid_force_interval_draws": 0,
-        "invalid_force_scale_draws": 0,
-        "force_kernel_order": list(FORCE_Q_KERNEL_ORDER),
-        "force_corner_order": list(FORCE_Q_CORNER_LABELS),
-        "q_corner_bounds": [[0.001] * 4 for _ in range(2)],
-        "h_plus_x_stout_corner_bounds": [0.0015] * 3,
-    }
-    envelopes, receipt, routes, snapshots, _ = _force_summary_snapshot_bundle(
-        tmp_path, summary_override=summary,
-    )
-    result = apply_wilson_force_snapshot_gate(
-        _ready_state("operator", "reference", "numerical"),
-        envelopes, receipt,
-        required_source_hashes_by_envelope=routes,
-        source_snapshots_by_envelope=snapshots,
-    )
-
-    assert result["status"] == "ABSTAIN_WILSON_F_LANE"
-    assert result["force_summary_reader"]["status"] == "ABSTAIN_F_SUMMARY_CONTENT"
-    assert "must contain four stout loop corners" in result["force_summary_reader"]["reason"]
-    assert result["physical_score"] is None and result["certified"] is False
-
-
-def test_force_gate_validates_joint_hx_component_envelopes_and_single_total_charge():
-    envelopes, receipt, summary, routes = _force_fixture()
-    summary["contamination_route"] = "joint_nonnegative_h_plus_x_upper"
-    summary["force_component_bounds"]["finite_T_thermal"] = 0.009
-    summary["force_component_bounds"]["mixed"] = 0.009
-    summary["joint_hx_force_bound"] = 0.009
-    summary["systematic_total_bound"] = 0.024
-    summary["total_linear_bound"] = 0.064
-
-    result = apply_wilson_force_gate(
-        _ready_state("operator", "reference", "numerical"),
-        envelopes, receipt, summary,
-        required_source_hashes_by_envelope=routes,
-        require_source_bytes=False,
-    )
-    assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
-
-    # The components expose the shared h/x envelope twice for individual gates,
-    # but the expected systematic total charges that joint bound only once.
-    summary["systematic_total_bound"] = 0.033
-    summary["total_linear_bound"] = 0.073
-    result = apply_wilson_force_gate(
-        _ready_state("operator", "reference", "numerical"),
-        envelopes, receipt, summary,
-        required_source_hashes_by_envelope=routes,
-        require_source_bytes=False,
-    )
-    assert result["status"] == "ABSTAIN_WILSON_F_LANE"
-    assert any("counting h+x once" in reason for reason in result["reasons"])
-
-    summary["systematic_total_bound"] = 0.024
-    summary["total_linear_bound"] = 0.064
-    summary["joint_hx_force_bound"] = 0.008
-    result = apply_wilson_force_gate(
-        _ready_state("operator", "reference", "numerical"),
-        envelopes, receipt, summary,
-        required_source_hashes_by_envelope=routes,
-        require_source_bytes=False,
-    )
-    assert result["status"] == "ABSTAIN_WILSON_F_LANE"
-    assert any("must equal the reported finite_T_thermal" in reason
-               for reason in result["reasons"])
-
-
 def test_force_snapshot_gate_rejects_q_corners_below_same_snapshot_spectral_bound(tmp_path):
-    summary = {
-        "schema": "wilson-f-force-summary-input-v3",
-        "units": "dimensionless lattice force a_s*a_t*F",
-        "stout_force_estimate": 1.03,
-        "stout_force_interval_lower": 0.99,
-        "stout_force_interval_upper": 1.07,
-        "positive_force_scale_lower": 0.95,
-        "statistical_halfwidth": 0.04,
-        "model_truncation_bound": 0.005,
-        "invalid_force_interval_draws": 0,
-        "invalid_force_scale_draws": 0,
-        "force_kernel_order": list(FORCE_Q_KERNEL_ORDER),
-        "force_corner_order": list(FORCE_Q_CORNER_LABELS),
-        "qhx_corner_bounds": {
-            "q": [[0.0] * 4 for _ in range(2)],
-            "h": [[0.001] * 4 for _ in range(2)],
-            "x": [[0.0005] * 4 for _ in range(2)],
-        },
-    }
+    summary = _force_summary_input_v5()
+    summary["qhx_corner_bounds"]["q"] = [[0.0] * 4 for _ in range(2)]
     envelopes, receipt, routes, snapshots, _summary_bytes = _force_summary_snapshot_bundle(
         tmp_path, summary_override=summary, overlap_ratio=1e-18,
     )
@@ -1441,25 +1352,10 @@ def test_force_snapshot_gate_rejects_q_corners_below_same_snapshot_spectral_boun
 
 
 def test_force_snapshot_reader_rejects_reversed_kernel_or_corner_order(tmp_path):
-    base_summary = {
-        "schema": "wilson-f-force-summary-input-v3",
-        "units": "dimensionless lattice force a_s*a_t*F",
-        "stout_force_estimate": 1.03,
-        "stout_force_interval_lower": 0.99,
-        "stout_force_interval_upper": 1.07,
-        "positive_force_scale_lower": 0.95,
-        "statistical_halfwidth": 0.04,
-        "model_truncation_bound": 0.005,
-        "invalid_force_interval_draws": 0,
-        "invalid_force_scale_draws": 0,
-        "force_kernel_order": list(FORCE_Q_KERNEL_ORDER),
-        "force_corner_order": list(FORCE_Q_CORNER_LABELS),
-        "qhx_corner_bounds": {
-            "q": [[0.001, 0.002, 0.003, 0.004] for _ in range(2)],
-            "h": [[0.001] * 4 for _ in range(2)],
-            "x": [[0.0005] * 4 for _ in range(2)],
-        },
-    }
+    base_summary = _force_summary_input_v5()
+    base_summary["qhx_corner_bounds"]["q"] = [
+        [0.001, 0.002, 0.003, 0.004] for _ in range(2)
+    ]
     for index, field in enumerate(("force_kernel_order", "force_corner_order")):
         case_dir = tmp_path / str(index)
         case_dir.mkdir()
@@ -1496,32 +1392,15 @@ def test_force_snapshot_reader_rejects_reversed_kernel_or_corner_order(tmp_path)
     ("field", "value", "reason_fragment"),
     [
         ("stout_force_interval_lower", 0.0, "stout_force_interval_lower"),
-        ("positive_force_scale_lower", 1.0, "must not exceed"),
+        ("positive_force_scale_statistical_lower", 0.0,
+         "positive_force_scale_statistical_lower"),
         ("statistical_halfwidth", 0.0, "maximum endpoint deviation"),
     ],
 )
-def test_force_summary_v3_rejects_nonpositive_or_inconsistent_stout_interval(
+def test_force_summary_v5_rejects_nonpositive_or_inconsistent_stout_interval(
     tmp_path, field, value, reason_fragment,
 ):
-    base = {
-        "schema": "wilson-f-force-summary-input-v3",
-        "units": "dimensionless lattice force a_s*a_t*F",
-        "stout_force_estimate": 1.03,
-        "stout_force_interval_lower": 0.99,
-        "stout_force_interval_upper": 1.07,
-        "positive_force_scale_lower": 0.95,
-        "statistical_halfwidth": 0.04,
-        "model_truncation_bound": 0.005,
-        "invalid_force_interval_draws": 0,
-        "invalid_force_scale_draws": 0,
-        "force_kernel_order": list(FORCE_Q_KERNEL_ORDER),
-        "force_corner_order": list(FORCE_Q_CORNER_LABELS),
-        "qhx_corner_bounds": {
-            "q": [[0.001] * 4 for _ in range(2)],
-            "h": [[0.001] * 4 for _ in range(2)],
-            "x": [[0.0005] * 4 for _ in range(2)],
-        },
-    }
+    base = _force_summary_input_v5()
     if field == "statistical_halfwidth":
         # The absolute 1e-10 tolerance used to accept zero against a true
         # 1e-13 halfwidth here, despite that interval exceeding the 5% gate.
@@ -1529,7 +1408,14 @@ def test_force_summary_v3_rejects_nonpositive_or_inconsistent_stout_interval(
             "stout_force_estimate": 1e-12,
             "stout_force_interval_lower": 0.9e-12,
             "stout_force_interval_upper": 1.1e-12,
-            "positive_force_scale_lower": 0.9e-12,
+            "positive_force_scale_statistical_lower": 0.8e-12,
+            "model_truncation_bound": 0.0,
+            "identity_model_truncation_bound": 0.0,
+            "qhx_corner_bounds": {
+                "q": [[0.0] * 4 for _ in range(2)],
+                "h": [[0.0] * 4 for _ in range(2)],
+                "x": [[0.0] * 4 for _ in range(2)],
+            },
         })
     base[field] = value
     case_dir = tmp_path / field
@@ -1566,22 +1452,8 @@ def test_force_snapshot_reader_rejects_mismatched_summary_routes_and_bad_qhx(tmp
 
     bad_root = tmp_path / "bad"
     bad_root.mkdir()
-    bad_summary = {
-        "schema": "wilson-f-force-summary-input-v3",
-        "units": "dimensionless lattice force a_s*a_t*F",
-        "stout_force_estimate": 1.03,
-        "stout_force_interval_lower": 0.99,
-        "stout_force_interval_upper": 1.07,
-        "positive_force_scale_lower": 0.95,
-        "statistical_halfwidth": 0.04,
-        "model_truncation_bound": 0.005,
-        "invalid_force_interval_draws": 0,
-        "invalid_force_scale_draws": 0,
-        "force_kernel_order": list(FORCE_Q_KERNEL_ORDER),
-        "force_corner_order": list(FORCE_Q_CORNER_LABELS),
-        "qhx_corner_bounds": {"q": None, "h": [[0.001] * 4],
-                              "x": [[0.0005] * 4]},
-    }
+    bad_summary = _force_summary_input_v5()
+    bad_summary["qhx_corner_bounds"]["q"] = None
     envelopes, receipt, routes, snapshots, _summary_bytes = _force_summary_snapshot_bundle(
         bad_root, summary_override=bad_summary,
     )
@@ -1594,7 +1466,7 @@ def test_force_snapshot_reader_rejects_mismatched_summary_routes_and_bad_qhx(tmp
     assert result["status"] == "ABSTAIN_WILSON_F_LANE"
     assert state.status["statistical"] == "abstained"
     assert result["force_summary_reader"]["status"] == "ABSTAIN_F_SUMMARY_CONTENT"
-    assert "q/h/x corner inputs are invalid" in result["force_summary_reader"]["reason"]
+    assert "q/h/x/reference bridge inputs are invalid" in result["force_summary_reader"]["reason"]
     assert result["physical_score"] is None
 
 
@@ -1608,7 +1480,33 @@ def test_force_lane_abstains_without_positive_force_scale_or_with_overbudget_bou
         require_source_bytes=False,
     )
     assert result["status"] == "ABSTAIN_WILSON_F_LANE"
-    assert any("positive simultaneous" in reason for reason in result["reasons"])
+    assert any("does not equal the replayed bridge" in reason for reason in result["reasons"])
+
+    envelopes, receipt, summary, routes = _force_fixture()
+    summary["invalid_force_scale_draws"] = 101
+    summary["invalid_force_scale_draws_by_block_length"]["2"] = 101
+    result = apply_wilson_force_gate(
+        _ready_state("operator", "reference", "numerical"),
+        envelopes, receipt, summary,
+        required_source_hashes_by_envelope=routes,
+        require_source_bytes=False,
+    )
+    assert result["status"] == "ABSTAIN_WILSON_F_LANE"
+    assert any("L=2 disagree with its receipt denominator" in reason
+               for reason in result["reasons"])
+
+    envelopes, receipt, summary, routes = _force_fixture()
+    summary["invalid_force_interval_draws"] = 101
+    summary["invalid_force_interval_draws_by_block_length"]["2"] = 101
+    result = apply_wilson_force_gate(
+        _ready_state("operator", "reference", "numerical"),
+        envelopes, receipt, summary,
+        required_source_hashes_by_envelope=routes,
+        require_source_bytes=False,
+    )
+    assert result["status"] == "ABSTAIN_WILSON_F_LANE"
+    assert any("force interval invalid draws for L=2 disagree" in reason
+               for reason in result["reasons"])
 
     envelopes, receipt, summary, routes = _force_fixture()
     summary["force_component_bounds"]["finite_T_thermal"] = 0.02
@@ -1622,31 +1520,6 @@ def test_force_lane_abstains_without_positive_force_scale_or_with_overbudget_bou
     )
     assert result["status"] == "ABSTAIN_WILSON_F_LANE"
     assert any("finite_T_thermal" in reason for reason in result["reasons"])
-
-    envelopes, receipt, summary, routes = _force_fixture()
-    summary.update({
-        "stout_force_estimate": 1e-12,
-        "stout_force_interval_lower": 0.8e-12,
-        "stout_force_interval_upper": 1.2e-12,
-        "positive_force_scale_lower": 0.8e-12,
-        "statistical_halfwidth": 0.0,
-    })
-    scale = 1e-12
-    summary["force_component_bounds"] = {
-        name: value * scale
-        for name, value in summary["force_component_bounds"].items()
-    }
-    summary["systematic_total_bound"] *= scale
-    summary["total_linear_bound"] = 0.23e-12
-    result = apply_wilson_force_gate(
-        _ready_state("operator", "reference", "numerical"),
-        envelopes, receipt, summary,
-        required_source_hashes_by_envelope=routes,
-        require_source_bytes=False,
-    )
-    assert result["status"] == "ABSTAIN_WILSON_F_LANE"
-    assert any("statistical halfwidth" in reason for reason in result["reasons"])
-
 
 def test_force_lane_requires_complete_GEVP_thermal_denominators_and_separate_runstate():
     envelopes, receipt, summary, routes = _force_fixture()

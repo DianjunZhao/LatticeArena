@@ -1,9 +1,9 @@
 """Derive the Wilson F force summary from one immutable source snapshot.
 
-This reader checks deterministic q/h/x or joint h+x propagation in the
-selected absolute-stout-force contract. It does not fit the force interval,
-prove the positive force-scale lower bound, validate GEVP/thermal receipts,
-or certify the physical bounds.
+This reader derives the positive reference-force lower bound from a paired
+identity/stout statistical lower bound and same-snapshot q/h/x/model envelopes.
+It does not fit the force interval, validate GEVP/thermal coverage receipts,
+authenticate the reviewer, or certify physical bounds.
 """
 from __future__ import annotations
 
@@ -18,8 +18,9 @@ from core.source_integrity import SourceByteSnapshot
 
 from .evidence_adapter import _F_ROUTES, apply_wilson_force_gate
 from .force_budget import (
+    REFERENCE_FORCE_STATISTICAL_ESTIMAND,
+    derive_positive_force_reference_bridge,
     propagate_absolute_force_budget,
-    propagate_absolute_force_budget_with_combined_hx,
     propagate_force_budget,
 )
 from .lane_contract import LATTICE_FORCE_UNITS
@@ -30,19 +31,20 @@ from .spectral_q_bound_reader import (
 )
 
 
-SCHEMA = "wilson-f-force-summary-input-v3"
+SCHEMA = "wilson-f-force-summary-input-v5-positive-reference-bridge"
+LEGACY_SCHEMA = "wilson-f-force-summary-input-v3"
 JOINT_HX_SCHEMA = "wilson-f-force-summary-input-v4-joint-hx"
 _COMMON_REQUIRED = frozenset({
     "schema", "units", "stout_force_estimate", "stout_force_interval_lower",
-    "stout_force_interval_upper", "positive_force_scale_lower",
+    "stout_force_interval_upper", "positive_force_scale_statistical_lower",
+    "positive_force_scale_estimand", "identity_model_truncation_bound",
     "statistical_halfwidth", "model_truncation_bound",
     "invalid_force_interval_draws", "invalid_force_scale_draws",
+    "invalid_force_interval_draws_by_block_length",
+    "invalid_force_scale_draws_by_block_length",
     "force_kernel_order", "force_corner_order",
 })
-_REQUIRED_V3 = _COMMON_REQUIRED | {"qhx_corner_bounds"}
-_REQUIRED_V4 = _COMMON_REQUIRED | {
-    "q_corner_bounds", "h_plus_x_stout_corner_bounds",
-}
+_REQUIRED_V5 = _COMMON_REQUIRED | {"qhx_corner_bounds"}
 
 
 def _two_kernel_corner_bounds(values: object, name: str) -> list[list[float]]:
@@ -59,15 +61,6 @@ def _two_kernel_corner_bounds(values: object, name: str) -> list[list[float]]:
             for corner_index, value in enumerate(row)
         ])
     return rows
-
-
-def _one_kernel_corner_bounds(values: object, name: str) -> list[float]:
-    if not isinstance(values, list) or len(values) != 4:
-        raise ValueError(f"{name} must contain four stout loop corners")
-    return [
-        _finite_number(value, f"{name}[{corner_index}]", allow_zero=True)
-        for corner_index, value in enumerate(values)
-    ]
 
 
 def _reject_duplicate_keys(pairs):
@@ -108,14 +101,16 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
     if not isinstance(raw, dict):
         raise ValueError("force summary schema keys differ: non-object root")
     schema = raw.get("schema")
-    if schema == SCHEMA:
-        required = _REQUIRED_V3
-    elif schema == JOINT_HX_SCHEMA:
-        required = _REQUIRED_V4
-    else:
+    if schema in (LEGACY_SCHEMA, JOINT_HX_SCHEMA):
         raise ValueError(
-            f"force summary schema must be {SCHEMA!r} or {JOINT_HX_SCHEMA!r}"
+            "legacy force-summary schema carries a caller positive-force scalar or lacks identity h/x; "
+            "use the v5 paired identity/stout bridge schema"
         )
+    if schema != SCHEMA:
+        raise ValueError(
+            f"force summary schema must be {SCHEMA!r}"
+        )
+    required = _REQUIRED_V5
     if set(raw) != required:
         actual = sorted(raw) if isinstance(raw, dict) else "non-object root"
         raise ValueError(f"force summary schema keys differ: {actual}")
@@ -147,15 +142,16 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
     interval_upper = _finite_number(
         raw["stout_force_interval_upper"], "stout_force_interval_upper"
     )
-    force_scale_lower = _finite_number(
-        raw["positive_force_scale_lower"], "positive_force_scale_lower"
+    reference_statistical_lower = _finite_number(
+        raw["positive_force_scale_statistical_lower"],
+        "positive_force_scale_statistical_lower",
     )
+    if raw.get("positive_force_scale_estimand") != REFERENCE_FORCE_STATISTICAL_ESTIMAND:
+        raise ValueError(
+            "positive_force_scale_estimand must be the paired identity/stout minimum estimator"
+        )
     if not interval_lower <= estimate <= interval_upper:
         raise ValueError("stout force interval must contain its point estimate")
-    if force_scale_lower > interval_lower:
-        raise ValueError(
-            "positive_force_scale_lower must not exceed the simultaneous stout interval lower bound"
-        )
     reported_statistical = _finite_number(
         raw["statistical_halfwidth"], "statistical_halfwidth", allow_zero=True
     )
@@ -179,100 +175,104 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
     model = _finite_number(
         raw["model_truncation_bound"], "model_truncation_bound", allow_zero=True
     )
+    identity_model = _finite_number(
+        raw["identity_model_truncation_bound"],
+        "identity_model_truncation_bound", allow_zero=True,
+    )
     invalid_counts = {}
     for name in ("invalid_force_interval_draws", "invalid_force_scale_draws"):
         value = raw[name]
         if type(value) is not int or value < 0:
             raise ValueError(f"{name} must be a nonnegative integer")
         invalid_counts[name] = value
-
-    if schema == SCHEMA:
-        qhx = raw["qhx_corner_bounds"]
-        if not isinstance(qhx, dict) or set(qhx) != {"q", "h", "x"}:
-            raise ValueError("qhx_corner_bounds must contain exactly q, h, and x")
-        try:
-            qhx_corners = {
-                name: _two_kernel_corner_bounds(qhx[name], f"qhx_corner_bounds.{name}")
-                for name in ("q", "h", "x")
-            }
-            primary_qhx = {name: qhx_corners[name][0] for name in ("q", "h", "x")}
-            propagated = propagate_absolute_force_budget(
-                primary_qhx, force_scale_lower,
-                model_truncation_bound=model,
-                statistical_halfwidth=statistical,
+    invalid_by_length = {}
+    for label in ("force_interval", "force_scale"):
+        field = f"invalid_{label}_draws_by_block_length"
+        per_length = raw[field]
+        total_field = f"invalid_{label}_draws"
+        if (not isinstance(per_length, dict)
+                or set(per_length) != {"2", "5", "10"}
+                or any(type(value) is not int or value < 0
+                       for value in per_length.values())):
+            raise ValueError(
+                f"{field} must give nonnegative integer counts for L=2,5,10"
             )
-            comparison = propagate_force_budget(qhx_corners, force_scale_lower)
-        except (IndexError, TypeError, ValueError, OverflowError, FloatingPointError) as exc:
-            raise ValueError(f"q/h/x corner inputs are invalid: {exc}") from exc
-        q_corners = qhx_corners["q"]
-        components = {
-            "excited_state_force": propagated["component_force_bounds"]["q"],
-            "finite_T_thermal": propagated["component_force_bounds"]["h"],
-            "mixed": propagated["component_force_bounds"]["x"],
-            "spectral_model_truncation": model,
-        }
-        systematic = math.fsum(components.values())
-        contamination_route = "separate_q_h_x_upper"
-        comparison_diagnostic = {
-            "estimand": "stout_minus_identity_finite_time_contamination_envelope_only",
-            "force_corner_count": comparison["force_corner_count"],
-            "component_force_bounds": comparison["component_force_bounds"],
-            "interpretation": (
-                "identity corners are retained for a shared-spectrum consistency diagnostic; "
-                "they are excluded from the absolute stout-force primary budget"
-            ),
-        }
-        qhx_output = {
-            name: [list(row) for row in qhx_corners[name]]
+        if sum(per_length.values()) != invalid_counts[total_field]:
+            raise ValueError(f"{total_field} must equal the sum of per-length invalid counts")
+        if any(per_length.values()):
+            raise ValueError(
+                f"{field} must be zero because v5 supplies no worst-completion quantile proof"
+            )
+        invalid_by_length[field] = dict(per_length)
+
+    qhx = raw["qhx_corner_bounds"]
+    if not isinstance(qhx, dict) or set(qhx) != {"q", "h", "x"}:
+        raise ValueError("qhx_corner_bounds must contain exactly q, h, and x")
+    try:
+        qhx_corners = {
+            name: _two_kernel_corner_bounds(qhx[name], f"qhx_corner_bounds.{name}")
             for name in ("q", "h", "x")
         }
-        joint_hx_force_bound = None
-        joint_hx_corners = None
-    else:
-        try:
-            q_corners = _two_kernel_corner_bounds(raw["q_corner_bounds"], "q_corner_bounds")
-            h_plus_x = _one_kernel_corner_bounds(
-                raw["h_plus_x_stout_corner_bounds"], "h_plus_x_stout_corner_bounds",
-            )
-            propagated = propagate_absolute_force_budget_with_combined_hx(
-                q_corners[0], h_plus_x, force_scale_lower,
-                model_truncation_bound=model,
-                statistical_halfwidth=statistical,
-            )
-        except (IndexError, TypeError, ValueError, OverflowError, FloatingPointError) as exc:
-            raise ValueError(f"q/h+x corner inputs are invalid: {exc}") from exc
-        components = {
-            "excited_state_force": propagated["component_force_bounds"]["q"],
-            "finite_T_thermal": propagated["component_force_bounds"]["h"],
-            "mixed": propagated["component_force_bounds"]["x"],
-            "spectral_model_truncation": model,
+        qhx_by_kernel = {
+            kernel: {name: qhx_corners[name][index]
+                     for name in ("q", "h", "x")}
+            for index, kernel in enumerate(("stout", "identity"))
         }
-        systematic = math.fsum((
-            components["excited_state_force"],
-            propagated["joint_hx_force_bound"],
-            model,
-        ))
-        contamination_route = propagated["contamination_route"]
-        joint_hx_force_bound = propagated["joint_hx_force_bound"]
-        joint_hx_corners = h_plus_x
-        comparison_diagnostic = {
-            "status": "NOT_PROVIDED_BY_JOINT_HX_SCHEMA",
-            "interpretation": (
-                "v4 binds identity-kernel q only for the shared-spectrum reconciliation; "
-                "it contains no identity h/x cells for a stout-minus-identity diagnostic"
-            ),
-        }
-        qhx_output = None
+        reference_bridge = derive_positive_force_reference_bridge(
+            reference_statistical_lower,
+            qhx_by_kernel,
+            {"stout": model, "identity": identity_model},
+        )
+        force_scale_lower = reference_bridge["positive_force_scale_lower"]
+        if force_scale_lower <= 0:
+            raise ValueError("derived identity/stout ground-force lower bound is not positive")
+        primary_qhx = {name: qhx_corners[name][0] for name in ("q", "h", "x")}
+        propagated = propagate_absolute_force_budget(
+            primary_qhx, force_scale_lower,
+            model_truncation_bound=model,
+            statistical_halfwidth=statistical,
+        )
+        comparison = propagate_force_budget(qhx_corners, force_scale_lower)
+    except (IndexError, TypeError, ValueError, OverflowError, FloatingPointError) as exc:
+        raise ValueError(f"q/h/x/reference bridge inputs are invalid: {exc}") from exc
+    q_corners = qhx_corners["q"]
+    components = {
+        "excited_state_force": propagated["component_force_bounds"]["q"],
+        "finite_T_thermal": propagated["component_force_bounds"]["h"],
+        "mixed": propagated["component_force_bounds"]["x"],
+        "spectral_model_truncation": model,
+    }
+    systematic = propagated["systematic_force_bound"]
+    total_linear = propagated["total_force_bound"]
+    contamination_route = "separate_q_h_x_upper"
+    comparison_diagnostic = {
+        "estimand": "stout_minus_identity_finite_time_contamination_envelope_only",
+        "force_corner_count": comparison["force_corner_count"],
+        "component_force_bounds": comparison["component_force_bounds"],
+        "interpretation": (
+            "identity corners feed the separate positive-reference bridge; "
+            "only stout corners enter the absolute primary force budget"
+        ),
+    }
+    qhx_output = {
+        name: [list(row) for row in qhx_corners[name]]
+        for name in ("q", "h", "x")
+    }
     derived = {
         "summary_input_schema": schema,
         "units": LATTICE_FORCE_UNITS,
         "stout_force_estimate": estimate,
         "stout_force_interval_lower": interval_lower,
         "stout_force_interval_upper": interval_upper,
+        "positive_force_scale_statistical_lower": reference_statistical_lower,
+        "positive_force_scale_estimand": REFERENCE_FORCE_STATISTICAL_ESTIMAND,
+        "identity_model_truncation_bound": identity_model,
+        "reference_force_bridge": reference_bridge,
         "positive_force_scale_lower": force_scale_lower,
         "statistical_halfwidth": statistical,
         "reported_statistical_halfwidth": reported_statistical,
         "interval_derived_statistical_halfwidth": interval_halfwidth,
+        "model_truncation_bound": model,
         "force_kernel_order": expected_kernel_order,
         "force_corner_order": expected_corner_order,
         "q_corner_bounds": [list(row) for row in q_corners],
@@ -280,13 +280,10 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
         "force_component_bounds": components,
         "comparison_diagnostic": comparison_diagnostic,
         "systematic_total_bound": systematic,
-        "total_linear_bound": systematic + statistical,
+        "total_linear_bound": total_linear,
         **invalid_counts,
-        **({"qhx_corner_bounds": qhx_output} if qhx_output is not None else {}),
-        **({"joint_hx_force_bound": joint_hx_force_bound}
-           if joint_hx_force_bound is not None else {}),
-        **({"h_plus_x_stout_corner_bounds": joint_hx_corners}
-           if joint_hx_corners is not None else {}),
+        **invalid_by_length,
+        "qhx_corner_bounds": qhx_output,
         # This is the digest of the exact captured input bytes. The evidence gate
         # separately checks that every route points to the same digest.
         "summary_sha256": source_sha256,
@@ -313,6 +310,7 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
         },
         "stout_force_estimate": estimate,
         "stout_force_interval": [interval_lower, interval_upper],
+        "reference_force_bridge": reference_bridge,
         "positive_force_scale_lower": force_scale_lower,
         "statistical_halfwidth": statistical,
         "reported_statistical_halfwidth": reported_statistical,
@@ -323,14 +321,11 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
         "primary_force_corner_count": 4,
         "q_h_x_force_unit_bounds": components,
         "contamination_route": contamination_route,
-        **({"joint_hx_force_bound": joint_hx_force_bound}
-           if joint_hx_force_bound is not None else {}),
-        **({"h_plus_x_stout_corner_bounds": joint_hx_corners}
-           if joint_hx_corners is not None else {}),
         "comparison_diagnostic": derived["comparison_diagnostic"],
         "model_truncation_bound": model,
+        **invalid_by_length,
         "systematic_total_bound": systematic,
-        "total_linear_bound": systematic + statistical,
+        "total_linear_bound": total_linear,
         "force_budget_recalculation": {
             "component_gates_pass": propagated["component_gates_pass"],
             "model_gate_pass": propagated["model_gate_pass"],
@@ -338,20 +333,20 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
             "total_gate_pass": propagated["total_gate_pass"],
         },
         "text_flow": [
-            "six route snapshots -> parse the identical force-summary bytes",
-            "validate the positive stout-force interval, positive scale lower bound, invalid-draw counts, explicit kernel/corner order, and schema-specific corner inputs",
-            ("schema v3: propagate four stout q/h/x corners into the absolute-force primary budget; retain identity corners only for a comparison diagnostic"
-             if schema == SCHEMA else
-             "schema v4: reconcile q across both kernels, propagate stout q and joint S_U >= h+x, apply S_U to both component gates, and count it once in the total"),
+            "six route snapshots -> parse identical v5 force-summary bytes",
+            "check paired statistical lower bound for min(identity, stout), all four q/h/x corners for both kernels, and each model bound",
+            "bind force-interval and positive-scale invalid counts separately to 10,000 planned draws at L=2,5,10",
+            "derive symmetric signed contamination intervals with exact dyadic sums using log1p(x) <= x",
+            "subtract each bias upper endpoint outward and take the smaller identity/stout ground-force lower bound",
+            "use the derived positive scale in the stout component/systematic budget",
             "pass the derived summary and the same snapshots to the F evidence gate",
             "complete metadata and bytes can reach draft only; physical score remains null",
         ],
         "limitations": [
             "does not derive force intervals or positive force-scale bounds from raw loops",
             "does not validate the GEVP, matched-Nt32 thermal, mixed-sector, or model receipts",
-            ("schema v3 requires q/h/x rows in stout-then-identity order and columns R2_T5, R2_T6, R3_T5, R3_T6"
-             if schema == SCHEMA else
-             "schema v4 requires q rows in stout-then-identity order plus four stout h+x rows ordered R2_T5, R2_T6, R3_T5, R3_T6"),
+            "v5 requires q/h/x rows in stout-then-identity order and columns R2_T5, R2_T6, R3_T5, R3_T6",
+            "does not establish joint-bootstrap coverage of the identity/stout minimum or validate the positive-spectrum premises",
             "does not authenticate input authority, reviewer identity, or independence",
             "does not certify the ground-state force or set a physical score",
         ],

@@ -12,9 +12,15 @@
 | D06 两种总体风险检验 | [有界风险 reducer](bounded_block_risk.py)、[快照读取](source_reader.py)。分别列 paired IDs、每臂失败率、成本分项、每项 LCB、依赖与 α 账本；共享 f0 的所有允许成员各自贯穿全部臂和块，然后取最坏值。 | 风险比原路线要求对 same-budget SLSQP、degree-4 Chebyshev 的两项风险比各自在 $L=2,5,10$ 三种块长上的 hull 下端均 >10/9 且有有效覆盖。并列 bounded-risk 的三个下界须全 >0，见下文。若两 estimand 均能触发声明，须事前登记 gatekeeping 或联合错误率分配。 |
 | D11 任意 RHS 的运行时算术 | 各提交一个 learned-smear 和 degree-4 的编译产物/dispatch 与实际运算图，附逐节点舍入、传播、动态范围表及总误差。已有 [learned-smear 条件误差诊断](local_learned_smear_total_roundoff_envelope.py)。 | 下述域内每种 dispatch 均被覆盖才接受对应统一界。只提供有限 RHS panel 时仅可交付这些样本的外包。未绑定的路径记 `ABSTAIN_RUNTIME_CONTRACT`。 |
 
-**D06 逐行复核。** 对 $M\hat x=b-r$，只有取得同一求解系统的 $\|M^{-1}\|$ 上界 $K$ 并覆盖残差求值误差，才可用 $K\|r\|$ 控制传播子误差。表中保留该证书或等价外包的标识。每项比较以预定共同 block ID 左连接两臂；认证失败以该臂的 $[1,1]$ 参与同一配对，另一臂保留自己的结果。身份冲突或缺行造成的 unresolved 留在计划表，整项比较弃权。
+**D04 至 D06 的同源外包。** 运行前固定训练结果和 E-reference，按 `(preflight_root,split,block_id,arm)` 左连接。三臂的同一块须逐项匹配有序 trajectory、source 与时间切片。生产导出分开记录“算法报告的点值”和“包括求解、拟合、舍入误差的外包”。按以下顺序重算。
 
-**D06 依赖和 α 的重算。** 对全部计划块，三列分别为 $X_W$、$X_S-(10/9)X_W$、$X_C-(10/9)X_W$，支持宽度 $w_j$ 为 1、19/9、19/9。用同源 score 盒计算各列均值的保守下端；与参考有关的选择、振幅和训练输出纳入同一外包。提供完整 run 的独立生成证明，或真实 block 依赖定理及参数界。单链另列初始律、burn-in、实际 transition 数和路径 TV。预分配 $\alpha_{box}+\alpha_{path}+\sum_j a_j\le .05$，$a_j>0$；随机覆盖与初态转移事件按实际依据各付一次。确定性外包无需消耗概率预算。独立等权块的单侧半径为 $w_j\sqrt{\log(1/a_j)/(2n)}$。有限计划均值若使用平稳中心，还须扣除各位置支持宽度乘边际 TV 的均值。依赖模型不可证、或 reader 固定的尾概率与所需分配不符时弃权；经验 ESS 或 percentile hull 本身不能证明覆盖。
+1. 对线性求解 $M\hat x=b-r$，选择可验证的近似左逆 $P$。在同一个诱导范数下外向验证 $\|I-PM\|\le\eta<1$，则 $\|x-\hat x\|\le\|P(b-M\hat x)\|/(1-\eta)$。残差在原系统上重新外包，包含输入量化和算术误差。可复用等价的已证逆范数界；求解器日志中的相对残差本身不确定解误差。
+2. 每个完成行将两条传播子和算子误差沿冻结的 contraction 归约到 $C(t)$。例如对 $x^\dagger K y$ 和固定精确 $K$，上界加上 $\|K\|(e_x\|\hat y\|+\|\hat x\|e_y+e_xe_y)$ 以及实际收缩舍入项。若 $K$ 仅有外包，还要传播其扰动。逐成员用 $f_0(t;m)=e^{-mt}+e^{-m(16-t)}$ 的单调性对 D04 质量域两端做外向求值；以同一质量子域贯穿全部臂、block 和 $t$。对每个子域，以冻结的 $t=6,7,8$ 振幅拟合在相同输入盒上包住全部可能输出，包括参考变化引起的重拟合。记录原数组字节范围、dtype/端序、单位、所用精度和舍入、拟合支路、端点以及各界的来源。随后按表中的除法与截断平方传播。
+3. 设同一子域 $D$ 下三臂的最终 score 盒为 $[l_{iaD},u_{iaD}]$。经认证失败的臂保留 $[1,1]$；另外两臂各按其自己的终态编码。每臂列 planned/complete/authenticated_failure/unresolved，任何 unresolved 令关联的比较弃权。候选风险的样本下端为 $\min_D n^{-1}\sum_i l_{iWD}$，对照 $a$ 的差值下端为 $\min_D n^{-1}\sum_i(l_{iaD}-(10/9)u_{iWD})$。子域须覆盖全部允许质量；独立抽取各臂最有利参考会破坏配对。[参考域与风险外包](d06_reference_f0_union.py)
+
+**D06 已选声明顺序与覆盖账本。** 先按原协议检验两项 risk ratio（各 $.025$），仅在原检验有实际覆盖依据且整个 family 通过后，才允许 bounded-risk 作为第二项确认性联合声明；两项始终分别报告。此固定顺序可在每个 family 的整项错误率各自受控时控制至少一次错误声明的概率，第一项未通过时仍可给第二项条件结果。
+
+bounded-risk 默认采用实际三臂配对结果的来源绑定 dependency graph，图未获证明时不从样本相关性估计颜色数。对 $X_W$、$X_S-(10/9)X_W$、$X_C-(10/9)X_W$ 三列使用支持宽度 $1,19/9,19/9$，预留 $.010$ 给 D04 联合参考域，$.001$ 给同一 score 路径向所用定理抽样律的 TV 转移，其余 $.039$ 等分为三项单侧尾 $.013$。若有多个独立转移事件，其总成本必须落在同一预算内。训练和调参产物必须事前冻结，并证明相应条件抽样律满足所用界，或直接证明包含共同随机量的联合律。直接对实际抽样律成立的图界无需支付路径转移。以平稳中心估计实际有限计划均值时，另扣 $n^{-1}\sum_i w_{ij}\delta_i$ 的逐块边际 TV 偏移。用上述样本下端扣除半径和适用的偏移，三列均严格为正才通过该路线。登记值未绑定实际生成律前只能给条件结果；固定尾概率的现有 reader 必须与本项分配相容。
 
 若使用有限 dependency graph 而非独立完整运行，必须对每个计划 block 的三维配对结果一起绑定图、生成律和着色；各颜色类所需的联合独立不能从 ID 间距或样本相关估计推出。可审计的单侧图界为
 \[
@@ -23,9 +29,11 @@
 \]
 其中 $\kappa$ 是来源证明的 fractional-chromatic-number 上界，$w_{ij}$ 是第 $i$ 个 planned paired block 对第 $j$ 个风险列的支持宽度；固定失效行仍按合同编码并留在 $n$ 中。图的结构/hash 检查只验证所交对象，不验证物理生成律。若三个比较共用一项联合声明，须将其族错误率显式分配到 $a_j$，并继续满足上式前的总 α 账本。[Janson (2004), Theorem 2.1](https://www2.math.uu.se/~svantejs/papers/sj150.pdf#page=3)
 
-**D11 统一界的重算。** 默认域为冻结形状、dtype 及范数下的所有有限单位二范数 RHS，含零和次正规分量。每个节点绑定 coefficient bits、link/controls 来源、FMA、约化次序、除法、舍入模式、FTZ/DAZ 与不溢出证明。精确线性节点 $z_j=\sum_i L_{ji}z_i$，若实际输入上的局部外界为 $b_j$，则沿每条实际使用的边传播 $E_j\le b_j+\sum_i\|L_{ji}\|E_i$。给出根节点混合外界 $E_{root}\le a\|rhs\|+b$、适用域及外向端点；若系数本身由数据生成，也须覆盖其误差或注明固定系数目标。任意振幅推广另需缩放、重标度及最终输出范围证明。本地 complex128 除以 12 已有超出一单位相对舍入模型的反例，逐分量 primitive 的局部证明仅可用于与之相符的执行路径。
-
-每个局部误差项 $b_j$ 必须来自目标 runtime 在声明输入范围内的逐操作界，包含实际中间值动态范围、乘加融合/归约顺序、次正规行为和绝对舍入项；通用 $u|x|$ 模型不能覆盖所有 NumPy complex 除法。本地 `/12` 负控已出现一 ULP 偏差，故它只否定被检验的单次舍入假设，不认证或整体否定任一完整算子界。对 learned-smear 的 $36$ 次 $Y$ 路径和 degree-4 Chebyshev 各自记录执行 DAG、根系数 bits 与 dispatch；不得把一条路径的常数移给另一条。有限 panel 只出该 panel 的外包，缺任何 runtime receipt 仍记 `ABSTAIN_RUNTIME_CONTRACT`。
+**D11 默认审核域。** 选择 [runtime receipt](d11_runtime_arithmetic_contract.py) 的 `all_rhs_in_certified_norm_shell`。对所声明形状和 complex128 编码，要求每个精确单位方向 $v$ 均有对应的实际编码 $\hat v$，且 $\|\hat v-v\|_2\le\delta<1$；范数接近 1 无法确定方向误差。令 $O$ 为 canonical 精确算子，$\widetilde O$ 为实际系数定义的精确算子，$e_{\rm DAG}$ 为运行输出相对 $\widetilde O\hat v$ 的全域舍入外包，则总界取
+\[
+e_{\rm DAG}+(1+\delta)\|\widetilde O-O\|_2+\delta\|O\|_2 .
+\]
+每个 learned-smear 与 degree-4 dispatch 分别 pin binary、调用形状、系数和 link bytes，逐节点提交局部误差、输入及扰动范围和父边增益，按实际 DAG 向前重算 $e_v=\epsilon_v+\sum_p L_{vp}e_p$。覆盖 FMA/重关联、全部允许归约顺序、溢出与 FTZ/DAZ。现有 complex128 除以 12 的负控排除了将该路径视作一次正确舍入的假设。当前 reader 重算 DAG 与方向两项；若 DAG 未包含 canonical 系数扰动，独立复核必须将中间项单独外向加回。任意振幅推广另需重标度与溢出证明。
 
 对声明域中任一合法 RHS，若独立外向重算给出的实际误差**下界**超过所报上界，即推翻该 dispatch 的统一界。未记录的 dispatch 或不受证明覆盖的中间溢出路径使该统一声明弃权。
 
