@@ -3000,6 +3000,14 @@ F 的正参考尺度仍是重要实现边界：当前 summary 读取 `positive_f
 
 文本或图按 (Nt,R,t) 展示九矩元覆盖与每臂 blocks 分母，另列 (kernel,corner,q,h,x)、模型桥 sup|g−proxy| 的外包、各块长 L_pair、两条 L_k 和最后的正尺度；主力与正尺度的 draw 分母分别按块长报告。每个无法界定的弱重叠/热分支记录哪一项无界或使下界非正。独立审阅须回到原矩阵、配分函数归一化、覆盖定理与 fit/selection 规则。缺 C 独立校准、匹配谱、有效统计覆盖或其审阅仍保持对应 lane `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
 
+### 2026-12-05 C confirmation-design source binding 与 reversed-interval guard
+
+direct C gate 现在先拒绝 coverage image `J.lower > J.upper`，再验证 `J⊆H`。canonical C reader 新增不含 confirmation measurements 的 `confirmation_design` source role：设计 bytes 固定 action/geometry/BC/kernel/four-corner estimand、configuration-equal stationary mean、事前排除 calibration 数据用于拟合/选择的声明，以及固定的 run-weighting/shared-preprocessing policy。reader 要求其 target contract 与 calibration 一致、lineage 的 `confirmation_plan` 指向同一 design source root；同时将 design SHA 纳入 coverage claim/review source root。reader 输出 `source_independence_authenticated=false`，因此这是一份可核对的抽样设计合同，不是独立性证明或 confirmation 数据。
+
+诊断数据流：`predeclared confirmation design -> match frozen C target law and weights -> bind to lineage plan -> bind digest into coverage review root -> read calibration bytes only -> C interval/containment checks`；direct gate 对倒置 J 直接 `ABSTAIN`。改动复用既有 Wilson 测试文件，全部 C/Creutz 定向回归 **14 passed**，未新建测试文件。
+
+这关闭了目标总体、权重和 confirmation 计划之间原先没有字节级关联的设计接口，也修复倒置区间漏洞；reviewer/样本来源身份仍只是未认证声明，coverage theorem、实际独立 calibration clusters、confirmation 数据及其 failure denominator 仍未提供。Wilson 当前仍只发现 Nt=32 的公开开发候选，没有同目标 law 的独立 Nt=16/32 测量包；C 和 F 的生产门继续 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
+
 ### 2026-12-05 F_ref paired-min bridge v5 实现
 
 F 的 source schema 已升级到 `wilson-f-force-summary-input-v5-positive-reference-bridge`，旧 v3/v4 caller-supplied `positive_force_scale_lower` 输入会 fail closed。v5 要求 producer 声明的同源 paired-min statistical LCB、精确 estimand ID、两 kernel 的 q/h/x 四角和 identity/stout model bounds。实现计算每 kernel 的保守 signed bias 区间 `[-B_k,+B_k]`，以精确二进制有理数求和并向外舍入 `L_k=L_pair-B_k`，再取正的 `min(L_id,L_stout)`。force interval 与 positive-scale 两组 MBB draw 均逐长度分母化：receipt 要分别给 `force_interval_draws_L{2,5,10}` 和 `positive_force_scale_draws_L{2,5,10}`，每格计划 10,000；summary 的两份 `invalid_*_draws_by_block_length` 合计须等于总 invalid 数，并逐格匹配失败/弃权分母。v5 只有标量端点，没有 worst-completion quantile 证明，因此每项、每个 block length 的 invalid 数必须为零。reader 与 direct evidence gate 都从同一摘要对应的原始字节严格重解析 caller summary，再按源 corners/model/LCB 重放 reference bridge 和 stout 分项预算；主预算采用 `log1p(z)<=z`、精确 dyadic 求和和无容差的有理数门限比较。lane map 把 estimator、alpha、block lengths 和传播公式纳入 observable hash。

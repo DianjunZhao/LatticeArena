@@ -93,6 +93,7 @@ _COVERAGE_SCHEMA = "wilson-c-creutz-positive-mean-box-coverage-v1"
 _COVERAGE_KEYS = frozenset({
     "schema", "target_contract_sha256", "manifest_sha256",
     "loop_measurements_sha256", "loop_map_sha256", "corner_order",
+    "confirmation_design_sha256",
     "mean_box_exact", "coverage_probability_lower_bound_exact",
     "coverage_method_id", "planned_configuration_ids",
     "valid_configuration_ids", "failed_configuration_ids",
@@ -113,6 +114,11 @@ _COVERAGE_REVIEW_BINDING = (
     "CLAIM_HASH_MATCHED_REVIEW_RECEIPT_NOT_IDENTITY_AUTHENTICATED"
 )
 _COVERAGE_CORNER_ORDER = ["W(3,6)", "W(2,5)", "W(3,5)", "W(2,6)"]
+_CONFIRMATION_DESIGN_SCHEMA = "wilson-c-creutz-confirmation-design-v1"
+_CONFIRMATION_DESIGN_KEYS = frozenset({
+    "schema", "design_id", "target_contract_sha256",
+    "lineage_source_root_sha256", "target_law", "independence_plan",
+})
 _RATIONAL = re.compile(r"^(?:0|[1-9][0-9]*)(?:/[1-9][0-9]*)?$")
 
 
@@ -159,6 +165,69 @@ def _coverage_fraction(value: object, label: str, *, positive: bool = False) -> 
     if result < 0 or (positive and result == 0):
         raise ValueError(f"{label} must be {'positive' if positive else 'nonnegative'}")
     return result
+
+
+def _validate_confirmation_design(
+    payload: bytes,
+    *,
+    manifest: Mapping[str, Any],
+    lineage: Mapping[str, Any],
+    expected_target_contract_sha256: str,
+    expected_source_sha256: str,
+) -> dict[str, Any]:
+    """Bind the predeclared confirmation target law without opening its data."""
+    if hashlib.sha256(payload).hexdigest() != expected_source_sha256:
+        raise ValueError("C confirmation design bytes do not match the captured source digest")
+    design = _strict_json(payload, "C confirmation design")
+    if (set(design) != _CONFIRMATION_DESIGN_KEYS
+            or design.get("schema") != _CONFIRMATION_DESIGN_SCHEMA):
+        raise ValueError("C confirmation design keys/schema differ from the frozen design contract")
+    design_id = design.get("design_id")
+    if not isinstance(design_id, str) or not design_id.strip():
+        raise ValueError("C confirmation design_id must be nonempty")
+    if design.get("target_contract_sha256") != expected_target_contract_sha256:
+        raise ValueError("C confirmation design does not target the selected geometry/action/kernel/observable")
+    comparisons = lineage.get("comparison_sources")
+    confirmation = comparisons.get("confirmation_plan") if isinstance(comparisons, Mapping) else None
+    if (not isinstance(confirmation, Mapping)
+            or design.get("lineage_source_root_sha256")
+            != confirmation.get("source_root_sha256")):
+        raise ValueError("C confirmation design root differs from the reviewed lineage plan")
+
+    target_law = design.get("target_law")
+    expected_target_law = {
+        "action": manifest.get("action"),
+        "geometry": manifest.get("geometry"),
+        "boundary_conditions": manifest.get("boundary_conditions"),
+        "primary_kernel_id": manifest.get("primary_kernel_id"),
+        "corner_order": _COVERAGE_CORNER_ORDER,
+        "estimand_id": selected_protocol()["finite_T_Creutz"]["estimand"],
+        "configuration_weighting": "equal saved-configuration weights for the stationary target-law mean",
+        "units": "dimensionless ReTr/3 loop means and Creutz ratio",
+    }
+    if target_law != expected_target_law:
+        raise ValueError("C confirmation design target law or configuration weighting differs from calibration")
+    independence_plan = design.get("independence_plan")
+    expected_independence_plan = {
+        "predeclared": True,
+        "calibration_data_used_for_fit_or_selection": False,
+        "run_weighting_rule": (
+            "one independently generated confirmation chain; equal weight per saved configuration; "
+            "no random-length equal-run weighting"
+        ),
+        "shared_preprocessing_rule": (
+            "fixed before both samples; any shared-data tuning is included in joint coverage"
+        ),
+    }
+    if independence_plan != expected_independence_plan:
+        raise ValueError("C confirmation independence/weighting plan is not frozen as required")
+    return {
+        "design_id": design_id,
+        "design_sha256": expected_source_sha256,
+        "target_law_matches_calibration": True,
+        "calibration_exclusion_predeclared": True,
+        "source_independence_authenticated": False,
+    }
 
 
 def _log_fraction_outward(value: Fraction) -> tuple[Decimal, Decimal]:
@@ -208,12 +277,14 @@ def _read_creutz_coverage_box(
     if receipt.get("coverage_claim_sha256") != coverage_claim_sha256:
         raise ValueError("C coverage claim digest does not match the canonical claim fields")
     for field in ("target_contract_sha256", "manifest_sha256",
-                  "loop_measurements_sha256", "loop_map_sha256"):
+                  "loop_measurements_sha256", "loop_map_sha256",
+                  "confirmation_design_sha256"):
         expected = (target_contract_sha256 if field == "target_contract_sha256"
                     else required_source_hashes.get({
                         "manifest_sha256": "manifest",
                         "loop_measurements_sha256": "loop_measurements",
                         "loop_map_sha256": "loop_map",
+                        "confirmation_design_sha256": "confirmation_design",
                     }[field]))
         if receipt.get(field) != expected:
             raise ValueError(f"C coverage receipt does not bind captured {field}")
@@ -258,6 +329,7 @@ def _read_creutz_coverage_box(
         "manifest_sha256": required_source_hashes.get("manifest"),
         "loop_measurements_sha256": required_source_hashes.get("loop_measurements"),
         "loop_map_sha256": required_source_hashes.get("loop_map"),
+        "confirmation_design_sha256": required_source_hashes.get("confirmation_design"),
         "coverage_claim_sha256": coverage_claim_sha256,
     })
     if (review.get("coverage_claim_sha256") != coverage_claim_sha256
@@ -302,6 +374,7 @@ def _read_creutz_coverage_box(
         "coverage_claim_sha256": coverage_claim_sha256,
         "coverage_review_binding": _COVERAGE_REVIEW_BINDING,
         "coverage_review_receipt_sha256": required_source_hashes["coverage_review_receipt"],
+        "confirmation_design_sha256": required_source_hashes["confirmation_design"],
         "source_owner_id_claim": owner_id,
         "reviewer_id_claim": reviewer_id,
         "independence_attested": True,
@@ -424,7 +497,8 @@ def read_creutz_calibration_snapshot(
     """
     canonical_mode = require_canonical_transfer is True
     reader_names = (*_NAMES, "loop_map", "review_receipt", "dependence_receipt",
-                    "coverage_calibration_receipt", "coverage_review_receipt") if canonical_mode else _NAMES
+                    "coverage_calibration_receipt", "coverage_review_receipt",
+                    "confirmation_design") if canonical_mode else _NAMES
     denominator = {"unit": "C calibration input file", "planned": len(reader_names),
                    "valid": 0, "failed": 0, "abstained": 0}
 
@@ -492,6 +566,7 @@ def read_creutz_calibration_snapshot(
         return abstain("ABSTAIN_C_SPLIT_MISMATCH", "manifest split_id differs from the selected calibration split")
 
     lineage_validation = None
+    confirmation_design_validation = None
     actual_target = None
     if canonical_mode:
         try:
@@ -524,6 +599,16 @@ def read_creutz_calibration_snapshot(
             )
             result["lineage_validation"] = lineage_validation
             return result
+        try:
+            confirmation_design_validation = _validate_confirmation_design(
+                payloads["confirmation_design"],
+                manifest=manifest,
+                lineage=lineage_document,
+                expected_target_contract_sha256=expected_target,
+                expected_source_sha256=required_source_hashes["confirmation_design"],
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            return abstain("ABSTAIN_C_CONFIRMATION_DESIGN", str(exc))
 
     selected = selected_protocol()
     common = selected["ensemble_design"]
@@ -745,6 +830,9 @@ def read_creutz_calibration_snapshot(
         derived["coverage_review_receipt_sha256"] = coverage_box[
             "coverage_review_receipt_sha256"
         ]
+        derived["confirmation_design_sha256"] = coverage_box[
+            "confirmation_design_sha256"
+        ]
         derived["coverage_box_diagnostics"] = coverage_box
     canonical_point_interval = None
     minimum_canonical_mean_floor = None
@@ -851,6 +939,7 @@ def read_creutz_calibration_snapshot(
             name: hashlib.sha256(payloads[name]).hexdigest() for name in reader_names
         },
         "lineage_validation": lineage_validation,
+        "confirmation_design_validation": confirmation_design_validation,
         "point_estimate_dimensionless": point,
         "four_required_loop_means": {
             "W(3,6)": float(means[2, 2]),

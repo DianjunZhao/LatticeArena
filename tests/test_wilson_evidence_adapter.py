@@ -75,7 +75,7 @@ from tasks.wilson_loop.c_lane_open_development_diagnostic import (
 )
 
 
-H = [f"{i:064x}" for i in range(1, 60)]
+H = [f"{i:064x}" for i in range(1, 80)]
 PAIRED_DRAWS = 30_000
 
 
@@ -165,6 +165,7 @@ def _creutz_fixture(*, split="C-calibration-open", halfwidth=math.nextafter(0.01
         "coverage_calibration_receipt": H[3], "interval_summary": H[4],
         "review_receipt": H[5], "authorization_receipt": H[6],
         "coverage_review_receipt": H[57],
+        "confirmation_design": H[59],
     }
     envelope = evidence_envelope(
         "wilson_loop", "finite_t_creutz_interval",
@@ -217,6 +218,7 @@ def _creutz_fixture(*, split="C-calibration-open", halfwidth=math.nextafter(0.01
         "coverage_claim_sha256": H[56],
         "coverage_review_claim_sha256": H[56],
         "coverage_review_receipt_sha256": hashes["coverage_review_receipt"],
+        "confirmation_design_sha256": hashes["confirmation_design"],
     }
     return envelope, receipt, summary, hashes
 
@@ -280,12 +282,47 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
         "authorization_receipt": hashlib.sha256(common_bytes).hexdigest(),
     }
     target_hash = selected_target_contract_sha256(hashes["loop_map"])
+    confirmation_source_root = hashlib.sha256(
+        b"synthetic-predeclared-confirmation-source-root"
+    ).hexdigest()
+    confirmation_design = {
+        "schema": "wilson-c-creutz-confirmation-design-v1",
+        "design_id": "synthetic-independent-confirmation-design-v1",
+        "target_contract_sha256": target_hash,
+        "lineage_source_root_sha256": confirmation_source_root,
+        "target_law": {
+            "action": manifest["action"],
+            "geometry": manifest["geometry"],
+            "boundary_conditions": manifest["boundary_conditions"],
+            "primary_kernel_id": manifest["primary_kernel_id"],
+            "corner_order": ["W(3,6)", "W(2,5)", "W(3,5)", "W(2,6)"],
+            "estimand_id": protocol["finite_T_Creutz"]["estimand"],
+            "configuration_weighting": (
+                "equal saved-configuration weights for the stationary target-law mean"
+            ),
+            "units": "dimensionless ReTr/3 loop means and Creutz ratio",
+        },
+        "independence_plan": {
+            "predeclared": True,
+            "calibration_data_used_for_fit_or_selection": False,
+            "run_weighting_rule": (
+                "one independently generated confirmation chain; equal weight per saved configuration; "
+                "no random-length equal-run weighting"
+            ),
+            "shared_preprocessing_rule": (
+                "fixed before both samples; any shared-data tuning is included in joint coverage"
+            ),
+        },
+    }
+    confirmation_design_bytes = canonical_json_bytes(confirmation_design)
+    hashes["confirmation_design"] = hashlib.sha256(confirmation_design_bytes).hexdigest()
     coverage_document = {
         "schema": "wilson-c-creutz-positive-mean-box-coverage-v1",
         "target_contract_sha256": target_hash,
         "manifest_sha256": hashes["manifest"],
         "loop_measurements_sha256": hashes["loop_measurements"],
         "loop_map_sha256": hashes["loop_map"],
+        "confirmation_design_sha256": hashes["confirmation_design"],
         "corner_order": ["W(3,6)", "W(2,5)", "W(3,5)", "W(2,6)"],
         "mean_box_exact": (coverage_mean_box or [
             ["3/10", "3/10"], ["1/2", "1/2"],
@@ -306,6 +343,7 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
         "manifest_sha256": hashes["manifest"],
         "loop_measurements_sha256": hashes["loop_measurements"],
         "loop_map_sha256": hashes["loop_map"],
+        "confirmation_design_sha256": hashes["confirmation_design"],
         "coverage_claim_sha256": coverage_document["coverage_claim_sha256"],
     })).hexdigest()
     coverage_review = {
@@ -357,7 +395,8 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
     for name, start in (("d0_99", 100), ("candidate_selection", 200),
                         ("confirmation_plan", 300)):
         lineage["comparison_sources"][name] = {
-            "source_root_sha256": hashlib.sha256(name.encode()).hexdigest(),
+            "source_root_sha256": (confirmation_source_root if name == "confirmation_plan"
+                                    else hashlib.sha256(name.encode()).hexdigest()),
             "configuration_ids": list(range(start, start + 4)),
             "run_ids": [f"{name}-run"], "state_ids": [f"{name}-state"],
             "ancestor_run_ids": [f"{name}-parent"],
@@ -500,6 +539,7 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
     (tmp_path / "interval-summary.json").write_bytes(summary_bytes)
     (tmp_path / "coverage.json").write_bytes(coverage_bytes)
     (tmp_path / "coverage-review.json").write_bytes(coverage_review_bytes)
+    (tmp_path / "confirmation-design.json").write_bytes(confirmation_design_bytes)
     (tmp_path / "common.bin").write_bytes(common_bytes)
     (tmp_path / "loop-map.json").write_bytes(map_bytes)
     (tmp_path / "lineage.json").write_bytes(dependence_bytes)
@@ -516,6 +556,7 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
         "loop_measurements": "loops.npz", "interval_summary": "interval-summary.json",
         "dependence_receipt": "lineage.json", "coverage_calibration_receipt": "coverage.json",
         "coverage_review_receipt": "coverage-review.json",
+        "confirmation_design": "confirmation-design.json",
         "review_receipt": "common.bin", "authorization_receipt": "common.bin",
     }
     snapshot = capture_source_snapshot(tmp_path, hashes, paths)
@@ -824,8 +865,8 @@ def test_creutz_lane_requires_explicit_source_bytes_by_default():
     assert state.status["statistical"] == "abstained"
     assert any("source-byte verification requires" in reason for reason in result["reasons"])
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 9, "valid": 0,
-        "failed": 0, "abstained": 9, "not_run": 0,
+        "unit": "source_file", "planned": 10, "valid": 0,
+        "failed": 0, "abstained": 10, "not_run": 0,
     }
 
 
@@ -853,6 +894,7 @@ def test_creutz_lane_verifies_explicit_source_bytes_before_draft(tmp_path):
     summary["summary_sha256"] = common_hash
     summary["coverage_receipt_sha256"] = common_hash
     summary["coverage_review_receipt_sha256"] = common_hash
+    summary["confirmation_design_sha256"] = common_hash
     source_paths = {
         name: ("creutz-map.json" if name == "loop_map" else "common.bin")
         for name in hashes
@@ -868,7 +910,7 @@ def test_creutz_lane_verifies_explicit_source_bytes_before_draft(tmp_path):
     assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
     assert result["source_byte_identity_verified"] is True
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 9, "valid": 9,
+        "unit": "source_file", "planned": 10, "valid": 10,
         "failed": 0, "abstained": 0, "not_run": 0,
     }
 
@@ -882,7 +924,7 @@ def test_creutz_lane_verifies_explicit_source_bytes_before_draft(tmp_path):
         source_snapshot=snapshot,
     )
     assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
-    assert result["source_verification"]["denominator"]["valid"] == 9
+    assert result["source_verification"]["denominator"]["valid"] == 10
 
     (tmp_path / "common.bin").write_bytes(b"tampered Wilson C receipt")
     state = _ready_state("operator", "numerical")
@@ -894,8 +936,8 @@ def test_creutz_lane_verifies_explicit_source_bytes_before_draft(tmp_path):
     )
     assert result["status"] == "ABSTAIN_SOURCE_BYTES"
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 9, "valid": 1,
-        "failed": 8, "abstained": 0, "not_run": 0,
+        "unit": "source_file", "planned": 10, "valid": 1,
+        "failed": 9, "abstained": 0, "not_run": 0,
     }
 
 
@@ -920,9 +962,11 @@ def test_creutz_snapshot_reader_recomputes_interval_from_same_loop_bytes(tmp_pat
     assert reader["resampling_protocol"]["seed_rule"] == "seed = seed_base + block_length"
     assert reader["resampling_protocol"]["block_lengths"] == [2, 5, 10]
     assert reader["source_denominator"] == {
-        "unit": "C calibration input file", "planned": 8,
-        "valid": 8, "failed": 0, "abstained": 0,
+        "unit": "C calibration input file", "planned": 9,
+        "valid": 9, "failed": 0, "abstained": 0,
     }
+    assert reader["confirmation_design_validation"]["target_law_matches_calibration"] is True
+    assert reader["confirmation_design_validation"]["source_independence_authenticated"] is False
     assert reader["interval_summary"]["coverage_mbb_containment"] == "PASS_STRUCTURAL_CLAIM"
     assert reader["interval_summary"]["coverage_box_interval_dimensionless"]["lower"] <= \
         reader["interval_summary"]["coverage_box_interval_dimensionless"]["upper"]
@@ -950,7 +994,7 @@ def test_creutz_snapshot_reader_recomputes_interval_from_same_loop_bytes(tmp_pat
     ] is False
     assert reader["text_flow"]
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 9, "valid": 9,
+        "unit": "source_file", "planned": 10, "valid": 10,
         "failed": 0, "abstained": 0, "not_run": 0,
     }
 
@@ -1117,6 +1161,15 @@ def test_creutz_lane_abstains_on_bad_precision_or_closed_split():
     )
     assert result["status"] == "ABSTAIN_WILSON_C_LANE"
     assert any("endpoint-derived" in reason or "0.02" in reason for reason in result["reasons"])
+
+    envelope, receipt, summary, hashes = _creutz_fixture()
+    summary["coverage_box_interval_dimensionless"] = {"lower": 0.5, "upper": -0.5}
+    result = apply_wilson_creutz_gate(
+        _ready_state("operator", "numerical"), envelope, receipt, summary,
+        required_source_hashes=hashes, require_source_bytes=False,
+    )
+    assert result["status"] == "ABSTAIN_WILSON_C_LANE"
+    assert any("J has reversed endpoints" in reason for reason in result["reasons"])
 
     envelope, receipt, summary, hashes = _creutz_fixture(split="C-sealed-confirmation")
     state = _ready_state("operator", "numerical")

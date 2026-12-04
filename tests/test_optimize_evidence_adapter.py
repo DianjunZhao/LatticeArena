@@ -145,6 +145,7 @@ def _d11_runtime_documents(source_root_hashes=None):
     proof_payloads = {
         "coverage": b"synthetic all-RHS coverage proof",
         "dag": b"synthetic ordered DAG proof",
+        "operator_relation": b"synthetic canonical-to-executed operator relation proof",
         "local": {"apply": b"synthetic apply local roundoff proof"},
         "range": {"apply": b"synthetic apply range proof"},
         "reviewed": b"synthetic reviewed total-bound proof",
@@ -162,6 +163,9 @@ def _d11_runtime_documents(source_root_hashes=None):
             name: base64.b64encode(value).decode()
             for name, value in proof_payloads["range"].items()
         },
+        "operator_relation_b64": base64.b64encode(
+            proof_payloads["operator_relation"]
+        ).decode(),
         "reviewed_bound_b64": base64.b64encode(proof_payloads["reviewed"]).decode(),
     }
     proof_bundle_bytes = _canonical_json_bytes(proof_bundle)
@@ -191,7 +195,7 @@ def _d11_runtime_documents(source_root_hashes=None):
     }
     dag["sha256"] = d11_runtime_dag_sha256(dag)
     runtime_receipt = {
-        "schema": "optimize-d11-runtime-arithmetic-receipt-v1",
+        "schema": "optimize-d11-runtime-arithmetic-receipt-v2",
         "implementation": "degree4_chebyshev",
         "input_domain": {
             "scope": "all_exact_dyadic_unit_rhs", "dtype": "complex128",
@@ -208,8 +212,14 @@ def _d11_runtime_documents(source_root_hashes=None):
         },
         "dag": dag,
         "error_claim": {
-            "reported_total_error_bound_exact": "1/100",
-            "operator_output_norm_upper_exact": "1",
+            "reported_total_error_bound_exact": "1/50",
+            "executed_exact_operator_sha256": dag["sha256"],
+            "canonical_target_operator_sha256": source_root_hashes["operator_map"],
+            "operator_difference_bound_exact": "1/100",
+            "canonical_operator_output_norm_upper_exact": "1",
+            "operator_relation_receipt_sha256": proof_hash(
+                proof_payloads["operator_relation"]
+            ),
             "reviewed_bound_receipt_sha256": proof_hash(proof_payloads["reviewed"]),
         },
         "proof_bundle_sha256": proof_bundle_hash,

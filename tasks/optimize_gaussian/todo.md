@@ -2547,7 +2547,7 @@ Astra 只读复核确认理论输入已足以交给 producer：D04 继续使用 
 
 ### 2026-12-04 D11 runtime arithmetic receipt reader
 
-新增 [`d11_runtime_arithmetic_contract.py`](d11_runtime_arithmetic_contract.py)：source-snapshot reader 在同一快照中验证 runtime receipt 与其声明的 review-receipt bytes，再要求逐项绑定 `learned_smear` 或 `degree4_chebyshev`、冻结 RHS shape/dtype、全 admissible domain 覆盖、CPU/GPU binary/kernel/compiler/runtime/architecture、rounding/FMA/reduction/division/FTZ/DAZ 与 underflow 处理。它用 `Fraction` 重算 ordered DAG 每节点 `E_j=b_j+sum_i ||L_ji||E_i`，检查所有节点都能到达输出、component 动态范围不超过 binary64 最大有限值，并对 norm-shell 方向编码误差额外计算 `||O_can||_2 delta`。finite RHS panel、未绑定的 dispatch/DAG、非保守总界、缺失局部误差/范围 receipt 均 `ABSTAIN_RUNTIME_CONTRACT`。
+新增 [`d11_runtime_arithmetic_contract.py`](d11_runtime_arithmetic_contract.py)：source-snapshot reader 在同一快照中验证 runtime receipt 与其声明的 review-receipt bytes，再要求逐项绑定 `learned_smear` 或 `degree4_chebyshev`、冻结 RHS shape/dtype、全 admissible domain 覆盖、CPU/GPU binary/kernel/compiler/runtime/architecture、rounding/FMA/reduction/division/FTZ/DAZ 与 underflow 处理。它用 `Fraction` 重算 ordered DAG 每节点 `E_j=b_j+sum_i ||L_ji||E_i`，检查所有节点都能到达输出、component 动态范围不超过 binary64 最大有限值，并拒绝 finite RHS panel、未绑定的 dispatch/DAG、非保守总界、缺失局部误差/范围 receipt。
 
 回归并入现有 `test_optimize_d11_operator_contract_audit.py`，不新增测试文件。检查覆盖一个 source-byte-bound 的两节点有理 DAG，以及有限 panel 的拒绝；测试文件 `3 passed`。结果状态是 `RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF`，明确仍不认证 binary、reviewer、local error proof 或 DAG 完整性；它是 producer receipt 的 source-snapshot consumer，还未接入生产 D11 candidate gate。文字流：`receipt bytes -> all-RHS domain and dispatch checks -> exact node-error/range propagation -> shell delta contribution -> conservative output enclosure or ABSTAIN`。
 
@@ -2555,7 +2555,7 @@ Astra 只读复核确认理论输入已足以交给 producer：D04 继续使用 
 
 ### 2026-12-05 D11 接入 operator gate 与 D06/D04 数值 ID 边界复核
 
-**已落地的 gate 行为。** `apply_optimize_d11_operator_gate` 现在要求并捕获 `runtime_arithmetic_receipt` 与独立 review bytes；生产 split 即使显式关闭一般 source-byte gate，也不能用 metadata-only 分支绕过 all-input runtime contract。runtime receipt 的 ordered DAG SHA-256 由 nodes/output/proof digest 重算后对照声明值；expected dispatch/DAG 摘要必须是非占位 SHA-256，不能以 `null` 关闭 pin。norm-shell 现在定义为编码 RHS 与其目标精确单位向量的 L2 距离 `<=delta`，并将 `||O|| delta` 加到 DAG 外包。非法 `output_node` 类型 fail-closed。返回 `RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF`，只到 draft，不是实际 runtime proof。D04 raw IDs 的 uint64 范围检查先于 int64 转换；D06 score reader 用相邻元素判断 block ID 单调性，避免有符号 `diff` 溢出。
+**已落地的 gate 行为。** `apply_optimize_d11_operator_gate` 现在要求并捕获 `runtime_arithmetic_receipt` 与独立 review bytes；生产 split 即使显式关闭一般 source-byte gate，也不能用 metadata-only 分支绕过 all-input runtime contract。runtime receipt 的 ordered DAG SHA-256 由 nodes/output/proof digest 重算后对照声明值；expected dispatch/DAG 摘要必须是非占位 SHA-256，不能以 `null` 关闭 pin。norm-shell 定义为编码 RHS 与目标精确单位向量的 L2 距离 `<=delta`。本轮发现并补上旧合同遗漏的算子桥：执行精确算子 `O_d` 必须等于有序 DAG digest，冻结目标算子 `O_c` 必须等于同一快照中的 operator-map digest；receipt 另给 `eta >= ||O_d-O_c||` 及 `||O_c||` 外界和 relation-proof bytes。reader 用精确有理数重算 `E_DAG + eta(1+delta) + ||O_c|| delta`。缺算子关系 proof、目标 hash 错配或报告总界低于该式时 fail-closed。返回 `RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF`，只到 draft，不是实际 runtime proof。D04 raw IDs 的 uint64 范围检查先于 int64 转换；D06 score reader 用相邻元素判断 block ID 单调性，避免有符号 `diff` 溢出。
 
 **D04/D06 下一次 production adapter 的最小数据流。** 先捕获单一 preflight root，分别保存事前冻结的 RunSpec 与不可变 execution ledger。连接键固定为 `(preflight_root, split, block_id, arm)`，每个 arm/time 是子键；完整输出逐行绑定配置/输入 digest、执行事件 ID、solver binary、残差及其到 solution/operator error 的外向界、允许拟合域、计算次序和 unit。对 COMPLETE 行，从同源原始字节位置重算 `C(t)`、`A(t)` 和共同 `f0(t)` 的外向盒，逐项报告 `A_L>0`、`f0_L>0`、有符号除法 `q=C/(Af0)` 外包与最终 clipped score 端点；不同臂、block 或时间不得拼独立点值。所有臂和 block 必须复用同一个 candidate-blind `reference_id + f0_box_member_id` 后再对成员取最坏风险。只有 source ledger 中同键、预注册失败码和可审阅 solver event 同时存在时才允许 failure score `[1,1]`；丢失/重复/错臂/无法认证失败均保留 unresolved 并弃权。先对计划表左连接结果，再输出三臂各自 `planned/complete/authenticated_failure/unresolved`、调用预算与全成本，包含同预算 SLSQP 和 degree-4 Chebyshev 对照。
 
@@ -2567,11 +2567,17 @@ Astra 只读复核确认理论输入已足以交给 producer：D04 继续使用 
 
 ### 2026-12-05 D11 proof-byte bundle 与非循环 review 绑定
 
-runtime snapshot schema 增加 `runtime_arithmetic_proofs` source role。bundle 必须恰含与 RHS domain 对应的实际 coverage proof、（norm-shell route 才需要）direction-encoding proof、DAG proof、每个节点的 local-bound 与 range proof、reviewed total-bound proof；payload 以 base64 bytes 编码，reader 按节点名和 claim hash 逐一核对 SHA，并拒绝缺失、额外或不匹配条目。runtime review JSON 由严格字段合同解析，绑定 `runtime_claim_sha256=H(receipt excluding review_receipt_sha256)`、proof bundle SHA、`link_manifest/operator_map/kernel_source/su3_receipt` root、不同的 source-owner/reviewer 声明、review scope、状态和决定，避免 review hash 自引用。
+runtime snapshot schema 增加 `runtime_arithmetic_proofs` source role。bundle 必须恰含与 RHS domain 对应的实际 coverage proof、（norm-shell route 才需要）direction-encoding proof、DAG proof、每个节点的 local-bound 与 range proof、canonical-to-executed operator relation proof、reviewed total-bound proof；payload 以 base64 bytes 编码，reader 按节点名和 claim hash 逐一核对 SHA，并拒绝缺失、额外或不匹配条目。runtime review JSON 由严格字段合同解析，绑定 `runtime_claim_sha256=H(receipt excluding review_receipt_sha256)`、proof bundle SHA、`link_manifest/operator_map/kernel_source/su3_receipt` root、不同的 source-owner/reviewer 声明、review scope、状态和决定，避免 review hash 自引用。
 
 文字诊断：`one D11 snapshot -> parse runtime receipt + proof bundle + review JSON -> verify each child proof byte against its receipt digest -> recompute rational DAG error -> check non-cyclic claim and external source-root review binding -> RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF / ABSTAIN`。结果显式给出 proof-byte planned/valid 分母与 `review_identity_authenticated=false`。这证明被审 payload 的字节和引用关系匹配；不证明 proof 内容的定理前提成立、reviewer 身份真实或实际 CPU/GPU binary 执行与声明一致。仍需已授权、实际 dispatch-specific 编译/设备 receipt、各节点可信误差与范围证明和外部独立 review。
 
 改动只扩展现有 `d11_runtime_arithmetic_contract.py`、D11 gate 和两份现有测试文件，没有新建测试文件。定向验证：`test_optimize_d11_operator_contract_audit.py` **3 passed**；`test_optimize_evidence_adapter.py -k d11` **4 passed**。合成 fixtures 仅检查结构、SHA 回链、非循环 review 和 tampered bundle 拒收。D04 同源 reference/fit、D06 三臂 `C/A/f0`、paired block/failure denominator、数值 provenance、依赖与覆盖 receipts，以及真实 D11 runtime proof 仍缺；所有 task 状态保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-05 D11 目标算子桥接与 runtime 总误差 v2
+
+runtime receipt 已升级 v2，统一比较对象明确为冻结目标 `O_c u`。source-snapshot reader 复算两个 operator identity digest、ordered DAG error、operator-difference contribution 和输入方向贡献；proof bundle 新增 `operator_relation_b64`，review scope 也绑定这一桥接义务。测试复用原有两个 Optimize 测试文件：D11 有理 DAG / gate 定向命令 **6 passed**，并包含 `eta>0` 的准确传播和低报总界拒绝；`py_compile` 通过。未新建测试文件。
+
+文字流：`pinned operator map O_c + runtime DAG O_d -> node-wise E_DAG -> eta(1+delta) + ||O_c||delta -> exact Fraction total -> proof/review-byte binding -> draft-only / ABSTAIN`。这让 reader 对声明的算术合同闭合；proof hash 仍不证明 proof 前提、device binary 忠实执行、任意输入域的范围或外部审阅身份。真实 dispatch proof、D04/D06 source operands、paired IDs、全失败分母、覆盖/依赖收据继续未认证。
 
 ### 2026-12-05 待执行的 D06 联合外包和 D11 节点证明复算
 

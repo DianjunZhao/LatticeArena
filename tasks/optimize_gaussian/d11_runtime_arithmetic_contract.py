@@ -20,12 +20,12 @@ from typing import Any
 from core.source_integrity import SourceByteSnapshot, verify_source_snapshot
 
 
-SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v1"
+SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v2"
 PROOF_SCHEMA = "optimize-d11-runtime-proof-bytes-v1"
 REVIEW_SCHEMA = "optimize-d11-runtime-review-v1"
 REVIEW_SCOPE = (
     "all-rhs-domain; dispatch; ordered-dag; local-roundoff-and-range-bounds; "
-    "proof-bytes; exact-rational-replay"
+    "canonical-operator-bridge; proof-bytes; exact-rational-replay"
 )
 _SOURCE_ROOT_KEYS = frozenset({"link_manifest", "operator_map", "kernel_source", "su3_receipt"})
 _HASH = re.compile(r"^[0-9a-f]{64}$")
@@ -354,25 +354,44 @@ def verify_d11_runtime_arithmetic_receipt(
 
     claim = receipt.get("error_claim")
     claim_fields = {
-        "reported_total_error_bound_exact", "operator_output_norm_upper_exact",
-        "reviewed_bound_receipt_sha256",
+        "reported_total_error_bound_exact", "executed_exact_operator_sha256",
+        "canonical_target_operator_sha256", "operator_difference_bound_exact",
+        "canonical_operator_output_norm_upper_exact",
+        "operator_relation_receipt_sha256", "reviewed_bound_receipt_sha256",
     }
     if not isinstance(claim, dict) or set(claim) != claim_fields:
-        reasons.append("error_claim must bind a total bound, operator norm and reviewable receipt")
+        reasons.append("error_claim must bind both operators, their difference bound and reviewable receipts")
         claim = {}
     try:
         reported = _nonnegative_fraction(
             claim.get("reported_total_error_bound_exact"),
             "error_claim.reported_total_error_bound_exact",
         )
-        operator_norm = _nonnegative_fraction(
-            claim.get("operator_output_norm_upper_exact"),
-            "error_claim.operator_output_norm_upper_exact",
+        operator_difference = _nonnegative_fraction(
+            claim.get("operator_difference_bound_exact"),
+            "error_claim.operator_difference_bound_exact",
+        )
+        canonical_operator_norm = _nonnegative_fraction(
+            claim.get("canonical_operator_output_norm_upper_exact"),
+            "error_claim.canonical_operator_output_norm_upper_exact",
+        )
+        executed_operator_digest = _hash(
+            claim.get("executed_exact_operator_sha256"),
+            "error_claim.executed_exact_operator_sha256",
+        )
+        _hash(
+            claim.get("canonical_target_operator_sha256"),
+            "error_claim.canonical_target_operator_sha256",
+        )
+        _hash(
+            claim.get("operator_relation_receipt_sha256"),
+            "error_claim.operator_relation_receipt_sha256",
         )
         _hash(claim.get("reviewed_bound_receipt_sha256"), "error_claim.reviewed_bound_receipt_sha256")
     except ValueError as exc:
         reasons.append(str(exc))
-        reported = operator_norm = Fraction(0)
+        reported = operator_difference = canonical_operator_norm = Fraction(0)
+        executed_operator_digest = None
     try:
         _hash(receipt.get("review_receipt_sha256"), "review_receipt_sha256")
     except ValueError as exc:
@@ -381,12 +400,15 @@ def verify_d11_runtime_arithmetic_receipt(
         _hash(receipt.get("proof_bundle_sha256"), "proof_bundle_sha256")
     except ValueError as exc:
         reasons.append(str(exc))
+    if executed_operator_digest != dag_digest:
+        reasons.append("executed exact-operator digest must match the ordered runtime DAG")
     if scope == "all_rhs_in_certified_norm_shell":
-        direction_contribution = operator_norm * delta
+        direction_contribution = canonical_operator_norm * delta
+    operator_model_contribution = operator_difference * (1 + delta)
     computed_dag_error = errors[output_name] if valid_output_name else Fraction(0)
-    computed = computed_dag_error + direction_contribution
+    computed = computed_dag_error + operator_model_contribution + direction_contribution
     if reported < computed:
-        reasons.append("reported total bound is smaller than exact DAG plus direction-shell propagation")
+        reasons.append("reported total bound is smaller than DAG, operator-bridge, and direction-shell propagation")
     if reasons:
         return _abstain(reasons)
 
@@ -398,7 +420,10 @@ def verify_d11_runtime_arithmetic_receipt(
         "direction_encoding_receipt_sha256": direction_receipt,
         "dispatch_sha256": dispatch_digest,
         "dag_sha256": dag_digest,
+        "executed_exact_operator_sha256": executed_operator_digest,
+        "canonical_target_operator_sha256": claim["canonical_target_operator_sha256"],
         "computed_dag_error_upper_bound_exact": f"{computed_dag_error.numerator}/{computed_dag_error.denominator}",
+        "operator_model_contribution_exact": f"{operator_model_contribution.numerator}/{operator_model_contribution.denominator}",
         "direction_encoding_contribution_exact": f"{direction_contribution.numerator}/{direction_contribution.denominator}",
         "minimum_required_total_error_bound_exact": f"{computed.numerator}/{computed.denominator}",
         "reported_total_error_upper_bound_exact": f"{reported.numerator}/{reported.denominator}",
@@ -497,6 +522,12 @@ def verify_d11_runtime_arithmetic_snapshot(
     if result.get("status") != "RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF":
         result["source_verification"] = source_result
         return result
+    if (receipt["error_claim"]["canonical_target_operator_sha256"]
+            != source_root_hashes["operator_map"]):
+        return {
+            **_abstain(["canonical target operator digest does not match the captured operator map"]),
+            "source_verification": source_result,
+        }
     if receipt.get("review_receipt_sha256") != expected_review_hash:
         result = _abstain([
             "runtime arithmetic receipt does not bind the captured independent-review bytes",
@@ -576,7 +607,8 @@ def _verify_proof_bundle(
     scope = receipt["input_domain"]["scope"]
     base_fields = {
         "schema", "coverage_proof_b64", "dag_proof_b64",
-        "node_local_bounds_b64", "node_ranges_b64", "reviewed_bound_b64",
+        "node_local_bounds_b64", "node_ranges_b64", "operator_relation_b64",
+        "reviewed_bound_b64",
     }
     expected_fields = base_fields | (
         {"direction_encoding_b64"}
@@ -602,6 +634,10 @@ def _verify_proof_bundle(
         "reviewed_bound": (
             proof_bundle.get("reviewed_bound_b64"),
             receipt["error_claim"]["reviewed_bound_receipt_sha256"],
+        ),
+        "operator_relation": (
+            proof_bundle.get("operator_relation_b64"),
+            receipt["error_claim"]["operator_relation_receipt_sha256"],
         ),
     }
     if scope == "all_rhs_in_certified_norm_shell":

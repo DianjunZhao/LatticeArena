@@ -54,6 +54,7 @@ _F_SYSTEMATIC_CELLS = 28
 _C_SOURCE_KEYS = frozenset({
     "manifest", "loop_map", "loop_measurements", "dependence_receipt",
     "coverage_calibration_receipt", "coverage_review_receipt",
+    "confirmation_design",
     "interval_summary", "review_receipt", "authorization_receipt",
 })
 _F_ROUTES = (
@@ -380,6 +381,8 @@ def apply_wilson_creutz_gate(
                 or not _finite(coverage_interval.get("lower"))
                 or not _finite(coverage_interval.get("upper"))):
             reasons.append("C requires the source-bound simultaneous mean-box image J=chi(B)")
+        elif float(coverage_interval["lower"]) > float(coverage_interval["upper"]):
+            reasons.append("C mapped simultaneous mean-box interval J has reversed endpoints")
         elif all(_finite(interval_summary.get(key)) for key in ("hull_lower", "hull_upper")):
             if (float(coverage_interval["lower"]) < float(interval_summary["hull_lower"])
                     or float(coverage_interval["upper"]) > float(interval_summary["hull_upper"])):
@@ -396,8 +399,11 @@ def apply_wilson_creutz_gate(
             or interval_summary.get("coverage_review_receipt_sha256")
             != (required_source_hashes.get("coverage_review_receipt")
                 if isinstance(required_source_hashes, dict) else None)
+            or interval_summary.get("confirmation_design_sha256")
+            != (required_source_hashes.get("confirmation_design")
+                if isinstance(required_source_hashes, dict) else None)
         ):
-            reasons.append("C production snapshot must bind its coverage claim digest, review bytes, and containment result")
+            reasons.append("C production snapshot must bind its coverage claim, confirmation design, review bytes, and containment result")
     reasons.extend(_summary_hash_matches(required_source_hashes, interval_summary))
     reasons.extend(_open_calibration_split(envelope))
     reasons.extend(_link_sources(

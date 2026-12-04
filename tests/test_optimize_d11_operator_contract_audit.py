@@ -39,7 +39,7 @@ def test_d11_audit_binds_and_retains_shared_numeric_validation(tmp_path):
 def test_d11_runtime_receipt_replays_exact_dag_and_rejects_finite_panel():
     h = lambda char: char * 64
     receipt = {
-        "schema": "optimize-d11-runtime-arithmetic-receipt-v1",
+        "schema": "optimize-d11-runtime-arithmetic-receipt-v2",
         "implementation": "degree4_chebyshev",
         "input_domain": {
             "scope": "all_rhs_in_certified_norm_shell",
@@ -97,20 +97,32 @@ def test_d11_runtime_receipt_replays_exact_dag_and_rejects_finite_panel():
             ],
         },
         "error_claim": {
-            "reported_total_error_bound_exact": "71/1000",
-            "operator_output_norm_upper_exact": "4",
+            "reported_total_error_bound_exact": "811/10000",
+            "executed_exact_operator_sha256": h("f"),
+            "canonical_target_operator_sha256": h("e"),
+            "operator_difference_bound_exact": "1/100",
+            "canonical_operator_output_norm_upper_exact": "4",
+            "operator_relation_receipt_sha256": h("a"),
             "reviewed_bound_receipt_sha256": h("d"),
         },
         "proof_bundle_sha256": h("e"),
         "review_receipt_sha256": hashlib.sha256(b"independent review bytes").hexdigest(),
     }
     receipt["dag"]["sha256"] = d11_runtime_dag_sha256(receipt["dag"])
+    receipt["error_claim"]["executed_exact_operator_sha256"] = receipt["dag"]["sha256"]
     result = verify_d11_runtime_arithmetic_receipt(receipt)
     assert result["status"] == "RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF"
     assert result["computed_dag_error_upper_bound_exact"] == "31/1000"
+    assert result["operator_model_contribution_exact"] == "101/10000"
     assert result["direction_encoding_contribution_exact"] == "1/25"
-    assert result["minimum_required_total_error_bound_exact"] == "71/1000"
+    assert result["minimum_required_total_error_bound_exact"] == "811/10000"
     assert result["certified"] is False
+
+    underreported_bridge = json.loads(json.dumps(receipt))
+    underreported_bridge["error_claim"]["reported_total_error_bound_exact"] = "71/1000"
+    result = verify_d11_runtime_arithmetic_receipt(underreported_bridge)
+    assert result["status"] == "ABSTAIN_RUNTIME_CONTRACT"
+    assert any("operator-bridge" in reason for reason in result["reasons"])
 
     malformed_output = json.loads(json.dumps(receipt))
     malformed_output["dag"]["output_node"] = []
