@@ -2942,4 +2942,10 @@ rho <= p_0,16 + (1-p_0,16)*exp(-16*Delta_vac) <= 1.
 **文字诊断：** `independent C calibration lineage -> positive four-loop box + same-estimand coverage -> Creutz hull/precision gate`; `matched Nt=16/32 3x3 matrices -> simultaneous joint q/h/x set (+ optional reviewed rho bound) -> weak-state sensitivity included -> finite-T estimator bridge -> identity F_ref lower bound > 0 -> 5%+5% budget -> independent replay review`。这是已补齐的理论验收路径；当前 checkout 没有相应 production matrix/calibration package，不能从理论不等式造出 `rho`、`Delta_vac`、`F_ref` 或 reviewer receipt。
 
 **轻量测试精简。** 删除 `tests/test_wilson_finite_nt_randomized_stress.py`（重复固定 seed 的合成正谱随机循环和报告/hash smoke；有限 `N_t` 恒等式与 `q/h/x` 包络仍由 `test_wilson_finite_nt_toy.py` 直接检查）及 `tests/test_wilson_f_lane_qhx_covariance_stress.py`（只扫描假设相关矩阵网格、没有 production covariance/fit/coverage；相关几何仍由 `test_wilson_f_lane_qhx_design_identifiability.py` 检查）。对应诊断脚本、图、CSV 和历史结果保留；本轮未运行测试，也不改写历史测试计数。
+
+### 2026-12-04 Boucaud β=6、16⁴ source lead 的定向复核
+
+再核对 [Boucaud et al., arXiv:hep-lat/0506031](https://arxiv.org/abs/hep-lat/0506031)：论文原文支持 quenched SU(3)、Wilson action、`β=6.0`、`16⁴`、1000 configs、热化 10,000 updates 后每 100 sweeps 测量的 metadata；这使其仍是 C 几何/作用量匹配的候选，但不是本任务的 source receipt。对已查 arXiv PDF 文本检索 `available` 与 `URL` 均无命中；[DESY Shared Lattices 清单](https://www.desy.de/user/projects/Lattice/SharedData.html)列出的 β=6 quenched 数据则是 `16³×24`/100 与 `16³×32`/149 等不同条目，没有列出该 `16⁴`/1000 package。当前检索没有得到逐配置 gauge-link bytes、ordered IDs、checksums 或授权 manifest。该有限查询不能证明别处不存在 archive，也不把不同几何条目替代 C source。
+
+文字诊断：`exact 16⁴/β6/quenched metadata -> arXiv article has no visible data URL -> checked shared-lattice catalogue lists different geometries/counts -> raw-link manifest and ordered IDs absent from inspected records -> stop this paper-only source branch pending a package pointer`。不联系作者、不下载其他候选数据、不读取 sealed split；Wilson C/F 的 source 与测量 denominator 不变，继续 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
 </details>
