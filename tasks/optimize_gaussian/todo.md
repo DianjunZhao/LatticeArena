@@ -2537,7 +2537,7 @@ Astra 只读复核确认理论输入已足以交给 producer：D04 继续使用 
 
 ### 2026-12-04 D11 runtime arithmetic receipt reader
 
-新增 [`d11_runtime_arithmetic_contract.py`](d11_runtime_arithmetic_contract.py)：source-snapshot reader 先验证 receipt bytes，再要求逐项绑定 `learned_smear` 或 `degree4_chebyshev`、冻结 RHS shape/dtype、全 admissible domain 覆盖、CPU/GPU binary/kernel/compiler/runtime/architecture、rounding/FMA/reduction/division/FTZ/DAZ 与 underflow 处理。它用 `Fraction` 重算 ordered DAG 每节点 `E_j=b_j+sum_i ||L_ji||E_i`，检查所有节点都能到达输出、component 动态范围不超过 binary64 最大有限值，并对 norm-shell 方向编码误差额外计算 `||O_can||_2 delta`。finite RHS panel、未绑定的 dispatch/DAG、非保守总界、缺失局部误差/范围 receipt 均 `ABSTAIN_RUNTIME_CONTRACT`。
+新增 [`d11_runtime_arithmetic_contract.py`](d11_runtime_arithmetic_contract.py)：source-snapshot reader 在同一快照中验证 runtime receipt 与其声明的 review-receipt bytes，再要求逐项绑定 `learned_smear` 或 `degree4_chebyshev`、冻结 RHS shape/dtype、全 admissible domain 覆盖、CPU/GPU binary/kernel/compiler/runtime/architecture、rounding/FMA/reduction/division/FTZ/DAZ 与 underflow 处理。它用 `Fraction` 重算 ordered DAG 每节点 `E_j=b_j+sum_i ||L_ji||E_i`，检查所有节点都能到达输出、component 动态范围不超过 binary64 最大有限值，并对 norm-shell 方向编码误差额外计算 `||O_can||_2 delta`。finite RHS panel、未绑定的 dispatch/DAG、非保守总界、缺失局部误差/范围 receipt 均 `ABSTAIN_RUNTIME_CONTRACT`。
 
 回归并入现有 `test_optimize_d11_operator_contract_audit.py`，不新增测试文件。检查覆盖一个 source-byte-bound 的两节点有理 DAG，以及有限 panel 的拒绝；测试文件 `3 passed`。结果状态是 `RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF`，明确仍不认证 binary、reviewer、local error proof 或 DAG 完整性；它是 producer receipt 的 source-snapshot consumer，还未接入生产 D11 candidate gate。文字流：`receipt bytes -> all-RHS domain and dispatch checks -> exact node-error/range propagation -> shell delta contribution -> conservative output enclosure or ABSTAIN`。
 

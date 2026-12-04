@@ -124,20 +124,27 @@ def test_d11_runtime_receipt_replays_exact_dag_and_rejects_finite_panel(tmp_path
             "operator_output_norm_upper_exact": "4",
             "reviewed_bound_receipt_sha256": h("d"),
         },
-        "review_receipt_sha256": h("e"),
+        "review_receipt_sha256": hashlib.sha256(b"independent review bytes").hexdigest(),
     }
 
     payload = json.dumps(receipt, sort_keys=True, separators=(",", ":")).encode()
     (tmp_path / "runtime.json").write_bytes(payload)
+    (tmp_path / "review.json").write_bytes(b"independent review bytes")
     expected_hash = hashlib.sha256(payload).hexdigest()
     snapshot = capture_source_snapshot(
-        tmp_path, {"runtime_receipt": expected_hash},
-        {"runtime_receipt": "runtime.json"},
+        tmp_path,
+        {
+            "runtime_receipt": expected_hash,
+            "review_receipt": receipt["review_receipt_sha256"],
+        },
+        {"runtime_receipt": "runtime.json", "review_receipt": "review.json"},
     )
     result = verify_d11_runtime_arithmetic_snapshot(
         snapshot,
         source_name="runtime_receipt",
         expected_receipt_sha256=expected_hash,
+        review_source_name="review_receipt",
+        expected_review_receipt_sha256=receipt["review_receipt_sha256"],
         expected_implementation="degree4_chebyshev",
         expected_dag_sha256=h("7"),
     )
@@ -145,7 +152,7 @@ def test_d11_runtime_receipt_replays_exact_dag_and_rejects_finite_panel(tmp_path
     assert result["computed_dag_error_upper_bound_exact"] == "31/1000"
     assert result["direction_encoding_contribution_exact"] == "1/25"
     assert result["minimum_required_total_error_bound_exact"] == "71/1000"
-    assert result["source_verification"]["denominator"]["valid"] == 1
+    assert result["source_verification"]["denominator"]["valid"] == 2
     assert result["certified"] is False
 
     receipt["input_domain"]["scope"] = "finite_rhs_panel"

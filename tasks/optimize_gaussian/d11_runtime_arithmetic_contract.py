@@ -338,6 +338,8 @@ def verify_d11_runtime_arithmetic_snapshot(
     *,
     source_name: str,
     expected_receipt_sha256: str,
+    review_source_name: str,
+    expected_review_receipt_sha256: str,
     expected_implementation: str | None = None,
     expected_dispatch_sha256: str | None = None,
     expected_dag_sha256: str | None = None,
@@ -345,18 +347,29 @@ def verify_d11_runtime_arithmetic_snapshot(
     """Read and replay the runtime contract from a hash-checked snapshot byte."""
     try:
         expected_hash = _hash(expected_receipt_sha256, "expected_receipt_sha256")
+        expected_review_hash = _hash(
+            expected_review_receipt_sha256, "expected_review_receipt_sha256",
+        )
     except ValueError as exc:
         return _abstain([str(exc)])
     if not isinstance(snapshot, SourceByteSnapshot):
         return _abstain(["runtime arithmetic receipt requires an immutable source snapshot"])
+    if (not isinstance(source_name, str) or not source_name.strip()
+            or not isinstance(review_source_name, str) or not review_source_name.strip()
+            or source_name == review_source_name):
+        return _abstain(["runtime receipt and review receipt need distinct captured source names"])
     try:
-        source_result = verify_source_snapshot(snapshot, {source_name: expected_hash})
+        source_result = verify_source_snapshot(snapshot, {
+            source_name: expected_hash,
+            review_source_name: expected_review_hash,
+        })
         if source_result.get("status") != "verified":
             return {
-                **_abstain(["runtime arithmetic receipt bytes are missing or hash-mismatched"]),
+                **_abstain(["runtime arithmetic or review receipt bytes are missing or hash-mismatched"]),
                 "source_verification": source_result,
             }
         payload = snapshot.read_bytes(source_name)
+        review_payload = snapshot.read_bytes(review_source_name)
 
         def reject_duplicates(pairs):
             result = {}
@@ -387,7 +400,15 @@ def verify_d11_runtime_arithmetic_snapshot(
         expected_dispatch_sha256=expected_dispatch_sha256,
         expected_dag_sha256=expected_dag_sha256,
     )
+    if receipt.get("review_receipt_sha256") != expected_review_hash:
+        result = _abstain([
+            "runtime arithmetic receipt does not bind the captured independent-review bytes",
+        ])
+        result["source_verification"] = source_result
+        return result
     result["source_verification"] = source_result
     result["source_sha256"] = expected_hash
     result["source_name"] = source_name
+    result["review_source_sha256"] = expected_review_hash
+    result["review_source_name"] = review_source_name
     return result
