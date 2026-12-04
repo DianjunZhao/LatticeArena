@@ -160,6 +160,65 @@ def test_interval_hoeffding_pushes_score_boxes_through_both_d06_contrasts():
     assert result["alpha_per_bound_exact"] == "1/60"
     assert result["hoeffding_log_inverse_delta_upper"] == "5, since log(60)<5"
 
+    custom_ledger = {
+        "alpha_box": "1/200",
+        "alpha_path": "1/200",
+        "alpha_events": {
+            "trainable_w": "1/200",
+            "same_budget_slsqp": "1/200",
+            "degree4_chebyshev": "1/400",
+        },
+    }
+    custom = bounded_block_risk_interval_hoeffding_decision(
+        score_intervals, alpha_ledger=custom_ledger,
+    )
+    assert custom["alpha_per_bound_exact"] is None
+    assert custom["alpha_ledger"]["alpha_unallocated_exact"] == "11/400"
+    assert custom["alpha_ledger"]["alpha_box_exact"] == "1/200"
+    assert custom["alpha_ledger"]["alpha_path_exact"] == "1/200"
+    assert custom["alpha_ledger"]["alpha_events_exact"] == {
+        "degree4_chebyshev": "1/400",
+        "same_budget_slsqp": "1/200",
+        "trainable_w": "1/200",
+    }
+    assert Fraction(custom["comparisons"]["same_budget_slsqp"][
+        "hoeffding_radius_upper_exact"
+    ]) > Fraction(result["comparisons"]["same_budget_slsqp"][
+        "hoeffding_radius_upper_exact"
+    ])
+    assert Fraction(custom["comparisons"]["degree4_chebyshev"][
+        "hoeffding_radius_upper_exact"
+    ]) > Fraction(custom["comparisons"]["same_budget_slsqp"][
+        "hoeffding_radius_upper_exact"
+    ])
+    over_budget = {
+        "alpha_box": "1/20",
+        "alpha_path": "0",
+        "alpha_events": {
+            "trainable_w": "1/60",
+            "same_budget_slsqp": "1/60",
+            "degree4_chebyshev": "1/60",
+        },
+    }
+    with pytest.raises(ValueError, match="exceed"):
+        bounded_block_risk_interval_hoeffding_decision(
+            score_intervals, alpha_ledger=over_budget,
+        )
+
+    tv_adjusted = bounded_block_risk_interval_hoeffding_decision(
+        score_intervals,
+        initial_tv_bounds_by_block=[Fraction(1, 100)] * n,
+    )
+    assert tv_adjusted["initial_tv_bounds_status"] == "CALLER_SUPPLIED_UNAUTHENTICATED"
+    assert tv_adjusted["initial_tv_mean_upper_exact"] == "1/100"
+    assert tv_adjusted["trainable_w"]["finite_plan_bias_bound_exact"] == "1/100"
+    assert tv_adjusted["comparisons"]["same_budget_slsqp"][
+        "finite_plan_bias_bound_exact"
+    ] == "19/900"
+    assert Fraction(tv_adjusted["trainable_w"]["positive_lower_bound_exact"]) == (
+        Fraction(result["trainable_w"]["positive_lower_bound_exact"]) - Fraction(1, 100)
+    )
+
 
 def test_dependency_chromatic_bound_withdraws_release_as_assumed_dependence_grows():
     n = 10_000

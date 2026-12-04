@@ -264,6 +264,133 @@ def _fraction_to_float_outward(value: Fraction, *, lower: bool) -> float:
     return rounded
 
 
+def _fraction_log_upper(value: Fraction, *, terms: int = 96) -> Fraction:
+    """Return a rational upper bound for log(value), for value >= 1.
+
+    Range reduction writes ``value = 2**k * z`` with ``1 <= z < 2``.  For
+    each logarithm, use ``log(x)=2*atanh((x-1)/(x+1))`` and bound the positive
+    series tail geometrically.  This keeps the alpha calculation outward
+    without calling a floating-point logarithm.
+    """
+    if value < 1:
+        raise ValueError("log upper-bound input must be at least one")
+    if isinstance(terms, bool) or not isinstance(terms, int) or terms < 1:
+        raise ValueError("log series terms must be a positive integer")
+
+    def unit_interval_log_upper(x: Fraction) -> Fraction:
+        if not 1 <= x <= 2:
+            raise ValueError("range-reduced logarithm argument must lie in [1,2]")
+        y = (x - 1) / (x + 1)
+        if y == 0:
+            return Fraction(0)
+        partial = sum(
+            (y ** (2 * k + 1) / (2 * k + 1) for k in range(terms)),
+            Fraction(0),
+        ) * 2
+        first_omitted_power = y ** (2 * terms + 1)
+        tail_upper = (
+            2 * first_omitted_power
+            / ((2 * terms + 1) * (1 - y * y))
+        )
+        return partial + tail_upper
+
+    exponent = max(0, value.numerator.bit_length() - value.denominator.bit_length())
+    power = Fraction(1 << exponent)
+    while value < power:
+        exponent -= 1
+        power /= 2
+    while value >= 2 * power:
+        exponent += 1
+        power *= 2
+    reduced = value / power
+    return exponent * unit_interval_log_upper(Fraction(2)) + unit_interval_log_upper(reduced)
+
+
+def _resolve_interval_alpha_ledger(
+    alpha_ledger: Mapping[str, Any] | None,
+) -> tuple[dict[str, Any], dict[str, Fraction], Fraction, Fraction]:
+    """Validate the frozen event ledger for interval Hoeffding bounds.
+
+    ``alpha_box`` and ``alpha_path`` reserve familywise error for external
+    score-box and target-path coverage events.  The three positive per-bound
+    allocations cover the trainable-risk denominator and the two paired
+    comparisons.  The helper records those external allocations but cannot
+    authenticate their source receipts.
+    """
+    if alpha_ledger is None:
+        box = Fraction(0)
+        path = Fraction(0)
+        events = {"trainable_w": Fraction(1, 60)}
+        events.update({arm: Fraction(1, 60) for arm in ARMS[1:]})
+    else:
+        if not isinstance(alpha_ledger, Mapping):
+            raise ValueError("alpha_ledger must be a mapping")
+        if set(alpha_ledger) != {"alpha_box", "alpha_path", "alpha_events"}:
+            raise ValueError(
+                "alpha_ledger must contain exactly alpha_box, alpha_path, and alpha_events"
+            )
+        box = _score_endpoint_fraction(alpha_ledger["alpha_box"], name="alpha_box")
+        path = _score_endpoint_fraction(alpha_ledger["alpha_path"], name="alpha_path")
+        raw_events = alpha_ledger["alpha_events"]
+        expected_events = {"trainable_w", *ARMS[1:]}
+        if not isinstance(raw_events, Mapping) or set(raw_events) != expected_events:
+            raise ValueError(
+                "alpha_events must allocate trainable_w, same_budget_slsqp, and degree4_chebyshev"
+            )
+        events = {
+            key: _score_endpoint_fraction(value, name=f"alpha_events.{key}")
+            for key, value in raw_events.items()
+        }
+    if not (0 <= box < 1 and 0 <= path < 1):
+        raise ValueError("alpha_box and alpha_path must lie in [0,1)")
+    if any(not 0 < allocation < 1 for allocation in events.values()):
+        raise ValueError("each alpha event allocation must lie in (0,1)")
+    allocated = box + path + sum(events.values(), Fraction(0))
+    total = Fraction(1, 20)
+    if allocated > total:
+        raise ValueError("alpha ledger allocations exceed the frozen familywise total 1/20")
+    canonical = {
+        "alpha_total_exact": str(total),
+        "alpha_box_exact": str(box),
+        "alpha_path_exact": str(path),
+        "alpha_events_exact": {key: str(events[key]) for key in sorted(events)},
+        "alpha_unallocated_exact": str(total - allocated),
+        "external_box_and_path_receipts_authenticated": False,
+        "union_bound_valid_if_each_allocated_event_is_valid": True,
+    }
+    return canonical, events, box, path
+
+
+def _resolve_finite_plan_tv_bias(
+    value: object | None,
+    *,
+    n_blocks: int,
+) -> tuple[list[Fraction], dict[str, Fraction], str]:
+    """Convert per-block path-TV bounds into separate finite-plan mean biases."""
+    if value is None:
+        deltas = [Fraction(0)] * n_blocks
+        status = "NOT_SUPPLIED_FIXED_TARGET_PREMISE"
+    else:
+        raw = np.asarray(value, dtype=object)
+        if raw.ndim != 1 or raw.shape != (n_blocks,):
+            raise ValueError("initial_tv_bounds_by_block must have one value per planned block")
+        deltas = [
+            _score_endpoint_fraction(item, name=f"initial_tv_bounds_by_block[{index}]")
+            for index, item in enumerate(raw.tolist())
+        ]
+        if any(not 0 <= delta <= 1 for delta in deltas):
+            raise ValueError("each initial TV bound must lie in [0,1]")
+        status = "CALLER_SUPPLIED_UNAUTHENTICATED"
+    mean_tv = sum(deltas, Fraction(0)) / max(1, n_blocks)
+    contrast_width = Fraction(19, 9)
+    biases = {
+        "trainable_w": mean_tv,
+        ARMS[1]: contrast_width * mean_tv,
+        ARMS[2]: contrast_width * mean_tv,
+    }
+    return deltas, biases, status
+
+
 def _sqrt_fraction_upper(value: Fraction, *, precision_bits: int = 192) -> Fraction:
     """Return a dyadic upper bound for sqrt(value) using integer arithmetic."""
     if value < 0:
@@ -390,6 +517,8 @@ def bounded_block_risk_interval_hoeffding_decision(
     arm_failure_mask: object | None = None,
     dependency_chromatic_number_upper_bound: int = 1,
     dependency_graph_receipt: Mapping[str, Any] | None = None,
+    alpha_ledger: Mapping[str, Any] | None = None,
+    initial_tv_bounds_by_block: object | None = None,
 ) -> dict[str, Any]:
     """Apply the paired D06 contrast test uniformly over score intervals.
 
@@ -397,8 +526,15 @@ def bounded_block_risk_interval_hoeffding_decision(
     caller may supply a chromatic-number upper bound for a dependency graph on
     the planned block-score vectors. A valid proper coloring must make each
     color class jointly independent. Janson's dependency-graph Hoeffding bound
-    then gives radius ``width*sqrt(chi*log(60)/(2n))``. Since
-    ``log(60)<5``, an integer-square-root bracket gives an exact outward radius.
+    then gives radius ``width*sqrt(chi*log(1/alpha_j)/(2n))`` for each
+    event-specific allocation. The default ledger retains alpha=1/60 for each
+    of the three bounds. A caller can reserve part of the frozen 0.05 family
+    budget for external score-box and path-coverage events; this helper records
+    those reservations but does not authenticate their receipts. Rational
+    range-reduced atanh bounds and an integer-square-root bracket make every
+    Hoeffding radius outward. Optional per-block total-variation bounds shift
+    the finite-plan centers by the observable support widths; this mean-bias
+    correction is separate from any alpha payment for a path-coverage event.
     An optional receipt reader checks hash/shape consistency and proper coloring,
     but does not authenticate the graph model or establish joint independence;
     chi=1 recovers the existing independent-block premise.
@@ -446,6 +582,16 @@ def bounded_block_risk_interval_hoeffding_decision(
     if raw.ndim != 3 or raw.shape[1:] != (len(ARMS), 2):
         raise ValueError("block_score_intervals must have shape (blocks, 3 arms, 2 endpoints)")
     n_blocks = int(raw.shape[0])
+    alpha_ledger_json, alpha_events, alpha_box, alpha_path = (
+        _resolve_interval_alpha_ledger(alpha_ledger)
+    )
+    tv_deltas, finite_plan_bias, tv_status = _resolve_finite_plan_tv_bias(
+        initial_tv_bounds_by_block, n_blocks=n_blocks,
+    )
+    canonical_tv = [str(delta) for delta in tv_deltas]
+    tv_digest = hashlib.sha256(
+        json.dumps(canonical_tv, separators=(",", ":")).encode()
+    ).hexdigest()
     if n_blocks > 0 and chromatic_upper > n_blocks:
         raise ValueError(
             "dependency chromatic-number upper bound cannot exceed planned blocks"
@@ -489,12 +635,29 @@ def bounded_block_risk_interval_hoeffding_decision(
         score_intervals_sha256=input_hash,
         chromatic_upper=chromatic_upper,
     )
+    base_alpha = Fraction(1, 60)
+    equal_default_alpha = (
+        alpha_box == 0 and alpha_path == 0
+        and all(allocation == base_alpha for allocation in alpha_events.values())
+    )
     common = {
         "schema": "optimize-bounded-block-risk-interval-hoeffding-v1",
         "estimand": "paired macroblock mean of clipped q-loss, contrasts E[X_c - (10/9) X_W]",
         "r_star_exact": "10/9",
         "alpha_total_exact": "1/20",
-        "alpha_per_bound_exact": "1/60",
+        "alpha_per_bound_exact": "1/60" if equal_default_alpha else None,
+        "alpha_ledger": alpha_ledger_json,
+        "alpha_external_receipts_required": bool(alpha_box or alpha_path),
+        "alpha_external_receipts_authenticated": False,
+        "initial_tv_bounds_by_block_sha256": tv_digest,
+        "initial_tv_bounds_status": tv_status,
+        "initial_tv_mean_upper_exact": str(
+            sum(tv_deltas, Fraction(0)) / max(1, n_blocks)
+        ),
+        "finite_plan_target_bias_bounds_exact": {
+            key: str(finite_plan_bias[key]) for key in sorted(finite_plan_bias)
+        },
+        "finite_plan_bias_source_authenticated": False,
         "bound_event_count": BOUND_EVENTS,
         "planned_blocks": n_blocks,
         "input_score_intervals_sha256": input_hash,
@@ -506,11 +669,11 @@ def bounded_block_risk_interval_hoeffding_decision(
         "dependency_graph_receipt_status": receipt_status,
         "dependency_graph_model_authenticated": False,
         "statistical_premise": (
-            "macroblocks are independent draws from a fixed target distribution"
+            "planned block vectors are independent under their declared laws; any path-law transfer is external"
             if chromatic_upper == 1 else
             "a valid dependency graph over planned block-score vectors has chromatic "
-            f"number <= {chromatic_upper}, each color class is jointly independent, "
-            "and the target distribution is fixed"
+            f"number <= {chromatic_upper} and each color class is jointly independent; "
+            "any path-law transfer is external"
         ),
     }
     if n_blocks < 2:
@@ -528,28 +691,44 @@ def bounded_block_risk_interval_hoeffding_decision(
             "comparisons": None,
         }
 
-    sqrt_term_upper = _sqrt_fraction_upper(
-        Fraction(5 * chromatic_upper, 2 * n_blocks),
-    )
-    denominator_radius = sqrt_term_upper  # support [0,1]
+    sqrt_terms: dict[str, Fraction] = {}
+    log_upper_bounds: dict[str, Fraction] = {}
+    for event, alpha in alpha_events.items():
+        # Preserve the historical rational envelope for the default 1/60
+        # ledger; nonuniform allocations use the generic atanh enclosure.
+        log_upper = (
+            Fraction(5) if equal_default_alpha
+            else _fraction_log_upper(1 / alpha)
+        )
+        log_upper_bounds[event] = log_upper
+        sqrt_terms[event] = _sqrt_fraction_upper(
+            Fraction(chromatic_upper, 2 * n_blocks) * log_upper,
+        )
+    denominator_radius = sqrt_terms["trainable_w"]  # support [0,1]
     trainable_mean_lower = sum(
         (row[0][0] for row in intervals), Fraction(0),
     ) / n_blocks
-    trainable_lcb = trainable_mean_lower - denominator_radius
+    trainable_target_mean_lower = (
+        trainable_mean_lower - finite_plan_bias["trainable_w"]
+    )
+    trainable_lcb = trainable_target_mean_lower - denominator_radius
     comparisons: dict[str, Any] = {}
     r_star = Fraction(10, 9)
     contrast_width = Fraction(1) + r_star  # X_c - r_star X_W in [-r_star, 1]
-    contrast_radius = contrast_width * sqrt_term_upper
     for arm_index in (1, 2):
         arm = ARMS[arm_index]
+        contrast_radius = contrast_width * sqrt_terms[arm]
         contrast_mean_lower = sum((
             intervals[block][arm_index][0]
             - r_star * intervals[block][0][1]
             for block in range(n_blocks)
         ), Fraction(0)) / n_blocks
-        contrast_lcb = contrast_mean_lower - contrast_radius
+        contrast_target_mean_lower = contrast_mean_lower - finite_plan_bias[arm]
+        contrast_lcb = contrast_target_mean_lower - contrast_radius
         comparisons[arm] = {
             "paired_contrast_mean_lower_exact": str(contrast_mean_lower),
+            "finite_plan_bias_bound_exact": str(finite_plan_bias[arm]),
+            "target_contrast_mean_lower_exact": str(contrast_target_mean_lower),
             "hoeffding_radius_upper_exact": str(contrast_radius),
             "contrast_lower_bound_exact": str(contrast_lcb),
             "contrast_lower_bound_outward": _fraction_to_float_outward(
@@ -582,7 +761,12 @@ def bounded_block_risk_interval_hoeffding_decision(
             arm: int(np.count_nonzero(failures[:, index]))
             for index, arm in enumerate(ARMS)
         },
-        "hoeffding_log_inverse_delta_upper": "5, since log(60)<5",
+        "hoeffding_log_inverse_delta_upper": (
+            "5, since log(60)<5"
+            if equal_default_alpha else {
+                event: str(log_upper_bounds[event]) for event in sorted(log_upper_bounds)
+            }
+        ),
         "dependency_graph_color_assumption": (
             None if chromatic_upper == 1 else {
                 "chromatic_number_upper_bound": chromatic_upper,
@@ -593,9 +777,16 @@ def bounded_block_risk_interval_hoeffding_decision(
                 "receipt_verified": False,
             }
         ),
-        "square_root_term_upper_exact": str(sqrt_term_upper),
+        "square_root_term_upper_exact": (
+            str(sqrt_terms["trainable_w"])
+            if equal_default_alpha else {
+                event: str(sqrt_terms[event]) for event in sorted(sqrt_terms)
+            }
+        ),
         "trainable_w": {
             "sample_mean_lower_exact": str(trainable_mean_lower),
+            "finite_plan_bias_bound_exact": str(finite_plan_bias["trainable_w"]),
+            "target_mean_lower_exact": str(trainable_target_mean_lower),
             "positive_lower_bound_exact": str(trainable_lcb),
             "positive_lower_bound_outward": _fraction_to_float_outward(
                 trainable_lcb, lower=True,
@@ -604,10 +795,11 @@ def bounded_block_risk_interval_hoeffding_decision(
         },
         "comparisons": comparisons,
         "assumptions": [
-            "three one-sided Hoeffding events use alpha=1/60 each and union-bound to 0.05",
+            "alpha_box + alpha_path + the three event-specific allocations are in the exact ledger and sum to at most 1/20",
+            "reserved alpha_box/alpha_path events need valid external receipts; this helper does not authenticate them",
             "the same macroblock contributes all three paired arm scores",
             (
-                "macroblocks are independent from a fixed target distribution"
+                "planned macroblock vectors are independent under their declared laws"
                 if chromatic_upper == 1 else
                 "a valid graph coloring with at most the supplied chromatic-number bound "
                 "has jointly independent color classes for the vector of all arm scores"
@@ -615,6 +807,11 @@ def bounded_block_risk_interval_hoeffding_decision(
             "the dependency graph and coloring are external and are not authenticated here",
             "failed optimization arms remain in the planned blocks with score interval [1,1]",
             "score intervals are deterministic outward boxes or have their own coverage alpha charged elsewhere",
+            (
+                "finite-plan center bias uses support-width times the mean of per-block TV bounds; supplied bounds are not authenticated"
+                if initial_tv_bounds_by_block is not None else
+                "zero finite-plan TV correction uses the fixed-target premise; no initial-TV receipt was supplied"
+            ),
             "candidate arms and score definition are fixed before confirmation",
         ],
     }

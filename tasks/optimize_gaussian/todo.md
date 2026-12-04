@@ -2512,3 +2512,13 @@ CPU 参考对冻结 DAG、link 与系数的约定精确有理表示全程执行�
 
 **图文诊断和剩余输入。** `immutable preflight root -> same-source RHS/M/solver event -> residual/preconditioner enclosure -> C/A/f0 boxes -> paired arms + complete failure denominator -> dependency/coverage and alpha ledger -> bounded block-risk`; `exact dyadic unit RHS -> exact-rational CPU DAG -> final binary64 rounding + underflow allowance -> all-direction bound or ABSTAIN_RUNTIME_CONTRACT`。当前 checkout 仍无 production E-reference、同源三臂 `C/A/f0`、有效 paired-block receipts 或设备算术 receipt；下一执行者只接入一次已授权 immutable package 并按上式重放。理论条款补齐不改变 `NOT_READY/UNCERTIFIED`、`physical_score=null` 或 sealed-data 状态。
 </details>
+
+### 2026-12-04 D06 alpha 与 finite-plan TV reader 接缝
+
+将此前标记“待实现”的可变 union-bound 预算接入 [`bounded_block_risk.py`](bounded_block_risk.py) 的 exact interval-Hoeffding reader。可选 `alpha_ledger` schema 要求 `alpha_box`、`alpha_path` 和恰好三项 `alpha_events`（`trainable_w`、`same_budget_slsqp`、`degree4_chebyshev`）；概率均以 `Fraction`/精确 decimal-string 读入，并拒绝总额超过 `1/20`。默认行为保持每项 `1/60` 及原有 `log(60)<5` 包络。非均匀预算使用 `x=2^k z, 1<=z<2` 的范围缩减和 `log(x)=2 atanh((x-1)/(x+1))` 正项级数，以几何尾项给出有理 `log(1/alpha_j)` 上界，再以整数平方根外包各臂半径；返回值逐项保留 alpha、log 上界和 radius。外部 `alpha_box/alpha_path` 只登记预算，reader 不认证对应 coverage/path-transfer receipt；结果仍 `certified=false`、`physical_score=null`。
+
+增加 `initial_tv_bounds_by_block` 可选输入，要求每个计划 block 一个精确 `delta_i∈[0,1]`。对 finite-plan center 分别扣除 `B_TV,W = mean(delta_i)` 与 `B_TV,contrast = (19/9) mean(delta_i)`；它们与 `alpha_path` 的概率账分开输出。缺少 TV 向量时维持固定-target premise 并明确标记 `NOT_SUPPLIED_FIXED_TARGET_PREMISE`；传入数值也仅记为 `CALLER_SUPPLIED_UNAUTHENTICATED`，不会冒充源证明。输入 TV 有独立 digest，reader 同时输出未修正中心、偏差界、修正中心和扣偏差后的 LCB。
+
+文字诊断：`冻结总 alpha=0.05 -> 留出 score-box/path-transfer 预算 -> 三个配对事件各自分配 alpha -> 有理 log 与 sqrt 向外包络 -> 单列 path-event coverage 与 finite-plan B_TV -> 扣减 W denominator 和 SLSQP/Cheb 两个 contrast -> array-only 通过或 abstain`。更新的是 bounded-block-risk 统计 helper，不是 Markov/block-law、同源 `C/A/f0` boxes、paired IDs、solver residual provenance 或 source coverage 的生产 receipt；这些输入及完整失败分母仍未到位。
+
+原有 `tests/test_optimize_d06_bounded_block_risk.py` 内加入非均匀 alpha、预算超限拒绝及 per-block TV 扣偏差检查（未新增测试文件）。该定向文件 **24 passed**，实现/测试 `py_compile` 与 `git diff --check` 通过；未运行全仓套件。Optimize 的 D04 reference、D06 三臂生产校准和 D11 实际 runtime DAG 收据仍未满足，因此任务状态保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
