@@ -168,9 +168,12 @@ def read_anchor_scalar_snapshot(
         correlators = np.asarray(archive["pp_correlators"])
     if raw_ids.ndim != 1 or raw_ids.dtype.kind not in "iu" or raw_ids.dtype.kind == "b":
         raise ValueError("anchor state IDs must be a one-dimensional integer array")
-    state_ids = raw_ids.astype("<i8", copy=False)
-    if len(state_ids) < 1 or np.any(np.diff(state_ids) <= 0):
+    if (raw_ids.dtype.kind == "u"
+            and np.any(raw_ids > np.iinfo(np.int64).max)):
+        raise ValueError("anchor state IDs exceed the canonical int64 range")
+    if len(raw_ids) < 1 or np.any(raw_ids[1:] <= raw_ids[:-1]):
         raise ValueError("anchor state IDs must be nonempty and strictly increasing")
+    state_ids = raw_ids.astype("<i8", copy=False)
     if expected_states is not None and (
         isinstance(expected_states, bool) or not isinstance(expected_states, int)
         or expected_states <= 0 or len(state_ids) != expected_states

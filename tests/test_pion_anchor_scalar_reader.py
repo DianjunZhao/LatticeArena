@@ -31,10 +31,13 @@ def _array_sha(array: np.ndarray) -> str:
     return _sha(np.ascontiguousarray(array.astype("<i8", copy=False)).tobytes())
 
 
-def _fixture(tmp_path, *, n=12, invalid=False, split="anchor-open-calibration", complex_data=False):
+def _fixture(tmp_path, *, n=12, invalid=False, split="anchor-open-calibration",
+             complex_data=False, state_ids=None):
     protocol = (Path(__file__).resolve().parents[1]
                 / "tasks/pion_projection/protocol.json").read_bytes()
-    ids = np.arange(500, 500 + n, dtype=np.int64)
+    ids = (np.arange(500, 500 + n, dtype=np.int64) if state_ids is None
+           else np.asarray(state_ids))
+    n = len(ids)
     t = np.arange(16, dtype=float)
     correlators = np.broadcast_to(
         np.exp(-0.5 * t) + np.exp(-0.5 * (16 - t)), (n, 16),
@@ -196,6 +199,13 @@ def test_snapshot_reader_rejects_sealed_split_and_complex_correlators(tmp_path):
     complex_root.mkdir()
     with pytest.raises(ValueError, match="finite and explicitly real"):
         read_anchor_scalar_snapshot(_fixture(complex_root, complex_data=True))
+
+
+def test_anchor_reader_rejects_uint64_state_id_before_int64_cast(tmp_path):
+    ids = np.arange(500, 512, dtype=np.uint64)
+    ids[-1] = np.uint64(np.iinfo(np.int64).max) + np.uint64(1)
+    with pytest.raises(ValueError, match="exceed the canonical int64 range"):
+        read_anchor_scalar_snapshot(_fixture(tmp_path, state_ids=ids))
 
 
 @pytest.mark.parametrize("bad", [

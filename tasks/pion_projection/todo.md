@@ -1,6 +1,6 @@
 # Pion projection: bounded block-risk calibration handoff
 
-## 当前状态与验收合同（2026-12-04，唯一有效）
+## 当前状态与验收合同（2026-12-05，唯一有效）
 
 物理状态为 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。现有 CPU 结果已给出下面的条件判据。当前 checkout 的 preflight 只找到开发归档与合成摘要；2026-12-04 另核查了协议指定的 `/data/jinchen/ensembles/S16T16`，本地和 Kunshan 该精确路径均不存在。此结果只排除本轮可见的指定路径，不证明其他位置或公开归档中全局不存在匹配输入；本轮未打开原始或 sealed 内容。未取得授权的原始数据包或所需证明时，在首个缺口记下来源、缺少的字段及 `ABSTAIN` 原因即可结束本次 intake；不必继续扩展同族合成面板。下方按日期保留的计划值与测试数是历史记录。
 
@@ -2138,6 +2138,18 @@ gamma_ps(P_B) >= (1-beta^2)/k_min.
 只读 SSH 到任务登记的 Kunshan 主机成功（远端 `hostname=login07`），随后只检查 TODO 所列的精确路径：`/data/jinchen/ensembles/S16T16`、`S16T16D`、`S16T16E` 和登记项目目录 `/public/home/acwzoxdwvj/LatticeArena`；四者均不存在。没有搜索远端 home 或其他私人目录。结合本 checkout 中 `.cache/pion_projection/propagators` 不存在，本次可见范围内仍没有不可变 E/reference、anchor、PP/A4P 原始数组或 score blocks package；未创建任何合成物理替代，也未触碰 sealed/validation/holdout 数据。
 
 文字诊断：`authorized exact-path preflight -> SSH reachable -> 4/4 named paths absent -> source denominator remains 1/0/0/1 -> no intake/replay -> Pion NOT_READY/UNCERTIFIED`。该检查仅限上述命名路径，不推断其他未检查存储；下一步仅在可审计 package 按授权路径出现后执行同快照 intake。`physical_score=null`、sealed inputs closed。
+
+### 2026-12-05 输入边界的代码复核与下一次 source intake 契约
+
+**已修复的窄数值问题。** `common_bias_receipt` 的 JSON 浮点 token 现在直接解析为 `Decimal`，不先舍入到 binary64；捕获的 source claim 必须不高于冻结上限 `C/R=.01`，调用方给出的保守值可以大于等于 source claim，但不能小于它。回归用 `.010000000000000000001` 验证拒绝。anchor 的无符号 state ID 在转 `int64` 前先检查范围，严格递增也改为相邻比较，避免 `uint64` 差分回绕。定向验证：`test_pion_evidence_adapter.py` 与 `test_pion_anchor_scalar_reader.py` **31 passed**；这仅覆盖 synthetic receipt/array fixtures。
+
+**仍须由 producer 实现并交付的最小 manifest。** 当前 source-root wrapper 只将 score/anchor 路由 bytes 放进一次捕获，尚未从 `.npz` 原数组解码并验证 manifest 的角色、行号与 slice。下次 intake 的 E-root 应冻结为：`H(domain_tag, RunSpec_hash, target/ensemble/action/BC, ordered member table)`；member table 每行至少含 `(role, generation, chain_id, trajectory_id, state_id, observable, source_file, array_key, row_index, raw_slice_sha256)`。reader 从同一 `SourceByteSnapshot` 解码 PP-even/A4P-odd 数组，按 `(generation, chain, trajectory, observable)` 对 reference 与 anchor 清单做 join；相同状态共享数组时须指向同一文件摘要和同一行，跨文件/跨来源则另给联合抽样律。score root 还需回链事前 RunSpec 和 E-root，并按 frozen planned score IDs 重建每个 arm/block 的真实终态，不能由成功结果反向筛选 anchor。
+
+**依赖/初始偏差收据。** 每条 state→block 映射须保留实际 updater/kernel digest、目标不变律、初态、burn-in、包含拒绝更新的 transition clock、保存 stride、ordered IDs、block 成员、重复状态及相邻 block overlap。若证明完整 scored-path TV 上界 `delta_path`，它只在对应联合事件的 alpha 账中扣一次；若只有逐 block `delta_i`，不得把它当路径事件覆盖，finite-plan 均值另扣 `N^-1 sum_i osc(Z_i)*delta_i`。同时冻结每个 score 的 support、依赖图/伪谱隙或 independent-run 假设、覆盖方法和 alpha 分配。缺参数时留在 full denominator 并 `ABSTAIN`，不得用 ESS、间隔或 toy mixing rate 推导生产覆盖。
+
+**目标与共偏差的互斥主路。** 优先新增 source-bound `target_set_receipt`：绑定 E-root、PP/A4P 联合覆盖集、candidate-blind 谱分支/遗漏态余项、每一分支外向端点及 miss probability；要求总失覆盖 `<=.01` 且完整 `A*` 全含于 `[0.1,3.0]`。直接覆盖 $m_*=a_t m_{\pi,0}$ 时不再二次扣 anchor bridge。仅当 `A*` 覆盖 surrogate 时，才允许 `scalar_bias_receipt`，并从同一联合可行集重算 `C_U/R=sup |s-m_*|/2.9<=.01`；receipt 必须包括共偏差项及其 covariance/谱余项来源，调用者不能覆盖计算值。两种 receipt 互斥；二者均通过现有 bounded-risk IUT 端点 reducer。逐分量 score size `.04` 和目标 miss `.01` 在实际共享抽样律下用并集界，不要求 E/anchor 与 score 独立，也不把依赖性假设藏进 marginal alpha。
+
+文字数据流：`one E-root -> decode source arrays + join E/reference/anchor rows -> freeze RunSpec and full planned score IDs -> chain/path-TV + per-block TV ledger -> direct physical A* (preferred) OR joint C/R receipt -> three paired risk LCBs -> full denominator and independent review`。当前 checkout/登记 Kunshan 路径无 raw PP/A4P package；代码修复没有生成 E-root、`A*`、生产依赖/coverage 或独立审核收据。因此 TODO 保留，`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。后续 agent 只实现上面的 manifest/reader 与负控，不扩增同族 synthetic sweep；真实包仍缺时提交一张 planned/valid/failed/abstained intake 表和弃权原因。
 </details>
 
 ### 2026-12-04 Astra 理论合同交叉审阅

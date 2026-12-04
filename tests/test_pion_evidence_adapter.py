@@ -480,7 +480,7 @@ def test_pion_source_byte_gate_abstains_if_one_receipt_file_is_tampered(tmp_path
     assert state.status["statistical"] == "abstained"
 
 
-def test_snapshot_common_bias_receipt_is_the_caller_c_over_r_source(tmp_path):
+def test_snapshot_common_bias_receipt_cannot_be_understated_by_caller(tmp_path):
     envelopes, hashes = _envelopes()
     paths, anchor_map_hash = _materialize_source_bytes(tmp_path, envelopes, hashes)
     receipt_path = tmp_path / paths["anchor"]["common_bias_receipt"]
@@ -493,22 +493,16 @@ def test_snapshot_common_bias_receipt_is_the_caller_c_over_r_source(tmp_path):
         for route in ("score", "anchor")
     }
 
+    state = _ready_state()
     result = _apply(
-        _ready_state(), envelopes, hashes,
+        state, envelopes, hashes,
         common_bias=0.01, anchor_map_hash=anchor_map_hash,
         source_snapshots_by_envelope=snapshots, require_source_bytes=True,
     )
 
-    assert result["status"] == "ABSTAIN_PION_COMMON_BIAS_RECEIPT"
-    assert any("caller C/R differs" in reason for reason in result["reasons"])
-    assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 16, "valid": 16,
-        "failed": 0, "abstained": 0, "not_run": 0,
-    }
-    assert result["common_bias_receipt_verification"]["denominator"] == {
-        "unit": "captured_common_bias_receipt_claim", "planned": 1,
-        "valid": 0, "failed": 1, "abstained": 0, "not_run": 0,
-    }
+    assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
+    assert result["common_bias_receipt_verification"]["denominator"]["valid"] == 1
+    assert state.status["statistical"] == "draft"
     assert result["physical_score"] is None
 
 
@@ -525,30 +519,55 @@ def test_source_root_and_snapshot_routes_abstain_on_the_same_bias_claim(tmp_path
         for route in ("score", "anchor")
     }
 
+    source_root_state = _ready_state()
     source_root_result = _apply(
-        _ready_state(), copy.deepcopy(envelopes), copy.deepcopy(hashes),
+        source_root_state, copy.deepcopy(envelopes), copy.deepcopy(hashes),
         common_bias=0.01, anchor_map_hash=anchor_map_hash,
         source_root=tmp_path, source_paths_by_envelope=paths, require_source_bytes=True,
     )
+    snapshot_state = _ready_state()
     snapshot_result = _apply(
-        _ready_state(), copy.deepcopy(envelopes), copy.deepcopy(hashes),
+        snapshot_state, copy.deepcopy(envelopes), copy.deepcopy(hashes),
         common_bias=0.01, anchor_map_hash=anchor_map_hash,
         source_snapshots_by_envelope=snapshots, require_source_bytes=True,
     )
 
-    for result in (source_root_result, snapshot_result):
-        assert result["status"] == "ABSTAIN_PION_COMMON_BIAS_RECEIPT"
-        assert any("caller C/R differs" in reason for reason in result["reasons"])
-        assert result["source_verification"]["denominator"] == {
-            "unit": "source_file", "planned": 16, "valid": 16,
-            "failed": 0, "abstained": 0, "not_run": 0,
-        }
-        assert result["common_bias_receipt_verification"]["denominator"] == {
-            "unit": "captured_common_bias_receipt_claim", "planned": 1,
-            "valid": 0, "failed": 1, "abstained": 0, "not_run": 0,
-        }
-        assert result["run_state"]["status"]["statistical"] == "abstained"
+    for result, state in ((source_root_result, source_root_state),
+                          (snapshot_result, snapshot_state)):
+        assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
+        assert result["common_bias_receipt_verification"]["denominator"]["valid"] == 1
+        assert state.status["statistical"] == "draft"
         assert result["physical_score"] is None
+
+
+def test_snapshot_common_bias_receipt_preserves_decimal_precision_at_frozen_cap(tmp_path):
+    envelopes, hashes = _envelopes()
+    paths, anchor_map_hash = _materialize_source_bytes(tmp_path, envelopes, hashes)
+    receipt_path = tmp_path / paths["anchor"]["common_bias_receipt"]
+    payload = _common_bias_receipt_bytes(anchor_map_hash, bound=0.01)
+    payload = payload.replace(
+        b'"bound_over_R":0.01',
+        b'"bound_over_R":0.010000000000000000001',
+    )
+    receipt_path.write_bytes(payload)
+    digest = hashlib.sha256(payload).hexdigest()
+    hashes["anchor"]["common_bias_receipt"] = digest
+    envelopes["anchor"]["source_hashes"]["common_bias_receipt"] = digest
+    snapshots = {
+        route: capture_source_snapshot(tmp_path, hashes[route], paths[route])
+        for route in ("score", "anchor")
+    }
+
+    result = _apply(
+        _ready_state(), envelopes, hashes,
+        common_bias=0.01, anchor_map_hash=anchor_map_hash,
+        source_snapshots_by_envelope=snapshots, require_source_bytes=True,
+    )
+
+    assert result["status"] == "ABSTAIN_PION_COMMON_BIAS_RECEIPT"
+    assert any("captured common-bias receipt bound_over_R exceeds" in reason
+               for reason in result["reasons"])
+    assert result["physical_score"] is None
 
 
 def test_snapshot_common_bias_receipt_must_bind_validated_reference(tmp_path):

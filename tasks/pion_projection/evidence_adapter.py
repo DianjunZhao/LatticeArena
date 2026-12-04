@@ -15,6 +15,7 @@ import hashlib
 import json
 import math
 import re
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from typing import Any
 
@@ -325,6 +326,9 @@ def _common_bias_receipt_reasons(
     try:
         receipt = json.loads(
             payload.decode("utf-8"), object_pairs_hook=no_duplicates,
+            # Keep JSON decimal claims exact.  Parsing through binary64 first
+            # can round a value just above the frozen 1/100 limit down to it.
+            parse_float=Decimal,
             parse_constant=lambda token: (_ for _ in ()).throw(
                 ValueError(f"non-finite JSON token {token}")),
         )
@@ -346,15 +350,39 @@ def _common_bias_receipt_reasons(
     if receipt.get("quantity") != _COMMON_BIAS_QUANTITY:
         reasons.append("anchor common-bias receipt quantity mismatch")
     support = selected_protocol()["anchor_design"]["support_interval"]
-    if receipt.get("support_interval") != support:
+    observed_support = receipt.get("support_interval")
+    try:
+        support_matches = (
+            isinstance(observed_support, list)
+            and len(observed_support) == 2
+            and all(not isinstance(item, bool) for item in observed_support)
+            and [Decimal(str(item)) for item in observed_support]
+            == [Decimal(str(item)) for item in support]
+        )
+    except (InvalidOperation, ValueError):
+        support_matches = False
+    if not support_matches:
         reasons.append("anchor common-bias receipt support interval mismatch")
     bound = receipt.get("bound_over_R")
-    if (not isinstance(bound, (int, float)) or isinstance(bound, bool)
-            or not math.isfinite(float(bound)) or bound < 0):
+    if (isinstance(bound, bool) or not isinstance(bound, (int, float, Decimal))
+            or (isinstance(bound, float) and not math.isfinite(bound))
+            or (isinstance(bound, Decimal) and not bound.is_finite())
+            or bound < 0):
         reasons.append("anchor common-bias receipt bound_over_R must be finite and nonnegative")
-    elif not math.isclose(float(bound), float(common_bias_bound_over_R),
-                          rel_tol=0.0, abs_tol=1e-15):
-        reasons.append("caller C/R differs from the captured common-bias receipt")
+    else:
+        cap = Decimal(str(selected_protocol()["anchor_design"][
+            "common_bias_bound_C_max_over_R"
+        ]))
+        try:
+            captured_bound = bound if isinstance(bound, Decimal) else Decimal(str(bound))
+            caller_bound = Decimal(str(common_bias_bound_over_R))
+        except (InvalidOperation, ValueError):
+            reasons.append("anchor common-bias C/R cannot be represented as an exact decimal")
+        else:
+            if captured_bound > cap:
+                reasons.append("captured common-bias receipt bound_over_R exceeds the selected maximum")
+            if caller_bound < captured_bound:
+                reasons.append("caller C/R is smaller than the captured common-bias receipt bound")
     anchor_result = inspect_evidence_envelope(
         envelopes.get("anchor") if isinstance(envelopes, dict) else None,
         require_review=True,
@@ -496,9 +524,9 @@ def apply_pion_statistical_evidence_gate(
             or not math.isfinite(float(common_bias_bound_over_R))
             or common_bias_bound_over_R < 0):
         reasons.append("common-bias bound C/R must be a finite nonnegative number")
-    elif common_bias_bound_over_R > selected_protocol()["anchor_design"][
-        "common_bias_bound_C_max_over_R"
-    ]:
+    elif Decimal(str(common_bias_bound_over_R)) > Decimal(str(selected_protocol()[
+        "anchor_design"]["common_bias_bound_C_max_over_R"]
+    )):
         reasons.append("common-bias bound C/R exceeds the selected maximum")
 
     reasons.extend(_validate_source_hash_routes(required_source_hashes_by_envelope))
