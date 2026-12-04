@@ -4,6 +4,12 @@
 
 物理状态为 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。现有 CPU 结果已给出下面的条件判据。当前 checkout 的 preflight 只找到开发归档与合成摘要；2026-12-04 另核查了协议指定的 `/data/jinchen/ensembles/S16T16`，本地和 Kunshan 该精确路径均不存在。此结果只排除本轮可见的指定路径，不证明其他位置或公开归档中全局不存在匹配输入；本轮未打开原始或 sealed 内容。未取得授权的原始数据包或所需证明时，在首个缺口记下来源、缺少的字段及 `ABSTAIN` 原因即可结束本次 intake；不必继续扩展同族合成面板。下方按日期保留的计划值与测试数是历史记录。
 
+### 已选主方案与可复算阈值
+
+- **来源与目标。** 参考拟合和 anchor 使用同一个 candidate-blind E 快照的同一批有序状态，预先冻结同一 ensemble 的独立 score run 及训练产物。E 的原始行键为 `(generation,chain,trajectory,channel,source,time)`，两角色保留相同的原数组引用、fold 和单位。用 PP(n=0,8,16) 偶折叠与 local A4P 奇折叠做协议的共享两态主拟合（$t=3,\ldots,8$），并保留窗口与三态检查。anchor 直接使用这些原始相关函数的**总体均值向量**。一个构型的有效质量和一个拟合得到的点质量均不充作该向量。[冻结参数](bounded_block_risk_contract_v1.json)
+- **路径与初态。** 默认使用协议的 Markov 方案。score 单位为连续 5 个保存构型组成的块，计划 4000 块；anchor 使用其自身的 4000 个计划单位。两条链按各自单位 burn-in 8 步。逐条记录从初态到首个观测及所有后续观测的 updater/rejection 与 transition 数，把依赖界证明在实际观测的路径状态上。若源提供每 $k$ 个**对应单位**的全域 minorization 常数 $e$，则从任意初态可接受的充分条件为 $(1-e)^{\lfloor 8/k\rfloor}\le .001$。两链还各需实际观测核的 $\gamma_{ps}\ge .20$ 证据。参数为验收阈值，当前没有实测或证明值。
+- **覆盖与共同偏差。** E 的 $d$ 个预冻结均值坐标共用一次路径转移，预算取 $.001$；带双侧尾的坐标界各侧按 $.009/(2d)$ 计算，并交付各坐标全域支持或适用尾定理。对覆盖域中所有相关函数和允许谱（含有限 $T$ 余项）反演 $m_*$；不能排除的弱重叠轻态也进入 $A^*$。在该直接目标路线，$A^*$ 已覆盖物理质量，额外的 scalar bridge 扣减为零；这没有给任何有效质量代理签发 $C=0$。如需使用下述原有 scalar 合同，预先固定标量映射，必须由同一联合事件证明 $\sup|\mathbb E[s]-m_*|\le .029$。score 在固定真目标下用每个分量 $.039$ 的单侧平稳尾和 $.001$ 路径转移，三项均通过才作一次 IUT 决定。以上分配以确有相应 TV、覆盖和谱证据为前提。诊断不产生这些证据。
+
 **1. Producer 交付一个可复核的来源清单。** 同一个已认证 E run 足以同时提供 reference 和 anchor。一个 candidate-blind E-root 绑定两种角色的成员表、按序 state IDs、PP-even/A4P-odd 原数组字节摘要；同一数组复用时，两表引用同一摘要和对应行。列明 ensemble/generation/split、action、边界、单位、fold/sign、fit window、covariance/map 及运行版本。另记事前冻结的 RunSpec（比较、score map/support、训练筛选规则、计划 score IDs）；读取 score outcomes 后生成的 scored root 回链 E-root 与 RunSpec。可共用物理存储，需保留角色访问与冻结时间记录、成员交叠及共享随机量。经授权的 reader 重算摘要并核对来源责任方确认的预期 root 与角色；[immutable-binding wrapper](iut_adaptive_support_receipt.py) 只检查一致性。验收时先按 (generation, chain, trajectory) 连接两份角色清单、列出共享及独有状态；对共享状态按 observable 与源位置核对原数组切片及摘要。相同成员解析到不同原字节、无来源行号或 score 使用了冻结后重选的 anchor，均弃权。若采用跨来源 reference/anchor，须记录联合抽样律、target 对齐和误差预算。
 
 **2. Producer 给出真实抽样律下的覆盖依据。** 对 anchor 特征和三组 score 分别说明目标总体、单位是状态或 block、初始律、burn-in、已保存状态间实际 transition 数、完整计划映射及所用定理。共享数据时，一份证明可按角色引用。选择与来源相符的一条路径即可。
