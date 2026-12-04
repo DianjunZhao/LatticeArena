@@ -520,8 +520,7 @@ def apply_wilson_force_snapshot_gate(
                         reasons.append(f"{kernel} q corner {corner_index} is not finite numeric input")
                         failed_corners += 1
                         continue
-                    tolerance = 8.0 * math.ulp(max(1.0, abs(float(value)), abs(float(floor))))
-                    if float(value) + tolerance < float(floor):
+                    if float(value) < float(floor):
                         reasons.append(
                             f"{kernel} q corner {corner_index} is below the captured spectral q upper bound"
                         )

@@ -78,10 +78,13 @@ def _id_vector(value: object, label: str) -> np.ndarray:
     ids = np.asarray(value)
     if ids.ndim != 1 or ids.dtype.kind not in "iu" or ids.dtype.kind == "b":
         raise ValueError(f"{label} must be a one-dimensional integer array")
+    if (ids.dtype.kind == "u"
+            and np.any(ids > np.iinfo(np.int64).max)):
+        raise ValueError(f"{label} contains IDs outside the canonical int64 range")
+    if len(ids) < 12 or np.any(ids[1:] <= ids[:-1]):
+        raise ValueError(f"{label} must contain at least 12 strictly increasing IDs")
     # Hash ID bytes in a portable, explicit little-endian representation.
     ids = ids.astype("<i8", copy=False)
-    if len(ids) < 12 or np.any(np.diff(ids) <= 0):
-        raise ValueError(f"{label} must contain at least 12 strictly increasing IDs")
     return ids
 
 

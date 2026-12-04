@@ -10,7 +10,10 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import re
 from collections.abc import Mapping
+from decimal import Decimal, ROUND_CEILING, ROUND_FLOOR, localcontext
+from fractions import Fraction
 from io import BytesIO
 from pathlib import Path
 from typing import Any
@@ -86,6 +89,17 @@ _FINITE_PRECISION_RECEIPT_KEYS = frozenset({
 _NAMES = ("manifest", "loop_measurements", "interval_summary")
 _READER_SOURCE_KEYS = frozenset(_NAMES)
 _CLOSED_SPLIT_MARKERS = ("gap", "validation", "holdout", "sealed", "confirmation")
+_COVERAGE_SCHEMA = "wilson-c-creutz-positive-mean-box-coverage-v1"
+_COVERAGE_KEYS = frozenset({
+    "schema", "target_contract_sha256", "manifest_sha256",
+    "loop_measurements_sha256", "loop_map_sha256", "corner_order",
+    "mean_box_exact", "coverage_probability_lower_bound_exact",
+    "coverage_method_id", "planned_configuration_ids",
+    "valid_configuration_ids", "failed_configuration_ids",
+    "abstained_configuration_ids", "review_receipt_sha256",
+})
+_COVERAGE_CORNER_ORDER = ["W(3,6)", "W(2,5)", "W(3,5)", "W(2,6)"]
+_RATIONAL = re.compile(r"^(?:0|[1-9][0-9]*)(?:/[1-9][0-9]*)?$")
 
 
 def _strict_json(payload: bytes, label: str) -> dict[str, Any]:
@@ -121,6 +135,133 @@ def _canonical_json_sha256(value: object) -> str:
     return hashlib.sha256(json.dumps(
         value, sort_keys=True, separators=(",", ":"), allow_nan=False,
     ).encode("utf-8")).hexdigest()
+
+
+def _coverage_fraction(value: object, label: str, *, positive: bool = False) -> Fraction:
+    if (not isinstance(value, str) or len(value) > 256
+            or _RATIONAL.fullmatch(value) is None):
+        raise ValueError(f"{label} must be an exact nonnegative rational string")
+    result = Fraction(value)
+    if result < 0 or (positive and result == 0):
+        raise ValueError(f"{label} must be {'positive' if positive else 'nonnegative'}")
+    return result
+
+
+def _log_fraction_outward(value: Fraction) -> tuple[Decimal, Decimal]:
+    """Bound log(value) using outward decimal division and one decimal ulp."""
+    if value <= 0:
+        raise ValueError("Creutz coverage-box ratios must be positive")
+    with localcontext() as context:
+        context.prec = 100
+        context.rounding = ROUND_FLOOR
+        ratio_lower = Decimal(value.numerator) / Decimal(value.denominator)
+        log_lower = ratio_lower.ln().next_minus()
+    with localcontext() as context:
+        context.prec = 100
+        context.rounding = ROUND_CEILING
+        ratio_upper = Decimal(value.numerator) / Decimal(value.denominator)
+        log_upper = ratio_upper.ln().next_plus()
+    return log_lower, log_upper
+
+
+def _decimal_float_outward(value: Decimal, *, lower: bool) -> float:
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError("Creutz coverage-box endpoint is outside finite binary64 range")
+    represented = Decimal.from_float(result)
+    if lower and represented > value:
+        result = float(np.nextafter(result, -np.inf))
+    elif not lower and represented < value:
+        result = float(np.nextafter(result, np.inf))
+    return result
+
+
+def _read_creutz_coverage_box(
+    payload: bytes,
+    *,
+    manifest: Mapping[str, Any],
+    required_source_hashes: Mapping[str, str],
+    target_contract_sha256: str,
+) -> dict[str, Any]:
+    receipt = _strict_json(payload, "C simultaneous mean-box coverage receipt")
+    if set(receipt) != _COVERAGE_KEYS or receipt.get("schema") != _COVERAGE_SCHEMA:
+        raise ValueError("C coverage receipt keys/schema differ from the frozen mean-box contract")
+    for field in ("target_contract_sha256", "manifest_sha256",
+                  "loop_measurements_sha256", "loop_map_sha256"):
+        expected = (target_contract_sha256 if field == "target_contract_sha256"
+                    else required_source_hashes.get({
+                        "manifest_sha256": "manifest",
+                        "loop_measurements_sha256": "loop_measurements",
+                        "loop_map_sha256": "loop_map",
+                    }[field]))
+        if receipt.get(field) != expected:
+            raise ValueError(f"C coverage receipt does not bind captured {field}")
+    if receipt.get("corner_order") != _COVERAGE_CORNER_ORDER:
+        raise ValueError("C coverage mean box has the wrong frozen four-corner order")
+    probability = _coverage_fraction(
+        receipt.get("coverage_probability_lower_bound_exact"),
+        "coverage_probability_lower_bound_exact",
+    )
+    if probability < Fraction(39, 40) or probability > 1:
+        raise ValueError("C simultaneous mean-box coverage is below the allocated 0.975")
+    method = receipt.get("coverage_method_id")
+    if not isinstance(method, str) or not method.strip():
+        raise ValueError("C coverage_method_id must identify the reviewed coverage argument")
+    expected_ids = manifest.get("config_ids")
+    if (not isinstance(expected_ids, list)
+            or any(type(item) is not int for item in expected_ids)):
+        raise ValueError("captured C manifest has no valid planned configuration IDs")
+    planned = receipt.get("planned_configuration_ids")
+    valid = receipt.get("valid_configuration_ids")
+    failed = receipt.get("failed_configuration_ids")
+    abstained = receipt.get("abstained_configuration_ids")
+    for name, values in (("planned", planned), ("valid", valid),
+                         ("failed", failed), ("abstained", abstained)):
+        if (not isinstance(values, list)
+                or any(type(item) is not int for item in values)
+                or len(values) != len(set(values))):
+            raise ValueError(f"C coverage {name} configuration IDs must be unique integers")
+    if planned != expected_ids or valid != expected_ids or failed or abstained:
+        raise ValueError(
+            "C coverage receipt must retain the full planned denominator; current reader requires every planned configuration valid"
+        )
+    if (receipt.get("review_receipt_sha256")
+            != required_source_hashes.get("review_receipt")):
+        raise ValueError("C coverage receipt does not bind the captured review receipt")
+    box = receipt.get("mean_box_exact")
+    if not isinstance(box, list) or len(box) != 4:
+        raise ValueError("C coverage mean_box_exact must contain four ordered intervals")
+    intervals: list[tuple[Fraction, Fraction]] = []
+    for index, pair in enumerate(box):
+        if not isinstance(pair, list) or len(pair) != 2:
+            raise ValueError(f"C mean_box_exact[{index}] must be a lower/upper pair")
+        lower = _coverage_fraction(pair[0], f"mean_box_exact[{index}].lower", positive=True)
+        upper = _coverage_fraction(pair[1], f"mean_box_exact[{index}].upper", positive=True)
+        if lower > upper or upper > 1:
+            raise ValueError(f"C mean_box_exact[{index}] must satisfy 0 < lower <= upper <= 1")
+        intervals.append((lower, upper))
+    lower_ratio = intervals[2][0] * intervals[3][0] / (intervals[0][1] * intervals[1][1])
+    upper_ratio = intervals[2][1] * intervals[3][1] / (intervals[0][0] * intervals[1][0])
+    lower_log, _ = _log_fraction_outward(lower_ratio)
+    _, upper_log = _log_fraction_outward(upper_ratio)
+    creutz_lower = _decimal_float_outward(lower_log, lower=True)
+    creutz_upper = _decimal_float_outward(upper_log, lower=False)
+    return {
+        "schema": _COVERAGE_SCHEMA,
+        "coverage_method_id": method,
+        "coverage_probability_lower_bound_exact": str(probability),
+        "mean_box_exact": [[str(lo), str(hi)] for lo, hi in intervals],
+        "creutz_interval_dimensionless": {
+            "lower": creutz_lower, "upper": creutz_upper,
+        },
+        "denominator": {
+            "unit": "planned calibration configuration",
+            "planned": len(planned), "valid": len(valid),
+            "failed": len(failed), "abstained": len(abstained),
+        },
+        "review_receipt_sha256": receipt["review_receipt_sha256"],
+        "coverage_authenticated": False,
+    }
 
 
 def _read_bytes(
@@ -228,7 +369,8 @@ def read_creutz_calibration_snapshot(
     route; it cannot be used by that production wrapper.
     """
     canonical_mode = require_canonical_transfer is True
-    reader_names = (*_NAMES, "loop_map", "review_receipt", "dependence_receipt") if canonical_mode else _NAMES
+    reader_names = (*_NAMES, "loop_map", "review_receipt", "dependence_receipt",
+                    "coverage_calibration_receipt") if canonical_mode else _NAMES
     denominator = {"unit": "C calibration input file", "planned": len(reader_names),
                    "valid": 0, "failed": 0, "abstained": 0}
 
@@ -296,6 +438,7 @@ def read_creutz_calibration_snapshot(
         return abstain("ABSTAIN_C_SPLIT_MISMATCH", "manifest split_id differs from the selected calibration split")
 
     lineage_validation = None
+    actual_target = None
     if canonical_mode:
         try:
             lineage_document = _strict_json(
@@ -438,6 +581,20 @@ def read_creutz_calibration_snapshot(
         return abstain("ABSTAIN_C_CONFIGURATION_IDS", "configuration IDs must match the increasing manifest list",
                        config_count=len(expected_ids) if isinstance(expected_ids, list) else None)
     n_config = int(config_ids.size)
+    coverage_box = None
+    if canonical_mode:
+        try:
+            coverage_box = _read_creutz_coverage_box(
+                payloads["coverage_calibration_receipt"],
+                manifest=manifest,
+                required_source_hashes=required_source_hashes,
+                target_contract_sha256=actual_target,
+            )
+        except (TypeError, ValueError, OverflowError) as exc:
+            return abstain(
+                "ABSTAIN_C_COVERAGE_RECEIPT",
+                str(exc), config_count=n_config,
+            )
     if (kernel_ids.ndim != 1 or kernel_ids.dtype.kind not in "US"
             or kernel_ids.tolist() != manifest.get("kernel_ids")
             or r_values.ndim != 1 or r_values.dtype.kind not in "iu"
@@ -510,6 +667,24 @@ def read_creutz_calibration_snapshot(
         "resampling_protocol": resampling_protocol,
         "summary_sha256": hashlib.sha256(payloads["interval_summary"]).hexdigest(),
     }
+    if canonical_mode and coverage_box is not None:
+        coverage_interval = coverage_box["creutz_interval_dimensionless"]
+        contained = (
+            float(coverage_interval["lower"]) >= float(hull_low)
+            and float(coverage_interval["upper"]) <= float(hull_high)
+        )
+        if not contained:
+            return abstain(
+                "ABSTAIN_C_COVERAGE_NOT_CONTAINED",
+                "mapped simultaneous mean-box Creutz interval is not contained in the paired MBB hull",
+                config_count=n_config, draw_denominator=draw_denominator,
+            )
+        derived["coverage_box_interval_dimensionless"] = coverage_interval
+        derived["coverage_mbb_containment"] = "PASS_STRUCTURAL_CLAIM"
+        derived["coverage_receipt_sha256"] = required_source_hashes[
+            "coverage_calibration_receipt"
+        ]
+        derived["coverage_box_diagnostics"] = coverage_box
     canonical_point_interval = None
     minimum_canonical_mean_floor = None
     if canonical_mode:

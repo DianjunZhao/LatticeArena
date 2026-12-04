@@ -22,6 +22,23 @@ _HASH = re.compile(r"^[0-9a-f]{64}$")
 _RATIONAL = re.compile(r"^(?:0|[1-9][0-9]*)(?:/[1-9][0-9]*)?$")
 
 
+def d11_runtime_dag_sha256(dag: object) -> str:
+    """Hash the ordered runtime DAG content, excluding only its digest field."""
+    if (not isinstance(dag, dict)
+            or set(dag) != {"sha256", "nodes", "output_node", "proof_receipt_sha256"}):
+        raise ValueError("D11 DAG fields do not match the runtime arithmetic schema")
+    content = {
+        "nodes": dag["nodes"],
+        "output_node": dag["output_node"],
+        "proof_receipt_sha256": dag["proof_receipt_sha256"],
+    }
+    payload = json.dumps(
+        content, sort_keys=True, separators=(",", ":"),
+        ensure_ascii=False, allow_nan=False,
+    ).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
 def _hash(value: object, name: str) -> str:
     if not isinstance(value, str) or _HASH.fullmatch(value) is None or value == "0" * 64:
         raise ValueError(f"{name} must be a non-placeholder lowercase SHA-256")
@@ -107,7 +124,7 @@ def verify_d11_runtime_arithmetic_receipt(
     expected_norm = (
         "exact dyadic L2 norm of the frozen real/complex vector equals one"
         if scope == "all_exact_dyadic_unit_rhs"
-        else "encoded vector norm lies within the declared shell around the exact dyadic unit sphere"
+        else "encoded RHS has exact dyadic L2 distance at most delta from its intended exact unit RHS"
     )
     if domain.get("norm_definition") != expected_norm:
         reasons.append("input_domain.norm_definition does not match its declared scope")
@@ -194,7 +211,15 @@ def verify_d11_runtime_arithmetic_receipt(
             _hash(dag.get(key), f"dag.{key}")
         except ValueError as exc:
             reasons.append(str(exc))
-    dag_digest = dag.get("sha256") if isinstance(dag.get("sha256"), str) else None
+    dag_digest = None
+    try:
+        recomputed_dag_digest = d11_runtime_dag_sha256(dag)
+        if dag.get("sha256") != recomputed_dag_digest:
+            reasons.append("dag.sha256 does not match the ordered runtime DAG content")
+        else:
+            dag_digest = recomputed_dag_digest
+    except (TypeError, ValueError, OverflowError):
+        reasons.append("runtime DAG content cannot be canonically hashed")
     if expected_dag_sha256 is not None and dag_digest != expected_dag_sha256:
         reasons.append("runtime DAG does not match the expected frozen operator graph")
 
@@ -256,7 +281,10 @@ def verify_d11_runtime_arithmetic_receipt(
         })
 
     output_name = dag.get("output_node")
-    if not isinstance(output_name, str) or output_name not in errors or output_name == "rhs":
+    valid_output_name = (
+        isinstance(output_name, str) and output_name in errors and output_name != "rhs"
+    )
+    if not valid_output_name:
         reasons.append("dag.output_node must name a node in the complete DAG")
     else:
         node_by_name = {
@@ -303,7 +331,8 @@ def verify_d11_runtime_arithmetic_receipt(
         reasons.append(str(exc))
     if scope == "all_rhs_in_certified_norm_shell":
         direction_contribution = operator_norm * delta
-    computed = errors.get(output_name, Fraction(0)) + direction_contribution
+    computed_dag_error = errors[output_name] if valid_output_name else Fraction(0)
+    computed = computed_dag_error + direction_contribution
     if reported < computed:
         reasons.append("reported total bound is smaller than exact DAG plus direction-shell propagation")
     if reasons:
@@ -317,7 +346,7 @@ def verify_d11_runtime_arithmetic_receipt(
         "direction_encoding_receipt_sha256": direction_receipt,
         "dispatch_sha256": dispatch_digest,
         "dag_sha256": dag_digest,
-        "computed_dag_error_upper_bound_exact": f"{errors[output_name].numerator}/{errors[output_name].denominator}",
+        "computed_dag_error_upper_bound_exact": f"{computed_dag_error.numerator}/{computed_dag_error.denominator}",
         "direction_encoding_contribution_exact": f"{direction_contribution.numerator}/{direction_contribution.denominator}",
         "minimum_required_total_error_bound_exact": f"{computed.numerator}/{computed.denominator}",
         "reported_total_error_upper_bound_exact": f"{reported.numerator}/{reported.denominator}",

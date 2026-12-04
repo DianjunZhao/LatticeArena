@@ -1,10 +1,10 @@
 # Wilson loop 两个物理量的验收与待交付证据
 
-## 当前状态与验收合同（2026-12-04，唯一有效）
+## 当前状态与验收合同（2026-12-05，唯一有效）
 
 **C/F 均为 `NOT_READY/UNCERTIFIED`，F 为 `GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。** 当前缺独立 C 校准源、完整匹配的生产矩阵、已校准的谱与估计量误差外包、正参考力收据及独立审阅。封存样本保持关闭。两条 lane 各用 .025 的错误概率预算，分别判定，分别记录弃权原因。[冻结合同](lane_contract_v2.json)
 
-**C reader 的实现边界：**当前 `apply_wilson_creutz_gate` 只检查 split 名称包含 `calibration`、来源 hash 和 envelope 中的 dependence/review 声明；它尚未从 source snapshot 读取并核验校准 run 相对 D0–99、候选选择及确认样本的完整 ancestry、configuration-ID 与 RNG-stream 交集。因此，split 名称不同或 hash 完整不能通过独立校准门。接入生产包前，须让同快照 reader 消费下述 lineage receipt、核对其与 manifest/loop IDs/review bytes 的绑定，并输出“结构已核验、独立性仍由 reviewer 负责”的状态；不得把 caller boolean 或 role claim 当成证明。
+**C reader 的实现边界：**canonical `apply_wilson_creutz_snapshot_gate` 现在同快照读取 lineage 与 `coverage_calibration_receipt`，解析四个精确正均值区间组成的 $B$，按固定顺序以外向端点计算 $J=\chi(B)$，并要求 $J\subseteq H$。覆盖下界需落在 $[.975,1]$，四角均值的下端严格为正；目前为避免未定义的失败补全，reader 要求计划配置全部有效，任一失败/弃权都拒绝。成功只表示 source hashes、JSON claim、算术和包含关系结构匹配；`LINEAGE_SCHEMA_COMPLETE_NOT_INDEPENDENCE_PROOF` 仍不认证 calibration package 独立、覆盖定理成立、reviewer 身份或清单完整。接下来只需在有授权的 C package 到位后按这个 reader intake；若需要保留失败配置，则先另行实现有先验支持域的 worst-case completion 并验证其对 $B$ 的同时覆盖。
 
 ### C · 有限 T 的 Creutz 比
 
@@ -2969,3 +2969,22 @@ F evidence adapter 现在要求六个 route-level `SourceByteSnapshot` 都解析
 回归并入现有 `test_wilson_evidence_adapter.py`，构造一个 route 从另一 root 捕获、其余五个仍来自原 root 的负控，确认根绑定失败且 `physical_score=null`。精确端点 halfwidth gate 还要求正常 synthetic fixture 的报告宽度向外覆盖端点差，故将测试默认值改为 `nextafter(0.01,+inf)`；这是 fixture 校正，不是门限放宽。本轮 D11 与 Wilson 两个 task-scoped 测试文件共 **29 passed**；没有运行 Wilson 全 suite。root 相同和 SHA 匹配仍不认证 source owner、package 不可变性、matched `N_t=16/32` 覆盖或 reviewer 独立性。
 
 当前缺少真实 C independent calibration package、F matched `N_t=16/32` 的完整 `3×3` raw matrices、共同 joint-coverage 的 `q/h/x`、finite-`T` 到基态力 estimator bridge、identity `F_ref>0` 与独立 reviewer replay。root guard 只修复跨目录 snapshots 可能混合的问题；以上生产证据均未因此补出，C/F 仍为 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-05 C coverage-box reader 与 F 数值边界回归
+
+**C 代码已完成的结构检查。** canonical reader 现在从同一 `SourceByteSnapshot` 读取 coverage receipt，验证其 target/manifest/loop bytes/map/review hashes 和四角顺序；按精确有理数盒 `B=[L_i,U_i]` 使用单调端点求
+
+```text
+J_lo = log(L_35 L_26 / (U_36 U_25))
+J_hi = log(U_35 U_26 / (L_36 L_25))
+```
+
+然后把端点向外舍入到 binary64，并要求 `J⊆H`。覆盖概率下界拒绝 `<39/40` 或 `>1`；正值、上界 `<=1`、manifest 全 planned IDs 与 valid IDs 一致也在 reader 中检查。其诊断流为 `same-source mean box B -> exact monotone chi endpoints -> outward float interval J -> compare to paired MBB hull H -> structural result only`。实现的限制明确为：任何 planned configuration failed/abstained 当前都 abstain；不做未有先验支持 receipt 的 worst-case fill。测试在 `test_wilson_evidence_adapter.py` 已覆盖 `J⊄H` 与 `coverage probability >1`。
+
+**仍不能称作 C 独立校准。** coverage bytes 目前只带通用 `review_receipt_sha256`，并未证明 reviewer 看过的就是此 `B`。下一次 schema 迭代应加入去循环的 `coverage_claim_sha256=H(canonical_json(claim fields excluding review hash))`，另设 `coverage_review_receipt` 回链该 claim、target contract、calibration root、method 和 scope；reviewer 身份与 source owner 区分仍需外部验证。`dependence_receipt` 的 IDs/ancestry/RNG disjointness 只核对声明表，状态继续是 `LINEAGE_SCHEMA_COMPLETE_NOT_INDEPENDENCE_PROOF`。生产 calibration bytes、真实独立 cluster 律、同一目标总体和独立 reviewer 都缺失。
+
+**F 可复核的数值改动与剩余桥。** F 两-sector reader 对 block IDs 用相邻元素比较，避免无符号差分回绕；force-summary 与同 snapshot spectral q 上界核对时移除 `8 ULP` 容差，摘要不可低报任意正 q 上界（现有负控令源 q 上界为 `1e-18`、摘要为 0）。但 reader 仍未从 matched `N_t=16/32` 原始矩阵拟合共同 joint set；q 的拟合支持来自 receipt，h/x/identity `h+x` 与 force interval 仍需 source-bound joint coverage，而 v4 stout `h+x` 不生成 identity bridge。
+
+F 的正参考尺度仍是重要实现边界：当前 summary 读取 `positive_force_scale_lower` caller scalar，并只检查它小于 stout interval lower；这并不能推导 identity reference。下一版必须从同源 identity interval 与 identity contamination bridge 的外向端点算 `L_id = L_stat,id - B_id^+`，再令 `F_ref,L=min(L_id,L_stout,L)`，逐项证明下端严格正；reviewer 在相同 source root 复算。若 identity `h/x` 缺失、bridge 有符号区间不闭合或 `L_id<=0`，就维持 `GROUND_STATE_FORCE_UNCERTIFIED`。冻结 estimator bridge仍需报告共同覆盖事件上 `g(M)-p(M)`、`p(M)-F0`（或直接 `g(M)-F0`）的有符号区间，并把统计区间、模型/舍入界与失覆盖预算放在同一本 ledger 中；不得拿最佳谱拟合点值替代全可行谱集。
+
+本轮精简了两个不稳定/无实质信息的测试断言：历史 F 诊断的 snapshot 仍自检自己的 hash，但不再要求旧 source bytes 永远等于当前活跃源码；D06 数值诊断不再用 PNG 大小阈值替代图像 QA。Wilson 定向命令 `tests/test_wilson_evidence_adapter.py tests/test_wilson_f_lane_two_sector_fit_candidate.py` **41 passed**，包含 q=0 对 `1e-18` 来源上界、coverage probability `>1`、`uint64` block ID 回绕拒收。测试只用 synthetic fixtures；没有建立生产 `B` coverage、独立 reviewer、匹配 `3×3` 数据、联合 `q/h/x`、identity bridge 或正 `F_ref`。TODO 保留，C/F 仍 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。

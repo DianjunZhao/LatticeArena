@@ -551,7 +551,7 @@ def read_bounded_block_risk_snapshot(
             or block_ids.size < 2 or np.unique(block_ids).size != block_ids.size
             or (block_ids.dtype.kind == "u"
                 and np.any(block_ids > np.iinfo(np.int64).max))
-            or np.any(np.diff(block_ids.astype(np.int64, copy=False)) <= 0)):
+            or np.any(block_ids[1:] <= block_ids[:-1])):
         return _abstention(
             "ABSTAIN_BLOCK_ID_ORDER", "block IDs must be unique and strictly increasing integers",
             split_id, source_failed=1, source_abstained=0,

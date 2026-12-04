@@ -24,6 +24,9 @@ from tasks.optimize_gaussian.evidence_adapter import (
     d11_operator_map_sha256,
     summary_content_sha256,
 )
+from tasks.optimize_gaussian.d11_runtime_arithmetic_contract import (
+    d11_runtime_dag_sha256,
+)
 from tasks.optimize_gaussian.source_reader import (
     SCHEMA as D06_SCORE_SCHEMA,
     apply_bounded_block_risk_snapshot_gate as _raw_apply_d06_snapshot_gate,
@@ -129,7 +132,63 @@ def _d04_fixture(*, p_value=0.02):
     return envelope, receipt, summary, hashes
 
 
+def _d11_runtime_documents():
+    runtime_review = b"synthetic D11 arithmetic review receipt"
+    runtime_review_hash = hashlib.sha256(runtime_review).hexdigest()
+    dispatch = {
+        "id": "synthetic-cpu-reference-v1",
+        "binary_sha256": H[29], "kernel_sha256": H[30],
+        "runtime_config_sha256": H[31], "compiler": "reference",
+        "compiler_version": "1", "compiler_flags_sha256": H[32],
+        "architecture": "cpu",
+    }
+    dispatch_hash = hashlib.sha256(json.dumps(
+        dispatch, sort_keys=True, separators=(",", ":"), ensure_ascii=False,
+    ).encode()).hexdigest()
+    dag = {
+        "sha256": "0" * 64,
+        "output_node": "apply",
+        "proof_receipt_sha256": H[33],
+        "nodes": [{
+            "name": "apply", "parents": ["rhs"],
+            "edge_operator_norms": {"rhs": "1"},
+            "local_roundoff_bound_exact": "1/100",
+            "local_bound_receipt_sha256": H[34],
+            "component_abs_upper_bound_exact": "4",
+            "range_receipt_sha256": H[35],
+        }],
+    }
+    dag["sha256"] = d11_runtime_dag_sha256(dag)
+    runtime_receipt = {
+        "schema": "optimize-d11-runtime-arithmetic-receipt-v1",
+        "implementation": "degree4_chebyshev",
+        "input_domain": {
+            "scope": "all_exact_dyadic_unit_rhs", "dtype": "complex128",
+            "shape": [12, 8, 8, 8], "zero_components_allowed": True,
+            "subnormal_components_allowed": True,
+            "norm_definition": "exact dyadic L2 norm of the frozen real/complex vector equals one",
+            "coverage_proof_sha256": H[36],
+        },
+        "dispatch": dispatch,
+        "arithmetic": {
+            "rounding_mode": "roundTiesToEven", "fma_policy": "disabled",
+            "reduction_order": "fixed left-to-right", "division_path": "binary64 divide",
+            "ftz": False, "daz": False, "underflow_bound_included": True,
+        },
+        "dag": dag,
+        "error_claim": {
+            "reported_total_error_bound_exact": "1/100",
+            "operator_output_norm_upper_exact": "1",
+            "reviewed_bound_receipt_sha256": H[37],
+        },
+        "review_receipt_sha256": runtime_review_hash,
+    }
+    runtime_bytes = _canonical_json_bytes(runtime_receipt)
+    return runtime_bytes, runtime_review, dispatch_hash, dag["sha256"]
+
+
 def _d11_fixture(*, split="production-links-calibration", su3=True):
+    runtime_bytes, runtime_review, dispatch_hash, dag_hash = _d11_runtime_documents()
     hashes = {
         "link_manifest": H[7],
         "operator_map": d11_operator_map_sha256(),
@@ -138,6 +197,8 @@ def _d11_fixture(*, split="production-links-calibration", su3=True):
         "su3_receipt": H[10],
         "review_receipt": H[11],
         "authorization_receipt": H[12],
+        "runtime_arithmetic_receipt": hashlib.sha256(runtime_bytes).hexdigest(),
+        "runtime_arithmetic_review": hashlib.sha256(runtime_review).hexdigest(),
     }
     envelope = evidence_envelope(
         "optimize_gaussian", "d11_production_operator",
@@ -179,6 +240,10 @@ def _d11_fixture(*, split="production-links-calibration", su3=True):
         "bernstein_constraints_valid": True,
         "spectral_interval_valid": True,
         "clenshaw_reference_agrees": True,
+        "runtime_arithmetic_receipt_sha256": hashes["runtime_arithmetic_receipt"],
+        "runtime_arithmetic_review_sha256": hashes["runtime_arithmetic_review"],
+        "runtime_dispatch_sha256": dispatch_hash,
+        "runtime_dag_sha256": dag_hash,
     }
     summary["summary_content_sha256"] = summary_content_sha256(summary)
     return envelope, receipt, summary, hashes
@@ -211,6 +276,10 @@ def _capture_task_summary(tmp_path, envelope, hashes, summary, *, task):
         for role in hashes
     }
     payloads[map_role] = _canonical_json_bytes(map_values)
+    if task == "d11":
+        runtime_bytes, runtime_review, _dispatch_hash, _dag_hash = _d11_runtime_documents()
+        payloads["runtime_arithmetic_receipt"] = runtime_bytes
+        payloads["runtime_arithmetic_review"] = runtime_review
     if task == "d04":
         calibration_payload = {
             "schema": "optimize-d04-gof-calibration-receipt-v1",
@@ -862,9 +931,22 @@ def test_d11_operator_gate_requires_real_su3_scope_and_stops_at_draft():
         state, envelope, receipt, summary, required_source_hashes=hashes,
         require_source_bytes=False,
     )
-    assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
-    assert state.status["operator"] == "draft"
+    assert result["status"] == "ABSTAIN_OPTIMIZE_D11_OPERATOR"
+    assert any("captured all-input runtime arithmetic receipt" in reason
+               for reason in result["reasons"])
+    assert state.status["operator"] == "abstained"
     assert result["physical_score"] is None
+
+    envelope, receipt, summary, hashes = _d11_fixture()
+    summary["runtime_dispatch_sha256"] = None
+    summary["summary_content_sha256"] = summary_content_sha256(summary)
+    result = apply_optimize_d11_operator_gate(
+        RunState(), envelope, receipt, summary, required_source_hashes=hashes,
+        require_source_bytes=False,
+    )
+    assert result["status"] == "ABSTAIN_OPTIMIZE_D11_OPERATOR"
+    assert any("runtime_dispatch_sha256 must be a non-placeholder SHA-256" in reason
+               for reason in result["reasons"])
 
     envelope, receipt, summary, hashes = _d11_fixture(su3=False)
     state = RunState()
@@ -884,10 +966,11 @@ def test_d11_operator_gate_requires_explicit_source_bytes_by_default():
     )
     assert result["status"] == "ABSTAIN_OPTIMIZE_D11_OPERATOR"
     assert state.status["operator"] == "abstained"
-    assert any("source-byte verification requires" in reason for reason in result["reasons"])
+    assert any("captured all-input runtime arithmetic receipt" in reason
+               for reason in result["reasons"])
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 7, "valid": 0,
-        "failed": 0, "abstained": 7, "not_run": 0,
+        "unit": "source_file", "planned": 9, "valid": 0,
+        "failed": 0, "abstained": 9, "not_run": 0,
     }
 
 
@@ -900,8 +983,8 @@ def test_d11_operator_gate_accepts_snapshot_input_and_keeps_missing_files_abstai
     )
     assert result["status"] == "ABSTAIN_SOURCE_BYTES"
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 7, "valid": 0,
-        "failed": 0, "abstained": 7, "not_run": 0,
+        "unit": "source_file", "planned": 9, "valid": 0,
+        "failed": 0, "abstained": 9, "not_run": 0,
     }
 
 
@@ -914,7 +997,7 @@ def test_d11_operator_gate_reads_summary_from_the_same_captured_snapshot(tmp_pat
     )
     assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 7, "valid": 7,
+        "unit": "source_file", "planned": 9, "valid": 9,
         "failed": 0, "abstained": 0, "not_run": 0,
     }
 

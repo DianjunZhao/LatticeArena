@@ -12,6 +12,7 @@ from tasks.optimize_gaussian.d04_raw_reference import (
     CORRELATOR_SCHEMA,
     MANIFEST_SCHEMA,
     PROTOCOL_SCHEMA,
+    _id_vector,
     evaluate_d04_raw_snapshot,
     fold_a4p_odd,
     fold_pp_even,
@@ -195,6 +196,18 @@ def test_d04_reader_rejects_nonascending_ids_and_complex_values(tmp_path):
     snapshot, *_ = _capture(other, complex_pp=True)
     with pytest.raises(ValueError, match="explicitly real"):
         evaluate_d04_raw_snapshot(snapshot)
+
+
+def test_d04_id_vector_rejects_uint64_overflow_and_wraparound_order():
+    overflow = np.arange(12, dtype=np.uint64)
+    overflow[-1] = np.iinfo(np.int64).max + np.uint64(1)
+    with pytest.raises(ValueError, match="canonical int64 range"):
+        _id_vector(overflow, "ids")
+
+    descending = np.arange(12, dtype=np.uint64)
+    descending[-1] = 0
+    with pytest.raises(ValueError, match="strictly increasing"):
+        _id_vector(descending, "ids")
 
 
 def test_d04_reader_rejects_stale_or_wrong_axis_npz(tmp_path):

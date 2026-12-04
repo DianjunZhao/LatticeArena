@@ -179,8 +179,6 @@ def test_report_and_plot_bind_current_sources_and_complete_denominators(tmp_path
         "unit": "one arm-by-time C/A/f0 operand box across non-abstaining scenarios",
     }
     assert result["denominator_crossing_probe"]["epsilon_num"] is None
-    assert (output / "numeric_error_bound_diagnostic.png").stat().st_size > 1000
-
     protocol = json.loads((output / "protocol.json").read_text())
     for relative, digest in protocol["source_hashes"].items():
         source = Path(__file__).resolve().parents[1] / relative

@@ -7,6 +7,7 @@ from pathlib import Path
 from core.source_integrity import capture_source_snapshot
 from tasks.optimize_gaussian.d11_operator_contract_audit import audit, build
 from tasks.optimize_gaussian.d11_runtime_arithmetic_contract import (
+    d11_runtime_dag_sha256,
     verify_d11_runtime_arithmetic_receipt,
     verify_d11_runtime_arithmetic_snapshot,
 )
@@ -70,7 +71,7 @@ def test_d11_runtime_receipt_replays_exact_dag_and_rejects_finite_panel(tmp_path
             "shape": [12, 8, 8, 8],
             "zero_components_allowed": True,
             "subnormal_components_allowed": True,
-            "norm_definition": "encoded vector norm lies within the declared shell around the exact dyadic unit sphere",
+            "norm_definition": "encoded RHS has exact dyadic L2 distance at most delta from its intended exact unit RHS",
             "delta_bound_exact": "1/100",
             "direction_encoding_receipt_sha256": h("1"),
             "coverage_proof_sha256": h("2"),
@@ -126,6 +127,7 @@ def test_d11_runtime_receipt_replays_exact_dag_and_rejects_finite_panel(tmp_path
         },
         "review_receipt_sha256": hashlib.sha256(b"independent review bytes").hexdigest(),
     }
+    receipt["dag"]["sha256"] = d11_runtime_dag_sha256(receipt["dag"])
 
     payload = json.dumps(receipt, sort_keys=True, separators=(",", ":")).encode()
     (tmp_path / "runtime.json").write_bytes(payload)
@@ -146,7 +148,7 @@ def test_d11_runtime_receipt_replays_exact_dag_and_rejects_finite_panel(tmp_path
         review_source_name="review_receipt",
         expected_review_receipt_sha256=receipt["review_receipt_sha256"],
         expected_implementation="degree4_chebyshev",
-        expected_dag_sha256=h("7"),
+        expected_dag_sha256=receipt["dag"]["sha256"],
     )
     assert result["status"] == "RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF"
     assert result["computed_dag_error_upper_bound_exact"] == "31/1000"
@@ -154,6 +156,21 @@ def test_d11_runtime_receipt_replays_exact_dag_and_rejects_finite_panel(tmp_path
     assert result["minimum_required_total_error_bound_exact"] == "71/1000"
     assert result["source_verification"]["denominator"]["valid"] == 2
     assert result["certified"] is False
+
+    malformed_output = json.loads(json.dumps(receipt))
+    malformed_output["dag"]["output_node"] = []
+    malformed_output["dag"]["sha256"] = d11_runtime_dag_sha256(
+        malformed_output["dag"]
+    )
+    result = verify_d11_runtime_arithmetic_receipt(malformed_output)
+    assert result["status"] == "ABSTAIN_RUNTIME_CONTRACT"
+    assert any("output_node" in reason for reason in result["reasons"])
+
+    tampered_dag = json.loads(json.dumps(receipt))
+    tampered_dag["dag"]["nodes"][0]["local_roundoff_bound_exact"] = "1/5"
+    result = verify_d11_runtime_arithmetic_receipt(tampered_dag)
+    assert result["status"] == "ABSTAIN_RUNTIME_CONTRACT"
+    assert any("dag.sha256" in reason for reason in result["reasons"])
 
     receipt["input_domain"]["scope"] = "finite_rhs_panel"
     result = verify_d11_runtime_arithmetic_receipt(receipt)

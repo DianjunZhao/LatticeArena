@@ -363,6 +363,22 @@ def apply_wilson_creutz_gate(
                 reasons.append("C interval halfwidth exceeds the selected 0.02 dimensionless target")
             if draws and draws["failed"] + draws["abstained"] != invalid:
                 reasons.append("C invalid draw summary differs from failed plus abstained denominator")
+        coverage_interval = interval_summary.get("coverage_box_interval_dimensionless")
+        if (not isinstance(coverage_interval, dict)
+                or not _finite(coverage_interval.get("lower"))
+                or not _finite(coverage_interval.get("upper"))):
+            reasons.append("C requires the source-bound simultaneous mean-box image J=chi(B)")
+        elif all(_finite(interval_summary.get(key)) for key in ("hull_lower", "hull_upper")):
+            if (float(coverage_interval["lower"]) < float(interval_summary["hull_lower"])
+                    or float(coverage_interval["upper"]) > float(interval_summary["hull_upper"])):
+                reasons.append("C mapped simultaneous mean-box interval J is not contained in the MBB hull H")
+        if require_source_bytes and (
+            interval_summary.get("coverage_mbb_containment") != "PASS_STRUCTURAL_CLAIM"
+            or interval_summary.get("coverage_receipt_sha256")
+            != (required_source_hashes.get("coverage_calibration_receipt")
+                if isinstance(required_source_hashes, dict) else None)
+        ):
+            reasons.append("C production snapshot must bind the parsed coverage receipt and containment result")
     reasons.extend(_summary_hash_matches(required_source_hashes, interval_summary))
     reasons.extend(_open_calibration_split(envelope))
     reasons.extend(_link_sources(

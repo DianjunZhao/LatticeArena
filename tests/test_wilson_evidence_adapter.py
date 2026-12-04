@@ -73,17 +73,17 @@ H = [f"{i:064x}" for i in range(1, 60)]
 PAIRED_DRAWS = 30_000
 
 
-def _q_fit_support_payload(split_id="F-calibration-open"):
+def _q_fit_support_payload(split_id="F-calibration-open", overlap_ratio=0.0001):
     cell_alpha = 0.0125 / 28
     variants = []
     for kernel in KERNELS:
         for radius in R_VALUES:
             for tmin in TMIN_VALUES:
                 for n_states in STATE_COUNTS:
-                    ratios = [0.0001]
+                    ratios = [overlap_ratio]
                     gaps = [0.2]
                     if n_states == 3:
-                        ratios.append(0.00005)
+                        ratios.append(overlap_ratio * 0.5)
                         gaps.append(0.1)
                     variants.append({
                         "variant_id": f"{kernel}-R{radius}-tmin{tmin}-n{n_states}",
@@ -203,13 +203,17 @@ def _creutz_fixture(*, split="C-calibration-open", halfwidth=math.nextafter(0.01
         "planned_draws": PAIRED_DRAWS,
         "units": "dimensionless",
         "summary_sha256": hashes["interval_summary"],
+        "coverage_box_interval_dimensionless": {"lower": 0.095, "upper": 0.105},
+        "coverage_mbb_containment": "PASS_STRUCTURAL_CLAIM",
+        "coverage_receipt_sha256": hashes["coverage_calibration_receipt"],
     }
     return envelope, receipt, summary, hashes
 
 
 def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_delta=0.0,
                             summary_seed_base=None, legacy_summary=False,
-                            finite_precision_mutation=None):
+                            finite_precision_mutation=None, coverage_mean_box=None,
+                            coverage_probability="39/40"):
     envelope, receipt, _summary, _hashes = _creutz_fixture(split=split)
     protocol = selected_protocol()
     c_lane = protocol["finite_T_Creutz"]
@@ -251,7 +255,7 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
     )
     measurement_bytes = npz_stream.getvalue()
     seed_base = protocol["finite_T_Creutz"]["bootstrap_seed_base"]
-    common_bytes = b"synthetic C coverage, review, and authorization receipts"
+    common_bytes = b"synthetic C review and authorization receipts"
     map_bytes = json.dumps({
         "protocol_id": protocol["protocol_id"],
         "finite_T_Creutz": c_lane,
@@ -261,11 +265,31 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
         "manifest": hashlib.sha256(manifest_bytes).hexdigest(),
         "loop_map": hashlib.sha256(map_bytes).hexdigest(),
         "loop_measurements": hashlib.sha256(measurement_bytes).hexdigest(),
-        "coverage_calibration_receipt": hashlib.sha256(common_bytes).hexdigest(),
         "review_receipt": hashlib.sha256(common_bytes).hexdigest(),
         "authorization_receipt": hashlib.sha256(common_bytes).hexdigest(),
     }
     target_hash = selected_target_contract_sha256(hashes["loop_map"])
+    coverage_document = {
+        "schema": "wilson-c-creutz-positive-mean-box-coverage-v1",
+        "target_contract_sha256": target_hash,
+        "manifest_sha256": hashes["manifest"],
+        "loop_measurements_sha256": hashes["loop_measurements"],
+        "loop_map_sha256": hashes["loop_map"],
+        "corner_order": ["W(3,6)", "W(2,5)", "W(3,5)", "W(2,6)"],
+        "mean_box_exact": (coverage_mean_box or [
+            ["3/10", "3/10"], ["1/2", "1/2"],
+            ["2/5", "2/5"], ["2/5", "2/5"],
+        ]),
+        "coverage_probability_lower_bound_exact": coverage_probability,
+        "coverage_method_id": "synthetic-known-constant-fixture",
+        "planned_configuration_ids": ids,
+        "valid_configuration_ids": ids,
+        "failed_configuration_ids": [],
+        "abstained_configuration_ids": [],
+        "review_receipt_sha256": hashes["review_receipt"],
+    }
+    coverage_bytes = canonical_json_bytes(coverage_document)
+    hashes["coverage_calibration_receipt"] = hashlib.sha256(coverage_bytes).hexdigest()
     lineage = {
         "schema": C_LINEAGE_SCHEMA,
         "target_contract_sha256": target_hash,
@@ -430,11 +454,11 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
     (tmp_path / "manifest.json").write_bytes(manifest_bytes)
     (tmp_path / "loops.npz").write_bytes(measurement_bytes)
     (tmp_path / "interval-summary.json").write_bytes(summary_bytes)
+    (tmp_path / "coverage.json").write_bytes(coverage_bytes)
     (tmp_path / "common.bin").write_bytes(common_bytes)
     (tmp_path / "loop-map.json").write_bytes(map_bytes)
     (tmp_path / "lineage.json").write_bytes(dependence_bytes)
     hashes.update({
-        "coverage_calibration_receipt": hashlib.sha256(common_bytes).hexdigest(),
         "interval_summary": hashlib.sha256(summary_bytes).hexdigest(),
         "review_receipt": hashlib.sha256(common_bytes).hexdigest(),
         "authorization_receipt": hashlib.sha256(common_bytes).hexdigest(),
@@ -445,7 +469,7 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
     paths = {
         "manifest": "manifest.json", "loop_map": "loop-map.json",
         "loop_measurements": "loops.npz", "interval_summary": "interval-summary.json",
-        "dependence_receipt": "lineage.json", "coverage_calibration_receipt": "common.bin",
+        "dependence_receipt": "lineage.json", "coverage_calibration_receipt": "coverage.json",
         "review_receipt": "common.bin", "authorization_receipt": "common.bin",
     }
     snapshot = capture_source_snapshot(tmp_path, hashes, paths)
@@ -587,7 +611,7 @@ def _force_fixture():
     return envelopes, receipt, summary, routes
 
 
-def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None):
+def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_ratio=0.0001):
     envelopes, receipt, _summary, routes = _force_fixture()
     protocol = selected_protocol()
     raw_summary = {
@@ -618,7 +642,8 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None):
     common_bytes = b"synthetic shared Wilson F evidence receipts"
     (tmp_path / "common.bin").write_bytes(common_bytes)
     q_support_bytes = _q_fit_support_payload(
-        split_id=envelopes["q_excited"]["chain"]["split_id"]
+        split_id=envelopes["q_excited"]["chain"]["split_id"],
+        overlap_ratio=overlap_ratio,
     )
     (tmp_path / "q-fit-support.json").write_bytes(q_support_bytes)
     summary_hash = hashlib.sha256(summary_bytes).hexdigest()
@@ -720,6 +745,7 @@ def test_creutz_lane_verifies_explicit_source_bytes_before_draft(tmp_path):
     envelope["source_hashes"] = hashes
     envelope["review"]["receipt_sha256"] = common_hash
     summary["summary_sha256"] = common_hash
+    summary["coverage_receipt_sha256"] = common_hash
     source_paths = {
         name: ("creutz-map.json" if name == "loop_map" else "common.bin")
         for name in hashes
@@ -787,9 +813,12 @@ def test_creutz_snapshot_reader_recomputes_interval_from_same_loop_bytes(tmp_pat
     assert reader["resampling_protocol"]["seed_rule"] == "seed = seed_base + block_length"
     assert reader["resampling_protocol"]["block_lengths"] == [2, 5, 10]
     assert reader["source_denominator"] == {
-        "unit": "C calibration input file", "planned": 6,
-        "valid": 6, "failed": 0, "abstained": 0,
+        "unit": "C calibration input file", "planned": 7,
+        "valid": 7, "failed": 0, "abstained": 0,
     }
+    assert reader["interval_summary"]["coverage_mbb_containment"] == "PASS_STRUCTURAL_CLAIM"
+    assert reader["interval_summary"]["coverage_box_interval_dimensionless"]["lower"] <= \
+        reader["interval_summary"]["coverage_box_interval_dimensionless"]["upper"]
     assert reader["configuration_denominator"] == {
         "unit": "paired saved gauge configuration", "planned": 12,
         "valid": 12, "failed": 0, "abstained": 0,
@@ -891,6 +920,36 @@ def test_creutz_snapshot_reader_rejects_unmatched_bootstrap_seed(tmp_path):
 
     assert result["status"] == "ABSTAIN_WILSON_C_LANE"
     assert result["creutz_snapshot_reader"]["status"] == "ABSTAIN_C_SUMMARY_RESAMPLING"
+    assert result["physical_score"] is None
+
+
+def test_creutz_snapshot_reader_rejects_coverage_image_outside_mbb_hull(tmp_path):
+    envelope, receipt, hashes, snapshot, _measurement_bytes = _creutz_snapshot_fixture(
+        tmp_path,
+        coverage_mean_box=[["1/4", "1/4"], ["1/2", "1/2"],
+                           ["1/2", "1/2"], ["2/5", "2/5"]],
+    )
+
+    result = apply_wilson_creutz_snapshot_gate(
+        _ready_state("operator", "numerical"), envelope, receipt,
+        required_source_hashes=hashes, source_snapshot=snapshot,
+    )
+
+    assert result["status"] == "ABSTAIN_WILSON_C_LANE"
+    assert result["creutz_snapshot_reader"]["status"] == "ABSTAIN_C_COVERAGE_NOT_CONTAINED"
+    assert result["physical_score"] is None
+
+    probability_root = tmp_path / "probability-above-one"
+    probability_root.mkdir()
+    envelope, receipt, hashes, snapshot, _measurement_bytes = _creutz_snapshot_fixture(
+        probability_root, coverage_probability="41/40",
+    )
+    result = apply_wilson_creutz_snapshot_gate(
+        _ready_state("operator", "numerical"), envelope, receipt,
+        required_source_hashes=hashes, source_snapshot=snapshot,
+    )
+    assert result["status"] == "ABSTAIN_WILSON_C_LANE"
+    assert result["creutz_snapshot_reader"]["status"] == "ABSTAIN_C_COVERAGE_RECEIPT"
     assert result["physical_score"] is None
 
     closed_root = tmp_path / "closed"
@@ -1295,7 +1354,7 @@ def test_force_snapshot_gate_rejects_q_corners_below_same_snapshot_spectral_boun
         },
     }
     envelopes, receipt, routes, snapshots, _summary_bytes = _force_summary_snapshot_bundle(
-        tmp_path, summary_override=summary,
+        tmp_path, summary_override=summary, overlap_ratio=1e-18,
     )
     state = _ready_state("operator", "reference", "numerical")
     result = apply_wilson_force_snapshot_gate(

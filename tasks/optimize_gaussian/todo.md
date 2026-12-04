@@ -1,6 +1,6 @@
 # Optimize Gaussian 验收与待交付证据
 
-## 当前状态与验收合同（2026-12-04，唯一有效）
+## 当前状态与验收合同（2026-12-05，唯一有效）
 
 **D04/D06/D11 均为 `NOT_READY/UNCERTIFIED`，`physical_score=null`。** 下列各项列出收到获准生产包后可执行的判断。当前缺同源生产 operands、真实依赖与覆盖依据、实际 dispatch 的算术收据和独立审阅。封存数据保持关闭。已冻结的比较和成本规则见[研究合同](research_contract_v1.json)。
 
@@ -2542,3 +2542,15 @@ Astra 只读复核确认理论输入已足以交给 producer：D04 继续使用 
 回归并入现有 `test_optimize_d11_operator_contract_audit.py`，不新增测试文件。检查覆盖一个 source-byte-bound 的两节点有理 DAG，以及有限 panel 的拒绝；测试文件 `3 passed`。结果状态是 `RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF`，明确仍不认证 binary、reviewer、local error proof 或 DAG 完整性；它是 producer receipt 的 source-snapshot consumer，还未接入生产 D11 candidate gate。文字流：`receipt bytes -> all-RHS domain and dispatch checks -> exact node-error/range propagation -> shell delta contribution -> conservative output enclosure or ABSTAIN`。
 
 实际编译 receipt、每条 CPU/GPU dispatch 的真实 DAG、SU(3)/算子 source、逐节点局部舍入与范围证明及独立审阅仍未提供；有限 RHS 扫描不能代替统一界。此代码只补齐可审计 receipt 的读取和有理数重算，不关闭 D11 生产门，也不改变 D04/D06/D11 的 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-05 D11 接入 operator gate 与 D06/D04 数值 ID 边界复核
+
+**已落地的 gate 行为。** `apply_optimize_d11_operator_gate` 现在要求并捕获 `runtime_arithmetic_receipt` 与独立 review bytes；生产 split 即使显式关闭一般 source-byte gate，也不能用 metadata-only 分支绕过 all-input runtime contract。runtime receipt 的 ordered DAG SHA-256 由 nodes/output/proof digest 重算后对照声明值；expected dispatch/DAG 摘要必须是非占位 SHA-256，不能以 `null` 关闭 pin。norm-shell 现在定义为编码 RHS 与其目标精确单位向量的 L2 距离 `<=delta`，并将 `||O|| delta` 加到 DAG 外包。非法 `output_node` 类型 fail-closed。返回 `RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF`，只到 draft，不是实际 runtime proof。D04 raw IDs 的 uint64 范围检查先于 int64 转换；D06 score reader 用相邻元素判断 block ID 单调性，避免有符号 `diff` 溢出。
+
+**D04/D06 下一次 production adapter 的最小数据流。** 先捕获单一 preflight root，分别保存事前冻结的 RunSpec 与不可变 execution ledger。连接键固定为 `(preflight_root, split, block_id, arm)`，每个 arm/time 是子键；完整输出逐行绑定配置/输入 digest、执行事件 ID、solver binary、残差及其到 solution/operator error 的外向界、允许拟合域、计算次序和 unit。对 COMPLETE 行，从同源原始字节位置重算 `C(t)`、`A(t)` 和共同 `f0(t)` 的外向盒，逐项报告 `A_L>0`、`f0_L>0`、有符号除法 `q=C/(Af0)` 外包与最终 clipped score 端点；不同臂、block 或时间不得拼独立点值。所有臂和 block 必须复用同一个 candidate-blind `reference_id + f0_box_member_id` 后再对成员取最坏风险。只有 source ledger 中同键、预注册失败码和可审阅 solver event 同时存在时才允许 failure score `[1,1]`；丢失/重复/错臂/无法认证失败均保留 unresolved 并弃权。先对计划表左连接结果，再输出三臂各自 `planned/complete/authenticated_failure/unresolved`、调用预算与全成本，包含同预算 SLSQP 和 degree-4 Chebyshev 对照。
+
+数值 enclosure provenance 不能停在“盒已绑定哈希”：需列每个 operand endpoint 的原始 array/key/row/byte offset、端序和浮点 bits 或 exact rational、残差界来源、区间运算版本/舍入方向及独立 reviewer digest。coverage receipt 绑定 score matrix、dependency graph/真实伪谱隙、初始 TV 与失败补全规则；`alpha_box + alpha_path + sum(alpha_events)<=.05` 和 finite-plan `B_TV=N^-1 sum_i osc(Z_i) delta_i` 分列。随机路径的 TV 只作为同一联合事件的 probability cost；逐块边际 TV 只扣均值，不能移入 joint event alpha。两项已接受 estimand（bounded block-risk 与原 risk-ratio）分别给结果，不按任一 lane 的通过冒充另一 lane。
+
+**D11 尚须收紧的 producer proof bytes。** 当前 runtime snapshot reader捕获并核验 runtime receipt/review hashes，重放 rational DAG 并核对节点 DAG hash；`coverage_proof_sha256`、`local_bound_receipt_sha256`、`range_receipt_sha256`、`reviewed_bound_receipt_sha256` 等仍是 receipt 内的 digest 声明，未逐一从 snapshot 读取其被审实际 bytes。下一实现应使 source map 列出域覆盖、方向编码、每个节点局部误差/范围及总界证明字节，verifier 对所有引用 hash 做集合相等检查并输出每项分母；review bytes 还须无环地绑定去掉 review hash 后的规范 claim digest。CPU/GPU 两条 dispatch 各有自己的编译产物/配置/DAG；learned-smear 的一条合格证明不能替 degree-4 声明，反之亦然。任一 source 缺失就 abstain；receipt replay 状态仍不等于 device execution 复核。
+
+文字流程：`pinned D04 reference + D06 RunSpec -> same-root C/A/f0 operands and residual proof -> paired (block,arm,time) left join -> complete/failure/unresolved denominators -> numeric q/score intervals -> dependence/coverage + alpha + finite-plan TV -> compare trainable-W, SLSQP, degree-4`；`runtime receipt/review/proof bytes -> recompute dispatch+DAG hashes -> exact rational error/range replay -> all-input coverage or ABSTAIN`。本轮不生成 production package、不访问 sealed split、不跑 GPU/QUDA。五个定向文件（D11 audit/gate、D04 raw reader、D06 snapshot/numerical reader）**63 passed**；这些只验证结构、算术与 synthetic fixture，不是生产 receipt。当前 D04/D06/D11 均 `NOT_READY/UNCERTIFIED`、`physical_score=null`，此 TODO 保留。

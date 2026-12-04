@@ -26,9 +26,11 @@ from core.evidence import (
 )
 from core.receipts import RECEIPT_SCHEMA, run_receipt as normalize_run_receipt
 from core.source_integrity import (
-    SOURCE_VERIFICATION_SCHEMA, SourceByteSnapshot, verify_source_snapshot,
+    SOURCE_VERIFICATION_SCHEMA, SourceByteSnapshot, capture_source_snapshot,
+    verify_source_snapshot,
 )
 from .bounded_block_risk import R_STAR
+from .d11_runtime_arithmetic_contract import verify_d11_runtime_arithmetic_snapshot
 from .source_reader import read_json_object_snapshot
 
 
@@ -85,6 +87,7 @@ _D04_SOURCE_KEYS = frozenset({
 _D11_SOURCE_KEYS = frozenset({
     "link_manifest", "operator_map", "operator_summary", "kernel_source",
     "su3_receipt", "review_receipt", "authorization_receipt",
+    "runtime_arithmetic_receipt", "runtime_arithmetic_review",
 })
 _D04_SUMMARY_FIELDS = frozenset({
     "reference_mass", "reference_mass_error", "relative_mass_error_max",
@@ -95,7 +98,9 @@ _D04_SUMMARY_FIELDS = frozenset({
 _D11_SUMMARY_FIELDS = frozenset({
     "production_links", "su3_provenance_valid", "shape_and_periodic_boundary_valid",
     "unitarity_valid", "finite_values_valid", "bernstein_constraints_valid",
-    "spectral_interval_valid", "clenshaw_reference_agrees", "summary_content_sha256",
+    "spectral_interval_valid", "clenshaw_reference_agrees",
+    "runtime_arithmetic_receipt_sha256", "runtime_arithmetic_review_sha256",
+    "runtime_dispatch_sha256", "runtime_dag_sha256", "summary_content_sha256",
 })
 
 
@@ -717,6 +722,24 @@ def apply_optimize_d11_operator_gate(
     if not hasattr(run_state, "status") or stage not in run_state.status:
         raise ValueError("run_state must provide the operator stage")
     hashes = required_source_hashes
+    captured_from_paths = False
+    if (source_snapshot is None and source_root is not None
+            and source_paths is not None and isinstance(hashes, dict)):
+        try:
+            source_snapshot = capture_source_snapshot(
+                source_root, hashes, source_paths,
+            )
+            captured_from_paths = True
+            source_root = None
+            source_paths = None
+        except (TypeError, ValueError, OSError) as exc:
+            result = _abstain(
+                run_state, stage,
+                [f"D11 source snapshot capture failed: {exc}"],
+                "ABSTAIN_OPTIMIZE_D11_OPERATOR",
+            )
+            result["source_verification"] = _missing_source_byte_receipt(hashes)
+            return result
     blocked = _snapshot_source_blocker(
         run_state, stage, hashes, source_snapshot, "ABSTAIN_SOURCE_BYTES",
     )
@@ -750,6 +773,7 @@ def apply_optimize_d11_operator_gate(
     reasons.extend(_check_summary_content(
         operator_summary, fields=_D11_SUMMARY_FIELDS, label="D11",
     ))
+    runtime_verification = None
     if isinstance(operator_summary, dict):
         flags = (
             "production_links", "su3_provenance_valid", "shape_and_periodic_boundary_valid",
@@ -759,6 +783,48 @@ def apply_optimize_d11_operator_gate(
         for key in flags:
             if operator_summary.get(key) is not True:
                 reasons.append(f"D11 summary requires {key}=true")
+        for summary_key, source_key in (
+            ("runtime_arithmetic_receipt_sha256", "runtime_arithmetic_receipt"),
+            ("runtime_arithmetic_review_sha256", "runtime_arithmetic_review"),
+        ):
+            expected_digest = hashes.get(source_key) if isinstance(hashes, dict) else None
+            if operator_summary.get(summary_key) != expected_digest:
+                reasons.append(f"D11 summary does not bind {source_key} bytes")
+        for key in ("runtime_dispatch_sha256", "runtime_dag_sha256"):
+            value = operator_summary.get(key)
+            if (not isinstance(value, str) or _HASH.fullmatch(value) is None
+                    or value == "0" * 64):
+                reasons.append(f"D11 summary {key} must be a non-placeholder SHA-256")
+    if (source_snapshot is not None and isinstance(operator_summary, dict)
+            and isinstance(hashes, dict)):
+        runtime_verification = verify_d11_runtime_arithmetic_snapshot(
+            source_snapshot,
+            source_name="runtime_arithmetic_receipt",
+            expected_receipt_sha256=hashes.get("runtime_arithmetic_receipt"),
+            review_source_name="runtime_arithmetic_review",
+            expected_review_receipt_sha256=hashes.get("runtime_arithmetic_review"),
+            expected_implementation="degree4_chebyshev",
+            expected_dispatch_sha256=operator_summary.get("runtime_dispatch_sha256"),
+            expected_dag_sha256=operator_summary.get("runtime_dag_sha256"),
+        )
+        if runtime_verification.get("status") != "RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF":
+            reasons.extend(
+                f"D11 runtime arithmetic: {reason}"
+                for reason in runtime_verification.get("reasons", ["runtime contract did not verify"])
+            )
+    elif require_source_bytes or not (
+        isinstance(envelope, dict)
+        and isinstance(envelope.get("chain"), dict)
+        and any(term in str(envelope["chain"].get("split_id", "")).lower()
+                for term in ("synthetic", "fixture", "toy"))
+    ):
+        reasons.append("D11 requires a captured all-input runtime arithmetic receipt and review bytes")
+    else:
+        runtime_verification = {
+            "status": "NOT_RUN_SYNTHETIC_METADATA_ONLY",
+            "certified": False,
+            "physical_score": None,
+        }
     if isinstance(envelope, dict):
         chain = envelope.get("chain", {})
         observable = envelope.get("observable", {})
@@ -795,7 +861,14 @@ def apply_optimize_d11_operator_gate(
         summary_key="operator_summary",
     ))
     if reasons:
-        return _abstain(run_state, stage, reasons, "ABSTAIN_OPTIMIZE_D11_OPERATOR")
+        result = _abstain(run_state, stage, reasons, "ABSTAIN_OPTIMIZE_D11_OPERATOR")
+        result["source_verification"] = (
+            verify_source_snapshot(source_snapshot, hashes)
+            if source_snapshot is not None and isinstance(hashes, dict)
+            else _missing_source_byte_receipt(hashes)
+        )
+        result["runtime_arithmetic_verification"] = runtime_verification
+        return result
     expected = {
         "task": TASK,
         "evidence_kind": "d11_production_operator",
@@ -806,10 +879,12 @@ def apply_optimize_d11_operator_gate(
     }
     if (require_source_bytes is False and source_root is None and source_paths is None
             and source_snapshot is None):
-        return apply_evidence_gate(
+        result = apply_evidence_gate(
             run_state, stage, envelope, receipt, expected=expected,
             required_source_hashes=hashes,
         )
+        result["runtime_arithmetic_verification"] = runtime_verification
+        return result
     if source_snapshot is not None:
         if source_root is not None or source_paths is not None:
             result = _abstain(
@@ -819,11 +894,14 @@ def apply_optimize_d11_operator_gate(
             )
             result["source_verification"] = _missing_source_byte_receipt(hashes)
             return result
-        return apply_evidence_gate_with_source_bytes(
+        result = apply_evidence_gate_with_source_bytes(
             run_state, stage, envelope, receipt,
             source_snapshot=source_snapshot,
             expected=expected, required_source_hashes=hashes,
         )
+        result["runtime_arithmetic_verification"] = runtime_verification
+        result["source_capture_mode"] = "source_root_and_paths" if captured_from_paths else "provided_snapshot"
+        return result
     if source_root is None or source_paths is None:
         result = _abstain(
             run_state, stage,
@@ -832,11 +910,13 @@ def apply_optimize_d11_operator_gate(
         )
         result["source_verification"] = _missing_source_byte_receipt(hashes)
         return result
-    return apply_evidence_gate_with_source_bytes(
+    result = apply_evidence_gate_with_source_bytes(
         run_state, stage, envelope, receipt,
         source_root=str(source_root), source_paths=source_paths,
         expected=expected, required_source_hashes=hashes,
     )
+    result["runtime_arithmetic_verification"] = runtime_verification
+    return result
 
 
 def apply_optimize_bounded_block_risk_gate(

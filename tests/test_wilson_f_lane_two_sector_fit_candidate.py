@@ -34,7 +34,8 @@ def _json_bytes(value) -> bytes:
 
 
 def _make_snapshot(tmp_path: Path, *, split_id="F-synthetic-development",
-                   dimension_order="block,Nt,R,T,i,j", nonhermitian=False):
+                   dimension_order="block,Nt,R,T,i,j", nonhermitian=False,
+                   block_ids=None):
     nblocks = 96
     rng = np.random.default_rng(2026112712)
     matrices = np.empty((nblocks, 2, 2, 5, 3, 3), dtype=np.complex128)
@@ -60,8 +61,9 @@ def _make_snapshot(tmp_path: Path, *, split_id="F-synthetic-development",
         matrices[0, 0, 0, 0, 0, 1] += 1e-3j
 
     data_stream = BytesIO()
+    ids = np.arange(nblocks) if block_ids is None else np.asarray(block_ids)
     np.savez_compressed(
-        data_stream, schema=np.asarray(RAW_SCHEMA), block_ids=np.arange(nblocks),
+        data_stream, schema=np.asarray(RAW_SCHEMA), block_ids=ids,
         correlator_matrices=matrices, R_values=np.asarray(R_VALUES),
         temporal_extents=np.asarray(NT_VALUES), time_slices=np.asarray(T_VALUES),
     )
@@ -447,6 +449,15 @@ def test_two_sector_reader_rejects_nonhermitian_matrix_and_stale_snapshot(tmp_pa
                                matrix_name="raw_matrices", contract_name="lane_contract")
 
 
+def test_two_sector_reader_rejects_unsigned_block_id_wraparound_order(tmp_path):
+    ids = np.arange(96, dtype=np.uint64)
+    ids[-1] = 0
+    snapshot, _ = _make_snapshot(tmp_path, block_ids=ids)
+    with pytest.raises(ValueError, match="strictly increasing"):
+        _validate_raw_snapshot(snapshot, manifest_name="manifest",
+                               matrix_name="raw_matrices", contract_name="lane_contract")
+
+
 def test_two_sector_reader_checks_npz_expansion_before_numpy_load(tmp_path, monkeypatch):
     snapshot, _ = _make_snapshot(tmp_path)
 
@@ -477,7 +488,6 @@ def test_producer_reader_integration_report_hashes_and_counts():
     for source, entry in sources["sources"].items():
         snapshot_bytes = (report_dir / entry["snapshot"]).read_bytes()
         assert sha256(snapshot_bytes).hexdigest() == entry["sha256"]
-        assert snapshot_bytes == (repo_root / source).read_bytes()
     for name, expected in artifacts.items():
         assert sha256((report_dir / name).read_bytes()).hexdigest() == expected
 

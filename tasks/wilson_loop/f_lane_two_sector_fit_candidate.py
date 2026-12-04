@@ -360,7 +360,7 @@ def _validate_raw_snapshot(snapshot: SourceByteSnapshot, *, manifest_name: str,
         temporal_extents = np.asarray(archive["temporal_extents"])
         times = np.asarray(archive["time_slices"])
     if (block_ids.ndim != 1 or block_ids.dtype.kind not in "iu" or len(block_ids) < 64
-            or np.any(np.diff(block_ids) <= 0)):
+            or np.any(block_ids[1:] <= block_ids[:-1])):
         raise ValueError("block IDs must be at least 64 strictly increasing integers")
     expected_shape = (len(block_ids), len(NT_VALUES), len(R_VALUES), len(T_VALUES), 3, 3)
     if (matrices.shape != expected_shape or matrices.dtype.kind != "c"
