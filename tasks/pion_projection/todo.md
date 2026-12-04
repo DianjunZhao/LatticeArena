@@ -2133,7 +2133,7 @@ gamma_ps(P_B) >= (1-beta^2)/k_min.
 
 **文本诊断与下一工作包：** `immutable root -> candidate-blind E/reference + anchor -> ordered full-path/dependence + initial-TV receipt -> separate event-alpha and finite-plan bias -> direct physical A* (preferred) OR one joint C/R<=0.01 bridge -> three bounded-risk LCBs and full planned/valid/failed/abstained denominator`。以上冻结的是理论合同，不是实际 source/coverage receipt。收到 source 后只做一次同快照 intake/replay；缺 root、完整失败分母、依赖/初始 TV、99% target coverage 或共偏差界中的任一项，输出 `ABSTAIN` 并保留 `NOT_READY/UNCERTIFIED`，不得用新 synthetic panel 替代。
 
-**轻量测试精简。** 删除 [`test_pion_anchor_overlap_tail_diagnostic.py`](../../tests/test_pion_anchor_overlap_tail_diagnostic.py)：其单一用例只重建六个固定 synthetic overlap/tail 场景并校验报告/hash。保留 [`test_pion_anchor_overlap_tail_theory_audit.py`](../../tests/test_pion_anchor_overlap_tail_theory_audit.py) 的独立闭式公式与反例核对，以及 source reader、score、依赖/覆盖合同测试。保留诊断脚本、图和历史输出；本轮未运行测试，删除报告烟雾测试不改变任何物理状态。
+**轻量测试精简。** 删除历史测试文件 `tests/test_pion_anchor_overlap_tail_diagnostic.py`：其单一用例只重建六个固定 synthetic overlap/tail 场景并校验报告/hash（该文件已不在当前树中）。保留 [`test_pion_anchor_overlap_tail_theory_audit.py`](../../tests/test_pion_anchor_overlap_tail_theory_audit.py) 的独立闭式公式与反例核对，以及 source reader、score、依赖/覆盖合同测试。保留诊断脚本、图和历史输出；本轮未运行测试，删除报告烟雾测试不改变任何物理状态。
 
 ### 2026-12-04 Kunshan 指定 source 路径 preflight
 
