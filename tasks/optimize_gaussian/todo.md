@@ -2814,3 +2814,23 @@ t_j=\frac{20C_jL_j+\sqrt{(20C_jL_j)^2+32\gamma_{ps}(Q)(n+1/\gamma_{ps}(Q))V_jL_j
 source reader 可核对 RunSpec、三臂计划/终态和 ID join；`d06_numeric_error_bound.py` 可从给定 `C/A/f0` 盒传播到 q 与风险，但目前没有 producer 从同根原始字节重建这些外盒和 numerical-enclosure provenance。其余 `solver-event` 权威、common-f0/reference 联合覆盖、长度 5 paired-block 的 dependency/initial-TV/coverage receipt 与实际 SLSQP/degree-4 Chebyshev 生产执行仍需接线或外部字节。D11 的实际 binary/dispatch/runtime proof 未提供：生产统一声明保持有限 source-bound norm-shell；若“任意输入”包含任意 finite amplitude，则普通 complex128 输出首级会溢出，只有增加可重放 scaled/exponent 编码并覆盖 encode/decode、overflow/underflow 和逐节点舍入后才能扩大域；当前仍 fail closed。状态 `NOT_READY/UNCERTIFIED`、`physical_score=null`，两项比较都保留。
 
 本轮 Astra 的 AST 重复审查未找到可证明完全重复或被同作用域定义遮蔽的 `test_*` 函数；不按文件名或“stress/diagnostic”标签删除测试。此前移除的报告文案/file allow-list 断言仍已记录；数值、完整分母、receipt 绑定、物理反例和 fail-closed 行为测试继续保留。
+
+### 2026-12-05 Astra 补充：同源伴随残差可收紧 D06 的 C 外包
+
+除现有 Neumann 传播得到的解误差球 `||x-xhat||≤εx`、`||y-yhat||≤εy` 外，同一 RunSpec/slice 若已有可复核近似伴随向量 `z_x,z_y`，可用
+\[
+r_x=b_x-D_x\hat x,\quad r_y=b_y-D_y\hat y,\quad
+s_x=\Gamma\hat y-D_x^\dagger z_x,\quad
+s_y=\Gamma^\dagger\hat x-D_y^\dagger z_y,
+\]
+构造
+\[
+C_0=\hat x^\dagger\Gamma\hat y+r_x^\dagger z_x+z_y^\dagger r_y,
+\qquad |x^\dagger\Gamma y-C_0|
+\le \epsilon_x\|s_x\|+\epsilon_y\|s_y\|+\|\Gamma\|\epsilon_x\epsilon_y.
+\]
+该恒等式不要求 `D` 或 `Γ` Hermitian；由 `D_x(x-\hat x)=r_x`、`D_y(y-\hat y)=r_y` 展开后仅余两个伴随残差项与双线性交叉项。它是可选的更紧数值 enclosure，不改变风险 estimand，也不要求额外生产 solve；只有当所有 residual、`Γ`、范数和 contraction 舍入界都绑定同一 source root/slice，且伴随向量与误差球来源可审时，才能与原外盒取交。无法证明时继续用原始保守盒；不得因点估计变窄而放宽 coverage。
+
+若后续实现该可选路线，最小新增检查只需在既有 `d06_numeric_error_bound` 测试中加入一个精确复有理、非 Hermitian `2×2` 系统，直接比较真值与上述外界；交换任一 `†` 方向的负控必须失败。不需要新增测试文件或随机 sweep。当前 D06 的 source-bound `C/A/f0`、paired planned IDs、认证失败分母、数值 enclosure provenance 与依赖/coverage receipt 仍等真实 producer bytes 和独立 review；诊断流程为 `same root/slice -> primal/adjoint residuals -> intersected C box -> common f0 -> paired risk LCBs -> coverage/review`，所有无生产值字段标 `NOT_COMPUTED`。
+
+**D11 v4 输出语义收口。** v4 的 `scaled_rhs_norm_upper_exact` 明确表示共享指数缩放后的 mantissa-space 范数上界，避免消费者把它误当作原始 RHS 范数；误差上界也以 mantissa-space 为单位，物理绝对误差须保留同一个输入指数 $e$。这一字段更名只修正文义，不改变 D11 的 v3 fail-closed、v4 rational replay 或“runtime 未认证”状态。现有 runtime 测试只增加了字段语义断言，没有新增测试函数。

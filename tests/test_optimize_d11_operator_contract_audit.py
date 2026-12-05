@@ -179,7 +179,8 @@ def test_d11_runtime_receipt_replays_exact_dag_and_rejects_finite_panel():
     scaled_full_range["error_claim"]["reported_total_error_bound_exact"] = "2"
     result = verify_d11_runtime_arithmetic_receipt(scaled_full_range)
     assert result["status"] == "RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF"
-    assert result["encoded_rhs_norm_upper_exact"] == "111"
+    assert result["scaled_rhs_norm_upper_exact"] == "111"
+    assert result["scaled_rhs_norm_units"] == "mantissa_space_l2"
     assert result["input_scaling_contribution_exact"] == str(Fraction(111, 1 << 1073))
     assert result["error_bound_units"] == "mantissa_space_absolute_l2"
     assert result["physical_absolute_error_bound"]["power_of_two_exponent"] == (

@@ -574,7 +574,12 @@ def verify_d11_runtime_arithmetic_receipt(
         "status": "RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF",
         "implementation": implementation,
         "input_domain_scope": scope,
-        "encoded_rhs_norm_upper_exact": str(rhs_norm_upper),
+        **({
+            "scaled_rhs_norm_upper_exact": str(rhs_norm_upper),
+            "scaled_rhs_norm_units": "mantissa_space_l2",
+        } if scaled_full_range else {
+            "encoded_rhs_norm_upper_exact": str(rhs_norm_upper),
+        }),
         **({
             "output_representation": SCALED_OUTPUT_REPRESENTATION,
             "input_exponent_range": [-1073, 1024],
