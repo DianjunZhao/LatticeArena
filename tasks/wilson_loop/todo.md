@@ -3293,6 +3293,23 @@ $$\{L_{pair}>\theta_{min}\}\subseteq\{\ell_{k_*}>\theta_{k_*}\},$$
 
 诊断表增加 `theta target | ell_id/ell_stout | L_pair | L_pair−min(ell) | per-kernel alpha | selector/dependence receipt | planned/valid/failed/abstained | review`；文本流为 `freeze L0 + estimand -> raw Nt16/32 3x3 matrices -> derive ell_id, ell_stout with simultaneous selector/dependence coverage -> verify L_pair <= min ell -> subtract q/h/x and signed bridge bounds -> F_ref,L > 0 -> independent raw-matrix replay`。现有 v7 reader 仅重放摘要/矩阵结构与算术，不证明 marginal coverage 或 `L_pair` 的概率有效性；因此该充分条件是 producer/reviewer 可选的 coverage proof route，当前 F 生产状态仍 `NOT_READY/UNCERTIFIED`、`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
 
+### 2026-12-05 Astra 复核后的缺测处理与 C-lineage 异常路径
+
+**F coverage-v2 的当前入口采用完整矩阵计划。** 现行 schema 没有保存“所有可能缺失矩阵补全”或缺测选择机制的类型化证明，因此 reader 现在要求每个 $N_t$ 的 `planned_configuration_ids == valid_configuration_ids`，且 `failed_configuration_ids`、`abstained_configuration_ids` 均为空；任何非空缺测列表都返回 `ABSTAIN`，不把完整分母的集合分割误当成 planned-law coverage。要支持部分矩阵包，producer 必须升级 schema 并绑定事前支持域/选择证明。对有 $m$ 行缺测、共 $n$ 个计划样本、复/实矩阵分量 $j$ 的事前逐行界 $M_{ij}\in[l_{ij},u_{ij}]$，最坏均值端点为
+
+$$
+\left[\frac{\sum_{i\in valid}M_{ij}+\sum_{i\in missing}l_{ij}}{n},\quad
+\frac{\sum_{i\in valid}M_{ij}+\sum_{i\in missing}u_{ij}}{n}\right].
+$$
+
+随后还须在同一 simultaneous event 上与共轭、Hermiticity/PSD 约束相交，并把所有 admissible completion 传播进联合谱域 $\Omega$；若缺测依赖观测值，覆盖证明还须覆盖该 selection mechanism。仅有 planned/valid/failed/abstained 守恒、观测矩阵 hash 或 reviewer 自述不满足这条条件。当前测试夹具改为每个 $N_t$ `planned=valid=8`，并在既有 reader 拒绝测试内保留 `planned=8, valid=8, failed=1` 的显式负例，避免新增测试函数。
+
+**F 的文字诊断：** `Nt16/32 full planned IDs -> raw 3x3 matrices -> per-Nt coverage + 28-cell alpha ledger -> q/h/x and six-branch bridge -> paired-min / L_set lower bound -> B_k -> F_ref,L > 0 -> independent review`; 若有缺测则额外走 `predeclared completion support or selection theorem -> worst-completion Omega -> otherwise ABSTAIN`。报告逐 Nt 列 `planned/valid/failed/abstained | missing-support proof | alpha | Omega | D_min | sup(N-uD) | q/h/x | M_k | L_pair | F_ref,L | reviewer`。无生产矩阵时所有端点为 `NOT_COMPUTED`，状态不升级。
+
+**C-lineage 输入现在 fail-closed。** `owner_id` 与 `reviewer_id` 在比较前各自验证为非空、无首尾空白的字符串；null、数字、列表和空白别名应返回 `ABSTAIN_C_LINEAGE`，不能从 `.strip()` 异常逸出。负例并入现有 C snapshot reader 测试；C 校准源的生成独立性、lineage 和 reviewer 身份仍需原始生产记录与人工复核，字段相异本身不认证独立。
+
+**测试精简复核。** 本次没再按 `stress/diagnostic` 文件名删数学或 source-reader 测试；已有记录删除的历史固定报告 hash、PNG magic/大小、停用统计方法和重复 seed stress 检查继续保留删除。仅复用现有 reader 测试函数覆盖 C malformed ID 与 F 缺测弃权，不新增测试文件或函数。图/数值诊断仍保留在结果报告中，不用 README 固定句子断言冒充行为覆盖。
+
 ### 2026-12-05 Astra 补充：F 比值认证与采用的 C/F 默认值
 
 **F 的紧比值认证。** 对预注册 `(kernel,R,T,N_t,sector)` 的每个 `q/h/x` 项，若在同一个 joint spectral set $\Omega$ 上写成 $N(\omega)/D(\omega)$，先证明 $D(\omega)>0$ 对所有 $\omega\in\Omega$ 成立。候选上界 $u$ 只在经向外区间、validated branch-and-bound 或可核验 dual certificate 得到

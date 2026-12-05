@@ -241,11 +241,20 @@ def validate_lineage_document(
     else:
         if review.get("status") != "independently_reviewed" or review.get("decision") != "lineage_review_pass":
             reasons.append("lineage reviewer has not recorded an independent pass")
-        if not isinstance(review.get("owner_id"), str) or not review["owner_id"].strip():
-            reasons.append("lineage review owner_id is missing")
-        if (not isinstance(review.get("reviewer_id"), str) or not review["reviewer_id"].strip()
-                or review.get("reviewer_id").strip() == review.get("owner_id").strip()):
-            reasons.append("lineage reviewer must be identified and distinct from the source owner")
+        owner_id = review.get("owner_id")
+        reviewer_id = review.get("reviewer_id")
+        owner_valid = isinstance(owner_id, str) and bool(owner_id.strip()) and owner_id == owner_id.strip()
+        reviewer_valid = (
+            isinstance(reviewer_id, str)
+            and bool(reviewer_id.strip())
+            and reviewer_id == reviewer_id.strip()
+        )
+        if not owner_valid:
+            reasons.append("lineage review owner_id must be a nonempty string without edge whitespace")
+        if not reviewer_valid:
+            reasons.append("lineage review reviewer_id must be a nonempty string without edge whitespace")
+        elif owner_valid and reviewer_id == owner_id:
+            reasons.append("lineage reviewer must be distinct from the source owner")
         reasons.extend(_hash(review.get("scope_sha256"), "lineage.review.scope_sha256"))
         reasons.extend(_hash(review.get("receipt_sha256"), "lineage.review.receipt_sha256"))
         if review.get("receipt_sha256") != hashes.get("review_receipt"):

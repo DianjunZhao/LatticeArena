@@ -908,7 +908,7 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
         return buffer.getvalue(), hashlib.sha256(ids.tobytes()).hexdigest()
 
     nt16_ids, nt32_ids = list(range(8)), list(range(100, 108))
-    nt16_planned_ids, nt32_planned_ids = nt16_ids + [8], nt32_ids + [108]
+    nt16_planned_ids, nt32_planned_ids = list(nt16_ids), list(nt32_ids)
     nt16_bytes, nt16_ids_hash = matrix_payload(nt16_ids, 16, "synthetic-ensemble-nt16")
     nt32_bytes, nt32_ids_hash = matrix_payload(nt32_ids, 32, "synthetic-ensemble-nt32")
     (tmp_path / "nt16-matrices.npz").write_bytes(nt16_bytes)
@@ -1007,7 +1007,7 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
             "alpha_by_cell": {cell: "1/4480" for cell in spectral_cells},
             "planned_configuration_ids": nt16_planned_ids if nt == 16 else nt32_planned_ids,
             "valid_configuration_ids": ids,
-            "failed_configuration_ids": [8] if nt == 16 else [108],
+            "failed_configuration_ids": [],
             "abstained_configuration_ids": [],
         }, sort_keys=True, separators=(",", ":")).encode()
         (tmp_path / f"{prefix}-coverage-proof.bin").write_bytes(coverage_proofs[nt])
@@ -1336,6 +1336,33 @@ def test_production_creutz_snapshot_rejects_overlapping_calibration_ids(tmp_path
         for reason in result["creutz_snapshot_reader"]["lineage_validation"]["reasons"]
     )
 
+    lineage["comparison_sources"]["d0_99"]["rng_stream_ids"] = ["d0_99-rng"]
+    for owner_id, reviewer_id in (
+        (None, "synthetic-independent-reviewer"),
+        (17, "synthetic-independent-reviewer"),
+        (["synthetic-owner"], "synthetic-independent-reviewer"),
+        ("synthetic-owner", " synthetic-independent-reviewer"),
+    ):
+        lineage["review"]["owner_id"] = owner_id
+        lineage["review"]["reviewer_id"] = reviewer_id
+        lineage_bytes = canonical_json_bytes(lineage)
+        (tmp_path / "lineage.json").write_bytes(lineage_bytes)
+        hashes["dependence_receipt"] = hashlib.sha256(lineage_bytes).hexdigest()
+        envelope["source_hashes"] = hashes
+        malformed_review_snapshot = capture_source_snapshot(
+            tmp_path, hashes, dict(snapshot.source_paths),
+        )
+        result = apply_wilson_creutz_snapshot_gate(
+            _ready_state("operator", "numerical"), envelope, receipt,
+            required_source_hashes=hashes, source_snapshot=malformed_review_snapshot,
+        )
+        assert result["creutz_snapshot_reader"]["status"] == "ABSTAIN_C_LINEAGE"
+        assert any(
+            "owner_id" in reason or "reviewer_id" in reason
+            for reason in result["creutz_snapshot_reader"]["lineage_validation"]["reasons"]
+        )
+        assert result["physical_score"] is None
+
 
 def test_production_creutz_snapshot_rejects_unreviewed_uniform_factor_bound(tmp_path):
     envelope, receipt, hashes, snapshot, _measurement_bytes = _creutz_snapshot_fixture(
@@ -1641,12 +1668,12 @@ def test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts(tmp_pat
     assert bridge_source["matched_matrix_contract"]["observed_nt16"]["correlator_shape"] == [8, 2, 7, 3, 3, 2]
     coverage = bridge_source["per_nt_spectral_coverage"]
     assert coverage["nt16"]["denominator"] == {
-        "unit": "planned configuration ID", "planned": 9,
-        "valid": 8, "failed": 1, "abstained": 0,
+        "unit": "planned configuration ID", "planned": 8,
+        "valid": 8, "failed": 0, "abstained": 0,
     }
     assert coverage["nt32"]["denominator"] == {
-        "unit": "planned configuration ID", "planned": 9,
-        "valid": 8, "failed": 1, "abstained": 0,
+        "unit": "planned configuration ID", "planned": 8,
+        "valid": 8, "failed": 0, "abstained": 0,
     }
     assert set(coverage["alpha_sum_by_cell"].values()) == {"1/2240"}
     assert coverage["spectral_claim_sha256"] == _spectral_claim_sha256(parsed_summary)
@@ -1694,6 +1721,28 @@ def test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts(tmp_pat
             proof_sha256=routes["spectral_model_truncation"]["nt16_coverage_proof"],
             spectral_claim_sha256=coverage["spectral_claim_sha256"],
             frozen_plan=frozen_plan,
+        )
+    nt16_coverage = json.loads(matrix_snapshot.read_bytes("nt16_spectral_coverage_receipt"))
+    missing_id = max(nt16_coverage["valid_configuration_ids"]) + 1
+    nt16_coverage["planned_configuration_ids"] = (
+        nt16_coverage["valid_configuration_ids"] + [missing_id]
+    )
+    nt16_coverage["failed_configuration_ids"] = [missing_id]
+    missing_plan = dict(frozen_plan)
+    missing_plan["nt16"] = dict(frozen_plan["nt16"])
+    missing_plan["nt16"]["planned_configuration_ids"] = list(
+        nt16_coverage["planned_configuration_ids"]
+    )
+    with pytest.raises(ValueError, match="missingness completion-support proof"):
+        _parse_nt_spectral_coverage_receipt(
+            json.dumps(nt16_coverage).encode(), nt=16,
+            receipt_sha256=routes["spectral_model_truncation"]["matched_matrix_receipt"],
+            matrix_receipt=matrix_receipt, matrix_observed=matrix_observed["nt16"],
+            matrix_data_sha256=routes["spectral_model_truncation"]["nt16_matrix_data"],
+            fit_support_sha256=routes["spectral_model_truncation"]["gevp_receipt"],
+            proof_sha256=routes["spectral_model_truncation"]["nt16_coverage_proof"],
+            spectral_claim_sha256=coverage["spectral_claim_sha256"],
+            frozen_plan=missing_plan,
         )
     matrix_receipt["nt16_configuration_count"] += 1
     with pytest.raises(ValueError, match="count or ordered configuration-ID hash"):

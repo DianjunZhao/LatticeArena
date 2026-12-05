@@ -2814,6 +2814,14 @@ source reader 可核对 RunSpec、三臂计划/终态和 ID join；`d06_numeric_
 
 本轮 Astra 的 AST 重复审查未找到可证明完全重复或被同作用域定义遮蔽的 `test_*` 函数；不按文件名或“stress/diagnostic”标签删除测试。此前移除的报告文案/file allow-list 断言仍已记录；数值、完整分母、receipt 绑定、物理反例和 fail-closed 行为测试继续保留。
 
+### 2026-12-05 Astra 二次核对：D06 与 D11 最小生产 intake
+
+理论合同已经充分决定实现和验收规则，剩余输入均来自 producer/reviewer：D04 的 candidate-blind PP-even/A4P-odd 联合 reference 与覆盖集；D06 每个 `(root, split, block, arm, t)` 同根 `C/A/f0` 字节区间及 residual/solver/fitting/reduction/rounding 的数值 enclosure provenance，完整 paired planned IDs，认证 failure authority 与未解析失败分母，common-`f0` 联合覆盖，以及匹配 score law 的 dependency/initial-TV/coverage receipt。已有的 `C/(A f0)` 向外传播、共同 reference 最坏化和三个 bounded-risk LCB 不可由 summary point values 代替。确认比较固定保留 learned-W 对同预算 SLSQP 与 degree-4 Chebyshev 两臂，`r*=10/9`。
+
+D11 生产 gate 对“任意输入”的声明只接收 source-bound `rhs_layout`、`scope=all_finite_encoded_rhs`、v4 shared-exponent pair ABI、实际 dispatch/DAG/range-error bytes、operator bridge 和独立 review。DAG 误差递推仍用 exact rational replay；原 RHS 单位界须带输入共享指数 $2^e$。exact-unit 或 norm-shell receipt 可以作条件诊断，但不能满足 all-finite production claim。任一布局/范围与 runtime receipt 不一致、未证实际 arithmetic branch 或 reviewer 只复核摘要时即 `ABSTAIN`。
+
+诊断表固定列 `root/split/block/arm/t | C/A/f0 source slice | nominal + outward box | solver/failure authority | paired denominator | dependency/coverage alpha | three LCBs`；D11 另列 `layout axes/dtype/scope | output ABI | dispatch/DAG hashes | FTZ/DAZ | per-node ranges/errors | operator bridge | reviewer`。文字流为 `candidate-blind E-reference -> same-root operands and paired ledger -> source-bound enclosures -> dependence/coverage -> two contrasts + bounded-risk -> decision` 及 `frozen RHS layout -> actual v4 dispatch -> rational DAG replay -> scaled error bound -> operator bridge -> independent review`。本轮未发现可证明冗余的 active numerical/fail-closed test；报告文案、历史 hash、固定文件名和 PNG 外观断言的既有删除继续保留。没有生产 source root 时字段写 `NOT_COMPUTED`，D04/D06/D11 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`。
+
 ### 2026-12-05 Astra 补充：同源伴随残差可收紧 D06 的 C 外包
 
 除现有 Neumann 传播得到的解误差球 `||x-xhat||≤εx`、`||y-yhat||≤εy` 外，同一 RunSpec/slice 若已有可复核近似伴随向量 `z_x,z_y`，可用

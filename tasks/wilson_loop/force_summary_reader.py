@@ -595,6 +595,11 @@ def _parse_nt_spectral_coverage_receipt(
             or set(failed) & set(abstained)
             or set(planned) != set(valid) | set(failed) | set(abstained)):
         raise ValueError(f"Nt={nt} configuration IDs do not partition the full planned denominator")
+    if failed or abstained:
+        raise ValueError(
+            f"Nt={nt} coverage-v2 requires matrices for every planned configuration; "
+            "a missingness completion-support proof is not part of this schema"
+        )
     if (len(valid) != matrix_observed["configuration_count"]
             or hashlib.sha256(np.asarray(valid, dtype="<i8").tobytes()).hexdigest()
             != matrix_observed["configuration_ids_sha256"]):
