@@ -28,10 +28,15 @@ from .bounded_block_risk_contract import selected_protocol
 from .per_block_tv_source_reader import read_per_block_tv_bounds
 
 E_MEMBER_TABLE_SCHEMA = "pion-e-reference-anchor-member-table-v1"
+SCALAR_MAP_DOMAIN_SCHEMA = "pion-scalar-map-domain-receipt-v1"
+SURROGATE_TARGET_PROOF_SCHEMA = "pion-surrogate-target-bridge-proof-v2"
 
 
 def _digest(snapshot, role):
-    value = sha256(snapshot.read_bytes(role)).hexdigest()
+    payload = snapshot.read_bytes(role)
+    if not payload:
+        raise ValueError(f"{role}: empty source file")
+    value = sha256(payload).hexdigest()
     if value != snapshot.expected_hashes.get(role):
         raise ValueError(f"{role}: captured digest mismatch")
     return value
@@ -42,6 +47,78 @@ def _exact(value):
     if not isinstance(value, str):
         raise ValueError("statistical endpoints must be exact numeric strings")
     return Fraction(value)
+
+
+def _canonical_sha256(value):
+    return sha256(json.dumps(
+        value, sort_keys=True, separators=(",", ":"), allow_nan=False,
+    ).encode("utf-8")).hexdigest()
+
+
+def _read_scalar_map_domain(snapshot, plan, root, scalar_map_sha256):
+    receipt = _strict_json(snapshot, "scalar_map_domain_receipt")
+    expected_fields = {
+        "schema", "e_root_sha256", "target_law_id", "scalar_map_id",
+        "scalar_map_sha256", "domain_claim", "invalid_state_mass_upper_exact",
+        "support_exact", "domain_proof_sha256",
+    }
+    proof = snapshot.read_bytes("scalar_map_domain_proof")
+    proof_sha256 = sha256(proof).hexdigest()
+    if (set(receipt) != expected_fields
+            or receipt.get("schema") != SCALAR_MAP_DOMAIN_SCHEMA
+            or receipt.get("e_root_sha256") != root
+            or receipt.get("target_law_id") != plan.get("target_law_id")
+            or receipt.get("scalar_map_id") != ANCHOR_SCALAR_MAP_ID
+            or receipt.get("scalar_map_sha256") != scalar_map_sha256
+            or receipt.get("domain_claim") != "pi_almost_sure_defined"
+            or receipt.get("invalid_state_mass_upper_exact") != "0"
+            or receipt.get("support_exact") != ["1/10", "3"]
+            or receipt.get("domain_proof_sha256") != proof_sha256
+            or not proof):
+        raise ValueError(
+            "surrogate map-domain receipt must bind the target law, frozen map, full support and proof bytes"
+        )
+    return {
+        "schema": SCALAR_MAP_DOMAIN_SCHEMA,
+        "receipt_sha256": _digest(snapshot, "scalar_map_domain_receipt"),
+        "proof_sha256": proof_sha256,
+        "domain_claim": receipt["domain_claim"],
+        "invalid_state_mass_upper_exact": receipt["invalid_state_mass_upper_exact"],
+        "support_exact": list(receipt["support_exact"]),
+        "source_claim_authenticated": False,
+    }
+
+
+def _read_target_proof(snapshot, target, plan, root):
+    proof = _strict_json(snapshot, "target_proof")
+    surrogate = target["route"] == "surrogate_signed_difference"
+    bindings = {
+        "schema": (SURROGATE_TARGET_PROOF_SCHEMA if surrogate
+                   else "pion-direct-target-projection-proof-v1"),
+        "quantity": "E_pi[ideal_acosh(r)]-m_star" if surrogate else "m_star",
+        "e_root_sha256": root,
+        "target_law_id": plan["target_law_id"],
+        "anchor_coverage_sha256": target["anchor_coverage_sha256"],
+        "branch_intervals_sha256": _canonical_sha256(target["branch_intervals"]),
+        "math_proof_sha256": _digest(snapshot, "target_math_proof"),
+    }
+    if surrogate:
+        bindings.update(
+            scalar_map_sha256=target["scalar_map_sha256"],
+            scalar_map_domain_receipt_sha256=target["scalar_map_domain_receipt_sha256"],
+            bound_over_R_exact=target["bound_over_R"],
+        )
+    if (set(proof) != set(bindings) | {"common_event_id", "projection_miss_upper"}
+            or any(proof[field] != expected for field, expected in bindings.items())
+            or not isinstance(proof["common_event_id"], str)
+            or not proof["common_event_id"].strip()):
+        raise ValueError("target proof does not bind the same branches, law, anchor coverage and proof bytes")
+    if not 0 <= _exact(proof["projection_miss_upper"]) <= _exact(target["projection_miss_upper"]):
+        raise ValueError("target projection miss understates the proof's bound")
+    return {**bindings, "common_event_id": proof["common_event_id"],
+            "projection_miss_upper": proof["projection_miss_upper"],
+            "proof_sha256": _digest(snapshot, "target_proof"),
+            "source_claim_authenticated": False}
 
 
 def _ordered(values):
@@ -310,6 +387,24 @@ def _contraction_power_upper(epsilon, exponent):
     return Fraction(result, scale)
 
 
+_EXACT_POWER_MAX_BITS = 131072
+
+
+def _contraction_power_exact_or_upper(epsilon, exponent):
+    """Use exact rational powers within a fixed bit budget, else an outward grid."""
+    if type(exponent) is not int or exponent < 0:
+        raise ValueError("contraction exponent must be a nonnegative integer")
+    if exponent == 0:
+        return Fraction(1)
+    base = 1 - epsilon
+    if base in (0, 1):
+        return base ** exponent
+    bits_per_power = max(base.numerator.bit_length(), base.denominator.bit_length())
+    if exponent <= _EXACT_POWER_MAX_BITS // bits_per_power:
+        return base ** exponent
+    return _contraction_power_upper(epsilon, exponent)
+
+
 def _replay_minorization(snapshot, route, receipt, path, block_length):
     role = route + "_minorization"
     proof = _strict_json(snapshot, role)
@@ -333,13 +428,16 @@ def _replay_minorization(snapshot, route, receipt, path, block_length):
     steps = path["saved_transition_steps"]
     origin = path["transition_step_before_burn_in"]
 
-    def block_tv(first_step):
-        return initial * _contraction_power_upper(epsilon, (first_step - origin) // m)
+    def block_tv(first_step, *, exact_if_bounded=False):
+        exponent = (first_step - origin) // m
+        power = (_contraction_power_exact_or_upper(epsilon, exponent)
+                 if exact_if_bounded else _contraction_power_upper(epsilon, exponent))
+        return initial * power
 
     # j block transitions leave (j-1)b+1 saved-state transitions between endpoints.
     gap_steps = ((j - 1) * block_length + 1) * path["save_stride"]
-    gap = (1 - _contraction_power_upper(epsilon, gap_steps // m)) / j
-    first_tv = block_tv(steps[0])
+    gap = (1 - _contraction_power_exact_or_upper(epsilon, gap_steps // m)) / j
+    first_tv = block_tv(steps[0], exact_if_bounded=True)
     if _exact(receipt["path_tv_upper"]) < first_tv or _exact(receipt["gamma_ps_lower"]) > gap:
         raise ValueError(f"{route}: claimed TV or gap is stronger than the minorization replay")
     result = {"minorization_sha256": receipt["minorization_sha256"],
@@ -542,6 +640,17 @@ def _inspect(snapshot, expected_root, expected_plan, reference, *,
             or manifest.get("reference_claim_sha256") != reference
             or reference != _digest(snapshot, "reference_claim")):
         raise ValueError("reference and anchor must share frozen E members and reference claim")
+    reference_claim = _strict_json(snapshot, "reference_claim")
+    # Bind upstream fit inputs before constructing the downstream E-root.
+    # Referencing the root itself from the claim would make the hashes circular.
+    if reference_claim != {
+        "schema": "pion-reference-fit-inputs-v1",
+        "run_spec_sha256": expected_plan,
+        "e_correlators_sha256": raw_hash,
+        "reference_fit_sha256": _canonical_sha256(protocol["reference_fit"]),
+        "fit_output_sha256": _digest(snapshot, "reference_fit_output"),
+    }:
+        raise ValueError("upstream reference claim does not bind the planned E rows, fit protocol and output")
     pp = _read_e_rows(
         snapshot, plan, protocol["anchor_design"]["planned_anchor_units"],
         manifest["member_table"], raw_hash,
@@ -582,11 +691,21 @@ def _inspect(snapshot, expected_root, expected_plan, reference, *,
     fields = {"schema", "e_root_sha256", "units", "target", "scope", "anchor_coverage_sha256",
               "branch_coverage_proof_sha256", "route", "branch_intervals", "projection_miss_upper"}
     if route == "surrogate_signed_difference":
-        fields.update({"scalar_map_sha256", "bound_over_R", "branch_quantity"})
+        fields.update({"scalar_map_sha256", "scalar_map_domain_receipt_sha256",
+                       "bound_over_R", "branch_quantity"})
         if target.get("branch_quantity") != "ideal_acosh_of_shared_binary64_ratio_minus_m_star":
             raise ValueError("C/R branches must bound the ideal shared-ratio map minus physical m_star")
     if set(target) != fields:
         raise ValueError("target receipt must use exactly one selected route")
+    scalar_domain = None
+    if route == "surrogate_signed_difference":
+        domain_sha256 = _digest(snapshot, "scalar_map_domain_receipt")
+        if target.get("scalar_map_domain_receipt_sha256") != domain_sha256:
+            raise ValueError("surrogate target does not bind the captured scalar-map domain receipt")
+        scalar_domain = _read_scalar_map_domain(
+            snapshot, plan, root, target["scalar_map_sha256"],
+        )
+    target_proof = _read_target_proof(snapshot, target, plan, root)
     miss = _exact(target["projection_miss_upper"])
     if miss < 0 or miss + Fraction(paths["anchor"]["adjusted_event_size"]) > Fraction(1, 100):
         raise ValueError("target projection and anchor event exhaust the 0.01 budget")
@@ -648,6 +767,9 @@ def _inspect(snapshot, expected_root, expected_plan, reference, *,
             "e_root_sha256": root,
             "target_receipt_sha256": target_receipt_sha256,
             "target_proof_sha256": _digest(snapshot, "target_proof"),
+            "target_math_proof_sha256": _digest(snapshot, "target_math_proof"),
+            "scalar_map_domain_receipt_sha256": _digest(snapshot, "scalar_map_domain_receipt"),
+            "scalar_map_domain_proof_sha256": _digest(snapshot, "scalar_map_domain_proof"),
             "scalar_mean_box": scalar_mean_box,
             "anchor_path_receipts": {
                 key: paths["anchor"][key]
@@ -688,6 +810,9 @@ def _inspect(snapshot, expected_root, expected_plan, reference, *,
             "target_proof_sha256": _digest(snapshot, "target_proof"),
             "target_set_receipt_sha256": target_set_receipt_sha256,
             "scalar_mean_box": scalar_mean_box,
+            "scalar_map_domain": scalar_domain,
+            "target_projection_proof": target_proof,
+            "surrogate_target_proof": target_proof if scalar_domain is not None else None,
             "surrogate_mass_intervals": mass_intervals,
             "signed_difference_hull": [str(difference_lower), str(difference_upper)],
             "interval_hull": [str(lower), str(upper)],

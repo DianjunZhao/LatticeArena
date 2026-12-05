@@ -795,7 +795,18 @@ def test_production_intake_replays_both_routes_and_rejects_crossed_lineage(tmp_p
         "dimension_order": "configuration,channel,time",
         "score_chain_id": "S", "anchor_chain_id": "E", "target_law_id": "pi", "score_block_ids": blocks}
     plan = put("run_spec", plan_value)
-    ref = put("reference_claim", b"fixture reference")
+    def canonical_hash(value):
+        return hashlib.sha256(json.dumps(
+            value, sort_keys=True, separators=(",", ":"),
+        ).encode()).hexdigest()
+
+    fit_output = b"fixture fitted reference"
+    ref = put("reference_claim", {
+        "schema": "pion-reference-fit-inputs-v1",
+        "run_spec_sha256": plan, "e_correlators_sha256": raw["source_sha256"],
+        "reference_fit_sha256": canonical_hash(protocol["reference_fit"]),
+        "fit_output_sha256": put("reference_fit_output", fit_output),
+    })
     member_table = _e_member_table(
         plan_value, raw["source_sha256"], np.asarray(ids), np.asarray(ids), pp_data, a4p_data,
     )
@@ -823,9 +834,18 @@ def test_production_intake_replays_both_routes_and_rejects_crossed_lineage(tmp_p
     target = {"schema": "pion-production-target-v1", "e_root_sha256": root,
         "units": protocol["target"]["units"], "target": protocol["target"]["observable"],
         "scope": "all feasible spectral branches", "anchor_coverage_sha256": sources["anchor_coverage"],
-        "branch_coverage_proof_sha256": put("target_proof", b"fixture spectral branches"),
         "route": "direct_physical_A_star", "projection_miss_upper": "0",
         "branch_intervals": {"weak": ["0.21", "0.4"], "other": ["0.5", "0.6"]}}
+    direct_proof = {
+        "schema": "pion-direct-target-projection-proof-v1", "quantity": "m_star",
+        "e_root_sha256": root, "target_law_id": "pi",
+        "anchor_coverage_sha256": sources["anchor_coverage"],
+        "branch_intervals_sha256": canonical_hash(target["branch_intervals"]),
+        "common_event_id": "joint-E-projection", "projection_miss_upper": "0",
+        "math_proof_sha256": put("target_math_proof", b"fixture spectral-coverage argument"),
+    }
+    target["branch_coverage_proof_sha256"] = put("target_proof", direct_proof)
+
     def replay():
         put("target_receipt", target)
         snap = capture_source_snapshot(tmp_path, sources, {k: k for k in sources})
@@ -837,6 +857,22 @@ def test_production_intake_replays_both_routes_and_rejects_crossed_lineage(tmp_p
     result = replay()
     assert result["interval_hull"] == ["21/100", "3/5"] and result["coverage_authenticated"] is False
     assert result["target_receipt_sha256"] == sources["target_receipt"]
+    put("reference_fit_output", b"different E fit")
+    assert "upstream reference claim" in replay()["reason"]
+    put("reference_fit_output", fit_output)
+    original_law = (tmp_path / "score_initial_law").read_bytes()
+    original_coverage = coverage.copy()
+    put("score_coverage", {**coverage, "initial_law_sha256": put("score_initial_law", b"")})
+    assert "score_initial_law: empty source file" in replay()["reason"]
+    put("score_initial_law", original_law)
+    put("score_coverage", original_coverage)
+    weak_branch = target["branch_intervals"].pop("weak")
+    assert "target proof does not bind" in replay()["reason"]
+    target["branch_intervals"]["weak"] = weak_branch
+    target["branch_coverage_proof_sha256"] = put("target_proof", {
+        **direct_proof, "projection_miss_upper": "0.001",
+    })
+    assert "projection miss understates" in replay()["reason"]
     scalar_map = json.dumps({
         "schema": MAP_ID,
         "formula": "acosh(r), r=(0.5*C_fold(3)+0.5*C_fold(5))/C_fold(4)",
@@ -852,9 +888,39 @@ def test_production_intake_replays_both_routes_and_rejects_crossed_lineage(tmp_p
     }, sort_keys=True, separators=(",", ":")).encode()
     assert hashlib.sha256(scalar_map).hexdigest() == MAP_HASH
     scalar_map_hash = put("scalar_map", scalar_map)
+    domain_proof_hash = put("scalar_map_domain_proof", b"fixture pi-a.s. scalar-map domain proof")
+    domain_receipt = {
+        "schema": "pion-scalar-map-domain-receipt-v1",
+        "e_root_sha256": root,
+        "target_law_id": "pi",
+        "scalar_map_id": MAP_ID,
+        "scalar_map_sha256": scalar_map_hash,
+        "domain_claim": "pi_almost_sure_defined",
+        "invalid_state_mass_upper_exact": "0",
+        "support_exact": ["1/10", "3"],
+        "domain_proof_sha256": domain_proof_hash,
+    }
+    domain_receipt_hash = put("scalar_map_domain_receipt", domain_receipt)
     target.update(route="surrogate_signed_difference", scalar_map_sha256=scalar_map_hash,
+                  scalar_map_domain_receipt_sha256=domain_receipt_hash,
                   branch_quantity="ideal_acosh_of_shared_binary64_ratio_minus_m_star",
                   bound_over_R=".01", branch_intervals={"weak": ["-.0289", ".01"]})
+    math_proof_hash = put("target_math_proof", b"fixture common target bridge proof")
+    target_proof = {
+        "schema": "pion-surrogate-target-bridge-proof-v2",
+        "anchor_coverage_sha256": sources["anchor_coverage"],
+        "projection_miss_upper": "0",
+        "e_root_sha256": root,
+        "target_law_id": "pi",
+        "quantity": "E_pi[ideal_acosh(r)]-m_star",
+        "scalar_map_sha256": scalar_map_hash,
+        "scalar_map_domain_receipt_sha256": domain_receipt_hash,
+        "branch_intervals_sha256": canonical_hash(target["branch_intervals"]),
+        "common_event_id": "same-E-root-all-branches-v1",
+        "bound_over_R_exact": ".01",
+        "math_proof_sha256": math_proof_hash,
+    }
+    target["branch_coverage_proof_sha256"] = put("target_proof", target_proof)
     surrogate = replay()
     assert surrogate["status"] == "STRUCTURALLY_REPLAYED_NOT_CERTIFIED", surrogate.get("reason")
     assert Fraction(surrogate["common_bias_over_R"]) < Fraction(1, 100)
@@ -874,6 +940,19 @@ def test_production_intake_replays_both_routes_and_rejects_crossed_lineage(tmp_p
     ]
     assert surrogate["interval_hull"] == surrogate["surrogate_mass_intervals"]["weak"]
     assert surrogate["target_set_receipt_sha256"] != surrogate["target_receipt_sha256"]
+    assert surrogate["scalar_map_domain"]["source_claim_authenticated"] is False
+    assert surrogate["surrogate_target_proof"]["source_claim_authenticated"] is False
+    wrong_domain = {**domain_receipt, "target_law_id": "different-target-law"}
+    wrong_domain_hash = put("scalar_map_domain_receipt", wrong_domain)
+    target["scalar_map_domain_receipt_sha256"] = wrong_domain_hash
+    target_proof["scalar_map_domain_receipt_sha256"] = wrong_domain_hash
+    target["branch_coverage_proof_sha256"] = put("target_proof", target_proof)
+    assert "map-domain receipt must bind" in replay()["reason"]
+    put("scalar_map_domain_receipt", domain_receipt)
+    target["scalar_map_domain_receipt_sha256"] = domain_receipt_hash
+    target["branch_coverage_proof_sha256"] = put("target_proof", {
+        **target_proof, "scalar_map_domain_receipt_sha256": domain_receipt_hash,
+    })
     target["branch_quantity"] = "m_star_minus_anchor_scalar"
     assert "ideal shared-ratio map minus physical m_star" in replay()["reason"]
     target["branch_quantity"] = "ideal_acosh_of_shared_binary64_ratio_minus_m_star"
@@ -915,6 +994,32 @@ def test_production_intake_replays_both_routes_and_rejects_crossed_lineage(tmp_p
     )
     put("score_coverage", coverage)
     assert "minorization proof/source binding mismatch" in replay()["reason"]
+
+    # An exact rational certificate on the frozen gamma=1/5 boundary must pass.
+    boundary_lineage_doc = {
+        **lineage_doc,
+        "save_stride": 1,
+        "saved_transition_steps": list(range(127, 127 + 5 * n)),
+    }
+    boundary_lineage = put("score_lineage", boundary_lineage_doc)
+    boundary_proof = {
+        **proof,
+        "lineage_sha256": boundary_lineage,
+        "m": 1,
+        "epsilon": "1/5",
+        "j": 1,
+    }
+    boundary_coverage = {
+        **coverage,
+        "lineage_sha256": boundary_lineage,
+        "gamma_ps_lower": "1/5",
+        "path_tv_upper": "0.001",
+        "minorization_sha256": put("score_minorization", boundary_proof),
+    }
+    put("score_coverage", boundary_coverage)
+    boundary_result = replay()
+    assert boundary_result["status"] == "STRUCTURALLY_REPLAYED_NOT_CERTIFIED"
+    assert Fraction(boundary_result["paths"]["score"]["derived_gamma_ps_lower"]) == Fraction(1, 5)
 
 
 def test_score_prediction_reader_preserves_failure_and_unresolved_denominators(tmp_path):
