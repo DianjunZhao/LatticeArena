@@ -2380,3 +2380,15 @@ D_-=\sup_s\{s-l(s)\},\qquad D_+=\sup_s\{u(s)-s\},\qquad C_U=\max(D_-,D_+).
 记保存 stride 为 $d$、块长为 $b$、第 $i$ 块首状态距原点 $t_i$ 个实际 updater 步。reader 对每个完整块重算 $\delta_i\le\delta_{init}(1-\varepsilon)^{\lfloor t_i/m\rfloor}$，首项同时支配整条路径的初态 TV。对指定 $j$ 重算 $\gamma_{ps}\ge[1-(1-\varepsilon)^{\lfloor d((j-1)b+1)/m\rfloor}]/j$。幂的每步乘法在 $2^{-1074}$ 网格上用整数向上舍入，使极小正 TV 保留有效上界。coverage 中预声明的 path TV 上界和 gap 下界只能等于或弱于重算结果。score 的有序 marginal TV 向量直接由这个 coverage receipt 导出，交给有限计划偏移项；路径事件仍只收费一次。
 
 已有 production reader 测试使用 stride 3、非零原点和非整除时钟，核对前两块 TV 与 $j=2$ 块 gap，覆盖过强的 TV/gap 和错绑 lineage 的弃权。生产仍需真实 E/reference/anchor/score 原始来源、覆盖所有状态且对应实际 updater 和目标不变律的 minorization 证明、真实初始律上界、全谱目标或 signed C/R 覆盖及独立审阅。当前生产端点为 `NOT_COMPUTED`，状态为 `NOT_READY/UNCERTIFIED`，`physical_score=null`。
+
+### 2026-12-05 Astra 补充：协方差权重与目标覆盖
+
+reference 覆盖不要求固定拟合工作权重等于真实协方差。最简路线是在读 E 数据前冻结任意 $W\succ0$，只将它用作拟合度量；统计覆盖直接针对同一 E-root 上 PP-even、A4P-odd 原始均值与有限-$T$ 余项的联合可行区域，再保留区域内全部允许拟合分支并投影到 $A^*$。由 $W$ 得出的 plug-in GOF 不能单独证明覆盖。
+
+若改用协方差逆权重，令 $A_0=\Sigma_0+\lambda I$、$a=\lambda_{\min}(A_0)>0$，并在同一来源事件内证明 $\|\Sigma-\Sigma_0\|_2\le\epsilon<a$。则 $\lambda_{\min}(\Sigma+\lambda I)\ge a-\epsilon$ 且
+\[
+\|(\Sigma+\lambda I)^{-1}-A_0^{-1}\|_2\le\frac{\epsilon}{a(a-\epsilon)}.
+\]
+固定残差 $r$ 下，二次型变化最多为 $\epsilon\|r\|_2^2/[a(a-\epsilon)]$；若 $r$ 也不确定，必须在同一联合区域上向外优化完整二次型。$\epsilon\ge a$ 或漏掉近简并拟合分支时不能使用逆界，应保留全分支或弃权。
+
+此选择只收紧同一覆盖事件内的数值外包；direct $A^*$ 仍是首选目标桥，surrogate 路仍须满足 $C_U=\sup_{\theta\in S}|s-m_*|\le0.029$（单位 $a_t m_\pi$）。协方差收据不等于 anchor 与目标独立，也不能令共偏差为零。文本诊断列 `E-root | fixed W or Σ source | λ_min(A0) | ε | inverse perturbation bound | all-fit branches | A* hull / C_U | alpha`；无生产收据的格写 `NOT_COMPUTED`。$ε=a$ 为逆界拒绝负控；无需新增随机面板或测试文件。
