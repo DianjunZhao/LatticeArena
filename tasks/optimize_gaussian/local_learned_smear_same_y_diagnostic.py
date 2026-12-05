@@ -22,7 +22,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .kernels import apply_kernel
+from .kernels import _divide_complex_by_real, apply_kernel
 from .local_learned_smear_clenshaw import (
     _lower_sqrt_control,
     bernstein_sqrt_chebyshev_coefficients,
@@ -187,7 +187,7 @@ def _canonical_y(field: np.ndarray, links: np.ndarray,
     # apply_kernel(field, links, ones)=I+sum_i(T_i+T_i†), hence
     # Y = I/2 + sum_i(T_i+T_i†)/12 = (K+5I)/12.
     kernel = apply_kernel(field, links, coefficients)
-    return (kernel + 5.0 * field) / 12.0
+    return _divide_complex_by_real(kernel + 5.0 * field, 12.0)
 
 
 def _fourier_spectrum(length: int) -> tuple[np.ndarray, np.ndarray]:

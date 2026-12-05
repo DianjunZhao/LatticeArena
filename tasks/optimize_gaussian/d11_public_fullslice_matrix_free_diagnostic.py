@@ -47,7 +47,7 @@ from tasks.optimize_gaussian.d11_spectral_fraction_certificate import (
     _float_outward,
     certify_stored_link_residuals,
 )
-from tasks.optimize_gaussian.kernels import apply_kernel
+from tasks.optimize_gaussian.kernels import _divide_complex_by_real, apply_kernel
 from tasks.wilson_loop.public_selected_config_audit import safe_load_configuration
 
 
@@ -249,7 +249,9 @@ def _audit_fullslice_clenshaw(
     unit_coefficients = np.ones((3, *SPATIAL_SHAPE), dtype=np.float64)
 
     def x_apply_float(vector: np.ndarray) -> np.ndarray:
-        return (apply_kernel(vector, u, unit_coefficients) - vector) / 6.0
+        return _divide_complex_by_real(
+            apply_kernel(vector, u, unit_coefficients) - vector, 6.0,
+        )
 
     exact_matvec_calls = 0
 

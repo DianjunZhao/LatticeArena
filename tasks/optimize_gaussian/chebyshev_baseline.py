@@ -17,7 +17,7 @@ import numpy as np
 
 from core.numerics import as_finite_real, as_real_float_array
 
-from .kernels import apply_kernel
+from .kernels import _divide_complex_by_real, apply_kernel
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -327,7 +327,9 @@ def _apply_hopping_filter_prepared(control_points, links, field, *, minimum_b0=0
     # apply_kernel(I) = I + sum_i(T_i + T_i^dag); hence
     # X = I + H/6 = (apply_kernel(I) - I)/6 for the declared H.
     def x_apply(vector):
-        return (apply_kernel(vector, u, unit_coefficients) - vector) / 6.0
+        return _divide_complex_by_real(
+            apply_kernel(vector, u, unit_coefficients) - vector, 6.0,
+        )
 
     return _clenshaw_apply(
         bernstein_to_chebyshev(b, minimum_b0=minimum_b0), x_apply, psi,

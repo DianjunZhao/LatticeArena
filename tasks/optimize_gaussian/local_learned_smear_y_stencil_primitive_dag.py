@@ -39,7 +39,7 @@ from .local_learned_smear_same_y_full_diagnostic import (
     NCOLOR,
     _matrix_free_y,
 )
-from .kernels import apply_kernel
+from .kernels import _divide_complex_by_real, apply_kernel
 from .features import dagger, shift
 
 
@@ -437,11 +437,13 @@ def evaluate_y_stencil_primitive_dag(rhs_seed: int = 20261203) -> dict[str, Any]
     )
     numerator = out + 5.0 * field
     numerator_node = recorder.add(out_node, scaled_identity_node, name="Y.add_5I")
-    final = numerator / 12.0
+    final = _divide_complex_by_real(numerator, 12.0)
     output_node = recorder.linear(
         "Y.divide_12", _flat(final),
         ((numerator_node, "scale", Fraction(1, 12)),),
-        {"kind": "binary64_division", "divisor": 12, "runtime_divisor_hex": float(12).hex()},
+        {"kind": "componentwise_binary64_real_division", "divisor": 12,
+         "real_divisions_per_complex_component": 2,
+         "runtime_divisor_hex": float(12).hex()},
     )
     reference = _matrix_free_y(value, links, coefficients, shape)
     if not np.array_equal(final.reshape(value.shape), reference):

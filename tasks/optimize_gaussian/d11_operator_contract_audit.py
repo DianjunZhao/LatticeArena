@@ -61,7 +61,9 @@ def audit() -> dict[str, Any]:
         },
         {
             "check": "chebyshev_coordinate_matches_H",
-            "status": "valid" if ("(apply_kernel(vector, u, unit_coefficients) - vector) / 6.0"
+            "status": "valid" if ("return _divide_complex_by_real("
+                                    in source["chebyshev_baseline.py"]
+                                    and "_divide_complex_by_real, apply_kernel"
                                     in source["chebyshev_baseline.py"]
                                     and "X = I + H/6" in source["chebyshev_baseline.py"])
                      else "failed",

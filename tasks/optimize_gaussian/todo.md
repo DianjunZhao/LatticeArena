@@ -2751,3 +2751,11 @@ E_j=e_j+\sum_p L_{jp}E_p,\qquad
 同时以当前 Python/NumPy 2.5.1 重新调用既有 `complex_division_control()`：输入 `0x1.c230e4c91c231p-4` 的 `complex128 / 12.` 输出 `0x1.2c20988612c20p-7`，精确有理数商的 binary64 最近舍入值是 `0x1.2c20988612c21p-7`，误差比为 $9007199254740992/7919843669033521>1u$、且小于 `2u`。现有 Y callback 条件模型因此使用 `2u+2\eta`；相应最小负控已在 `tests/test_optimize_local_learned_smear_y_roundoff_bound.py::test_native_complex_division_control_exposes_single_rounding_miss`，并不声称当前 NumPy、BLAS、GPU 或编译器普遍满足此界。实际 dispatch 的逐指令 range/local-error receipt、完整 $G^2P_4G^2$ 外层舍入、source-root 和独立 runtime review 仍缺；v2 只覆盖声明的 exact-unit/norm-shell，v3 全幅 binary64 仍应弃权。
 
 文字状态流：`local diagnostic files -> no production Optimize root in bounded workspace inventory -> E/C/A/f0 and solver events NOT_COMPUTED -> no D04/D06 score LCB`；`current NumPy counterexample -> conditional 2u+2η Y term -> focused regression exists -> actual backend proof absent -> D11 runtime claim remains ABSTAIN/draft-only`。本次未新增测试文件，也未读取 sealed data 或运行 GPU/QUDA。
+
+### 2026-12-05 D11 实数分量除法候选与当前 CPU 复核
+
+为避免把 NumPy complex-array `/12` 的观测误差直接带入每个 Y 节点，当前 CPU Y callback 和 D11 Chebyshev 基线 `/6` callback 改为先保留复数 numerator，再对 `.real`、`.imag` 数组分别调用实数标量除法；primitive-DAG 诊断同步记录为每个复数输出分量两次实数除法。旧路径的负控仍保留：输入 `0x1.c230e4c91c231p-4` 经 NumPy `complex128 / 12` 得 `0x1.2c20988612c20p-7`，精确商最近舍入为 `0x1.2c20988612c21p-7`；新分量路径对实部和虚部均给出后一个值。该单点只能证明路径差异，不证明任意输入正确舍入。
+
+除法节点采用保守上界 `3u/2 + η`：这覆盖 correctly-rounded binary64 real divide 的 `u+η`，也覆盖乘以最近 binary64 `1/12` 倒数时系数误差与一次 RN multiply 合成的 `(3u/2-u²/2)|x/12|+η`。固定 `4^3`、单 RHS、先暂置 stored-link radius 为零的模型数值为 `α=1.653767329262401×10^-15`、`β=3.045691974903365×10^-322`；实际有链接表示扰动时仍用运行报告从链接字节计算的 radius。该预算仍是条件模型：实数除法具体 binary/dispatch、3×3 matmul 的 reduction/FMA、全体 $G^2P_4G^2$ 外层算术和 production reviewer 均未封存验证，故不得将该改动标作 runtime uniform receipt，也不解除 norm-shell 域约束。
+
+文字诊断：`旧 complex /12 counterexample >1u -> CPU helper splits real/imag -> probe matches exact-rounded real quotient -> conditional Y envelope changes 2u+2η to 3u/2+η -> 54 focused roundoff/Chebyshev/primitive-DAG/Clenshaw/operator-audit tests pass -> backend receipt/review absent -> D11 production remains NOT_READY/UNCERTIFIED`。本轮没有新增测试文件；只在既有 roundoff 测试内增加一条组件路径断言。测试覆盖是 CPU/fixture regression，不替代 binary/ISA/runtime producer proof。

@@ -18,7 +18,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
 
-from .kernels import apply_kernel
+from .kernels import _divide_complex_by_real, apply_kernel
 from .local_learned_smear_clenshaw import (
     _lower_sqrt_control,
     bernstein_sqrt_clenshaw_parameters,
@@ -200,7 +200,9 @@ def _matrix_free_y(value: np.ndarray, links: np.ndarray,
                    coefficients: np.ndarray, shape: tuple[int, int, int]) -> np.ndarray:
     lattice = value.reshape(*shape, NCOLOR, value.shape[-1])
     kernel = apply_kernel(lattice, links, coefficients)
-    return ((kernel + 5.0 * lattice) / 12.0).reshape(value.shape)
+    return _divide_complex_by_real(
+        kernel + 5.0 * lattice, 12.0,
+    ).reshape(value.shape)
 
 
 def _method(kind: str, apply_y, value: np.ndarray, controls: np.ndarray) -> np.ndarray:

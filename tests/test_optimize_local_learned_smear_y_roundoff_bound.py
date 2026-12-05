@@ -5,6 +5,7 @@ import json
 from decimal import Decimal
 from fractions import Fraction
 
+import numpy as np
 import pytest
 
 from tasks.optimize_gaussian.local_learned_smear_y_roundoff_bound import (
@@ -15,6 +16,7 @@ from tasks.optimize_gaussian.local_learned_smear_y_roundoff_bound import (
     run,
     y_componentwise_envelope,
 )
+from tasks.optimize_gaussian.kernels import _divide_complex_by_real
 
 
 def test_conditional_y_envelope_has_explicit_relative_and_absolute_terms() -> None:
@@ -22,8 +24,8 @@ def test_conditional_y_envelope_has_explicit_relative_and_absolute_terms() -> No
     assert Decimal(envelope["alpha_per_input_norm"]) > 0
     assert Decimal(envelope["beta_absolute"]) > 0
     assert envelope["real_ops_per_dot_component_upper"] == 11
-    assert envelope["complex_division_real_rounding_multiple_upper"] == 2
-    assert envelope["complex_division_absolute_half_min_subnormal_multiple"] == 2
+    assert envelope["real_division_rounding_multiple_upper"] == "3/2"
+    assert envelope["real_division_absolute_half_min_subnormal_multiple"] == 1
     assert "DBL_MAX/16" in envelope["input_dynamic_range_condition"]
 
 
@@ -40,6 +42,14 @@ def test_native_complex_division_control_exposes_single_rounding_miss() -> None:
     assert control["exceeds_one_u"] is True
     assert control["within_two_u"] is True
     assert control["observed_hex"] != control["direct_exact_division_round_hex"]
+    source = float.fromhex(control["input_hex"])
+    componentwise = _divide_complex_by_real(
+        np.asarray([complex(source, -source)], dtype=np.complex128), 12.0,
+    )
+    assert float(componentwise[0].real).hex() == control["direct_exact_division_round_hex"]
+    assert float(componentwise[0].imag).hex() == float(-float.fromhex(
+        control["direct_exact_division_round_hex"],
+    )).hex()
 
 
 def test_callback_bound_propagates_through_frozen_degree_four_map() -> None:

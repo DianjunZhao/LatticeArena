@@ -240,22 +240,23 @@ def y_componentwise_envelope(*, volume: int, nrhs: int,
                            + u * (Decimal("10.5") + e_alpha + five_alpha))
         numerator_beta = (e_beta + five_beta
                           + u * (e_beta + five_beta) + h)
-        # A complex-array division by a real scalar need not behave like one
-        # correctly-rounded real division: NumPy's active CPU path has an
-        # observed component 1.137... ulps away from exact /12.  The conditional
-        # model therefore budgets two real roundings for each component.
-        div_u = Decimal(2) * u
+        # The active callback divides real and imaginary arrays separately.
+        # The bound covers either a correctly-rounded real division (u) or a
+        # single rounded multiply by the nearest binary64 reciprocal (<=3u/2).
+        # The complex-array control below remains a negative control for the
+        # old expression. Other implementations need their own local bound.
+        div_u = Decimal(3) * u / Decimal(2)
         alpha = (numerator_alpha / Decimal(12)
                  + div_u * (Decimal(7) / Decimal(8) + numerator_alpha / Decimal(12)))
         beta = (numerator_beta / Decimal(12)
-                + div_u * numerator_beta / Decimal(12) + Decimal(2) * h)
+                + div_u * numerator_beta / Decimal(12) + h)
         return {
             "volume": volume,
             "nrhs": nrhs,
             "complex_components": volume * NCOLOR * nrhs,
             "real_ops_per_dot_component_upper": 11,
-            "complex_division_real_rounding_multiple_upper": 2,
-            "complex_division_absolute_half_min_subnormal_multiple": 2,
+            "real_division_rounding_multiple_upper": "3/2",
+            "real_division_absolute_half_min_subnormal_multiple": 1,
             "unit_roundoff": str(u),
             "half_min_subnormal": str(eta),
             "link_frobenius_radius": str(delta),
@@ -521,14 +522,14 @@ def run(output: Path = DEFAULT_OUT, *, exponents: tuple[int, ...] = (-500, -200,
             "required": [
                 "round-to-nearest binary64 scalar operations with unit roundoff 2^-53",
                 "3-term complex dot per output component with no more than 11 rounded real operations per real component",
-                "complex-array division by 12 has at most 2u relative and two half-min-subnormal absolute errors per real component",
+                "explicit real and imaginary division by 12 each has at most 3u/2 relative and one half-min-subnormal absolute error per real component, covering direct RN division or one RN multiply by the nearest reciprocal",
                 "no overflow in any primitive; subnormal/underflow error covered by half-min-subnormal per real rounding",
                 "exact rational SU(3) links rounded once to stored complex128 and dyadic coefficients in [0,3/4]",
                 "periodic shifts and conjugation are exact data rearrangements/sign changes",
             ],
             "observed_numpy_version": np.__version__,
             "observed_numpy_backend_config": config_buffer.getvalue(),
-        "why_not_frozen": "NumPy matmul dispatches to the active BLAS/runtime; complex-array division behavior also varies with implementation. Repository metadata records the environment but does not guarantee the deployed reduction/FMA/threading path or producer-owned outward residual receipt.",
+        "why_not_frozen": "NumPy matmul dispatches to the active BLAS/runtime, and the componentwise real-division codegen is not bound to the deployed binary. Repository metadata does not guarantee the reduction/FMA/threading path or producer-owned outward residual receipt.",
         },
         "text_flow": (
             "exact rational SU(3) links and dyadic coefficient cap -> spectral enclosure "
@@ -556,8 +557,8 @@ def run(output: Path = DEFAULT_OUT, *, exponents: tuple[int, ...] = (-500, -200,
         f"The same affine Y-callback error was propagated through the frozen degree-4 Bernstein `Q4`, local `P`, and `G²PG²` exact maps, yielding callback-only `alpha={propagated['callback_only_alpha']}`, `beta={propagated['callback_only_beta']}`. This propagation isolates Y callback errors; the floating-point coefficient multiplies, Clenshaw axpys, P accumulation and G arithmetic are treated as exact. It therefore is not a total runtime error bound and is not compared directly with `r_star`.", "",
         "The left panel plots exact-Fraction observed residual upper bounds divided by the conditional Y envelope for random and phase-aligned RHS vectors across five power-of-two scales. The right panel separates the linear norm term from the absolute underflow allowance. These are falsification checks; passing all cases does not prove the conditional operation model.", "",
         f"Falsification denominator: `{len(rows)}/{sum(row['inside_conditional_bound'] for row in rows)}/{sum(not row['inside_conditional_bound'] for row in rows)}/0` planned/within-bound/failed/abstained; maximum observed/bound ratio `{max(float(row['observed_over_bound']) for row in rows):.6g}`. Full vectors, exponents, exact residual upper and conditional bound are in `checks.csv` and `summary.json`.", "",
-        "Text flow: `rational SU(3) source + dyadic coefficient range -> spectral [1/8,7/8] -> explicit gamma_11 complex dot bound -> link-storage perturbation + coefficient/stencil/5I and two-rounding /12 allowance -> exact outward square-root brackets -> relative alpha and subnormal beta -> exact-map-only propagation through the executed Y(Yx) Q4/P/G²PG² path -> random and worst-phase falsification -> runtime-contract ABSTAIN`.", "",
-        "A one-component native NumPy control shows why the /12 term is budgeted at two real roundings: `complex128 / 12.` differs from direct exact rational division by about `1.1373 u` for one normal input. The two-rounding allowance is still a conditional model; it does not certify another NumPy dispatch, BLAS, GPU, or compiler path.", "",
+        "Text flow: `rational SU(3) source + dyadic coefficient range -> spectral [1/8,7/8] -> explicit gamma_11 complex dot bound -> link-storage perturbation + coefficient/stencil/5I and componentwise-real /12 allowance -> exact outward square-root brackets -> relative alpha and subnormal beta -> exact-map-only propagation through the executed Y(Yx) Q4/P/G²PG² path -> random and worst-phase falsification -> runtime-contract ABSTAIN`.", "",
+        "A one-component native NumPy negative control shows that the former `complex128 / 12.` expression can differ from correctly rounded exact real division by about `1.1373 u`. The current callback uses separate real-valued divisions; the `3u/2 + eta` allowance covers direct correctly-rounded division or one rounded multiply by the nearest binary64 reciprocal. This remains conditional on the real-operation codegen and is not a runtime receipt for another NumPy dispatch, BLAS, GPU, or compiler path.", "",
         "The active NumPy/BLAS configuration is recorded but does not freeze a guaranteed dot reduction order, FMA policy, threading behavior, or deployed library. The CPU conditional envelope remains useful as a falsifiable model, while `runtime_uniform_receipt=false`, physical status stays `NOT_READY/UNCERTIFIED`, `physical_score=null`, and GPU/MPI plus risk-sensitivity certification remain open.", "",
     ]
     (output / "README.md").write_text("\n".join(readme), encoding="utf-8")

@@ -4,6 +4,20 @@ import numpy as np
 from .features import _lib, dagger, shift
 
 
+def _divide_complex_by_real(value, divisor):
+    """Divide complex components separately by a real scalar.
+
+    This avoids a complex-division dispatch when the divisor is real. A
+    correctly-rounded claim still depends on the selected runtime and belongs
+    in its arithmetic receipt.
+    """
+    xp = _lib(value)
+    result = xp.empty_like(value)
+    result.real = value.real / divisor
+    result.imag = value.imag / divisor
+    return result
+
+
 def apply_kernel(field, links, a):
     """field: (z, y, x, 3, n); links: (3, z, y, x, 3, 3); a: (3, z, y, x)."""
     xp = _lib(field)

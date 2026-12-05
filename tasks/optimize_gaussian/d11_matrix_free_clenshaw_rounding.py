@@ -22,7 +22,7 @@ from tasks.optimize_gaussian.d11_clenshaw_rounding_bound import (
     to_jsonable,
 )
 from tasks.optimize_gaussian.features import shift
-from tasks.optimize_gaussian.kernels import apply_kernel
+from tasks.optimize_gaussian.kernels import _divide_complex_by_real, apply_kernel
 
 
 QComplex = tuple[Fraction, Fraction]
@@ -361,7 +361,9 @@ def audit_matrix_free_hopping_clenshaw(
     unit_coefficients = np.ones((3, *psi.shape[:3]), dtype=np.float64)
 
     def x_apply(vector: np.ndarray) -> np.ndarray:
-        return (apply_kernel(vector, u, unit_coefficients) - vector) / 6.0
+        return _divide_complex_by_real(
+            apply_kernel(vector, u, unit_coefficients) - vector, 6.0,
+        )
 
     b_plus_1 = np.zeros_like(psi)
     b_plus_2 = np.zeros_like(psi)
