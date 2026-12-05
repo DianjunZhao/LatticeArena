@@ -2369,6 +2369,8 @@ D_-=\sup_s\{s-l(s)\},\qquad D_+=\sup_s\{u(s)-s\},\qquad C_U=\max(D_-,D_+).
 
 图或文本表按 $s$ 的覆盖分箱列 s-bin | l(s) | u(s) | s-l(s) | u(s)-s | max directional deviation | 0.029，另给两个全域 supremum。纤维缺失、谱分支未覆盖或仅有可行点而无全域外包时，标 NOT_COMPUTED 并弃权；这不改变 direct A* 路线。此项是几何合同，不需要新增 synthetic sweep 或测试。
 
+**早拒的证据要求：** 要由直径推出 C/R 必败，必须给出同一精确 $s$ 纤维中的两个真实可行质量 witness，且间距大于 $0.058$，或给出经证明的纤维直径下界超过该值。仅有向外外盒的直径上界大于 $0.058$、或把同一分箱内不同 $s$ 的质量端点并在一起，只说明当前外包太宽、不能认证；不得据此宣称物理目标不满足门槛。若无法构造 witness/下界，保留该路线为未决，并继续评估 direct $A^*$。
+
 ### 2026-12-05 从实际 updater 时钟重放 minorization 收据
 
 `production_source_reader.py` 的可选 `pion-production-path-coverage-v2-doeblin` 支持 anchor 单状态和 score 非重叠五状态块。每条路线的 `minorization_sha256` 固定 `<route>_minorization` 原始字节，其 schema 为 `pion-updater-doeblin-minorization-v1`，记录整数 `m,j`、精确字符串 `epsilon,initial_tv_upper` 及 lineage、updater、theorem、initial-law 摘要。lineage 绑定 E-root、目标律、包含拒绝更新的实际 transition clock、burn-in 前的原点、保存 stride 和顺序 ID。`m` 用原始 updater 步数，`j` 用块转移次数；同一模块继续支持 v1 的外供 TV 收据。
