@@ -25,7 +25,7 @@ from core.source_integrity import SourceByteSnapshot, verify_source_snapshot
 
 SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v2"
 FULL_RANGE_SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v3"
-SCALED_RANGE_SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v4"
+SCALED_RANGE_SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v5"
 FULL_RANGE_SCOPE = "all_finite_encoded_rhs"
 FULL_RANGE_NORM = (
     "all finite binary64 real components, including zeros and subnormals; "
@@ -49,7 +49,7 @@ SCALED_RHS_POLICY = (
 _DISPATCH_PROOFS = {"dispatch_binary": "binary_sha256", "dispatch_kernel": "kernel_sha256",
                     "runtime_config": "runtime_config_sha256", "compiler_flags": "compiler_flags_sha256"}
 PROOF_SCHEMA = "optimize-d11-runtime-proof-bytes-v1"
-RHS_LAYOUT_SCHEMA = "optimize-d11-runtime-rhs-layout-v1"
+RHS_LAYOUT_SCHEMA = "optimize-d11-runtime-rhs-layout-v2"
 REVIEW_SCHEMA = "optimize-d11-runtime-review-v1"
 REVIEW_SCOPE = (
     "all-rhs-domain; dispatch; ordered-dag; local-roundoff-and-range-bounds; "
@@ -261,13 +261,21 @@ def verify_d11_runtime_arithmetic_receipt(
         reasons.append("implementation does not match the selected D11 arm")
 
     domain = receipt.get("input_domain")
-    if not isinstance(domain, dict) or set(domain) not in (
-        {"scope", "dtype", "shape", "zero_components_allowed",
-         "subnormal_components_allowed", "norm_definition", "coverage_proof_sha256"},
-        {"scope", "dtype", "shape", "zero_components_allowed",
-         "subnormal_components_allowed", "norm_definition", "delta_bound_exact",
-         "direction_encoding_receipt_sha256", "coverage_proof_sha256"},
-    ):
+    domain_fields = {
+        "scope", "dtype", "shape", "zero_components_allowed",
+        "subnormal_components_allowed", "norm_definition", "coverage_proof_sha256",
+    }
+    allowed_domain_fields = {
+        frozenset(domain_fields),
+        frozenset(domain_fields | {
+            "delta_bound_exact", "direction_encoding_receipt_sha256",
+        }),
+    }
+    if scaled_full_range:
+        allowed_domain_fields = {
+            frozenset(domain_fields | {"rhs_layout_sha256"}),
+        }
+    if not isinstance(domain, dict) or frozenset(domain) not in allowed_domain_fields:
         reasons.append("input_domain fields are incomplete or contain unknown claims")
         domain = {}
     scope = domain.get("scope")
@@ -310,6 +318,11 @@ def verify_d11_runtime_arithmetic_receipt(
         _hash(domain.get("coverage_proof_sha256"), "input_domain.coverage_proof_sha256")
     except ValueError as exc:
         reasons.append(str(exc))
+    if scaled_full_range:
+        try:
+            _hash(domain.get("rhs_layout_sha256"), "input_domain.rhs_layout_sha256")
+        except ValueError as exc:
+            reasons.append(str(exc))
 
     direction_contribution = Fraction(0)
     if scope == "all_rhs_in_certified_norm_shell":
@@ -696,9 +709,36 @@ def verify_d11_runtime_arithmetic_snapshot(
             **_abstain(["runtime arithmetic receipt does not bind the captured proof bundle"]),
             "source_verification": source_result,
         }
-    layout_fields = {"schema", "link_manifest_sha256", "shape", "axes", "dtype", "scope"}
+    layout_fields = {
+        "schema", "link_manifest_sha256", "shape", "axes", "byte_strides",
+        "dtype", "endianness", "complex_packing", "scope",
+    }
     shape = layout.get("shape")
     axes = layout.get("axes")
+    byte_strides = layout.get("byte_strides")
+    dtype = layout.get("dtype")
+    shape_valid = (
+        isinstance(shape, list) and bool(shape)
+        and all(type(axis) is int and axis > 0 for axis in shape)
+    )
+    component_bytes = 16 if dtype == "complex128" else 8
+    complex_packing = (
+        "interleaved_real_imag" if dtype == "complex128" else "scalar"
+    )
+    valid_strides = (
+        shape_valid and isinstance(byte_strides, list) and len(byte_strides) == len(shape)
+        and all(type(stride) is int and stride >= 0
+                and (extent == 1 or stride >= component_bytes)
+                for extent, stride in zip(shape, byte_strides))
+        and all(stride % 8 == 0 for stride in byte_strides)
+    )
+    if valid_strides:
+        occupied = component_bytes
+        for extent, stride in sorted(zip(shape, byte_strides), key=lambda pair: pair[1]):
+            if extent > 1 and stride < occupied:
+                valid_strides = False
+                break
+            occupied += (extent - 1) * stride
     if (set(layout) != layout_fields
             or layout.get("schema") != RHS_LAYOUT_SCHEMA
             or layout.get("link_manifest_sha256") != source_root_hashes["link_manifest"]
@@ -707,8 +747,11 @@ def verify_d11_runtime_arithmetic_snapshot(
             or not isinstance(axes, list) or len(axes) != len(shape)
             or any(not isinstance(axis, str) or not axis.strip() for axis in axes)
             or len(set(axes)) != len(axes)
-            or not isinstance(layout.get("dtype"), str)
-            or layout.get("dtype") not in {"float64", "complex128"}
+            or not isinstance(dtype, str) or dtype not in {"float64", "complex128"}
+            or not valid_strides
+            or not isinstance(layout.get("endianness"), str)
+            or layout.get("endianness") not in {"little", "big"}
+            or layout.get("complex_packing") != complex_packing
             or not isinstance(layout.get("scope"), str)
             or layout.get("scope") not in {
                 "all_finite_encoded_rhs", "all_exact_dyadic_unit_rhs",
@@ -721,10 +764,14 @@ def verify_d11_runtime_arithmetic_snapshot(
     input_domain = receipt.get("input_domain")
     if (not isinstance(input_domain, dict)
             or input_domain.get("shape") != shape
-            or input_domain.get("dtype") != layout["dtype"]
-            or input_domain.get("scope") != layout["scope"]):
+            or input_domain.get("dtype") != dtype
+            or input_domain.get("scope") != layout["scope"]
+            or (receipt.get("schema") == SCALED_RANGE_SCHEMA
+                and input_domain.get("rhs_layout_sha256") != layout_digest)):
         return {
-            **_abstain(["runtime RHS shape, dtype, or domain scope differs from the captured field layout"]),
+            **_abstain([
+                "runtime RHS shape, dtype, scope, or layout digest differs from the captured field layout",
+            ]),
             "source_verification": source_result,
         }
     result = verify_d11_runtime_arithmetic_receipt(
@@ -778,7 +825,10 @@ def verify_d11_runtime_arithmetic_snapshot(
         "schema": RHS_LAYOUT_SCHEMA,
         "status": "SOURCE_BOUND_LAYOUT_MATCH_NOT_AUTHENTICATED",
         "shape": list(shape), "axes": list(axes),
-        "dtype": layout["dtype"], "scope": layout["scope"],
+        "byte_strides": list(byte_strides), "dtype": dtype,
+        "endianness": layout["endianness"],
+        "complex_packing": layout["complex_packing"],
+        "scope": layout["scope"],
         "layout_source_authenticated": False,
     }
     result["runtime_claim_sha256"] = claim_hash

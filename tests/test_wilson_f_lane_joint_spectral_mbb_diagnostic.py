@@ -67,7 +67,6 @@ def test_small_mbb_report_binds_inputs_and_reconciles_all_denominators(tmp_path)
     for name, digest in manifest.items():
         assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
     assert len(result["comparison_rows"]) == 12
-    assert (output / "README.md").read_text().count("moving_block_bootstrap") > 0
     with pytest.raises(FileExistsError):
         mbb.run(
             output, outer_panels_per_scenario=1, bootstrap_replicates=40,

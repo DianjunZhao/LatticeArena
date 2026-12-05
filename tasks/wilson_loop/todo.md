@@ -4,7 +4,7 @@
 
 **C/F 均为 `NOT_READY/UNCERTIFIED`，F 为 `GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。** 当前缺独立 C 校准源、完整匹配的生产矩阵、已校准的谱与估计量误差外包、正参考力收据及独立审阅。封存样本保持关闭。两条 lane 各用 .025 的错误概率预算，分别判定，分别记录弃权原因。[冻结合同](lane_contract_v2.json)
 
-**2026-12-06 测试精简：**删去 C-lane 多 seed runner 的单独场景生成器测试；它对 68 个场景的 seed、方向、witness 与边界控制的核验与下方集成诊断测试重复。集成测试仍执行同一 runner，并检查计划/弃权分母、候选包含、witness、报告与源码哈希；解析端点、零预算及空交集等算法负控保留。本轮未运行测试，历史报告及其生成时测试计数不改写。
+**2026-12-06 测试精简：**删去 C-lane 多 seed runner 的单独场景生成器测试；它对 68 个场景的 seed、方向、witness 与边界控制的核验与下方集成诊断测试重复。集成测试仍执行同一 runner，并检查计划/弃权分母、候选包含、witness、报告与源码哈希；解析端点、零预算及空交集等算法负控保留。另删除 Wilson MBB 报告中只匹配 README 固定英文词组的一条断言，保留 draw 分母、区间端点、协议字段与 artifact 哈希检查。本轮未运行测试，历史报告及其生成时测试计数不改写。
 
 ### C/F 的独立复算记录（待 producer 与 reviewer 提供）
 
@@ -3382,3 +3382,29 @@ F 的更具体候选组合是 [Doi et al. quenched thermal study](https://arxiv.
 [Giordano–Meggiolaro 的 30,000-configuration `16⁴,β=6.0` 研究](https://arxiv.org/abs/0808.1022)观测的是两个 Wilson-loop 的相关函数，用于 dipole–dipole scattering；它与本 C lane 的单矩形有限-$T$ Creutz ratio 不同，也没有本合同的 per-configuration source bytes 和 IDs。故这些文献只缩小了后续 archive/持有人查询范围，不填 C calibration 或 F matrix 分母；本次未下载 payload、未联系作者、未改变 `NOT_READY/UNCERTIFIED` 与封存数据边界。
 
 文字诊断：`β/action/geometry paper metadata -> candidate source lead -> no raw bytes + no ordered IDs/lineage -> no source-bound remeasurement -> denominator unchanged`。若后续找到原始包，先核验可下载字节、configuration identity、action/geometry 与来源链；仅参数表、图、Creutz 点值或配置总数仍不能闭合 C/F。
+
+### 2026-12-06 C-lane 精确二项覆盖校准候选
+
+若无法为冻结 circular-block interval 直接证明覆盖率，可事前冻结以下独立校准方案。先由独立 reference source 给出同一目标均值的区间 $J$，并证明 $P(\mu\notin J)\le\alpha_{ref}=0.00625$。再从与 confirmation 同目标路径律、同样本长度和同一冻结 `L={2,5,10}` hull 程序的独立整轨面板生成 $n$ 个校准区间 $I_i$；把 invalid draw、拟合失败及弃权一律计作 `J\nsubseteq I_i`，不删分母。令 $k=\sum_i1\{J\nsubseteq I_i\}$，用单侧 exact Clopper–Pearson 上界
+\[
+U_{CP}=\operatorname{Beta}^{-1}(1-\alpha_{cal};\ k+1,n-k),\qquad \alpha_{cal}=0.00625,
+\]
+并仅在 $U_{CP}\le q_0=0.0125$ 时允许进入未观察的 confirmation。这里若 $J$ 覆盖真均值且 $J\subseteq I_{conf}$，则 $I_{conf}$ 必覆盖真均值；故放行且 confirmation 漏覆盖的联合概率不超过 $\alpha_{ref}+\alpha_{cal}+q_0=0.025$。零次校准失败时 $U_{CP}=1-\alpha_{cal}^{1/n}$，至少需要 **404 个相互独立的完整校准面板**；$n<404$ 或 $U_{CP}>q_0$ 时此路线不得放行。404 只是零失败的最小面板数，不是当前生产样本数或物理测量结果。
+
+校准面板间独立、校准与 confirmation 同分布必须来自独立链 lineage/RNG/目标律证明，或另一条覆盖整个校准—确认联合抽样的定理；同一链切片、不同 seed 字符串、trajectory ID 不重合或增加 bootstrap draws 都不满足自动独立条件。若 $J$ 或确认 procedure 的选择使用 calibration 数据，必须纳入同一联合概率账本；$k=n$ 时定义 $U_{CP}=1$，其余使用上述 Beta 分位数。输出表列 `reference root/J/alpha | calibration root | planned/valid/failed/abstained panel IDs | k,n,U_CP | q0 | confirmation root | total alpha | reviewer`，文字流为 `independent covered J -> independent full-path panels -> CP upper failure bound -> unseen confirmation or ABSTAIN`。这是减少研究者选择的可计算方案；缺真实 reference、404 个有效独立面板和独立审阅时 C 仍 `NOT_READY/UNCERTIFIED`。
+
+### 2026-12-06 F-lane signed q/h/x 的共同谱乘积外包
+
+在现有 matched $N_t=16/32$ 的同一个 simultaneous spectral feasible set $\Omega$ 上，可用乘积比直接保留四角相关性。按冻结 stencil 符号 $s_c\in\{-1,+1\}$，令 $z_c=q_c+h_c+x_c\ge0$，并定义
+\[
+P_+(\theta)=\prod_{c:s_c=+1}(1+z_c(\theta)),\qquad
+P_-(\theta)=\prod_{c:s_c=-1}(1+z_c(\theta)).
+\]
+则 $\Delta_{qhx}(\theta)=\sum_cs_c\log(1+z_c)=\log(P_+/P_-)$. 若能用有理 $0<l\le u$ 与外向全域求界证明
+\[
+\sup_{\theta\in\Omega}(P_+-uP_-)\le0,\qquad
+\sup_{\theta\in\Omega}(lP_--P_+)\le0,
+\]
+且 $P_->0$ 在全 $\Omega$ 成立，就有 $\Delta_{qhx}\in[\log l,\log u]$；最终对数再作定向外舍入。实现可在共同谱 box 上以 rational interval/Bernstein 或 branch-and-bound 验证两个多项式不等式；所有未决子盒继续并入界或触发弃权。共同因子可在 $P_+/P_-$ 中精确抵消，但不能跨不同谱分支拼出虚假的抵消。
+
+该方法可收紧 signed force bridge，不替代 finite-$T$ 到基态 estimator bridge $M_k$、两种 kernel 全部四角的正谱约束、$L_{pair}$ 覆盖或 $F_{ref,L}>0$。报告仍逐角列 q/h/x 供各自误差预算审计，同时增加 `Omega cell | P+ interval | P- lower | l/u | polynomial residual upper | log interval | unresolved cells | reviewer`；文字流为 `matched Nt16/32 matrices -> one joint Omega -> q/h/x -> P+/P- enclosure -> outward log -> add estimator/model bridge -> positive F_ref or ABSTAIN`。没有真实 $3\times3$ matrices 与共同覆盖定理时端点均为 `NOT_COMPUTED`，F 仍 `GROUND_STATE_FORCE_UNCERTIFIED`。

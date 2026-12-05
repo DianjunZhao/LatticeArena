@@ -27,6 +27,7 @@ from tasks.optimize_gaussian.evidence_adapter import (
 )
 from tasks.optimize_gaussian.d11_runtime_arithmetic_contract import (
     FULL_RANGE_SCOPE,
+    RHS_LAYOUT_SCHEMA,
     SCALED_OUTPUT_REPRESENTATION,
     SCALED_RANGE_SCHEMA,
     SCALED_RHS_POLICY,
@@ -159,7 +160,7 @@ D11_RHS_SHAPE = [4, 4, 4, 3, 1]
 D11_RHS_AXES = ["z", "y", "x", "color", "rhs"]
 
 
-def _d11_runtime_documents(source_root_hashes=None):
+def _d11_runtime_documents(source_root_hashes=None, *, rhs_layout_sha256=None):
     source_root_hashes = source_root_hashes or {
         "link_manifest": H[7], "operator_map": d11_operator_map_sha256(),
         "kernel_source": H[9], "su3_receipt": H[10], "rhs_layout": H[13],
@@ -232,6 +233,7 @@ def _d11_runtime_documents(source_root_hashes=None):
         "input_domain": {
             "scope": FULL_RANGE_SCOPE, "dtype": "complex128",
             "shape": D11_RHS_SHAPE, "zero_components_allowed": True,
+            "rhs_layout_sha256": rhs_layout_sha256 or source_root_hashes["rhs_layout"],
             "subnormal_components_allowed": True,
             "norm_definition": (
                 "all finite binary64 real components, including zeros and subnormals; "
@@ -361,7 +363,10 @@ def _canonical_json_bytes(value):
     return json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
 
 
-def _capture_task_summary(tmp_path, envelope, hashes, summary, *, task):
+def _capture_task_summary(
+    tmp_path, envelope, hashes, summary, *, task, layout_axes=None,
+    layout_byte_strides=None, runtime_layout_sha256=None,
+):
     contract_path = Path(__file__).resolve().parents[1] / "tasks" / "optimize_gaussian" / "research_contract_v1.json"
     contract = json.loads(contract_path.read_text())
     if task == "d04":
@@ -385,12 +390,16 @@ def _capture_task_summary(tmp_path, envelope, hashes, summary, *, task):
     }
     payloads[map_role] = _canonical_json_bytes(map_values)
     if task == "d11":
+        axes = layout_axes or D11_RHS_AXES
         payloads["rhs_layout"] = _canonical_json_bytes({
-            "schema": "optimize-d11-runtime-rhs-layout-v1",
+            "schema": RHS_LAYOUT_SCHEMA,
             "link_manifest_sha256": hashlib.sha256(payloads["link_manifest"]).hexdigest(),
             "shape": D11_RHS_SHAPE,
-            "axes": D11_RHS_AXES,
+            "axes": axes,
+            "byte_strides": layout_byte_strides or [768, 192, 48, 16, 16],
             "dtype": "complex128",
+            "endianness": "little",
+            "complex_packing": "interleaved_real_imag",
             "scope": FULL_RANGE_SCOPE,
         })
         root_hashes = {
@@ -398,7 +407,10 @@ def _capture_task_summary(tmp_path, envelope, hashes, summary, *, task):
             for role in ("link_manifest", "operator_map", "kernel_source", "su3_receipt", "rhs_layout")
         }
         runtime_bytes, runtime_review, proof_bundle_bytes, dispatch_hash, dag_hash = (
-            _d11_runtime_documents(root_hashes)
+            _d11_runtime_documents(
+                root_hashes,
+                rhs_layout_sha256=runtime_layout_sha256 or root_hashes["rhs_layout"],
+            )
         )
         payloads["runtime_arithmetic_receipt"] = runtime_bytes
         payloads["runtime_arithmetic_review"] = runtime_review
@@ -1198,6 +1210,25 @@ def test_d11_operator_gate_reads_summary_from_the_same_captured_snapshot(tmp_pat
     runtime = result["runtime_arithmetic_verification"]
     assert runtime["input_domain_scope"] == "all_finite_encoded_rhs"
     assert runtime["rhs_layout_verification"]["status"] == "SOURCE_BOUND_LAYOUT_MATCH_NOT_AUTHENTICATED"
+
+    bad_envelope, _, bad_summary, fixture_hashes = _d11_fixture()
+    axis_swap_dir = tmp_path / "axis-swap"
+    axis_swap_dir.mkdir()
+    bad_snapshot, bad_hashes = _capture_task_summary(
+        axis_swap_dir, bad_envelope, fixture_hashes, bad_summary, task="d11",
+        layout_axes=["x", "y", "z", "color", "rhs"],
+        layout_byte_strides=[48, 192, 768, 16, 16],
+        runtime_layout_sha256=hashes["rhs_layout"],
+    )
+    bad_result = apply_optimize_d11_operator_gate(
+        RunState(), bad_envelope, None, None,
+        required_source_hashes=bad_hashes, source_snapshot=bad_snapshot,
+    )
+    assert bad_result["runtime_arithmetic_verification"]["status"] == (
+        "ABSTAIN_RUNTIME_CONTRACT"
+    )
+    assert any("layout digest differs" in reason for reason in
+               bad_result["runtime_arithmetic_verification"]["reasons"])
 
     proof_name = "runtime_arithmetic_proofs"
     proof_path = tmp_path / snapshot.source_paths[proof_name]

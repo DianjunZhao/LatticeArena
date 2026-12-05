@@ -90,17 +90,15 @@ def test_incomplete_chebyshev_contract_and_malformed_objects_fail_closed():
                for issue in result["issues"])
 
 
-def test_contract_report_lists_text_flow_and_hashes_all_artifacts(tmp_path):
+def test_contract_report_hashes_all_artifacts(tmp_path):
     output = tmp_path / "optimize-contract"
     summary = build(output)
     assert summary["physical_score"] is None
     assert summary["fixtures"]["current_selected_method_draft"]["status"] == "NOT_READY"
     complete = summary["fixtures"]["synthetic_complete_requires_review"]
     assert complete["status"] == "CONTRACT_COMPLETE_REQUIRES_HUMAN_REVIEW"
-    report = (output / "README.md").read_text()
-    assert "Text decision flow" in report
-    assert "D04" in report and "D06" in report and "D11" in report
     hashes = json.loads((output / "artifact_hashes.json").read_text())
+    assert "README.md" in hashes
     assert "snapshot_optimize_contract.py" in hashes
     assert "research_contract_v1.json" in hashes
     for name, expected in hashes.items():

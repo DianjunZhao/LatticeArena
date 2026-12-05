@@ -171,6 +171,7 @@ def test_d11_runtime_receipt_replays_exact_dag_and_rejects_finite_panel():
 
     scaled_full_range = json.loads(json.dumps(full_range))
     scaled_full_range["schema"] = SCALED_RANGE_SCHEMA
+    scaled_full_range["input_domain"]["rhs_layout_sha256"] = h("d")
     scaled_full_range["output_representation"] = SCALED_OUTPUT_REPRESENTATION
     scaled_full_range["arithmetic"].update({
         "scaling_policy": SCALED_RHS_POLICY,
