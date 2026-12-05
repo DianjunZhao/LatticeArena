@@ -13,6 +13,8 @@
 
 **Astra 补充的跨 N_t 规则。** F 的 N_t=16 与 32 trajectory ID 配对不是必要条件。若无预注册的跨体积映射，分别构造同一物理 setup 下的同时谱集合 $S_{16},S_{32}$；对每个最终谱格 $c$ 预分配 $\alpha_{16,c}+\alpha_{32,c}\le .0125/28$，则并集界给出 $S_{16}\times S_{32}$ 至少 $1-(\alpha_{16,c}+\alpha_{32,c})$ 的联合覆盖，不要求两套数据独立。跨 N_t 仍须匹配 action、beta、空间几何、边界、源/算符及归一化；每个 N_t 内对两 kernel、R、t 和 block 的配对照旧。以该乘积集合与共同谱/热模型约束相交构造 F 可行域；不能按行号伪配对。
 
+**拟合协方差与跨体积覆盖。** [two-sector candidate](f_lane_two_sector_fit_candidate.py) 使用同一个 `block_ids` 轴，把两个 $N_t$ 的矩阵按行拼成一条观测向量后估计联合协方差。生产使用这条路径须有事前冻结且能由 lineage 验证的 block 配对映射，并在每个配对单元上一起保留两体积的状态与失败记录。没有该映射时，用各体积完整计划各自估计矩阵均值。若需点拟合，可最小化 $\sum_{N_t}r_{N_t}(\theta)^\dagger W_{N_t}r_{N_t}(\theta)$，共用谱参数，冻结分体积权阵。权阵由数据决定时，将其与正则化一起纳入对应覆盖集合。抽样依赖和联合覆盖由各体积的 coverage 收据处理。当前 v7 的 coverage v2 schema 固定接收逐 $N_t$ 的集合与逐格并集账本，使用真实配对拟合的候选也按此提交。单独的跨体积 paired coverage 证明需另行接入 reader。[v7 coverage 入口](force_summary_reader.py)
+
 ### 2026-12-05 当前代码边界复核
 
 较早章节中“联合拟合 candidate 尚待实现”的描述已经过时。当前 [two-sector candidate](f_lane_two_sector_fit_candidate.py) 从同一个 hash-bound raw `3×3 C_ij(R,t)` snapshot 联合拟合 vacuum gap $\epsilon_m$、static energies $V_n(R)$ 与 complex transition overlaps $A_{i,mn}(R)$，并给出 q/h/x 点值及可选的渐近 delta-method 区间；[three-static extension](f_lane_three_static_two_vacuum_candidate.py) 也已消费同类 snapshot 并输出绝对 stout ground-state force candidate。两者都显式标记 `certified=false`；前者的 delta-method 区间不是有限样本 coverage，后者的 inverse-Jacobian 标准误也未校准。已有 synthetic fixture 已覆盖这些候选的 CPU 接线，因此下一步不再是重复实现 raw parser、联合拟合或扩充同族 toy，而是取得并审阅开放的 matched `N_t=16/32` 生产矩阵和 source/sink convention，再校准共同谱集合、q/h/x 与 fit-to-proxy bridge。当前没有这些 bytes、coverage proof、正 `F_ref,L` 或独立 review，故 C/F 状态不变。
@@ -40,7 +42,7 @@
 \left[\frac{\sum_{i\in valid}M_{ij}+m l_j}{n},\quad
 \frac{\sum_{i\in valid}M_{ij}+m u_j}{n}\right].
 \]
-实/虚支持界须尊重共轭关系；矩阵可行域还应与 Hermiticity/PSD 约束相交后传播到谱拟合。这个 completion hull 只处理缺测的确定性范围，不证明统计覆盖。没有事前支持或其他有效缺测机制证明时，F 整项 `ABSTAIN`，不得把失败 ID 从总体中删掉。
+实/虚支持界须尊重共轭关系。矩阵可行域还应与 Hermiticity/PSD 约束相交后传播到谱拟合。这个 completion hull 只处理缺测的确定性范围。当前 coverage v2 schema 要求每个计划 ID 都有有效矩阵，历史 `9/8/1/0` fixture 用于说明防止缩减分母的检查。要把支持域补全用于生产，须另行接入覆盖证明和相应 reader。目前任何缺测都保留在计划表并使 F `ABSTAIN`。[v7 计划分母检查](force_summary_reader.py)
 
 **仍未认证：**上述 v7 验证收据结构、来源字节哈希、矩阵 NPZ 结构和精确区间算术；它不拟合原始矩阵，不证明六个分支的 simultaneous coverage、谱正性、`g-p` 输入是独立重构值、身份/独立审阅，或 `p-F0` 的物理上界。因此 `positive_force_scale_lower` 仍是条件数值，不能作生产正下界。须由独立 reviewer 从真实 matched `3×3` 矩阵逐 branch 重建四个 `(kernel,R)` 残差界，并与同一覆盖集合下的 q/h/x 及正 `F_ref` 桥接后，F 才能离开 `NOT_READY/UNCERTIFIED`。桥接 reviewer 已使用独立 source role，不覆盖所有 F route 共用的 lane-level `review_receipt`。
 
@@ -63,16 +65,34 @@
 | paired-min 正参考尺度与 stout 主预算 | v7 summary 从同一 paired block IDs 的 identity/stout finite-$T$ 力，在每个 draw 先取 $m_b=\min(g_{id,b},g_{stout,b})$。$L_{pair}$ 是 block length 2/5/10 各 10,000 draws 的单侧 `.00625` 下端 hull。对每个 kernel，以四角 q/h/x 与由逐 R fit-minus-proxy 同时包络推出的 model 上界得 $B_k=\sum_{c=1}^4(q_{kc}+h_{kc}+x_{kc})+M_k$，计算 $L_k=L_{pair}-B_k$ 和 $F_{ref,L}=\min(L_{id},L_{stout})$。另保留 stout interval 自身的统计半宽，不将其下端混同于正参考尺度。 | 必须 $F_{ref,L}>0$。paired-min 统计与 stout interval 各使用 .00625；系统总 .0125，28-cell ledger 中四个 model cells 分别覆盖 identity/stout × R=2/3。v7 只检查 bridge 的区间算术和来源哈希，尚不证明 per-cell simultaneous coverage；在没有 worst-completion quantile 证明前，逐长度 MBB invalid 数须为零。按 outward 代数重放 bridge；stout 四角主预算使用 $\log(1+z)\le z$、有理数门限比较，无 tolerance。q/h/x/model 分别 ≤1.5/1.5/1/1%，系统合计 ≤5%，统计半宽 ≤5%，线性合计 ≤10%。[v7 F summary reader](force_summary_reader.py) |
 | 独立审阅 | 独立 reviewer 从 owner pin 的总 manifest 重放并逐项读取其绑定的各 source roots，注明身份、独立于生产/选择的依据、所审版本、端点/谱正性、数值外包、α/失败分母、发现与签署结论。 | 摘要一致只说明字节一致。逐项收据与独立签署均通过，方可给出相应审阅结果。缺任一项维持弃权。 |
 
-**有限-$N_t$ 的可选更紧 q/h 联合界（尚未接入 v5 主 reader）。** 在同一正 transfer-trace 谱且归一化一致时，$q_{R,6}\le q_{R,5}$、$h_{R,5}\le h_{R,6}$；不假设 mixed 项 $x$ 随时间单调。记 $Q_{R,5},H_{R,6},X_{R,T}$ 为同一 simultaneous event 上的上界，并令 $D_R=\log(1+q_{R,5}+h_{R,5}+x_{R,5})-\log(1+q_{R,6}+h_{R,6}+x_{R,6})$，则
+**有限-$N_t$ 的可选更紧 q/h 联合界（尚未接入 v7 主 reader）。** 在同一正 transfer-trace 谱且归一化一致时，$q_{R,6}\le q_{R,5}$、$h_{R,5}\le h_{R,6}$；不假设 mixed 项 $x$ 随时间单调。记 $Q_{R,5},H_{R,6},X_{R,T}$ 为同一 simultaneous event 上的上界，并令 $D_R=\log(1+q_{R,5}+h_{R,5}+x_{R,5})-\log(1+q_{R,6}+h_{R,6}+x_{R,6})$，则
 \[
 D_R\in[-\log(1+H_{R,6}+X_{R,6}),\ \log(1+Q_{R,5}+X_{R,5})],
 \]
 \[
 D_3-D_2\in[-\log(1+H_{3,6}+X_{3,6})-\log(1+Q_{2,5}+X_{2,5}),\ \log(1+Q_{3,5}+X_{3,5})+\log(1+H_{2,6}+X_{2,6})].
 \]
-若未来实现并校验该 tightened route，它可在所有 q/h/x 界属于同一已覆盖事件时替代相应的 factorized propagation；当前 v5 summary/gate 只接受 separate q/h/x 上界，不把此 sensitivity formula 当作生产预算。仅有 $N_t=16/32$ 两组数值之差不能认证热项：还需证明两组共享同一空间 transfer Hamiltonian、相对配分函数归一化、真空能隙正下界及相关基态贡献/分母正下界；条件未建立时该路线弃权。[合成单调 q/h 敏感度报告](monotone_qh_force_budget_20261204_v1/README.md)仅验证条件公式与包络，报告中的 toy cap 未通过分项或总误差门，不提供物理覆盖。
+若未来实现并校验该 tightened route，它可在所有 q/h/x 界属于同一已覆盖事件时替代相应的 factorized propagation。当前 v7 summary/gate 接受分开的 q/h/x 上界。相关敏感度报告验证了条件公式与包络，toy cap 未通过分项或总误差门。[合成单调 q/h 敏感度报告](monotone_qh_force_budget_20261204_v1/README.md)
+
+**共同 transfer trace 给出的可选 $h+x$ 上界。** 固定裸算符 $k$、$R$ 和 $T$，令 $G_N=Z_0(N)C_{kk}(R,T;N)$，$Y_N=h_N+x_N$。两体积若共享同一空间 transfer Hamiltonian、源/sink 时序和残数，其在同一能量零点下满足 $G_N=b(1+q+Y_N)$，其中 $b=|A_{k,00}(R)|^2e^{-V_0(R)T}>0$，$q$ 与 $N$ 无关。若所有 $m>0$ 真空态（含遗漏态）的能隙均满足 $\epsilon_m\ge\Delta_L>0$，正残数给出 $Y_{32}\le\lambda Y_{16}$，其中 $\lambda=e^{-16\Delta_L}$。因此
+
+\[
+D=1-\frac{G_{32}}{G_{16}}=\frac{Y_{16}-Y_{32}}{1+q+Y_{16}}
+\ge\frac{(1-\lambda)Y_{16}}{1+q+Y_{16}}.
+\]
+
+在同一已覆盖集合内取 $q\le Q$、$D\le d$，并向上包络 $\lambda$。仅当 $0\le d<1-\lambda$ 时，以外向算术给出
+
+\[
+Y_{16}\le\frac{d(1+Q)}{1-\lambda-d},\qquad
+Y_{32}\le\lambda\frac{d(1+Q)}{1-\lambda-d}.
+\]
+
+例如由同一事件上的正均值盒和归一化比 $\rho=Z_0(32)/Z_0(16)$，可取 $d=\operatorname{up}(1-\rho_L C_{kk,32,L}/C_{kk,16,U})$，其中正分母与 $b$ 的正下界须另核验。若 $d<0$，当前覆盖域与正热谱关系不相容。若分母下界不严格正，此公式不给有限上界。逐格记录 $\rho$、$\Delta_L$、$Q$ 与 $d$ 的出处及其覆盖支出，确保真空谱截断对 $\rho$ 的影响也已外包。该桥给出合并上界，$h,x$ 各自大小和静态弱重叠态的影响仍需其他谱约束。如果同一事件证实 $h,x\ge0$，该上界可保守地分别约束两项，v7 按原合同分别累计。合并后只计一次需另行审阅并接入，且仍须证明两个原有分项门。当前尚无上述生产来源及覆盖收据。[冻结的有限 $N_t$ trace](lane_contract_v2.json)
 
 **诊断图或等价文本流程。** C 展示四角均值同时盒、Creutz 映射、MBB hull 和 `.02` 门；F 展示 matched `N_t=16/32` 的 `3×3` 谱输入、`q/h/x`+model simultaneous bounds、paired draw 内的 `min(identity,stout)`、`L_pair→B_k→F_ref,L` 桥、stout interval 与 28-cell 主预算。每图或文本表注明 source hash、split、真实/合成属性、planned/valid/failed/abstained 分母和独立 reviewer 状态；没有生产 bytes 时提供明确标注的流程文本，不用空白图冒充结果。
+
+使用可选热项桥时，独立 reviewer 按 `(kernel,R,T)` 补一行 `Nt16/Nt32 原矩阵 roots 与各自计划分母 → 配对映射或逐 Nt 置信集合及 α → 对角均值盒、ρ、Δ_L、b 下端、Q → d、λ、分母余量 → Y16/Y32 上端 → 分项与总预算的录入位置`。从签发的各 source root 重算端点，逐格标明缺失、弃权原因或所用覆盖事件，再复核完整六分支 `fit−p` hull、paired-min 与正参考力。此表中的可选界单列为条件计算，主 v7 判定仍以其已验证的输入收据为准。
 
 **F 的不可辨识反例（精确矩诊断）。** 在[冻结的有限 $N_t$ trace](lane_contract_v2.json) 的一个正谱子模型中，真空扇区仅取 $m=0$、$\epsilon_0=0$，故 $Z_0(N_t)=1$。两个 $N_t=16,32$ 的矩阵均为静态源扇区的正向矩。令 $P=vv^\dagger$，$v=(1,1,1)/\sqrt3$，公共激发项 $S(t)=(I_3-P)(1/20)^t$。在 $R=2$ 两模型均取 $M_2(t)=P(0.95)^t+S(t)$，唯一基态的转移本征值为 0.95。在 $R=3$ 取 $z_j=(j+1)/10$，$j=0,\ldots,8$，分别对偶数或奇数 $j$ 求和，$M_3(t)=P\sum_j {8\choose j}z_j^t/128+S(t)$。残数均正半定，八阶有限差分恒等式保证两组 $t=0,\ldots,7$ 的全部矩阵精确相同。由于 $z=e^{-E}$，$E_0(R)=-\log\max_n z_n(R)$。中点的格点力 $a_s a_t F=E_0(3)-E_0(2)$ 在偶数组为 $\log(19/18)$，奇数组为 $\log(19/16)$，相差 $\log(9/8)$。该构造只给出一般正谱假设的不可辨识反例。生产分析须报告实际热扇区、重叠及遗漏谱约束给出的可行力区间，并说明哪些证据排除了具有相同矩的另一分支。
 

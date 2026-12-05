@@ -17,9 +17,42 @@
 
 **D04/D06 的估计量、比较及弃权规则已固定；余项是生产证据。** 每个 `(preflight_root, split, block_id, arm, time)` 必须从同一不可变 source snapshot 导出 `C/A/f0` 原始字节范围、轴/单位、求解/拟合/归约误差界和数值端点；三臂按完整 planned block IDs 左连接。可认证的 solver failure 编码 `[1,1]` 并留在失败分母；任何 unresolved、缺臂或无法证明的 failure 都不能从分母删除。共同 `f0` 的每个允许值必须贯穿所有臂与 block；`A_L>0`、`f0_L>0` 后才可传播 score。依赖/coverage receipt 必须对应实际 score 生成律及冻结训练/调参过程，并完整支付 D04 reference、路径 TV 和比较族的 α 账本。合成结果不能填充生产 operands 或覆盖证明。
 
-**D11 全部有限 binary64 输入的合同与 CPU oracle。** 普通 complex128 输出无法表示任意有限输入经算子放大后的结果，所以 v3 全幅声明继续 `ABSTAIN_RUNTIME_CONTRACT`；生产 reader 现改为要求 v4 共享指数输出对。有限维 DAG 若只含有理数 `+,-,*,/` 运算且分母非零，可用任意精度整数分子/分母精确重放已编码算子。小格点实现包括 [exact_encoded_hopping_clenshaw_reference](d11_matrix_free_clenshaw_rounding.py) 和同文件 `exact_encoded_dense_sandwich_reference`；它们是密集 CPU oracle，不证明 producer 身份、canonical-operator/link enclosure、GPU dispatch、FTZ/DAZ 或生产范围。含非有理 primitive 时须由外向区间证明覆盖。D11 当前要求同一 snapshot 中的 RHS layout、v4 runtime receipt、实际 dispatch proof bytes 与独立 review 声明；CPU oracle 仅作算术对照，不替代运行时误差收据。
+**D11 全部有限 binary64 输入的合同与 CPU oracle。** 普通 complex128 输出无法表示任意有限输入经算子放大后的结果，因此 v3 全幅声明继续 `ABSTAIN_RUNTIME_CONTRACT`；当前统一输入域改由 v5 共享指数输入与 mantissa/exponent 输出对表达。有限维 DAG 若只含有理数 `+,-,*,/` 运算且分母非零，可用任意精度整数分子/分母精确重放已编码算子。小格点实现包括 [exact_encoded_hopping_clenshaw_reference](d11_matrix_free_clenshaw_rounding.py) 和同文件 `exact_encoded_dense_sandwich_reference`；它们是密集 CPU oracle，不证明 producer 身份、canonical-operator/link enclosure、GPU dispatch、FTZ/DAZ 或生产范围。含非有理 primitive 时须由外向区间证明覆盖。D11 当前要求同一 snapshot 中的 RHS layout、v5 runtime receipt、实际 dispatch proof bytes 与独立 review 声明；CPU oracle 仅作算术对照，不替代运行时误差收据。
 
 **D11 v5 全幅 reader 已实现；生产 dispatch 仍未认证。** 对 `float64/complex128` RHS 的所有实分量，令 $N_c$ 为总实分量数，$m=\max_j|x_j|$；若 $m>0$，以 `frexp(m)=(f,e)` 选共享指数 $e$，$f\in[1/2,1)$，逐分量执行 RN-even、gradual-underflow 的 $\hat x_s=\mathrm{scalbn}(x,-e)$；全零输入固定 $e=0$。必须证明 `max/frexp` 到 `scalbn` 阶段 FTZ/DAZ 关闭。精确缩放值处于 normal 区时该 binary64 分量精确；落入其下方时，即使舍入后为最小 normal，误差仍不超过 $2^{-1075}$。因此 $\|\hat x_s-x_s\|_2\le\delta_s=\lceil\sqrt{N_c}\rceil2^{-1075}$、$\|\hat x_s\|_2\le\sqrt{N_c}$。若 DAG 外包 $e_{DAG}\ge\|\hat y-\widetilde O\hat x_s\|_2$，且 $\|\widetilde O-O\|_2\le\eta$、$\|O\|_2\le M_O$，v5 在 mantissa 单位重放 $e_{DAG}+\eta\sqrt{N_c}+M_O\delta_s$；原 RHS 单位绝对误差为同一有理上界乘 $2^e$。reader 接受版本化 `(complex128 mantissa, int16 exponent)` 表示，固定输入指数范围 `[-1073,1024]`，并用整数 `ceil(sqrt(N_c))` 与 `Fraction` 计算；普通 complex128 decode 不在此合同内。v5 还要求 `input_domain.rhs_layout_sha256` 与同一 snapshot 的 layout v2 digest 完全相同；layout digest 绑定有序 axes、逐轴 byte strides、endianness 与 complex packing，等形状轴交换也会弃权。新增的 `scale_rhs_to_shared_binary_exponent` 是 CPU reference helper，不证明任何目标 CPU/GPU dispatch。v3/v4 旧全幅 receipt 不满足新 schema；v5 合成 receipt 的通过状态只代表有理 DAG 重放和 layout 字节一致，不等于 runtime、SU(3) source、算子桥或物理结果已通过。
+
+**v5 全幅域的运行范围前提。** “all finite encoded RHS” 指固定 layout/shape/dtype 上所有有限 binary64 实分量，不意味着所有中间结果都可由普通 mantissa 表示。当前 reader 要求每个 DAG node 的 componentwise range enclosure 均不超过 binary64 最大有限值；生产合同只有在共享输入指数下所有实际中间值和输出都满足该范围时才成立。若有节点可能溢出，必须另实现 source-bound 分阶段重标/指数输出编码，并把编码、抵消、解码和误差写入同一 DAG；目前 v5 不做输出重标，故该情形一律 ABSTAIN_RUNTIME_CONTRACT。
+
+**D11 canonical-operator bridge 的可复核充分界。** 为任意非交换有限维算子均可用乘积差分解。令 $S=G^2$、$\widetilde S=\widetilde G^2$、$O=SPS$、$\widetilde O=\widetilde S\widetilde P\widetilde S$，并以同一诱导范数给出 $g=\|G\|$、$\tilde g=\|\widetilde G\|$、$\delta_G\ge\|\widetilde G-G\|$、$p=\|P\|$、$\tilde p=\|\widetilde P\|$、$\delta_P\ge\|\widetilde P-P\|$。则
+
+\[
+\delta_S:=(\tilde g+g)\delta_G,\qquad
+\|\widetilde S-S\|\le\delta_S,\qquad
+\eta_O:=\delta_S\tilde p\|\widetilde S\|+
+\|S\|\delta_P\|\widetilde S\|+
+\|S\|p\delta_S,\qquad
+\|\widetilde O-O\|\le\eta_O .
+\]
+
+该式分别替换左因子、中间多项式、右因子，不假设相互对易。对 degree-4 的 power-basis 表示 $P(H)=\sum_{k=0}^4 c_kH^k$、$\widetilde P(\widetilde H)=\sum_{k=0}^4\tilde c_k\widetilde H^k$，可用
+
+\[
+\delta_P\le\sum_{k=0}^4|\tilde c_k-c_k|\|\widetilde H\|^k+
+\sum_{k=1}^4|c_k|\sum_{r=0}^{k-1}
+\|\widetilde H\|^{k-1-r}\,\delta_H\,\|H\|^r,qquad
+\delta_H\ge\|\widetilde H-H\|,
+\]
+
+并为所有范数、系数和舍入端点提供同 root 的外向界。再将 $\eta_O$ 代入全幅缩放误差 $e_{DAG}+\eta_O\sqrt{N_c}+M_O\delta_s$。这只规定可接受的 deterministic bridge；实际 link/算子字节、SU(3) 条件、dispatch/DAG 和逐节点舍入 receipt 缺失时，不能计算 production $\eta_O$，仍弃权。
+
+**可选的原风险数值外包（不替代 bounded block-risk）。** 若同时保留 D04/D06 的原 risk-ratio estimand，对一组 $n$ 个评分 $z_i$，其中 $s_z^2$ 是 ddof=1 样本方差，当前风险 $R=s_z^2+(\bar z-1)^2$ 可重写为
+
+\[
+R=\frac1n\sum_i(z_i-1)^2+\frac{s_z^2}{n},\qquad
+s_z^2=\frac{\sum_{i<j}(z_i-z_j)^2}{n(n-1)}.
+\]
+
+给同一 draw 的每个 $z_i$ 外向盒后，可分别外包单点平方与所有 pairwise difference-square，得到 $R$ 盒；分母风险下端非正即弃权。每个 paired draw 的 ratio 逐盒传播后，对上下端序列应用同一冻结线性 quantile，可得纯数值 hull。它不补抽样覆盖、链依赖、complete denominator 或 source lineage，不改变 bounded block-risk 这个独立 estimand；有未决/失败 draw 时须按该 estimand 原有完整分母规则处理。
 
 **测试精简。** 沿用现有 D11 测试文件；等长轴交换负控并入已有 source-snapshot reader 测试，没有新建测试文件。保留 audit 分母/source binding、v5 layout digest 拒收、输入缩放、指数端点、欠报 scale error 和旧全幅 schema fail-closed；移除只断言 Optimize README 固定英文措辞的两行，改为检查 README 确实列入 artifact manifest。
 
