@@ -3232,3 +3232,13 @@ $$
 补上 per-Nt coverage ledger 与 summary 数值之间的遗漏绑定。两份 coverage receipt 现在都带 `spectral_claim_sha256`，该 digest 覆盖 ordered kernel/corner maps、24 个 q/h/x 数值上界、两项 model truncation bound，以及 estimator bridge 的 claim digest；reader 从捕获的 summary 重算并逐份比对。这样不能保留旧覆盖 receipt 却替换 q/h/x 或 estimator bridge 数字。review receipt 已绑定两份 coverage bytes 与 proof bytes，因此 review 的结构化 claim 同时覆盖这些端点。
 
 复用现有 `test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts` 加一项错误 claim digest 负控；没有新增测试函数/文件。此改动只绑定声明字节，reader 仍不从矩阵估计 q/h/x、验证 proof theorem 或认证 reviewer 身份。实际谱界、共同覆盖集合、正 reference force 和物理 gate 仍保持 `NOT_COMPUTED` / `NOT_READY/UNCERTIFIED`。
+
+### 2026-12-05 F paired-min 的 joint-set 覆盖备选
+
+对 `min(identity, stout)` 的非光滑 bootstrap 统计量，允许 producer 另交一个来源绑定的 joint confidence set `S_pair`，覆盖两 kernel 的冻结 fit 输入、由样本估计的协方差/selector 及其全部未排除分支，且 `P(theta_true ∈ S_pair) ≥ 1−.00625`。在该集合上向外求
+\[
+L_{set}=\inf_{\theta\in S_{pair}}\min\{g_{id}(\theta),g_{stout}(\theta)\}.
+\]
+则在集合覆盖事件上 `L_set ≤ min(g_id(theta_true),g_stout(theta_true))`，无需另证 bootstrap 对 `min` 的一致性。若保留现有 MBB 点估计 `L_pair`，只有在逐次数据包内证明 `L_pair ≤ L_set` 时，才可把它作为同一 `.00625` 覆盖事件下的保守下界；否则直接使用 `L_set` 或弃权。若以 `L_set` 取代 MBB，后续 `L_pair` 统一指 `L_set`，不得对同一统计误差重复扣界。该路线不能通过摘要点值或历史 bootstrap hull 构造 `S_pair`，也不能免除完整失败分母。
+
+F 的其余界仍在同一个 `Omega` 上重算：六个 `(kernel,R)` fit-minus-proxy 分支的全 hull、`R=3−2` 的有符号 model bridge、24 个 `q/h/x` 分量及四个 model cells、`B_k` 和 `F_ref,L=min_k(L_pair−B_k)>0`。独立 review 从 raw `3×3` matrices 重建 `S_pair` 覆盖证明与极值；28-cell alpha、统计/系统误差预算不得因改用该路线而重复或挪用。这个备选只绕过非光滑 min 的 bootstrap theorem，不提供真实 `N_t=16/32` 矩阵、谱/热污染上界或 reviewer 身份。诊断表另列 `coverage(S_pair) | alpha | L_set | L_pair | L_pair−L_set | min_k(L_pair−B_k) | failed/abstained | review`；无生产集合时端点写 `NOT_COMPUTED`。当前 primary 与 `NOT_READY/UNCERTIFIED` 状态不变。

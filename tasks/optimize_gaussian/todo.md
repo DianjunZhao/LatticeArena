@@ -2617,6 +2617,20 @@ helper 以整数平方根和 `Fraction` 生成精确有理数，reader 绑定并
 
 本轮又把 Gaussian-sandwich 与 matrix-free-Clenshaw 两份相同的 report-hash/no-clobber 测试合成一个参数化用例；两个 builder 的报告摘要、源码快照摘要、artifact hashes 和拒绝覆盖仍逐一检查。两个相关测试文件 **12 passed**；该改动净删 20 行重复测试。
 
+### 2026-12-05 D11 全有限 RHS 的统一运行时合同候选
+
+若“任意输入”指任意有限 IEEE-754 complex128 RHS（含零、次正规数和最大有限数），唯一可接受的全幅合同必须把输出表示一并定义。令每个输入分量按其存储 bits 精确解码为 dyadic rational；对固定 binary64 link/coefficient bits 定义的算子，`+,-,*,/` 可由整数有理数精确重放。生产实现可用规范化 `(mantissa, exponent)` 向量逐节点缩放：输入先用精确二次幂归一化，每个固定线性节点在有界 mantissa 上执行，记录 outward local error，再用整数 exponent 累加缩放；所有非有理 primitive 改用带证明的外向区间。零输入单独精确返回零。
+
+统一声称需对全部有限输入证明
+\[
+\|\widehat{O}_{enc}x-O_{enc}x\|_2\le E_{DAG}\|x\|_2,
+\qquad
+\|O_{enc}x-O_cx\|_2\le \eta_{op}\|x\|_2,
+\]
+其中第二项是 encoded link/operator 到冻结 canonical operator 的桥；若字段布局使 RHS 也有相对误差 $\delta$，再显式加入输入映射项。总误差为 $(E_{DAG}+\eta_{op}+\|O_c\|\delta)\|x\|_2$，不能把单位向量上的常数误差直接乘幅度。
+
+这给出一个理论上完整的生产路线，但会改变结果接口与成本，且当前没有对应 GPU dispatch 实现或逐节点 proof。已存在的 exact-rational 小格点 oracle 只验证已编码有限维算子的数学值，不是这个 runtime 收据。故现行可验收域仍是有来源的 exact-unit/norm-shell；全幅 schema 继续 `ABSTAIN_RUNTIME_CONTRACT`。若后续启用 scaled output，应把其 setup/solve/total 成本纳入同预算 SLSQP 与固定 degree-4 Chebyshev 比较，并在同一次 production snapshot 中给三臂同源 `C/A/f0`、配对 IDs、失败分母和依赖/coverage 收据。文字流：`finite RHS bits -> exact dyadic decode -> per-node scaled DAG + outward error -> scaled output -> canonical-operator bridge -> all-dispatch review / ABSTAIN`。
+
 **D11 算术负例需要保留在合同中。** 本机 NumPy 2.5.1 可复现：`complex128` 的 `x=0x1.c230e4c91c231p-4` 经数组表达式 `x/12` 得 `0x1.2c20988612c20p-7`，而对精确 binary64 输入用 `Fraction(x)/12` 后单次 RN-even 得 `0x1.2c20988612c21p-7`。这是该环境中一次 `complex128 / 12` 与“理想实数运算后单次舍入”不等价的具体反例，不说明所有 NumPy 运算或生产 backend 都有相同偏差；它足以禁止把实际除法默认为一条正确舍入 primitive。D11 local-bound receipt 必须绑定真实除法/倒数乘法执行图和对应的已审阅局部界，并覆盖所有允许的 reduction/FMA/runtime 分支。复现只用 `float.hex()`、`Fraction` 和一元素 NumPy 数组；未增加重复测试。文字诊断：`source-level exact DAG -> actual primitive mismatch counterexample -> broaden/review local enclosure -> uniform all-RHS claim or ABSTAIN`；生产编译/设备与 GPU 执行仍未提供，D11 不升级认证。
 
 ### 2026-12-05 Astra 复核：有限 D06 面板与 D11 全域算符是两条证据链
