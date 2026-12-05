@@ -3353,3 +3353,5 @@ proof bytes 被捕获和哈希绑定，不等于 reader 已形式验证其中的
 ### 2026-12-05 公开 Wilson 配置线索复查
 
 [DESY Shared Lattices 清单](https://www.desy.de/user/projects/Lattice/SharedData.html)列出 quenched `β=6.0` 的 `16³×32`（149 configs）和 `16³×24`（100 configs），以及 Bernard–Soni `16³×39`（19 configs）。页面说明条目来自历史共享、数据可能仍可使用并需联系；页面没有当前下载包、ordered configuration IDs、更新记录或本任务的 link/spectral receipts。该线索与 C primary 冻结的 `16⁴` 几何不同；`16³×32` 也不能单独构成 F 所需 matched `N_t=16/32` 矩阵对。此次只检查了 landing page，没有下载或读取 payload，也没有联系数据持有人。因此它只进入 acquisition lead，不改变 calibration/source denominator 或 `NOT_READY/UNCERTIFIED` 状态。
+
+另一条几何更匹配的获取线索是 [quenched SU(3) ghost-propagator study 的参数表](https://arxiv.org/pdf/hep-lat/0506031#page=9)：论文报告 Wilson action 下 `β=6.0, 16⁴` 有 1,000 个 configurations，并说明 10,000 updates thermalization、每 100 sweeps 留一个配置。它比 DESY 清单更接近 C 的几何与耦合，但现读到的是论文方法/参数，不是 raw-link 数据发布；也没有 ordered IDs、trajectory/RNG lineage 或与本项目 comparison source 不重叠的证明。不能按论文样本数补 calibration denominator。后续只需查找该 run 的公开 raw archive/数据发布；找到后先核对链身份及 disjointness，再按冻结 stout kernel 重测四角 loops，否则维持 `NOT_READY`。
