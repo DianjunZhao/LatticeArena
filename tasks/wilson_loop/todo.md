@@ -3339,6 +3339,8 @@ $$
 
 **公开 Nt=32 候选边界。** [RQCD `ens_004_selected`](https://zenodo.org/records/17494830) 页面给出 quenched plaquette $\beta=6.0$、$16^3\times32$、HMC/OMF4、20 steps、$\tau=2$，文件为 755 MB；页面明确称这是为 machine-learning 目的而选出的 configurations。它既不是 C lane 冻结的 $16^4$ 独立 calibration source，也不能单独满足 F 的 $N_t=16/32$ matched spectral package；页面未列本任务需要的复 $3\times3$ 矩阵、complete coverage denominator 或谱 review。没有下载 archive 或检查 payload。DESY 的历史清单本身说明数据“可能可用，需联系”，所以仍只是 acquisition lead，不是已取得的数据。现有 selected Q0/Q2/Q8 convenience files 不升级为 C/F 生产证据。
 
+只读查询 Zenodo 的 RQCD metadata 还找到 [`ens_001`](https://zenodo.org/records/15018324)：页面列为 quenched plaquette、$\beta=6.0$、$8^3\times16$，archive 为 22.6 GB，license 为 CC-BY-4.0。它是一个公开 Nt16 包线索，但和 `ens_004_selected` 的 $16^3$ 空间几何不匹配；该差异不能靠按配置 ID 配对或重采样消除。页面的 update algorithm 字段写作 `SU(2) heat bath`，具体实现语义仍须以包内 provenance 核验。本次未下载或检查 payload。因此这两条 RQCD 记录不能组成当前 F 的 matched Nt16/32 package，也不提供 C 所需 $16^4$ 校准链；若保留为将来有限体积桥接研究，需先版本化合同并另证体积修正，而不能放宽当前 gate。
+
 ### 2026-12-05 Wilson C coverage bytes 与 lineage ID 规范化
 
 C reader 现在要求独立 `coverage_proof` 字节作为必需 source role；proof digest 进入 coverage claim、review source root 与派生结果。C lineage 的 run/state/ancestor/RNG 字符串 ID 拒绝首尾空格，避免不同文本在交集检查时绕过重叠检测；reviewer/owner 比较使用规范化后的文本。文字流程：`captured calibration + comparison lineage -> canonical ID validation and disjointness checks -> positive four-mean box -> bind coverage-proof bytes + review/root -> structural interval -> unauthenticated coverage claim`。同一生产 C reader 集成测试 **10 passed**；F 的 matched-matrix/force snapshot 正反例 **2 passed**。仅扩展既有测试的 proof-authentication=false 诊断，没有增加测试函数。
