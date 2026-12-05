@@ -10,7 +10,7 @@
 
 **D04/D06 的估计量、比较及弃权规则已固定；余项是生产证据。** 每个 `(preflight_root, split, block_id, arm, time)` 必须从同一不可变 source snapshot 导出 `C/A/f0` 原始字节范围、轴/单位、求解/拟合/归约误差界和数值端点；三臂按完整 planned block IDs 左连接。可认证的 solver failure 编码 `[1,1]` 并留在失败分母；任何 unresolved、缺臂或无法证明的 failure 都不能从分母删除。共同 `f0` 的每个允许值必须贯穿所有臂与 block；`A_L>0`、`f0_L>0` 后才可传播 score。依赖/coverage receipt 必须对应实际 score 生成律及冻结训练/调参过程，并完整支付 D04 reference、路径 TV 和比较族的 α 账本。合成结果不能填充生产 operands 或覆盖证明。
 
-**D11 全部有限 binary64 输入的理论候选与 CPU oracle。** 普通 complex128 输出无法表示任意有限输入经算子放大后的结果，所以生产 v3 的全幅声明继续 `ABSTAIN_RUNTIME_CONTRACT`。有限维 DAG 若只含有理数 `+,-,*,/` 运算且分母非零，可用任意精度整数分子/分母对输入的精确有理数执行并输出规范化 `(numerator, denominator)`，从而对“已编码系数定义的算子”避免浮点溢出、下溢和舍入。小格点实现现包括 [exact_encoded_hopping_clenshaw_reference](d11_matrix_free_clenshaw_rounding.py)：用 exact rational Bernstein transform、存储 link/field 位值和密集精确矩阵重算 degree-4 operator；以及同文件的 `exact_encoded_dense_sandwich_reference`：对已编码的 `G`、`P` 和 RHS 精确重算 `G^2 P G^2`，不声称认证 `P` 的 learned-smear 构造。现有同一测试文件中的一个边界回归对 `float64` 最大有限值与最小正 subnormal 检查 matrix-free 与 dense sandwich 输出，包括超过 binary64 最大值的有理结果。二者都是密集小矩阵 CPU oracle，不适合生产规模；不证明 producer 身份、canonical-operator/link enclosure、实际 GPU dispatch、FTZ/DAZ 或整个生产范围。含非有理 primitive 时须改用有证明的外向区间实现。若需生产全幅声明，还要用缩放区间/任意指数表示覆盖所有 dispatch 中间量，并独立证明 cancellation、归约顺序、编码/解码和全部范围，或将真实生产实现与 oracle 在声明域逐项比对。D11 主路线仍为有来源证明的 norm-shell，oracle 不替代 runtime receipt。
+**D11 全部有限 binary64 输入的合同与 CPU oracle。** 普通 complex128 输出无法表示任意有限输入经算子放大后的结果，所以 v3 全幅声明继续 `ABSTAIN_RUNTIME_CONTRACT`；生产 reader 现改为要求 v4 共享指数输出对。有限维 DAG 若只含有理数 `+,-,*,/` 运算且分母非零，可用任意精度整数分子/分母精确重放已编码算子。小格点实现包括 [exact_encoded_hopping_clenshaw_reference](d11_matrix_free_clenshaw_rounding.py) 和同文件 `exact_encoded_dense_sandwich_reference`；它们是密集 CPU oracle，不证明 producer 身份、canonical-operator/link enclosure、GPU dispatch、FTZ/DAZ 或生产范围。含非有理 primitive 时须由外向区间证明覆盖。D11 当前要求同一 snapshot 中的 RHS layout、v4 runtime receipt、实际 dispatch proof bytes 与独立 review 声明；CPU oracle 仅作算术对照，不替代运行时误差收据。
 
 **D11 v4 全幅 reader 已实现；生产 dispatch 仍未认证。** 对 `float64/complex128` RHS 的所有实分量，令 $N_c$ 为总实分量数，$m=\max_j|x_j|$；若 $m>0$，以 `frexp(m)=(f,e)` 选共享指数 $e$，$f\in[1/2,1)$，逐分量执行 RN-even、gradual-underflow 的 $\hat x_s=\mathrm{scalbn}(x,-e)$；全零输入固定 $e=0$。必须证明 `max/frexp` 到 `scalbn` 阶段 FTZ/DAZ 关闭。精确缩放值处于 normal 区时该 binary64 分量精确；落入其下方时，即使舍入后为最小 normal，误差仍不超过 $2^{-1075}$。因此 $\|\hat x_s-x_s\|_2\le\delta_s=\lceil\sqrt{N_c}\rceil2^{-1075}$、$\|\hat x_s\|_2\le\sqrt{N_c}$。若 DAG 外包 $e_{DAG}\ge\|\hat y-\widetilde O\hat x_s\|_2$，且 $\|\widetilde O-O\|_2\le\eta$、$\|O\|_2\le M_O$，v4 在 mantissa 单位重放 $e_{DAG}+\eta\sqrt{N_c}+M_O\delta_s$；原 RHS 单位绝对误差为同一有理上界乘 $2^e$。reader 现在接受版本化 `(complex128 mantissa, int16 exponent)` 表示，固定输入指数范围 `[-1073,1024]`，并用整数 `ceil(sqrt(N_c))` 与 `Fraction` 计算；普通 complex128 decode 不在此合同内。新增的 `scale_rhs_to_shared_binary_exponent` 是 CPU reference helper，不证明任何目标 CPU/GPU dispatch。现有 v3 无输出编码仍 `ABSTAIN_RUNTIME_CONTRACT`；v4 合成 receipt 的通过状态只代表有理 DAG 重放，不等于 runtime、SU(3) source、算子桥或物理结果已通过。
 
@@ -18,7 +18,7 @@
 
 **Astra 复核后的数值限定。** “缩放结果仍为 normal 时精确”须按精确实数 $2^{-e}x_j$ 是否处在 normal 区判断，不能只看舍入结果的 dtype；若它略低于最小 normal，RN-even 可能舍入到最小 normal，误差仍不超过 $2^{-1075}$（例如 $e=1$、$x_j=\texttt{0x1.fffffffffffffp-1022}$）。$N_c$ 对 $d$ 个 complex 分量取 $2d$，max 分别检查实部和虚部。令 $e_{DAG}\ge\|\hat y-\widetilde O\hat x_s\|_2$，则固定线性算子下的 RHS 原单位**绝对误差**为 $2^e(e_{DAG}+\eta\sqrt{N_c}+M_O\delta_s)$。$2^{-1075}$、$2^{1024}$ 及最终误差界不得先转成 binary64；用精确 dyadic/rational 或带向外舍入的 mantissa/exponent 保存，并用整数算法求 $\lceil\sqrt{N_c}\rceil$。共享指数 $e$ 是输入缩放指数，输出 mantissa 可以大于 1；不另做输出归一化，除非另行证明新指数范围与重标误差。
 
-**下一步只收真实 producer/reviewer 包。** D04/D06 到包后，先输出 `source → preflight → paired planned IDs → C/A/f0 enclosures → per-arm failure denominator → risk-ratio + bounded-risk → coverage/α → decision` 文本表；没有开放快照时不再扩展重复 synthetic optimizer。D11 producer 任选冻结 norm-shell 或 v4 全幅路线，提交实际 dispatch、逐节点 error/range proof、缩放/FTZ/DAZ、SU(3) source、operator bridge、消费者布局和 independent review；reader 按 source snapshot 重放。缺真实 dispatch 前，v4 仅是实现与 synthetic structural replay；局部 CPU 测试不解除 D04/D06/D11 的生产认证门。
+**下一步只收真实 producer/reviewer 包。** D04/D06 到包后，先输出 `source → preflight → paired planned IDs → C/A/f0 enclosures → per-arm failure denominator → risk-ratio + bounded-risk → coverage/α → decision` 文本表；没有开放快照时不再扩展重复 synthetic optimizer。D11 当前 gate 采用 v4 全幅合同；producer 须提交实际 dispatch、逐节点 error/range proof、缩放/FTZ/DAZ、SU(3) source、operator bridge、消费者布局和 independent review，reader 按同一 snapshot 重放。若真实运行接口不能输出共享指数 pair，则维持 `ABSTAIN_RUNTIME_CONTRACT`。局部 CPU 测试不解除 D04/D06/D11 的生产认证门。
 
 | 待交付 | 审核入口与结果表 | 验收或弃权 |
 |---|---|---|
@@ -26,7 +26,7 @@
 | D06 生产计划与结果 | owner 在运行前 pin E、split、训练参数、三臂唯一 start、时间与配对计划 IDs 的 preflight root；结果 manifest 回链此 root，并由独立可信渠道 pin 结果摘要。提交原始 solver 事件、完整成本和比对表；[预算检查](d06_budget_receipt.py)。 | 以 (preflight root,split,block,arm) 左连结果，每臂整次 RunSpec 最多 160 次 objective/gradient，包括 probes 和 retries。每个键恰好一个终态；错臂、重复、未计划或失行、无法认证的失败均使 D06 弃权。 |
 | D06 同源数值外包 | 每个完整键在 t=2,3,4,5 给 C、A、共同 f0 的字节位置、轴/端序、单位、端点 bits 或有理数、求解残差到误差的界、拟合允许域、归约顺序及算法版本。重放并列出 nominal、外向上下端、最大盒宽与对应键。[数值传播](d06_numeric_error_bound.py) | A 和 f0 的下端严格正；有符号 C 区间除以正分母，得到含 nominal 的 q 盒。由距 1 最近/最远处取 clipped square 的上下界，四时刻等权平均。认证的 solver failure 允许无 operands，唯一 score 为精确 [1,1]，保留在 planned 分母。每臂 planned=complete+authenticated failure+unresolved，要求 unresolved=0。包含 nominal 本身不能证实源盒有效。 |
 | D06 两种总体风险检验 | [有界风险 reducer](bounded_block_risk.py)、[快照读取](source_reader.py)。分别列 paired IDs、每臂失败率、成本分项、每项 LCB、依赖与 α 账本；共享 f0 的所有允许成员各自贯穿全部臂和块，然后取最坏值。 | 风险比原路线要求对 same-budget SLSQP、degree-4 Chebyshev 的两项风险比各自在 $L=2,5,10$ 三种块长上的 hull 下端均 >10/9 且有有效覆盖。并列 bounded-risk 的三个下界须全 >0，见下文。若两 estimand 均能触发声明，须事前登记 gatekeeping 或联合错误率分配。 |
-| D11 统一运行时算术 | learned-smear 与 degree-4 各自绑定实际编译产物/dispatch、DAG、逐节点舍入传播、动态范围及总误差。 | v2 支持 exact-unit/norm-shell；v3 全幅普通 binary64 输出 fail closed；v4 reader 已重放共享指数输入、mantissa/exponent 输出及 $e_{DAG}+\eta\sqrt{N_c}+M_O\delta_s$ 有理界。任何一项都不认证生产执行：仍需 source-bound binary/layout、dispatch proof、SU(3) bridge 和独立 review。 |
+| D11 统一运行时算术 | learned-smear 与 degree-4 各自绑定实际编译产物/dispatch、DAG、逐节点舍入传播、动态范围及总误差。 | v2 保留为受限域历史 schema；v3 全幅普通 binary64 输出 fail closed；当前 production gate 要求 v4 全幅有限 RHS，并重放共享指数输入、mantissa/exponent 输出及有理总界。仍需真实 source-bound layout、dispatch proof、SU(3) bridge 和独立 review。 |
 
 **D04 至 D06 的同源外包。** 运行前固定训练结果和 E-reference，按 `(preflight_root,split,block_id,arm)` 左连接。三臂的同一块须逐项匹配有序 trajectory、source 与时间切片。生产导出分开记录“算法报告的点值”和“包括求解、拟合、舍入误差的外包”。按以下顺序重算。
 
@@ -45,13 +45,12 @@ bounded-risk 默认采用实际三臂配对结果的来源绑定 dependency grap
 \]
 其中 $\kappa$ 是来源证明的 fractional-chromatic-number 上界，$w_{ij}$ 是第 $i$ 个 planned paired block 对第 $j$ 个风险列的支持宽度；固定失效行仍按合同编码并留在 $n$ 中。图的结构/hash 检查只验证所交对象，不验证物理生成律。若三个比较共用一项联合声明，须将其族错误率显式分配到 $a_j$，并继续满足上式前的总 α 账本。[Janson (2004), Theorem 2.1](https://www2.math.uu.se/~svantejs/papers/sj150.pdf#page=3)
 
-**D11 默认审核域。** 选择 [runtime receipt](d11_runtime_arithmetic_contract.py) 的 `all_rhs_in_certified_norm_shell`。对所声明形状和 complex128 编码，要求每个精确单位方向 $v$ 均有对应的实际编码 $\hat v$，且 $\|\hat v-v\|_2\le\delta<1$；范数接近 1 无法确定方向误差。令 $O$ 为 canonical 精确算子，$\widetilde O$ 为实际系数定义的精确算子，$e_{\rm DAG}$ 为运行输出相对 $\widetilde O\hat v$ 的全域舍入外包，则总界取
+**D11 默认审核域。** 当前 [runtime receipt](d11_runtime_arithmetic_contract.py) 对生产统一声明固定为 source-bound RHS layout 上的 `all_finite_encoded_rhs`。令 $N_c$ 为该 layout 中的实分量数；由共享指数 $e$ 将任意有限 RHS 缩放为 $\hat x_s$。输入缩放误差上界为 $\delta_s=\lceil\sqrt{N_c}\rceil2^{-1075}$，且 $\|\hat x_s\|_2\le\sqrt{N_c}$。设 $e_{DAG}$ 为实际运行相对已编码精确算子的 mantissa 空间统一误差，$\eta\ge\|\widetilde O-O\|_2$，$M_O\ge\|O\|_2$，则
 \[
-e_{\rm DAG}+(1+\delta)\|\widetilde O-O\|_2+\delta\|O\|_2 .
+E_s=e_{DAG}+\eta\lceil\sqrt{N_c}\rceil+M_O\delta_s,
+\qquad E_{physical}=2^e E_s.
 \]
-每个 learned-smear 与 degree-4 dispatch 分别 pin binary、调用形状、系数和 link bytes，逐节点提交局部误差、输入及扰动范围和父边增益，按实际 DAG 向前重算 $e_v=\epsilon_v+\sum_p L_{vp}e_p$。覆盖 FMA/重关联、全部允许归约顺序、溢出与 FTZ/DAZ。对于 exact dyadic unit vector 逐实/虚分量作一次 binary64 RN-even 编码且 gradual underflow，reader 可重算统一 $δ=2^{-53}+\lceil\sqrt{2d}\rceil2^{-1075}$；若输入来自浮点归一化或经过额外投影，必须另证并合并其方向误差。现有 complex128 除以 12 的负控排除了将该路径视作一次正确舍入的假设。当前 runtime reader 已分别重算 DAG 项、$η(1+δ)$ 算子桥与 $δ\|O\|$ 方向项，且 exact-unit 域拒绝混入 shell 专属 delta 字段；norm-shell 还要求结构化方向编码 proof 与 shape-derived $δ$ 完全一致。任意振幅推广另需重标度与溢出证明。
-
-对声明域中任一合法 RHS，若独立外向重算给出的实际误差**下界**超过所报上界，即推翻该 dispatch 的统一界。未记录的 dispatch 或不受证明覆盖的中间溢出路径使该统一声明弃权。
+必须把输入缩放、每个节点舍入/范围、FMA/reassociation、全部 reduction 和 division 路径、渐进下溢/FTZ/DAZ、输出 pair 写入及消费者布局都纳入 pinned DAG；未知 dispatch、中间溢出或未证的解码会弃权。reader 只重放 exact rational 声明，并检查 captured `rhs_layout` 与 receipt 的 shape/dtype/scope 相等；它不认证 binary 实际遵循 DAG、proof 内容正确或 reviewer 身份。v4 的文本诊断逐 dispatch 列 `layout/hash | dtype/scope | node range/local error/parent gain | E_s | 2^e E_s semantics | proof/review status`。
 
 **诊断图或等价文本流程。** 每次交付用一张 source→preflight→完整计划左连接→operand enclosure→paired score/风险→dependence 与 α→decision 流程图，或等价的分步文本表；按 arm/block/time 列 planned、complete、authenticated failure、unresolved、abstained。D04 附各窗口/态数与拟合失败表；D11 附实际算子 DAG 的逐节点误差传播表。图注/文本注明 synthetic、archive 或 production 来源、source hash 和未验证门。
 
@@ -2687,7 +2686,7 @@ D06 的 solver solution-error 可采用左预条件 Neumann 证书作为一条�
 \]
 多传播子收缩按逐因子替换的 telescoping bound 传播；$A,f_0$ 的拟合输出再通过冻结 fit map 和显式 fit-window/协方差支持集作有向区间映射。由此可把外包输入现有 `derive_q_interval_bounds`，但不声称本 reader 已验证 producer 的残差、反演算子、迭代舍入或拟合支持集。
 
-**当前选择。** 生产 D11 以 v2 source-bound norm-shell 为 admissible RHS 域；它是有限且可检验的 uniform claim，需绑定每个实际 dispatch 的 binary、field layout、节点范围/误差、reducer/FMA/FTZ/DAZ 和独立 review。小格点 arbitrary-rational oracle 保留为编码算子的 CPU reference，不作为全尺寸 GPU 运行时。全幅有限 binary64 RHS 仍由 v3 正确弃权：除非实现带无界 exponent 的 scaled 输出/逐节点误差传播，否则不得从单位输入界乘任意振幅外推。这个域选择解决合同如何落地，不替代真实 dispatch 收据。
+**历史选择（已由顶部 v4 production gate 取代）。** 该条当时将 v2 source-bound norm-shell 作为 admissible RHS 域；随后已有 v4 scaled-output reader 与 layout-bound gate，当前应以本 TODO 顶部 v4 全幅合同为准。历史理由与旧结论留作审计，不代表现行生产接口。
 
 文字诊断：`同根 raw operands -> 重算原系统 residual -> verify ||I-HD||<1 -> solution ε -> C contraction bound -> frozen fit map -> C/A/f0 outward boxes -> paired SLSQP/Chebyshev risks`；D11 表逐节点显示 `range, local ε, parent gain, accumulated ε, runtime hash/reviewer`。在生产 package 缺失时行值应为 `NOT_COMPUTED`，不重复生成 synthetic optimizer 图。D04 reference、三臂执行记录、配对 IDs、失败分母、依赖/coverage 收据和 GPU dispatch 仍未到位，故保留 `NOT_READY/UNCERTIFIED`、`physical_score=null` 与 sealed-data 闭锁。
 
@@ -2846,3 +2845,9 @@ Bv\le a u,\qquad B^\mathsf T u\le b v,\qquad ab\le\theta^2<1,
 不能把最大行和当成 Euclidean 收缩证据：$T=\begin{pmatrix}3/4&0\\3/4&0\end{pmatrix}$ 的最大行和为 $3/4$，但 $\|T\|_2^2=9/8>1$。诊断表应列 `root/slice | D,H hashes | B hash | u,v,a,b,theta | row/column inequalities | residual hash | derived epsilon_x | C/A/f0 endpoint | reviewer`；任一不等式或 source binding 缺失即 `ABSTAIN`。正反例仅并入既有 `test_optimize_d06_numeric_error_bound.py`，没有新测试文件/函数或随机 sweep。
 
 **公开数据候选仍不匹配生产合同。** [NPLQCD Zenodo 20433639](https://zenodo.org/records/20433639) 的页面列出 pion operator-matrix HDF5，描述为 $N_{cfg}=16{,}368$、$N_t=24$，并提供 3.2 GB unblocked 文件；它不是本项目冻结的 S16T16、$N_t=16$、PP$_{n=0,8,16}$/local A4P candidate-blind D04 E-chain 包，页面也没有 D06 三臂 solver events、paired block IDs 或失败 authority。只可作为不同几何上的格式/方法参考，不能填 D04/D06 的生产 receipt。故 D04/D06/D11 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`；当前可继续的生产动作是接收一次获准 immutable root 并按既定表重放，不再扩展合成 optimizer 面板。
+
+### 2026-12-05 D11 v4 任意有限 RHS 绑定 field layout
+
+生产入口现要求 `rhs_layout` 与 runtime receipt、review、proof bundle 一起进入同一 immutable source snapshot。layout 声明精确的 shape、axes、dtype、scope，并把自身哈希并入 source root；reader 要求它与 link manifest 关联，且与 v4 runtime `input_domain` 的 shape/dtype/scope 完全相同。这样任意输入的范围由 source-bound field layout 固定，不能由 runtime receipt 自报一个较小 shape/domain。非字符串 dtype/scope 也在集合查找前拒绝，避免 malformed JSON 类型绕过或抛出非预期异常。
+
+文字流程：`captured link manifest + RHS layout -> verify layout hash/root and axes -> match runtime shape/dtype/all-finite scope -> v4 shared-exponent scaling -> exact rational DAG/error replay -> source-bound but unauthenticated proof/reviewer claims -> production remains NOT_READY`。D11 定向入口测试 **4 passed**；D06 weighted-Schur 正反例所在文件 **7 passed**；这一轮没有添加测试函数。现有合成 snapshot 只验证 reader 的结构闭合，不证明真实 field header、binary dispatch、FTZ/DAZ 与各 primitive 的误差上界。生产布局、actual GPU/runtime proof bytes 和独立审阅仍缺；D04/D06 的同根 `C/A/f0` 外包、paired IDs、失败 authority 与依赖/coverage 收据也仍未提供。

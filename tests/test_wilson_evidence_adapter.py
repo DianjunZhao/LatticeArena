@@ -228,7 +228,8 @@ def _creutz_fixture(*, split="C-calibration-open", halfwidth=math.nextafter(0.01
     hashes = {
         "manifest": H[0], "loop_map": creutz_map_sha256(),
         "loop_measurements": H[1], "dependence_receipt": H[2],
-        "coverage_calibration_receipt": H[3], "interval_summary": H[4],
+        "coverage_calibration_receipt": H[3], "coverage_proof": H[60],
+        "interval_summary": H[4],
         "review_receipt": H[5], "authorization_receipt": H[6],
         "coverage_review_receipt": H[57],
         "confirmation_design": H[59],
@@ -280,6 +281,7 @@ def _creutz_fixture(*, split="C-calibration-open", halfwidth=math.nextafter(0.01
         "coverage_box_interval_dimensionless": {"lower": 0.095, "upper": 0.105},
         "coverage_mbb_containment": "PASS_STRUCTURAL_CLAIM",
         "coverage_receipt_sha256": hashes["coverage_calibration_receipt"],
+        "coverage_proof_sha256": hashes["coverage_proof"],
         "coverage_review_binding": "CLAIM_HASH_MATCHED_REVIEW_RECEIPT_NOT_IDENTITY_AUTHENTICATED",
         "coverage_claim_sha256": H[56],
         "coverage_review_claim_sha256": H[56],
@@ -382,6 +384,8 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
     }
     confirmation_design_bytes = canonical_json_bytes(confirmation_design)
     hashes["confirmation_design"] = hashlib.sha256(confirmation_design_bytes).hexdigest()
+    coverage_proof_bytes = b"synthetic independent four-mean coverage proof"
+    hashes["coverage_proof"] = hashlib.sha256(coverage_proof_bytes).hexdigest()
     coverage_document = {
         "schema": "wilson-c-creutz-positive-mean-box-coverage-v1",
         "target_contract_sha256": target_hash,
@@ -396,6 +400,7 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
         ]),
         "coverage_probability_lower_bound_exact": coverage_probability,
         "coverage_method_id": "synthetic-known-constant-fixture",
+        "coverage_proof_sha256": hashes["coverage_proof"],
         "planned_configuration_ids": ids,
         "valid_configuration_ids": ids,
         "failed_configuration_ids": [],
@@ -411,6 +416,7 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
         "loop_map_sha256": hashes["loop_map"],
         "confirmation_design_sha256": hashes["confirmation_design"],
         "coverage_claim_sha256": coverage_document["coverage_claim_sha256"],
+        "coverage_proof_sha256": hashes["coverage_proof"],
     })).hexdigest()
     coverage_review = {
         "schema": "wilson-c-creutz-coverage-review-v1",
@@ -604,6 +610,7 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
     (tmp_path / "loops.npz").write_bytes(measurement_bytes)
     (tmp_path / "interval-summary.json").write_bytes(summary_bytes)
     (tmp_path / "coverage.json").write_bytes(coverage_bytes)
+    (tmp_path / "coverage-proof.bin").write_bytes(coverage_proof_bytes)
     (tmp_path / "coverage-review.json").write_bytes(coverage_review_bytes)
     (tmp_path / "confirmation-design.json").write_bytes(confirmation_design_bytes)
     (tmp_path / "common.bin").write_bytes(common_bytes)
@@ -621,6 +628,7 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
         "manifest": "manifest.json", "loop_map": "loop-map.json",
         "loop_measurements": "loops.npz", "interval_summary": "interval-summary.json",
         "dependence_receipt": "lineage.json", "coverage_calibration_receipt": "coverage.json",
+        "coverage_proof": "coverage-proof.bin",
         "coverage_review_receipt": "coverage-review.json",
         "confirmation_design": "confirmation-design.json",
         "review_receipt": "common.bin", "authorization_receipt": "common.bin",
@@ -1231,8 +1239,8 @@ def test_creutz_snapshot_reader_recomputes_interval_from_same_loop_bytes(tmp_pat
     assert reader["resampling_protocol"]["seed_rule"] == "seed = seed_base + block_length"
     assert reader["resampling_protocol"]["block_lengths"] == [2, 5, 10]
     assert reader["source_denominator"] == {
-        "unit": "C calibration input file", "planned": 9,
-        "valid": 9, "failed": 0, "abstained": 0,
+        "unit": "C calibration input file", "planned": 10,
+        "valid": 10, "failed": 0, "abstained": 0,
     }
     assert reader["confirmation_design_validation"]["target_law_matches_calibration"] is True
     assert reader["confirmation_design_validation"]["source_independence_authenticated"] is False
@@ -1261,9 +1269,12 @@ def test_creutz_snapshot_reader_recomputes_interval_from_same_loop_bytes(tmp_pat
     assert reader["interval_summary"]["coverage_box_diagnostics"][
         "review_identity_authenticated"
     ] is False
+    assert reader["interval_summary"]["coverage_box_diagnostics"][
+        "coverage_proof_authenticated"
+    ] is False
     assert reader["text_flow"]
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 10, "valid": 10,
+        "unit": "source_file", "planned": 11, "valid": 11,
         "failed": 0, "abstained": 0, "not_run": 0,
     }
 
@@ -1305,6 +1316,25 @@ def test_production_creutz_snapshot_rejects_overlapping_calibration_ids(tmp_path
         for reason in result["creutz_snapshot_reader"]["lineage_validation"]["reasons"]
     )
     assert result["physical_score"] is None
+
+    lineage["comparison_sources"]["d0_99"]["configuration_ids"] = list(range(100, 104))
+    lineage["comparison_sources"]["d0_99"]["rng_stream_ids"] = ["cal-rng-1 "]
+    lineage_bytes = canonical_json_bytes(lineage)
+    (tmp_path / "lineage.json").write_bytes(lineage_bytes)
+    hashes["dependence_receipt"] = hashlib.sha256(lineage_bytes).hexdigest()
+    envelope["source_hashes"] = hashes
+    whitespace_snapshot = capture_source_snapshot(
+        tmp_path, hashes, dict(snapshot.source_paths),
+    )
+    result = apply_wilson_creutz_snapshot_gate(
+        _ready_state("operator", "numerical"), envelope, receipt,
+        required_source_hashes=hashes, source_snapshot=whitespace_snapshot,
+    )
+    assert result["creutz_snapshot_reader"]["status"] == "ABSTAIN_C_LINEAGE"
+    assert any(
+        "leading or trailing whitespace" in reason
+        for reason in result["creutz_snapshot_reader"]["lineage_validation"]["reasons"]
+    )
 
 
 def test_production_creutz_snapshot_rejects_unreviewed_uniform_factor_bound(tmp_path):

@@ -102,6 +102,8 @@ def _string_ids(value: object, label: str, *, allow_empty: bool = False) -> tupl
         return [], [f"{label} must be a nonempty list of unique strings"]
     if any(not isinstance(item, str) or not item.strip() for item in value):
         return [], [f"{label} must contain only nonempty strings"]
+    if any(item != item.strip() for item in value):
+        return [], [f"{label} IDs must not contain leading or trailing whitespace"]
     if len(set(value)) != len(value):
         return [], [f"{label} contains duplicate IDs"]
     return list(value), []
@@ -242,7 +244,7 @@ def validate_lineage_document(
         if not isinstance(review.get("owner_id"), str) or not review["owner_id"].strip():
             reasons.append("lineage review owner_id is missing")
         if (not isinstance(review.get("reviewer_id"), str) or not review["reviewer_id"].strip()
-                or review.get("reviewer_id") == review.get("owner_id")):
+                or review.get("reviewer_id").strip() == review.get("owner_id").strip()):
             reasons.append("lineage reviewer must be identified and distinct from the source owner")
         reasons.extend(_hash(review.get("scope_sha256"), "lineage.review.scope_sha256"))
         reasons.extend(_hash(review.get("receipt_sha256"), "lineage.review.receipt_sha256"))

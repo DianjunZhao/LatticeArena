@@ -30,7 +30,9 @@ from core.source_integrity import (
     verify_source_snapshot,
 )
 from .bounded_block_risk import R_STAR
-from .d11_runtime_arithmetic_contract import verify_d11_runtime_arithmetic_snapshot
+from .d11_runtime_arithmetic_contract import (
+    FULL_RANGE_SCOPE, SCALED_OUTPUT_REPRESENTATION, verify_d11_runtime_arithmetic_snapshot,
+)
 from .source_reader import read_json_object_snapshot
 
 
@@ -88,7 +90,7 @@ _D11_SOURCE_KEYS = frozenset({
     "link_manifest", "operator_map", "operator_summary", "kernel_source",
     "su3_receipt", "review_receipt", "authorization_receipt",
     "runtime_arithmetic_receipt", "runtime_arithmetic_review",
-    "runtime_arithmetic_proofs",
+    "runtime_arithmetic_proofs", "rhs_layout",
 })
 _D04_SUMMARY_FIELDS = frozenset({
     "reference_mass", "reference_mass_error", "relative_mass_error_max",
@@ -102,7 +104,8 @@ _D11_SUMMARY_FIELDS = frozenset({
     "spectral_interval_valid", "clenshaw_reference_agrees",
     "runtime_arithmetic_receipt_sha256", "runtime_arithmetic_review_sha256",
     "runtime_arithmetic_proofs_sha256",
-    "runtime_dispatch_sha256", "runtime_dag_sha256", "summary_content_sha256",
+    "runtime_dispatch_sha256", "runtime_dag_sha256", "runtime_rhs_layout_sha256",
+    "summary_content_sha256",
 })
 
 
@@ -789,6 +792,7 @@ def apply_optimize_d11_operator_gate(
             ("runtime_arithmetic_receipt_sha256", "runtime_arithmetic_receipt"),
             ("runtime_arithmetic_review_sha256", "runtime_arithmetic_review"),
             ("runtime_arithmetic_proofs_sha256", "runtime_arithmetic_proofs"),
+            ("runtime_rhs_layout_sha256", "rhs_layout"),
         ):
             expected_digest = hashes.get(source_key) if isinstance(hashes, dict) else None
             if operator_summary.get(summary_key) != expected_digest:
@@ -808,9 +812,11 @@ def apply_optimize_d11_operator_gate(
             expected_review_receipt_sha256=hashes.get("runtime_arithmetic_review"),
             proofs_source_name="runtime_arithmetic_proofs",
             expected_proofs_sha256=hashes.get("runtime_arithmetic_proofs"),
+            rhs_layout_source_name="rhs_layout",
+            expected_rhs_layout_sha256=hashes.get("rhs_layout"),
             source_root_hashes={
                 key: hashes.get(key)
-                for key in ("link_manifest", "operator_map", "kernel_source", "su3_receipt")
+                for key in ("link_manifest", "operator_map", "kernel_source", "su3_receipt", "rhs_layout")
             },
             expected_implementation="degree4_chebyshev",
             expected_dispatch_sha256=operator_summary.get("runtime_dispatch_sha256"),
@@ -821,6 +827,9 @@ def apply_optimize_d11_operator_gate(
                 f"D11 runtime arithmetic: {reason}"
                 for reason in runtime_verification.get("reasons", ["runtime contract did not verify"])
             )
+        elif (runtime_verification.get("input_domain_scope") != FULL_RANGE_SCOPE
+              or runtime_verification.get("output_representation") != SCALED_OUTPUT_REPRESENTATION):
+            reasons.append("D11 production requires the all-finite-RHS shared-exponent output contract")
     elif require_source_bytes or not (
         isinstance(envelope, dict)
         and isinstance(envelope.get("chain"), dict)

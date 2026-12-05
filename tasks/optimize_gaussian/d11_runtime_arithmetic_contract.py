@@ -49,12 +49,13 @@ SCALED_RHS_POLICY = (
 _DISPATCH_PROOFS = {"dispatch_binary": "binary_sha256", "dispatch_kernel": "kernel_sha256",
                     "runtime_config": "runtime_config_sha256", "compiler_flags": "compiler_flags_sha256"}
 PROOF_SCHEMA = "optimize-d11-runtime-proof-bytes-v1"
+RHS_LAYOUT_SCHEMA = "optimize-d11-runtime-rhs-layout-v1"
 REVIEW_SCHEMA = "optimize-d11-runtime-review-v1"
 REVIEW_SCOPE = (
     "all-rhs-domain; dispatch; ordered-dag; local-roundoff-and-range-bounds; "
     "canonical-operator-bridge; proof-bytes; exact-rational-replay"
 )
-_SOURCE_ROOT_KEYS = frozenset({"link_manifest", "operator_map", "kernel_source", "su3_receipt"})
+_SOURCE_ROOT_KEYS = frozenset({"link_manifest", "operator_map", "kernel_source", "su3_receipt", "rhs_layout"})
 _HASH = re.compile(r"^[0-9a-f]{64}$")
 _RATIONAL = re.compile(r"^(?:0|[1-9][0-9]*)(?:/[1-9][0-9]*)?$")
 
@@ -621,6 +622,8 @@ def verify_d11_runtime_arithmetic_snapshot(
     expected_review_receipt_sha256: str,
     proofs_source_name: str,
     expected_proofs_sha256: str,
+    rhs_layout_source_name: str,
+    expected_rhs_layout_sha256: str,
     source_root_hashes: Mapping[str, str],
     expected_implementation: str | None = None,
     expected_dispatch_sha256: str | None = None,
@@ -637,23 +640,27 @@ def verify_d11_runtime_arithmetic_snapshot(
         return _abstain([str(exc)])
     if not isinstance(snapshot, SourceByteSnapshot):
         return _abstain(["runtime arithmetic receipt requires an immutable source snapshot"])
-    source_names = (source_name, review_source_name, proofs_source_name)
+    source_names = (source_name, review_source_name, proofs_source_name, rhs_layout_source_name)
     if (any(not isinstance(name, str) or not name.strip() for name in source_names)
             or len(set(source_names)) != len(source_names)):
         return _abstain(["runtime, review, and proof bundle need distinct captured source names"])
     if (not isinstance(source_root_hashes, Mapping)
             or set(source_root_hashes) != _SOURCE_ROOT_KEYS):
-        return _abstain(["runtime review source root must bind manifest, map, kernel, and SU(3) hashes"])
+        return _abstain(["runtime review source root must bind manifest, map, kernel, SU(3), and RHS layout hashes"])
     try:
         for role, digest in source_root_hashes.items():
             _hash(digest, f"source_root_hashes.{role}")
+        layout_digest = _hash(expected_rhs_layout_sha256, "expected_rhs_layout_sha256")
     except ValueError as exc:
         return _abstain([str(exc)])
+    if source_root_hashes.get("rhs_layout") != layout_digest:
+        return _abstain(["runtime review root and expected RHS layout digest differ"])
     try:
         source_result = verify_source_snapshot(snapshot, {
             source_name: expected_hash,
             review_source_name: expected_review_hash,
             proofs_source_name: expected_proof_hash,
+            rhs_layout_source_name: _hash(expected_rhs_layout_sha256, "expected_rhs_layout_sha256"),
         })
         if source_result.get("status") != "verified":
             return {
@@ -676,6 +683,9 @@ def verify_d11_runtime_arithmetic_snapshot(
         proof_bundle = _strict_json_object(
             snapshot.read_bytes(proofs_source_name), "runtime arithmetic proof bundle",
         )
+        layout = _strict_json_object(
+            snapshot.read_bytes(rhs_layout_source_name), "runtime RHS layout receipt",
+        )
     except (UnicodeDecodeError, json.JSONDecodeError, OSError, TypeError, ValueError) as exc:
         return {
             **_abstain([f"runtime arithmetic source snapshot could not be parsed: {exc}"]),
@@ -684,6 +694,37 @@ def verify_d11_runtime_arithmetic_snapshot(
     if receipt.get("proof_bundle_sha256") != expected_proof_hash:
         return {
             **_abstain(["runtime arithmetic receipt does not bind the captured proof bundle"]),
+            "source_verification": source_result,
+        }
+    layout_fields = {"schema", "link_manifest_sha256", "shape", "axes", "dtype", "scope"}
+    shape = layout.get("shape")
+    axes = layout.get("axes")
+    if (set(layout) != layout_fields
+            or layout.get("schema") != RHS_LAYOUT_SCHEMA
+            or layout.get("link_manifest_sha256") != source_root_hashes["link_manifest"]
+            or not isinstance(shape, list) or not shape
+            or any(type(axis) is not int or axis <= 0 for axis in shape)
+            or not isinstance(axes, list) or len(axes) != len(shape)
+            or any(not isinstance(axis, str) or not axis.strip() for axis in axes)
+            or len(set(axes)) != len(axes)
+            or not isinstance(layout.get("dtype"), str)
+            or layout.get("dtype") not in {"float64", "complex128"}
+            or not isinstance(layout.get("scope"), str)
+            or layout.get("scope") not in {
+                "all_finite_encoded_rhs", "all_exact_dyadic_unit_rhs",
+                "all_rhs_in_certified_norm_shell",
+            }):
+        return {
+            **_abstain(["captured RHS layout receipt is malformed or not bound to the link manifest"]),
+            "source_verification": source_result,
+        }
+    input_domain = receipt.get("input_domain")
+    if (not isinstance(input_domain, dict)
+            or input_domain.get("shape") != shape
+            or input_domain.get("dtype") != layout["dtype"]
+            or input_domain.get("scope") != layout["scope"]):
+        return {
+            **_abstain(["runtime RHS shape, dtype, or domain scope differs from the captured field layout"]),
             "source_verification": source_result,
         }
     result = verify_d11_runtime_arithmetic_receipt(
@@ -731,6 +772,15 @@ def verify_d11_runtime_arithmetic_snapshot(
     result["review_source_name"] = review_source_name
     result["proof_bundle_sha256"] = expected_proof_hash
     result["proof_source_name"] = proofs_source_name
+    result["rhs_layout_sha256"] = expected_rhs_layout_sha256
+    result["rhs_layout_source_name"] = rhs_layout_source_name
+    result["rhs_layout_verification"] = {
+        "schema": RHS_LAYOUT_SCHEMA,
+        "status": "SOURCE_BOUND_LAYOUT_MATCH_NOT_AUTHENTICATED",
+        "shape": list(shape), "axes": list(axes),
+        "dtype": layout["dtype"], "scope": layout["scope"],
+        "layout_source_authenticated": False,
+    }
     result["runtime_claim_sha256"] = claim_hash
     result["review_identity_authenticated"] = False
     result["proof_byte_verification"] = proof_summary

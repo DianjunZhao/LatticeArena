@@ -26,7 +26,10 @@ from tasks.optimize_gaussian.evidence_adapter import (
     summary_content_sha256,
 )
 from tasks.optimize_gaussian.d11_runtime_arithmetic_contract import (
-    componentwise_binary64_encoding_delta_exact,
+    FULL_RANGE_SCOPE,
+    SCALED_OUTPUT_REPRESENTATION,
+    SCALED_RANGE_SCHEMA,
+    SCALED_RHS_POLICY,
     d11_runtime_dag_sha256,
     d11_runtime_claim_sha256,
     PROOF_SCHEMA as D11_PROOF_SCHEMA,
@@ -152,34 +155,28 @@ def _d04_fixture(*, p_value=0.02):
     return envelope, receipt, summary, hashes
 
 
+D11_RHS_SHAPE = [4, 4, 4, 3, 1]
+D11_RHS_AXES = ["z", "y", "x", "color", "rhs"]
+
+
 def _d11_runtime_documents(source_root_hashes=None):
     source_root_hashes = source_root_hashes or {
         "link_manifest": H[7], "operator_map": d11_operator_map_sha256(),
-        "kernel_source": H[9], "su3_receipt": H[10],
+        "kernel_source": H[9], "su3_receipt": H[10], "rhs_layout": H[13],
     }
-    shape = [12, 8, 8, 8]
-    dtype = "complex128"
-    direction_delta = componentwise_binary64_encoding_delta_exact(shape, dtype)
+    proof_hash = lambda value: hashlib.sha256(value).hexdigest()
     proof_payloads = {
-        "coverage": b"synthetic all-RHS coverage proof",
+        "coverage": b"synthetic all-finite-RHS coverage proof",
         "dag": b"synthetic ordered DAG proof",
-        "direction": _canonical_json_bytes({
-            "schema": "optimize-d11-direction-encoding-proof-v1",
-            "method": "componentwise_binary64_round_to_nearest_ties_to_even",
-            "source_representation": "exact_dyadic_unit_vector_before_cast",
-            "shape": shape,
-            "dtype": dtype,
-            "rounding_mode": "roundTiesToEven",
-            "subnormal_mode": "gradual_underflow",
-            "delta_formula": "2^-53 + ceil(sqrt(n_real_components))*2^-1075",
-            "delta_bound_exact": direction_delta,
-        }),
         "operator_relation": b"synthetic canonical-to-executed operator relation proof",
         "local": {"apply": b"synthetic apply local roundoff proof"},
         "range": {"apply": b"synthetic apply range proof"},
         "reviewed": b"synthetic reviewed total-bound proof",
+        "dispatch_binary": b"synthetic binary proof bytes",
+        "dispatch_kernel": b"synthetic kernel proof bytes",
+        "runtime_config": b"synthetic runtime config proof bytes",
+        "compiler_flags": b"synthetic compiler flags proof bytes",
     }
-    proof_hash = lambda value: hashlib.sha256(value).hexdigest()
     proof_bundle = {
         "schema": D11_PROOF_SCHEMA,
         "coverage_proof_b64": base64.b64encode(proof_payloads["coverage"]).decode(),
@@ -196,15 +193,20 @@ def _d11_runtime_documents(source_root_hashes=None):
             proof_payloads["operator_relation"]
         ).decode(),
         "reviewed_bound_b64": base64.b64encode(proof_payloads["reviewed"]).decode(),
-        "direction_encoding_b64": base64.b64encode(proof_payloads["direction"]).decode(),
+        "dispatch_binary_b64": base64.b64encode(proof_payloads["dispatch_binary"]).decode(),
+        "dispatch_kernel_b64": base64.b64encode(proof_payloads["dispatch_kernel"]).decode(),
+        "runtime_config_b64": base64.b64encode(proof_payloads["runtime_config"]).decode(),
+        "compiler_flags_b64": base64.b64encode(proof_payloads["compiler_flags"]).decode(),
     }
     proof_bundle_bytes = _canonical_json_bytes(proof_bundle)
     proof_bundle_hash = proof_hash(proof_bundle_bytes)
     dispatch = {
         "id": "synthetic-cpu-reference-v1",
-        "binary_sha256": H[29], "kernel_sha256": H[30],
-        "runtime_config_sha256": H[31], "compiler": "reference",
-        "compiler_version": "1", "compiler_flags_sha256": H[32],
+        "binary_sha256": proof_hash(proof_payloads["dispatch_binary"]),
+        "kernel_sha256": proof_hash(proof_payloads["dispatch_kernel"]),
+        "runtime_config_sha256": proof_hash(proof_payloads["runtime_config"]),
+        "compiler": "reference", "compiler_version": "1",
+        "compiler_flags_sha256": proof_hash(proof_payloads["compiler_flags"]),
         "architecture": "cpu",
     }
     dispatch_hash = hashlib.sha256(json.dumps(
@@ -225,33 +227,35 @@ def _d11_runtime_documents(source_root_hashes=None):
     }
     dag["sha256"] = d11_runtime_dag_sha256(dag)
     runtime_receipt = {
-        "schema": "optimize-d11-runtime-arithmetic-receipt-v2",
+        "schema": SCALED_RANGE_SCHEMA,
         "implementation": "degree4_chebyshev",
         "input_domain": {
-            "scope": "all_rhs_in_certified_norm_shell", "dtype": dtype,
-            "shape": shape, "zero_components_allowed": True,
+            "scope": FULL_RANGE_SCOPE, "dtype": "complex128",
+            "shape": D11_RHS_SHAPE, "zero_components_allowed": True,
             "subnormal_components_allowed": True,
-            "norm_definition": "encoded RHS has exact dyadic L2 distance at most delta from its intended exact unit RHS",
-            "delta_bound_exact": direction_delta,
-            "direction_encoding_receipt_sha256": proof_hash(proof_payloads["direction"]),
+            "norm_definition": (
+                "all finite binary64 real components, including zeros and subnormals; "
+                "exact encoded RHS is the target input"
+            ),
             "coverage_proof_sha256": proof_hash(proof_payloads["coverage"]),
         },
+        "output_representation": SCALED_OUTPUT_REPRESENTATION,
         "dispatch": dispatch,
         "arithmetic": {
             "rounding_mode": "roundTiesToEven", "fma_policy": "disabled",
             "reduction_order": "fixed left-to-right", "division_path": "binary64 divide",
             "ftz": False, "daz": False, "underflow_bound_included": True,
+            "scaling_policy": SCALED_RHS_POLICY,
+            "reassociation_policy": "fixed instruction order",
         },
         "dag": dag,
         "error_claim": {
-            "reported_total_error_bound_exact": "3/100",
+            "reported_total_error_bound_exact": "1",
             "executed_exact_operator_sha256": dag["sha256"],
             "canonical_target_operator_sha256": source_root_hashes["operator_map"],
             "operator_difference_bound_exact": "1/100",
             "canonical_operator_output_norm_upper_exact": "1",
-            "operator_relation_receipt_sha256": proof_hash(
-                proof_payloads["operator_relation"]
-            ),
+            "operator_relation_receipt_sha256": proof_hash(proof_payloads["operator_relation"]),
             "reviewed_bound_receipt_sha256": proof_hash(proof_payloads["reviewed"]),
         },
         "proof_bundle_sha256": proof_bundle_hash,
@@ -286,12 +290,13 @@ def _d11_fixture(*, split="production-links-calibration", su3=True):
         "operator_map": d11_operator_map_sha256(),
         "kernel_source": H[9],
         "su3_receipt": H[10],
+        "rhs_layout": H[13],
         "review_receipt": H[11],
         "authorization_receipt": H[12],
     }
     runtime_bytes, runtime_review, proof_bundle_bytes, dispatch_hash, dag_hash = (
         _d11_runtime_documents({key: base_hashes[key] for key in (
-            "link_manifest", "operator_map", "kernel_source", "su3_receipt",
+            "link_manifest", "operator_map", "kernel_source", "su3_receipt", "rhs_layout",
         )})
     )
     hashes = {
@@ -346,6 +351,7 @@ def _d11_fixture(*, split="production-links-calibration", su3=True):
         "runtime_arithmetic_proofs_sha256": hashes["runtime_arithmetic_proofs"],
         "runtime_dispatch_sha256": dispatch_hash,
         "runtime_dag_sha256": dag_hash,
+        "runtime_rhs_layout_sha256": base_hashes["rhs_layout"],
     }
     summary["summary_content_sha256"] = summary_content_sha256(summary)
     return envelope, receipt, summary, hashes
@@ -379,9 +385,17 @@ def _capture_task_summary(tmp_path, envelope, hashes, summary, *, task):
     }
     payloads[map_role] = _canonical_json_bytes(map_values)
     if task == "d11":
+        payloads["rhs_layout"] = _canonical_json_bytes({
+            "schema": "optimize-d11-runtime-rhs-layout-v1",
+            "link_manifest_sha256": hashlib.sha256(payloads["link_manifest"]).hexdigest(),
+            "shape": D11_RHS_SHAPE,
+            "axes": D11_RHS_AXES,
+            "dtype": "complex128",
+            "scope": FULL_RANGE_SCOPE,
+        })
         root_hashes = {
             role: hashlib.sha256(payloads[role]).hexdigest()
-            for role in ("link_manifest", "operator_map", "kernel_source", "su3_receipt")
+            for role in ("link_manifest", "operator_map", "kernel_source", "su3_receipt", "rhs_layout")
         }
         runtime_bytes, runtime_review, proof_bundle_bytes, dispatch_hash, dag_hash = (
             _d11_runtime_documents(root_hashes)
@@ -394,6 +408,7 @@ def _capture_task_summary(tmp_path, envelope, hashes, summary, *, task):
         summary["runtime_arithmetic_proofs_sha256"] = hashlib.sha256(proof_bundle_bytes).hexdigest()
         summary["runtime_dispatch_sha256"] = dispatch_hash
         summary["runtime_dag_sha256"] = dag_hash
+        summary["runtime_rhs_layout_sha256"] = hashlib.sha256(payloads["rhs_layout"]).hexdigest()
         summary["summary_content_sha256"] = summary_content_sha256(summary)
     if task == "d04":
         calibration_payload = {
@@ -1149,8 +1164,8 @@ def test_d11_operator_gate_requires_explicit_source_bytes_by_default():
     assert any("captured all-input runtime arithmetic receipt" in reason
                for reason in result["reasons"])
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 10, "valid": 0,
-        "failed": 0, "abstained": 10, "not_run": 0,
+        "unit": "source_file", "planned": 11, "valid": 0,
+        "failed": 0, "abstained": 11, "not_run": 0,
     }
 
 
@@ -1163,8 +1178,8 @@ def test_d11_operator_gate_accepts_snapshot_input_and_keeps_missing_files_abstai
     )
     assert result["status"] == "ABSTAIN_SOURCE_BYTES"
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 10, "valid": 0,
-        "failed": 0, "abstained": 10, "not_run": 0,
+        "unit": "source_file", "planned": 11, "valid": 0,
+        "failed": 0, "abstained": 11, "not_run": 0,
     }
 
 
@@ -1177,9 +1192,12 @@ def test_d11_operator_gate_reads_summary_from_the_same_captured_snapshot(tmp_pat
     )
     assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 10, "valid": 10,
+        "unit": "source_file", "planned": 11, "valid": 11,
         "failed": 0, "abstained": 0, "not_run": 0,
     }
+    runtime = result["runtime_arithmetic_verification"]
+    assert runtime["input_domain_scope"] == "all_finite_encoded_rhs"
+    assert runtime["rhs_layout_verification"]["status"] == "SOURCE_BOUND_LAYOUT_MATCH_NOT_AUTHENTICATED"
 
     proof_name = "runtime_arithmetic_proofs"
     proof_path = tmp_path / snapshot.source_paths[proof_name]

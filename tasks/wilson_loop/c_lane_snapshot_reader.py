@@ -97,7 +97,7 @@ _COVERAGE_KEYS = frozenset({
     "mean_box_exact", "coverage_probability_lower_bound_exact",
     "coverage_method_id", "planned_configuration_ids",
     "valid_configuration_ids", "failed_configuration_ids",
-    "abstained_configuration_ids", "coverage_claim_sha256",
+    "abstained_configuration_ids", "coverage_proof_sha256", "coverage_claim_sha256",
 })
 _COVERAGE_REVIEW_SCHEMA = "wilson-c-creutz-coverage-review-v1"
 _COVERAGE_REVIEW_KEYS = frozenset({
@@ -261,6 +261,7 @@ def _decimal_float_outward(value: Decimal, *, lower: bool) -> float:
 
 def _read_creutz_coverage_box(
     payload: bytes,
+    proof_payload: bytes,
     review_payload: bytes,
     *,
     manifest: Mapping[str, Any],
@@ -268,6 +269,9 @@ def _read_creutz_coverage_box(
     target_contract_sha256: str,
 ) -> dict[str, Any]:
     receipt = _strict_json(payload, "C simultaneous mean-box coverage receipt")
+    proof_sha256 = hashlib.sha256(proof_payload).hexdigest()
+    if not proof_payload or receipt.get("coverage_proof_sha256") != proof_sha256:
+        raise ValueError("C coverage receipt does not bind nonempty captured proof bytes")
     if set(receipt) != _COVERAGE_KEYS or receipt.get("schema") != _COVERAGE_SCHEMA:
         raise ValueError("C coverage receipt keys/schema differ from the frozen mean-box contract")
     coverage_claim = {
@@ -331,6 +335,7 @@ def _read_creutz_coverage_box(
         "loop_map_sha256": required_source_hashes.get("loop_map"),
         "confirmation_design_sha256": required_source_hashes.get("confirmation_design"),
         "coverage_claim_sha256": coverage_claim_sha256,
+        "coverage_proof_sha256": proof_sha256,
     })
     if (review.get("coverage_claim_sha256") != coverage_claim_sha256
             or review.get("coverage_source_root_sha256") != coverage_source_root_sha256
@@ -372,6 +377,8 @@ def _read_creutz_coverage_box(
         "coverage_probability_lower_bound_exact": str(probability),
         "mean_box_exact": [[str(lo), str(hi)] for lo, hi in intervals],
         "coverage_claim_sha256": coverage_claim_sha256,
+        "coverage_proof_sha256": proof_sha256,
+        "coverage_proof_authenticated": False,
         "coverage_review_binding": _COVERAGE_REVIEW_BINDING,
         "coverage_review_receipt_sha256": required_source_hashes["coverage_review_receipt"],
         "confirmation_design_sha256": required_source_hashes["confirmation_design"],
@@ -497,8 +504,8 @@ def read_creutz_calibration_snapshot(
     """
     canonical_mode = require_canonical_transfer is True
     reader_names = (*_NAMES, "loop_map", "review_receipt", "dependence_receipt",
-                    "coverage_calibration_receipt", "coverage_review_receipt",
-                    "confirmation_design") if canonical_mode else _NAMES
+                    "coverage_calibration_receipt", "coverage_proof",
+                    "coverage_review_receipt", "confirmation_design") if canonical_mode else _NAMES
     denominator = {"unit": "C calibration input file", "planned": len(reader_names),
                    "valid": 0, "failed": 0, "abstained": 0}
 
@@ -725,6 +732,7 @@ def read_creutz_calibration_snapshot(
         try:
             coverage_box = _read_creutz_coverage_box(
                 payloads["coverage_calibration_receipt"],
+                payloads["coverage_proof"],
                 payloads["coverage_review_receipt"],
                 manifest=manifest,
                 required_source_hashes=required_source_hashes,
@@ -824,6 +832,7 @@ def read_creutz_calibration_snapshot(
         derived["coverage_receipt_sha256"] = required_source_hashes[
             "coverage_calibration_receipt"
         ]
+        derived["coverage_proof_sha256"] = coverage_box["coverage_proof_sha256"]
         derived["coverage_review_binding"] = coverage_box["coverage_review_binding"]
         derived["coverage_claim_sha256"] = coverage_box["coverage_claim_sha256"]
         derived["coverage_review_claim_sha256"] = coverage_box["coverage_claim_sha256"]
