@@ -2356,6 +2356,12 @@ hep-lat/0110115 -> another NERSC 220-config measurement at the same nominal geom
   -> no source-gate increment; F=GROUND_STATE_FORCE_UNCERTIFIED; physical_score=null
 ```
 
+### 2026-12-05 NERSC legacy catalog reachability boundary
+
+历史 NERSC3 说明本地 ensemble 文件清单使用 `/nersc/api/files/<ensemble>` JSON 路由，且批量下载需要登录令牌；当前 NERSC Superfacility API 是另一套 `/api/v1.2` 服务，受保护操作还需登记 client/token。[NERSC3 API 描述](https://pos.sissa.it/187/427/pdf#page=6)、[当前 SF API 文档](https://docs.nersc.gov/services/sfapi/)。因此不能把当前 SF API 当作旧 Gauge Connection catalog，也不能只凭论文中的 `OSU_Q60a` 名称臆造 LFN。
+
+本轮对 `http://qcd.nersc.gov/nersc/api/files/OSU_Q60a` 与 HTTPS 同路径作只读 HEAD，两次均在 DNS 阶段返回 curl code 6 `Could not resolve host`，没有收到 HTTP 响应、没有请求认证、没有获取任何配置文件。这只说明当前工作环境无法解析该主机，不证明服务或 HPSS payload 已删除。文字流：`historical series alias -> exact legacy JSON-list route -> local DNS unresolved / no HTTP receipt -> current LFN manifest NOT_COMPUTED -> next: authorized working catalog or data-owner manifest -> no production denominator change`。Wilson C/F 仍 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
+
 后续执行者可将 `hep-lat/0103029 -> ref. [22] -> hep-lat/9609006` 与 `OSU-Q60a` archive label 作为同一性核查顺序；只有拿到现存可审 manifest/IDs 时才能确认包含关系。文献中的 HYP 或 APE 不能未经 operator-level 映射替代本合同的 spatial-stout kernel。若没有公开且授权可得的 raw package，就停止这一支的重复文献搜索并保留 identity unresolved；不下载 gated archive、不联系作者、不改 production denominator。
 
 ### 2026-12-02 Bielefeld 500-config Nt32 论文线索：gauge action 未报告
