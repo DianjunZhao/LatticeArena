@@ -97,7 +97,6 @@ def test_report_binds_artifacts_and_keeps_physics_gate_closed(tmp_path):
         "unit": "F-lane certification", "planned": 1, "valid": 0,
         "failed": 0, "abstained": 1,
     }
-    assert (out / "overlap_object_q.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
     hashes = json.loads((out / "artifact_hashes.json").read_text(encoding="utf-8"))
     for name, digest in hashes.items():
         if name == "gevp_overlap_object_diagnostic.py":

@@ -4,6 +4,8 @@
 
 **D04/D06/D11 均为 `NOT_READY/UNCERTIFIED`，`physical_score=null`。** 下列各项列出收到获准生产包后可执行的判断。当前缺同源生产 operands、真实依赖与覆盖依据、实际 dispatch 的算术收据和独立审阅。封存数据保持关闭。已冻结的比较和成本规则见[研究合同](research_contract_v1.json)。
 
+**Astra 复核后的执行选择。** D06 现有路线已足够：对同一 C/A/f0 source 与配对 planned IDs 形成风险外包，并保留真实失败分母、依赖/coverage receipt 与两项 comparator；增加合成面板不能替代这些来源收据。D11 的 exact-rational CPU oracle 可把任意有限 binary64 RHS 解码为有理数，并精确重放固定的已编码有限维算子；这是统一算术参考，不是普通 binary64/GPU dispatch 的误差证明，也不消除 encoded operator 到 physical target 的算子桥。故当前 open items 保持为真实 producer/reviewer intake，不再重复扩张同族测试。
+
 ### 2026-12-05 理论合同核对与可闭合边界
 
 **D04/D06 的估计量、比较及弃权规则已固定；余项是生产证据。** 每个 `(preflight_root, split, block_id, arm, time)` 必须从同一不可变 source snapshot 导出 `C/A/f0` 原始字节范围、轴/单位、求解/拟合/归约误差界和数值端点；三臂按完整 planned block IDs 左连接。可认证的 solver failure 编码 `[1,1]` 并留在失败分母；任何 unresolved、缺臂或无法证明的 failure 都不能从分母删除。共同 `f0` 的每个允许值必须贯穿所有臂与 block；`A_L>0`、`f0_L>0` 后才可传播 score。依赖/coverage receipt 必须对应实际 score 生成律及冻结训练/调参过程，并完整支付 D04 reference、路径 TV 和比较族的 α 账本。合成结果不能填充生产 operands 或覆盖证明。

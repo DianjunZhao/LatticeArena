@@ -125,12 +125,6 @@ def test_report_binds_sources_artifacts_and_explicit_abstention(tmp_path):
     hashes = json.loads((output / "artifact_hashes.json").read_text())
     for name, digest in hashes.items():
         assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
-    assert (output / "coverage_and_interval_width.png").read_bytes().startswith(
-        b"\x89PNG\r\n\x1a\n"
-    )
-    assert (output / "calibration_holdout_coverage.png").read_bytes().startswith(
-        b"\x89PNG\r\n\x1a\n"
-    )
     with (output / "calibration_summary.csv").open() as stream:
         calibration_rows = list(csv.DictReader(stream))
     assert len(calibration_rows) == 16

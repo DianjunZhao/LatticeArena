@@ -4,6 +4,8 @@
 
 **C/F 均为 `NOT_READY/UNCERTIFIED`，F 为 `GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。** 当前缺独立 C 校准源、完整匹配的生产矩阵、已校准的谱与估计量误差外包、正参考力收据及独立审阅。封存样本保持关闭。两条 lane 各用 .025 的错误概率预算，分别判定，分别记录弃权原因。[冻结合同](lane_contract_v2.json)
 
+**Astra 补充的跨 N_t 规则。** F 的 N_t=16 与 32 trajectory ID 配对不是必要条件。若无预注册的跨体积映射，分别构造同一物理 setup 下的同时谱集合 $S_{16},S_{32}$；对每个最终谱格 $c$ 预分配 $\alpha_{16,c}+\alpha_{32,c}\le .0125/28$，则并集界给出 $S_{16}\times S_{32}$ 至少 $1-(\alpha_{16,c}+\alpha_{32,c})$ 的联合覆盖，不要求两套数据独立。跨 N_t 仍须匹配 action、beta、空间几何、边界、源/算符及归一化；每个 N_t 内对两 kernel、R、t 和 block 的配对照旧。以该乘积集合与共同谱/热模型约束相交构造 F 可行域；不能按行号伪配对。
+
 ### 2026-12-05 理论合同核对与 intake 关闭条件
 
 **C lane 的 source 独立性条件。** calibration chain 必须来自目标总体相同的 ensemble/action/kernel/Creutz 定义、但由独立生成的校准运行；不能用 confirmation path 调参、选投影或拟合覆盖盒。相异目录、文件名或 SHA 只能证明字节不同，不能证明随机生成律独立。需交付源 run lineage、初态/热化与配置抽样规则、四角正均值的联合覆盖证明及独立 reviewer；随后 reader 检查 `.975` simultaneous box、Creutz 映射区间包含于 MBB hull、失败率和数值精度门。缺少真实校准链时，C 仍 `NOT_READY`，不从 sealed/confirmation 样本回填。
@@ -3005,7 +3007,7 @@ F 的正参考尺度仍是重要实现边界：当前 summary 读取 `positive_f
 ### 2026-12-05 待执行的 C 总体核对与 F 联合谱外包重放
 
 - [ ] C calibration 与确认各交一份事前冻结的 cluster 抽样表，calibration 必须来自独立来源；对每组样本记录 source/parent chain、初始化和随机流，证明其与确认数据的独立性，或给覆盖二者联合依赖的校准定理。ID 不重合、不同 seed 字符串或 MBB 本身不能证明独立。逐表注明抽样单位、目标律、初态/热化、固定权重、状态祖先及 RNG、四角映射和失败分母；校准数据不得用于确认估计量的拟合、选择或事后调参，若共享这些步骤必须纳入同一联合事件。对每个角 i 核对 calibration 加权期望 Σ a_k E[X_ki] 等于确认总体 μ_i。run 等权与 configuration 等权遇到随机 run 长度可能给出不同目标，必须据实际计划证明等式。既有 reader 遇到 failed/abstained configuration 时弃权。独立 reviewer 回溯原始 lineage 和已证明的同时正均值盒，再重算 log 端点、J⊆H 与半宽门。
-- [ ] F 的匹配表对每个 Nt=16,32 的各自计划 block、R=2,3、t=1..7 指明九个复矩元的源行、端点算符及复共轭顺序，并记录 action、空间几何、归一化和合法的跨 Nt pairing。用共同谱和相应 Nt 热权重在一个同时覆盖集 S 上反演。逐分支保存正半定残数、弱态/遗漏态上界、归一化、fit/selection 规则及有界的 q/h/x。只具有边际置信区间而未证明联合覆盖时无法放行。匹配只涵盖已证明等价的空间理论和固定算符，不可外推至其他 Nt、格距、R 或 stout 参数。
+- [ ] F 的匹配表对每个 Nt=16,32 的各自计划 block、R=2,3、t=1..7 指明九个复矩元的源行、端点算符及复共轭顺序，并记录 action、空间几何、归一化及跨 Nt 的物理匹配合同。跨 Nt pairing 可选：有事前合法映射时才配对；否则分别构造 $S_{16},S_{32}$，对每个最终谱格 $c$ 预分配 $\alpha_{16,c}+\alpha_{32,c}\le .0125/28$，用并集界得到乘积集合的联合覆盖，不要求两来源独立。再令 $\Omega=(S_{16}\times S_{32})\cap$ 共同谱/热模型约束。每个 Nt 内仍须以真实 block ID 配对 kernels、R、t。逐分支保存正半定残数、弱态/遗漏态上界、归一化、fit/selection 规则及有界的 q/h/x。只具有边际置信区间而未证明联合覆盖时无法放行。匹配只涵盖已证明等价的空间理论和固定算符，不可外推至其他 Nt、格距、R 或 stout 参数。
 - [ ] 从匹配的 `N_t=16/32` joint-spectrum 可行集合 $S$，在同一个 simultaneous coverage event/区域内，联合外包两种 kernel、全部四角的 q/h/x、拟合/selector 所需总体量与 model bridge；若 covariance、权矩阵、正则化、奇异值截断、fit-window 或收敛选择由同一样本估计，也纳入该集合。每个共同 circular-block bootstrap draw 先求 $m_b=\min(g_{id,b}^{finiteT},g_{stout,b}^{finiteT})$；按冻结的 block length 2/5/10、每长度 10,000 draws 取单侧 `.00625` 下端并取三者最小值 $L_{pair}$。逐长度保留 planned/valid/failed/abstained；在没有 worst-completion quantile 证书时，每长度 invalid 必须为零，不能删失败 draw 后按成功子样本重算。每 kernel 令 $B_k=\sum_{c=1}^4(q_{kc}+h_{kc}+x_{kc})+M_k$；$M_k$ 必须外包冻结 finite-T force estimator 到其四角 stencil proxy 的偏差，以及该 proxy 到基态离散力 $F_{0,k}=U_{0,k}(3)-U_{0,k}(2)$ 的偏差，统计拟合误差另列，不能由有效能量精度代替。对同一 kernel 四角令 $z_c=q_c+h_c+x_c\ge0$，以冻结 stencil 符号 $s_c\in\{-1,1\}$ 取 $|\sum_c s_c\log(1+z_c)|\le\sum_c\log(1+z_c)\le\sum_c z_c$，再加 $M_k$ 得保守 signed correction `[-B_k,+B_k]`。同源外向计算 $L_k=L_{pair}-B_k$、$F_{ref,L}=\min(L_{id},L_{stout})$，并要求严格正。v5 reader/gate 现在实现的是这条 bridge 的声明输入重算；它不从原始矩阵估计 $L_{pair}$，也不证明 draw/coverage 或正谱前提。随后按原 28-cell、5%+5%+10% 预算重算 stout primary。所有未排除谱分支取并集；独立 reviewer 回放 Nt 配对、矩阵来源、热项、q/h/x/model、逐长度失败分母、端点与 alpha 分配。缺任一输入、joint coverage 或可使 $F_{ref,L}\le0$ 的分支时保留 `GROUND_STATE_FORCE_UNCERTIFIED`。
 
 **C 的复核表。** 以 calibration/confirmation 两列对照 root、父状态与随机流、选择数据、群集权重、四角及各自 planned/valid/failed/abstained IDs。逐角列出同一总体均值的覆盖端点，记录最小正端点、单调像 J、三个块长各自的区间和 draw 分母、最终 hull H、J 两端距 H 对应端点的余量及 H 半宽。独立 reviewer 依据 producer 以外可验证的发布记录核查来源及签署身份；重放 containment、.025 总失覆盖账和 .02 半宽。其错误控制是错误且发布的无条件概率，若只在通过 gate 的样本上估计覆盖率，分母与该保证不同。
@@ -3186,3 +3188,8 @@ Doi et al. 的 [有限温格点研究](https://arxiv.org/abs/hep-lat/0402005) �
 DESY 的 [历史 Shared Lattices 清单](https://www.desy.de/user/projects/Lattice/SharedData.html)另列 quenched $16^3\times32,\beta=6.0$ 的 149 个 Kogut et al. 组态，并注明数据“可能可用、需联系维护者”。清单没有证明其 action/source 与上述 $16^4$ ensemble 一致，也没有列原始文件、ordered IDs 或三算符矩阵；两份不同 $N_t$ 清单不能按行号组成配对样本。若维护者能提供两个完整 package，可在匹配 action、空间几何、边界和算符后，以独立 ensemble 的联合覆盖规则处理，不预设共同配置 ID。
 
 文字诊断：`Doi: exact β6 Wilson Nt16 metadata, no raw package -> DESY: candidate Nt32 count, access/action lineage unverified -> no matched 3×3 matrices or C loops -> C calibration / F joint Ω remain NOT_COMPUTED`。这是新增候选来源，不改变三个生产 checkbox 或当前 uncertified 状态。
+
+
+### 2026-12-05 移除重复 PNG 文件头断言
+
+本轮从六处报告 smoke test 中移除仅检查 PNG 固定 magic bytes 的断言；同一测试仍遍历 artifact manifest 并对图像实际字节重算 SHA-256，同时保留报告状态、分母和物理弃权行为断言。此前已删的 PNG 固定字节数阈值继续保持删除。没有删数值边界、矩阵/谱输入、分母守恒、拒绝路径或 source-root/hash 行为检查；没有新增测试，也未运行测试套件。

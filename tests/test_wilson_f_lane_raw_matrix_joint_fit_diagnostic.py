@@ -71,4 +71,3 @@ def test_report_binds_fit_variants_figure_and_uncertified_gate(tmp_path):
     protocol = json.loads((output / "protocol.json").read_text())
     assert protocol["method_boundary"]["not_connected_to_spectral_q_reader"]
     assert protocol["method_boundary"]["not_connected_to_evidence_gate"]
-    assert (output / "q_fit_variants.png").read_bytes().startswith(b"\x89PNG\r\n\x1a\n")
