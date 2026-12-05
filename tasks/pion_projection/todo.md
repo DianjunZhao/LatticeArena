@@ -2421,3 +2421,16 @@ Astra 复核未发现需要研究者再选择的理论参数。当前可执行�
 **测试代码精简。** 删除 `test_pion_anchor_bias_feasibility.py` 与 `test_pion_anchor_support_theory.py` 中只重建图文/hash/文件清单的报告 smoke；保留前者的 best-case 与共偏差可行性计算，以及后者的周期谱比值解析反例和非法能量拒绝。缩短 multitime-alias 与三份已保存 Monte Carlo receipt tests，删除重复 artifact/source SHA 遍历、硬编码文件数和整段 README 文案断言；仍检查核心数值、`physical_score=null`、完整计划分母、拒绝重新运行昂贵模拟以及必需图像存在。未新增测试文件或函数；本轮未运行测试。报告图文和历史 artifacts 原样保留。
 
 接收包后的单一诊断路径仍为 `immutable E-root -> reference/anchor member and fit coverage -> updater + initial-TV/dependence receipt -> full planned 4,000×3 score table -> A* or same-event signed C/R bridge -> alpha and C_U gates -> independent review -> score or ABSTAIN`。任一真实来源缺失时输出首缺项和相应分母，不以合成数据、hash 自洽或 reviewer 声明升级物理状态。
+
+### 2026-12-05 本地连续依赖与稳健分数报告复核
+
+这次只归档能改变方法选择的两份图文 CPU 报告；没有新增合成面板或测试代码。
+
+| 报告 | 已观察诊断 | 对生产路线的影响 |
+|---|---|---|
+| [连续质量区间的完整风险外包](robust_score_mass_bootstrap_cpu_20261203_v3/README.md) | 8 个 synthetic blocks、12 个 bootstrap draws、诊断质量区间 `[0.38,0.42]`。自然区间与二阶 Taylor 区间都因未决子盒而 `ABSTAIN_UNRESOLVED_SUBBOX`；1,024 个质量盒中 11 个未决，Taylor 外风险比约 `[1.69×10⁻⁷,4.86×10⁶]`，跨过 1。 | 该算法目前不能给稳定的全质量比较；它没有质量集合覆盖、真实链依赖或生产来源证明。若实际 E-root 到位，先证明共同质量集合的覆盖并保留配对相关性，再判断是否值得优化外包；不再加 synthetic 扫描。 |
+| [连续 rho 的 n=64 资源与弃权诊断](continuous_rho_bernstein_resource_20261203_v2/README.md) | 固定两态 refresh 模型下，65 个计数阈值的 Bernstein 系数 hull 用时约 5.38 s、Python 分配峰值约 2.47 MB；仅 `K=32` 完成双侧区间反演，用时约 15.73 s，区间 `[-0.9375,0.9375]`。同设置 TV 网格需 4,240 个 knots，超过 512 上限而回到 `[-1,1]` 并弃权。 | Bernstein 路线在单个阈值可运行，但报告没有完成所有 65 个阈值的区间反演，也不证明真实 score-chain 属于该 Markov 模型。路径依赖仍须来自实际 updater/initial-law 收据。 |
+
+质量区间图中的斜线区域是保留的未决盒；右图显示点值交叉核对不能替代外包区间。文字流：`合成配对块与 bootstrap masses -> 连续质量盒细分 -> 未决盒保留在分母 -> 外风险比仍跨 1 -> ABSTAIN`。这些结果只支持方法边界，不改变 `NOT_READY/UNCERTIFIED`、`physical_score=null` 或 sealed-input 状态。
+
+![合成质量区间的风险外包与未决子盒](robust_score_mass_bootstrap_cpu_20261203_v3/complete_risk_mass_profile.png)

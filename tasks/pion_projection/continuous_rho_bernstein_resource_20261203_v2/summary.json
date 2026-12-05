@@ -1,0 +1,94 @@
+{
+  "all_count_polynomial_profile": {
+    "abstained": 0,
+    "claim_scope": "all-K tail coefficient hulls only; not 65 inverted confidence intervals",
+    "coefficientwise_probability_mass_identity": true,
+    "elapsed_seconds": 5.382509500719607,
+    "failed": 0,
+    "one_exact_dp_for_all_k": true,
+    "planned_count_thresholds": 65,
+    "polynomial_degree": 63,
+    "tracemalloc_peak_bytes": 2469107,
+    "valid_count_thresholds": 65
+  },
+  "classification": "SYNTHETIC_N64_CONTINUOUS_RHO_RESOURCE_DIAGNOSTIC",
+  "model": "stationary two-state refresh chain; theta=1/5; rho in [0,9/10]",
+  "physical_score": null,
+  "process_peak_rss_raw": 112803840,
+  "process_peak_rss_unit": "bytes on macOS; KiB on Linux (platform ru_maxrss convention)",
+  "scenario_denominators": {
+    "all_k_polynomial_thresholds": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 65,
+      "valid": 65
+    },
+    "continuous_rho_interval_k32": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 1,
+      "valid": 1
+    },
+    "physical_measurements": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 0,
+      "valid": 0
+    },
+    "tv_grid_interval_k32": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 1,
+      "valid": 0
+    }
+  },
+  "single_interval_profile": {
+    "K": 32,
+    "elapsed_seconds": 15.73303654231131,
+    "interval": [
+      -0.9375,
+      0.9375
+    ],
+    "interval_width": 1.875,
+    "max_rho_subdivisions_per_call": 64,
+    "max_theta_iterations": 32,
+    "rho_tolerance": "1/10000",
+    "status": "CONDITIONAL_CONTINUOUS_RHO_BERNSTEIN_INTERVAL",
+    "tail_calls": [
+      10,
+      10
+    ],
+    "theta_tolerance": "1/100",
+    "total_subdivisions": [
+      0,
+      0
+    ],
+    "unresolved_cell_visits": [
+      10,
+      10
+    ]
+  },
+  "source_hashes": {
+    "tasks/pion_projection/markov_rho_bernstein.py": "64f3a099ec067f4bccb4a498152df78f74c324e4ea6556cd091998474829d7e5",
+    "tasks/pion_projection/markov_rho_bernstein_interval.py": "5f4e0d71ba4f74d594f8f73a8935a936758c6e21663e5ca3f192e914ae0c37af",
+    "tasks/pion_projection/markov_rho_bernstein_resource_diagnostic.py": "a9d2be26687e52c10cdea6cd228420031a9c093d411ae6eb89b30ce55fc82981",
+    "tasks/pion_projection/robust_score_markov.py": "43edb665803498a64532d0592478c681c87063aace8bca5b89d25fee68f3d217"
+  },
+  "theorem_boundary": [
+    "The exact DP profiles mathematical Bernstein coefficients under the declared stationary refresh model.",
+    "No physical PP/A4P data, dependence receipt, or sealed split is used.",
+    "All 65 count thresholds are profiled at one fixed theta; only K=32 receives full root inversion.",
+    "The TV-grid returns the full interval when its required knot count exceeds the 512-knot cap."
+  ],
+  "tv_grid_comparison": {
+    "interval": [
+      -1.0,
+      1.0
+    ],
+    "interval_width": 2.0,
+    "max_rho_knots": 512,
+    "numerical_status": "NO_ENDPOINTS_COMPUTED",
+    "required_rho_knots": 4240,
+    "status": "ABSTAIN_GRID_BUDGET"
+  }
+}
