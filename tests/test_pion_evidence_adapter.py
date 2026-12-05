@@ -839,6 +839,7 @@ def test_score_prediction_reader_preserves_failure_and_unresolved_denominators(t
             content, schema="pion-production-score-table-v1",
             e_root_sha256=H[20], run_spec_sha256=H[21],
             score_map_sha256=score_map_sha256(),
+            candidate_artifact_sha256=H[14],
             block_ids=np.asarray(block_ids),
             comparison_ids=np.asarray(comparison_ids),
             reference_values=reference, candidate_values=candidate,
@@ -855,6 +856,7 @@ def test_score_prediction_reader_preserves_failure_and_unresolved_denominators(t
     kwargs = dict(
         expected_e_root_sha256=H[20], expected_run_spec_sha256=H[21],
         expected_score_map_sha256=score_map_sha256(),
+        expected_candidate_artifact_sha256=H[14],
         expected_ordered_block_ids=block_ids,
     )
     valid = read_pion_score_prediction_table(capture(outcomes), **kwargs)
@@ -865,6 +867,19 @@ def test_score_prediction_reader_preserves_failure_and_unresolved_denominators(t
     }
     assert not bool(valid["valid_blocks"][1, 0])
     assert bool(valid["failure_blocks"][1, 0])
+
+    expected_candidate_digest = kwargs["expected_candidate_artifact_sha256"]
+    kwargs["expected_candidate_artifact_sha256"] = H[13]
+    wrong_candidate = read_pion_score_prediction_table(capture(outcomes), **kwargs)
+    assert wrong_candidate["status"] == "ABSTAIN_PION_SCORE_TABLE"
+    assert "validated operator artifact" in wrong_candidate["reason"]
+    kwargs["expected_candidate_artifact_sha256"] = expected_candidate_digest
+
+    candidate[0, 2] = 1.25
+    inconsistent = read_pion_score_prediction_table(capture(outcomes), **kwargs)
+    assert inconsistent["status"] == "ABSTAIN_PION_SCORE_TABLE"
+    assert "inconsistent candidate predictions" in inconsistent["reason"]
+    candidate[0, 2] = 1.0
 
     unresolved = outcomes.copy()
     unresolved[2, 1] = "unresolved"
@@ -921,6 +936,7 @@ def test_direct_physical_target_route_runs_source_bound_iut(tmp_path, monkeypatc
             "paths": {"score": {
                 "gamma_ps_lower": "1",
                 "path_tv_upper": "0",
+                "adjusted_event_size": "0.04",
                 "burn_in_units": 8,
                 "lineage_sha256": H[25],
                 "coverage_proof_sha256": H[26],
@@ -928,10 +944,11 @@ def test_direct_physical_target_route_runs_source_bound_iut(tmp_path, monkeypatc
             }},
         },
     )
-    monkeypatch.setattr(
-        adapter, "read_pion_score_prediction_table",
-        lambda *args, **kwargs: predicted,
-    )
+    def read_table(*args, **kwargs):
+        assert kwargs["expected_candidate_artifact_sha256"] == H[14]
+        return predicted
+
+    monkeypatch.setattr(adapter, "read_pion_score_prediction_table", read_table)
     result = _apply(
         _ready_state(), envelopes, hashes,
         anchor_map_hash=anchor_map_hash,
@@ -944,6 +961,12 @@ def test_direct_physical_target_route_runs_source_bound_iut(tmp_path, monkeypatc
         expected_run_spec_sha256=H[22],
     )
     assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
-    assert result["direct_target_iut"]["status"] == "CONDITIONAL_IUT_JOINT_PASS"
-    assert result["direct_target_iut"]["certified"] is False
-    assert result["direct_target_iut"]["physical_score"] is None
+    decision = result["direct_target_iut"]
+    assert decision["schema"] == "pion-bounded-block-risk-pointwise-iut-v3"
+    assert decision["status"] == "CONDITIONAL_IUT_JOINT_PASS"
+    assert decision["source_score_event_bound"] == "1/25"
+    assert len(decision["comparisons"]) == 3
+    assert all(len(row["target_interval_endpoint_tests"]) == 2
+               for row in decision["comparisons"])
+    assert decision["certified"] is False
+    assert decision["physical_score"] is None

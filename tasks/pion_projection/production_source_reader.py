@@ -63,7 +63,8 @@ def _read_e_rows(snapshot, plan, n_anchor):
 
 def read_pion_score_prediction_table(
     snapshot, *, expected_e_root_sha256, expected_run_spec_sha256,
-    expected_score_map_sha256, expected_ordered_block_ids,
+    expected_score_map_sha256, expected_candidate_artifact_sha256,
+    expected_ordered_block_ids,
 ):
     """Read the source-bound 4000 x F score outcomes table.
 
@@ -98,6 +99,7 @@ def read_pion_score_prediction_table(
         with np.load(BytesIO(raw), allow_pickle=False) as arrays:
             required = {
                 "schema", "e_root_sha256", "run_spec_sha256", "score_map_sha256",
+                "candidate_artifact_sha256",
                 "block_ids", "comparison_ids", "reference_values",
                 "candidate_values", "outcomes",
             }
@@ -116,6 +118,14 @@ def read_pion_score_prediction_table(
                     or scalar_text("run_spec_sha256") != expected_run_spec_sha256
                     or scalar_text("score_map_sha256") != expected_score_map_sha256):
                 raise ValueError("score prediction table is not bound to E-root, RunSpec and score map")
+            candidate_digest = scalar_text("candidate_artifact_sha256")
+            if (len(expected_candidate_artifact_sha256) != 64
+                    or any(char not in "0123456789abcdef"
+                           for char in expected_candidate_artifact_sha256)
+                    or candidate_digest != expected_candidate_artifact_sha256):
+                raise ValueError(
+                    "score prediction table is not bound to the validated operator artifact"
+                )
             block_ids = arrays["block_ids"]
             comparisons = arrays["comparison_ids"]
             if (block_ids.dtype.kind != "U" or block_ids.shape != (len(planned_ids),)
@@ -147,6 +157,16 @@ def read_pion_score_prediction_table(
                     or np.any(candidate[valid] < domain_lower)
                     or np.any(candidate[valid] > domain_upper)):
                 raise ValueError("successful score predictions must be finite and inside the frozen domain")
+            # The three columns compare one candidate against three fixed
+            # references. A block may have fewer than three successful
+            # comparisons, but every successful cell must still use the same
+            # candidate prediction for that block.
+            for row in range(len(planned_ids)):
+                candidate_cells = candidate[row, valid[row]]
+                if candidate_cells.size > 1 and np.any(candidate_cells != candidate_cells[0]):
+                    raise ValueError(
+                        f"score block {planned_ids[row]!r} uses inconsistent candidate predictions across comparisons"
+                    )
             if (not np.isnan(reference[~valid]).all()
                     or not np.isnan(candidate[~valid]).all()):
                 raise ValueError("failure/unresolved rows must not carry prediction values")
@@ -176,6 +196,7 @@ def read_pion_score_prediction_table(
                 "e_root_sha256": expected_e_root_sha256,
                 "run_spec_sha256": expected_run_spec_sha256,
                 "score_map_sha256": expected_score_map_sha256,
+                "candidate_artifact_sha256": expected_candidate_artifact_sha256,
                 "comparison_ids": list(comparison_ids),
                 "block_ids": planned_ids,
                 "reference_values": reference.copy(),

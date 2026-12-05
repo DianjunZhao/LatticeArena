@@ -250,15 +250,15 @@ def _outward_float(value: Fraction, *, lower: bool) -> float:
     return result
 
 
-def _direct_target_interval(production_intake: dict[str, Any]) -> list[float]:
+def _direct_target_interval(production_intake: dict[str, Any]) -> list[Fraction]:
     exact_lower, exact_upper = map(Fraction, production_intake["interval_hull"])
     score_domain = selected_protocol()["score"]["prediction_domain"]
-    lower, upper = map(float, score_domain)
-    # The source reader already proves the exact interval lies in the domain;
-    # clamp only the outward floating conversion at those frozen endpoints.
+    lower, upper = map(lambda value: Fraction(str(value)), score_domain)
+    # Preserve the exact rational endpoints through the IUT. Float conversion
+    # belongs only in its human-readable output fields.
     return [
-        max(lower, _outward_float(exact_lower, lower=True)),
-        min(upper, _outward_float(exact_upper, lower=False)),
+        max(lower, exact_lower),
+        min(upper, exact_upper),
     ]
 
 
@@ -686,8 +686,9 @@ def apply_pion_statistical_evidence_gate(
     result advances ``statistical`` to ``draft`` only.
     """
     if (not hasattr(run_state, "status") or not hasattr(run_state, "summary")
-            or not hasattr(run_state, "set") or not hasattr(run_state, "abstain")):
-        raise ValueError("run_state must provide status, summary, set and abstain")
+            or not hasattr(run_state, "set") or not hasattr(run_state, "abstain")
+            or not hasattr(run_state, "evidence_hash")):
+        raise ValueError("run_state must provide status, evidence_hash, summary, set and abstain")
     if STAGE not in run_state.status:
         raise ValueError(f"unknown RunState stage {STAGE!r}")
     if run_state.status[STAGE] != "not_run":
@@ -886,6 +887,9 @@ def apply_pion_statistical_evidence_gate(
                         expected_e_root_sha256=production_intake["e_root_sha256"],
                         expected_run_spec_sha256=production_intake["run_spec_sha256"],
                         expected_score_map_sha256=source_hashes["score"]["score_map"],
+                        expected_candidate_artifact_sha256=(
+                            run_state.evidence_hash["operator"]
+                        ),
                         expected_ordered_block_ids=production_intake[
                             "ordered_score_block_ids"
                         ],
@@ -914,6 +918,20 @@ def apply_pion_statistical_evidence_gate(
                             )
                             if target_miss > Fraction(1, 100):
                                 raise ValueError("direct A* coverage exceeds the frozen 0.01 budget")
+                            source_score_event_bound = Fraction(
+                                score_path["adjusted_event_size"]
+                            )
+                            planned_score_alpha = Fraction(
+                                str(family["alpha_score"])
+                            )
+                            if not 0 < source_score_event_bound <= planned_score_alpha:
+                                raise ValueError(
+                                    "score path stationary-event-plus-TV bound must be positive "
+                                    "and within the frozen score alpha"
+                                )
+                            score_alpha = _outward_float(
+                                source_score_event_bound, lower=True,
+                            )
                             direct_score_decision = iut_joint_markov_score_decision(
                                 table["reference_values"],
                                 table["candidate_values"],
@@ -925,7 +943,7 @@ def apply_pion_statistical_evidence_gate(
                                 gamma_ps_lower=_score_path_float(
                                     score_path, "gamma_ps_lower", lower=True,
                                 ),
-                                alpha_score=family["alpha_score"],
+                                alpha_score=score_alpha,
                                 alpha_anchor=family["alpha_anchor"],
                                 alpha_total=family["alpha_total"],
                                 initial_law_mode="post_burn_in_tv",
@@ -964,6 +982,9 @@ def apply_pion_statistical_evidence_gate(
                             )
                             direct_score_decision["target_bridge"] = "direct_physical_A_star"
                             direct_score_decision["common_bias_bound_over_R_applied"] = False
+                            direct_score_decision["source_score_event_bound"] = str(
+                                source_score_event_bound
+                            )
                         except (KeyError, TypeError, ValueError, ArithmeticError) as exc:
                             reasons.append(f"direct physical A* IUT could not be replayed: {exc}")
                 else:
