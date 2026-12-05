@@ -571,13 +571,26 @@ def read_bounded_block_risk_snapshot(
                 or any(type(value) is not int or value < 0 for value in expected_block_ids)
                 or any(a >= b for a, b in zip(expected_block_ids, expected_block_ids[1:]))
                 or block_ids.tolist() != expected_block_ids):
-            return _abstention(
+            result = _abstention(
                 "ABSTAIN_BLOCK_PLAN_MISMATCH",
                 "observed q-matrix IDs must equal the independently captured RunSpec plan",
                 split_id, source_failed=1, source_abstained=0,
                 planned_blocks=len(expected_block_ids)
                 if isinstance(expected_block_ids, list) else None,
             )
+            if isinstance(expected_block_ids, list) and block_ids.ndim == 1:
+                observed_ids = block_ids.astype(np.int64).tolist()
+                expected_set = set(expected_block_ids)
+                observed_set = set(observed_ids)
+                result["block_plan_mismatch"] = {
+                    "planned_id_count": len(expected_block_ids),
+                    "observed_id_count": len(observed_ids),
+                    "missing_count": len(expected_set - observed_set),
+                    "unexpected_count": len(observed_set - expected_set),
+                    "missing_examples": sorted(expected_set - observed_set)[:10],
+                    "unexpected_examples": sorted(observed_set - expected_set)[:10],
+                }
+            return result
 
     n_blocks = int(block_ids.size)
     if (q_values.ndim != 3 or q_values.shape != (n_blocks, len(ARMS), len(TIMES))
@@ -820,7 +833,9 @@ def _read_d06_plan_and_terminal_ledger(
     from .paired_cost_accounting import summarize_paired_cost_ledger
 
     cost_summary = summarize_paired_cost_ledger(terminal)
-    if cost_summary.get("status") != "COST_LEDGER_COMPLETE":
+    if cost_summary.get("status") not in {
+        "COST_LEDGER_COMPLETE", "ABSTAIN_COST_LEDGER_INCOMPLETE",
+    }:
         raise ValueError("D06 terminal ledger is incomplete or internally inconsistent")
     q_arm_by_cost_arm = {
         "trainable_W": "trainable_w",
@@ -829,24 +844,46 @@ def _read_d06_plan_and_terminal_ledger(
     }
     expected_failures = np.zeros((len(ids), len(ARMS)), dtype=bool)
     q_arm_index = {arm: index for index, arm in enumerate(ARMS)}
+    terminal_denominator_by_arm = {}
+    unresolved_total = 0
+    unverified_failure_total = 0
     for cost_arm in COST_ARMS:
         q_arm = q_arm_by_cost_arm[cost_arm]
         rows = terminal["arms"][cost_arm]["blocks"]
         by_id = {row["block_id"]: row["status"] for row in rows}
-        if set(by_id) != set(expected_string_ids):
-            raise ValueError(f"{cost_arm}: terminal rows do not equal all planned RunSpec IDs")
+        if not set(by_id).issubset(expected_string_ids):
+            raise ValueError(f"{cost_arm}: terminal ledger contains IDs outside the RunSpec plan")
+        counts = {"valid": 0, "failed": 0, "abstained": 0, "missing": 0}
         for row_index, block_id in enumerate(expected_string_ids):
-            status = by_id[block_id]
-            if status == "abstained":
-                raise ValueError(f"{cost_arm}/{block_id}: unresolved terminal state requires abstention")
-            if status not in {"valid", "failed"}:
+            status = by_id.get(block_id)
+            if status not in {"valid", "failed", "abstained", None}:
                 raise ValueError(f"{cost_arm}/{block_id}: unsupported terminal status")
-            if status == "failed":
-                raise ValueError(
-                    f"{cost_arm}/{block_id}: a cost-ledger failure label is not an independently "
-                    "authenticated solver-failure event"
-                )
+            if status is None:
+                counts["missing"] += 1
+            else:
+                counts[status] += 1
             expected_failures[row_index, q_arm_index[q_arm]] = status == "failed"
+        arm_unverified_failures = counts["failed"]
+        arm_unresolved = counts["abstained"] + counts["missing"] + arm_unverified_failures
+        terminal_denominator_by_arm[q_arm] = {
+            "planned": len(ids),
+            "valid": counts["valid"],
+            "failed": 0,
+            "cost_ledger_failed_claims": arm_unverified_failures,
+            "unresolved": arm_unresolved,
+        }
+        unresolved_total += arm_unresolved
+        unverified_failure_total += arm_unverified_failures
+
+    planned_total = len(ids) * len(ARMS)
+    terminal_denominator = {
+        "unit": "planned_block_by_arm",
+        "planned": planned_total,
+        "valid": sum(row["valid"] for row in terminal_denominator_by_arm.values()),
+        "failed": 0,
+        "cost_ledger_failed_claims": unverified_failure_total,
+        "unresolved": unresolved_total,
+    }
 
     return {
         "planned_block_ids": ids,
@@ -854,7 +891,9 @@ def _read_d06_plan_and_terminal_ledger(
         "run_spec_sha256": plan_hash,
         "terminal_ledger_sha256": terminal_hash,
         "planned": len(ids),
-        "failed_arm_runs": int(expected_failures.sum()),
+        "terminal_denominator_by_arm": terminal_denominator_by_arm,
+        "terminal_denominator": terminal_denominator,
+        "ready": unresolved_total == 0,
         "failure_authority_authenticated": False,
         "cost_summary": cost_summary,
     }
@@ -1076,7 +1115,8 @@ def apply_bounded_block_risk_snapshot_gate(
 
     budget_summary: dict[str, Any] | None = None
 
-    def abstain(reason: str, *, route_denominator: dict[str, Any] | None = None):
+    def abstain(reason: str, *, route_denominator: dict[str, Any] | None = None,
+                planned_block_join: dict[str, Any] | None = None):
         run_state.abstain(stage, reason)
         result = {
             "status": "ABSTAIN_OPTIMIZE_D06_SNAPSHOT_READER",
@@ -1086,6 +1126,8 @@ def apply_bounded_block_risk_snapshot_gate(
         }
         if route_denominator is not None:
             result["reader_route_denominator"] = route_denominator
+        if planned_block_join is not None:
+            result["planned_block_join"] = planned_block_join
         if budget_summary is not None:
             result["budget_receipt_summary"] = budget_summary
         return result
@@ -1178,6 +1220,24 @@ def apply_bounded_block_risk_snapshot_gate(
         )
     except (TypeError, ValueError, KeyError, OverflowError) as exc:
         return abstain(f"D06 frozen plan/terminal join failed: {exc}")
+    if not plan_binding["ready"]:
+        denominator = plan_binding["terminal_denominator"]
+        if denominator["cost_ledger_failed_claims"]:
+            reason = (
+                "D06 cost ledger contains solver-failure labels without independent event authority; "
+                "those planned arm-blocks remain unresolved"
+            )
+        else:
+            reason = "D06 terminal ledger has missing or unresolved planned arm-block rows"
+        plan_diagnostic = {
+            "status": "ABSTAIN_TERMINAL_LEDGER_UNRESOLVED",
+            "run_spec_sha256": plan_binding["run_spec_sha256"],
+            "terminal_ledger_sha256": plan_binding["terminal_ledger_sha256"],
+            "denominator": denominator,
+            "by_arm": plan_binding["terminal_denominator_by_arm"],
+            "failure_authority_authenticated": False,
+        }
+        return abstain(reason, planned_block_join=plan_diagnostic)
 
     dependence_records = {}
     for route in _D06_ROUTES:
@@ -1216,13 +1276,72 @@ def apply_bounded_block_risk_snapshot_gate(
         )
         parsed[route] = result
         if result.get("status") != "ARRAY_REDUCED_NOT_CERTIFIED":
+            plan_diagnostic = None
+            if result.get("status") == "ABSTAIN_BLOCK_PLAN_MISMATCH":
+                plan_diagnostic = {
+                    "status": "ABSTAIN_Q_MATRIX_PLAN_MISMATCH",
+                    "run_spec_sha256": plan_binding["run_spec_sha256"],
+                    "terminal_ledger_sha256": plan_binding["terminal_ledger_sha256"],
+                    "denominator": {
+                        "unit": "planned_block_by_arm",
+                        "planned": plan_binding["planned"] * len(ARMS),
+                        "valid": 0, "failed": 0,
+                        "cost_ledger_failed_claims": 0,
+                        "unresolved": plan_binding["planned"] * len(ARMS),
+                    },
+                    "terminal_by_arm": plan_binding["terminal_denominator_by_arm"],
+                    "q_matrix": {
+                        "route": route,
+                        **result.get("block_plan_mismatch", {}),
+                    },
+                    "failure_authority_authenticated": False,
+                }
+            else:
+                plan_diagnostic = {
+                    "status": "ABSTAIN_Q_MATRIX_SOURCE_INVALID",
+                    "run_spec_sha256": plan_binding["run_spec_sha256"],
+                    "terminal_ledger_sha256": plan_binding["terminal_ledger_sha256"],
+                    "denominator": {
+                        "unit": "planned_block_by_arm",
+                        "planned": plan_binding["planned"] * len(ARMS),
+                        "valid": 0, "failed": 0,
+                        "cost_ledger_failed_claims": 0,
+                        "unresolved": plan_binding["planned"] * len(ARMS),
+                    },
+                    "terminal_by_arm": plan_binding["terminal_denominator_by_arm"],
+                    "q_matrix": {
+                        "route": route,
+                        "reader_status": result.get("status"),
+                        "reader_reason": result.get("reason"),
+                        "reader_block_denominator": result.get("block_denominator"),
+                    },
+                    "failure_authority_authenticated": False,
+                }
             return abstain(
                 f"{route}: snapshot reader returned {result.get('status')}: {result.get('reason', '')}",
                 route_denominator=reader_denominator(parsed),
+                planned_block_join=plan_diagnostic,
             )
         route_hashes = required_source_hashes_by_envelope[route]
         if route_hashes.get("score_matrix") != result.get("source_sha256"):
-            return abstain(f"{route}: parsed score matrix bytes differ from the required source hash")
+            return abstain(
+                f"{route}: parsed score matrix bytes differ from the required source hash",
+                planned_block_join={
+                    "status": "ABSTAIN_Q_MATRIX_HASH_MISMATCH",
+                    "run_spec_sha256": plan_binding["run_spec_sha256"],
+                    "terminal_ledger_sha256": plan_binding["terminal_ledger_sha256"],
+                    "denominator": {
+                        "unit": "planned_block_by_arm",
+                        "planned": plan_binding["planned"] * len(ARMS),
+                        "valid": 0, "failed": 0,
+                        "cost_ledger_failed_claims": 0,
+                        "unresolved": plan_binding["planned"] * len(ARMS),
+                    },
+                    "terminal_by_arm": plan_binding["terminal_denominator_by_arm"],
+                    "route": route,
+                    "failure_authority_authenticated": False,
+                },
+            )
         if not np.array_equal(
             np.asarray(result["arm_failure_mask"], dtype=bool),
             plan_binding["expected_failure_mask"],
@@ -1230,6 +1349,21 @@ def apply_bounded_block_risk_snapshot_gate(
             return abstain(
                 f"{route}: q failure mask differs from the planned per-arm terminal ledger",
                 route_denominator=reader_denominator(parsed),
+                planned_block_join={
+                    "status": "ABSTAIN_Q_FAILURE_MASK_MISMATCH",
+                    "run_spec_sha256": plan_binding["run_spec_sha256"],
+                    "terminal_ledger_sha256": plan_binding["terminal_ledger_sha256"],
+                    "denominator": {
+                        "unit": "planned_block_by_arm",
+                        "planned": plan_binding["planned"] * len(ARMS),
+                        "valid": 0, "failed": 0,
+                        "cost_ledger_failed_claims": 0,
+                        "unresolved": plan_binding["planned"] * len(ARMS),
+                    },
+                    "terminal_by_arm": plan_binding["terminal_denominator_by_arm"],
+                    "route": route,
+                    "failure_authority_authenticated": False,
+                },
             )
 
     summaries = {
@@ -1611,13 +1745,8 @@ def apply_bounded_block_risk_snapshot_gate(
         "status": "STRUCTURALLY_JOINED_NOT_AUTHENTICATED",
         "run_spec_sha256": plan_binding["run_spec_sha256"],
         "terminal_ledger_sha256": plan_binding["terminal_ledger_sha256"],
-        "denominator": {
-            "unit": "planned_block_by_arm",
-            "planned": plan_binding["planned"] * len(ARMS),
-            "valid": plan_binding["planned"] * len(ARMS) - plan_binding["failed_arm_runs"],
-            "failed": plan_binding["failed_arm_runs"],
-            "unresolved": 0,
-        },
+        "denominator": plan_binding["terminal_denominator"],
+        "by_arm": plan_binding["terminal_denominator_by_arm"],
         "failure_authority_authenticated": False,
     }
     result["decision_mode"] = decision_mode

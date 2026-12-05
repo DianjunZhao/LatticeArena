@@ -1482,7 +1482,8 @@ def test_d06_snapshot_reader_reconciles_arrays_receipt_and_atomic_byte_gate(tmp_
     assert result["planned_block_join"]["status"] == "STRUCTURALLY_JOINED_NOT_AUTHENTICATED"
     assert result["planned_block_join"]["denominator"] == {
         "unit": "planned_block_by_arm", "planned": 6000,
-        "valid": 6000, "failed": 0, "unresolved": 0,
+        "valid": 6000, "failed": 0,
+        "cost_ledger_failed_claims": 0, "unresolved": 0,
     }
     assert result["planned_block_join"]["failure_authority_authenticated"] is False
     assert result["markov_receipt_denominator"] == {
@@ -1513,6 +1514,9 @@ def test_d06_snapshot_reader_rejects_common_omission_from_plan_and_chain(tmp_pat
 
     assert result["status"] == "ABSTAIN_OPTIMIZE_D06_SNAPSHOT_READER"
     assert any("RunSpec plan" in reason for reason in result["reasons"])
+    assert result["planned_block_join"]["status"] == "ABSTAIN_Q_MATRIX_PLAN_MISMATCH"
+    assert result["planned_block_join"]["q_matrix"]["missing_count"] == 1
+    assert result["planned_block_join"]["denominator"]["unresolved"] == 6000
     assert result["physical_score"] is None
 
 
@@ -1527,8 +1531,17 @@ def test_d06_snapshot_reader_rejects_unsigned_failure_ledger_label(tmp_path):
     )
 
     assert result["status"] == "ABSTAIN_OPTIMIZE_D06_SNAPSHOT_READER"
-    assert any("not an independently authenticated solver-failure event" in reason
-               for reason in result["reasons"])
+    assert any("without independent event authority" in reason for reason in result["reasons"])
+    assert result["planned_block_join"]["status"] == "ABSTAIN_TERMINAL_LEDGER_UNRESOLVED"
+    assert result["planned_block_join"]["denominator"] == {
+        "unit": "planned_block_by_arm", "planned": 6000,
+        "valid": 5999, "failed": 0,
+        "cost_ledger_failed_claims": 1, "unresolved": 1,
+    }
+    assert result["planned_block_join"]["by_arm"]["same_budget_slsqp"] == {
+        "planned": 2000, "valid": 1999, "failed": 0,
+        "cost_ledger_failed_claims": 1, "unresolved": 1,
+    }
     assert result["physical_score"] is None
 
 
