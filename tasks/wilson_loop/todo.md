@@ -4,6 +4,14 @@
 
 **C/F 均为 `NOT_READY/UNCERTIFIED`，F 为 `GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。** 当前缺独立 C 校准源、完整匹配的生产矩阵、已校准的谱与估计量误差外包、正参考力收据及独立审阅。封存样本保持关闭。两条 lane 各用 .025 的错误概率预算，分别判定，分别记录弃权原因。[冻结合同](lane_contract_v2.json)
 
+### 2026-12-05 理论合同核对与 intake 关闭条件
+
+**C lane 的 source 独立性条件。** calibration chain 必须来自目标总体相同的 ensemble/action/kernel/Creutz 定义、但由独立生成的校准运行；不能用 confirmation path 调参、选投影或拟合覆盖盒。相异目录、文件名或 SHA 只能证明字节不同，不能证明随机生成律独立。需交付源 run lineage、初态/热化与配置抽样规则、四角正均值的联合覆盖证明及独立 reviewer；随后 reader 检查 `.975` simultaneous box、Creutz 映射区间包含于 MBB hull、失败率和数值精度门。缺少真实校准链时，C 仍 `NOT_READY`，不从 sealed/confirmation 样本回填。
+
+**F lane 的 estimator bridge。** 对每个 `(kernel,R)`，从同一覆盖事件内的 `N_t=16/32` matched physical setup 和每个体积各自完整有序 block IDs、每个 `(R,T,block)` 的 `3×3` 复矩阵重做 joint spectral fit。不同 `N_t` 只有在真实设计给出合法配对映射时才可按 paired IDs 联合；否则须按预注册的联合覆盖处理，不得按行号伪配对。六个 fit branch 的 `fit−p` 残差先各自 simultaneous hull，再按 $R=3-2$ 组成 force model enclosure $M_k$；同一联合可行域还须给出裸 basis overlap/gap 的 `q`、thermal `h`、mixed `x` 对 `p−F_0` 的同时界。这样才可用 $B_k=\sum_c(q_{kc}+h_{kc}+x_{kc})+M_k$ 与 paired `L_pair` 构造各 kernel 的 $L_k=L_{pair}-B_k$，并检查 `F_ref,L=min_k L_k>0`。所有分支覆盖、正性、污染换算、估计量桥接和误差预算必须由同一 source root / confidence event 支持；格式/hash 检查不证明任何物理界。独立 reviewer 必须从原始矩阵重建分支残差及 bridge，而非只复核 summary 数字。
+
+**下一位 agent 的唯一工作是接获准的开放生产快照。** 输出文本流程 `independent C source → four-corner simultaneous box → Creutz/MBB intersection` 及 `matched Nt16/32 matrices → joint spectrum → q/h/x + fit−p → paired-min → positive F_ref → 28-cell budget → decision`，逐段列 source hash、planned/valid/failed/abstained 分母、覆盖事件与 reviewer 身份声明。若首次缺少校准 lineage 或矩阵/coverage/review 字节，则保存首缺项和 `ABSTAIN`，停止重复 synthetic 诊断；不得把 reviewer 身份声明本身视作身份认证。
+
 **F reader 的当前边界：** summary v7 在 immutable snapshot 中绑定 matched-matrix receipt v2、`N_t=16/32` 两份矩阵字节、GEVP fit-support、专属 estimator-bridge review 与 shared F-lane review。raw matrix NPZ 解码器现从内容重算配置数/有序 ID hash，并核对 `R={2,3}`、`t=1..7`、basis/矩阵轴顺序及有限 `3×3` 复矩阵形状；这只确立字节结构，不做谱拟合、覆盖或物理验证。每个 kernel 的 12 个 fit variants 是 `R=2`、`R=3` 各六个势能拟合，不是 12 个力分支。逐分支输入 `d_{kRi}=u^{fit}_{kRi}-p_{kR}` 的 exact interval；对每个 `(kernel,R)` 先取六个同时覆盖分支的 hull $I_{kR}=[l_{kR},u_{kR}]$，再由 $I_{k3}-I_{k2}=[l_{k3}-u_{k2},u_{k3}-l_{k2}]$ 得 force residual 包络 $M_k$。q/h/x 只覆盖同一域内的 `p-F0`，避免把已计偏差再次塞进 $M_k$。reader 会拒绝 branch ID/R 错配、缺行、区间反向、错误外向 model 声明及 source hash/root 不一致。
 
 **仍未认证：**上述 v7 验证收据结构、来源字节哈希、矩阵 NPZ 结构和精确区间算术；它不拟合原始矩阵，不证明六个分支的 simultaneous coverage、谱正性、`g-p` 输入是独立重构值、身份/独立审阅，或 `p-F0` 的物理上界。因此 `positive_force_scale_lower` 仍是条件数值，不能作生产正下界。须由独立 reviewer 从真实 matched `3×3` 矩阵逐 branch 重建四个 `(kernel,R)` 残差界，并与同一覆盖集合下的 q/h/x 及正 `F_ref` 桥接后，F 才能离开 `NOT_READY/UNCERTIFIED`。桥接 reviewer 已使用独立 source role，不覆盖所有 F route 共用的 lane-level `review_receipt`。

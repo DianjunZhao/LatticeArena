@@ -4,6 +4,14 @@
 
 **D04/D06/D11 均为 `NOT_READY/UNCERTIFIED`，`physical_score=null`。** 下列各项列出收到获准生产包后可执行的判断。当前缺同源生产 operands、真实依赖与覆盖依据、实际 dispatch 的算术收据和独立审阅。封存数据保持关闭。已冻结的比较和成本规则见[研究合同](research_contract_v1.json)。
 
+### 2026-12-05 理论合同核对与可闭合边界
+
+**D04/D06 的估计量、比较及弃权规则已固定；余项是生产证据。** 每个 `(preflight_root, split, block_id, arm, time)` 必须从同一不可变 source snapshot 导出 `C/A/f0` 原始字节范围、轴/单位、求解/拟合/归约误差界和数值端点；三臂按完整 planned block IDs 左连接。可认证的 solver failure 编码 `[1,1]` 并留在失败分母；任何 unresolved、缺臂或无法证明的 failure 都不能从分母删除。共同 `f0` 的每个允许值必须贯穿所有臂与 block；`A_L>0`、`f0_L>0` 后才可传播 score。依赖/coverage receipt 必须对应实际 score 生成律及冻结训练/调参过程，并完整支付 D04 reference、路径 TV 和比较族的 α 账本。合成结果不能填充生产 operands 或覆盖证明。
+
+**D11 全部有限 binary64 输入的理论候选。** 普通 complex128 输出无法表示任意有限输入经算子放大后的结果，所以当前 v3 的全幅声明继续 `ABSTAIN_RUNTIME_CONTRACT`。若冻结的 DAG 只含有理数 `+,-,*,/` 运算且分母非零，可实现 `scaled-rational` reference oracle：把有限 binary64/complex128 输入及已存系数/链接按位解码为精确有理数，用任意精度整数执行有限维矩阵自由 DAG，并把每个实/虚分量编码为规范化 `(numerator, denominator)`；数学上无浮点溢出、下溢或舍入，算术误差为零，资源耗尽则明确 abstain。它只计算“已编码系数定义的算子”，仍需单独的 operator-to-physics/link enclosure；含非有理 primitive 时须改用有证明的外向区间实现。若要认证生产 GPU dispatch，则还需把 oracle 与实际 dispatch 在声明输入域上逐项比对，或采用带任意指数及外向半径的缩放区间算术，并证明 cancellation、归约顺序、FTZ/DAZ、编码/解码和全部中间范围。这个理论候选尚未实现或独立审阅；当前可执行 D11 主路线仍是有来源证明的 norm-shell，不能把候选当作 runtime receipt。
+
+**下一位 agent 的最小工作。** 收到一个获准的开放生产 snapshot 后，先跑 D04/D06 source reader，输出 `source → preflight → paired planned IDs → C/A/f0 enclosures → per-arm failure denominator → two risk contrasts + bounded-risk → coverage/α → decision` 文本表；没有该 snapshot 时停止生成重复 synthetic panels。D11 若确有全幅输入使用需求，先实现小型精确 reference oracle 并给一次独立代码审查，再决定是否将其升级为运行时规范；否则继续按 norm-shell 接真实 dispatch DAG 和 review。任何局部 CPU replay 都不解除 D04/D06/D11 的生产认证门。
+
 | 待交付 | 审核入口与结果表 | 验收或弃权 |
 |---|---|---|
 | D04 独立 candidate-blind E-reference | [evaluate_d04_raw_snapshot](d04_raw_reference.py)；表列有序 E IDs、PP-even/A4P-odd 的单位和符号、冻结窗口/态数/协方差、全部拟合状态、GOF 与参考集合 | 逐项通过冻结的 fit/shift/GOF 门。对物理目标另证明联合参考集合覆盖，计入遗漏态和实际链律。只验证固定参考时注明条件 estimand。 |
