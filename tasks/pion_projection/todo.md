@@ -2349,3 +2349,11 @@ C_U=\sup_{\theta\in S}|s(\theta)-m_*(\theta)|,\qquad C_U/2.9\le .01.
 只核对了项目内目录、文件名和占用量，没有读取历史 NPZ 数值，也没有打开 validation split。原主工作树的 `.cache/pion_projection/propagators` 当前为空；`results/pion_projection` 虽约 4.4 GiB，内容是多代 pilot、合成 calibration 与报告输出，能看到 `s16t16_v1` 等旧 run 的 development/validation 文件，但不是一个含受信发布清单、当前 RunSpec、完整 E/reference/anchor/score member table、实际链时钟和 transition/source authority 的 source-bound package。PR #5 当前工作树中的 `results/pion_projection` 约 19 MiB，主要是合同/算法诊断快照，同样不能补这些角色。
 
 可复用项仅限相应历史分析或开发诊断；已公开/已分析过的旧 validation 不能改作本轮候选盲 confirmation，目录大小和 payload hash 也不能推出 Markov 初态、TV、pseudo-gap 或谱覆盖。图文状态：`historical pilot outputs present -> propagator cache empty -> no immutable E/reference/anchor/score root or transition receipt -> no candidate-blind target coverage -> source intake remains NOT_COMPUTED / ABSTAIN`。三个 source/coverage TODO 保持未勾选，`NOT_READY/UNCERTIFIED`、`physical_score=null` 与 sealed-data 边界不变。
+
+### 2026-12-05 C/R target bridge 的快速不可行筛查
+
+对同一联合覆盖纤维中固定的 surrogate 标量 $s$，若仍有两个可行目标质量 $m_1,m_2$，则
+\[
+C_U\ge\max(|s-m_1|,|s-m_2|)\ge\frac{|m_1-m_2|}{2}.
+\]
+因此只要**同一 $s$ 纤维**的可行质量直径大于 $2(0.029)=0.058$（单位 $a_t m_\pi$），该纤维就不可能满足冻结的 $C_U\le0.029$ 门；可在获取完整 score 表前停止这条 scalar fallback 的计算。诊断表列 `fiber/source root | s interval | feasible m_min,m_max | diameter/2 lower bound | 0.029 gate`。不同 $s$ 纤维间的质量跨度不能套用此判据；失败也只淘汰 C/R 路线，不淘汰保留全分支的 direct $A^*$ 路线。此为几何必要条件，不是生产覆盖证明或测量结果。
