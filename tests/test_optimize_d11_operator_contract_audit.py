@@ -153,3 +153,23 @@ def test_d11_runtime_receipt_replays_exact_dag_and_rejects_finite_panel():
     result = verify_d11_runtime_arithmetic_receipt(receipt)
     assert result["status"] == "ABSTAIN_RUNTIME_CONTRACT"
     assert any("not a finite panel" in reason for reason in result["reasons"])
+
+    full_range = json.loads(json.dumps(receipt))
+    full_range["schema"] = "optimize-d11-runtime-arithmetic-receipt-v3"
+    full_range["input_domain"].update({
+        "scope": "all_finite_encoded_rhs",
+        "norm_definition": (
+            "all finite binary64 real components, including zeros and subnormals; "
+            "exact encoded RHS is the target input"
+        ),
+    })
+    full_range["input_domain"].pop("delta_bound_exact")
+    full_range["input_domain"].pop("direction_encoding_receipt_sha256")
+    full_range["arithmetic"].update({
+        "scaling_policy": "none",
+        "reassociation_policy": "fixed instruction order",
+    })
+    result = verify_d11_runtime_arithmetic_receipt(full_range)
+    assert result["status"] == "ABSTAIN_RUNTIME_CONTRACT"
+    assert any("overflow-capable output representation" in reason
+               for reason in result["reasons"])

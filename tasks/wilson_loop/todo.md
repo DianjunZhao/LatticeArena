@@ -4,6 +4,8 @@
 
 **C/F 均为 `NOT_READY/UNCERTIFIED`，F 为 `GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。** 当前缺独立 C 校准源、完整匹配的生产矩阵、已校准的谱与估计量误差外包、正参考力收据及独立审阅。封存样本保持关闭。两条 lane 各用 .025 的错误概率预算，分别判定，分别记录弃权原因。[冻结合同](lane_contract_v2.json)
 
+**F reader 的当前边界：** v6 从同一 snapshot 的 `force_summary` 数值重算 paired-min 正参考力及 q/h/x/model 预算的算术，但 `model_truncation_bound` 和 `identity_model_truncation_bound` 仍是 summary 中的 producer 声明值；reader 尚未从 matched `3×3` 谱源逐分支重算 `g-p` 与 `p-F0`，也未证明其包住全部冻结 fit 分支。故当前 `positive_force_scale_lower` 是“由已声明上下界导出的条件数值”，不能解释成已由谱输入认证的生产下界。下一实现应在同一 joint spectral-domain hash 下解析完整 bridge receipt，按外向端点复算 `M_k >= sup|g_k-p_k| + sup|p_k-F0_k|`（或直接覆盖 `g_k-F0_k`），并拒绝小报、遗漏 fit branch 或 root/hash 错配；缺 matched `N_t=16/32` 原始矩阵和独立 review 时仍弃权。
+
 **C reader 的实现边界：**canonical `apply_wilson_creutz_snapshot_gate` 现在同快照读取 lineage 与 `coverage_calibration_receipt`，解析四个精确正均值区间组成的 $B$，按固定顺序以外向端点计算 $J=\chi(B)$，并要求 $J\subseteq H$。覆盖下界需落在 $[.975,1]$，四角均值的下端严格为正；目前为避免未定义的失败补全，reader 要求计划配置全部有效，任一失败/弃权都拒绝。成功只表示 source hashes、JSON claim、算术和包含关系结构匹配；`LINEAGE_SCHEMA_COMPLETE_NOT_INDEPENDENCE_PROOF` 仍不认证 calibration package 独立、覆盖定理成立、reviewer 身份或清单完整。接下来只需在有授权的 C package 到位后按这个 reader intake；若需要保留失败配置，则先另行实现有先验支持域的 worst-case completion 并验证其对 $B$ 的同时覆盖。
 
 ### C · 有限 T 的 Creutz 比

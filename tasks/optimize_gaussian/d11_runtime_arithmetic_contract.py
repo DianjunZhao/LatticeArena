@@ -162,6 +162,17 @@ def verify_d11_runtime_arithmetic_receipt(
     full_range = receipt.get("schema") == FULL_RANGE_SCHEMA
     if not full_range and receipt.get("schema") != SCHEMA:
         reasons.append("unrecognized runtime arithmetic schema")
+    if full_range:
+        # v3 describes every finite binary64 input amplitude but has no
+        # output representation or replayable overflow contract.  For the
+        # current unscaled Gaussian sandwich this domain is not representable
+        # in ordinary binary64 output (see the constant-mode counterexample
+        # in the task TODO).  Keep v3 diagnostic-only until a versioned schema
+        # specifies an overflow-capable output and proves its encode/decode
+        # error over the whole domain.
+        reasons.append(
+            "all_finite_encoded_rhs lacks a replayable overflow-capable output representation"
+        )
     implementation = receipt.get("implementation")
     if (not isinstance(implementation, str)
             or implementation not in {"learned_smear", "degree4_chebyshev"}):
