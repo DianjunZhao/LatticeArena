@@ -8,7 +8,7 @@
 
 **可执行的理论路线已冻结；没有待研究者再选的统计规则。** 在同一个 immutable E-root 中，reference 与 anchor 必须复用相同 PP/A4P 原始字节、行序和 configuration/trajectory IDs；reference claim、RunSpec、target proof 和 score table 分别回链该 root。score 与 anchor 的路径覆盖可用 union bound 合并：score miss 总额不超过 `.04`，目标/anchor 桥接 miss 总额不超过 `.01`，因此不需要额外假设二者独立。链依赖须由同一真实生成律支持，至少交付下列一种可审阅证明：实际 block-chain `gamma_ps` 下界及 post-burn-in 初态 TV；完整独立 run 的乘积律；或完整计划 block 的 dependency graph、着色及类内联合独立。ID 间距、样本自相关或经验 ESS 均不能替代这些证明。
 
-**目标桥接的边界。** direct `A*` 只有在联合谱集合包含所有与数据相容的有限-$T$ 谱、特别是弱重叠轻态时才可把物理目标 miss 置零。surrogate 路线须在同一 E-root、固定 PP scalar map 上外向重算 `m*` 均值盒，对每个有符号 $d=s-m_*$ 分支形成 `[s_L-d_U,s_U-d_L]`，再取全分支 hull；目标投影/截断与 `C/R` 共偏差总额要在 `.01` 内。不得把 `C/R` 再作为独立惩罚重复扣减，也不得把没有来源证明的 `C=0` 代入。
+**目标桥接的边界。** direct `A*` 只有在联合谱集合包含所有与数据相容的有限-$T$ 谱、特别是弱重叠轻态时，才能把谱投影步骤的额外 miss 置零；E 总体均值盒仍须支付其统计失覆盖概率。anchor 覆盖与 target/E 统计覆盖的失覆盖概率合计须不超过 `.01`，并与 score 的 `.04` 另列后满足总预算 `.05`。surrogate 路线须在同一 E-root、固定 PP scalar map 上外向重算代理量总体均值 $s$ 的覆盖盒 `[s_L,s_U]`（不是 $m_*$ 的均值盒），对每个有符号 $d=s-m_*$ 分支形成物理质量区间 `[s_L-d_U,s_U-d_L]`，再取全分支 hull。共同偏差幅度另定义为同一联合覆盖集上的 $C_U=\sup|s-m_*|$，并独立核验 $C_U/2.9\le .01$；这项幅度门不是失覆盖概率，不能与 alpha 相加或相互替代。已进入目标集合的 `C/R` 桥只计一次，不得再作为独立惩罚重复扣减，也不得把没有来源证明的 `C=0` 代入。
 
 **下一位 agent 的唯一工作是接收并审计真实开放校准包。** 依次重算同源 E-root、链 lineage/initial-law/coverage、目标全谱或 signed-branch proof、全 `4,000×3` 计划 score table 与失败分母，输出文本流程 `source bytes → E/reference/anchor alignment → path and initial-TV coverage → A* or signed C/R bridge → six LCBs → decision`。首个缺项即保留完整 `planned/valid/failed/unresolved/abstained` 分母并 `ABSTAIN`；不要再生成同族 synthetic coverage 面板。该 intake reader 只能重放字节和算术，producer 身份、定理前提与独立审阅必须由各自真实来源支持。
 
@@ -25,6 +25,8 @@
 **诊断读法。** `预注册 RunSpec → 同一 E 字节全部行 → 两条有序路径及各自覆盖声明 → A* 投影，或 scalar mean box 减 signed C/R branches → source-bound score table → 六个 LCB / 0.05 门 → conditional draft 或 ABSTAIN`。两路现都能重算目标区间、读同一 score table、核对候选 digest 与完整计划分母，并运行 decision-only IUT。scalar fallback 不要求 score/anchor independence receipt：固定真目标下分别控制 score 事件与 target-set 事件，按 `.04+.01` 并集界，不依赖两者独立。anchor 均值区间仍须满足真实链的 Markov 定理及初始 TV；target proof 须覆盖全谱分支，二者的 miss 成本都计入 `.01`。当前包缺真实 correlators、可信发布的 E/reference/anchor、真实 chain/updater 与初态依据、可审阅的全谱和遗漏态覆盖，以及能认证失败事件与 reviewer 独立性的证据。reader 核对格式、字节引用和区间算术，不重新拟合 D04 E-reference、不重建谱、不从有限样本推导实际 gap/TV，也不认证 target proof 内容；恒定 stride 和 non-overlap 是本格式的适用条件。score 表中的 `authenticated_failure` 仍是待外部授权核实的结构标签。因此现有 LCB 只能是条件结果，`physical_score=null`。
 
 **测试精简（2026-12-05）。** 删除仅按 PNG/CSV 字节数阈值判断图表和表格是否有效的断言；保留数值/分母语义检查、artifact SHA-256 与 source-root 绑定。当前 `tests/` 下不再有这类 `st_size`/`getsize` 断言。Optimize 中曾被提议删除的固定 132 次 callback 断言在当前 checkout 已不存在；Wilson 的单位、符号和空 kernel 输入拒绝仍是活动合同边界，不作为冗余清理。
+
+**本轮测试清理复核。** Astra 对两个 PR checkout 的 tracked `test_*` 定义作 AST 重复检查，没有发现完全重复函数或同一作用域的重名遮蔽；因此本轮不删除仍覆盖不同拒绝路径、数值边界或物理反例的测试。之前已移除的报告字节阈值、固定路径/文案和过期 synthetic-only 用例仍按上文记录。
 
 ### 已选主方案与可复算阈值
 
