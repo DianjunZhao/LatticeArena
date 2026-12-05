@@ -1,8 +1,18 @@
 # Pion projection: bounded block-risk calibration handoff
 
-## 当前状态与验收合同（2026-12-05，唯一有效）
+## 当前状态与验收合同（2026-12-06，唯一有效）
 
 物理状态为 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。现有 CPU 结果已给出下面的条件判据。当前 checkout 的 preflight 只找到开发归档与合成摘要；2026-12-04 另核查了协议指定的 `/data/jinchen/ensembles/S16T16`，本地和 Kunshan 该精确路径均不存在。此结果只排除本轮可见的指定路径，不证明其他位置或公开归档中全局不存在匹配输入；本轮未打开原始或 sealed 内容。未取得授权的原始数据包或所需证明时，在首个缺口记下来源、缺少的字段及 `ABSTAIN` 原因即可结束本次 intake；不必继续扩展同族合成面板。下方按日期保留的计划值与测试数是历史记录。
+
+### 2026-12-06 Astra 理论边界与最小 intake
+
+统计规则与目标桥接选项已冻结；不能由 agent 自行补造的是实际 E/reference、两条链的生成律和 target proof。接手者只需接收并审查一个获准开放包，并输出一张文本表：`source root | role | ordered IDs | byte/source hash | theorem/coverage | planned/valid/failed/unresolved/abstained | reviewer | first missing item`。
+
+1. **E/reference/anchor 同源：**由 owner 事前 pin `RunSpec`、E-root 和独立发布的 reference SHA；reference 与 anchor 必须引用同一组 PP/A4P 原数组字节、行序、configuration/trajectory IDs、单位、fold、通道及拟合协方差规则。仅 `fit output`、相同路径名或重算出的摘要不够。
+2. **链依赖与初态：**anchor 和 score 各自绑定 lineage、实际 updater、初始律、burn-in/采样时钟、计划 block IDs、定理前提、平稳尾界及初态 TV。可接受的依赖证明仍是已审阅的 block-chain pseudo-gap 加 post-burn-in TV、完整独立 run 的乘积律，或完整计划 dependency graph 加着色类内联合独立。仅 ID 间距、经验自相关或 ESS 不构成覆盖收据。重算后 score 失覆盖支出合计须 `≤.04`，anchor 与目标桥接支出合计须 `≤.01`；不要求二者独立。
+3. **目标桥接及共偏差：**direct `A*` 必须覆盖所有与有限-$T$ 数据相容的谱分支，包括任意弱重叠轻态；否则投影 miss 不能置零。surrogate 路在同一联合事件、同一 E-root 上对每个有符号分支 $d=s-m_*$ 外向形成 `[s_L-d_U,s_U-d_L]`，取全分支 hull，并另验 $C_U=\sup|s-m_*|\le .029$（$R=2.9$）。$C_U/R$ 是幅度门，不进入 alpha 账本，也不得再扣一次已进入目标集合的桥接误差。
+
+有限时间窗存在结构性不可识别性：可加入任意小正 overlap 的轻态，使所有已测时刻的相关矩阵变化任意小，同时改变最低能量。因此拟合一致、增加有限几个时间片或经验协方差都不能自行产生全谱遗漏态界或 $C_U$。若原始证明没有排除该态，首个对应项必须 `ABSTAIN`，保留完整失败分母；不要用新的 synthetic panel 替代来源证明，也不新增测试代码。图文交付用上述表和流程 `immutable E bytes → reference/anchor alignment → path + initial-TV coverage → A* or signed C/R bridge → six LCBs → decision` 即可。
 
 ### 开放包的逐项核验记录（待 producer 提供）
 
