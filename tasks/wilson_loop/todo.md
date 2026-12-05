@@ -3162,3 +3162,19 @@ c_R(t)=\sum_n w_n z_n^t,\quad w_n\ge0,\quad z_0=\max_n z_n,
 Wissel et al., PoS(LAT2005)164 的 [高温研究 PDF](https://citeseerx.ist.psu.edu/document?doi=154a0760d6b454c5ef4f04cc472dc851ac76b2fe&repid=rep1&type=pdf#page=2) 在 simulation-details 表中列出 quenched Wilson-plaquette 热组态；例如 $T/T_c\simeq1.49$ 一行有 `β=6.872, N_t=16, N_s=64/48/32`，并报告相应配置数。它提供了 `Nt=16` 的文献来源线索，但表中没有同一 `β, N_s` 的 `Nt=32` 配对样本清单，也没有本项目所需逐 configuration 的复 `3×3` potential matrix bytes、轨迹时钟、四角 Creutz loops 或谱/q/h/x 包。因此不能与本机挑选的 `16^3×32` convenience configs 拼成 matched package；物理参数及组态身份不一致也不能靠重采样修复。
 
 文字状态图：`公开元数据 lead: quenched β6.0 Nt24/Nt32 + high-T Nt16 ensembles -> no access/lineage or matched Nt16/Nt32 raw matrix pair -> C independent calibration and F joint Ω remain NOT_COMPUTED -> next admissible work: data-owner contact/intake manifest, then verify action/β/Ns/Nt/IDs/matrix convention before any analysis`。这是定向网页元数据检索，不是对所有公共 archive 的穷尽审计；本轮未下载组态、未读 sealed data、未测 Wilson loops。C/F 三个 production TODO 保持未勾选。
+
+## 2026-12-05 C/F 先验可行性诊断
+
+**C lane 必要条件。** 冻结的 primary 是 stout 下 $(R,T)=(2,5)$ 的绝对有限-$T$ Creutz 比，
+\[
+\chi=-[\log\bar W(3,6)+\log\bar W(2,5)-\log\bar W(3,5)-\log\bar W(2,6)].
+\]
+对四个正 loop-mean 的矩形同时盒 $B=\prod_{i=1}^4[l_i,u_i]$，其精确 log-stencil 像 $J=\chi(B)$ 的宽度是 $w(J)=\sum_i\log(u_i/l_i)$。若放行要求 $J\subseteq H$ 且 $\mathrm{halfwidth}(H)\le0.02$，必有 $\sum_i\log(u_i/l_i)\le0.04$；若四角拥有相同相对半宽 $r$，则 $4\log[(1+r)/(1-r)]\le0.04$，即 $r\le\tanh(0.005)\simeq0.0050$。还需核对中心偏移：$|\mathrm{mid}(J)-\mathrm{mid}(H)|+\mathrm{halfwidth}(J)\le\mathrm{halfwidth}(H)$。这是矩形盒方案的必要精度筛查，不是覆盖证明；非矩形联合置信集应直接传播，不能套用矩形宽度公式。诊断表列四角 $\log(u_i/l_i)$、总宽、中心偏移及 `.02` 门。
+
+**F lane 正参考尺度检查。** primary 仍为 stout 基态离散静态力 $a_sa_tF_0=U_{0,stout}(3)-U_{0,stout}(2)$，$R_{mid}=2.5$。在共同 $(N_t=16,32)$ 谱覆盖和 paired-min 事件上，若 $L_k=L_{pair}-B_k^+$，则
+\[
+F_{ref,L}=\min_{k\in\{identity,stout\}}L_k=L_{pair}-\max_k B_k^+>0
+\]
+是正参考尺度的充要算术条件；其中 $B_k^+$ 必须来自同一覆盖集合下的 fit-to-proxy bridge、24 个 $q/h/x$ 分量和 4 个 model cells，不能重复扣同一热/弱态污染。诊断表列 `L_pair | B_identity^+ | B_stout^+ | L_identity | L_stout | F_ref,L` 并画零线。该不等式只检查给定端点是否可能放行；真实 joint coverage、匹配复 $3×3$ 矩阵和独立 review 仍未提供，故所有生产端点保持 `NOT_COMPUTED`。
+
+文字流程：`C four positive means -> log-width + center-offset preflight -> independent .975 calibration and release rule`；`F matched Nt16/Nt32 matrices -> one joint Ω for q/h/x and model cells -> paired-min LCB -> signed estimator bridge -> F_ref,L>0 -> independent replay`。本节只增加代数必要条件，不把 metadata lead、toy fixture 或历史图当作生产收据。
