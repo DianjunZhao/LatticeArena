@@ -2442,3 +2442,23 @@ Astra 复核未发现需要研究者再选择的理论参数。当前可执行�
 质量区间图中的斜线区域是保留的未决盒；右图显示点值交叉核对不能替代外包区间。文字流：`合成配对块与 bootstrap masses -> 连续质量盒细分 -> 未决盒保留在分母 -> 外风险比仍跨 1 -> ABSTAIN`。这些结果只支持方法边界，不改变 `NOT_READY/UNCERTIFIED`、`physical_score=null` 或 sealed-input 状态。
 
 ![合成质量区间的风险外包与未决子盒](robust_score_mass_bootstrap_cpu_20261203_v3/complete_risk_mass_profile.png)
+
+### 2026-12-06 可选 partial-map total extension 的共偏差界
+
+这是预注册后才可采用的**替代 surrogate estimand**，不回写旧的 valid-only 数值，也不改变 direct $A^*$ primary。将 frozen scalar map 在 $D_{good}$ 上的值保留不动；对 $U\le0$、$r<1$、非有限或舍入预算失败等 $D_{bad}$ 状态，固定扩展值为支持 $[0.1,3.0]$ 的中点 $c=1.55$。扩展后 $s_{ext}$ 对所有目标状态有定义。令 $p=\pi(D_{bad})$、$m_*\in[0.1,3.0]$，并在同一覆盖事件内证明 $|E_\pi[s\mid D_{good}]-m_*|\le b$，则
+\[
+|E_\pi[s_{ext}]-m_*|
+\le (1-p)b+p\,\sup_{m_*\in[0.1,3.0]}|1.55-m_*|
+= (1-p)b+1.45p.
+\]
+若收据只给 $p\in[0,p_U]$、$b\in[0,b_U]$，保守共偏差界为
+\[
+C_U^{ext}=\max\{b_U,\ (1-p_U)b_U+1.45p_U\}.
+\]
+它必须通过既有 $C_U\le0.029$ 门，且 $p,b,m_*$ 的界须属于同一个覆盖事件。若 $b_U\le0.029$，仅由此充分界可通过所需
+\[
+p_U\le\frac{0.029-b_U}{1.45-b_U};
+\]
+特别地，$b_U=0$ 时 $p_U\le0.02$。`p_U` 必须由同一 E-root、目标不变律及路径/初始-TV/依赖定理覆盖坏态指示变量得到；4000 行零失败不能代替总体坏态质量上界。若没有这样的联合 receipt，surrogate 仍 `ABSTAIN`，direct $A^*$ 分支继续独立评估。
+
+文字诊断列 `E-root | frozen extension=1.55 | planned/valid/bad/unresolved | p interval | valid conditional bridge b | joint-event alpha | C_U^ext | 0.029 gate | reviewer`；展示流为 `partial map -> predeclared bounded extension -> same-law bad-mass + conditional-bridge coverage -> total C_U bound -> gate or ABSTAIN`。该公式闭合的是估计量定义和最坏共偏差传播，不提供实际 $p_U$、目标覆盖或生产分数。
