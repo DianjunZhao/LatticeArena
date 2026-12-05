@@ -11,22 +11,40 @@ import base64
 import binascii
 import hashlib
 import json
-from math import isqrt, prod
+from math import frexp, isqrt, prod
 import re
 from collections.abc import Mapping
 from fractions import Fraction
 from sys import float_info
 from typing import Any
 
+import numpy as np
+
 from core.source_integrity import SourceByteSnapshot, verify_source_snapshot
 
 
 SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v2"
 FULL_RANGE_SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v3"
+SCALED_RANGE_SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v4"
 FULL_RANGE_SCOPE = "all_finite_encoded_rhs"
 FULL_RANGE_NORM = (
     "all finite binary64 real components, including zeros and subnormals; "
     "exact encoded RHS is the target input"
+)
+SCALED_OUTPUT_REPRESENTATION = {
+    "schema": "optimize-d11-scaled-output-representation-v1",
+    "mantissa_dtype": "complex128",
+    "exponent_dtype": "int16",
+    "value_semantics": "each output component represents 2**e times its stored mantissa component",
+    "exponent_source": "frexp exponent of max absolute real/imaginary RHS component; all-zero RHS uses 0",
+    "exponent_min": -1073,
+    "exponent_max": 1024,
+    "decode_policy": "retain mantissa/exponent pair; ordinary complex128 materialization is excluded",
+    "error_bound_units": "mantissa-space absolute L2 bound; physical error pair uses the same exponent e",
+}
+SCALED_RHS_POLICY = (
+    "per-component RN-even scalbn by negative frexp exponent of max absolute real/imaginary RHS component; "
+    "all-zero exponent 0; gradual underflow; FTZ/DAZ disabled; return input exponent"
 )
 _DISPATCH_PROOFS = {"dispatch_binary": "binary_sha256", "dispatch_kernel": "kernel_sha256",
                     "runtime_config": "runtime_config_sha256", "compiler_flags": "compiler_flags_sha256"}
@@ -54,6 +72,62 @@ def componentwise_binary64_encoding_delta_exact(shape: list[int], dtype: str) ->
         root += 1
     delta = Fraction(1, 1 << 53) + Fraction(root, 1 << 1075)
     return f"{delta.numerator}/{delta.denominator}"
+
+
+def scaled_rhs_roundoff_delta_exact(shape: list[int], dtype: str) -> str:
+    """Exact L2 error bound for power-of-two scaling of finite binary64 RHS data."""
+    if (not isinstance(shape, list) or not shape
+            or any(type(axis) is not int or axis <= 0 for axis in shape)
+            or not isinstance(dtype, str)
+            or dtype not in {"float64", "complex128"}):
+        raise ValueError("shape and dtype do not define a nonempty binary64 RHS")
+    components = prod(shape) * (2 if dtype == "complex128" else 1)
+    root = isqrt(components)
+    if root * root < components:
+        root += 1
+    delta = Fraction(root, 1 << 1075)
+    return f"{delta.numerator}/{delta.denominator}"
+
+
+def scale_rhs_to_shared_binary_exponent(value: Any) -> tuple[np.ndarray, int, str]:
+    """Scale finite float64/complex128 RHS components into a bounded range.
+
+    The returned pair denotes ``2**exponent * scaled``. The exact rational
+    delta string bounds componentwise RN-even scaling under gradual underflow.
+    The caller must establish that FTZ and DAZ are disabled for the operation.
+    """
+    rhs = np.asarray(value)
+    if (rhs.ndim == 0 or rhs.size == 0
+            or rhs.dtype not in (np.dtype(np.float64), np.dtype(np.complex128))
+            or not np.isfinite(rhs).all()):
+        raise ValueError("RHS must be a nonempty finite float64 or complex128 array")
+    if np.iscomplexobj(rhs):
+        real = rhs.real
+        imag = rhs.imag
+        max_component = max(float(np.max(np.abs(real))), float(np.max(np.abs(imag))))
+        dtype = "complex128"
+    else:
+        real = rhs
+        imag = None
+        max_component = float(np.max(np.abs(real)))
+        dtype = "float64"
+    exponent = frexp(max_component)[1] if max_component else 0
+    with np.errstate(under="ignore"):
+        scaled_real = np.ldexp(real, -exponent)
+        if imag is None:
+            scaled = scaled_real
+        else:
+            scaled = np.empty(rhs.shape, dtype=np.complex128)
+            scaled.real = scaled_real
+            scaled.imag = np.ldexp(imag, -exponent)
+    if not np.isfinite(scaled).all():
+        raise ValueError("power-of-two RHS scaling produced nonfinite values")
+    if max_component and max(
+            float(np.max(np.abs(scaled.real if np.iscomplexobj(scaled) else scaled))),
+            float(np.max(np.abs(scaled.imag))) if np.iscomplexobj(scaled) else 0.0,
+    ) > 1.0:
+        raise ValueError("scaled RHS component exceeded the frexp unit bound")
+    return scaled, exponent, scaled_rhs_roundoff_delta_exact(list(rhs.shape), dtype)
 
 
 def _canonical_sha256(value: object) -> str:
@@ -147,23 +221,25 @@ def verify_d11_runtime_arithmetic_receipt(
     """Replay exact DAG error bounds for a declared uniform RHS domain.
 
     The accepted v2 domains are all exact-unit RHS vectors and a source-bound
-    norm shell.  The v3 schema describes the complete finite binary64 range,
-    but is retained as a diagnostic-only rejected contract until it also binds
-    an overflow-capable output representation and its decode error.
+    norm shell.  v3 describes the full finite binary64 input range without an
+    output representation and is rejected.  v4 uses a shared input exponent
+    and retains the output as a mantissa/exponent pair.
     """
     if not isinstance(receipt, dict):
         return _abstain(["receipt must be a mapping"])
-    required = {
+    base_required = {
         "schema", "implementation", "input_domain", "dispatch", "arithmetic",
         "dag", "error_claim", "proof_bundle_sha256", "review_receipt_sha256",
     }
+    scaled_full_range = receipt.get("schema") == SCALED_RANGE_SCHEMA
+    required = base_required | ({"output_representation"} if scaled_full_range else set())
     if set(receipt) != required:
         return _abstain(["runtime receipt fields do not match the frozen schema"])
     reasons: list[str] = []
-    full_range = receipt.get("schema") == FULL_RANGE_SCHEMA
+    full_range = receipt.get("schema") in {FULL_RANGE_SCHEMA, SCALED_RANGE_SCHEMA}
     if not full_range and receipt.get("schema") != SCHEMA:
         reasons.append("unrecognized runtime arithmetic schema")
-    if full_range:
+    if receipt.get("schema") == FULL_RANGE_SCHEMA:
         # v3 describes every finite binary64 input amplitude but has no
         # output representation or replayable overflow contract.  For the
         # current unscaled Gaussian sandwich this domain is not representable
@@ -174,6 +250,8 @@ def verify_d11_runtime_arithmetic_receipt(
         reasons.append(
             "all_finite_encoded_rhs lacks a replayable overflow-capable output representation"
         )
+    if scaled_full_range and receipt.get("output_representation") != SCALED_OUTPUT_REPRESENTATION:
+        reasons.append("v4 output representation does not match the frozen shared-exponent contract")
     implementation = receipt.get("implementation")
     if (not isinstance(implementation, str)
             or implementation not in {"learned_smear", "degree4_chebyshev"}):
@@ -195,7 +273,7 @@ def verify_d11_runtime_arithmetic_receipt(
     if full_range:
         if (scope != FULL_RANGE_SCOPE or "delta_bound_exact" in domain
                 or "direction_encoding_receipt_sha256" in domain):
-            reasons.append("v3 requires every finite encoded RHS without a unit-direction claim")
+            reasons.append("full-range schema requires every finite encoded RHS without a unit-direction claim")
     elif (not isinstance(scope, str)
             or scope not in {"all_exact_dyadic_unit_rhs", "all_rhs_in_certified_norm_shell"}):
         reasons.append("input_domain must cover all admissible RHS, not a finite panel")
@@ -287,10 +365,15 @@ def verify_d11_runtime_arithmetic_receipt(
         reasons.append("arithmetic must declare rounding, FMA, reduction, division and subnormal policy")
         arithmetic = {}
     if full_range:
-        if arithmetic.get("scaling_policy") not in ("none", "all normalization and rescaling included in DAG"):
+        if scaled_full_range:
+            if arithmetic.get("scaling_policy") != SCALED_RHS_POLICY:
+                reasons.append("v4 scaling policy does not match the frozen shared-exponent contract")
+            if arithmetic.get("ftz") is not False or arithmetic.get("daz") is not False:
+                reasons.append("v4 requires gradual underflow with FTZ and DAZ disabled")
+        elif arithmetic.get("scaling_policy") not in ("none", "all normalization and rescaling included in DAG"):
             reasons.append("v3 must cover the executed normalization and rescaling, including zero inputs")
         if arithmetic.get("reassociation_policy") not in ("fixed instruction order", "all permitted orders covered"):
-            reasons.append("v3 must cover the executed reassociation policy")
+            reasons.append("full-range schema must cover the executed reassociation policy")
     if arithmetic.get("rounding_mode") != "roundTiesToEven":
         reasons.append("arithmetic.rounding_mode must be roundTiesToEven")
     if (not isinstance(arithmetic.get("fma_policy"), str)
@@ -463,7 +546,13 @@ def verify_d11_runtime_arithmetic_receipt(
     if scope == "all_rhs_in_certified_norm_shell":
         direction_contribution = canonical_operator_norm * delta
     rhs_norm_upper = 1 + delta
-    if full_range and isinstance(shape, list) and shape and all(type(d) is int and d > 0 for d in shape):
+    input_scaling_contribution = Fraction(0)
+    if scaled_full_range and isinstance(shape, list) and shape and all(type(d) is int and d > 0 for d in shape):
+        components = prod(shape) * (2 if domain.get("dtype") == "complex128" else 1)
+        rhs_norm_upper = Fraction(isqrt(components - 1) + 1)
+        scale_delta = Fraction(isqrt(components - 1) + 1, 1 << 1075)
+        input_scaling_contribution = canonical_operator_norm * scale_delta
+    elif full_range and isinstance(shape, list) and shape and all(type(d) is int and d > 0 for d in shape):
         # A complex entry contributes two independently finite real components.
         # Compute ceil(sqrt(k) * DBL_MAX) in integers, without runtime overflow.
         k = prod(shape) * (2 if domain.get("dtype") == "complex128" else 1)
@@ -471,9 +560,12 @@ def verify_d11_runtime_arithmetic_receipt(
         rhs_norm_upper = Fraction(1 + isqrt(squared - 1))
     operator_model_contribution = operator_difference * rhs_norm_upper
     computed_dag_error = errors[output_name] if valid_output_name else Fraction(0)
-    computed = computed_dag_error + operator_model_contribution + direction_contribution
+    computed = (
+        computed_dag_error + operator_model_contribution + direction_contribution
+        + input_scaling_contribution
+    )
     if reported < computed:
-        reasons.append("reported total bound is smaller than DAG, operator-bridge, and direction-shell propagation")
+        reasons.append("reported total bound is smaller than DAG, operator-bridge, input-scaling, and direction-shell propagation")
     if reasons:
         return _abstain(reasons)
 
@@ -483,6 +575,15 @@ def verify_d11_runtime_arithmetic_receipt(
         "implementation": implementation,
         "input_domain_scope": scope,
         "encoded_rhs_norm_upper_exact": str(rhs_norm_upper),
+        **({
+            "output_representation": SCALED_OUTPUT_REPRESENTATION,
+            "input_exponent_range": [-1073, 1024],
+            "error_bound_units": "mantissa_space_absolute_l2",
+            "physical_absolute_error_bound": {
+                "coefficient_exact": f"{reported.numerator}/{reported.denominator}",
+                "power_of_two_exponent": "same per-input exponent e",
+            },
+        } if scaled_full_range else {}),
         "direction_encoding_receipt_sha256": direction_receipt,
         "dispatch_sha256": dispatch_digest,
         "dag_sha256": dag_digest,
@@ -491,6 +592,7 @@ def verify_d11_runtime_arithmetic_receipt(
         "computed_dag_error_upper_bound_exact": f"{computed_dag_error.numerator}/{computed_dag_error.denominator}",
         "operator_model_contribution_exact": f"{operator_model_contribution.numerator}/{operator_model_contribution.denominator}",
         "direction_encoding_contribution_exact": f"{direction_contribution.numerator}/{direction_contribution.denominator}",
+        "input_scaling_contribution_exact": f"{input_scaling_contribution.numerator}/{input_scaling_contribution.denominator}",
         "minimum_required_total_error_bound_exact": f"{computed.numerator}/{computed.denominator}",
         "reported_total_error_upper_bound_exact": f"{reported.numerator}/{reported.denominator}",
         "node_error_propagation": propagated,

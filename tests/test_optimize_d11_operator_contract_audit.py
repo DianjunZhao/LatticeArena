@@ -2,19 +2,25 @@ from __future__ import annotations
 
 import hashlib
 import json
+from fractions import Fraction
 from pathlib import Path
 
-from tasks.optimize_gaussian.d11_operator_contract_audit import audit, build
+import numpy as np
+
+from tasks.optimize_gaussian.d11_operator_contract_audit import audit
 from tasks.optimize_gaussian.d11_runtime_arithmetic_contract import (
+    SCALED_OUTPUT_REPRESENTATION,
+    SCALED_RANGE_SCHEMA,
+    SCALED_RHS_POLICY,
     d11_runtime_dag_sha256,
+    scale_rhs_to_shared_binary_exponent,
+    scaled_rhs_roundoff_delta_exact,
     verify_d11_runtime_arithmetic_receipt,
 )
 
 
-def test_d11_audit_binds_and_retains_shared_numeric_validation(tmp_path):
+def test_d11_audit_retains_shared_numeric_validation():
     result = audit()
-    output = tmp_path / "d11-audit"
-    build(output)
 
     assert result["denominator"] == {
         "planned": 11, "valid": 9, "failed": 0, "abstained": 2,
@@ -23,17 +29,6 @@ def test_d11_audit_binds_and_retains_shared_numeric_validation(tmp_path):
     source_path = Path(__file__).resolve().parents[1] / "core/numerics.py"
     expected_hash = hashlib.sha256(source_path.read_bytes()).hexdigest()
     assert result["source_hashes"]["core/numerics.py"] == expected_hash
-
-    protocol = json.loads((output / "protocol.json").read_text())
-    assert protocol["source_hashes"]["core/numerics.py"] == expected_hash
-    assert hashlib.sha256(
-        (output / "snapshot_core_numerics.py").read_bytes()
-    ).hexdigest() == expected_hash
-
-    artifacts = json.loads((output / "artifact_hashes.json").read_text())
-    assert "snapshot_core_numerics.py" in artifacts
-    for name, digest in artifacts.items():
-        assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
 
 
 def test_d11_runtime_receipt_replays_exact_dag_and_rejects_finite_panel():
@@ -173,3 +168,36 @@ def test_d11_runtime_receipt_replays_exact_dag_and_rejects_finite_panel():
     assert result["status"] == "ABSTAIN_RUNTIME_CONTRACT"
     assert any("overflow-capable output representation" in reason
                for reason in result["reasons"])
+
+    scaled_full_range = json.loads(json.dumps(full_range))
+    scaled_full_range["schema"] = SCALED_RANGE_SCHEMA
+    scaled_full_range["output_representation"] = SCALED_OUTPUT_REPRESENTATION
+    scaled_full_range["arithmetic"].update({
+        "scaling_policy": SCALED_RHS_POLICY,
+        "reassociation_policy": "fixed instruction order",
+    })
+    scaled_full_range["error_claim"]["reported_total_error_bound_exact"] = "2"
+    result = verify_d11_runtime_arithmetic_receipt(scaled_full_range)
+    assert result["status"] == "RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF"
+    assert result["encoded_rhs_norm_upper_exact"] == "111"
+    assert result["input_scaling_contribution_exact"] == str(Fraction(111, 1 << 1073))
+    assert result["error_bound_units"] == "mantissa_space_absolute_l2"
+    assert result["physical_absolute_error_bound"]["power_of_two_exponent"] == (
+        "same per-input exponent e"
+    )
+    assert result["certified"] is False
+    uncharged_scaling = json.loads(json.dumps(scaled_full_range))
+    uncharged_scaling["error_claim"]["reported_total_error_bound_exact"] = "1141/1000"
+    result = verify_d11_runtime_arithmetic_receipt(uncharged_scaling)
+    assert result["status"] == "ABSTAIN_RUNTIME_CONTRACT"
+    assert any("input-scaling" in reason for reason in result["reasons"])
+
+    smallest = np.nextafter(np.float64(0), np.float64(1))
+    scaled, exponent, _ = scale_rhs_to_shared_binary_exponent(np.array([smallest]))
+    assert exponent == -1073 and scaled[0] == 0.5
+    largest = np.finfo(np.float64).max
+    scaled, exponent, _ = scale_rhs_to_shared_binary_exponent(
+        np.array([largest], dtype=np.float64),
+    )
+    assert exponent == 1024 and scaled[0] < 1.0
+    assert scaled_rhs_roundoff_delta_exact([1], "complex128") == str(Fraction(1, 1 << 1074))

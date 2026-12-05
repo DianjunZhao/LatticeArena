@@ -58,11 +58,13 @@ _COMMON_REQUIRED = frozenset({
 _REQUIRED_V7 = _COMMON_REQUIRED | {"qhx_corner_bounds", "estimator_bridge"}
 
 _BRIDGE_SCHEMA = "wilson-f-per-radius-fit-minus-proxy-bridge-v1"
-_MATRIX_RECEIPT_SCHEMA = "wilson-f-matched-nt16-32-matrix-source-v4"
-_SPECTRAL_COVERAGE_SCHEMA = "wilson-f-per-nt-spectral-coverage-v1"
-_BRIDGE_REVIEW_SCHEMA = "wilson-f-per-radius-bridge-and-spectral-coverage-review-v2"
+_MATRIX_RECEIPT_SCHEMA = "wilson-f-matched-nt16-32-matrix-source-v5"
+_FROZEN_PLAN_SCHEMA = "wilson-f-precommitted-configuration-plan-v1"
+_SPECTRAL_COVERAGE_SCHEMA = "wilson-f-per-nt-spectral-coverage-v2"
+_BRIDGE_REVIEW_SCHEMA = "wilson-f-per-radius-bridge-and-spectral-coverage-review-v3"
 _BRIDGE_REVIEW_SCOPE = (
-    "all-selected-kernel-fit-branches-fit-minus-proxy-enclosures-and-per-nt-spectral-coverage"
+    "precommitted-per-nt-denominator; all-selected-kernel-fit-branches-fit-minus-proxy-"
+    "enclosures-and-per-nt-spectral-coverage"
 )
 _BRIDGE_COVERAGE_SCOPE = "simultaneous-six-fit-branches-per-kernel-and-radius"
 _BRIDGE_COVERAGE_METHOD = "simultaneous-over-6-branches-and-2-endpoints-per-kernel-radius-cell"
@@ -280,6 +282,7 @@ def _parse_matched_matrix_receipt(
         raise ValueError(f"matched 3x3 matrix receipt is not strict JSON: {type(exc).__name__}") from exc
     fields = {
         "schema", "split_id", "manifest_sha256", "gevp_fit_support_sha256",
+        "frozen_plan_sha256",
         "nt16_matrix_data_sha256", "nt32_matrix_data_sha256", "match_scope",
         "spatial_geometry_id", "gauge_action_id", "boundary_condition_id",
         "operator_basis_id", "source_sink_convention_id", "operator_order",
@@ -297,6 +300,7 @@ def _parse_matched_matrix_receipt(
             or receipt["split_id"] != expected_split_id
             or receipt["manifest_sha256"] != hashes.get("manifest")
             or receipt["gevp_fit_support_sha256"] != hashes.get("gevp_receipt")
+            or receipt["frozen_plan_sha256"] != hashes.get("frozen_plan")
             or receipt["nt16_matrix_data_sha256"] != hashes.get("nt16_matrix_data")
             or receipt["nt32_matrix_data_sha256"] != hashes.get("nt32_matrix_data")
             or receipt["match_scope"] != "same-spatial-geometry-action-boundary-operator-source-sink"):
@@ -473,6 +477,54 @@ def _ordered_configuration_ids(value: object, name: str) -> list[int]:
     return value
 
 
+def _parse_frozen_configuration_plan(
+    payload: bytes, *, expected_split_id: str,
+) -> dict[str, Any]:
+    """Read the independently pinned pre-outcome planned-ID denominator."""
+    try:
+        value = json.loads(
+            payload.decode("utf-8"), object_pairs_hook=_reject_duplicate_keys,
+            parse_constant=_reject_constant,
+        )
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+        raise ValueError("frozen configuration plan is not strict JSON") from exc
+    fields = {
+        "schema", "split_id", "freeze_status", "plan_owner_id",
+        "nt16_ensemble_id", "nt32_ensemble_id",
+        "nt16_planned_configuration_ids", "nt32_planned_configuration_ids",
+    }
+    if not isinstance(value, dict) or set(value) != fields:
+        raise ValueError("frozen configuration plan fields differ from the selected contract")
+    if (value["schema"] != _FROZEN_PLAN_SCHEMA
+            or value["split_id"] != expected_split_id
+            or value["freeze_status"] != "pinned_before_matrix_measurement"):
+        raise ValueError("configuration plan is not the precommitted plan for this split")
+    if not isinstance(value["plan_owner_id"], str) or not value["plan_owner_id"].strip():
+        raise ValueError("configuration plan owner must be explicit")
+    for nt in (16, 32):
+        if not isinstance(value[f"nt{nt}_ensemble_id"], str) or not value[f"nt{nt}_ensemble_id"].strip():
+            raise ValueError(f"Nt={nt} configuration plan ensemble ID must be explicit")
+    planned = {
+        nt: _ordered_configuration_ids(
+            value[f"nt{nt}_planned_configuration_ids"], f"nt{nt}.frozen_planned_configuration_ids",
+        )
+        for nt in (16, 32)
+    }
+    return {
+        "sha256": hashlib.sha256(payload).hexdigest(),
+        "split_id": value["split_id"],
+        "plan_owner_id": value["plan_owner_id"],
+        **{
+            f"nt{nt}": {
+                "ensemble_id": value[f"nt{nt}_ensemble_id"],
+                "planned_configuration_ids": planned[nt],
+            }
+            for nt in (16, 32)
+        },
+        "precommit_timing_authenticated": False,
+    }
+
+
 def _parse_nt_spectral_coverage_receipt(
     payload: bytes,
     *,
@@ -484,6 +536,7 @@ def _parse_nt_spectral_coverage_receipt(
     fit_support_sha256: str,
     proof_sha256: str,
     spectral_claim_sha256: str,
+    frozen_plan: Mapping[str, Any],
 ) -> dict[str, Any]:
     """Replay the per-Nt coverage ledger; this binds claims but proves no coverage theorem."""
     try:
@@ -495,6 +548,7 @@ def _parse_nt_spectral_coverage_receipt(
         raise ValueError(f"Nt={nt} spectral coverage receipt is not strict JSON") from exc
     fields = {
         "schema", "split_id", "nt", "ensemble_id", "matrix_receipt_sha256",
+        "frozen_plan_sha256",
         "matrix_data_sha256", "fit_support_sha256", "proof_sha256",
         "spectral_claim_sha256", "coverage_method", "event_scope", "alpha_by_cell",
         "planned_configuration_ids", "valid_configuration_ids",
@@ -508,6 +562,7 @@ def _parse_nt_spectral_coverage_receipt(
             or type(value["nt"]) is not int or value["nt"] != nt
             or value["ensemble_id"] != matrix_receipt[f"{prefix}_ensemble_id"]
             or value["matrix_receipt_sha256"] != receipt_sha256
+            or value["frozen_plan_sha256"] != frozen_plan.get("sha256")
             or value["matrix_data_sha256"] != matrix_data_sha256
             or value["fit_support_sha256"] != fit_support_sha256
             or value["spectral_claim_sha256"] != spectral_claim_sha256
@@ -521,6 +576,9 @@ def _parse_nt_spectral_coverage_receipt(
     planned = _ordered_configuration_ids(
         value["planned_configuration_ids"], f"nt{nt}.planned_configuration_ids",
     )
+    frozen_planned = frozen_plan.get(f"nt{nt}", {}).get("planned_configuration_ids")
+    if planned != frozen_planned:
+        raise ValueError(f"Nt={nt} planned IDs differ from the independently pinned frozen plan")
     valid = _ordered_configuration_ids(
         value["valid_configuration_ids"], f"nt{nt}.valid_configuration_ids",
     )
@@ -555,10 +613,11 @@ def _parse_nt_spectral_coverage_receipt(
         "nt": nt,
         "coverage_method": _NT_COVERAGE_METHOD,
         "spectral_claim_sha256": spectral_claim_sha256,
+        "frozen_plan_sha256": frozen_plan["sha256"],
         "alpha_by_cell": {cell: str(alpha) for cell, alpha in parsed_alpha.items()},
         "denominator": {
             "unit": "planned configuration ID",
-            "planned": len(planned), "valid": len(valid),
+            "planned": len(frozen_planned), "valid": len(valid),
             "failed": len(failed), "abstained": len(abstained),
         },
         "planned_configuration_ids_sha256": hashlib.sha256(
@@ -929,7 +988,7 @@ def read_estimator_bridge_source_snapshot(
 ) -> dict[str, Any]:
     """Bind bridge and per-Nt coverage ledgers to captured matrices and review bytes."""
     roles = (
-        "manifest", "gevp_receipt", "matched_matrix_receipt", "nt16_matrix_data",
+        "manifest", "gevp_receipt", "frozen_plan", "matched_matrix_receipt", "nt16_matrix_data",
         "nt32_matrix_data", "nt16_spectral_coverage_receipt",
         "nt32_spectral_coverage_receipt", "nt16_coverage_proof", "nt32_coverage_proof",
         "estimator_bridge_review_receipt",
@@ -995,11 +1054,18 @@ def read_estimator_bridge_source_snapshot(
         split_id = gevp_document.get("split_id") if isinstance(gevp_document, dict) else None
         if not isinstance(split_id, str) or not split_id:
             raise ValueError("GEVP fit-support receipt has no split_id")
+        frozen_plan = _parse_frozen_configuration_plan(
+            payloads["frozen_plan"], expected_split_id=split_id,
+        )
         matrix_receipt, observed_matrices = _parse_matched_matrix_receipt(
             payloads["matched_matrix_receipt"], hashes, expected_split_id=split_id,
             nt16_matrix_payload=payloads["nt16_matrix_data"],
             nt32_matrix_payload=payloads["nt32_matrix_data"],
         )
+        for nt in (16, 32):
+            prefix = f"nt{nt}"
+            if matrix_receipt[f"{prefix}_ensemble_id"] != frozen_plan[prefix]["ensemble_id"]:
+                raise ValueError(f"Nt={nt} matrix ensemble differs from the precommitted configuration plan")
     except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
         return {
             "status": "ABSTAIN_F_ESTIMATOR_BRIDGE_MATRIX_RECEIPT",
@@ -1017,6 +1083,7 @@ def read_estimator_bridge_source_snapshot(
             fit_support_sha256=hashes["gevp_receipt"],
             proof_sha256=hashes["nt16_coverage_proof"],
             spectral_claim_sha256=spectral_claim_sha256,
+            frozen_plan=frozen_plan,
         )
         nt32_coverage = _parse_nt_spectral_coverage_receipt(
             payloads["nt32_spectral_coverage_receipt"], nt=32,
@@ -1026,6 +1093,7 @@ def read_estimator_bridge_source_snapshot(
             fit_support_sha256=hashes["gevp_receipt"],
             proof_sha256=hashes["nt32_coverage_proof"],
             spectral_claim_sha256=spectral_claim_sha256,
+            frozen_plan=frozen_plan,
         )
         alpha_sum_by_cell = _combined_nt_alpha_by_cell(nt16_coverage, nt32_coverage)
     except (ValueError, TypeError, OverflowError) as exc:
@@ -1092,7 +1160,7 @@ def read_estimator_bridge_source_snapshot(
         }
     review_fields = {
         "schema", "bridge_claim_sha256", "gevp_fit_support_sha256",
-        "matched_matrix_receipt_sha256", "source_owner_id", "reviewer_id",
+        "matched_matrix_receipt_sha256", "frozen_plan_sha256", "source_owner_id", "reviewer_id",
         "independence_attested", "review_scope", "coverage_method",
         "cell_alpha_exact", "nt16_spectral_coverage_receipt_sha256",
         "nt32_spectral_coverage_receipt_sha256", "nt16_coverage_proof_sha256",
@@ -1110,6 +1178,7 @@ def read_estimator_bridge_source_snapshot(
             or review.get("bridge_claim_sha256") != bridge.get("bridge_claim_sha256")
             or review.get("gevp_fit_support_sha256") != hashes["gevp_receipt"]
             or review.get("matched_matrix_receipt_sha256") != hashes["matched_matrix_receipt"]
+            or review.get("frozen_plan_sha256") != hashes["frozen_plan"]
             or review.get("nt16_spectral_coverage_receipt_sha256")
             != nt16_coverage["coverage_receipt_sha256"]
             or review.get("nt32_spectral_coverage_receipt_sha256")
@@ -1136,6 +1205,9 @@ def read_estimator_bridge_source_snapshot(
         "source_sha256": hashes,
         "matched_matrix_contract": {
             "schema": matrix_receipt["schema"],
+            "frozen_plan_sha256": frozen_plan["sha256"],
+            "frozen_plan_owner_id_claim": frozen_plan["plan_owner_id"],
+            "precommit_timing_authenticated": False,
             "beta_exact": matrix_receipt["beta_exact"],
             "spatial_extents": matrix_receipt["spatial_extents"],
             "spatial_boundary": matrix_receipt["spatial_boundary"],
@@ -1165,7 +1237,7 @@ def read_estimator_bridge_source_snapshot(
         "limitations": [
             "source binding and distinct reviewer IDs are structural claims; identities are not authenticated",
             "raw matrix bytes are hash-bound and structurally decoded but not spectrally fitted by this reader",
-            "per-Nt planned-ID partitions and alpha ledgers are replayed but the referenced coverage proofs are not verified here",
+            "per-Nt planned-ID partitions are matched to the separately pinned plan bytes, but precommit timing/authority and referenced coverage proofs are not authenticated here",
             "coverage, spectral positivity, and fit-to-proxy endpoints remain reviewer claims pending independent raw-matrix reconstruction",
             "the g-p force bridge combines the R=3 and R=2 fit-minus-proxy hulls; q/h/x must bound p-F0 on the same covered domain",
         ],

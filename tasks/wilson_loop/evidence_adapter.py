@@ -90,7 +90,7 @@ _F_SOURCE_KEYS = {
     "spectral_model_truncation": frozenset({
         "manifest", "observable_map", "data_receipt", "gevp_receipt",
         "component_receipt", "propagation_receipt", "force_summary",
-        "review_receipt", "authorization_receipt", "matched_matrix_receipt",
+        "review_receipt", "authorization_receipt", "matched_matrix_receipt", "frozen_plan",
         "nt16_matrix_data", "nt32_matrix_data", "nt16_spectral_coverage_receipt",
         "nt32_spectral_coverage_receipt", "nt16_coverage_proof", "nt32_coverage_proof",
         "estimator_bridge_review_receipt",
@@ -627,7 +627,7 @@ def apply_wilson_force_gate(
                                 and isinstance(source_paths_by_envelope.get("spectral_model_truncation"), dict)
                                 and isinstance(model_route_hashes, dict)):
                             model_roles = (
-                                "manifest", "gevp_receipt", "matched_matrix_receipt",
+                                "manifest", "gevp_receipt", "frozen_plan", "matched_matrix_receipt",
                                 "nt16_matrix_data", "nt32_matrix_data",
                                 "nt16_spectral_coverage_receipt",
                                 "nt32_spectral_coverage_receipt",

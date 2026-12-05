@@ -26,10 +26,12 @@ from tasks.wilson_loop.evidence_adapter import (
 )
 from tasks.wilson_loop.lane_contract import selected_protocol
 from tasks.wilson_loop.force_summary_reader import (
+    _FROZEN_PLAN_SCHEMA,
     _MATRIX_DATA_SCHEMA,
     _MATRIX_RECEIPT_SCHEMA,
     _combined_nt_alpha_by_cell,
     _parse_nt_spectral_coverage_receipt,
+    _parse_frozen_configuration_plan,
     _spectral_claim_sha256,
     _parse_matched_matrix_receipt,
     _parse_raw_matrix_payload,
@@ -743,6 +745,7 @@ def _force_fixture():
                 hashes["matched_nt32_receipt"] = H[36]
             if route == "spectral_model_truncation":
                 hashes.update({
+                    "frozen_plan": H[45],
                     "matched_matrix_receipt": H[37],
                     "nt16_matrix_data": H[38],
                     "nt32_matrix_data": H[39],
@@ -897,6 +900,7 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
         return buffer.getvalue(), hashlib.sha256(ids.tobytes()).hexdigest()
 
     nt16_ids, nt32_ids = list(range(8)), list(range(100, 108))
+    nt16_planned_ids, nt32_planned_ids = nt16_ids + [8], nt32_ids + [108]
     nt16_bytes, nt16_ids_hash = matrix_payload(nt16_ids, 16, "synthetic-ensemble-nt16")
     nt32_bytes, nt32_ids_hash = matrix_payload(nt32_ids, 32, "synthetic-ensemble-nt32")
     (tmp_path / "nt16-matrices.npz").write_bytes(nt16_bytes)
@@ -905,11 +909,24 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
     q_support_hash = hashlib.sha256(q_support_bytes).hexdigest()
     nt16_hash = hashlib.sha256(nt16_bytes).hexdigest()
     nt32_hash = hashlib.sha256(nt32_bytes).hexdigest()
+    frozen_plan_bytes = json.dumps({
+        "schema": _FROZEN_PLAN_SCHEMA,
+        "split_id": envelopes["q_excited"]["chain"]["split_id"],
+        "freeze_status": "pinned_before_matrix_measurement",
+        "plan_owner_id": "synthetic-precommit-owner",
+        "nt16_ensemble_id": "synthetic-ensemble-nt16",
+        "nt32_ensemble_id": "synthetic-ensemble-nt32",
+        "nt16_planned_configuration_ids": nt16_planned_ids,
+        "nt32_planned_configuration_ids": nt32_planned_ids,
+    }, sort_keys=True, separators=(",", ":")).encode()
+    frozen_plan_hash = hashlib.sha256(frozen_plan_bytes).hexdigest()
+    (tmp_path / "frozen-plan.json").write_bytes(frozen_plan_bytes)
     matrix_receipt = {
         "schema": _MATRIX_RECEIPT_SCHEMA,
         "split_id": envelopes["q_excited"]["chain"]["split_id"],
         "manifest_sha256": common_hash,
         "gevp_fit_support_sha256": q_support_hash,
+        "frozen_plan_sha256": frozen_plan_hash,
         "nt16_matrix_data_sha256": nt16_hash,
         "nt32_matrix_data_sha256": nt32_hash,
         "match_scope": "same-spatial-geometry-action-boundary-operator-source-sink",
@@ -967,11 +984,12 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
     ):
         prefix = f"nt{nt}"
         coverage_receipts[nt] = json.dumps({
-            "schema": "wilson-f-per-nt-spectral-coverage-v1",
+            "schema": "wilson-f-per-nt-spectral-coverage-v2",
             "split_id": envelopes["q_excited"]["chain"]["split_id"],
             "nt": nt,
             "ensemble_id": ensemble_id,
             "matrix_receipt_sha256": matrix_receipt_hash,
+            "frozen_plan_sha256": frozen_plan_hash,
             "matrix_data_sha256": matrix_hash,
             "fit_support_sha256": q_support_hash,
             "proof_sha256": hashlib.sha256(coverage_proofs[nt]).hexdigest(),
@@ -979,9 +997,9 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
             "coverage_method": "separate-per-nt-simultaneous-sets-combined-by-product-and-union-bound",
             "event_scope": "all 24 q/h/x corner cells and 4 model cells for this Nt",
             "alpha_by_cell": {cell: "1/4480" for cell in spectral_cells},
-            "planned_configuration_ids": ids,
+            "planned_configuration_ids": nt16_planned_ids if nt == 16 else nt32_planned_ids,
             "valid_configuration_ids": ids,
-            "failed_configuration_ids": [],
+            "failed_configuration_ids": [8] if nt == 16 else [108],
             "abstained_configuration_ids": [],
         }, sort_keys=True, separators=(",", ":")).encode()
         (tmp_path / f"{prefix}-coverage-proof.bin").write_bytes(coverage_proofs[nt])
@@ -993,10 +1011,11 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
         "schema", "branch_residuals_by_kernel", "branch_coverage_scope"
     }.issubset(bridge) and bridge_claim_hash is not None:
         review_bytes = json.dumps({
-            "schema": "wilson-f-per-radius-bridge-and-spectral-coverage-review-v2",
+            "schema": "wilson-f-per-radius-bridge-and-spectral-coverage-review-v3",
             "bridge_claim_sha256": bridge_claim_hash,
             "gevp_fit_support_sha256": q_support_hash,
             "matched_matrix_receipt_sha256": matrix_receipt_hash,
+            "frozen_plan_sha256": frozen_plan_hash,
             "nt16_spectral_coverage_receipt_sha256": coverage_hashes[16],
             "nt32_spectral_coverage_receipt_sha256": coverage_hashes[32],
             "nt16_coverage_proof_sha256": hashlib.sha256(coverage_proofs[16]).hexdigest(),
@@ -1004,7 +1023,10 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
             "source_owner_id": "synthetic-owner",
             "reviewer_id": "synthetic-reviewer",
             "independence_attested": True,
-            "review_scope": "all-selected-kernel-fit-branches-fit-minus-proxy-enclosures-and-per-nt-spectral-coverage",
+            "review_scope": (
+                "precommitted-per-nt-denominator; all-selected-kernel-fit-branches-fit-minus-proxy-"
+                "enclosures-and-per-nt-spectral-coverage"
+            ),
             "coverage_method": "simultaneous-over-6-branches-and-2-endpoints-per-kernel-radius-cell",
             "cell_alpha_exact": "1/2240",
             "spectral_coverage_method": "separate-per-nt-simultaneous-sets-combined-by-product-and-union-bound",
@@ -1049,6 +1071,7 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
             name: (force_map_sha256(route) if name == "observable_map"
                    else summary_hash if name == "force_summary"
                    else q_support_hash if name == "gevp_receipt"
+                   else frozen_plan_hash if name == "frozen_plan"
                    else matrix_receipt_hash if name == "matched_matrix_receipt"
                    else nt16_hash if name == "nt16_matrix_data"
                    else nt32_hash if name == "nt32_matrix_data"
@@ -1068,6 +1091,7 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
             name: (map_name if name == "observable_map"
                    else "force-summary.json" if name == "force_summary"
                    else "q-fit-support.json" if name == "gevp_receipt"
+                   else "frozen-plan.json" if name == "frozen_plan"
                    else "matched-matrix-receipt.json" if name == "matched_matrix_receipt"
                    else "nt16-matrices.npz" if name == "nt16_matrix_data"
                    else "nt32-matrices.npz" if name == "nt32_matrix_data"
@@ -1576,8 +1600,8 @@ def test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts(tmp_pat
     bridge_source = reader["diagnostic"]["estimator_bridge_reader"]
     assert bridge_source["status"] == "SOURCE_BOUND_REPLAYED_REVIEW_CLAIM_NOT_AUTHENTICATED"
     assert bridge_source["denominator"] == {
-        "unit": "estimator-bridge source file", "planned": 10,
-        "valid": 10, "failed": 0, "abstained": 0,
+        "unit": "estimator-bridge source file", "planned": 11,
+        "valid": 11, "failed": 0, "abstained": 0,
     }
     assert bridge_source["matched_matrix_contract"]["operator_order"] == list(KERNELS)
     assert bridge_source["matched_matrix_contract"]["beta_exact"] == "6"
@@ -1587,10 +1611,13 @@ def test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts(tmp_pat
     assert bridge_source["matched_matrix_contract"]["observed_nt16"]["correlator_shape"] == [8, 2, 7, 3, 3, 2]
     coverage = bridge_source["per_nt_spectral_coverage"]
     assert coverage["nt16"]["denominator"] == {
-        "unit": "planned configuration ID", "planned": 8,
-        "valid": 8, "failed": 0, "abstained": 0,
+        "unit": "planned configuration ID", "planned": 9,
+        "valid": 8, "failed": 1, "abstained": 0,
     }
-    assert coverage["nt32"]["denominator"]["planned"] == 8
+    assert coverage["nt32"]["denominator"] == {
+        "unit": "planned configuration ID", "planned": 9,
+        "valid": 8, "failed": 1, "abstained": 0,
+    }
     assert set(coverage["alpha_sum_by_cell"].values()) == {"1/2240"}
     assert coverage["spectral_claim_sha256"] == _spectral_claim_sha256(parsed_summary)
     assert coverage["joint_coverage_certified"] is False
@@ -1602,6 +1629,10 @@ def test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts(tmp_pat
     assert bridge_source["certified"] is False
     matrix_snapshot = snapshots["spectral_model_truncation"]
     matrix_receipt = json.loads(matrix_snapshot.read_bytes("matched_matrix_receipt"))
+    frozen_plan = _parse_frozen_configuration_plan(
+        matrix_snapshot.read_bytes("frozen_plan"),
+        expected_split_id=envelopes["q_excited"]["chain"]["split_id"],
+    )
     _, matrix_observed = _parse_matched_matrix_receipt(
         matrix_snapshot.read_bytes("matched_matrix_receipt"),
         routes["spectral_model_truncation"],
@@ -1618,6 +1649,21 @@ def test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts(tmp_pat
             fit_support_sha256=routes["spectral_model_truncation"]["gevp_receipt"],
             proof_sha256=routes["spectral_model_truncation"]["nt16_coverage_proof"],
             spectral_claim_sha256="0" * 64,
+            frozen_plan=frozen_plan,
+        )
+    nt16_coverage = json.loads(matrix_snapshot.read_bytes("nt16_spectral_coverage_receipt"))
+    nt16_coverage["planned_configuration_ids"] = nt16_coverage["valid_configuration_ids"]
+    nt16_coverage["failed_configuration_ids"] = []
+    with pytest.raises(ValueError, match="planned IDs differ from the independently pinned frozen plan"):
+        _parse_nt_spectral_coverage_receipt(
+            json.dumps(nt16_coverage).encode(), nt=16,
+            receipt_sha256=routes["spectral_model_truncation"]["matched_matrix_receipt"],
+            matrix_receipt=matrix_receipt, matrix_observed=matrix_observed["nt16"],
+            matrix_data_sha256=routes["spectral_model_truncation"]["nt16_matrix_data"],
+            fit_support_sha256=routes["spectral_model_truncation"]["gevp_receipt"],
+            proof_sha256=routes["spectral_model_truncation"]["nt16_coverage_proof"],
+            spectral_claim_sha256=coverage["spectral_claim_sha256"],
+            frozen_plan=frozen_plan,
         )
     matrix_receipt["nt16_configuration_count"] += 1
     with pytest.raises(ValueError, match="count or ordered configuration-ID hash"):

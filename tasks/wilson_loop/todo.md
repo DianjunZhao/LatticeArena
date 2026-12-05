@@ -18,7 +18,18 @@
 
 **下一位 agent 的唯一工作是接获准的开放生产快照。** 输出文本流程 `independent C source → four-corner simultaneous positive-mean box B → outward Creutz image J=χ(B) → accept only if J⊆H_MBB plus invalid-rate/halfwidth gates` 及 `matched Nt16/32 matrices → joint spectrum → q/h/x + fit−p → paired-min → positive F_ref → 28-cell budget → decision`，逐段列 source hash、planned/valid/failed/abstained 分母、覆盖事件与 reviewer 身份声明。C 的非空交集不足以控制错误放行；必须是整个 $J$ 包含于 $H_{MBB}$。若首次缺少校准 lineage 或矩阵/coverage/review 字节，则保存首缺项和 `ABSTAIN`，停止重复 synthetic 诊断；不得把 reviewer 身份声明本身视作身份认证。
 
-**F reader 的当前边界：** summary v7 在 immutable snapshot 中绑定 matched-matrix receipt v4、`N_t=16/32` 两份矩阵字节、GEVP fit-support、专属 estimator-bridge review 与 shared F-lane review。raw matrix NPZ v3 解码器现从内容重算配置数/有序 ID hash，并核对 `R={2,3}`、`t=1..7`、basis/矩阵轴顺序及有限 `3×3` 复矩阵形状；这只确立字节结构，不做谱拟合、覆盖或物理验证。每个 kernel 的 12 个 fit variants 是 `R=2`、`R=3` 各六个势能拟合，不是 12 个力分支。逐分支输入 `d_{kRi}=u^{fit}_{kRi}-p_{kR}` 的 exact interval；对每个 `(kernel,R)` 先取六个同时覆盖分支的 hull $I_{kR}=[l_{kR},u_{kR}]$，再由 $I_{k3}-I_{k2}=[l_{k3}-u_{k2},u_{k3}-l_{k2}]$ 得 force residual 包络 $M_k$。q/h/x 只覆盖同一域内的 `p-F0`，避免把已计偏差再次塞进 $M_k$。reader 会拒绝 branch ID/R 错配、缺行、区间反向、错误外向 model 声明及 source hash/root 不一致。
+**F reader 的当前边界：** summary v7 在 immutable snapshot 中绑定 matched-matrix receipt v5、`N_t=16/32` 原始矩阵、GEVP fit-support、独立 estimator-bridge review 与 shared F-lane review；另有单独的 `frozen_plan` source role，固定两套 Nt 的完整 planned configuration IDs，并由 matrix receipt、两份 coverage receipt 和 review 交叉绑定。coverage receipt v2 必须逐项等于该冻结计划，`valid / failed / abstained` 再分割完整计划；raw matrix NPZ v3 的有序 IDs/hash/count 必须与 valid 子集一致。reader 只验证 bytes、分母和声明算术，不认证 precommit 的时间/来源权威，也不拟合谱或证明 coverage theorem。每个 kernel 的 12 个 fit variants 是 `R=2`、`R=3` 各六个势能拟合，不是 12 个力分支。逐分支输入 `d_{kRi}=u^{fit}_{kRi}-p_{kR}` 的 exact interval；对每个 `(kernel,R)` 先取六个同时覆盖分支的 hull $I_{kR}=[l_{kR},u_{kR}]$，再由 $I_{k3}-I_{k2}=[l_{k3}-u_{k2},u_{k3}-l_{k2}]$ 得 force residual 包络 $M_k$。q/h/x 只覆盖同一域内的 `p-F0`，避免把已计偏差再次塞进 $M_k$。reader 会拒绝计划 ID 被 coverage receipt 自行缩减、未计划 raw ID、branch ID/R 错配、缺行、反向区间及 source hash/root 不一致。
+
+### 2026-12-05 F 计划分母的独立锚点与缺测边界
+
+复核发现旧 coverage receipt 让同一文件同时声明 planned IDs 和 `failed/abstained`；因此可把一个未产出矩阵的 ID 从两处一起删掉，仍满足内部集合分割和 valid-matrix hash。本轮将新合同接入 reader：单独的 frozen-plan bytes 由调用方在采样前 pin；v5 matched-matrix receipt、v2 per-Nt coverage receipt 和 v3 scoped review 都绑定其 SHA。reader 对照每个 Nt 的 `split_id`、ensemble 与完整有序 planned-ID 列表，再验证 `planned = valid ∪ failed ∪ abstained`、互斥、valid-ID hash/count 与 raw matrix 一致。synthetic fixture 用两 Nt 各 `planned=9, valid=8, failed=1, abstained=0`；负控将 failed ID 同时从 planned 与 failed 删除，reader 拒绝。只扩展既有 snapshot-reader 测试函数，没有新测试文件/函数。该测试证明结构防止分母缩减，不认证谁在何时 pin 了计划；生产仍需独立归档/签名渠道和 reviewer 审核 precommit 来源。
+
+若计划内矩阵缺测可能依赖观测结果，coverage 定理不能只对 valid rows 条件化。producer 须给缺测行的事前支持域，并将其最坏补全传入共同谱集合；对某个实/虚矩阵分量 $j$，若每个计划配置有已证 $M_j\in[l_j,u_j]$、共有 $n$ 个 planned 及 $m$ 个缺测，则有限计划均值至少落在
+\[
+\left[\frac{\sum_{i\in valid}M_{ij}+m l_j}{n},\quad
+\frac{\sum_{i\in valid}M_{ij}+m u_j}{n}\right].
+\]
+实/虚支持界须尊重共轭关系；矩阵可行域还应与 Hermiticity/PSD 约束相交后传播到谱拟合。这个 completion hull 只处理缺测的确定性范围，不证明统计覆盖。没有事前支持或其他有效缺测机制证明时，F 整项 `ABSTAIN`，不得把失败 ID 从总体中删掉。
 
 **仍未认证：**上述 v7 验证收据结构、来源字节哈希、矩阵 NPZ 结构和精确区间算术；它不拟合原始矩阵，不证明六个分支的 simultaneous coverage、谱正性、`g-p` 输入是独立重构值、身份/独立审阅，或 `p-F0` 的物理上界。因此 `positive_force_scale_lower` 仍是条件数值，不能作生产正下界。须由独立 reviewer 从真实 matched `3×3` 矩阵逐 branch 重建四个 `(kernel,R)` 残差界，并与同一覆盖集合下的 q/h/x 及正 `F_ref` 桥接后，F 才能离开 `NOT_READY/UNCERTIFIED`。桥接 reviewer 已使用独立 source role，不覆盖所有 F route 共用的 lane-level `review_receipt`。
 
