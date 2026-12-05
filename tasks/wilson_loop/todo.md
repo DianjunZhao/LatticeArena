@@ -3360,7 +3360,7 @@ F 的更具体候选组合是 [Doi et al. quenched thermal study](https://arxiv.
 
 ### 2026-12-06 官方 ILDG/JLDG 目录范围核验
 
-[DESY 的 ILDG metadata indices](https://hpc.desy.de/ildg/metadata_indices/) 当前列出 JLDG facet navigator、LDG 简单列表和图形搜索入口，并提示 JLDG facet 页面可能不是最新状态；[JLDG 数据集索引](https://www.jldg.org/ildg-data/index.html) 自述当前列有七组数据，逐项介绍的是 dynamical 2+1-flavor 或 two-flavor ensembles，没有列出与本任务匹配的 quenched Wilson `β=6.0` `16⁴` C 校准源，也没有 F 所需的 matched `16³×16/32` 对。JLDG 页面说明配置以 ILDG/QCDml 元数据登记，成员可由 ILDG/JLDG 服务访问。此次只读了目录页，没有登录、查询区域 catalog、下载文件或检查 payload；这只能说明这两个当前可见索引没有给出匹配包，不能推出全部 ILDG 区域网格或历史公开档案中不存在此类配置。
+[DESY 的 ILDG metadata indices](https://hpc.desy.de/ildg/metadata_indices/) 当前列出 JLDG facet navigator、LDG 简单列表和图形搜索入口，并提示 JLDG facet 页面可能不是最新状态；[JLDG 数据集索引](https://www.jldg.org/ildg-data/index.html) 自述当前列有七组数据，逐项介绍的是 dynamical 2+1-flavor 或 two-flavor ensembles，没有列出与本任务匹配的 quenched Wilson `β=6.0` `16⁴` C 校准源，也没有 F 所需的 matched `16³×16/32` 对。JLDG 页面说明配置以 ILDG/QCDml 元数据登记，成员可由 ILDG/JLDG 服务访问。本段 landing-page 观察本身不代表全库检索；随后通过该页实际指向的 JLDG facet API 查询 `beta=6.0`，结果见下段。尚未登录获取文件、查询其他区域 catalog、下载或检查 payload。因此当前能排除的是这两个已核验索引当前返回的匹配项，不能推出全部 ILDG 区域网格或历史公开档案中不存在此类配置。
 
 图文收口：`公开目录索引 -> 未见精确 C/F 生产包 -> 已有论文/历史清单仍为 acquisition lead -> 无 ordered IDs、raw link bytes、lineage 与谱/污染收据 -> 不进入分母或 calibration -> NOT_READY/UNCERTIFIED`。因此没有新增生产输入或测试；下一次目录核验应只在能取得具体 QCDml ensemble/configuration XML 与 LFN 列表时继续，并先比对 action、耦合、几何、配置 IDs 和祖先链，再决定是否下载并重测。C/F 的冻结 estimand、既有误差预算及 `physical_score=null` 不变。
 
