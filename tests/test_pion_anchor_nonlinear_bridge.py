@@ -33,11 +33,14 @@ from tasks.pion_projection.anchor_scalar_reader import (
 
 
 def _point_box(u, v, c, d):
+    # Preserve exact-feasibility of the binary64 moment box at a point-mass
+    # boundary: the rounded product c*c can sit one ulp below its exact square.
+    d_upper = max(float(d), math.nextafter(float(c) * float(c), math.inf))
     return {
         "u_C4": (u, u),
         "v_half_C3_plus_C5": (v, v),
         "r_v_over_u": (c, c),
-        "r_squared": (d, d),
+        "r_squared": (d, d_upper),
     }
 
 
@@ -128,13 +131,31 @@ def test_four_moment_bridge_contains_exact_two_state_nonlinear_difference():
     )
     exact = float(np.arccosh(r).mean() - np.arccosh(b / a))
     lower, upper = result["nonlinear_map_difference_interval"]
+    support_lower, support_upper = result["support_jensen_difference_interval"]
 
     assert lower <= exact <= upper
+    assert support_lower <= exact <= support_upper
+    assert lower >= support_lower and upper <= support_upper
     assert result["weighted_ratio_interval_s"][0] <= b / a <= result["weighted_ratio_interval_s"][1]
     assert result["weight_shift_h_interval"][0] < 0.0
     assert result["jensen_remainder_interval"][0] < 0.0
     assert result["physical_score"] is None and not result["certified"]
     assert "Decimal floor/ceiling" in result["arithmetic_status"]
+
+
+def test_decimal_bias_magnitude_keeps_sub_precision_alignment_margin():
+    alignment = 2.0**-100
+    result = propagate_anchor_bridge_from_mean_box(
+        _point_box(1.0, 1.5, 1.5, 2.25),
+        spectral_bias_interval=(1.0, 1.0),
+        target_alignment_abs_bound=alignment,
+        score_scale_R=1.0,
+    )
+
+    # Decimal.__abs__ used the default 28-digit context and rounded 1+2^-100
+    # inward to 1. The exact absolute endpoint must survive until outward float conversion.
+    assert result["common_bias_upper_C"] >= math.nextafter(1.0, math.inf)
+    assert result["common_bias_over_R"] >= math.nextafter(1.0, math.inf)
 
 
 def test_decimal_interval_operations_and_binary64_conversion_are_outward():

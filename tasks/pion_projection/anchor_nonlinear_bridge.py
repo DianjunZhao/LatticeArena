@@ -205,6 +205,59 @@ def _decimal_sqrt(value: tuple[Decimal, Decimal]):
     return one(value[0])[0], one(value[1])[1]
 
 
+def _decimal_ln_point(value: Decimal) -> tuple[Decimal, Decimal]:
+    if value <= 0:
+        raise ValueError("decimal logarithm argument must be positive")
+    context = _decimal_context(ROUND_HALF_EVEN)
+    nearest = value.ln(context=context)
+    return nearest.next_minus(context=context), nearest.next_plus(context=context)
+
+
+def _decimal_acosh_interval(value: tuple[Decimal, Decimal]) -> tuple[Decimal, Decimal]:
+    """Enclose acosh on an interval strictly above one using directed operations."""
+    if value[0] <= 1 or value[0] > value[1]:
+        raise ValueError("acosh interval must be ordered and strictly above one")
+    one = (Decimal(1), Decimal(1))
+    radical = _decimal_sqrt(_decimal_mul(
+        _decimal_sub(value, one), _decimal_add(value, one),
+    ))
+    logarithm_argument = _decimal_add(value, radical)
+    return (
+        _decimal_ln_point(logarithm_argument[0])[0],
+        _decimal_ln_point(logarithm_argument[1])[1],
+    )
+
+
+def _support_jensen_difference_interval(
+    mean_r: tuple[Decimal, Decimal],
+    weighted_r: tuple[Decimal, Decimal],
+    support: tuple[float, float],
+) -> tuple[Decimal, Decimal]:
+    """Bound E[acosh(r)]-acosh(E[u*r]/E[u]) from support and E[r].
+
+    Concavity gives the secant/chord lower bound and Jensen's upper bound.
+    The endpoints are sharp for the stated support and first moment alone:
+    endpoint mixtures attain the chord and a point mass attains Jensen.
+    """
+    a, b = map(_decimal_exact, support)
+    ga = _decimal_acosh_interval((a, a))
+    gb = _decimal_acosh_interval((b, b))
+    width = _decimal_sub((b, b), (a, a))
+    slope = _decimal_div(_decimal_sub(gb, ga), width)
+
+    def chord_at(point: Decimal) -> tuple[Decimal, Decimal]:
+        offset = _decimal_sub((point, point), (a, a))
+        return _decimal_add(ga, _decimal_mul(slope, offset))
+
+    lower_chord = chord_at(mean_r[0])
+    lower_g_weighted = _decimal_acosh_interval((weighted_r[1], weighted_r[1]))
+    upper_g_mean = _decimal_acosh_interval((mean_r[1], mean_r[1]))
+    upper_g_weighted = _decimal_acosh_interval((weighted_r[0], weighted_r[0]))
+    lower = _decimal_sub(lower_chord, lower_g_weighted)[0]
+    upper = _decimal_sub(upper_g_mean, upper_g_weighted)[1]
+    return lower, upper
+
+
 def _float_outward(value: Decimal, *, direction: str) -> float:
     result = float(value)
     if math.isinf(result):
@@ -347,12 +400,21 @@ def propagate_anchor_bridge_from_mean_box(
     scale = _decimal_exact(scale_float)
 
     nonlinear = _decimal_sub((h[0], h[1]), (Decimal(0), j))
+    support_nonlinear = _support_jensen_difference_interval(c, s, (r_lo, r_hi))
+    nonlinear = (
+        max(nonlinear[0], support_nonlinear[0]),
+        min(nonlinear[1], support_nonlinear[1]),
+    )
+    if nonlinear[0] > nonlinear[1]:
+        raise ValueError("four-moment box conflicts with the support-based Jensen enclosure")
     base_total = _decimal_add(nonlinear, spectral)
     total = (
         _decimal_binary(base_total[0], alignment, lambda x, y: x - y, ROUND_FLOOR),
         _decimal_binary(base_total[1], alignment, lambda x, y: x + y, ROUND_CEILING),
     )
-    common_bias = max(abs(total[0]), abs(total[1]))
+    # Decimal.__abs__ is context-rounded; copy_abs preserves the exact endpoint
+    # before the final directed conversion to binary64.
+    common_bias = max(total[0].copy_abs(), total[1].copy_abs())
     ratio_c = _decimal_div((common_bias, common_bias), (scale, scale))[1]
     passes = ratio_c <= Decimal("0.01")
 
@@ -371,6 +433,7 @@ def propagate_anchor_bridge_from_mean_box(
         "jensen_remainder_interval": [
             _float_outward(-j, direction="down"), 0.0,
         ],
+        "support_jensen_difference_interval": _float_interval_outward(support_nonlinear),
         "nonlinear_map_difference_interval": _float_interval_outward(nonlinear),
         "spectral_bias_interval": list(spectral_float),
         "target_alignment_interval": [-alignment_float, alignment_float],

@@ -2277,3 +2277,16 @@ C=\sup_{\mathcal M}|\mathbb E[s]-m_*|\le 0.01R=0.029,
 direct A* 与 scalar C/R 两路现在共用 `4,000×3` 有序 score table、candidate-artifact digest 检查、每 comparison 的 planned/valid/failed/unresolved denominator、有限计划 TV 及 decision-only Markov IUT。scalar 路的 composite target-set digest 绑定 E-root、原始 target/proof bytes、scalar-map 与实现 hash、逐状态均值盒、anchor lineage/coverage/proof/initial-law hashes、signed branches、物理质量分支和总 miss。结果仍只是 `CONDITIONAL_*`/draft，`certified=false`、`physical_score=null`。
 
 文字流程：`同一 captured E/root -> PP_n0 全行 -> 固定 m_eff(4) map -> anchor Markov mean box -> 每个 m*=S-[s-m*] branch -> target hull/domain/alpha -> 同源 4000×3 score join -> exact target-endpoint LCB / .05 -> conditional draft 或 ABSTAIN`。测试复用 `tests/test_pion_evidence_adapter.py` 中的 production intake fixture 和一条 route-parameterized adapter 测试：合成 `m_eff=1.5` 仅验证区间方向、source hash、分母和两路 IUT 接线，不是物理结果。实际 producer/coverage/source authority/reviewer 仍缺；继续保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-05 Astra 理论界复核与 C/R 算术修正
+
+对同一 source-bound Markov 四矩盒，记逐状态 $r=v/u\in[a,b]$、$c=E[r]$、$w=E[ur]/E[u]=E[v]/E[u]$、$g(r)=\operatorname{acosh}(r)$。凹性给出仅用支撑和一阶矩的尖锐界
+\[
+\ell_{a,b}(c)-g(w)\le E[g(r)]-g(w)\le g(c)-g(w),\qquad
+\ell_{a,b}(c)=\frac{b-c}{b-a}g(a)+\frac{c-a}{b-a}g(b).
+\]
+割线下界由仅取 $a,b$ 的端点混合达到，Jensen 上界由点质量达到。实现用同一已覆盖的 $(c,w)$ 外向区间，经 Decimal `sqrt/ln` 和向外浮点转换求界，再与既有权重移位/Taylor 方差界相交；这是同一 moment-box 事件的确定性后处理，不增加 alpha。没有可行分布的输入盒会在两条外包无交集时弃权。此项收紧 `E[acosh(r)]-acosh(E[v]/E[u])`，不替代 signed spectral tail、source coverage 或 $C/R$ 的生产证明。
+
+同时修复 `common_bias = abs(Decimal endpoint)` 的精度缺陷：Python Decimal 的一元 `abs` 会按全局上下文舍入，可能把 $1+2^{-100}$ 向内变成 1；现改用 `copy_abs()` 保留端点，再将最终值向外转成 binary64。现有 `tests/test_pion_anchor_nonlinear_bridge.py` 扩展了一个二态包络断言和一个低于 Decimal 默认有效精度的预算边界回归，定向结果 **13 passed**。这些 CPU fixture 不提供实际 $r$ 支撑、谱尾界、anchor 链覆盖或独立 review。
+
+文字诊断：`同一 E/root 与预声明 [a,b] -> 同次覆盖的 c=E[r]、w=E[ur]/E[u] 区间 -> Taylor/Jensen 与 chord/Jensen 两个外包 -> 求交并传播 spectral/alignment -> 有向舍入 C/R -> score IUT 或 ABSTAIN`。实际支撑、初态 TV/gap、全谱目标覆盖、source authority 和独立 reviewer 仍未提供；TODO 生产门保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
