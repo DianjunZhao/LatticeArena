@@ -2462,3 +2462,11 @@ p_U\le\frac{0.029-b_U}{1.45-b_U};
 特别地，$b_U=0$ 时 $p_U\le0.02$。`p_U` 必须由同一 E-root、目标不变律及路径/初始-TV/依赖定理覆盖坏态指示变量得到；4000 行零失败不能代替总体坏态质量上界。若没有这样的联合 receipt，surrogate 仍 `ABSTAIN`，direct $A^*$ 分支继续独立评估。
 
 文字诊断列 `E-root | frozen extension=1.55 | planned/valid/bad/unresolved | p interval | valid conditional bridge b | joint-event alpha | C_U^ext | 0.029 gate | reviewer`；展示流为 `partial map -> predeclared bounded extension -> same-law bad-mass + conditional-bridge coverage -> total C_U bound -> gate or ABSTAIN`。该公式闭合的是估计量定义和最坏共偏差传播，不提供实际 $p_U$、目标覆盖或生产分数。
+
+### 2026-12-06 理论边界复核：Pion 无待选理论参数
+
+四项理论接口现已由 reader 或上述公式明确，不应再以理论讨论为由暂停：同一 E-root 的 reference/anchor member table 绑定原始数组字节、顺序、通道与 state IDs；冻结 updater 的 Doeblin minorization 和 initial-law 界分别重放整条路径 TV、逐块边际 TV 与 block pseudo-gap；direct $A^*$ 作为目标主路保留全部被覆盖的有限-$T$ 谱分支；surrogate C/R 仅在全支持定义或采用预注册 total extension 后，以同一联合覆盖事件计算 $C_U$。这些合同不假设 anchor 与 score 独立，也不把初态路径 TV 重复乘以样本数。
+
+接收包后的诊断表只需填 E-root/member IDs、reference/anchor slices、initial law 与实际 updater clock、derived path-TV/block-TV/pseudo-gap、target A* coverage 或 signed C/R hull、p_U/b_U/C_U、planned/valid/failed/abstained、alpha 和 reviewer。逐行保留完整计划分母；表中每个端点须能从同一 immutable snapshot 重放。文字流为：one E-root -> reference/anchor join -> actual transition/minorization replay -> full target coverage -> A* or same-event C_U -> score IUT -> review or ABSTAIN。
+
+当前理论合同与 CPU reader 已足以规定如何验收；未计算量仍是外部 producer 必须交付的原始 E/reference/anchor bytes、真实 updater/RNG 与初始律证明、目标谱/共偏差覆盖和独立 review。没有这些来源时把相应字段写成 NOT_COMPUTED，维持 NOT_READY/UNCERTIFIED、physical_score=null、sealed inputs closed；不以合成数据填空。
