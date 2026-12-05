@@ -3178,3 +3178,11 @@ F_{ref,L}=\min_{k\in\{identity,stout\}}L_k=L_{pair}-\max_k B_k^+>0
 是正参考尺度的充要算术条件；其中 $B_k^+$ 必须来自同一覆盖集合下的 fit-to-proxy bridge、24 个 $q/h/x$ 分量和 4 个 model cells，不能重复扣同一热/弱态污染。诊断表列 `L_pair | B_identity^+ | B_stout^+ | L_identity | L_stout | F_ref,L` 并画零线。该不等式只检查给定端点是否可能放行；真实 joint coverage、匹配复 $3×3$ 矩阵和独立 review 仍未提供，故所有生产端点保持 `NOT_COMPUTED`。
 
 文字流程：`C four positive means -> log-width + center-offset preflight -> independent .975 calibration and release rule`；`F matched Nt16/Nt32 matrices -> one joint Ω for q/h/x and model cells -> paired-min LCB -> signed estimator bridge -> F_ref,L>0 -> independent replay`。本节只增加代数必要条件，不把 metadata lead、toy fixture 或历史图当作生产收据。
+
+### 2026-12-05 更贴近目标参数的公开数据线索
+
+Doi et al. 的 [有限温格点研究](https://arxiv.org/abs/hep-lat/0402005) 报告标准 Wilson gauge action、quenched、$\beta=6.0$，并使用 $16^3\times N_t$ 且包含 $N_t=16$；这是与 C lane 的 $16^4$ 完全相同的几何，也可作为 F 的 Nt16 参数候选。论文说明每个格子生成 100 组态、热化 1000 sweeps 后每 500 sweeps 保存一次；但论文所报告的是凝聚算符测量，没有给可下载的原始 gauge bytes、配置/transition IDs、含拒绝步的完整时钟、RNG lineage、C lane 四角 loop bytes 或 F 的复 $3\times3$ 谱矩阵。本次定向搜索没有找到该组态的直接公开 package。因此它是值得核对作者/归档的精确参数线索，尚非 calibration 或谱输入收据。
+
+DESY 的 [历史 Shared Lattices 清单](https://www.desy.de/user/projects/Lattice/SharedData.html)另列 quenched $16^3\times32,\beta=6.0$ 的 149 个 Kogut et al. 组态，并注明数据“可能可用、需联系维护者”。清单没有证明其 action/source 与上述 $16^4$ ensemble 一致，也没有列原始文件、ordered IDs 或三算符矩阵；两份不同 $N_t$ 清单不能按行号组成配对样本。若维护者能提供两个完整 package，可在匹配 action、空间几何、边界和算符后，以独立 ensemble 的联合覆盖规则处理，不预设共同配置 ID。
+
+文字诊断：`Doi: exact β6 Wilson Nt16 metadata, no raw package -> DESY: candidate Nt32 count, access/action lineage unverified -> no matched 3×3 matrices or C loops -> C calibration / F joint Ω remain NOT_COMPUTED`。这是新增候选来源，不改变三个生产 checkbox 或当前 uncertified 状态。
