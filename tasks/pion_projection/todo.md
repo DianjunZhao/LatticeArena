@@ -2488,3 +2488,8 @@ p_U\le\frac{0.029-b_U}{1.45-b_U};
 接收包后的诊断表只需填 E-root/member IDs、reference/anchor slices、initial law 与实际 updater clock、derived path-TV/block-TV/pseudo-gap、target A* coverage 或 signed C/R hull、p_U/b_U/C_U、planned/valid/failed/abstained、alpha 和 reviewer。逐行保留完整计划分母；表中每个端点须能从同一 immutable snapshot 重放。文字流为：one E-root -> reference/anchor join -> actual transition/minorization replay -> full target coverage -> A* or same-event C_U -> score IUT -> review or ABSTAIN。
 
 当前理论合同与 CPU reader 已足以规定如何验收；未计算量仍是外部 producer 必须交付的原始 E/reference/anchor bytes、真实 updater/RNG 与初始律证明、目标谱/共偏差覆盖和独立 review。没有这些来源时把相应字段写成 NOT_COMPUTED，维持 NOT_READY/UNCERTIFIED、physical_score=null、sealed inputs closed；不以合成数据填空。
+### 2026-12-06 Astra 独立复核：Pion 依赖与目标桥已闭合为验收合同
+
+Astra 对照本文件开头的零坏态有限样本界与实际 reader 后，未发现需要再加一条理论路线：现有合同在首个检查点前要求明确 burn-in/实际 transition count，之后要求每个相邻点至少间隔固定 minorization 时间，并将 K 个点都纳入条件概率乘积。因此它比“任意初态首点只用 1 上界”的 N-1 检查点界更强；本轮不采用较弱替代式，也不重复加代码或 synthetic tests。
+
+同一 immutable E-root 的 reference/anchor member 对齐、每条实际 updater 的不变律/初始-TV/Doeblin 或 block-dependence receipt、direct A* 全目标覆盖，以及 surrogate 的 signed C/R 联合覆盖和 0.029 门均已写成明确 intake 条件。remaining items 是真实 producer bytes、覆盖证明前提与独立 review；不把合同完整等同于输入已到。诊断继续报告 root/member join、实际 transition clock、derived path/block TV、target hull 或 C_U、完整 planned/valid/failed/abstained 分母和 alpha。未增加或运行测试；状态保持 NOT_READY/UNCERTIFIED、physical_score=null、sealed inputs closed。
