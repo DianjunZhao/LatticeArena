@@ -3349,3 +3349,7 @@ proof bytes 被捕获和哈希绑定，不等于 reader 已形式验证其中的
 文字流：`独立 C calibration bytes + lineage -> positive four-mean box -> coverage/reviewer -> finite-T interval`；`matched 3×3 Nt16/32 matrices -> common spectral set -> q/h/x + signed estimator bridge -> positive F_ref lower bound -> independent review`。新报告没有填入 calibration 或物理分母；两条 lane 仍 `NOT_READY/UNCERTIFIED`，F 仍 `GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
 
 ![C-lane 多种子 active-face 与 affine B&B 区间宽度](c_lane_interval_multiseed_stress_20261203_v4/active_face_vs_affine_bnb_stress.png)
+
+### 2026-12-05 公开 Wilson 配置线索复查
+
+[DESY Shared Lattices 清单](https://www.desy.de/user/projects/Lattice/SharedData.html)列出 quenched `β=6.0` 的 `16³×32`（149 configs）和 `16³×24`（100 configs），以及 Bernard–Soni `16³×39`（19 configs）。页面说明条目来自历史共享、数据可能仍可使用并需联系；页面没有当前下载包、ordered configuration IDs、更新记录或本任务的 link/spectral receipts。该线索与 C primary 冻结的 `16⁴` 几何不同；`16³×32` 也不能单独构成 F 所需 matched `N_t=16/32` 矩阵对。此次只检查了 landing page，没有下载或读取 payload，也没有联系数据持有人。因此它只进入 acquisition lead，不改变 calibration/source denominator 或 `NOT_READY/UNCERTIFIED` 状态。
