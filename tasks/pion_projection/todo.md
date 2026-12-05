@@ -2392,3 +2392,17 @@ reference 覆盖不要求固定拟合工作权重等于真实协方差。最简�
 固定残差 $r$ 下，二次型变化最多为 $\epsilon\|r\|_2^2/[a(a-\epsilon)]$；若 $r$ 也不确定，必须在同一联合区域上向外优化完整二次型。$\epsilon\ge a$ 或漏掉近简并拟合分支时不能使用逆界，应保留全分支或弃权。
 
 此选择只收紧同一覆盖事件内的数值外包；direct $A^*$ 仍是首选目标桥，surrogate 路仍须满足 $C_U=\sup_{\theta\in S}|s-m_*|\le0.029$（单位 $a_t m_\pi$）。协方差收据不等于 anchor 与目标独立，也不能令共偏差为零。文本诊断列 `E-root | fixed W or Σ source | λ_min(A0) | ε | inverse perturbation bound | all-fit branches | A* hull / C_U | alpha`；无生产收据的格写 `NOT_COMPUTED`。$ε=a$ 为逆界拒绝负控；无需新增随机面板或测试文件。
+
+### 2026-12-05 Astra 补充：总体映射定义域与有限 j 的 Doeblin 检验
+
+**surrogate 的目标总体先要有定义。** 当前 scalar reader 是 partial map：对状态特征 $U=C_{fold}(4)$、$V=[C_{fold}(3)+C_{fold}(5)]/2$，只有 $U>0$、$r=V/U$ 为正有限值、$r\ge1$，acosh 的定向计算满足固定舍入预算且结果落在支持 $[0.1,3.0]$ 时才返回 $s(X)=\operatorname{acosh}(r)$；其余状态拒绝。生产 reader 检查 4,000 个观测行全部有效，只证明这些行可算，不能证明目标不变律 $\pi$ 下 $s$ 几乎处处有定义。即使链独立，坏态质量为 $p>0$ 时仍有 $(1-p)^{4000}>0$ 的概率看不到坏态，因此“4000 行无失败”不是总体支持证明。
+
+surrogate C/R 路线只在以下其一有独立来源证明时继续： (a) frozen map 在目标 $\pi$ 的整个支持上几乎处处定义并有界；或 (b) 事前定义一个对所有状态均有界的 total extension，并让同一目标桥 receipt 直接约束该 extension 与 $m_*$ 的共偏差。不能使用 $E[s\mid valid]$、成功行均值或事后 clipping 充当当前 $E_\pi[s]$；否则 scalar 路 `ABSTAIN`，direct $A^*$ 路仍可单独通过完整目标覆盖继续。表格增加 `map-domain proof | bad-state mass/extension | C_U contribution | target root | reviewer`；缺失项写 `NOT_COMPUTED`。
+
+**冻结的 pseudo-gap 门可用有限候选检验。** 令块长 $b=5$、保存 stride $d$、minorization 步数 $m$，对预先固定的 $j$ 定义 $s_j=\lfloor d((j-1)b+1)/m\rfloor$。Doeblin 推出的下界为 $\gamma_{ps}\ge[1-(1-\epsilon)^{s_j}]/j$。既然冻结门为 $\gamma_{ps}\ge1/5$，寻找某个合格见证只需检查 $j=1,2,3,4,5$，对应条件 $(1-\epsilon)^{s_j}\le1-j/5$；$j=5$ 只有 $s_j>0,\epsilon=1$ 时可行。初态项另核对 $\delta_{init}(1-\epsilon)^{\lfloor(t_0-origin)/m\rfloor}\le0.001$。有限表可避免为一个 supremum 无界搜索；五个值均不通过只说明该 Doeblin 证书不足，不说明真实链的 pseudo-gap 未达标。
+
+当前 reader 用 $2^{-1074}$ 网格对幂逐步向上舍入，保证保守性，但边界见证可能被拒：$b=d=m=1,\epsilon=1/5,j=1$ 在精确有理数上恰好给 $\gamma_{ps}=1/5$，现有 outward grid 会略低于门；$\epsilon=1/4$ 是稳健通过例，$\epsilon=1/8$ 不可能通过。若要把这个理论充分条件落实成 accept/reject，门限比较须用精确有理数或自适应精度向外区间；不能把数值保守拒绝写成物理 failure。本次只补条件和诊断表，不新增测试代码。
+
+**公开 correlator 数据不能替换 frozen E 包。** [NPLQCD Zenodo 20433639](https://zenodo.org/records/20433639) 页面列有 pion operator-matrix HDF5，$N_{cfg}=16{,}368$、$N_t=24$，且提供 unblocked 文件。它与当前 $N_t=16$、4,000 个 E 单位、指定 PP$_{n=0,8,16}$/local A4P、同一 reference/anchor root 的合同不符；元数据也没有本任务的 updater/initial-law、全计划 score lineage 与 target bridge 收据。因此它可作不同 ensemble 的格式参考，但不能填 production evidence。本项依据 landing-page 元数据，不表示读取或下载了 HDF5 payload。
+
+文本流程：`frozen scalar map -> prove pi-a.s. domain or total bounded extension -> same-event C_U bridge -> initial TV + finite-j pseudo-gap -> full 4000×3 score table -> joint .01/.04 coverage -> conditional draft or ABSTAIN`。direct 路线独立为 `same E-root PP/A4P -> all finite-T spectrum branches -> A* target hull -> score table -> decision`。两个候选分支在真实 root、链和独立审阅到位前仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
