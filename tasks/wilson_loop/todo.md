@@ -12,7 +12,7 @@
 
 **F lane 的 estimator bridge。** 对每个 `(kernel,R)`，从同一覆盖事件内的 `N_t=16/32` matched physical setup 和每个体积各自完整有序 block IDs、每个 `(R,T,block)` 的 `3×3` 复矩阵重做 joint spectral fit。跨 `N_t` 有两种合法覆盖路径：若研究设计事前给出真实配对映射，就按该映射构造联合集合；否则分别构造同时集合 $S_{16,c},S_{32,c}$，对每个最终谱格 $c$ 分配 $\alpha_{16,c}+\alpha_{32,c}\le .0125/28$，以并集界得到 $S_{16,c}\times S_{32,c}$ 的覆盖。后一路不要求两 ensemble 独立或共享 trajectory ID，但仍须证明它们匹配同一目标物理 setup；不得按行号伪配对。每个 `N_t` 内对 kernel、R、t 和 block 仍按真实 ID 配对。六个 fit branch 的 `fit−p` 残差先各自 simultaneous hull，再按 $R=3-2$ 组成 force model enclosure $M_k$；同一联合可行域还须给出裸 basis overlap/gap 的 `q`、thermal `h`、mixed `x` 对 `p−F_0` 的同时界。这样才可用 $B_k=\sum_c(q_{kc}+h_{kc}+x_{kc})+M_k$ 与 paired `L_pair` 构造各 kernel 的 $L_k=L_{pair}-B_k$，并检查 `F_ref,L=min_k L_k>0`。所有分支覆盖、正性、污染换算、估计量桥接和误差预算必须由一个可重放的总 manifest 绑定各 `N_t` source roots，并明确对应的配对联合事件或逐格并集界 confidence event；格式/hash 检查不证明任何物理界。独立 reviewer 必须从原始矩阵重建分支残差及 bridge，而非只复核 summary 数字。
 
-**下一位 agent 的唯一工作是接获准的开放生产快照。** 输出文本流程 `independent C source → four-corner simultaneous box → Creutz/MBB intersection` 及 `matched Nt16/32 matrices → joint spectrum → q/h/x + fit−p → paired-min → positive F_ref → 28-cell budget → decision`，逐段列 source hash、planned/valid/failed/abstained 分母、覆盖事件与 reviewer 身份声明。若首次缺少校准 lineage 或矩阵/coverage/review 字节，则保存首缺项和 `ABSTAIN`，停止重复 synthetic 诊断；不得把 reviewer 身份声明本身视作身份认证。
+**下一位 agent 的唯一工作是接获准的开放生产快照。** 输出文本流程 `independent C source → four-corner simultaneous positive-mean box B → outward Creutz image J=χ(B) → accept only if J⊆H_MBB plus invalid-rate/halfwidth gates` 及 `matched Nt16/32 matrices → joint spectrum → q/h/x + fit−p → paired-min → positive F_ref → 28-cell budget → decision`，逐段列 source hash、planned/valid/failed/abstained 分母、覆盖事件与 reviewer 身份声明。C 的非空交集不足以控制错误放行；必须是整个 $J$ 包含于 $H_{MBB}$。若首次缺少校准 lineage 或矩阵/coverage/review 字节，则保存首缺项和 `ABSTAIN`，停止重复 synthetic 诊断；不得把 reviewer 身份声明本身视作身份认证。
 
 **F reader 的当前边界：** summary v7 在 immutable snapshot 中绑定 matched-matrix receipt v4、`N_t=16/32` 两份矩阵字节、GEVP fit-support、专属 estimator-bridge review 与 shared F-lane review。raw matrix NPZ v3 解码器现从内容重算配置数/有序 ID hash，并核对 `R={2,3}`、`t=1..7`、basis/矩阵轴顺序及有限 `3×3` 复矩阵形状；这只确立字节结构，不做谱拟合、覆盖或物理验证。每个 kernel 的 12 个 fit variants 是 `R=2`、`R=3` 各六个势能拟合，不是 12 个力分支。逐分支输入 `d_{kRi}=u^{fit}_{kRi}-p_{kR}` 的 exact interval；对每个 `(kernel,R)` 先取六个同时覆盖分支的 hull $I_{kR}=[l_{kR},u_{kR}]$，再由 $I_{k3}-I_{k2}=[l_{k3}-u_{k2},u_{k3}-l_{k2}]$ 得 force residual 包络 $M_k$。q/h/x 只覆盖同一域内的 `p-F0`，避免把已计偏差再次塞进 $M_k$。reader 会拒绝 branch ID/R 错配、缺行、区间反向、错误外向 model 声明及 source hash/root 不一致。
 
@@ -2342,6 +2342,8 @@ v4 production reader/summary/finite-precision receipt 只完成软件合同层�
 
 本次精确核对到 archive 名称线索：[Giusti et al.](https://www.sciencedirect.com/science/article/abs/pii/S0370269302022438) 报告曾从 Gauge Connection 取用 `80` 个 Wilson β=6.0、`16^3×32` 组态；另一篇论文明确称其取用的是 `OSU_Q60a` 的前 `54` 个组态 [hep-lat/0108007](https://arxiv.org/pdf/hep-lat/0108007#page=17)，另有论文报告该系列前 `80` 个组态 [hep-lat/0406019](https://arxiv.org/pdf/hep-lat/0406019#page=10)。这些材料只证明历史上有人从 NERSC Gauge Connection 取得过相应数据，不能证明 `54/80/100/220/221` 是同一配置列表的前缀、当前 catalog/LFN 仍在线，或已含本任务 `3×3 C_ij` 矩阵。下一次只按精确 series key `OSU_Q60a` 查询当前 catalog/LFN 并核对 manifest、完整有序 IDs、轨迹时钟和 checksums；服务不可达时需数据拥有方提供包。未拿到这些字节前不增加 source candidate、不改生产分母、不合并不同文献计数。
 
+另有两篇论文直接给出 OSU 系列的参数指纹：[Zhang et al.](https://ctp.itp.ac.cn/EN/PDF/11321#page=2) 将标签写作 `OSU_Q6.0a`，说明它由 simple Wilson action 生成、pure gauge，并在表中列为 β=6.0、`16^3×32`、100 configs；[Green et al.](https://arxiv.org/pdf/1012.2353#page=3) 明确写出 `OSU_Q60a` 的 200 个 quenched β=6.00 Wilson `16^3×32` configs。参数吻合使它成为高特异性的 **F Nt=32 原始 gauge-source lead**，但点号不同的 series label 及 `100/200/54/80/220/221` 计数仍无 manifest/ordered IDs 可证明为同一列表或前缀，不能合并计数或宣称已取到文件。该 Nt=32 lead 不能代替 C 的 `16^4` calibration，也不能补 F 的 Nt=16 arm 或目标 `3×3` matrices；生产 intake 仍为 `NOT_COMPUTED`。
+
 文字诊断：
 
 ```text
@@ -3202,6 +3204,8 @@ DESY 的 [历史 Shared Lattices 清单](https://www.desy.de/user/projects/Latti
 
 本轮从六处报告 smoke test 中移除仅检查 PNG 固定 magic bytes 的断言；同一测试仍遍历 artifact manifest 并对图像实际字节重算 SHA-256，同时保留报告状态、分母和物理弃权行为断言。此前已删的 PNG 固定字节数阈值继续保持删除。没有删数值边界、矩阵/谱输入、分母守恒、拒绝路径或 source-root/hash 行为检查；没有新增测试，也未运行测试套件。
 
+Astra 的 AST 对照没有发现可证明重复或被遮蔽的测试函数；不再按 `diagnostic/stress` 文件名删测试。比如 PNG `is_file()` 与 manifest SHA 检查共同防止图和 manifest key 同时消失，应保留。已删除内容限于无效的外观/版本耦合断言。
+
 ### 2026-12-05 F 跨 $N_t$ 配对边界与 reader 收据审计
 
 **理论合同：** 对每个最终格 $c$，可以由事前合法的跨体积匹配映射构造联合置信集；也可以分别得到 $S_{16,c}$ 和 $S_{32,c}$，令 $\alpha_{16,c}+\alpha_{32,c}\le .0125/28$。后者用 union bound 保证 $S_{16,c}\times S_{32,c}$ 覆盖，不依赖两套 ensemble 独立，也不要求共同 trajectory ID。两条路线都仍要求同一 Wilson action/显式 $\beta=6$、$16^3$ 空间几何、周期边界、算符/源汇和矩阵归一化相匹配；每个 Nt 内 kernel、R、t 的配对仍按真实 IDs。
@@ -3257,3 +3261,13 @@ L_{set}=\inf_{\theta\in S_{pair}}\min\{g_{id}(\theta),g_{stout}(\theta)\}.
 因此 producer 可以分别给出两个经过认证的向下外界，再取较小值构造 `L_set`，不必直接优化非光滑的 `min`。两个优化必须使用完全相同的 $S_{pair}$ 及覆盖事件；单个可行拟合点只给各自 infimum 的上界，不能当作所需下界。这个代数分解不提供矩阵、覆盖证明或 reviewer 认证。
 
 F 的其余界仍在同一个 `Omega` 上重算：六个 `(kernel,R)` fit-minus-proxy 分支的全 hull、`R=3−2` 的有符号 model bridge、24 个 `q/h/x` 分量及四个 model cells、`B_k` 和 `F_ref,L=min_k(L_pair−B_k)>0`。独立 review 从 raw `3×3` matrices 重建 `S_pair` 覆盖证明与极值；28-cell alpha、统计/系统误差预算不得因改用该路线而重复或挪用。这个备选只绕过非光滑 min 的 bootstrap theorem，不提供真实 `N_t=16/32` 矩阵、谱/热污染上界或 reviewer 身份。诊断表另列 `coverage(S_pair) | alpha | L_set | L_pair | L_pair−L_set | min_k(L_pair−B_k) | failed/abstained | review`；无生产集合时端点写 `NOT_COMPUTED`。当前 primary 与 `NOT_READY/UNCERTIFIED` 状态不变。
+
+### 2026-12-05 F paired-min 的单侧边际下界充分条件
+
+给共同下标 estimand $\theta_{min}=\min_{k\in\{id,stout\}}\theta_k$（其中 $\theta_k$ 是事前冻结 $L_0$ 下、包含实际拟合/selector 的总体参数），可给两个 kernel 各自构造来源绑定的单侧下界 $\ell_k$，并证明每个实际估计流程满足 $\Pr(\ell_k>\theta_k)\le .00625$。只在同一次生产重放中验证 `L_pair ≤ min(ell_id, ell_stout)` 时，才将 `L_pair` 用作共同下界；令真实参数最小的固定下标 $k_*$（相等时按预登记顺序取值），则
+
+$$\{L_{pair}>\theta_{min}\}\subseteq\{\ell_{k_*}>\theta_{k_*}\},$$
+
+故共同下界的错误概率至多 `.00625`。此论证不要求 identity/stout 样本独立，也不要求非光滑 `min` 的 percentile bootstrap 有效；它只支持这一个共同下界声明，不支持事后挑选后分别报告两 kernel 的置信结论。每个 $\ell_k$ 仍须对其真实依赖链、训练/拟合/selector、所有未排除分支和完整失败分母有效；若现有 `L_pair` 未逐次满足保守性比较则拒绝该门，改用已认证的 `L_set` 或弃权。该门只处理统计下界，后续仍须用同一 $\Omega$ 外包 q/h/x、signed estimator bridge、$B_k$ 与严格正的 $F_{ref,L}$。
+
+诊断表增加 `theta target | ell_id/ell_stout | L_pair | L_pair−min(ell) | per-kernel alpha | selector/dependence receipt | planned/valid/failed/abstained | review`；文本流为 `freeze L0 + estimand -> raw Nt16/32 3x3 matrices -> derive ell_id, ell_stout with simultaneous selector/dependence coverage -> verify L_pair <= min ell -> subtract q/h/x and signed bridge bounds -> F_ref,L > 0 -> independent raw-matrix replay`。现有 v7 reader 仅重放摘要/矩阵结构与算术，不证明 marginal coverage 或 `L_pair` 的概率有效性；因此该充分条件是 producer/reviewer 可选的 coverage proof route，当前 F 生产状态仍 `NOT_READY/UNCERTIFIED`、`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。

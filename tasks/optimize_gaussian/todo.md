@@ -2806,3 +2806,5 @@ t_j=\frac{20C_jL_j+\sqrt{(20C_jL_j)^2+32\gamma_{ps}(Q)(n+1/\gamma_{ps}(Q))V_jL_j
 从 `test_optimize_candidate_contract.py::test_candidate_contract_report_is_hashed_and_has_text_flow` 删除 README 固定短语和 11 个 snapshot 文件名 allow-list：它们把可变文案和目录枚举锁死，没有增加运行状态证据。仍保留完整实际 artifact-manifest SHA 遍历、`physical_score=null`、状态/分母、receipt schema 与核心 source hashes 检查。本轮没有新增 Optimize 测试。
 
 source reader 可核对 RunSpec、三臂计划/终态和 ID join；`d06_numeric_error_bound.py` 可从给定 `C/A/f0` 盒传播到 q 与风险，但目前没有 producer 从同根原始字节重建这些外盒和 numerical-enclosure provenance。其余 `solver-event` 权威、common-f0/reference 联合覆盖、长度 5 paired-block 的 dependency/initial-TV/coverage receipt 与实际 SLSQP/degree-4 Chebyshev 生产执行仍需接线或外部字节。D11 的实际 binary/dispatch/runtime proof 未提供：生产统一声明保持有限 source-bound norm-shell；若“任意输入”包含任意 finite amplitude，则普通 complex128 输出首级会溢出，只有增加可重放 scaled/exponent 编码并覆盖 encode/decode、overflow/underflow 和逐节点舍入后才能扩大域；当前仍 fail closed。状态 `NOT_READY/UNCERTIFIED`、`physical_score=null`，两项比较都保留。
+
+本轮 Astra 的 AST 重复审查未找到可证明完全重复或被同作用域定义遮蔽的 `test_*` 函数；不按文件名或“stress/diagnostic”标签删除测试。此前移除的报告文案/file allow-list 断言仍已记录；数值、完整分母、receipt 绑定、物理反例和 fail-closed 行为测试继续保留。
