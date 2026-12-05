@@ -26,14 +26,11 @@ from tasks.wilson_loop.evidence_adapter import (
 )
 from tasks.wilson_loop.lane_contract import selected_protocol
 from tasks.wilson_loop.force_summary_reader import (
+    _parse_summary_bytes,
     apply_wilson_force_snapshot_gate,
     read_force_summary_snapshots,
 )
-from tasks.wilson_loop.force_budget import (
-    REFERENCE_FORCE_STATISTICAL_ESTIMAND,
-    derive_positive_force_reference_bridge,
-    propagate_absolute_force_budget,
-)
+from tasks.wilson_loop.force_budget import REFERENCE_FORCE_STATISTICAL_ESTIMAND
 from tasks.wilson_loop.spectral_q_bound_reader import (
     CONTAMINATION_TIMES,
     ENDPOINT_SLOTS_PER_Q_CELL,
@@ -563,10 +560,52 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
     return envelope, receipt, hashes, snapshot, measurement_bytes
 
 
-def _force_summary_input_v6():
-    """Small shared source fixture for the selected paired-reference schema."""
-    return {
-        "schema": "wilson-f-force-summary-input-v6-block-length-reference-bridge",
+def _sha256_json(value):
+    return hashlib.sha256(
+        json.dumps(value, sort_keys=True, separators=(",", ":"), allow_nan=False).encode()
+    ).hexdigest()
+
+
+def _bind_estimator_bridge_sources(raw, *, gevp_hash, matrix_receipt_hash, review_hash):
+    bridge = raw["estimator_bridge"]
+    bridge["gevp_fit_support_sha256"] = gevp_hash
+    bridge["matched_matrix_receipt_sha256"] = matrix_receipt_hash
+    bridge["estimator_bridge_review_sha256"] = review_hash
+    normalized = {
+        kernel: [
+            row for radius in R_VALUES
+            for row in sorted(
+                (item for item in bridge["branch_residuals_by_kernel"][kernel]
+                 if item["R"] == radius),
+                key=lambda item: item["branch_id"],
+            )
+        ]
+        for kernel in FORCE_Q_KERNEL_ORDER
+    }
+    bridge["branch_set_sha256"] = _sha256_json(normalized)
+    claim = {key: bridge[key] for key in (
+        "schema", "gevp_fit_support_sha256", "matched_matrix_receipt_sha256",
+        "branch_coverage_scope", "branch_set_sha256", "branch_residuals_by_kernel",
+    )}
+    claim["branch_residuals_by_kernel"] = normalized
+    bridge["bridge_claim_sha256"] = _sha256_json(claim)
+    return bridge["bridge_claim_sha256"]
+
+
+def _force_summary_input_v7():
+    """Synthetic source-bound bridge fixture; not production spectral evidence."""
+    branches = {}
+    for kernel in FORCE_Q_KERNEL_ORDER:
+        branches[kernel] = [
+            {
+                "branch_id": f"{kernel}-R{radius}-tmin{tmin}-n{n_states}",
+                "R": radius,
+                "fit_minus_p_interval_exact": ["-1/250", "1/250"],
+            }
+            for radius in R_VALUES for tmin in TMIN_VALUES for n_states in STATE_COUNTS
+        ]
+    raw = {
+        "schema": "wilson-f-force-summary-input-v7-source-bound-estimator-bridge",
         "units": "dimensionless lattice force a_s*a_t*F",
         "stout_force_estimate": 1.03,
         "stout_force_interval_lower": 0.99,
@@ -575,8 +614,8 @@ def _force_summary_input_v6():
         "positive_force_scale_statistical_lower_by_block_length": {"2": 0.96, "5": 0.95, "10": 0.98},
         "positive_force_scale_estimand": REFERENCE_FORCE_STATISTICAL_ESTIMAND,
         "statistical_halfwidth": 0.04,
-        "model_truncation_bound": 0.005,
-        "identity_model_truncation_bound": 0.005,
+        "model_truncation_bound": 0.008,
+        "identity_model_truncation_bound": 0.008,
         "invalid_force_interval_draws": 0,
         "invalid_force_scale_draws": 0,
         "invalid_force_interval_draws_by_block_length": {"2": 0, "5": 0, "10": 0},
@@ -588,29 +627,31 @@ def _force_summary_input_v6():
             "h": [[0.001] * 4 for _ in range(2)],
             "x": [[0.0005] * 4 for _ in range(2)],
         },
-    }
-
-
-def _force_bridge_for_summary(raw):
-    qhx = raw["qhx_corner_bounds"]
-    by_kernel = {
-        kernel: {name: qhx[name][index] for name in ("q", "h", "x")}
-        for index, kernel in enumerate(("stout", "identity"))
-    }
-    return derive_positive_force_reference_bridge(
-        raw["positive_force_scale_statistical_lower"],
-        by_kernel,
-        {
-            "stout": raw["model_truncation_bound"],
-            "identity": raw["identity_model_truncation_bound"],
+        "estimator_bridge": {
+            "schema": "wilson-f-per-radius-fit-minus-proxy-bridge-v1",
+            "gevp_fit_support_sha256": H[10],
+            "matched_matrix_receipt_sha256": H[24],
+            "estimator_bridge_review_sha256": H[8],
+            "branch_coverage_scope": "simultaneous-six-fit-branches-per-kernel-and-radius",
+            "branch_residuals_by_kernel": branches,
+            "branch_set_sha256": "0" * 64,
+            "bridge_claim_sha256": "0" * 64,
         },
+    }
+    _bind_estimator_bridge_sources(
+        raw, gevp_hash=H[10], matrix_receipt_hash=H[24], review_hash=H[8],
     )
+    return raw
 
 
 def _force_fixture():
     envelopes = {}
     routes = {}
-    summary_hash = H[7]
+    raw_summary = _force_summary_input_v7()
+    summary_bytes = json.dumps(
+        raw_summary, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode()
+    summary_hash = hashlib.sha256(summary_bytes).hexdigest()
     review_hash = H[8]
     authorization_hash = H[9]
     gevp_hash = H[10]
@@ -633,6 +674,13 @@ def _force_fixture():
             })
             if route == "h_thermal_nt32":
                 hashes["matched_nt32_receipt"] = H[36]
+            if route == "spectral_model_truncation":
+                hashes.update({
+                    "matched_matrix_receipt": H[37],
+                    "nt16_matrix_data": H[38],
+                    "nt32_matrix_data": H[39],
+                    "estimator_bridge_review_receipt": H[40],
+                })
         routes[route] = hashes
         if route in ("force_interval", "positive_force_scale"):
             chain_id = "paired-F-calibration-chain"
@@ -724,70 +772,16 @@ def _force_fixture():
             "matched_nt32_thermal_receipts": denominator("matched Nt=32 thermal receipt", planned=1, valid=1),
         },
     )
-    raw_summary = _force_summary_input_v6()
-    qhx = raw_summary["qhx_corner_bounds"]
-    bridge = _force_bridge_for_summary(raw_summary)
-    interval_halfwidth = max(
-        math.nextafter(1.03 - 0.99, math.inf),
-        math.nextafter(1.07 - 1.03, math.inf),
-    )
-    budget = propagate_absolute_force_budget(
-        {name: qhx[name][0] for name in ("q", "h", "x")},
-        bridge["positive_force_scale_lower"],
-        model_truncation_bound=raw_summary["model_truncation_bound"],
-        statistical_halfwidth=interval_halfwidth,
-    )
-    force_components = {
-        "excited_state_force": budget["component_force_bounds"]["q"],
-        "finite_T_thermal": budget["component_force_bounds"]["h"],
-        "mixed": budget["component_force_bounds"]["x"],
-        "spectral_model_truncation": raw_summary["model_truncation_bound"],
-    }
-    systematic = budget["systematic_force_bound"]
-    summary = {
-        "summary_input_schema": raw_summary["schema"],
-        "units": "dimensionless lattice force a_s*a_t*F",
-        "stout_force_estimate": 1.03,
-        "stout_force_interval_lower": 0.99,
-        "stout_force_interval_upper": 1.07,
-        "positive_force_scale_statistical_lower": raw_summary["positive_force_scale_statistical_lower"],
-        "positive_force_scale_statistical_lower_by_block_length": raw_summary["positive_force_scale_statistical_lower_by_block_length"],
-        "positive_force_scale_estimand": raw_summary["positive_force_scale_estimand"],
-        "identity_model_truncation_bound": raw_summary["identity_model_truncation_bound"],
-        "reference_force_bridge": bridge,
-        "positive_force_scale_lower": bridge["positive_force_scale_lower"],
-        "statistical_halfwidth": interval_halfwidth,
-        "model_truncation_bound": raw_summary["model_truncation_bound"],
-        "force_kernel_order": raw_summary["force_kernel_order"],
-        "force_corner_order": raw_summary["force_corner_order"],
-        "qhx_corner_bounds": qhx,
-        "contamination_route": "separate_q_h_x_upper",
-        "force_component_bounds": force_components,
-        "systematic_total_bound": systematic,
-        "total_linear_bound": budget["total_force_bound"],
-        "invalid_force_interval_draws": 0,
-        "invalid_force_scale_draws": 0,
-        "invalid_force_interval_draws_by_block_length": raw_summary[
-            "invalid_force_interval_draws_by_block_length"
-        ],
-        "invalid_force_scale_draws_by_block_length": raw_summary[
-            "invalid_force_scale_draws_by_block_length"
-        ],
-        "summary_sha256": summary_hash,
-    }
+    summary, _ = _parse_summary_bytes(summary_bytes, summary_hash)
     return envelopes, receipt, summary, routes
 
 
 def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_ratio=0.0001):
     envelopes, receipt, _summary, routes = _force_fixture()
     protocol = selected_protocol()
-    raw_summary = _force_summary_input_v6()
+    raw_summary = _force_summary_input_v7()
     if summary_override is not None:
         raw_summary = summary_override
-    summary_bytes = json.dumps(
-        raw_summary, sort_keys=True, separators=(",", ":"), allow_nan=False
-    ).encode()
-    (tmp_path / "force-summary.json").write_bytes(summary_bytes)
     common_bytes = b"synthetic shared Wilson F evidence receipts"
     (tmp_path / "common.bin").write_bytes(common_bytes)
     q_support_bytes = _q_fit_support_payload(
@@ -795,9 +789,82 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
         overlap_ratio=overlap_ratio,
     )
     (tmp_path / "q-fit-support.json").write_bytes(q_support_bytes)
-    summary_hash = hashlib.sha256(summary_bytes).hexdigest()
+    nt16_bytes = b"synthetic Nt=16 matched 3x3 matrix bytes"
+    nt32_bytes = b"synthetic Nt=32 matched 3x3 matrix bytes"
+    (tmp_path / "nt16-matrices.bin").write_bytes(nt16_bytes)
+    (tmp_path / "nt32-matrices.bin").write_bytes(nt32_bytes)
     common_hash = hashlib.sha256(common_bytes).hexdigest()
     q_support_hash = hashlib.sha256(q_support_bytes).hexdigest()
+    nt16_hash = hashlib.sha256(nt16_bytes).hexdigest()
+    nt32_hash = hashlib.sha256(nt32_bytes).hexdigest()
+    matrix_receipt = {
+        "schema": "wilson-f-matched-nt16-32-matrix-source-v1",
+        "split_id": envelopes["q_excited"]["chain"]["split_id"],
+        "manifest_sha256": common_hash,
+        "gevp_fit_support_sha256": q_support_hash,
+        "nt16_matrix_data_sha256": nt16_hash,
+        "nt32_matrix_data_sha256": nt32_hash,
+        "match_scope": "same-spatial-geometry-action-boundary-operator-source-sink",
+        "spatial_geometry_id": "synthetic-spatial-geometry",
+        "gauge_action_id": "synthetic-gauge-action",
+        "boundary_condition_id": "synthetic-boundary-conditions",
+        "operator_basis_id": "synthetic-identity-ape-stout-basis",
+        "source_sink_convention_id": "synthetic-source-sink-convention",
+        "operator_order": list(KERNELS),
+        "R_values": list(R_VALUES),
+        "time_slices": list(range(1, 8)),
+        "matrix_axes": [
+            "configuration", "R", "t", "sink_operator", "source_operator", "complex_component",
+        ],
+        "nt16_configuration_count": 8,
+        "nt32_configuration_count": 8,
+        "nt16_temporal_extent": 16,
+        "nt32_temporal_extent": 32,
+        "nt16_configuration_ids_sha256": H[41],
+        "nt32_configuration_ids_sha256": H[42],
+    }
+    matrix_receipt_bytes = json.dumps(
+        matrix_receipt, sort_keys=True, separators=(",", ":"), allow_nan=False,
+    ).encode()
+    (tmp_path / "matched-matrix-receipt.json").write_bytes(matrix_receipt_bytes)
+    matrix_receipt_hash = hashlib.sha256(matrix_receipt_bytes).hexdigest()
+    bridge = raw_summary.get("estimator_bridge") if isinstance(raw_summary, dict) else None
+    if isinstance(bridge, dict) and {
+        "schema", "branch_residuals_by_kernel", "branch_coverage_scope"
+    }.issubset(bridge):
+        bridge_claim_hash = _bind_estimator_bridge_sources(
+            raw_summary,
+            gevp_hash=q_support_hash,
+            matrix_receipt_hash=matrix_receipt_hash,
+            review_hash=H[8],
+        )
+        review_bytes = json.dumps({
+            "schema": "wilson-f-per-radius-fit-bridge-independent-review-v1",
+            "bridge_claim_sha256": bridge_claim_hash,
+            "gevp_fit_support_sha256": q_support_hash,
+            "matched_matrix_receipt_sha256": matrix_receipt_hash,
+            "source_owner_id": "synthetic-owner",
+            "reviewer_id": "synthetic-reviewer",
+            "independence_attested": True,
+            "review_scope": "all-selected-kernel-fit-branches-and-fit-minus-proxy-enclosures",
+            "coverage_method": "simultaneous-over-6-branches-and-2-endpoints-per-kernel-radius-cell",
+            "cell_alpha_exact": "1/2240",
+            "decision": "accept",
+        }, sort_keys=True, separators=(",", ":")).encode()
+        review_hash = hashlib.sha256(review_bytes).hexdigest()
+        _bind_estimator_bridge_sources(
+            raw_summary, gevp_hash=q_support_hash,
+            matrix_receipt_hash=matrix_receipt_hash, review_hash=review_hash,
+        )
+    else:
+        review_bytes = b"synthetic bridge review fixture"
+        review_hash = hashlib.sha256(review_bytes).hexdigest()
+    (tmp_path / "bridge-review.json").write_bytes(review_bytes)
+    summary_bytes = json.dumps(
+        raw_summary, sort_keys=True, separators=(",", ":"), allow_nan=False
+    ).encode()
+    (tmp_path / "force-summary.json").write_bytes(summary_bytes)
+    summary_hash = hashlib.sha256(summary_bytes).hexdigest()
     source_paths = {}
 
     for route in _F_ROUTES:
@@ -822,7 +889,12 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
         route_hashes = {
             name: (force_map_sha256(route) if name == "observable_map"
                    else summary_hash if name == "force_summary"
-                   else q_support_hash if name == "gevp_receipt" else common_hash)
+                   else q_support_hash if name == "gevp_receipt"
+                   else matrix_receipt_hash if name == "matched_matrix_receipt"
+                   else nt16_hash if name == "nt16_matrix_data"
+                   else nt32_hash if name == "nt32_matrix_data"
+                   else review_hash if name == "estimator_bridge_review_receipt"
+                   else common_hash)
             for name in routes[route]
         }
         routes[route] = route_hashes
@@ -833,6 +905,10 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
             name: (map_name if name == "observable_map"
                    else "force-summary.json" if name == "force_summary"
                    else "q-fit-support.json" if name == "gevp_receipt"
+                   else "matched-matrix-receipt.json" if name == "matched_matrix_receipt"
+                   else "nt16-matrices.bin" if name == "nt16_matrix_data"
+                   else "nt32-matrices.bin" if name == "nt32_matrix_data"
+                   else "bridge-review.json" if name == "estimator_bridge_review_receipt"
                    else "common.bin")
             for name in route_hashes
         }
@@ -1233,8 +1309,9 @@ def test_force_lane_verifies_all_route_source_bytes_atomically(tmp_path):
     )
     assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
     assert result["source_byte_identity_verified"] is True
+    planned_sources = sum(len(route_hashes) for route_hashes in routes.values())
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 53, "valid": 53,
+        "unit": "source_file", "planned": planned_sources, "valid": planned_sources,
         "failed": 0, "abstained": 0, "not_run": 0,
     }
 
@@ -1261,7 +1338,7 @@ def test_force_lane_verifies_all_route_source_bytes_atomically(tmp_path):
         source_snapshots_by_envelope=snapshots,
     )
     assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
-    assert result["source_verification"]["denominator"]["valid"] == 53
+    assert result["source_verification"]["denominator"]["valid"] == planned_sources
 
     (tmp_path / "common.bin").write_bytes(b"tampered Wilson F receipt")
     state = _ready_state("operator", "reference", "numerical")
@@ -1271,15 +1348,13 @@ def test_force_lane_verifies_all_route_source_bytes_atomically(tmp_path):
         source_root=tmp_path,
         source_paths_by_envelope=source_paths,
     )
-    assert result["status"] == "ABSTAIN_SOURCE_BYTES"
-    assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 53, "valid": 16,
-        "failed": 37, "abstained": 0, "not_run": 0,
-    }
+    assert result["status"] == "ABSTAIN_WILSON_F_LANE"
+    assert any("estimator bridge source check failed" in reason
+               for reason in result["reasons"])
 
 
 def test_force_snapshot_reader_recomputes_qhx_force_bounds_from_captured_bytes(tmp_path):
-    raw_summary = _force_summary_input_v6()
+    raw_summary = _force_summary_input_v7()
     raw_summary["positive_force_scale_statistical_lower"] = 1.01
     raw_summary["positive_force_scale_statistical_lower_by_block_length"] = {"2": 1.02, "5": 1.03, "10": 1.01}
     envelopes, receipt, routes, snapshots, summary_bytes = _force_summary_snapshot_bundle(
@@ -1321,6 +1396,26 @@ def test_force_snapshot_reader_recomputes_qhx_force_bounds_from_captured_bytes(t
     assert bridge["systematic_bias_interval_by_kernel"]["identity"][0] < 0
     assert bridge["systematic_bias_interval_by_kernel"]["identity"][1] > 0
     assert bridge["positive_force_scale_lower"] < bridge["statistical_min_lower"]
+    estimator_bridge = parsed_summary["estimator_bridge"]
+    assert estimator_bridge["status"] == "SOURCE_BOUND_BRANCH_ARITHMETIC_REPLAYED_NOT_COVERAGE_CERTIFIED"
+    for kernel in FORCE_Q_KERNEL_ORDER:
+        assert estimator_bridge["derived_radius_model_bounds_by_kernel"][kernel] == {
+            "2": pytest.approx(0.004), "3": pytest.approx(0.004),
+        }
+        assert estimator_bridge["derived_force_difference_intervals_by_kernel"][kernel] == [
+            "-1/125", "1/125",
+        ]
+        assert estimator_bridge["derived_model_bounds_by_kernel"][kernel] == pytest.approx(0.008)
+    bridge_source = reader["diagnostic"]["estimator_bridge_reader"]
+    assert bridge_source["status"] == "SOURCE_BOUND_REPLAYED_REVIEW_CLAIM_NOT_AUTHENTICATED"
+    assert bridge_source["denominator"] == {
+        "unit": "estimator-bridge source file", "planned": 6,
+        "valid": 6, "failed": 0, "abstained": 0,
+    }
+    assert bridge_source["matched_matrix_contract"]["operator_order"] == list(KERNELS)
+    assert bridge_source["matched_matrix_contract"]["declared_nt16_configuration_count"] == 8
+    assert bridge_source["matched_matrix_contract"]["declared_nt32_configuration_count"] == 8
+    assert bridge_source["certified"] is False
     components = reader["diagnostic"]["q_h_x_force_unit_bounds"]
     assert components["excited_state_force"] == 0.004
     assert components["finite_T_thermal"] == 0.004
@@ -1351,7 +1446,8 @@ def test_force_snapshot_reader_recomputes_qhx_force_bounds_from_captured_bytes(t
         "reasons": [], "certified": False, "physical_score": None,
     }
     assert result["source_verification"]["denominator"] == {
-        "unit": "source_file", "planned": 53, "valid": 53,
+        "unit": "source_file", "planned": sum(len(route_hashes) for route_hashes in routes.values()),
+        "valid": sum(len(route_hashes) for route_hashes in routes.values()),
         "failed": 0, "abstained": 0, "not_run": 0,
     }
 
@@ -1381,7 +1477,7 @@ def test_force_snapshot_gate_rejects_route_snapshots_from_different_roots(tmp_pa
 
 
 def test_force_snapshot_gate_rejects_q_corners_below_same_snapshot_spectral_bound(tmp_path):
-    summary = _force_summary_input_v6()
+    summary = _force_summary_input_v7()
     summary["qhx_corner_bounds"]["q"] = [[0.0] * 4 for _ in range(2)]
     envelopes, receipt, routes, snapshots, _summary_bytes = _force_summary_snapshot_bundle(
         tmp_path, summary_override=summary, overlap_ratio=1e-18,
@@ -1404,11 +1500,33 @@ def test_force_snapshot_gate_rejects_q_corners_below_same_snapshot_spectral_boun
     }
     assert any("below the captured spectral q upper bound" in reason
                for reason in reconciliation["reasons"])
+
+
+def test_force_snapshot_gate_rejects_fit_branch_radius_mismatch(tmp_path):
+    summary = _force_summary_input_v7()
+    rows = summary["estimator_bridge"]["branch_residuals_by_kernel"][FORCE_Q_KERNEL_ORDER[0]]
+    radius2 = next(row for row in rows if row["R"] == 2)
+    radius3 = next(row for row in rows if row["R"] == 3)
+    radius2["R"], radius3["R"] = radius3["R"], radius2["R"]
+    envelopes, receipt, routes, snapshots, _ = _force_summary_snapshot_bundle(
+        tmp_path, summary_override=summary,
+    )
+    result = apply_wilson_force_snapshot_gate(
+        _ready_state("operator", "reference", "numerical"), envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+    )
+
+    assert result["status"] == "ABSTAIN_WILSON_F_LANE"
+    bridge = result["force_summary_reader"]["estimator_bridge_reader"]
+    assert bridge["status"] == "ABSTAIN_F_ESTIMATOR_BRIDGE_BRANCHES"
+    assert "R labels do not match" in bridge["reason"]
+    assert result["physical_score"] is None
     assert result["physical_score"] is None and result["certified"] is False
 
 
 def test_force_snapshot_reader_rejects_reversed_kernel_or_corner_order(tmp_path):
-    base_summary = _force_summary_input_v6()
+    base_summary = _force_summary_input_v7()
     base_summary["qhx_corner_bounds"]["q"] = [
         [0.001, 0.002, 0.003, 0.004] for _ in range(2)
     ]
@@ -1453,12 +1571,14 @@ def test_force_snapshot_reader_rejects_reversed_kernel_or_corner_order(tmp_path)
         ("positive_force_scale_statistical_lower", 0.0,
          "positive_force_scale_statistical_lower"),
         ("statistical_halfwidth", 0.0, "maximum endpoint deviation"),
+        ("model_truncation_bound", 0.001, "understates the R=3 minus R=2 fit residual"),
+        ("identity_model_truncation_bound", 0.001, "understates the R=3 minus R=2 fit residual"),
     ],
 )
-def test_force_summary_v6_rejects_nonpositive_or_inconsistent_stout_interval(
+def test_force_summary_v7_rejects_nonpositive_or_inconsistent_stout_interval(
     tmp_path, field, value, reason_fragment,
 ):
-    base = _force_summary_input_v6()
+    base = _force_summary_input_v7()
     if field == "statistical_halfwidth":
         # The absolute 1e-10 tolerance used to accept zero against a true
         # 1e-13 halfwidth here, despite that interval exceeding the 5% gate.
@@ -1511,7 +1631,7 @@ def test_force_snapshot_reader_rejects_mismatched_summary_routes_and_bad_qhx(tmp
 
     bad_root = tmp_path / "bad"
     bad_root.mkdir()
-    bad_summary = _force_summary_input_v6()
+    bad_summary = _force_summary_input_v7()
     bad_summary["qhx_corner_bounds"]["q"] = None
     envelopes, receipt, routes, snapshots, _summary_bytes = _force_summary_snapshot_bundle(
         bad_root, summary_override=bad_summary,

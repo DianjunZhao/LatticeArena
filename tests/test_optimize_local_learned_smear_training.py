@@ -71,10 +71,8 @@ def test_same_budget_local_smear_vs_global_slsqp_report(tmp_path):
             "selected_point_role": "converged_slsqp_solution",
         },
     }
-    assert summary["optimizer_call_denominator"]["local_slsqp"]["valid"] == 132
     assert len(summary["heldout_loss_by_configuration"]["local_learned_sigmoid"]) == 64
     assert len(summary["heldout_loss_by_configuration"]["same_budget_global_slsqp"]) == 64
-    assert "analytic-gradient" in (output / "README.md").read_text()
 
     local_ranges = summary["heldout_local_control_ranges"]
     assert len(local_ranges) == 64

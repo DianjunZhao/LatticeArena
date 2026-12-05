@@ -90,7 +90,8 @@ _F_SOURCE_KEYS = {
     "spectral_model_truncation": frozenset({
         "manifest", "observable_map", "data_receipt", "gevp_receipt",
         "component_receipt", "propagation_receipt", "force_summary",
-        "review_receipt", "authorization_receipt",
+        "review_receipt", "authorization_receipt", "matched_matrix_receipt",
+        "nt16_matrix_data", "nt32_matrix_data", "estimator_bridge_review_receipt",
     }),
 }
 _F_UNITS = {
@@ -603,13 +604,48 @@ def apply_wilson_force_gate(
                 try:
                     # Local import avoids the reader/adapter module cycle. The
                     # parser runs only after both modules have finished loading.
-                    from .force_summary_reader import _parse_summary_bytes
+                    from .force_summary_reader import (
+                        _parse_summary_bytes,
+                        read_estimator_bridge_source_snapshot,
+                    )
 
                     parsed_summary, _ = _parse_summary_bytes(summary_payload, observed_digest)
                     if force_summary != parsed_summary:
                         reasons.append(
                             "F caller summary differs from the strict replay of its captured bytes"
                         )
+                    else:
+                        model_route_hashes = source_routes.get("spectral_model_truncation")
+                        model_snapshot = (
+                            source_snapshots_by_envelope.get("spectral_model_truncation")
+                            if isinstance(source_snapshots_by_envelope, dict) else None
+                        )
+                        if (model_snapshot is None and source_root is not None
+                                and isinstance(source_paths_by_envelope, dict)
+                                and isinstance(source_paths_by_envelope.get("spectral_model_truncation"), dict)
+                                and isinstance(model_route_hashes, dict)):
+                            model_roles = (
+                                "manifest", "gevp_receipt", "matched_matrix_receipt",
+                                "nt16_matrix_data", "nt32_matrix_data",
+                                "estimator_bridge_review_receipt",
+                            )
+                            model_paths = source_paths_by_envelope["spectral_model_truncation"]
+                            if all(isinstance(model_route_hashes.get(key), str)
+                                   and isinstance(model_paths.get(key), str)
+                                   for key in model_roles):
+                                model_snapshot = capture_source_snapshot(
+                                    source_root,
+                                    {key: model_route_hashes[key] for key in model_roles},
+                                    {key: model_paths[key] for key in model_roles},
+                                )
+                        bridge_read = read_estimator_bridge_source_snapshot(
+                            model_snapshot, model_route_hashes, parsed_summary,
+                        )
+                        if bridge_read.get("status") != "SOURCE_BOUND_REPLAYED_REVIEW_CLAIM_NOT_AUTHENTICATED":
+                            reasons.append(
+                                "F estimator bridge source check failed: "
+                                + str(bridge_read.get("reason", bridge_read.get("status")))
+                            )
                 except (TypeError, ValueError, OverflowError, FloatingPointError) as exc:
                     reasons.append(f"F force-summary source bytes cannot be replayed: {exc}")
 
@@ -645,7 +681,7 @@ def apply_wilson_force_gate(
         item = counts.get(name)
         if item and item["failed"] + item["abstained"] > 0:
             reasons.append(
-                f"{name}: v6 requires zero invalid draws without a worst-completion quantile proof"
+                f"{name}: selected F summary requires zero invalid draws without a worst-completion quantile proof"
             )
     if isinstance(force_summary, dict):
         draw_count_contracts = (
@@ -673,7 +709,7 @@ def apply_wilson_force_gate(
                 reasons.append(f"F summary {label} total invalid count must equal its per-length counts")
             if any(per_length.values()):
                 reasons.append(
-                    f"F summary {label} has invalid draws but v6 has no worst-completion quantile proof"
+                    f"F summary {label} has invalid draws but no worst-completion quantile proof"
                 )
             for key, name in zip(("2", "5", "10"), denominator_names):
                 item = counts.get(name)
@@ -692,8 +728,8 @@ def apply_wilson_force_gate(
     else:
         if force_summary.get("units") != LATTICE_FORCE_UNITS:
             reasons.append(f"F summary units must be {LATTICE_FORCE_UNITS!r}")
-        if force_summary.get("summary_input_schema") != "wilson-f-force-summary-input-v6-block-length-reference-bridge":
-            reasons.append("F summary must derive from v6-block-length-reference-bridge source bytes")
+        if force_summary.get("summary_input_schema") != "wilson-f-force-summary-input-v7-source-bound-estimator-bridge":
+            reasons.append("F summary must derive from v7 source-bound estimator-bridge bytes")
         reference = None
         budget_replay = None
         from .force_summary_reader import paired_lower_by_length
@@ -758,7 +794,7 @@ def apply_wilson_force_gate(
             "contamination_route", "separate_q_h_x_upper",
         )
         if contamination_route != "separate_q_h_x_upper":
-            reasons.append("F summary must use the separate q/h/x v6 accounting route")
+            reasons.append("F summary must use the separate q/h/x v7 accounting route")
         if not _finite(reference) or float(reference) <= 0:
             reasons.append("F lane requires a positive replayed identity/stout ground-force lower bound")
         if (not _finite(estimate) or not _finite(interval_lower)

@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 from collections.abc import Mapping
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -27,11 +28,14 @@ from .lane_contract import LATTICE_FORCE_UNITS
 from .spectral_q_bound_reader import (
     FORCE_Q_CORNER_LABELS,
     FORCE_Q_KERNEL_ORDER,
+    KERNELS,
+    R_VALUES,
     read_spectral_q_bounds,
 )
 
 
-SCHEMA = "wilson-f-force-summary-input-v6-block-length-reference-bridge"
+SCHEMA = "wilson-f-force-summary-input-v7-source-bound-estimator-bridge"
+V6_SCHEMA = "wilson-f-force-summary-input-v6-block-length-reference-bridge"
 LEGACY_SCHEMA = "wilson-f-force-summary-input-v3"
 JOINT_HX_SCHEMA = "wilson-f-force-summary-input-v4-joint-hx"
 _COMMON_REQUIRED = frozenset({
@@ -45,7 +49,231 @@ _COMMON_REQUIRED = frozenset({
     "invalid_force_scale_draws_by_block_length",
     "force_kernel_order", "force_corner_order",
 })
-_REQUIRED_V6 = _COMMON_REQUIRED | {"qhx_corner_bounds"}
+_REQUIRED_V7 = _COMMON_REQUIRED | {"qhx_corner_bounds", "estimator_bridge"}
+
+_BRIDGE_SCHEMA = "wilson-f-per-radius-fit-minus-proxy-bridge-v1"
+_MATRIX_RECEIPT_SCHEMA = "wilson-f-matched-nt16-32-matrix-source-v1"
+_BRIDGE_REVIEW_SCHEMA = "wilson-f-per-radius-fit-bridge-independent-review-v1"
+_BRIDGE_REVIEW_SCOPE = "all-selected-kernel-fit-branches-and-fit-minus-proxy-enclosures"
+_BRIDGE_COVERAGE_SCOPE = "simultaneous-six-fit-branches-per-kernel-and-radius"
+_BRIDGE_COVERAGE_METHOD = "simultaneous-over-6-branches-and-2-endpoints-per-kernel-radius-cell"
+
+
+def _canonical_sha256(value: object) -> str:
+    payload = json.dumps(value, sort_keys=True, separators=(",", ":"),
+                         ensure_ascii=False, allow_nan=False).encode("utf-8")
+    return hashlib.sha256(payload).hexdigest()
+
+
+def _digest(value: object, name: str) -> str:
+    if (not isinstance(value, str) or len(value) != 64
+            or any(character not in "0123456789abcdef" for character in value)):
+        raise ValueError(f"{name} must be a lowercase SHA-256 digest")
+    return value
+
+
+def _exact_fraction(value: object, name: str) -> Fraction:
+    if not isinstance(value, str) or not value.strip():
+        raise ValueError(f"{name} must be a nonempty exact fraction string")
+    try:
+        return Fraction(value)
+    except (ValueError, ZeroDivisionError) as exc:
+        raise ValueError(f"{name} must be a finite exact fraction") from exc
+
+
+def _fraction_upper_binary64(value: Fraction) -> float:
+    try:
+        result = float(value)
+    except OverflowError as exc:
+        raise ValueError("estimator bridge bound exceeds finite binary64 range") from exc
+    if not math.isfinite(result):
+        raise ValueError("estimator bridge bound exceeds finite binary64 range")
+    if Fraction.from_float(result) < value:
+        result = math.nextafter(result, math.inf)
+    if not math.isfinite(result):
+        raise ValueError("estimator bridge outward bound exceeds finite binary64 range")
+    return result
+
+
+def _parse_estimator_bridge(value: object, model_by_kernel: Mapping[str, float]) -> dict[str, Any]:
+    fields = {
+        "schema", "gevp_fit_support_sha256", "matched_matrix_receipt_sha256",
+        "estimator_bridge_review_sha256", "branch_coverage_scope",
+        "branch_residuals_by_kernel", "branch_set_sha256", "bridge_claim_sha256",
+    }
+    if not isinstance(value, dict) or set(value) != fields:
+        raise ValueError("estimator_bridge fields do not match the frozen v7 contract")
+    if value.get("schema") != _BRIDGE_SCHEMA:
+        raise ValueError(f"estimator_bridge schema must be {_BRIDGE_SCHEMA!r}")
+    if value.get("branch_coverage_scope") != _BRIDGE_COVERAGE_SCOPE:
+        raise ValueError("estimator_bridge must cover six fit branches per kernel and radius simultaneously")
+    for key in ("gevp_fit_support_sha256", "matched_matrix_receipt_sha256",
+                "estimator_bridge_review_sha256", "branch_set_sha256", "bridge_claim_sha256"):
+        _digest(value.get(key), f"estimator_bridge.{key}")
+
+    residuals = value.get("branch_residuals_by_kernel")
+    kernels = set(FORCE_Q_KERNEL_ORDER)
+    if not isinstance(residuals, dict) or set(residuals) != kernels:
+        raise ValueError("estimator_bridge must provide stout and identity fit residuals")
+    normalized: dict[str, list[dict[str, Any]]] = {}
+    radius_intervals: dict[str, dict[str, list[str]]] = {}
+    derived_radius_bounds: dict[str, dict[str, float]] = {}
+    force_difference_intervals: dict[str, list[str]] = {}
+    derived_bounds: dict[str, float] = {}
+    for kernel in FORCE_Q_KERNEL_ORDER:
+        rows = residuals[kernel]
+        if (not isinstance(rows, list) or len(rows) != 12
+                or any(not isinstance(row, dict)
+                       or set(row) != {"branch_id", "R", "fit_minus_p_interval_exact"}
+                       for row in rows)):
+            raise ValueError(f"{kernel} estimator bridge must list 12 radius-indexed fit residuals")
+        by_id: dict[str, dict[str, Any]] = {}
+        endpoints_by_radius: dict[int, list[tuple[Fraction, Fraction]]] = {
+            radius: [] for radius in R_VALUES
+        }
+        for row in rows:
+            branch_id = row["branch_id"]
+            radius = row["R"]
+            endpoints = row["fit_minus_p_interval_exact"]
+            if (not isinstance(branch_id, str) or not branch_id.strip()
+                    or branch_id in by_id or type(radius) is not int or radius not in R_VALUES
+                    or not isinstance(endpoints, list) or len(endpoints) != 2):
+                raise ValueError(f"{kernel} estimator bridge contains a malformed or duplicate branch")
+            lower = _exact_fraction(endpoints[0], f"{kernel}.{branch_id}.lower")
+            upper = _exact_fraction(endpoints[1], f"{kernel}.{branch_id}.upper")
+            if lower > upper:
+                raise ValueError(f"{kernel}.{branch_id} fit-minus-proxy interval is reversed")
+            by_id[branch_id] = {
+                "branch_id": branch_id,
+                "R": radius,
+                "fit_minus_p_interval_exact": [str(lower), str(upper)],
+            }
+            endpoints_by_radius[radius].append((lower, upper))
+        if len(by_id) != 12 or any(len(endpoints_by_radius[r]) != 6 for r in R_VALUES):
+            raise ValueError(f"{kernel} estimator bridge must identify six fit variants at each of R=2,3")
+        normalized[kernel] = [
+            by_id[row["branch_id"]]
+            for radius in R_VALUES
+            for row in sorted(
+                (entry for entry in rows if entry["R"] == radius),
+                key=lambda entry: entry["branch_id"],
+            )
+        ]
+        hull_by_radius = {
+            radius: (
+                min(lower for lower, _ in endpoints_by_radius[radius]),
+                max(upper for _, upper in endpoints_by_radius[radius]),
+            )
+            for radius in R_VALUES
+        }
+        radius_intervals[kernel] = {
+            str(radius): [str(hull_by_radius[radius][0]), str(hull_by_radius[radius][1])]
+            for radius in R_VALUES
+        }
+        derived_radius_bounds[kernel] = {
+            str(radius): _fraction_upper_binary64(max(
+                abs(hull_by_radius[radius][0]), abs(hull_by_radius[radius][1])
+            ))
+            for radius in R_VALUES
+        }
+        lower_force = hull_by_radius[3][0] - hull_by_radius[2][1]
+        upper_force = hull_by_radius[3][1] - hull_by_radius[2][0]
+        force_difference_intervals[kernel] = [str(lower_force), str(upper_force)]
+        maximum_force = max(abs(lower_force), abs(upper_force))
+        derived_bounds[kernel] = _fraction_upper_binary64(maximum_force)
+
+    if _canonical_sha256(normalized) != value["branch_set_sha256"]:
+        raise ValueError("estimator_bridge branch_set_sha256 does not match the normalized intervals")
+    claim = {
+        key: value[key] for key in (
+            "schema", "gevp_fit_support_sha256", "matched_matrix_receipt_sha256",
+            "branch_coverage_scope", "branch_set_sha256", "branch_residuals_by_kernel",
+        )
+    }
+    # Canonical exact fractions keep the review binding independent of spelling.
+    claim["branch_residuals_by_kernel"] = normalized
+    if _canonical_sha256(claim) != value["bridge_claim_sha256"]:
+        raise ValueError("estimator_bridge bridge_claim_sha256 does not match its source and intervals")
+    for kernel, derived in derived_bounds.items():
+        declared = model_by_kernel[kernel]
+        if declared < derived:
+            raise ValueError(f"{kernel} model truncation bound understates the R=3 minus R=2 fit residual enclosure")
+    return {
+        "schema": _BRIDGE_SCHEMA,
+        "gevp_fit_support_sha256": value["gevp_fit_support_sha256"],
+        "matched_matrix_receipt_sha256": value["matched_matrix_receipt_sha256"],
+        "estimator_bridge_review_sha256": value["estimator_bridge_review_sha256"],
+        "branch_coverage_scope": value["branch_coverage_scope"],
+        "branch_set_sha256": value["branch_set_sha256"],
+        "bridge_claim_sha256": value["bridge_claim_sha256"],
+        "branch_residuals_by_kernel": normalized,
+        "fit_residual_hulls_by_kernel_radius": radius_intervals,
+        "derived_radius_model_bounds_by_kernel": derived_radius_bounds,
+        "derived_force_difference_intervals_by_kernel": force_difference_intervals,
+        "derived_model_bounds_by_kernel": derived_bounds,
+        "declared_model_bounds_by_kernel": dict(model_by_kernel),
+        "status": "SOURCE_BOUND_BRANCH_ARITHMETIC_REPLAYED_NOT_COVERAGE_CERTIFIED",
+        "certified": False,
+        "physical_score": None,
+    }
+
+
+def _parse_matched_matrix_receipt(
+    payload: bytes,
+    hashes: Mapping[str, str],
+    *,
+    expected_split_id: str,
+) -> dict[str, Any]:
+    try:
+        receipt = json.loads(
+            payload.decode("utf-8"),
+            object_pairs_hook=_reject_duplicate_keys,
+            parse_constant=_reject_constant,
+        )
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+        raise ValueError(f"matched 3x3 matrix receipt is not strict JSON: {type(exc).__name__}") from exc
+    fields = {
+        "schema", "split_id", "manifest_sha256", "gevp_fit_support_sha256",
+        "nt16_matrix_data_sha256", "nt32_matrix_data_sha256", "match_scope",
+        "spatial_geometry_id", "gauge_action_id", "boundary_condition_id",
+        "operator_basis_id", "source_sink_convention_id", "operator_order",
+        "R_values", "time_slices", "matrix_axes", "nt16_configuration_count",
+        "nt32_configuration_count", "nt16_temporal_extent", "nt32_temporal_extent",
+        "nt16_configuration_ids_sha256",
+        "nt32_configuration_ids_sha256",
+    }
+    if not isinstance(receipt, dict) or set(receipt) != fields:
+        raise ValueError("matched 3x3 matrix receipt fields differ from the selected source contract")
+    if (receipt["schema"] != _MATRIX_RECEIPT_SCHEMA
+            or receipt["split_id"] != expected_split_id
+            or receipt["manifest_sha256"] != hashes.get("manifest")
+            or receipt["gevp_fit_support_sha256"] != hashes.get("gevp_receipt")
+            or receipt["nt16_matrix_data_sha256"] != hashes.get("nt16_matrix_data")
+            or receipt["nt32_matrix_data_sha256"] != hashes.get("nt32_matrix_data")
+            or receipt["match_scope"] != "same-spatial-geometry-action-boundary-operator-source-sink"):
+        raise ValueError("matched 3x3 receipt does not bind the captured split, raw matrices, and fit support")
+    for name in ("spatial_geometry_id", "gauge_action_id", "boundary_condition_id",
+                 "operator_basis_id", "source_sink_convention_id"):
+        if not isinstance(receipt[name], str) or not receipt[name].strip():
+            raise ValueError(f"matched 3x3 receipt {name} must be explicit")
+    if (receipt["operator_order"] != list(KERNELS)
+            or receipt["R_values"] != list(R_VALUES)
+            or receipt["time_slices"] != list(range(1, 8))
+            or receipt["matrix_axes"] != [
+                "configuration", "R", "t", "sink_operator", "source_operator", "complex_component",
+            ]):
+        raise ValueError("matched 3x3 receipt operator, radius, time, or matrix-axis convention differs")
+    for name in ("nt16_configuration_count", "nt32_configuration_count"):
+        if type(receipt[name]) is not int or receipt[name] <= 0:
+            raise ValueError(f"matched 3x3 receipt {name} must be a positive integer")
+    if (receipt["nt16_temporal_extent"] != 16
+            or receipt["nt32_temporal_extent"] != 32):
+        raise ValueError("matched matrix receipt must label the Nt=16 and Nt=32 source extents")
+    for name in ("nt16_configuration_ids_sha256", "nt32_configuration_ids_sha256",
+                 "manifest_sha256", "gevp_fit_support_sha256", "nt16_matrix_data_sha256",
+                 "nt32_matrix_data_sha256"):
+        _digest(receipt[name], f"matched_matrix_receipt.{name}")
+    return receipt
 
 
 def _two_kernel_corner_bounds(values: object, name: str) -> list[list[float]]:
@@ -121,16 +349,16 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
     if not isinstance(raw, dict):
         raise ValueError("force summary schema keys differ: non-object root")
     schema = raw.get("schema")
-    if schema in (LEGACY_SCHEMA, JOINT_HX_SCHEMA):
+    if schema in (LEGACY_SCHEMA, JOINT_HX_SCHEMA, V6_SCHEMA):
         raise ValueError(
-            "legacy force-summary schema carries a caller positive-force scalar or lacks identity h/x; "
-            "use the v6 paired identity/stout bridge schema"
+            "unbridged force-summary schema lacks branch-replayed g-p model bounds; "
+            "use the v7 source-bound estimator-bridge schema"
         )
     if schema != SCHEMA:
         raise ValueError(
             f"force summary schema must be {SCHEMA!r}"
         )
-    required = _REQUIRED_V6
+    required = _REQUIRED_V7
     if set(raw) != required:
         actual = sorted(raw) if isinstance(raw, dict) else "non-object root"
         raise ValueError(f"force summary schema keys differ: {actual}")
@@ -197,6 +425,13 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
         raw["identity_model_truncation_bound"],
         "identity_model_truncation_bound", allow_zero=True,
     )
+    estimator_bridge = _parse_estimator_bridge(
+        raw["estimator_bridge"],
+        {
+            FORCE_Q_KERNEL_ORDER[0]: model,
+            FORCE_Q_KERNEL_ORDER[1]: identity_model,
+        },
+    )
     invalid_counts = {}
     for name in ("invalid_force_interval_draws", "invalid_force_scale_draws"):
         value = raw[name]
@@ -219,7 +454,7 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
             raise ValueError(f"{total_field} must equal the sum of per-length invalid counts")
         if any(per_length.values()):
             raise ValueError(
-                f"{field} must be zero because v6 supplies no worst-completion quantile proof"
+                f"{field} must be zero because this schema has no worst-completion quantile proof"
             )
         invalid_by_length[field] = dict(per_length)
 
@@ -286,6 +521,7 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
         "positive_force_scale_statistical_lower": reference_statistical_lower,
         "positive_force_scale_estimand": REFERENCE_FORCE_STATISTICAL_ESTIMAND,
         "identity_model_truncation_bound": identity_model,
+        "estimator_bridge": estimator_bridge,
         "reference_force_bridge": reference_bridge,
         "positive_force_scale_lower": force_scale_lower,
         "statistical_halfwidth": statistical,
@@ -354,7 +590,7 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
             "total_gate_pass": propagated["total_gate_pass"],
         },
         "text_flow": [
-            "six route snapshots -> parse identical v6 force-summary bytes",
+            "six route snapshots -> parse identical v7 force-summary bytes and R-indexed fit-minus-proxy bridge",
             "take the minimum supplied paired lower endpoint across L=2,5,10; check both kernels' four q/h/x corners and model bounds",
             "bind force-interval and positive-scale invalid counts separately to 10,000 planned draws at L=2,5,10",
             "derive symmetric signed contamination intervals with exact dyadic sums using log1p(x) <= x",
@@ -365,8 +601,10 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
         ],
         "limitations": [
             "does not derive force intervals or positive force-scale bounds from raw loops",
-            "does not validate the GEVP, matched-Nt32 thermal, mixed-sector, or model receipts",
-            "v6 requires q/h/x rows in stout-then-identity order and columns R2_T5, R2_T6, R3_T5, R3_T6",
+            "does not validate GEVP, matched-Nt32 thermal, mixed-sector, or model coverage",
+            "raw Nt=16/32 matrix bytes are hash-bound but not decoded, fit, or physically validated",
+            "replays branch hull and R=3 minus R=2 arithmetic only; the reviewer must reconstruct every fit residual from matched raw matrices",
+            "v7 requires q/h/x rows in stout-then-identity order and columns R2_T5, R2_T6, R3_T5, R3_T6",
             "does not establish joint-bootstrap coverage of the identity/stout minimum or validate the positive-spectrum premises",
             "does not authenticate input authority, reviewer identity, or independence",
             "does not certify the ground-state force or set a physical score",
@@ -375,9 +613,209 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
     return derived, diagnostic
 
 
+def read_estimator_bridge_source_snapshot(
+    snapshot: SourceByteSnapshot,
+    required_source_hashes: Mapping[str, Any],
+    summary: Mapping[str, Any],
+    *,
+    spectral_q_reader: Mapping[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Bind the radius-wise bridge to captured matched matrices and review bytes."""
+    roles = (
+        "manifest", "gevp_receipt", "matched_matrix_receipt", "nt16_matrix_data",
+        "nt32_matrix_data", "estimator_bridge_review_receipt",
+    )
+    denominator = {"unit": "estimator-bridge source file", "planned": len(roles),
+                   "valid": 0, "failed": 0, "abstained": 0}
+    if not isinstance(snapshot, SourceByteSnapshot) or not isinstance(required_source_hashes, Mapping):
+        denominator["abstained"] = len(roles)
+        return {
+            "status": "ABSTAIN_F_ESTIMATOR_BRIDGE_SOURCE_MAP",
+            "reason": "spectral-model route snapshot and matched-matrix source hashes are required",
+            "denominator": denominator, "certified": False, "physical_score": None,
+        }
+
+    payloads: dict[str, bytes] = {}
+    hashes: dict[str, str] = {}
+    for role in roles:
+        expected = required_source_hashes.get(role)
+        if (not isinstance(expected, str)
+                or snapshot.expected_hashes.get(role) != expected):
+            denominator["failed"] += 1
+            continue
+        try:
+            payload = snapshot.read_bytes(role)
+        except (TypeError, ValueError):
+            entry = snapshot.capture_entries.get(role, {})
+            if entry.get("status") == "failed":
+                denominator["failed"] += 1
+            else:
+                denominator["abstained"] += 1
+            continue
+        digest = hashlib.sha256(payload).hexdigest()
+        if digest != expected:
+            denominator["failed"] += 1
+            continue
+        payloads[role] = payload
+        hashes[role] = digest
+        denominator["valid"] += 1
+
+    bridge = summary.get("estimator_bridge")
+    if denominator["valid"] != len(roles) or not isinstance(bridge, Mapping):
+        return {
+            "status": "ABSTAIN_F_ESTIMATOR_BRIDGE_SOURCE",
+            "reason": "one or more matched-matrix bridge source roles are unavailable",
+            "denominator": denominator, "certified": False, "physical_score": None,
+        }
+    if (bridge.get("gevp_fit_support_sha256") != hashes["gevp_receipt"]
+            or bridge.get("matched_matrix_receipt_sha256") != hashes["matched_matrix_receipt"]
+            or bridge.get("estimator_bridge_review_sha256")
+            != hashes["estimator_bridge_review_receipt"]):
+        return {
+            "status": "ABSTAIN_F_ESTIMATOR_BRIDGE_SOURCE_BINDING",
+            "reason": "bridge does not bind the captured GEVP, matched-matrix receipt, and scoped review bytes",
+            "denominator": denominator, "certified": False, "physical_score": None,
+        }
+
+    try:
+        gevp_document = json.loads(
+            payloads["gevp_receipt"].decode("utf-8"),
+            object_pairs_hook=_reject_duplicate_keys,
+            parse_constant=_reject_constant,
+        )
+        split_id = gevp_document.get("split_id") if isinstance(gevp_document, dict) else None
+        if not isinstance(split_id, str) or not split_id:
+            raise ValueError("GEVP fit-support receipt has no split_id")
+        matrix_receipt = _parse_matched_matrix_receipt(
+            payloads["matched_matrix_receipt"], hashes, expected_split_id=split_id,
+        )
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+        return {
+            "status": "ABSTAIN_F_ESTIMATOR_BRIDGE_MATRIX_RECEIPT",
+            "reason": f"matched matrix source receipt is invalid: {type(exc).__name__}",
+            "denominator": denominator, "certified": False, "physical_score": None,
+        }
+
+    q_result = spectral_q_reader
+    if q_result is None:
+        try:
+            q_result = read_spectral_q_bounds(
+                snapshot, source_name="gevp_receipt", split_id=split_id,
+                expected_source_sha256=hashes["gevp_receipt"],
+            )
+        except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+            return {
+                "status": "ABSTAIN_F_ESTIMATOR_BRIDGE_SPECTRUM",
+                "reason": f"captured GEVP source is not readable: {type(exc).__name__}",
+                "denominator": denominator, "certified": False, "physical_score": None,
+            }
+    if (not isinstance(q_result, Mapping)
+            or q_result.get("status") != "Q_BOUND_DERIVED_NOT_CERTIFIED"
+            or q_result.get("source_sha256") != hashes["gevp_receipt"]):
+        return {
+            "status": "ABSTAIN_F_ESTIMATOR_BRIDGE_SPECTRUM",
+            "reason": "the bound receipt is not tied to a valid complete selected GEVP fit support",
+            "denominator": denominator, "certified": False, "physical_score": None,
+        }
+
+    expected_radii = q_result.get("fit_variant_radius_by_kernel")
+    residuals = bridge.get("branch_residuals_by_kernel")
+    if not isinstance(expected_radii, Mapping) or not isinstance(residuals, Mapping):
+        return {
+            "status": "ABSTAIN_F_ESTIMATOR_BRIDGE_BRANCHES",
+            "reason": "bridge or fit-support branch radius map is missing",
+            "denominator": denominator, "certified": False, "physical_score": None,
+        }
+    for kernel in FORCE_Q_KERNEL_ORDER:
+        rows = residuals.get(kernel)
+        observed = ({row.get("branch_id"): row.get("R") for row in rows}
+               if isinstance(rows, list) and all(isinstance(row, Mapping) for row in rows)
+               else {})
+        expected = expected_radii.get(kernel)
+        if not isinstance(expected, Mapping) or observed != dict(expected):
+            return {
+                "status": "ABSTAIN_F_ESTIMATOR_BRIDGE_BRANCHES",
+                "reason": f"{kernel} branch IDs or R labels do not match captured GEVP fit variants",
+                "denominator": denominator, "certified": False, "physical_score": None,
+            }
+
+    try:
+        review = json.loads(
+            payloads["estimator_bridge_review_receipt"].decode("utf-8"),
+            object_pairs_hook=_reject_duplicate_keys,
+            parse_constant=_reject_constant,
+        )
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+        return {
+            "status": "ABSTAIN_F_ESTIMATOR_BRIDGE_REVIEW",
+            "reason": f"captured independent-review receipt is not strict JSON: {type(exc).__name__}",
+            "denominator": denominator, "certified": False, "physical_score": None,
+        }
+    review_fields = {
+        "schema", "bridge_claim_sha256", "gevp_fit_support_sha256",
+        "matched_matrix_receipt_sha256", "source_owner_id", "reviewer_id",
+        "independence_attested", "review_scope", "coverage_method",
+        "cell_alpha_exact", "decision",
+    }
+    if not isinstance(review, dict) or set(review) != review_fields:
+        return {
+            "status": "ABSTAIN_F_ESTIMATOR_BRIDGE_REVIEW",
+            "reason": "independent-review receipt fields differ from the bridge review contract",
+            "denominator": denominator, "certified": False, "physical_score": None,
+        }
+    owner = review.get("source_owner_id")
+    reviewer = review.get("reviewer_id")
+    if (review.get("schema") != _BRIDGE_REVIEW_SCHEMA
+            or review.get("bridge_claim_sha256") != bridge.get("bridge_claim_sha256")
+            or review.get("gevp_fit_support_sha256") != hashes["gevp_receipt"]
+            or review.get("matched_matrix_receipt_sha256") != hashes["matched_matrix_receipt"]
+            or not isinstance(owner, str) or not owner.strip()
+            or not isinstance(reviewer, str) or not reviewer.strip()
+            or owner.strip() == reviewer.strip()
+            or review.get("independence_attested") is not True
+            or review.get("review_scope") != _BRIDGE_REVIEW_SCOPE
+            or review.get("coverage_method") != _BRIDGE_COVERAGE_METHOD
+            or review.get("cell_alpha_exact") != "1/2240"
+            or review.get("decision") != "accept"):
+        return {
+            "status": "ABSTAIN_F_ESTIMATOR_BRIDGE_REVIEW",
+            "reason": "review receipt does not accept this bridge scope from a distinct declared reviewer",
+            "denominator": denominator, "certified": False, "physical_score": None,
+        }
+    return {
+        "schema": "wilson-f-estimator-bridge-source-read-v1",
+        "status": "SOURCE_BOUND_REPLAYED_REVIEW_CLAIM_NOT_AUTHENTICATED",
+        "source_sha256": hashes,
+        "matched_matrix_contract": {
+            "schema": matrix_receipt["schema"],
+            "operator_order": matrix_receipt["operator_order"],
+            "R_values": matrix_receipt["R_values"],
+            "time_slices": matrix_receipt["time_slices"],
+            "declared_nt16_configuration_count": matrix_receipt["nt16_configuration_count"],
+            "declared_nt32_configuration_count": matrix_receipt["nt32_configuration_count"],
+        },
+        "branch_set_sha256": bridge["branch_set_sha256"],
+        "bridge_claim_sha256": bridge["bridge_claim_sha256"],
+        "reviewer_id_claim": reviewer,
+        "source_owner_id_claim": owner,
+        "fit_variant_denominator": q_result.get("fit_variant_denominator"),
+        "denominator": denominator,
+        "certified": False,
+        "physical_score": None,
+        "limitations": [
+            "source binding and distinct reviewer IDs are structural claims; identities are not authenticated",
+            "raw matrix bytes are hash-bound but not decoded or fitted by this reader",
+            "coverage, spectral positivity, and fit-to-proxy endpoints remain reviewer claims pending independent raw-matrix reconstruction",
+            "the g-p force bridge combines the R=3 and R=2 fit-minus-proxy hulls; q/h/x must bound p-F0 on the same covered domain",
+        ],
+    }
+
+
 def read_force_summary_snapshots(
     snapshots_by_envelope: object,
     required_source_hashes_by_envelope: object,
+    *,
+    spectral_q_reader: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Read and reconcile the same strict force-summary JSON from all six routes."""
     planned = len(_F_ROUTES)
@@ -452,6 +890,24 @@ def read_force_summary_snapshots(
                                    "valid": 0, "failed": 1, "abstained": 0},
             "certified": False, "physical_score": None,
         }
+    bridge_snapshot = snapshots_by_envelope.get("spectral_model_truncation")
+    bridge_hashes = required_source_hashes_by_envelope.get("spectral_model_truncation")
+    bridge_source = read_estimator_bridge_source_snapshot(
+        bridge_snapshot, bridge_hashes, summary,
+        spectral_q_reader=spectral_q_reader,
+    )
+    if bridge_source.get("status") != "SOURCE_BOUND_REPLAYED_REVIEW_CLAIM_NOT_AUTHENTICATED":
+        return {
+            "status": "ABSTAIN_F_SUMMARY_ESTIMATOR_BRIDGE",
+            "reason": bridge_source.get("reason", bridge_source.get("status")),
+            "diagnostic": diagnostic,
+            "estimator_bridge_reader": bridge_source,
+            "denominator": denominator,
+            "bundle_denominator": {"unit": "shared force-summary bundle", "planned": 1,
+                                   "valid": 0, "failed": 1, "abstained": 0},
+            "certified": False, "physical_score": None,
+        }
+    diagnostic["estimator_bridge_reader"] = bridge_source
     return {
         "status": "F_SUMMARY_READ_NOT_CERTIFIED",
         "summary": summary,
@@ -502,7 +958,7 @@ def apply_wilson_force_snapshot_gate(
             "certified": False, "physical_score": None,
         }
     read = read_force_summary_snapshots(
-        snapshots, routes
+        snapshots, routes, spectral_q_reader=q_reader,
     )
     q_reconciliation = None
     if (q_reader.get("status") == "Q_BOUND_DERIVED_NOT_CERTIFIED"

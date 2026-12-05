@@ -463,6 +463,21 @@ def read_spectral_q_bounds(
         "overlap_definition_id": OVERLAP_DEFINITION_ID,
         "source_read_mode": "immutable_snapshot",
         "source_sha256": observed,
+        "fit_variant_ids_by_kernel": {
+            kernel: sorted(
+                row["variant_id"] for row in variants.values()
+                if row["kernel_id"] == kernel
+            )
+            for kernel in SELECTED_FORCE_KERNELS
+        },
+        "fit_variant_radius_by_kernel": {
+            kernel: {
+                row["variant_id"]: row["R"]
+                for row in variants.values()
+                if row["kernel_id"] == kernel
+            }
+            for kernel in SELECTED_FORCE_KERNELS
+        },
         "fit_variant_denominator": denominator,
         "selected_q_cell_denominator": {
             "unit": "selected_kernel_R_time_q_cell", "planned": Q_CELL_COUNT,
