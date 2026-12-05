@@ -881,6 +881,41 @@ def test_production_intake_replays_both_routes_and_rejects_crossed_lineage(tmp_p
     put("score_coverage", coverage)
     assert "coverage proof binding mismatch" in replay()["reason"]
 
+    # Replay a stride-three updater clock, with a nonzero origin and partial m-periods.
+    lineage_doc = json.loads((tmp_path / "score_lineage").read_text())
+    lineage_doc.update(transition_step_before_burn_in=7, save_stride=3,
+                       saved_transition_steps=list(range(127, 127 + 15*n, 3)))
+    lineage = put("score_lineage", lineage_doc)
+    proof = {"schema": "pion-updater-doeblin-minorization-v1", "clock": lineage_doc["clock"],
+             "lineage_sha256": lineage, "updater_sha256": sources["score_updater"],
+             "theorem_sha256": sources["score_coverage_proof"],
+             "initial_law_sha256": sources["score_initial_law"],
+             "m": 4, "epsilon": "1/2", "initial_tv_upper": "1/4", "j": 2}
+    coverage.update(schema="pion-production-path-coverage-v2-doeblin", lineage_sha256=lineage,
+                    minorization_sha256=put("score_minorization", proof))
+    del coverage["marginal_tv_sha256"]
+    del sources["score_marginal_tv"]
+    put("score_coverage", coverage)
+    derived = replay()
+    assert derived["status"] == "STRUCTURALLY_REPLAYED_NOT_CERTIFIED", derived.get("reason")
+    path = derived["paths"]["score"]
+    assert Fraction(path["derived_gamma_ps_lower"]) == Fraction(15, 32)
+    assert Fraction(path["derived_path_tv_upper"]) == Fraction(1, 2**32)
+    assert path["minorization_sha256"] == sources["score_minorization"]
+    bounds = derived["ordered_score_marginal_tv_upper_bounds"]
+    assert len(bounds) == n and bounds[:2] == [2**-32, 2**-35]
+    assert bounds[-1] == np.nextafter(0., 1.)
+    assert derived["ordered_score_marginal_tv_sha256"] == sources["score_coverage"]
+    put("score_coverage", {**coverage, "gamma_ps_lower": "1/2"})
+    assert "stronger than the minorization replay" in replay()["reason"]
+    put("score_coverage", {**coverage, "path_tv_upper": "0"})
+    assert "stronger than the minorization replay" in replay()["reason"]
+    coverage["minorization_sha256"] = put(
+        "score_minorization", {**proof, "lineage_sha256": sources["anchor_lineage"]},
+    )
+    put("score_coverage", coverage)
+    assert "minorization proof/source binding mismatch" in replay()["reason"]
+
 
 def test_score_prediction_reader_preserves_failure_and_unresolved_denominators(tmp_path):
     from io import BytesIO

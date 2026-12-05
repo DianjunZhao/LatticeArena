@@ -2368,3 +2368,11 @@ D_-=\sup_s\{s-l(s)\},\qquad D_+=\sup_s\{u(s)-s\},\qquad C_U=\max(D_-,D_+).
 当 $l,u$ 是完整纤维的精确端点时该式等于 $\sup_{s,m\in M(s)}|s-m|$；用向外端点时它是保守上界。只有 $C_U\le0.029$（单位 $a_t m_\pi$）且全谱/覆盖事件成立，C/R 才通过。此前的直径一半大于 $0.029$ 仍可作快速否决；直径一半不大于 $0.029$ 不代表通过。
 
 图或文本表按 $s$ 的覆盖分箱列 s-bin | l(s) | u(s) | s-l(s) | u(s)-s | max directional deviation | 0.029，另给两个全域 supremum。纤维缺失、谱分支未覆盖或仅有可行点而无全域外包时，标 NOT_COMPUTED 并弃权；这不改变 direct A* 路线。此项是几何合同，不需要新增 synthetic sweep 或测试。
+
+### 2026-12-05 从实际 updater 时钟重放 minorization 收据
+
+`production_source_reader.py` 的可选 `pion-production-path-coverage-v2-doeblin` 支持 anchor 单状态和 score 非重叠五状态块。每条路线的 `minorization_sha256` 固定 `<route>_minorization` 原始字节，其 schema 为 `pion-updater-doeblin-minorization-v1`，记录整数 `m,j`、精确字符串 `epsilon,initial_tv_upper` 及 lineage、updater、theorem、initial-law 摘要。lineage 绑定 E-root、目标律、包含拒绝更新的实际 transition clock、burn-in 前的原点、保存 stride 和顺序 ID。`m` 用原始 updater 步数，`j` 用块转移次数；同一模块继续支持 v1 的外供 TV 收据。
+
+记保存 stride 为 $d$、块长为 $b$、第 $i$ 块首状态距原点 $t_i$ 个实际 updater 步。reader 对每个完整块重算 $\delta_i\le\delta_{init}(1-\varepsilon)^{\lfloor t_i/m\rfloor}$，首项同时支配整条路径的初态 TV。对指定 $j$ 重算 $\gamma_{ps}\ge[1-(1-\varepsilon)^{\lfloor d((j-1)b+1)/m\rfloor}]/j$。幂的每步乘法在 $2^{-1074}$ 网格上用整数向上舍入，使极小正 TV 保留有效上界。coverage 中预声明的 path TV 上界和 gap 下界只能等于或弱于重算结果。score 的有序 marginal TV 向量直接由这个 coverage receipt 导出，交给有限计划偏移项；路径事件仍只收费一次。
+
+已有 production reader 测试使用 stride 3、非零原点和非整除时钟，核对前两块 TV 与 $j=2$ 块 gap，覆盖过强的 TV/gap 和错绑 lineage 的弃权。生产仍需真实 E/reference/anchor/score 原始来源、覆盖所有状态且对应实际 updater 和目标不变律的 minorization 证明、真实初始律上界、全谱目标或 signed C/R 覆盖及独立审阅。当前生产端点为 `NOT_COMPUTED`，状态为 `NOT_READY/UNCERTIFIED`，`physical_score=null`。

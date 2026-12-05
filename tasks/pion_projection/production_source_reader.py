@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 from fractions import Fraction
 from hashlib import sha256
+from math import ceil
 from io import BytesIO
 from zipfile import BadZipFile
 
@@ -296,6 +297,60 @@ def read_pion_score_prediction_table(
         return {**result, "reason": str(exc)}
 
 
+def _contraction_power_upper(epsilon, exponent):
+    """Round each product upwards on the binary64 subnormal grid, including 0**0=1."""
+    scale = 1 << 1074
+    base = ceil((1 - epsilon) * scale)
+    result = scale
+    while exponent:
+        if exponent & 1:
+            result = (result * base + scale - 1) // scale
+        exponent >>= 1
+        base = (base * base + scale - 1) // scale
+    return Fraction(result, scale)
+
+
+def _replay_minorization(snapshot, route, receipt, path, block_length):
+    role = route + "_minorization"
+    proof = _strict_json(snapshot, role)
+    bindings = {
+        "schema": "pion-updater-doeblin-minorization-v1",
+        "clock": "updater transitions including rejections",
+        "lineage_sha256": receipt["lineage_sha256"],
+        "updater_sha256": path["updater_sha256"],
+        "theorem_sha256": receipt["theorem_sha256"],
+        "initial_law_sha256": receipt["initial_law_sha256"],
+    }
+    if (receipt["minorization_sha256"] != _digest(snapshot, role)
+            or set(proof) != set(bindings) | {"m", "epsilon", "initial_tv_upper", "j"}
+            or any(proof[key] != value for key, value in bindings.items())):
+        raise ValueError(f"{route}: minorization proof/source binding mismatch")
+    m, j = proof["m"], proof["j"]
+    epsilon, initial = _exact(proof["epsilon"]), _exact(proof["initial_tv_upper"])
+    if (type(m) is not int or m < 1 or type(j) is not int or j < 1
+            or not 0 < epsilon <= 1 or not 0 <= initial <= 1):
+        raise ValueError(f"{route}: invalid minorization parameters")
+    steps = path["saved_transition_steps"]
+    origin = path["transition_step_before_burn_in"]
+
+    def block_tv(first_step):
+        return initial * _contraction_power_upper(epsilon, (first_step - origin) // m)
+
+    # j block transitions leave (j-1)b+1 saved-state transitions between endpoints.
+    gap_steps = ((j - 1) * block_length + 1) * path["save_stride"]
+    gap = (1 - _contraction_power_upper(epsilon, gap_steps // m)) / j
+    first_tv = block_tv(steps[0])
+    if _exact(receipt["path_tv_upper"]) < first_tv or _exact(receipt["gamma_ps_lower"]) > gap:
+        raise ValueError(f"{route}: claimed TV or gap is stronger than the minorization replay")
+    result = {"minorization_sha256": receipt["minorization_sha256"],
+              "derived_path_tv_upper": str(first_tv), "derived_gamma_ps_lower": str(gap)}
+    if route == "score":
+        result["derived_block_tv_upper_bounds"] = [
+            _float_outward(block_tv(step), lower=False) for step in steps[::block_length]
+        ]
+    return result
+
+
 def _read_path(snapshot, route, plan, root, protocol):
     path = _strict_json(snapshot, route + "_lineage")
     if set(path) != {
@@ -334,11 +389,14 @@ def _read_path(snapshot, route, plan, root, protocol):
         "initial_law_sha256", "burn_in_units", "path_tv_upper",
         "gamma_ps_lower", "stationary_event_size",
     }
-    if route == "score":
+    minorization = receipt.get("schema") == "pion-production-path-coverage-v2-doeblin"
+    if minorization:
+        coverage_fields.add("minorization_sha256")
+    elif route == "score":
         coverage_fields.add("marginal_tv_sha256")
     if set(receipt) != coverage_fields:
         raise ValueError(f"{route}: coverage receipt fields differ from the selected schema")
-    if (receipt.get("schema") != "pion-production-path-coverage-v1"
+    if ((not minorization and receipt.get("schema") != "pion-production-path-coverage-v1")
             or receipt.get("lineage_sha256") != _digest(snapshot, route + "_lineage")
             or receipt.get("event_scope") != "whole predeclared scored path including selection"
             or receipt.get("theorem_sha256") != _digest(snapshot, route + "_coverage_proof")
@@ -351,7 +409,8 @@ def _read_path(snapshot, route, plan, root, protocol):
     if (not 0 <= tv <= Fraction(1, 1000) or not Fraction(1, 5) <= gamma <= 1
             or size < 0 or size + tv > budget):
         raise ValueError(f"{route}: path-TV, gap or error budget exceeds the frozen design")
-    return {"blocks": len(ids), "chain_id": chain, "gamma_ps_lower": str(gamma),
+    replay = _replay_minorization(snapshot, route, receipt, path, length) if minorization else {}
+    return {**replay, "blocks": len(ids), "chain_id": chain, "gamma_ps_lower": str(gamma),
             "burn_in_units": burn,
             "burn_in_unit": "saved gauge-configuration state" if anchor
             else "length-5 saved-configuration macroblock",
@@ -492,14 +551,21 @@ def _inspect(snapshot, expected_root, expected_plan, reference, *,
             or not all(isinstance(i, str) and i.strip() for i in ids) or len(set(ids)) != len(ids)):
         raise ValueError("score plan must list every unique block ID")
     paths = {r: _read_path(snapshot, r, plan, root, protocol) for r in ("score", "anchor")}
-    marginal = read_per_block_tv_bounds(
-        snapshot, source_name="score_marginal_tv", expected_target_law_id=plan["target_law_id"],
-        expected_burn_in_blocks=protocol["dependence_design"]["burn_in_blocks"],
-        expected_ordered_block_ids=ids)
-    score_path = _strict_json(snapshot, "score_coverage")
-    if (marginal["status"] != "VALID_SOURCE_BINDING"
-            or score_path.get("marginal_tv_sha256") != _digest(snapshot, "score_marginal_tv")):
-        raise ValueError("score marginal TV does not match the full ordered plan and coverage receipt")
+    score_replay = paths["score"]
+    if "derived_block_tv_upper_bounds" in score_replay:
+        marginal_bounds = score_replay.pop("derived_block_tv_upper_bounds")
+        marginal_source = score_replay["coverage_sha256"]
+    else:
+        marginal = read_per_block_tv_bounds(
+            snapshot, source_name="score_marginal_tv", expected_target_law_id=plan["target_law_id"],
+            expected_burn_in_blocks=protocol["dependence_design"]["burn_in_blocks"],
+            expected_ordered_block_ids=ids)
+        score_path = _strict_json(snapshot, "score_coverage")
+        if (marginal["status"] != "VALID_SOURCE_BINDING"
+                or score_path.get("marginal_tv_sha256") != _digest(snapshot, "score_marginal_tv")):
+            raise ValueError("score marginal TV does not match the full ordered plan and coverage receipt")
+        marginal_bounds = marginal["tv_upper_bounds"]
+        marginal_source = marginal["source_sha256"]
     target = _strict_json(snapshot, "target_receipt")
     if (target.get("schema") != "pion-production-target-v1" or target.get("e_root_sha256") != root
             or target.get("units") != protocol["target"]["units"]
@@ -609,8 +675,8 @@ def _inspect(snapshot, expected_root, expected_plan, reference, *,
         ).hexdigest()
     return {"e_root_sha256": root, "reference_sha256": reference, "raw_e_sha256": raw_hash,
             "run_spec_sha256": _digest(snapshot, "run_spec"),
-            "paths": paths, "ordered_score_marginal_tv_sha256": marginal["source_sha256"],
-            "ordered_score_marginal_tv_upper_bounds": marginal["tv_upper_bounds"],
+            "paths": paths, "ordered_score_marginal_tv_sha256": marginal_source,
+            "ordered_score_marginal_tv_upper_bounds": marginal_bounds,
             "ordered_score_block_ids": list(ids),
             "target_route": route, "branches": len(intervals),
             "branch_intervals": {key: [str(lo), str(hi)] for key, (lo, hi) in zip(branches, intervals)},
