@@ -2222,7 +2222,7 @@ C_U/R=\max_j\max(|l_j|,|u_j|)/2.9,
 
 **当时尚需执行的 source intake（adapter 接线已由下方 2026-12-05 记录完成，生产 receipts 仍待补）。** 此前 `production_source_reader` 只重放 E、RunSpec、path/coverage、逐块 TV 和目标桥，未读取 score prediction/event 表，也未把它送进 IUT。预期 producer 归档为覆盖完整笛卡尔积 `(score_block_id, comparison_id)` 的有序表（计划数 `4000×3`）：成功行提供有限且在冻结域内的 reference/candidate；经审计的 solver failure 明确标 `authenticated_failure` 并编码 `-1`；缺行、冲突、来源不明失败标 unresolved 并整项弃权。reader 以 ID join，不得按行号配对，并绑定 RunSpec、E-root、score map、lineage、TV receipt 和 review scope。输出每项 `planned/valid/failed/abstained`、两端 sample mean、Markov radius、path-TV event cost、`B_TV`、anchor miss 及距 `.05` 的 margin。图可画三条 LCB 与 `.05` 门；缺 package 时输出相同字段的 `NOT_COMPUTED` 表。此条旧记录仅说明直接 reducer 当时尚未接到生产 reader；当前接线和实际证据边界见下节。
 
-**测试精简。** 删除 `test_pion_ground_overlap_moment_box_screen.py` 中只重复重建报告、重算自存源码/图 SHA、检查 PNG 字节数及 no-clobber 的用例；保留有理数 gap/mass-support 证明和两谱 24-cell witness/分母的行为检查。新增回归只覆盖必要的新行为：每比较独立失败分母、零有效分量弃权、path-TV 与逐块 TV 分账及 TV 上界向外转换；不再新增重复的 synthetic sweep 或 report-hash smoke test。定向四文件 **38 passed**，`py_compile` 与 `git diff --check` 通过；未运行全套测试，也未使用 production package。
+**测试精简。** 删除 `test_pion_ground_overlap_moment_box_screen.py` 中只重复重建报告、重算自存源码/图 SHA、检查 PNG 字节数及 no-clobber 的用例；保留有理数 gap/mass-support 证明和两谱 24-cell witness/分母的行为检查。新增回归只覆盖必要的新行为：每比较独立失败分母、零有效分量弃权、path-TV 与逐块 TV 分账及 TV 上界向外转换；不再新增重复的 synthetic sweep 或 report-hash smoke test。另将 `test_pion_ground_overlap_alias_threshold.py` 的固定 1000-byte PNG 大小阈值改为实际解码并核对非空像素，保留 artifact digest 校验；该图表性检查不是物理门。对应三项定向测试 **3 passed**，其余历史定向结果不变；未运行全套测试，也未使用 production package。
 
 ### 2026-12-05 direct A* score-table adapter 接线
 

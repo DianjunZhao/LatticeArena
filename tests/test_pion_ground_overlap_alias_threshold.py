@@ -5,6 +5,8 @@ import json
 from fractions import Fraction
 from pathlib import Path
 
+from matplotlib.image import imread
+
 from tasks.pion_projection.ground_overlap_alias_threshold_diagnostic import build
 
 
@@ -54,8 +56,10 @@ def test_report_has_readable_plot_and_complete_source_artifact_hashes(tmp_path):
         assert hashlib.sha256(snapshot.read_bytes()).hexdigest() == digest
 
     artifacts = json.loads((output / "artifact_hashes.json").read_text())
+    plot = output / "overlap_alias_and_midpoint_gate.png"
     assert "overlap_alias_and_midpoint_gate.png" in artifacts
-    assert (output / "overlap_alias_and_midpoint_gate.png").stat().st_size > 1000
+    decoded = imread(plot)
+    assert decoded.ndim in (2, 3) and min(decoded.shape[:2]) > 0
     assert all(
         hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
         for name, digest in artifacts.items()
