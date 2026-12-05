@@ -4,6 +4,14 @@
 
 物理状态为 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。现有 CPU 结果已给出下面的条件判据。当前 checkout 的 preflight 只找到开发归档与合成摘要；2026-12-04 另核查了协议指定的 `/data/jinchen/ensembles/S16T16`，本地和 Kunshan 该精确路径均不存在。此结果只排除本轮可见的指定路径，不证明其他位置或公开归档中全局不存在匹配输入；本轮未打开原始或 sealed 内容。未取得授权的原始数据包或所需证明时，在首个缺口记下来源、缺少的字段及 `ABSTAIN` 原因即可结束本次 intake；不必继续扩展同族合成面板。下方按日期保留的计划值与测试数是历史记录。
 
+### 开放包的逐项核验记录（待 producer 提供）
+
+| 外部收据 | 独立重算并记录 |
+|---|---|
+| E/reference/anchor | 从事前固定的 RunSpec 和独立发布的 reference SHA 起步，列出 reference 与 anchor 的 E 数组摘要、行数、首个 ID/切片差异及 fit output 摘要。两角色须逐行匹配同一不可变源，保留拟合所用通道、fold、单位和协方差规则。 |
+| 链依赖及初态 | anchor 与 score 各列 actual updater、初态/热化时钟、采样单位、依赖定理前提、平稳路径失覆盖上界及初态 TV 上界。按实际定理重算两条路径的支出，再与 target projection 合账；任一实际链缺少可验证前提即保留该项为未决。 |
+| 物理目标及共同偏差 | direct 路给出所有相容谱分支向 $m_*$ 的投影。surrogate 路在同一联合可行集上逐分支给出 $s-m_*$ 的有符号端点及其来源，取绝对值上确界 $C_U$，外向核验 $C_U/R\le .01$（$R=2.9$）。若该集合使用从 E 估计的协方差或权阵，证明其波动及正则化在集合中被同时覆盖，或给出固定权阵的来源与适用性。经验协方差本身无法推出共同偏差上界。 |
+
 ### 2026-12-05 理论合同核对与 intake 完成条件
 
 **可执行的理论路线已冻结；没有待研究者再选的统计规则。** 在同一个 immutable E-root 中，reference 与 anchor 必须复用相同 PP/A4P 原始字节、行序和 configuration/trajectory IDs；reference claim、RunSpec、target proof 和 score table 分别回链该 root。score 与 anchor 的路径覆盖可用 union bound 合并：score miss 总额不超过 `.04`，目标/anchor 桥接 miss 总额不超过 `.01`，因此不需要额外假设二者独立。链依赖须由同一真实生成律支持，至少交付下列一种可审阅证明：实际 block-chain `gamma_ps` 下界及 post-burn-in 初态 TV；完整独立 run 的乘积律；或完整计划 block 的 dependency graph、着色及类内联合独立。ID 间距、样本自相关或经验 ESS 均不能替代这些证明。
