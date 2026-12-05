@@ -2,6 +2,7 @@ import copy
 import hashlib
 import json
 from decimal import Decimal
+from fractions import Fraction
 
 import pytest
 
@@ -758,6 +759,7 @@ def test_production_intake_replays_both_routes_and_rejects_crossed_lineage(tmp_p
     from io import BytesIO
     import numpy as np
     from tasks.pion_projection.production_source_reader import read_pion_production_snapshot
+    from tasks.pion_projection.anchor_scalar_reader import MAP_HASH, MAP_ID
 
     sources = {}
     def put(name, value):
@@ -771,9 +773,12 @@ def test_production_intake_replays_both_routes_and_rejects_crossed_lineage(tmp_p
     ids = list(range(8, 8 + n))
     blocks = [str(i) for i in ids]
     edges = {"configuration_ids": ids, "trajectory_ids": ids}
+    time = np.arange(16)
+    distance = np.minimum(time, 16 - time)
+    pp_row = np.exp(-1.5 * distance) + np.exp(-1.5 * (16 - distance))
     data = BytesIO()
     np.savez(data, **edges, schema="optimize-d04-raw-correlators-v1",
-             pp=np.ones((n, 3, 16)), a4p=np.ones((n, 16)))
+             pp=np.broadcast_to(pp_row, (n, 3, 16)).copy(), a4p=np.ones((n, 16)))
     raw = {"source_sha256": put("e_correlators", data.getvalue()), "scope": "all E rows"}
     plan = put("run_spec", {**edges, "schema": "pion-production-plan-v1",
         "split": "open candidate-blind E calibration", "protocol_id": protocol["protocol_id"],
@@ -813,15 +818,42 @@ def test_production_intake_replays_both_routes_and_rejects_crossed_lineage(tmp_p
         put("target_receipt", target)
         snap = capture_source_snapshot(tmp_path, sources, {k: k for k in sources})
         return read_pion_production_snapshot(snap, expected_e_root_sha256=root,
-                                             expected_reference_sha256=ref, expected_run_spec_sha256=plan)
+                                             expected_reference_sha256=ref, expected_run_spec_sha256=plan,
+                                             expected_scalar_map_id=MAP_ID,
+                                             expected_scalar_map_sha256=MAP_HASH)
 
     result = replay()
     assert result["interval_hull"] == ["21/100", "3/5"] and result["coverage_authenticated"] is False
     assert result["target_receipt_sha256"] == sources["target_receipt"]
-    target.update(route="surrogate_signed_difference", scalar_map_sha256=put("scalar_map", b"map"),
+    scalar_map = json.dumps({
+        "schema": MAP_ID,
+        "formula": "acosh((C_fold(3)+C_fold(5))/(2*C_fold(4)))",
+        "fold": "0.5*(C(t)+C(T-t))",
+        "temporal_extent": 16,
+        "map_time": 4,
+        "support": [0.1, 3.0],
+        "invalid_policy": "ABSTAIN; no clipping or state dropping",
+    }, sort_keys=True, separators=(",", ":")).encode()
+    assert hashlib.sha256(scalar_map).hexdigest() == MAP_HASH
+    scalar_map_hash = put("scalar_map", scalar_map)
+    target.update(route="surrogate_signed_difference", scalar_map_sha256=scalar_map_hash,
                   branch_quantity="anchor_scalar_minus_m_star", bound_over_R=".01",
                   branch_intervals={"weak": ["-.029", ".01"]})
-    assert replay()["common_bias_over_R"] == "1/100"
+    surrogate = replay()
+    assert surrogate["status"] == "STRUCTURALLY_REPLAYED_NOT_CERTIFIED", surrogate.get("reason")
+    assert surrogate["common_bias_over_R"] == "1/100"
+    assert surrogate["scalar_mean_box"]["denominator"] == {
+        "planned": n, "valid": n, "failed": 0, "abstained": 0,
+    }
+    assert surrogate["scalar_mean_box"]["interval"][0] < 1.5 < surrogate["scalar_mean_box"]["interval"][1]
+    scalar_interval = [Fraction.from_float(value)
+                       for value in surrogate["scalar_mean_box"]["interval"]]
+    assert [Fraction(value) for value in surrogate["surrogate_mass_intervals"]["weak"]] == [
+        scalar_interval[0] - Fraction(1, 100),
+        scalar_interval[1] + Fraction(29, 1000),
+    ]
+    assert surrogate["interval_hull"] == surrogate["surrogate_mass_intervals"]["weak"]
+    assert surrogate["target_set_receipt_sha256"] != surrogate["target_receipt_sha256"]
     target["branch_quantity"] = "m_star_minus_anchor_scalar"
     assert "signed anchor_scalar minus physical m_star" in replay()["reason"]
     target["branch_quantity"] = "anchor_scalar_minus_m_star"
@@ -906,7 +938,11 @@ def test_score_prediction_reader_preserves_failure_and_unresolved_denominators(t
     assert result["comparison_denominators"][comparison_ids[1]]["unresolved"] == 1
 
 
-def test_direct_physical_target_route_runs_source_bound_iut(tmp_path, monkeypatch):
+@pytest.mark.parametrize(
+    "target_route",
+    ["direct_physical_A_star", "surrogate_signed_difference"],
+)
+def test_physical_target_routes_run_source_bound_iut(tmp_path, monkeypatch, target_route):
     import numpy as np
     from tasks.pion_projection import evidence_adapter as adapter
 
@@ -941,16 +977,21 @@ def test_direct_physical_target_route_runs_source_bound_iut(tmp_path, monkeypatc
         "failure_blocks": np.zeros((n, 3), dtype=bool),
     }
     proof_hash = H[23]
+    difference_intervals = {"all-feasible-branches": ["-29/1000", "29/1000"]}
+    target_set_hash = H[28] if target_route == "direct_physical_A_star" else H[25]
     monkeypatch.setattr(
         adapter, "read_pion_production_snapshot",
         lambda *args, **kwargs: {
             "status": "STRUCTURALLY_REPLAYED_NOT_CERTIFIED",
             "certified": False, "physical_score": None,
-            "target_route": "direct_physical_A_star",
+            "target_route": target_route,
             "target_proof_sha256": proof_hash,
             "target_receipt_sha256": H[28],
+            "target_set_receipt_sha256": target_set_hash,
             "target_coverage_miss_upper": "0",
             "interval_hull": ["1.54", "1.56"],
+            "common_bias_over_R": "1/100",
+            "branch_intervals": difference_intervals,
             "run_spec_sha256": H[22],
             "e_root_sha256": H[24],
             "ordered_score_block_ids": block_ids,
@@ -991,7 +1032,7 @@ def test_direct_physical_target_route_runs_source_bound_iut(tmp_path, monkeypatc
     result = _apply(
         _ready_state(), envelopes, hashes,
         anchor_map_hash=anchor_map_hash,
-        common_bias=None,
+        common_bias=0.01 if target_route == "surrogate_signed_difference" else None,
         source_root=tmp_path,
         source_paths_by_envelope=paths,
         require_source_bytes=True,
@@ -1000,18 +1041,26 @@ def test_direct_physical_target_route_runs_source_bound_iut(tmp_path, monkeypatc
         expected_run_spec_sha256=H[22],
     )
     assert result["status"] == "DRAFT_PENDING_TASK_VALIDATION"
-    decision = result["direct_target_iut"]
+    decision = result["production_target_iut"]
     assert decision["schema"] == "pion-bounded-block-risk-pointwise-iut-v3"
     assert decision["status"] == "CONDITIONAL_IUT_JOINT_PASS"
     assert decision["source_score_event_bound"] == "1/25"
     assert decision["target_receipt_sha256"] == H[28]
-    assert decision["target_set_coverage_receipt_sha256"] == H[28]
+    assert decision["target_set_coverage_receipt_sha256"] == target_set_hash
     assert decision["target_proof_sha256"] == proof_hash
+    assert decision["target_bridge"] == target_route
+    assert decision["common_bias_bound_over_R_applied"] == (
+        target_route == "surrogate_signed_difference"
+    )
     assert len(decision["comparisons"]) == 3
     assert all(len(row["target_interval_endpoint_tests"]) == 2
                for row in decision["comparisons"])
     assert decision["certified"] is False
     assert decision["physical_score"] is None
+    if target_route == "surrogate_signed_difference":
+        assert result["common_bias_receipt_verification"]["status"] == (
+            "branch_arithmetic_replayed_not_certified"
+        )
 
     mismatched = copy.deepcopy(envelopes)
     mismatched["score"]["chain"]["chain_id"] = "wrong-score-chain"

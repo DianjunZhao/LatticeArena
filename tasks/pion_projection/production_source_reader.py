@@ -5,6 +5,7 @@ claims were replayed. It confers no authority on their issuer or theorems.
 """
 from __future__ import annotations
 
+import json
 from fractions import Fraction
 from hashlib import sha256
 from io import BytesIO
@@ -14,7 +15,13 @@ import numpy as np
 
 from core.npz_safety import validate_npz_payload
 from core.source_integrity import SourceByteSnapshot, verify_source_snapshot
-from .anchor_scalar_reader import _strict_json
+from .anchor_scalar_reader import (
+    IMPLEMENTATION_SHA256 as ANCHOR_SCALAR_IMPLEMENTATION_SHA256,
+    MAP_HASH as ANCHOR_SCALAR_MAP_HASH,
+    MAP_ID as ANCHOR_SCALAR_MAP_ID,
+)
+from .anchor_scalar_reader import _strict_json, anchor_scalar
+from .bounded_block_risk_anchor_vector import markov_anchor_mean_box
 from .bounded_block_risk_contract import selected_protocol
 from .per_block_tv_source_reader import read_per_block_tv_bounds
 
@@ -39,6 +46,16 @@ def _ordered(values):
             and all(a < b for a, b in zip(values, values[1:])))
 
 
+def _float_outward(value: Fraction, *, lower: bool) -> float:
+    result = float(value)
+    represented = Fraction.from_float(result)
+    if lower and represented > value:
+        result = float(np.nextafter(result, -np.inf))
+    elif not lower and represented < value:
+        result = float(np.nextafter(result, np.inf))
+    return result
+
+
 def _read_e_rows(snapshot, plan, n_anchor):
     payload = snapshot.read_bytes("e_correlators")
     validate_npz_payload(payload, max_uncompressed_bytes=64 * 1024 * 1024)
@@ -59,6 +76,7 @@ def _read_e_rows(snapshot, plan, n_anchor):
             if (array.shape != shape or array.dtype.kind != "f"
                     or not np.isfinite(array).all()):
                 raise ValueError(f"E {key} must have finite real entries and shape {shape}")
+        return np.asarray(arrays["pp"], dtype=np.float64).copy()
 
 
 def read_pion_score_prediction_table(
@@ -269,6 +287,7 @@ def _read_path(snapshot, route, plan, root, protocol):
             "burn_in_unit": "saved gauge-configuration state" if anchor
             else "length-5 saved-configuration macroblock",
             "path_tv_upper": str(tv),
+            "stationary_event_size": str(size),
             "adjusted_event_size": str(size + tv),
             "lineage_sha256": _digest(snapshot, route + "_lineage"),
             "coverage_sha256": _digest(snapshot, route + "_coverage"),
@@ -276,7 +295,77 @@ def _read_path(snapshot, route, plan, root, protocol):
             "initial_law_sha256": _digest(snapshot, route + "_initial_law")}
 
 
-def _inspect(snapshot, expected_root, expected_plan, reference):
+def _surrogate_anchor_mean_box(snapshot, pp, plan, anchor_path, *,
+                               expected_scalar_map_id, expected_scalar_map_sha256):
+    if expected_scalar_map_id != ANCHOR_SCALAR_MAP_ID:
+        raise ValueError("surrogate route requires the frozen PP m_eff(4) scalar map ID")
+    if (expected_scalar_map_sha256 != ANCHOR_SCALAR_MAP_HASH
+            or _digest(snapshot, "scalar_map") != ANCHOR_SCALAR_MAP_HASH):
+        raise ValueError("surrogate route scalar-map bytes must match the frozen PP m_eff(4) map")
+    if plan.get("channels", [None])[0] != "PP_n0":
+        raise ValueError("surrogate scalar map requires PP_n0 as the first captured E channel")
+
+    values = []
+    failures = []
+    for index, row in enumerate(pp[:, 0, :]):
+        try:
+            values.append(anchor_scalar(row))
+        except ValueError as exc:
+            values.append(np.nan)
+            failures.append({"row": index, "configuration_id": plan["configuration_ids"][index],
+                             "trajectory_id": plan["trajectory_ids"][index],
+                             "reason": str(exc)})
+    planned = len(values)
+    if failures:
+        first = failures[0]
+        raise ValueError(
+            "surrogate anchor scalar has unresolved rows: "
+            f"planned={planned}, valid={planned-len(failures)}, failed={len(failures)}, abstained=0; "
+            f"first configuration_id={first['configuration_id']}: {first['reason']}"
+        )
+
+    protocol = selected_protocol()
+    alpha_total = _exact(anchor_path["adjusted_event_size"])
+    path_tv = _exact(anchor_path["path_tv_upper"])
+    gamma = _exact(anchor_path["gamma_ps_lower"])
+    alpha_total_lower = _float_outward(alpha_total, lower=True)
+    path_tv_upper = _float_outward(path_tv, lower=False)
+    gamma_lower = _float_outward(gamma, lower=True)
+    box = markov_anchor_mean_box(
+        np.asarray(values, dtype=np.float64)[:, None],
+        support_bounds=np.asarray([protocol["anchor_design"]["support_interval"]],
+                                  dtype=np.float64),
+        gamma_ps_lower=gamma_lower,
+        alpha_anchor=alpha_total_lower,
+        initial_law_tv_bound=path_tv_upper,
+        burn_in_units=anchor_path["burn_in_units"],
+        stationary_start=False,
+    )
+    interval = box["feature_intervals"][0]["confidence_interval"]
+    return {
+        "schema": "pion-surrogate-anchor-scalar-mean-box-v1",
+        "map_id": ANCHOR_SCALAR_MAP_ID,
+        "map_sha256": ANCHOR_SCALAR_MAP_HASH,
+        "implementation_sha256": ANCHOR_SCALAR_IMPLEMENTATION_SHA256,
+        "source_e_correlators_sha256": _digest(snapshot, "e_correlators"),
+        "ordered_configuration_ids_sha256": sha256(
+            np.asarray(plan["configuration_ids"], dtype="<i8").tobytes()
+        ).hexdigest(),
+        "interval": [interval[0], interval[1]],
+        "denominator": {"planned": planned, "valid": planned, "failed": 0, "abstained": 0},
+        "coverage_probability_lower_bound": box["joint_coverage_probability_lower_bound"],
+        "coverage_miss_upper": str(alpha_total),
+        "stationary_event_size": anchor_path["stationary_event_size"],
+        "path_tv_upper": anchor_path["path_tv_upper"],
+        "gamma_ps_lower": anchor_path["gamma_ps_lower"],
+        "burn_in_units": anchor_path["burn_in_units"],
+        "mean_box_method": box["method"],
+        "certified": False,
+    }
+
+
+def _inspect(snapshot, expected_root, expected_plan, reference, *,
+             expected_scalar_map_id=None, expected_scalar_map_sha256=None):
     if not isinstance(snapshot, SourceByteSnapshot):
         raise ValueError("Pion production intake needs one captured SourceByteSnapshot")
     if not snapshot.expected_hashes:
@@ -325,7 +414,7 @@ def _inspect(snapshot, expected_root, expected_plan, reference):
             or manifest.get("reference_claim_sha256") != reference
             or reference != _digest(snapshot, "reference_claim")):
         raise ValueError("reference and anchor must share frozen E members and reference claim")
-    _read_e_rows(snapshot, plan, protocol["anchor_design"]["planned_anchor_units"])
+    pp = _read_e_rows(snapshot, plan, protocol["anchor_design"]["planned_anchor_units"])
     ids = plan.get("score_block_ids")
     if (not isinstance(ids, list) or len(ids) != protocol["dependence_design"]["planned_scored_blocks"]
             or not all(isinstance(i, str) and i.strip() for i in ids) or len(set(ids)) != len(ids)):
@@ -374,16 +463,65 @@ def _inspect(snapshot, expected_root, expected_plan, reference):
         if lo > hi:
             raise ValueError("reversed branch interval")
         intervals.append((lo, hi))
-    lower = min(lo for lo, _ in intervals)
-    upper = max(hi for _, hi in intervals)
+    difference_lower = min(lo for lo, _ in intervals)
+    difference_upper = max(hi for _, hi in intervals)
     ratio = None
+    scalar_mean_box = None
+    mass_intervals = None
     if route == "direct_physical_A_star":
+        lower, upper = difference_lower, difference_upper
         if lower < Fraction(1, 10) or upper > 3:
             raise ValueError("physical A* is outside the frozen mass domain")
     else:
-        ratio = max(abs(lower), abs(upper)) / Fraction(29, 10)
+        ratio = max(abs(difference_lower), abs(difference_upper)) / Fraction(29, 10)
         if not ratio <= _exact(target["bound_over_R"]) <= Fraction(1, 100):
             raise ValueError("C/R claim understates the joint signed branches or exceeds 0.01")
+        scalar_mean_box = _surrogate_anchor_mean_box(
+            snapshot, pp, plan, paths["anchor"],
+            expected_scalar_map_id=expected_scalar_map_id,
+            expected_scalar_map_sha256=expected_scalar_map_sha256,
+        )
+        scalar_lower, scalar_upper = (
+            Fraction.from_float(float(value)) for value in scalar_mean_box["interval"]
+        )
+        mass_intervals = {
+            branch_id: [str(scalar_lower - branch_upper), str(scalar_upper - branch_lower)]
+            for branch_id, (branch_lower, branch_upper) in zip(branches, intervals)
+        }
+        lower = min(scalar_lower - branch_upper for _, branch_upper in intervals)
+        upper = max(scalar_upper - branch_lower for branch_lower, _ in intervals)
+        if lower < Fraction(1, 10) or upper > 3:
+            raise ValueError("surrogate-derived physical target set is outside [0.1,3.0]")
+
+    target_receipt_sha256 = _digest(snapshot, "target_receipt")
+    if scalar_mean_box is None:
+        target_set_receipt_sha256 = target_receipt_sha256
+    else:
+        target_set_payload = {
+            "schema": "pion-surrogate-physical-target-set-v1",
+            "e_root_sha256": root,
+            "target_receipt_sha256": target_receipt_sha256,
+            "target_proof_sha256": _digest(snapshot, "target_proof"),
+            "scalar_mean_box": scalar_mean_box,
+            "anchor_path_receipts": {
+                key: paths["anchor"][key]
+                for key in (
+                    "lineage_sha256", "coverage_sha256", "coverage_proof_sha256",
+                    "initial_law_sha256", "gamma_ps_lower", "path_tv_upper",
+                    "adjusted_event_size",
+                )
+            },
+            "branch_difference_intervals": {
+                key: [str(lo), str(hi)] for key, (lo, hi) in zip(branches, intervals)
+            },
+            "mass_intervals": mass_intervals,
+            "projection_miss_upper": str(miss),
+            "coverage_miss_upper": str(miss + Fraction(paths["anchor"]["adjusted_event_size"])),
+        }
+        target_set_receipt_sha256 = sha256(
+            json.dumps(target_set_payload, sort_keys=True, separators=(",", ":"),
+                       allow_nan=False).encode()
+        ).hexdigest()
     return {"e_root_sha256": root, "reference_sha256": reference, "raw_e_sha256": raw_hash,
             "run_spec_sha256": _digest(snapshot, "run_spec"),
             "paths": paths, "ordered_score_marginal_tv_sha256": marginal["source_sha256"],
@@ -391,8 +529,12 @@ def _inspect(snapshot, expected_root, expected_plan, reference):
             "ordered_score_block_ids": list(ids),
             "target_route": route, "branches": len(intervals),
             "branch_intervals": {key: [str(lo), str(hi)] for key, (lo, hi) in zip(branches, intervals)},
-            "target_receipt_sha256": _digest(snapshot, "target_receipt"),
+            "target_receipt_sha256": target_receipt_sha256,
             "target_proof_sha256": _digest(snapshot, "target_proof"),
+            "target_set_receipt_sha256": target_set_receipt_sha256,
+            "scalar_mean_box": scalar_mean_box,
+            "surrogate_mass_intervals": mass_intervals,
+            "signed_difference_hull": [str(difference_lower), str(difference_upper)],
             "interval_hull": [str(lower), str(upper)],
             "projection_miss_upper": str(miss),
             "anchor_event_adjusted_size": paths["anchor"]["adjusted_event_size"],
@@ -404,12 +546,18 @@ def _inspect(snapshot, expected_root, expected_plan, reference):
 
 def read_pion_production_snapshot(
     snapshot, *, expected_e_root_sha256, expected_run_spec_sha256, expected_reference_sha256,
+    expected_scalar_map_id=None, expected_scalar_map_sha256=None,
 ):
     """Inspect a single independently pinned open package without changing RunState."""
     result = {"certified": False, "physical_score": None, "source_authority_authenticated": False,
               "coverage_authenticated": False, "source_independence_authenticated": False}
     try:
-        replay = _inspect(snapshot, expected_e_root_sha256, expected_run_spec_sha256, expected_reference_sha256)
+        replay = _inspect(
+            snapshot, expected_e_root_sha256, expected_run_spec_sha256,
+            expected_reference_sha256,
+            expected_scalar_map_id=expected_scalar_map_id,
+            expected_scalar_map_sha256=expected_scalar_map_sha256,
+        )
     except (ValueError, TypeError, KeyError, OSError, ZeroDivisionError, EOFError, BadZipFile) as exc:
         return {**result, "status": "ABSTAIN_PION_PRODUCTION_INTAKE", "reason": str(exc)}
     return {**result, "status": "STRUCTURALLY_REPLAYED_NOT_CERTIFIED", **replay}
