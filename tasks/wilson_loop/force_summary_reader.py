@@ -12,9 +12,14 @@ import json
 import math
 from collections.abc import Mapping
 from fractions import Fraction
+from io import BytesIO
 from pathlib import Path
 from typing import Any
+from zipfile import BadZipFile
 
+import numpy as np
+
+from core.npz_safety import validate_npz_payload
 from core.source_integrity import SourceByteSnapshot
 
 from .evidence_adapter import _F_ROUTES, apply_wilson_force_gate
@@ -52,11 +57,12 @@ _COMMON_REQUIRED = frozenset({
 _REQUIRED_V7 = _COMMON_REQUIRED | {"qhx_corner_bounds", "estimator_bridge"}
 
 _BRIDGE_SCHEMA = "wilson-f-per-radius-fit-minus-proxy-bridge-v1"
-_MATRIX_RECEIPT_SCHEMA = "wilson-f-matched-nt16-32-matrix-source-v1"
+_MATRIX_RECEIPT_SCHEMA = "wilson-f-matched-nt16-32-matrix-source-v2"
 _BRIDGE_REVIEW_SCHEMA = "wilson-f-per-radius-fit-bridge-independent-review-v1"
 _BRIDGE_REVIEW_SCOPE = "all-selected-kernel-fit-branches-and-fit-minus-proxy-enclosures"
 _BRIDGE_COVERAGE_SCOPE = "simultaneous-six-fit-branches-per-kernel-and-radius"
 _BRIDGE_COVERAGE_METHOD = "simultaneous-over-6-branches-and-2-endpoints-per-kernel-radius-cell"
+_MATRIX_DATA_SCHEMA = "wilson-f-matched-nt16-32-raw-matrices-v1"
 
 
 def _canonical_sha256(value: object) -> str:
@@ -223,7 +229,9 @@ def _parse_matched_matrix_receipt(
     hashes: Mapping[str, str],
     *,
     expected_split_id: str,
-) -> dict[str, Any]:
+    nt16_matrix_payload: bytes,
+    nt32_matrix_payload: bytes,
+) -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
     try:
         receipt = json.loads(
             payload.decode("utf-8"),
@@ -273,7 +281,74 @@ def _parse_matched_matrix_receipt(
                  "manifest_sha256", "gevp_fit_support_sha256", "nt16_matrix_data_sha256",
                  "nt32_matrix_data_sha256"):
         _digest(receipt[name], f"matched_matrix_receipt.{name}")
-    return receipt
+    observed = {
+        "nt16": _parse_raw_matrix_payload(nt16_matrix_payload, label="Nt=16"),
+        "nt32": _parse_raw_matrix_payload(nt32_matrix_payload, label="Nt=32"),
+    }
+    for extent, prefix in (("nt16", "nt16"), ("nt32", "nt32")):
+        actual = observed[extent]
+        if (receipt[f"{prefix}_configuration_count"] != actual["configuration_count"]
+                or receipt[f"{prefix}_configuration_ids_sha256"]
+                != actual["configuration_ids_sha256"]):
+            raise ValueError(
+                f"matched {extent} count or ordered configuration-ID hash differs from raw matrix bytes"
+            )
+    return receipt, observed
+
+
+def _parse_raw_matrix_payload(payload: bytes, *, label: str) -> dict[str, Any]:
+    """Decode a bounded, canonical NPZ and derive matrix axes and ID coverage."""
+    validate_npz_payload(payload, max_uncompressed_bytes=512 * 1024 * 1024)
+    try:
+        with np.load(BytesIO(payload), allow_pickle=False) as archive:
+            if set(archive.files) != {
+                "schema", "configuration_ids", "R_values", "time_slices",
+                "operator_order", "matrix_axes", "correlator_re_im",
+            }:
+                raise ValueError(f"{label} matrix NPZ fields differ from the raw source contract")
+            schema = np.asarray(archive["schema"])
+            ids = np.asarray(archive["configuration_ids"])
+            radii = np.asarray(archive["R_values"])
+            times = np.asarray(archive["time_slices"])
+            operators = np.asarray(archive["operator_order"])
+            axes = np.asarray(archive["matrix_axes"])
+            matrices = np.asarray(archive["correlator_re_im"])
+    except (BadZipFile, EOFError, OSError, TypeError, ValueError, KeyError) as exc:
+        raise ValueError(f"{label} raw matrix NPZ cannot be decoded") from exc
+
+    if (schema.ndim != 0 or schema.dtype.kind != "U"
+            or schema.item() != _MATRIX_DATA_SCHEMA):
+        raise ValueError(f"{label} raw matrix schema is not {_MATRIX_DATA_SCHEMA!r}")
+    if (ids.ndim != 1 or ids.dtype.str != "<i8" or ids.size == 0
+            or np.unique(ids).size != ids.size or np.any(np.diff(ids) <= 0)):
+        raise ValueError(f"{label} configuration IDs must be unique increasing little-endian int64")
+    if (radii.dtype.str != "<i8" or radii.shape != (len(R_VALUES),)
+            or radii.tolist() != list(R_VALUES)):
+        raise ValueError(f"{label} raw matrix R axis differs from the ordered contract")
+    if (times.dtype.str != "<i8" or times.shape != (7,)
+            or times.tolist() != list(range(1, 8))):
+        raise ValueError(f"{label} raw matrix time axis must be the ordered t=1..7 window")
+    if (operators.ndim != 1 or operators.dtype.kind != "U"
+            or operators.tolist() != list(KERNELS)):
+        raise ValueError(f"{label} raw matrix operator order differs from the selected 3x3 basis")
+    expected_axes = [
+        "configuration", "R", "t", "sink_operator", "source_operator", "complex_component",
+    ]
+    if axes.ndim != 1 or axes.dtype.kind != "U" or axes.tolist() != expected_axes:
+        raise ValueError(f"{label} raw matrix axes differ from the ordered source contract")
+    expected_shape = (ids.size, len(R_VALUES), 7, len(KERNELS), len(KERNELS), 2)
+    if (matrices.dtype.str != "<f8" or matrices.shape != expected_shape
+            or not np.isfinite(matrices).all()):
+        raise ValueError(
+            f"{label} raw matrices must be finite float64 re/im values with shape {expected_shape}"
+        )
+    return {
+        "schema": _MATRIX_DATA_SCHEMA,
+        "configuration_count": int(ids.size),
+        "configuration_ids_sha256": hashlib.sha256(ids.tobytes()).hexdigest(),
+        "correlator_shape": list(matrices.shape),
+        "dtype": matrices.dtype.str,
+    }
 
 
 def _two_kernel_corner_bounds(values: object, name: str) -> list[list[float]]:
@@ -602,7 +677,7 @@ def _parse_summary_bytes(payload: bytes, source_sha256: str) -> tuple[dict[str, 
         "limitations": [
             "does not derive force intervals or positive force-scale bounds from raw loops",
             "does not validate GEVP, matched-Nt32 thermal, mixed-sector, or model coverage",
-            "raw Nt=16/32 matrix bytes are hash-bound but not decoded, fit, or physically validated",
+            "raw Nt=16/32 matrix bytes are decoded and checked for schema, ordered axes, IDs, finite values, and 3x3 shape, but are not fitted or physically validated",
             "replays branch hull and R=3 minus R=2 arithmetic only; the reviewer must reconstruct every fit residual from matched raw matrices",
             "v7 requires q/h/x rows in stout-then-identity order and columns R2_T5, R2_T6, R3_T5, R3_T6",
             "does not establish joint-bootstrap coverage of the identity/stout minimum or validate the positive-spectrum premises",
@@ -686,8 +761,10 @@ def read_estimator_bridge_source_snapshot(
         split_id = gevp_document.get("split_id") if isinstance(gevp_document, dict) else None
         if not isinstance(split_id, str) or not split_id:
             raise ValueError("GEVP fit-support receipt has no split_id")
-        matrix_receipt = _parse_matched_matrix_receipt(
+        matrix_receipt, observed_matrices = _parse_matched_matrix_receipt(
             payloads["matched_matrix_receipt"], hashes, expected_split_id=split_id,
+            nt16_matrix_payload=payloads["nt16_matrix_data"],
+            nt32_matrix_payload=payloads["nt32_matrix_data"],
         )
     except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
         return {
@@ -791,8 +868,8 @@ def read_estimator_bridge_source_snapshot(
             "operator_order": matrix_receipt["operator_order"],
             "R_values": matrix_receipt["R_values"],
             "time_slices": matrix_receipt["time_slices"],
-            "declared_nt16_configuration_count": matrix_receipt["nt16_configuration_count"],
-            "declared_nt32_configuration_count": matrix_receipt["nt32_configuration_count"],
+            "observed_nt16": observed_matrices["nt16"],
+            "observed_nt32": observed_matrices["nt32"],
         },
         "branch_set_sha256": bridge["branch_set_sha256"],
         "bridge_claim_sha256": bridge["bridge_claim_sha256"],
@@ -804,7 +881,7 @@ def read_estimator_bridge_source_snapshot(
         "physical_score": None,
         "limitations": [
             "source binding and distinct reviewer IDs are structural claims; identities are not authenticated",
-            "raw matrix bytes are hash-bound but not decoded or fitted by this reader",
+            "raw matrix bytes are hash-bound and structurally decoded but not spectrally fitted by this reader",
             "coverage, spectral positivity, and fit-to-proxy endpoints remain reviewer claims pending independent raw-matrix reconstruction",
             "the g-p force bridge combines the R=3 and R=2 fit-minus-proxy hulls; q/h/x must bound p-F0 on the same covered domain",
         ],

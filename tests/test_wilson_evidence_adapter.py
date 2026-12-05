@@ -26,6 +26,7 @@ from tasks.wilson_loop.evidence_adapter import (
 )
 from tasks.wilson_loop.lane_contract import selected_protocol
 from tasks.wilson_loop.force_summary_reader import (
+    _parse_matched_matrix_receipt,
     _parse_summary_bytes,
     apply_wilson_force_snapshot_gate,
     read_force_summary_snapshots,
@@ -789,16 +790,36 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
         overlap_ratio=overlap_ratio,
     )
     (tmp_path / "q-fit-support.json").write_bytes(q_support_bytes)
-    nt16_bytes = b"synthetic Nt=16 matched 3x3 matrix bytes"
-    nt32_bytes = b"synthetic Nt=32 matched 3x3 matrix bytes"
-    (tmp_path / "nt16-matrices.bin").write_bytes(nt16_bytes)
-    (tmp_path / "nt32-matrices.bin").write_bytes(nt32_bytes)
+    def matrix_payload(configuration_ids):
+        ids = np.asarray(configuration_ids, dtype="<i8")
+        matrices = np.zeros(
+            (ids.size, len(R_VALUES), 7, len(KERNELS), len(KERNELS), 2), dtype="<f8",
+        )
+        buffer = BytesIO()
+        np.savez(
+            buffer,
+            schema=np.asarray("wilson-f-matched-nt16-32-raw-matrices-v1"),
+            configuration_ids=ids,
+            R_values=np.asarray(R_VALUES, dtype="<i8"),
+            time_slices=np.arange(1, 8, dtype="<i8"),
+            operator_order=np.asarray(KERNELS),
+            matrix_axes=np.asarray([
+                "configuration", "R", "t", "sink_operator", "source_operator", "complex_component",
+            ]),
+            correlator_re_im=matrices,
+        )
+        return buffer.getvalue(), hashlib.sha256(ids.tobytes()).hexdigest()
+
+    nt16_bytes, nt16_ids_hash = matrix_payload(range(8))
+    nt32_bytes, nt32_ids_hash = matrix_payload(range(100, 108))
+    (tmp_path / "nt16-matrices.npz").write_bytes(nt16_bytes)
+    (tmp_path / "nt32-matrices.npz").write_bytes(nt32_bytes)
     common_hash = hashlib.sha256(common_bytes).hexdigest()
     q_support_hash = hashlib.sha256(q_support_bytes).hexdigest()
     nt16_hash = hashlib.sha256(nt16_bytes).hexdigest()
     nt32_hash = hashlib.sha256(nt32_bytes).hexdigest()
     matrix_receipt = {
-        "schema": "wilson-f-matched-nt16-32-matrix-source-v1",
+        "schema": "wilson-f-matched-nt16-32-matrix-source-v2",
         "split_id": envelopes["q_excited"]["chain"]["split_id"],
         "manifest_sha256": common_hash,
         "gevp_fit_support_sha256": q_support_hash,
@@ -820,8 +841,8 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
         "nt32_configuration_count": 8,
         "nt16_temporal_extent": 16,
         "nt32_temporal_extent": 32,
-        "nt16_configuration_ids_sha256": H[41],
-        "nt32_configuration_ids_sha256": H[42],
+        "nt16_configuration_ids_sha256": nt16_ids_hash,
+        "nt32_configuration_ids_sha256": nt32_ids_hash,
     }
     matrix_receipt_bytes = json.dumps(
         matrix_receipt, sort_keys=True, separators=(",", ":"), allow_nan=False,
@@ -906,8 +927,8 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
                    else "force-summary.json" if name == "force_summary"
                    else "q-fit-support.json" if name == "gevp_receipt"
                    else "matched-matrix-receipt.json" if name == "matched_matrix_receipt"
-                   else "nt16-matrices.bin" if name == "nt16_matrix_data"
-                   else "nt32-matrices.bin" if name == "nt32_matrix_data"
+                   else "nt16-matrices.npz" if name == "nt16_matrix_data"
+                   else "nt32-matrices.npz" if name == "nt32_matrix_data"
                    else "bridge-review.json" if name == "estimator_bridge_review_receipt"
                    else "common.bin")
             for name in route_hashes
@@ -1353,7 +1374,7 @@ def test_force_lane_verifies_all_route_source_bytes_atomically(tmp_path):
                for reason in result["reasons"])
 
 
-def test_force_snapshot_reader_recomputes_qhx_force_bounds_from_captured_bytes(tmp_path):
+def test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts(tmp_path):
     raw_summary = _force_summary_input_v7()
     raw_summary["positive_force_scale_statistical_lower"] = 1.01
     raw_summary["positive_force_scale_statistical_lower_by_block_length"] = {"2": 1.02, "5": 1.03, "10": 1.01}
@@ -1413,9 +1434,20 @@ def test_force_snapshot_reader_recomputes_qhx_force_bounds_from_captured_bytes(t
         "valid": 6, "failed": 0, "abstained": 0,
     }
     assert bridge_source["matched_matrix_contract"]["operator_order"] == list(KERNELS)
-    assert bridge_source["matched_matrix_contract"]["declared_nt16_configuration_count"] == 8
-    assert bridge_source["matched_matrix_contract"]["declared_nt32_configuration_count"] == 8
+    assert bridge_source["matched_matrix_contract"]["observed_nt16"]["configuration_count"] == 8
+    assert bridge_source["matched_matrix_contract"]["observed_nt32"]["configuration_count"] == 8
+    assert bridge_source["matched_matrix_contract"]["observed_nt16"]["correlator_shape"] == [8, 2, 7, 3, 3, 2]
     assert bridge_source["certified"] is False
+    matrix_snapshot = snapshots["spectral_model_truncation"]
+    matrix_receipt = json.loads(matrix_snapshot.read_bytes("matched_matrix_receipt"))
+    matrix_receipt["nt16_configuration_count"] += 1
+    with pytest.raises(ValueError, match="count or ordered configuration-ID hash"):
+        _parse_matched_matrix_receipt(
+            json.dumps(matrix_receipt).encode(), routes["spectral_model_truncation"],
+            expected_split_id=envelopes["q_excited"]["chain"]["split_id"],
+            nt16_matrix_payload=matrix_snapshot.read_bytes("nt16_matrix_data"),
+            nt32_matrix_payload=matrix_snapshot.read_bytes("nt32_matrix_data"),
+        )
     components = reader["diagnostic"]["q_h_x_force_unit_bounds"]
     assert components["excited_state_force"] == 0.004
     assert components["finite_T_thermal"] == 0.004
