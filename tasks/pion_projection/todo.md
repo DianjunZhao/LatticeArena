@@ -4,6 +4,14 @@
 
 物理状态为 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。现有 CPU 结果已给出下面的条件判据。当前 checkout 的 preflight 只找到开发归档与合成摘要；2026-12-04 另核查了协议指定的 `/data/jinchen/ensembles/S16T16`，本地和 Kunshan 该精确路径均不存在。此结果只排除本轮可见的指定路径，不证明其他位置或公开归档中全局不存在匹配输入；本轮未打开原始或 sealed 内容。未取得授权的原始数据包或所需证明时，在首个缺口记下来源、缺少的字段及 `ABSTAIN` 原因即可结束本次 intake；不必继续扩展同族合成面板。下方按日期保留的计划值与测试数是历史记录。
 
+### 2026-12-05 理论合同核对与 intake 完成条件
+
+**可执行的理论路线已冻结；没有待研究者再选的统计规则。** 在同一个 immutable E-root 中，reference 与 anchor 必须复用相同 PP/A4P 原始字节、行序和 configuration/trajectory IDs；reference claim、RunSpec、target proof 和 score table 分别回链该 root。score 与 anchor 的路径覆盖可用 union bound 合并：score miss 总额不超过 `.04`，目标/anchor 桥接 miss 总额不超过 `.01`，因此不需要额外假设二者独立。链依赖须由同一真实生成律支持，至少交付下列一种可审阅证明：实际 block-chain `gamma_ps` 下界及 post-burn-in 初态 TV；完整独立 run 的乘积律；或完整计划 block 的 dependency graph、着色及类内联合独立。ID 间距、样本自相关或经验 ESS 均不能替代这些证明。
+
+**目标桥接的边界。** direct `A*` 只有在联合谱集合包含所有与数据相容的有限-$T$ 谱、特别是弱重叠轻态时才可把物理目标 miss 置零。surrogate 路线须在同一 E-root、固定 PP scalar map 上外向重算 `m*` 均值盒，对每个有符号 $d=s-m_*$ 分支形成 `[s_L-d_U,s_U-d_L]`，再取全分支 hull；目标投影/截断与 `C/R` 共偏差总额要在 `.01` 内。不得把 `C/R` 再作为独立惩罚重复扣减，也不得把没有来源证明的 `C=0` 代入。
+
+**下一位 agent 的唯一工作是接收并审计真实开放校准包。** 依次重算同源 E-root、链 lineage/initial-law/coverage、目标全谱或 signed-branch proof、全 `4,000×3` 计划 score table 与失败分母，输出文本流程 `source bytes → E/reference/anchor alignment → path and initial-TV coverage → A* or signed C/R bridge → six LCBs → decision`。首个缺项即保留完整 `planned/valid/failed/unresolved/abstained` 分母并 `ABSTAIN`；不要再生成同族 synthetic coverage 面板。该 intake reader 只能重放字节和算术，producer 身份、定理前提与独立审阅必须由各自真实来源支持。
+
 ### 同一 E 包的结构验收入口
 
 在获准的开放校准包上，将下表角色一次性传给 `capture_source_snapshot`。调用 [read_pion_production_snapshot](production_source_reader.py) 时传入事前留存的 `expected_run_spec_sha256`、发布的 `expected_e_root_sha256` 和上游 `expected_reference_sha256`。三者均与捕获字节复算。该入口返回 `STRUCTURALLY_REPLAYED_NOT_CERTIFIED` 或带首个拒绝原因的 `ABSTAIN_PION_PRODUCTION_INTAKE`。独立读取不修改 RunState。现有 [statistical gate](evidence_adapter.py) 的 source-byte 默认模式为 `production`：同一次 `source_root/source_paths_by_envelope` 捕获中，生产角色放在 anchor route，另传独立固定的 E-root 与 RunSpec SHA。此 gate 必须先通过上述 reader，再把两条链的实际登记摘要/依赖参数与 score、anchor envelopes 核对。生产模式不能通过 `require_source_bytes=false` 降级为 metadata-only；已有预捕获的单独 score/anchor 视图不证明同次捕获，它们仅用于显式 `source_byte_mode="legacy_diagnostic"` 重放。direct `A*` 与 surrogate C/R 两路现都接入同一 source-bound score-table reader 和固定物理目标下的 joint Markov IUT：score 表覆盖全部 `4,000×3` 计划格，并绑定 verified operator-stage digest、RunSpec、E-root、score map 和有序 block IDs；reducer 按各 comparison 的完整计划分母重算六个 target-endpoint LCB。surrogate 路从同一 E-root 的 `PP_n0` 行计算固定 folded-PP `m_eff(4)` 标量的 Markov 均值盒，再按每个 signed branch $d=s-m_*$ 形成 `[s_L-d_U,s_U-d_L]` 并取全分支 hull；`C/R` 已进入该目标区间，不再另扣 anchor score-shift。两路只需分别满足其边际覆盖并列入 `.01+.04` 并集账，不要求 anchor/score 独立。软件重放仍只到 conditional/draft，不能认证 producer 身份、目标集合完整性或统计假设。
