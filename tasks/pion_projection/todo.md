@@ -2322,11 +2322,11 @@ Astra 复核发现 anchor scalar reader 与四矩桥虽代数等价，实际一�
 \|K^m-\Pi\|_{L^2(\pi)}^2\le 1-\varepsilon.
 \]
 第二个不等式可直接从 minorization 推出，不要求 minorizing measure $\nu=\pi$。当 $0<\varepsilon<1$ 时写 $K^m=\varepsilon\nu+(1-\varepsilon)R$；对 $\pi f=0$，由 $(I-\Pi)K^mf=K^mf$ 得 $K^mf=(1-\varepsilon)(I-\Pi)Rf$。Jensen 不等式及 stationarity 给出 $(1-\varepsilon)\pi R=\pi-\varepsilon\nu\le\pi$，所以 $\|Rf\|_{L^2(\pi)}^2\le\|f\|_{L^2(\pi)}^2/(1-\varepsilon)$，最终 $\|K^mf\|_2^2\le(1-\varepsilon)\|f\|_2^2$。$\varepsilon=1$ 时 stationarity 强制 $\nu=\pi$ 且 $K^m=\Pi$。这给出其后 pseudo-gap lift 的 operator-norm 起点；实际 producer 仍须证明全状态 minorization 与不变律。
-若保留状态组成长度 $b=5$、连续不重叠、等间距的完整 block-path，且 $K$ 已包括保存间隔，则 block kernel $Q$ 的第 $j$ 次奇异范数由 $K^{(j-1)b+1}$ 控制，因而可从同一 $\varepsilon,m$ 推出
+若保留状态组成长度 $b=5$、连续不重叠、等间距的完整 block-path，令 $d$ 为相邻保存态之间实际执行的 updater transitions 数（拒绝步也计入），则 block kernel $Q$ 的第 $j$ 次奇异范数由 $K^{d((j-1)b+1)}$ 控制。于是与 reader 的 updater-clock replay 一致，
 \[
-\gamma_{ps}(Q)\ge \sup_{j\ge1}\frac{1-(1-\varepsilon)^{\lfloor((j-1)b+1)/m\rfloor}}{j}.
+\gamma_{ps}(Q)\ge \sup_{j\ge1}\frac{1-(1-\varepsilon)^{\lfloor d((j-1)b+1)/m\rfloor}}{j}.
 \]
-若 $\varepsilon=1$ 且指数为零，按零次幂约定 $0^0=1$。运行时取一个预登记的有限 $j$ 就得到可复核的严格下界，不需要数值优化整个 supremum，也不需要另造一份经验 block-gap 估计。不同的 kernel、非均匀 stride、重叠/自适应 blocks、按成功样本删行或路径依赖选择均不适用此 lift，必须另证实际 score process 的 transfer。
+其中 $K^m$ 的全域 Doeblin minorization 给出 $\|K^t-\Pi\|_2^2\le(1-\varepsilon)^{\lfloor t/m\rfloor}$；保留拒绝态的真实 updater 时钟后，代入 $t=d((j-1)b+1)$。若 $\varepsilon=1$ 且指数为零，按零次幂约定 $0^0=1$。运行时取一个预登记的有限 $j$ 就得到可复核的严格下界，不需要数值优化整个 supremum，也不需要另造一份经验 block-gap 估计。不同的 kernel、非均匀 stride、重叠/自适应 blocks、按成功样本删行或路径依赖选择均不适用此 lift，必须另证实际 score process 的 transfer。
 
 路径事件 TV 仍只加一次：若烧入后的首态界是 $\delta_0$，同核 Markov continuation 的整条 scored path 与平稳路径的 TV 不超过 $\delta_0$；block score 的确定性映射不增 TV。有限计划均值则另扣
 \[
