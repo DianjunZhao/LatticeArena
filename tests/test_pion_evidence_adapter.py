@@ -359,6 +359,18 @@ def test_pion_statistical_adapter_applies_markov_anchor_gap_tv_and_burn_in_gates
         assert result["status"] == "ABSTAIN_PION_STATISTICAL_ADAPTER"
         assert any(expected_reason in item for item in result["reasons"])
 
+    envelopes, hashes = _envelopes()
+    envelopes["score"]["dependence"] = {
+        "mode": "finite_dependence",
+        "assumptions": ["fixture non-Markov route"],
+        "dependence_radius": 0,
+        "graph_sha256": H[0],
+    }
+    result = _apply(_ready_state(), envelopes, hashes)
+    assert result["status"] == "ABSTAIN_PION_STATISTICAL_ADAPTER"
+    assert any("score: selected primary route requires a bounded Markov chain" in item
+               for item in result["reasons"])
+
 
 def test_pion_statistical_adapter_abstains_when_score_tv_or_burn_in_misses_plan():
     envelopes, hashes = _envelopes(score_tv=0.0011)
@@ -805,6 +817,7 @@ def test_production_intake_replays_both_routes_and_rejects_crossed_lineage(tmp_p
 
     result = replay()
     assert result["interval_hull"] == ["21/100", "3/5"] and result["coverage_authenticated"] is False
+    assert result["target_receipt_sha256"] == sources["target_receipt"]
     target.update(route="surrogate_signed_difference", scalar_map_sha256=put("scalar_map", b"map"),
                   branch_quantity="anchor_scalar_minus_m_star", bound_over_R=".01",
                   branch_intervals={"weak": ["-.029", ".01"]})
@@ -897,10 +910,18 @@ def test_direct_physical_target_route_runs_source_bound_iut(tmp_path, monkeypatc
     import numpy as np
     from tasks.pion_projection import evidence_adapter as adapter
 
-    envelopes, hashes = _envelopes()
+    envelopes, hashes = _envelopes(score_gamma=1, anchor_gamma=1)
     hashes["score"]["score_predictions"] = H[20]
     envelopes["score"]["source_hashes"]["score_predictions"] = H[20]
+    hashes["anchor"].pop("score_anchor_independence_receipt")
+    envelopes["anchor"]["source_hashes"].pop("score_anchor_independence_receipt")
     paths, anchor_map_hash = _materialize_source_bytes(tmp_path, envelopes, hashes)
+    coverage_bytes = (tmp_path / paths["anchor"]["coverage_receipt"]).read_bytes()
+    initial_tv_path = tmp_path / paths["anchor"]["initial_law_tv_receipt"]
+    initial_tv_path.write_bytes(coverage_bytes)
+    coverage_digest = hashlib.sha256(coverage_bytes).hexdigest()
+    hashes["anchor"]["initial_law_tv_receipt"] = coverage_digest
+    envelopes["anchor"]["source_hashes"]["initial_law_tv_receipt"] = coverage_digest
     protocol = selected_protocol()
     n = protocol["dependence_design"]["planned_scored_blocks"]
     comparison_ids = protocol["comparison_family"]["ids"]
@@ -927,21 +948,39 @@ def test_direct_physical_target_route_runs_source_bound_iut(tmp_path, monkeypatc
             "certified": False, "physical_score": None,
             "target_route": "direct_physical_A_star",
             "target_proof_sha256": proof_hash,
+            "target_receipt_sha256": H[28],
             "target_coverage_miss_upper": "0",
             "interval_hull": ["1.54", "1.56"],
             "run_spec_sha256": H[22],
             "e_root_sha256": H[24],
             "ordered_score_block_ids": block_ids,
             "ordered_score_marginal_tv_upper_bounds": [0.0] * n,
-            "paths": {"score": {
-                "gamma_ps_lower": "1",
-                "path_tv_upper": "0",
-                "adjusted_event_size": "0.04",
-                "burn_in_units": 8,
-                "lineage_sha256": H[25],
-                "coverage_proof_sha256": H[26],
-                "initial_law_sha256": H[27],
-            }},
+            "paths": {
+                "score": {
+                    "chain_id": "score-chain",
+                    "gamma_ps_lower": "1",
+                    "path_tv_upper": "0.001",
+                    "adjusted_event_size": "0.04",
+                    "burn_in_units": 8,
+                    "burn_in_unit": "length-5 saved-configuration macroblock",
+                    "lineage_sha256": hashes["score"]["block_chain_receipt"],
+                    "coverage_proof_sha256": hashes["score"]["gamma_ps_receipt"],
+                    "coverage_sha256": hashes["score"]["initial_law_tv_receipt"],
+                    "initial_law_sha256": H[27],
+                },
+                "anchor": {
+                    "chain_id": "anchor-chain",
+                    "gamma_ps_lower": "1",
+                    "path_tv_upper": "0.001",
+                    "adjusted_event_size": "0.01",
+                    "burn_in_units": 8,
+                    "burn_in_unit": "saved gauge-configuration state",
+                    "lineage_sha256": hashes["anchor"]["anchor_chain_receipt"],
+                    "coverage_proof_sha256": hashes["anchor"]["gamma_ps_receipt"],
+                    "coverage_sha256": hashes["anchor"]["initial_law_tv_receipt"],
+                    "initial_law_sha256": H[27],
+                },
+            },
         },
     )
     def read_table(*args, **kwargs):
@@ -965,8 +1004,28 @@ def test_direct_physical_target_route_runs_source_bound_iut(tmp_path, monkeypatc
     assert decision["schema"] == "pion-bounded-block-risk-pointwise-iut-v3"
     assert decision["status"] == "CONDITIONAL_IUT_JOINT_PASS"
     assert decision["source_score_event_bound"] == "1/25"
+    assert decision["target_receipt_sha256"] == H[28]
+    assert decision["target_set_coverage_receipt_sha256"] == H[28]
+    assert decision["target_proof_sha256"] == proof_hash
     assert len(decision["comparisons"]) == 3
     assert all(len(row["target_interval_endpoint_tests"]) == 2
                for row in decision["comparisons"])
     assert decision["certified"] is False
     assert decision["physical_score"] is None
+
+    mismatched = copy.deepcopy(envelopes)
+    mismatched["score"]["chain"]["chain_id"] = "wrong-score-chain"
+    rejected = _apply(
+        _ready_state(), mismatched, hashes,
+        anchor_map_hash=anchor_map_hash,
+        common_bias=None,
+        source_root=tmp_path,
+        source_paths_by_envelope=paths,
+        require_source_bytes=True,
+        source_byte_mode="production",
+        expected_e_root_sha256=H[24],
+        expected_run_spec_sha256=H[22],
+    )
+    assert rejected["status"] == "ABSTAIN_PION_PRODUCTION_STATISTICAL_GATE"
+    assert any("score: envelope chain ID differs" in reason
+               for reason in rejected["reasons"])

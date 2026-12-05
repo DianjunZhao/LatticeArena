@@ -265,7 +265,10 @@ def _read_path(snapshot, route, plan, root, protocol):
             or size < 0 or size + tv > budget):
         raise ValueError(f"{route}: path-TV, gap or error budget exceeds the frozen design")
     return {"blocks": len(ids), "chain_id": chain, "gamma_ps_lower": str(gamma),
-            "burn_in_units": burn, "path_tv_upper": str(tv),
+            "burn_in_units": burn,
+            "burn_in_unit": "saved gauge-configuration state" if anchor
+            else "length-5 saved-configuration macroblock",
+            "path_tv_upper": str(tv),
             "adjusted_event_size": str(size + tv),
             "lineage_sha256": _digest(snapshot, route + "_lineage"),
             "coverage_sha256": _digest(snapshot, route + "_coverage"),
@@ -388,6 +391,7 @@ def _inspect(snapshot, expected_root, expected_plan, reference):
             "ordered_score_block_ids": list(ids),
             "target_route": route, "branches": len(intervals),
             "branch_intervals": {key: [str(lo), str(hi)] for key, (lo, hi) in zip(branches, intervals)},
+            "target_receipt_sha256": _digest(snapshot, "target_receipt"),
             "target_proof_sha256": _digest(snapshot, "target_proof"),
             "interval_hull": [str(lower), str(upper)],
             "projection_miss_upper": str(miss),

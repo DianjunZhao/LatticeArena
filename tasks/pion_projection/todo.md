@@ -2184,7 +2184,7 @@ Astra 只读复核确认剩余边界已有可执行的理论合同：immutable r
 
 窄回归在 `tests/test_pion_evidence_adapter.py` 中验证：联合捕获仍可到达 draft-only；不同根快照被拒绝。验证结果：`python -m py_compile ...` 成功，Pion evidence adapter 文件 `16 passed`。文字图：`one package root -> one namespaced score+anchor capture -> per-file digest checks -> same captured common-bias bytes -> same-root gate -> draft-only`；不同 root、缺字节或 digest 不符都在进 gate 前弃权。
 
-**尚未完成的适配器工作：**上述修改是运行时 source-root 一致性合同，不是 candidate-blind E/reference + anchor 的 package manifest/schema 实现，也不从 PP/A4P bytes 派生生产 `A*`。当前 gate 仍消费 scalar anchor + `C/R` fallback；首选 direct physical `A*` 的 source-bound coverage receipt、target bridge、真实 chain/initial-TV 与完整失败分母尚未接入生产 reader。TODO 指定的 E/reference package 与原始数组在本轮登记路径未找到，所以这几项仍需未来一次 source intake/replay 和图文收据，继续维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+**尚未完成的适配器工作：**此处记录时 direct physical `A*` route 尚未接入；2026-12-05 后续条目已补上其 source-bound score-table/IUT replay。当前仍无可用 candidate-blind E/reference 原数组包，代码层 intake 不能生成生产 `A*`、路径覆盖或物理完整分母；继续维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 
 ### 2026-12-05 待执行的 E/anchor 解码和目标集合投影
 
@@ -2235,3 +2235,11 @@ C_U/R=\max_j\max(|l_j|,|u_j|)/2.9,
 文本流程：`one captured package root -> E/reference + anchor target receipt -> score NPZ (4000×3; includes operator digest) -> source hash / ID / candidate / outcome checks -> receipt denominator cross-check -> exact endpoint IUT + path-TV event cost + finite-plan B_TV -> six endpoint LCB rows / .05 margin -> conditional draft or abstain`。表格 reader 的 `authenticated_failure` 是结构字段；当前代码固定 `failure_authority_authenticated=false`，并不验证出具者或失败证据。适配器即使得出条件 IUT pass 也只进入 draft workflow，保留 `certified=false`、`physical_score=null`。
 
 行为覆盖只保留两项必要回归：archive reader 的成功/失败/未决行与分母，以及 production adapter 从 direct `A*` 路由到 source-bound IUT 的接线。本轮把 direct-route fixture 的 `common_bias` 设为 `None`，并运行 `python -m pytest -q tests/test_pion_evidence_adapter.py`，结果 **23 passed in 0.30s**；`py_compile` 与 `git diff --check` 也通过。此项实现不等于生产 intake：当前受检工作树没有受信 producer score archive 或发布者授权，也没有真实 E/reference、anchor、chain/TV/coverage receipts。producer 下一步应按上述 schema 输出完整有序计划表，并给失败行可独立审阅的事件/来源；reviewer 须从同一不可变 root 重放 member/slice digests、目标覆盖、失败分母、逐块依赖与初始律、三条 LCB 和 `.05` margin。缺 source authority、真实覆盖或独立 review 时保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-05 direct A* 路径与 score/anchor envelope 的共同链绑定
+
+检查发现 direct A* 分支虽然重放了 production score/anchor lineage，却没有像 scalar fallback 一样核对两个 envelope 的 chain ID、gap、初态 TV、burn-in 和 receipt digests；因此两套分别结构完整但互不相符的声明可能进入 conditional IUT。现已将这项核对抽到 production 两路共用入口：envelope 的 chain ID 必须等于 source lineage；`gamma_ps` 与 path-TV 数值须分别和 source receipt 精确相等，因为 IUT 使用这组值；burn-in 的 count 与 unit 也须和 lineage 完全匹配（anchor state 与 length-5 score macroblock 不可互换）；chain、gap-proof、coverage/TV 的 envelope hashes 必须逐一绑定 reader 从同一 captured source 读出的 digest。anchor 的 coverage alias 也绑定同一 path-coverage bytes。任一不符即在进入 direct IUT 或 C/R fallback 前 `ABSTAIN`。
+
+direct IUT 的 `target_set_coverage_receipt_sha256` 现在绑定含目标分支区间的 `target_receipt_sha256`，并单列支撑覆盖结论的 `target_proof_sha256`。直接物理 A* 路径不再要求无关的 `score_anchor_independence_receipt`：固定真目标下 IUT 的边际 size 与 `.01 + .04` 并集界允许共享随机性；scalar C/R fallback 仍保留该路径合同。共同 evidence schema 当前仍要求 anchor scalar-map 元数据，故 producer 应明确它作为 target projection map 的定义/哈希，不得仅为满足旧字段伪造另一物理量。
+
+文字诊断：`one composite root -> source reader replays score + anchor path/TV/gap/target -> both envelopes must match those same chain IDs and receipt digests -> direct A* IUT (or joint C/R fallback) -> conditional draft / ABSTAIN`; 当前 source hash 和链声明匹配只证明包内一致性，不证明发布权威、真实覆盖、依赖定理前提或 reviewer 独立性。定向回归覆盖 direct route 的成功重放、chain-ID mismatch 拒绝、非 Markov mode 的受控 abstain 及 target/proof digest 分离；真实 E/reference、anchor 与 score producer package 仍缺，三个生产 checklist 不勾选，状态保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。

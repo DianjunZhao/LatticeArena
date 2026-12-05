@@ -225,11 +225,13 @@ def _validate_source_hash_routes(
             continue
         route_required = required
         if route == "anchor":
-            route_required = (
-                route_required
-                if allow_direct_target_route
-                else route_required | _ANCHOR_SCALAR_BRIDGE_KEYS
-            )
+            if allow_direct_target_route:
+                route_required -= (
+                    _ANCHOR_SCALAR_BRIDGE_KEYS
+                    | {"score_anchor_independence_receipt"}
+                )
+            else:
+                route_required |= _ANCHOR_SCALAR_BRIDGE_KEYS
         missing = sorted(route_required - set(hashes))
         if missing:
             reasons.append(f"{route}: missing required source hashes {missing}")
@@ -266,6 +268,50 @@ def _score_path_float(path: dict[str, Any], name: str, *, lower: bool) -> float:
     return _outward_float(Fraction(path[name]), lower=lower)
 
 
+def _production_path_envelope_reasons(
+    envelopes: dict[str, Any], source_hashes: dict[str, dict[str, str]],
+    production_intake: dict[str, Any],
+) -> list[str]:
+    """Require production lineage and path receipts to match both envelopes."""
+    reasons: list[str] = []
+    paths = production_intake.get("paths")
+    if not isinstance(paths, dict):
+        return ["production intake does not contain both path receipts"]
+    for route, chain_role in (("score", "block_chain_receipt"),
+                              ("anchor", "anchor_chain_receipt")):
+        path = paths.get(route)
+        envelope = envelopes.get(route)
+        hashes = source_hashes.get(route)
+        if not isinstance(path, dict) or not isinstance(envelope, dict) or not isinstance(hashes, dict):
+            reasons.append(f"{route}: production path/envelope/source-hash binding is incomplete")
+            continue
+        source_links = {
+            chain_role: "lineage_sha256",
+            "gamma_ps_receipt": "coverage_proof_sha256",
+            "initial_law_tv_receipt": "coverage_sha256",
+        }
+        if route == "anchor":
+            source_links["coverage_receipt"] = "coverage_sha256"
+        for role, path_field in source_links.items():
+            if hashes.get(role) != path.get(path_field):
+                reasons.append(f"{route}: {role} does not bind the production {path_field}")
+        try:
+            dependence = envelope["dependence"]
+            if envelope["chain"]["chain_id"] != path["chain_id"]:
+                reasons.append(f"{route}: envelope chain ID differs from the production lineage")
+            if Fraction(str(dependence["gamma_ps_lower"])) != Fraction(path["gamma_ps_lower"]):
+                reasons.append(f"{route}: envelope gap lower bound differs from the production receipt")
+            if Fraction(str(dependence["tv_bound_after_burn_in"])) != Fraction(path["path_tv_upper"]):
+                reasons.append(f"{route}: envelope initial-law TV bound differs from the production receipt")
+            burn_in = dependence["burn_in"]
+            if (burn_in["count"] != path["burn_in_units"]
+                    or burn_in["unit"] != path["burn_in_unit"]):
+                reasons.append(f"{route}: envelope burn-in count/unit differs from the production lineage")
+        except (KeyError, TypeError, ValueError, ZeroDivisionError):
+            reasons.append(f"{route}: production path and envelope claims cannot be compared")
+    return reasons
+
+
 def _validate_source_hash_links(envelopes: object,
                                 required_hashes: object) -> list[str]:
     if not isinstance(envelopes, dict) or not isinstance(required_hashes, dict):
@@ -280,6 +326,8 @@ def _validate_source_hash_links(envelopes: object,
         normalized = result["normalized_envelope"]
         hashes = required_hashes[route]
         required = _SCORE_SOURCE_KEYS if route == "score" else _ANCHOR_SOURCE_KEYS
+        if route == "anchor":
+            required = required - {"score_anchor_independence_receipt"}
         if not isinstance(hashes, dict) or not required.issubset(hashes):
             continue
         if hashes["manifest"] != normalized["chain"]["manifest_sha256"]:
@@ -627,14 +675,17 @@ def _validate_protocol_claims(envelopes: object) -> list[str]:
     anchor = results["anchor"]["normalized_envelope"]
     design = protocol["dependence_design"]
     score_dependence = score["dependence"]
-    if score_dependence["gamma_ps_lower"] < design["gamma_ps_lower_bound_requirement"]:
-        reasons.append("score: gamma_ps lower bound is below the selected minimum")
-    if score_dependence["burn_in"]["count"] < design["burn_in_blocks"]:
-        reasons.append("score: burn-in is shorter than the selected block count")
-    if score_dependence["tv_bound_after_burn_in"] > design[
-        "post_burn_in_tv_bound_per_comparison"
-    ]:
-        reasons.append("score: post-burn-in TV bound exceeds the selected maximum")
+    if score_dependence["mode"] != "markov":
+        reasons.append("score: selected primary route requires a bounded Markov chain")
+    else:
+        if score_dependence["gamma_ps_lower"] < design["gamma_ps_lower_bound_requirement"]:
+            reasons.append("score: gamma_ps lower bound is below the selected minimum")
+        if score_dependence["burn_in"]["count"] < design["burn_in_blocks"]:
+            reasons.append("score: burn-in is shorter than the selected block count")
+        if score_dependence["tv_bound_after_burn_in"] > design[
+            "post_burn_in_tv_bound_per_comparison"
+        ]:
+            reasons.append("score: post-burn-in TV bound exceeds the selected maximum")
     anchor_dependence = anchor["dependence"]
     anchor_design = protocol["anchor_design"]
     if anchor_dependence["mode"] != "markov":
@@ -879,9 +930,16 @@ def apply_pion_statistical_evidence_gate(
                     expected_run_spec_sha256=expected_run_spec_sha256,
                     expected_reference_sha256=run_state.evidence_hash.get("reference"),
                 )
+                path_reasons = []
+                if production_intake["status"] == "STRUCTURALLY_REPLAYED_NOT_CERTIFIED":
+                    path_reasons = _production_path_envelope_reasons(
+                        envelopes, source_hashes, production_intake,
+                    )
+                    reasons.extend(path_reasons)
                 if production_intake["status"] != "STRUCTURALLY_REPLAYED_NOT_CERTIFIED":
                     reasons.append(production_intake["reason"])
-                elif production_intake["target_route"] == "direct_physical_A_star":
+                elif (not path_reasons
+                      and production_intake["target_route"] == "direct_physical_A_star"):
                     table = read_pion_score_prediction_table(
                         snapshots["score"],
                         expected_e_root_sha256=production_intake["e_root_sha256"],
@@ -974,7 +1032,7 @@ def apply_pion_statistical_evidence_gate(
                                     "run_spec_sha256"
                                 ],
                                 target_set_coverage_receipt_sha256=production_intake[
-                                    "target_proof_sha256"
+                                        "target_receipt_sha256"
                                 ],
                                 prediction_domain_receipt_sha256=source_hashes[
                                     "score"
@@ -982,12 +1040,22 @@ def apply_pion_statistical_evidence_gate(
                             )
                             direct_score_decision["target_bridge"] = "direct_physical_A_star"
                             direct_score_decision["common_bias_bound_over_R_applied"] = False
+                            direct_score_decision["target_receipt_sha256"] = (
+                                production_intake["target_receipt_sha256"]
+                            )
+                            direct_score_decision["target_proof_sha256"] = (
+                                production_intake["target_proof_sha256"]
+                            )
                             direct_score_decision["source_score_event_bound"] = str(
                                 source_score_event_bound
                             )
                         except (KeyError, TypeError, ValueError, ArithmeticError) as exc:
                             reasons.append(f"direct physical A* IUT could not be replayed: {exc}")
-                else:
+                elif not path_reasons:
+                    if "score_anchor_independence_receipt" not in source_hashes["anchor"]:
+                        reasons.append(
+                            "surrogate target route requires the score/anchor dependence receipt"
+                        )
                     if (common_bias_bound_over_R is None
                             or "common_bias_receipt" not in source_hashes["anchor"]
                             or "branch_coverage_receipt" not in source_hashes["anchor"]):
@@ -996,21 +1064,6 @@ def apply_pion_statistical_evidence_gate(
                             and Fraction(str(common_bias_bound_over_R))
                             < Fraction(production_intake["common_bias_over_R"])):
                         reasons.append("scalar gate C/R is below the E-bound joint branch envelope")
-                    for route, chain_key in (("score", "block_chain_receipt"), ("anchor", "anchor_chain_receipt")):
-                        links = {chain_key: route + "_lineage", "gamma_ps_receipt": route + "_coverage_proof",
-                                 "initial_law_tv_receipt": route + "_coverage"}
-                        if route == "anchor":
-                            links["coverage_receipt"] = "anchor_coverage"
-                        if any(source_hashes[route].get(role) != source_hashes["anchor"].get(source)
-                               for role, source in links.items()):
-                            reasons.append(f"{route}: envelope source differs from production path receipts")
-                        dependence = envelopes[route]["dependence"]
-                        path = production_intake["paths"][route]
-                        if (envelopes[route]["chain"]["chain_id"] != path["chain_id"]
-                                or Fraction(str(dependence["gamma_ps_lower"])) > Fraction(path["gamma_ps_lower"])
-                                or Fraction(str(dependence["tv_bound_after_burn_in"])) < Fraction(path["path_tv_upper"])
-                                or dependence["burn_in"]["count"] != path["burn_in_units"]):
-                            reasons.append(f"{route}: envelope dependence claim differs from the source scope")
                 if snapshot_capture_mode != "single_composite_capture":
                     reasons.append("production statistical gate requires one score/anchor composite capture")
                 if (source_verification["status"] != "verified"
