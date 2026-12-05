@@ -11,6 +11,7 @@ from tasks.optimize_gaussian.d11_matrix_free_clenshaw_diagnostic import (
 )
 from tasks.optimize_gaussian.d11_matrix_free_clenshaw_rounding import (
     audit_matrix_free_hopping_clenshaw,
+    exact_encoded_dense_sandwich_reference,
     exact_encoded_hopping_clenshaw_reference,
     exact_periodic_hopping_x,
 )
@@ -51,7 +52,7 @@ def test_nonunitary_links_and_incompatible_field_shape_are_rejected() -> None:
         audit_matrix_free_hopping_clenshaw(CONTROLS, fixture["links"], _field()[:, :, :, :, :0])
 
 
-def test_exact_rational_reference_handles_full_finite_binary64_input_range() -> None:
+def test_exact_rational_reference_handles_extreme_finite_binary64_values() -> None:
     largest = np.finfo(np.float64).max
     smallest = np.nextafter(np.float64(0.0), np.float64(1.0))
     links = np.zeros((3, 1, 1, 1, 3, 3), dtype=np.complex128)
@@ -72,3 +73,12 @@ def test_exact_rational_reference_handles_full_finite_binary64_input_range() -> 
     subnormal_output = Fraction(*map(int, outputs[1]["real"]))
     assert large_output > Fraction.from_float(largest)
     assert subnormal_output > 0
+
+    identity = np.eye(3, dtype=np.complex128)
+    dense = exact_encoded_dense_sandwich_reference(
+        2.0 * identity, identity,
+        np.asarray([complex(largest, 0.0), complex(smallest, 0.0), 0.0j]),
+    )
+    dense_outputs = dense["outputs_real_imag_rational"][0]
+    assert Fraction(*map(int, dense_outputs[0]["real"])) == 16 * Fraction.from_float(largest)
+    assert Fraction(*map(int, dense_outputs[1]["real"])) == 16 * Fraction.from_float(smallest)

@@ -262,6 +262,63 @@ def exact_encoded_hopping_clenshaw_reference(
     }
 
 
+def exact_encoded_dense_sandwich_reference(
+    gaussian: Any,
+    smear: Any,
+    field: Any,
+) -> dict[str, Any]:
+    """Evaluate the encoded dense ``G^2 P G^2`` action with exact rationals.
+
+    The oracle is intended for small matrices. Each finite complex64/complex128
+    matrix and RHS entry is interpreted as its exact binary rational value;
+    only the matrix products are in scope, not how ``G`` or ``P`` was produced.
+    """
+    g = np.asarray(gaussian)
+    p = np.asarray(smear)
+    psi = np.asarray(field)
+    if (g.ndim != 2 or g.shape[0] == 0 or g.shape[0] != g.shape[1]
+            or p.shape != g.shape
+            or not all(np.issubdtype(value.dtype, np.complexfloating)
+                       and value.dtype in (np.dtype(np.complex64), np.dtype(np.complex128))
+                       and np.isfinite(value).all() for value in (g, p))):
+        raise ValueError("gaussian and smear must be finite complex64/complex128 square matrices")
+    if (psi.ndim not in (1, 2) or psi.shape[0] != g.shape[0]
+            or (psi.ndim == 2 and psi.shape[1] == 0)
+            or not np.issubdtype(psi.dtype, np.complexfloating)
+            or psi.dtype not in (np.dtype(np.complex64), np.dtype(np.complex128))
+            or not np.isfinite(psi).all()):
+        raise ValueError("field must be a finite complex64/complex128 vector or (dimension, rhs) matrix")
+
+    psi_columns = psi.reshape(psi.shape[0], 1) if psi.ndim == 1 else psi
+    exact_g = _qmatrix_from_array(g)
+    exact_p = _qmatrix_from_array(p)
+    g_squared = _c_matmul(exact_g, exact_g)
+    exact_sandwich = _c_matmul(_c_matmul(g_squared, exact_p), g_squared)
+    outputs: list[list[dict[str, list[str]]]] = []
+    for rhs_index in range(psi_columns.shape[1]):
+        exact_rhs = _qvector_from_array(psi_columns[:, rhs_index])
+        outputs.append([
+            {
+                "real": [str(value[0].numerator), str(value[0].denominator)],
+                "imag": [str(value[1].numerator), str(value[1].denominator)],
+            }
+            for value in _c_matvec(exact_sandwich, exact_rhs)
+        ])
+
+    return {
+        "schema": "optimize-d11-exact-rational-dense-sandwich-v1",
+        "status": "EXACT_ENCODED_OPERATOR_REFERENCE_NOT_PRODUCTION_PROOF",
+        "dimension": g.shape[0],
+        "rhs_count": psi_columns.shape[1],
+        "outputs_real_imag_rational": outputs,
+        "arithmetic_error_exact": "0/1",
+        "scope": (
+            "exact rational G^2 P G^2 action for encoded matrices and RHS; "
+            "no claim about matrix construction, source authenticity, or GPU dispatch"
+        ),
+    }
+
+
 def audit_matrix_free_hopping_clenshaw(
     controls: Any,
     links: Any,
