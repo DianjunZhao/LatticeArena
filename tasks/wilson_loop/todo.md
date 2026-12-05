@@ -2340,6 +2340,8 @@ v4 production reader/summary/finite-precision receipt 只完成软件合同层�
 
 这条记录与前文 Kilcup producer paper 的 `N_config=221` 相差一条，但没有配置 ID、archive manifest、trajectory list 或 checksum 可判定是 221 中的 220、不同抽样，还是不同来源；也不能由此证明其与 `OSU-Q60a` 的 80/100 条引用逐配置相同。[Alexandrou et al. 的 baryonic-loop 论文](https://arxiv.org/abs/hep-lat/0110115)也报告从 NERSC 使用 `220` 个 `16^3×32`、β=6.0 配置；它是表面参数吻合的另一条文献消费记录，身份仍未闭合，不能当作新的独立样本集。该文使用变分相关矩阵并报告其 baryonic ground-state 提取的激发态污染小于 `e^{-2}`；这只能作方法学参照，因 operator/channel 与本任务不同且没有目标 `3×3 C_ij` 数据，不能移植成 F lane 的污染上界。故 source-candidate labels 不增加；若统计文献消费记录则新增两条，所有 `N_cfg` 和 production denominator 均不变。
 
+本次精确核对到 archive 名称线索：[Giusti et al.](https://www.sciencedirect.com/science/article/abs/pii/S0370269302022438) 报告曾从 Gauge Connection 取用 `80` 个 Wilson β=6.0、`16^3×32` 组态；另一篇论文明确称其取用的是 `OSU_Q60a` 的前 `54` 个组态 [hep-lat/0108007](https://arxiv.org/pdf/hep-lat/0108007#page=17)，另有论文报告该系列前 `80` 个组态 [hep-lat/0406019](https://arxiv.org/pdf/hep-lat/0406019#page=10)。这些材料只证明历史上有人从 NERSC Gauge Connection 取得过相应数据，不能证明 `54/80/100/220/221` 是同一配置列表的前缀、当前 catalog/LFN 仍在线，或已含本任务 `3×3 C_ij` 矩阵。下一次只按精确 series key `OSU_Q60a` 查询当前 catalog/LFN 并核对 manifest、完整有序 IDs、轨迹时钟和 checksums；服务不可达时需数据拥有方提供包。未拿到这些字节前不增加 source candidate、不改生产分母、不合并不同文献计数。
+
 文字诊断：
 
 ```text
