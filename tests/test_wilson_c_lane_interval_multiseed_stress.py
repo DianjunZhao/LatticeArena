@@ -5,46 +5,8 @@ import json
 from pathlib import Path
 
 from tasks.wilson_loop.c_lane_interval_multiseed_stress_diagnostic import (
-    _scenario_specs,
     build,
 )
-
-
-def test_stress_generator_is_fixed_seed_scale_varied_and_keeps_edge_controls():
-    first = _scenario_specs(12)
-    second = _scenario_specs(12)
-    assert first == second
-    assert len(first) == 68
-    categories = {case["category"] for case in first}
-    assert categories == {
-        "seeded_logscale_random", "exact_boundary", "degenerate_active_slab",
-        "exact_tangent_boundary", "active_face_boundary", "near_zero_positive_lcb",
-        "infeasible_negative_control", "budget_negative_control",
-        "synthetic_sign_preserving_direction_perturbation",
-        "subnormal_positive_lcb",
-    }
-    assert {case["seed"] for case in first if case["category"] == "seeded_logscale_random"} == {
-        20261201, 20261202, 20261203,
-    }
-    assert sum(case["category"] == "seeded_logscale_random" for case in first) == 36
-    direction_cases = [
-        case for case in first
-        if case["category"] == "synthetic_sign_preserving_direction_perturbation"
-    ]
-    assert len(direction_cases) == 24
-    for case in direction_cases:
-        direction = case["g_projection"]
-        assert direction[0] < 0 < direction[1]
-        assert direction[2] > 0 > direction[3]
-        assert all(3.0 <= abs(value) <= 5.0 for value in direction)
-        assert case["witness"] is not None
-    for case in first:
-        if case["category"] == "seeded_logscale_random":
-            assert all(lower > 0 for lower, _ in case["boxes"])
-            assert case["witness"] is not None
-        if case["category"] == "subnormal_positive_lcb":
-            assert min(lower for lower, _ in case["boxes"]) == 5e-324
-            assert case["slab"] == [0.0, 0.0]
 
 
 def test_stress_report_checks_containment_and_preserves_budget_abstentions(tmp_path):

@@ -4,6 +4,13 @@
 
 **C/F 均为 `NOT_READY/UNCERTIFIED`，F 为 `GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。** 当前缺独立 C 校准源、完整匹配的生产矩阵、已校准的谱与估计量误差外包、正参考力收据及独立审阅。封存样本保持关闭。两条 lane 各用 .025 的错误概率预算，分别判定，分别记录弃权原因。[冻结合同](lane_contract_v2.json)
 
+**2026-12-06 测试精简：**删去 C-lane 多 seed runner 的单独场景生成器测试；它对 68 个场景的 seed、方向、witness 与边界控制的核验与下方集成诊断测试重复。集成测试仍执行同一 runner，并检查计划/弃权分母、候选包含、witness、报告与源码哈希；解析端点、零预算及空交集等算法负控保留。本轮未运行测试，历史报告及其生成时测试计数不改写。
+
+### C/F 的独立复算记录（待 producer 与 reviewer 提供）
+
+- **C 校准。** 从独立签发的 calibration root 列出计划 run、父链与 RNG stream，并逐项对照开发、选择与确认数据的 lineage。由同一总体的四角正均值同时盒重算 Creutz 像区间，记录其两个端点与 MBB hull 两端的包含余量，以及各块长的 invalid 分母。缺独立来源或同时覆盖证明时记录 C 的弃权原因。
+- **F 基态力。** 总 manifest 分别绑定匹配物理设置的 $N_t=16,32$ 完整复 $3\times3$ 谱输入与各自的计划 ID。独立 reviewer 从矩阵重建同一覆盖事件上各裸算符的 $q,h,x$ 上界、每个 $(k,R)$ 六分支 fit-minus-proxy hull 及 $R=3$ 减 $R=2$ 的最坏残差。逐 kernel 记录 paired 下端、污染/估计量扣减和剩余下界，核验其最小值 $F_{\mathrm{ref},L}>0$ 后再核算百分比预算。审阅须列出所审 roots、独立性依据、不能重现的格与结论，C 的校准审阅与 F 的谱/估计量审阅分别归档。
+
 **Astra 补充的跨 N_t 规则。** F 的 N_t=16 与 32 trajectory ID 配对不是必要条件。若无预注册的跨体积映射，分别构造同一物理 setup 下的同时谱集合 $S_{16},S_{32}$；对每个最终谱格 $c$ 预分配 $\alpha_{16,c}+\alpha_{32,c}\le .0125/28$，则并集界给出 $S_{16}\times S_{32}$ 至少 $1-(\alpha_{16,c}+\alpha_{32,c})$ 的联合覆盖，不要求两套数据独立。跨 N_t 仍须匹配 action、beta、空间几何、边界、源/算符及归一化；每个 N_t 内对两 kernel、R、t 和 block 的配对照旧。以该乘积集合与共同谱/热模型约束相交构造 F 可行域；不能按行号伪配对。
 
 ### 2026-12-05 当前代码边界复核

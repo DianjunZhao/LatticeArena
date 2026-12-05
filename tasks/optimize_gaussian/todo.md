@@ -4,6 +4,13 @@
 
 **D04/D06/D11 均为 `NOT_READY/UNCERTIFIED`，`physical_score=null`。** 下列各项列出收到获准生产包后可执行的判断。当前缺同源生产 operands、真实依赖与覆盖依据、实际 dispatch 的算术收据和独立审阅。封存数据保持关闭。已冻结的比较和成本规则见[研究合同](research_contract_v1.json)。
 
+**2026-12-06 测试精简：**移除早期一维共同 $f_0$ 示例的 3 个固定面板测试（`test_optimize_d06_reference_f0_sensitivity.py`）；该 screen 只支持历史图示，不是 source-bound gate，后续四时联合 $f_0$ 外盒、分母、失败处理和正区间检查由 `test_optimize_d06_reference_f0_robust.py` 与 `test_optimize_d06_reference_f0_union.py` 覆盖。旧脚本与图文报告保留作历史诊断，早期测试数量只代表当时的运行记录，本轮未运行测试。
+
+### 生产结果的交叉核验（待 producer 提供）
+
+- **D04/D06。** 由 preflight 的有序 block IDs 建主表，逐臂列 planned、complete、authenticated failure、unresolved，并标出第一个不能配对的 ID。对每个 complete 行，从同一源的字节范围重放 $C,A,f_0$ 外包，记录各端点来自哪项求解、拟合或归约误差，及哪个共享 $f_0$ 域决定两项 comparator 各自的最坏下界。失败行计入各自计划分母。依赖/coverage 收据须指向生成这些行的实际路径与冻结的训练过程，并给出可核算的联合错误率支出。
+- **D11。** 对 learned-smear、degree-4 的实际 dispatch 分别列出输入布局、编译产物、浮点模式、逐节点范围与误差证明。从混合 normal/subnormal、零到最大有限 RHS 的整个声明域，证明共享指数缩放、mantissa 运算及消费者读取的指数一致；分别列出以 mantissa 单位和原 RHS 单位表示的外向绝对误差界。证明的 dispatch、输出编码或消费者布局有一项与实际产物不符，即记录该不符项并维持 `ABSTAIN_RUNTIME_CONTRACT`。
+
 **Astra 复核后的执行选择。** D06 现有路线已足够：对同一 C/A/f0 source 与配对 planned IDs 形成风险外包，并保留真实失败分母、依赖/coverage receipt 与两项 comparator；增加合成面板不能替代这些来源收据。D11 的 exact-rational CPU oracle 可把任意有限 binary64 RHS 解码为有理数，并精确重放固定的已编码有限维算子；这是统一算术参考，不是普通 binary64/GPU dispatch 的误差证明，也不消除 encoded operator 到 physical target 的算子桥。故当前 open items 保持为真实 producer/reviewer intake，不再重复扩张同族测试。
 
 ### 2026-12-05 理论合同核对与可闭合边界
