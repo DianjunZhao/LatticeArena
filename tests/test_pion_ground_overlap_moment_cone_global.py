@@ -9,7 +9,6 @@ from pathlib import Path
 import pytest
 
 from tasks.pion_projection.ground_overlap_moment_cone_global_diagnostic import (
-    DEFAULT_OUT,
     ETA_VALUES,
     HIGH_X,
     LOW_X,
@@ -85,11 +84,10 @@ def test_each_eta_has_an_exact_moment_alias_inside_the_physical_support(eta: Fra
             assert abs(residual_raw[j] - _decimal(observed / mass)) < Decimal("1e-75")
 
 
-def test_rational_square_root_interval_and_default_report_path() -> None:
+def test_rational_square_root_interval_is_outward() -> None:
     lower, upper = _sqrt_interval(Fraction(5), digits=30)
     assert lower**2 <= 5 < upper**2
     assert upper - lower == Fraction(1, 10**30)
-    assert DEFAULT_OUT.name == "ground_overlap_moment_cone_20261201_v2"
 
 
 def test_report_hashes_and_no_clobber(tmp_path) -> None:

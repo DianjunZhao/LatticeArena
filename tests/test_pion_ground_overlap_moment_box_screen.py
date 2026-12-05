@@ -4,7 +4,6 @@ import json
 from fractions import Fraction
 
 from tasks.pion_projection.ground_overlap_moment_box_screen import (
-    DEFAULT_OUT,
     RELATIVE_RADII,
     _gap_lower_proof,
     _mass_support_proof,
@@ -31,7 +30,6 @@ def test_radius_grid_is_centered_and_includes_nonzero_boxes() -> None:
     assert RELATIVE_RADII[0] == 0
     assert all(radius > 0 for radius in RELATIVE_RADII[1:])
     assert RELATIVE_RADII[-1] == 1
-    assert DEFAULT_OUT.name == "ground_overlap_moment_box_witness_20261201_v1"
 
 
 def test_report_carries_both_spectra_across_every_box_and_retains_physical_gate(tmp_path) -> None:

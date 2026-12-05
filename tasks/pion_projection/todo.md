@@ -2313,3 +2313,32 @@ Astra 复核发现 anchor scalar reader 与四矩桥虽代数等价，实际一�
 **不能由上述等式代替的证明。** anchor 的单状态 Markov concentration 与 score 的 length-5 block-kernel pseudo-gap 是不同对象；路径初态 TV 不能推出 block gap、stationarity、confirmation/selection 有效性或不同 run 独立。HMC 的接受率、burn-in 长度、不同 seed/ID 也不能自行证明这些条件。producer 要么交付经独审的实际 $\gamma_{ps}$、初始律和路径/逐块 TV 上界，要么提交可复算的 minorization + 初态上界及精确时钟；不能满足时仍按预注册规则弃权，不把理论条件写成已观测数值。
 
 图文诊断模板：一表逐行列 `E-root SHA | config/trajectory ID | reference slice hashes | anchor slice hash | score block ID | transition step incl. rejection | initial-TV/path-TV | marginal δ_i | gamma_ps/block-kernel proof | target branch/A* hull | planned/valid/failed/unresolved | reviewer`。无生产包时保留表头，所有数据量写 `NOT_COMPUTED`；文字流为 `same E-root -> per-row reference/anchor member join -> frozen-kernel initial-TV -> path-event and marginal-mean budgets -> full-spectrum A* or signed C/R target hull -> 4000×3 score IUT -> conditional draft or ABSTAIN`。当前仍缺获准 E/reference bytes、真实链与初态、gap/TV/谱目标覆盖及独立 review，故生产门仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。
+
+### 2026-12-05 同一 minorization 同时给路径 TV 与块链 pseudo-gap
+
+把 score/anchor 链 dependence 与初始 TV 收据化时，可复用**同一份实际转移核证明**。假设冻结 kernel $K$ 有不变律 $\pi$，并对所有状态有 Doeblin 条件 $K^m(x,\cdot)\ge\varepsilon\nu(\cdot)$。由全域 minorization 得
+\[
+\|\mu K^t-\pi\|_{TV}\le (1-\varepsilon)^{\lfloor t/m\rfloor}\|\mu-\pi\|_{TV},\qquad
+\|K^m-\Pi\|_{L^2(\pi)}^2\le 1-\varepsilon.
+\]
+若保留状态组成长度 $b=5$、连续不重叠、等间距的完整 block-path，且 $K$ 已包括保存间隔，则 block kernel $Q$ 的第 $j$ 次奇异范数由 $K^{(j-1)b+1}$ 控制，因而可从同一 $\varepsilon,m$ 推出
+\[
+\gamma_{ps}(Q)\ge \sup_{j\ge1}\frac{1-(1-\varepsilon)^{\lfloor((j-1)b+1)/m\rfloor}}{j}.
+\]
+若 $\varepsilon=1$ 且指数为零，按零次幂约定 $0^0=1$。运行时取一个预登记的有限 $j$ 就得到可复核的严格下界，不需要数值优化整个 supremum，也不需要另造一份经验 block-gap 估计。不同的 kernel、非均匀 stride、重叠/自适应 blocks、按成功样本删行或路径依赖选择均不适用此 lift，必须另证实际 score process 的 transfer。
+
+路径事件 TV 仍只加一次：若烧入后的首态界是 $\delta_0$，同核 Markov continuation 的整条 scored path 与平稳路径的 TV 不超过 $\delta_0$；block score 的确定性映射不增 TV。有限计划均值则另扣
+\[
+B_{TV}=\frac1N\sum_i \operatorname{osc}(Z_i)\delta_i=\frac2N\sum_i\delta_i,
+\]
+因为当前 score 支持为 $[-1,1]$。这两个修正不能互相替代，也不要求 anchor 与 score 独立；必须把二者作为同一联合 coverage 事件中的分开账项。
+
+**目标桥不需要虚构 anchor/score independence。** 物理质量 $m_*$ 固定时，直接路线仍以同一 E-root 的 candidate-blind 可行集 $A^*$ 覆盖 $m_*$，总失覆盖至多 `.01`，且整个 $A^*\subset[0.1,3.0]`；共用 anchor 数据不会产生第二个 bridge penalty。若只能覆盖 surrogate，则在同一联合可行集 $S$ 上直接外包所有共同分支
+\[
+C_U=\sup_{\theta\in S}|s(\theta)-m_*(\theta)|,\qquad C_U/2.9\le .01.
+\]
+这是对实际共偏差的确定性上界；不必假设协方差为零或把两个边际最大值当作可独立相加。若选择报告 covariance-based 的较紧界，需另交同一联合覆盖事件和协方差/谱余项来源，不能用 plug-in covariance 代替 $C_U$。
+
+**本次测试代码精简。** `test_pion_ground_overlap_alias_threshold.py` 的三个检查现在共用一次临时报告构建，保留阈值、`4000/4036` 门、PNG 解码和 artifact hash 检查；删除 moment-cone 两个测试中固定输出目录日期的断言，保留数值与真实输出断言。这里只减少重复 builder 调用和路径版本耦合，未删除物理 alias 反例、LCB 或拒绝路径覆盖。
+
+**剩余输入仍是生产证据。** 可由这一核证明同源计算出路径 TV 与 pseudo-gap，不代表已经找到适用于本项目的 $K,m,\varepsilon,\pi$；仍须有 source-bound transition/RNG/kernel 字节和覆盖全目标状态的独立证明。E/reference、anchor 的发布权威、完整原始数组、谱目标覆盖或 signed $C/R$ 分支、全计划 score 表和独立 review 未到位前，表格端点为 `NOT_COMPUTED`，生产状态不变。

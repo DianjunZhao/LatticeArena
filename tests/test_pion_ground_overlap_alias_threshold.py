@@ -5,6 +5,7 @@ import json
 from fractions import Fraction
 from pathlib import Path
 
+import pytest
 from matplotlib.image import imread
 
 from tasks.pion_projection.ground_overlap_alias_threshold_diagnostic import build
@@ -13,8 +14,14 @@ from tasks.pion_projection.ground_overlap_alias_threshold_diagnostic import buil
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_inclusive_overlap_floor_threshold_is_exact_for_saved_alias_pair(tmp_path):
-    result = build(tmp_path / "overlap-alias")
+@pytest.fixture(scope="module")
+def overlap_alias_report(tmp_path_factory):
+    output = tmp_path_factory.mktemp("overlap-alias") / "report"
+    return output, build(output)
+
+
+def test_inclusive_overlap_floor_threshold_is_exact_for_saved_alias_pair(overlap_alias_report):
+    _, result = overlap_alias_report
 
     threshold = result["minimum_strict_eta_to_exclude_saved_alias"]
     assert Fraction(threshold["threshold"]) == Fraction(1, 32)
@@ -27,8 +34,8 @@ def test_inclusive_overlap_floor_threshold_is_exact_for_saved_alias_pair(tmp_pat
     assert result["witness"]["moments_m0_to_m3_equal_exactly"] is True
 
 
-def test_alias_width_and_n4000_score_gate_are_distinct_constraints(tmp_path):
-    result = build(tmp_path / "budget-check")
+def test_alias_width_and_n4000_score_gate_are_distinct_constraints(overlap_alias_report):
+    _, result = overlap_alias_report
 
     mass = result["mass_budget"]
     assert mass["alias_ground_energy_gap"] > mass["allowed_two_sided_width"]
@@ -45,9 +52,8 @@ def test_alias_width_and_n4000_score_gate_are_distinct_constraints(tmp_path):
     assert result["physical_score"] is None
 
 
-def test_report_has_readable_plot_and_complete_source_artifact_hashes(tmp_path):
-    output = tmp_path / "hashed-report"
-    result = build(output)
+def test_report_has_readable_plot_and_complete_source_artifact_hashes(overlap_alias_report):
+    output, result = overlap_alias_report
     protocol = json.loads((output / "protocol.json").read_text())
     for relative, digest in protocol["source_hashes"].items():
         source = ROOT / relative
