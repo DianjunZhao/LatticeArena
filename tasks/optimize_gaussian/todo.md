@@ -2743,3 +2743,11 @@ E_j=e_j+\sum_p L_{jp}E_p,\qquad
 **文本诊断与剩余工作：** `one RunSpec/root -> raw C/A/f0 slices -> paired planned-ID join -> exact/residual/fit enclosure -> common-f0 D -> W/SLSQP/Chebyshev LCB + full denominator -> actual dependence/coverage receipt`；`D11 RHS domain -> exact dispatch/DAG bytes -> per-node range/e_j/L_jp -> rational replay -> operator/encoding bridge -> independent review`。生产 raw slices、真实 solver failure authority、dependency/coverage receipt、actual dispatch bytes 和独立复核均未提供，端点仍 `NOT_COMPUTED`；Optimize 的生产状态继续 `NOT_READY/UNCERTIFIED`。
 
 **本次测试代码精简。** `test_optimize_draft_plan.py` 保留逐项 source/artifact SHA 遍历，删除 11 条重复写死 snapshot 文件名的断言；完整计划定义和 no-launch 约束仍由第一个测试覆盖。未删除 D06 区间传播、D11 overflow 负控或任何生产 reader fail-closed 检查。
+
+### 2026-12-05 当前工作树的输入盘点与 D11 局部舍入复核
+
+本次限定盘点 PR #6 工作树的 `data/` 与已保存 task outputs：`data/` 只有三份 `16c32` Wilson convenience configs，没有 Optimize E/reference、paired solver/event 或生产 link/runtime package；`results/optimize_gaussian` 约 271 MiB，包含已保存的 CPU/合成诊断，不等于 production operands 或 solver receipts。这个局部盘点不排除其他获准来源，但当前 task reader 可消费的 production root 仍未出现，D04/D06 的 raw slices、失败 authority、依赖/coverage receipt 与数值 enclosure provenance 均保持 `NOT_COMPUTED`。
+
+同时以当前 Python/NumPy 2.5.1 重新调用既有 `complex_division_control()`：输入 `0x1.c230e4c91c231p-4` 的 `complex128 / 12.` 输出 `0x1.2c20988612c20p-7`，精确有理数商的 binary64 最近舍入值是 `0x1.2c20988612c21p-7`，误差比为 $9007199254740992/7919843669033521>1u$、且小于 `2u`。现有 Y callback 条件模型因此使用 `2u+2\eta`；相应最小负控已在 `tests/test_optimize_local_learned_smear_y_roundoff_bound.py::test_native_complex_division_control_exposes_single_rounding_miss`，并不声称当前 NumPy、BLAS、GPU 或编译器普遍满足此界。实际 dispatch 的逐指令 range/local-error receipt、完整 $G^2P_4G^2$ 外层舍入、source-root 和独立 runtime review 仍缺；v2 只覆盖声明的 exact-unit/norm-shell，v3 全幅 binary64 仍应弃权。
+
+文字状态流：`local diagnostic files -> no production Optimize root in bounded workspace inventory -> E/C/A/f0 and solver events NOT_COMPUTED -> no D04/D06 score LCB`；`current NumPy counterexample -> conditional 2u+2η Y term -> focused regression exists -> actual backend proof absent -> D11 runtime claim remains ABSTAIN/draft-only`。本次未新增测试文件，也未读取 sealed data 或运行 GPU/QUDA。

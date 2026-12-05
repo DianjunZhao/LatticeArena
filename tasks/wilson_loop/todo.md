@@ -3148,3 +3148,9 @@ c_R(t)=\sum_n w_n z_n^t,\quad w_n\ge0,\quad z_0=\max_n z_n,
 **文本诊断。** `C: independent calibration lineage -> four positive means -> simultaneous B(.975) -> J=chi(B) -> random H/precision gate -> release A; unconditional P(A and miss)≤.025, conditional coverage NOT CLAIMED`。`F: matched Nt16/Nt32 matrices -> one Ω -> six fit−proxy branches per (k,R) -> M_k -> q/h/x + model -> L_pair -> positive F_ref,L -> independent review`。空包分母必须写 `NOT_COMPUTED`，不能把 toy matrix、历史图或 reviewer 的身份自述转换成生产输入。
 
 **本次测试代码精简。** 把 `test_wilson_f_lane_omitted_coverage_source_manifest.py` 三条 transitive source-role 映射检查并入 `test_wilson_f_lane_multistratum_screen.py`，删除仅作字典路径比较的独立测试文件；映射告警保留。Pion/Optimize 的重复输出目录名或固定 snapshot 名断言也已删减，数值、coverage、overflow、矩阵错绑和真实 reader 拒绝行为未删。
+
+### 2026-12-05 public Wilson source 再核对
+
+本地 `data/` 当前只有 `Q0.pt`、`Q2.pt`、`Q8.pt` 三个 convenience files，每个 75,498,627 bytes，hash 由既有 `public_selected_config_audit_20261201_v1/protocol.json` 固定。其上游 [Zenodo record 17494830](https://zenodo.org/records/17494830) 明确称该包是“selected configurations”且为 machine-learning purposes，描述 `16^3×32`、quenched Wilson plaquette `beta=6.0` 和 HMC 参数；[LATTICE2025 README](https://github.com/simon-pfahler/LATTICE2025) 也说明其复现实例挑选了拓扑荷 `Q=0,2,4,8` 的配置。故这些文件可支撑受限的 parser/单配置开发诊断，不构成有序、代表性的独立 C calibration chain，也没有 `N_t=16` 配对包、共同谱矩阵或 per-configuration confirmation denominator。此次只复核本地文件清单/hash 与公开 metadata，没有下载 755 MB archive 或执行物理测量。
+
+文字数据流：`three selected Nt=32 configs -> source bytes available for smoke diagnostics -> no independent C calibration lineage / no matched Nt=16 matrices -> no simultaneous Ω or positive F_ref,L -> C/F producer gates stay NOT_COMPUTED / ABSTAIN`。C 仍为有限-$T$ Creutz；F 仍为独立的基态静态力；两 lane 的独立 review、`NOT_READY/UNCERTIFIED`、`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null` 与 sealed-input boundary 均不变。
