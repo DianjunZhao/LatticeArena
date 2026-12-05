@@ -187,6 +187,81 @@ def exact_periodic_hopping_x(links: Any) -> dict[str, Any]:
     }
 
 
+def exact_encoded_hopping_clenshaw_reference(
+    controls: Any,
+    links: Any,
+    field: Any,
+) -> dict[str, Any]:
+    """Evaluate the encoded degree-four operator exactly for finite RHS inputs.
+
+    This small-lattice CPU oracle returns exact rational real/imaginary parts,
+    so its result representation has no binary64 overflow, underflow, or
+    rounding. It is an oracle for the stored links, field, and Bernstein
+    control-point values; it does not certify their physics or any GPU path.
+    """
+    b = validate_control_points(controls)
+    raw_field = np.asarray(field)
+    if (raw_field.ndim != 5 or raw_field.shape[-2] != 3 or raw_field.shape[-1] < 1
+            or not np.issubdtype(raw_field.dtype, np.complexfloating)
+            or raw_field.dtype not in (np.dtype(np.complex64), np.dtype(np.complex128))
+            or not np.isfinite(raw_field).all()):
+        raise ValueError("field must be finite complex64/complex128 with layout (z,y,x,3,nrhs)")
+
+    operator = exact_periodic_hopping_x(links)
+    if raw_field.shape[:3] != operator["spatial_shape"]:
+        raise ValueError("field and link lattice shapes do not agree")
+    matrix = operator["matrix"]
+    exact_coefficients = _transform_controls_exact([_qfloat(float(value)) for value in b])
+    outputs: list[list[dict[str, list[str]]]] = []
+    zero = (Fraction(0), Fraction(0))
+
+    for rhs_index in range(raw_field.shape[-1]):
+        psi = _qvector_from_array(raw_field[..., rhs_index])
+        if len(psi) != operator["dimension"]:
+            raise ValueError("flattened field does not match the exact hopping operator")
+        b_plus_1 = [zero for _ in psi]
+        b_plus_2 = [zero for _ in psi]
+        for degree in range(DEGREE, 0, -1):
+            x_b_plus_1 = _c_matvec(matrix, b_plus_1)
+            current = [
+                _cadd(
+                    _csub(_cscale(value, Fraction(2)), old),
+                    _cscale(value_psi, exact_coefficients[degree]),
+                )
+                for value, old, value_psi in zip(x_b_plus_1, b_plus_2, psi)
+            ]
+            b_plus_2, b_plus_1 = b_plus_1, current
+        x_b_plus_1 = _c_matvec(matrix, b_plus_1)
+        exact_output = [
+            _cadd(
+                _csub(value, old),
+                _cscale(value_psi, exact_coefficients[0]),
+            )
+            for value, old, value_psi in zip(x_b_plus_1, b_plus_2, psi)
+        ]
+        outputs.append([
+            {
+                "real": [str(value[0].numerator), str(value[0].denominator)],
+                "imag": [str(value[1].numerator), str(value[1].denominator)],
+            }
+            for value in exact_output
+        ])
+
+    return {
+        "schema": "optimize-d11-exact-rational-reference-v1",
+        "status": "EXACT_ENCODED_OPERATOR_REFERENCE_NOT_PRODUCTION_PROOF",
+        "operator_dimension": operator["dimension"],
+        "spatial_shape_zyx": list(operator["spatial_shape"]),
+        "rhs_count": raw_field.shape[-1],
+        "outputs_real_imag_rational": outputs,
+        "arithmetic_error_exact": "0/1",
+        "scope": (
+            "exact rational evaluation of the encoded links, field, and control points; "
+            "no claim about source authenticity, canonical-operator enclosure, or GPU arithmetic"
+        ),
+    }
+
+
 def audit_matrix_free_hopping_clenshaw(
     controls: Any,
     links: Any,

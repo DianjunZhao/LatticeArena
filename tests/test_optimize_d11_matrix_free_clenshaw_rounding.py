@@ -11,6 +11,7 @@ from tasks.optimize_gaussian.d11_matrix_free_clenshaw_diagnostic import (
 )
 from tasks.optimize_gaussian.d11_matrix_free_clenshaw_rounding import (
     audit_matrix_free_hopping_clenshaw,
+    exact_encoded_hopping_clenshaw_reference,
     exact_periodic_hopping_x,
 )
 
@@ -48,3 +49,26 @@ def test_nonunitary_links_and_incompatible_field_shape_are_rejected() -> None:
         audit_matrix_free_hopping_clenshaw(CONTROLS, links, _field())
     with pytest.raises(ValueError):
         audit_matrix_free_hopping_clenshaw(CONTROLS, fixture["links"], _field()[:, :, :, :, :0])
+
+
+def test_exact_rational_reference_handles_full_finite_binary64_input_range() -> None:
+    largest = np.finfo(np.float64).max
+    smallest = np.nextafter(np.float64(0.0), np.float64(1.0))
+    links = np.zeros((3, 1, 1, 1, 3, 3), dtype=np.complex128)
+    for direction in range(3):
+        links[direction, 0, 0, 0] = largest * np.eye(3, dtype=np.complex128)
+    field = np.zeros((1, 1, 1, 3, 1), dtype=np.complex128)
+    field[0, 0, 0, 0, 0] = complex(largest, 0.0)
+    field[0, 0, 0, 1, 0] = complex(smallest, 0.0)
+
+    result = exact_encoded_hopping_clenshaw_reference(
+        np.asarray([0.0, 0.0, 0.0, 0.0, 1.0]), links, field,
+    )
+
+    assert result["status"] == "EXACT_ENCODED_OPERATOR_REFERENCE_NOT_PRODUCTION_PROOF"
+    assert result["arithmetic_error_exact"] == "0/1"
+    outputs = result["outputs_real_imag_rational"][0]
+    large_output = Fraction(*map(int, outputs[0]["real"]))
+    subnormal_output = Fraction(*map(int, outputs[1]["real"]))
+    assert large_output > Fraction.from_float(largest)
+    assert subnormal_output > 0
