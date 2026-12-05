@@ -43,6 +43,114 @@ def _float_outward(value: Fraction, *, upward: bool) -> float:
     return rounded
 
 
+def _nonnegative_bound(value: object, *, name: str) -> tuple[float, Fraction]:
+    raw = np.asarray(value)
+    if raw.ndim != 0 or raw.dtype.kind != "f" or raw.dtype.itemsize > 8:
+        raise ValueError(f"{name} must be a scalar binary16/32/64 upper bound")
+    result = float(raw)
+    if not math.isfinite(result) or result < 0.0:
+        raise ValueError(f"{name} must be finite and nonnegative")
+    return result, _fraction(result)
+
+
+def derive_neumann_solution_error_bound(
+    theta_upper: object,
+    preconditioned_residual_norm_upper: object,
+) -> dict[str, Any]:
+    """Propagate a verified left-preconditioned residual bound to ``||x-xhat||``.
+
+    The caller must independently establish ``||I-H D|| <= theta_upper < 1``
+    and that the supplied ``||H(b-D xhat)||`` upper bound includes residual and
+    arithmetic error, all in the same induced norm. This helper checks only
+    the exact rational consequence of those premises.
+    """
+    theta_float, theta = _nonnegative_bound(theta_upper, name="theta_upper")
+    residual_float, residual = _nonnegative_bound(
+        preconditioned_residual_norm_upper,
+        name="preconditioned_residual_norm_upper",
+    )
+    if theta >= 1:
+        raise ValueError("theta_upper must be strictly less than one")
+    exact = residual / (Fraction(1) - theta)
+    try:
+        outward = _float_outward(exact, upward=True)
+    except ValueError:
+        outward = None
+    return {
+        "schema": "optimize-d06-neumann-solution-error-v1",
+        "status": "CONDITIONAL_SOLUTION_ERROR_BOUND_DERIVED" if outward is not None
+                 else "ABSTAIN_SOLUTION_ERROR_BOUND_OUTSIDE_BINARY64",
+        "norm_contract": "complex_euclidean_2",
+        "theta_upper": theta_float,
+        "preconditioned_residual_norm_upper": residual_float,
+        "solution_error_norm_upper": outward,
+        "solution_error_norm_upper_exact_fraction": f"{exact.numerator}/{exact.denominator}",
+        "inputs_authenticated": False,
+        "physical_score": None,
+        "premises": [
+            "the actual square system and left preconditioner share the declared induced norm",
+            "theta_upper bounds ||I-H D|| and is strictly below one",
+            "the residual is recomputed on the original system and ||H r|| includes arithmetic error",
+        ],
+    }
+
+
+def derive_bilinear_form_error_bound(
+    operator_norm_upper: object,
+    xhat_norm_upper: object,
+    yhat_norm_upper: object,
+    x_error_norm_upper: object,
+    y_error_norm_upper: object,
+) -> dict[str, Any]:
+    """Bound a bilinear-form error in Euclidean 2-norm and induced spectral norm.
+
+    The vector bounds must be complex Euclidean norms and ``operator_norm_upper``
+    must be the induced spectral 2-norm. An arbitrary common norm is not enough
+    for the inner-product inequality used below.
+    """
+    named = {
+        "operator_norm_upper": operator_norm_upper,
+        "xhat_norm_upper": xhat_norm_upper,
+        "yhat_norm_upper": yhat_norm_upper,
+        "x_error_norm_upper": x_error_norm_upper,
+        "y_error_norm_upper": y_error_norm_upper,
+    }
+    floats: dict[str, float] = {}
+    exact: dict[str, Fraction] = {}
+    for name, value in named.items():
+        floats[name], exact[name] = _nonnegative_bound(value, name=name)
+    gamma = exact["operator_norm_upper"]
+    ex = exact["x_error_norm_upper"]
+    ey = exact["y_error_norm_upper"]
+    exact_error = gamma * (
+        ex * exact["yhat_norm_upper"]
+        + exact["xhat_norm_upper"] * ey
+        + ex * ey
+    )
+    try:
+        outward = _float_outward(exact_error, upward=True)
+    except ValueError:
+        outward = None
+    return {
+        "schema": "optimize-d06-bilinear-solution-error-v1",
+        "status": "CONDITIONAL_BILINEAR_ERROR_BOUND_DERIVED" if outward is not None
+                 else "ABSTAIN_BILINEAR_ERROR_BOUND_OUTSIDE_BINARY64",
+        "norm_contract": "complex_euclidean_2; induced_spectral_2_for_operator",
+        **floats,
+        "bilinear_error_abs_upper": outward,
+        "bilinear_error_abs_upper_exact_fraction": (
+            f"{exact_error.numerator}/{exact_error.denominator}"
+        ),
+        "inputs_authenticated": False,
+        "physical_score": None,
+        "premises": [
+            "xhat/yhat/error bounds use the complex Euclidean 2-norm and Gamma uses its induced spectral 2-norm",
+            "xhat/yhat and their solution-error radii cover the same frozen contraction inputs",
+            "operator_norm_upper bounds the exact contraction operator",
+        ],
+    }
+
+
 def _loss(value: Fraction) -> Fraction:
     return min((value - 1) ** 2, Fraction(1))
 

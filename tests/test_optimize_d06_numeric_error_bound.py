@@ -14,6 +14,8 @@ from tasks.optimize_gaussian.bounded_block_risk import (
 from tasks.optimize_gaussian.d06_numeric_error_bound import (
     bound_bounded_score_roundoff,
     build_q_to_score_error_bound,
+    derive_bilinear_form_error_bound,
+    derive_neumann_solution_error_bound,
     derive_q_interval_bounds,
 )
 from tasks.optimize_gaussian.d06_numeric_error_bound_diagnostic import build
@@ -25,6 +27,33 @@ def _fraction(value: float) -> Fraction:
 
 def _loss(value: Fraction) -> Fraction:
     return min((value - 1) ** 2, Fraction(1))
+
+
+def test_neumann_residual_and_bilinear_bounds_propagate_exactly_outward():
+    solution = derive_neumann_solution_error_bound(0.25, 0.75)
+    assert solution["status"] == "CONDITIONAL_SOLUTION_ERROR_BOUND_DERIVED"
+    assert solution["norm_contract"] == "complex_euclidean_2"
+    assert solution["solution_error_norm_upper_exact_fraction"] == "1/1"
+    assert Fraction.from_float(solution["solution_error_norm_upper"]) >= 1
+
+    bilinear = derive_bilinear_form_error_bound(4.0, 2.0, 3.0, 0.1, 0.2)
+    x_error = _fraction(0.1)
+    y_error = _fraction(0.2)
+    exact = Fraction(4) * (x_error * 3 + 2 * y_error + x_error * y_error)
+    assert bilinear["status"] == "CONDITIONAL_BILINEAR_ERROR_BOUND_DERIVED"
+    assert bilinear["norm_contract"] == "complex_euclidean_2; induced_spectral_2_for_operator"
+    assert Fraction(bilinear["bilinear_error_abs_upper_exact_fraction"]) == exact
+    assert Fraction.from_float(bilinear["bilinear_error_abs_upper"]) >= exact
+    assert bilinear["inputs_authenticated"] is False
+
+    with np.testing.assert_raises(ValueError):
+        derive_neumann_solution_error_bound(1.0, 0.1)
+
+    overflow = derive_neumann_solution_error_bound(
+        np.nextafter(1.0, 0.0), np.finfo(np.float64).max,
+    )
+    assert overflow["status"] == "ABSTAIN_SOLUTION_ERROR_BOUND_OUTSIDE_BINARY64"
+    assert overflow["solution_error_norm_upper"] is None
 
 
 def test_q_ratio_bounds_outward_enclose_exact_box_corners_and_bind_inputs():

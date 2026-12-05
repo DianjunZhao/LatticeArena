@@ -10,7 +10,15 @@ from __future__ import annotations
 import hashlib
 import json
 import math
-import sys
+from decimal import (
+    Context,
+    Decimal,
+    ROUND_CEILING,
+    ROUND_FLOOR,
+    ROUND_HALF_EVEN,
+    localcontext,
+)
+from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
@@ -87,21 +95,74 @@ def _finite_float(value: object) -> float | None:
     return converted if math.isfinite(converted) else None
 
 
-def _q_upper(ratios: list[float], gaps: list[float], time_extent: int) -> float:
-    """Evaluate sum(r_i exp(-gap_i T)) without overflowing intermediate terms."""
-    log_terms = [
-        math.log(ratio) - gap * time_extent
-        for ratio, gap in zip(ratios, gaps) if ratio > 0
-    ]
-    if not log_terms:
-        return 0.0
-    largest = max(log_terms)
-    if largest == -math.inf:
-        return 0.0
-    log_total = largest + math.log(math.fsum(math.exp(term - largest) for term in log_terms))
-    if log_total > math.log(sys.float_info.max):
+_Q_DECIMAL_PRECISION = 120
+_MIN_SUBNORMAL = math.nextafter(0.0, math.inf)
+
+
+def _decimal_fraction_down(value: Fraction) -> Decimal:
+    context = Context(prec=_Q_DECIMAL_PRECISION, rounding=ROUND_FLOOR)
+    with localcontext(context):
+        return Decimal(value.numerator) / Decimal(value.denominator)
+
+
+def _float_upper_from_decimal(value: Decimal) -> float:
+    try:
+        result = float(value)
+    except (OverflowError, ValueError) as exc:
+        raise OverflowError("derived q upper bound is outside finite float range") from exc
+    if not math.isfinite(result):
         raise OverflowError("derived q upper bound is outside finite float range")
-    return math.exp(log_total)
+    if Decimal.from_float(result) < value:
+        result = math.nextafter(result, math.inf)
+    if not math.isfinite(result):
+        raise OverflowError("derived q upper bound is outside finite float range")
+    return result
+
+
+def _q_upper(ratios: list[float], gaps: list[float], time_extent: int) -> float:
+    """Outwardly enclose ``sum(r_i exp(-gap_i T))`` for stored float inputs."""
+    if (len(ratios) != len(gaps) or type(time_extent) is not int
+            or time_extent <= 0):
+        raise ValueError("q terms need matching arrays and a positive integer time extent")
+    context = Context(
+        prec=_Q_DECIMAL_PRECISION, rounding=ROUND_CEILING,
+        Emin=-999999999, Emax=999999999,
+    )
+    term_upper_bounds: list[Decimal] = []
+    for raw_ratio, raw_gap in zip(ratios, gaps):
+        ratio = float(raw_ratio)
+        gap = float(raw_gap)
+        if (not math.isfinite(ratio) or not math.isfinite(gap)
+                or ratio < 0.0 or gap < 0.0):
+            raise ValueError("q ratios and gaps must be finite and nonnegative")
+        if ratio == 0.0:
+            continue
+
+        exponent = Fraction.from_float(gap) * time_extent
+        if exponent >= 4096:
+            # max_binary64/min_subnormal < 2^2098 < exp(2098) < exp(4096),
+            # so each positive term is strictly below the least subnormal.
+            term_upper_bounds.append(Decimal.from_float(_MIN_SUBNORMAL))
+            continue
+
+        exponent_lower = _decimal_fraction_down(exponent)
+        exp_context = Context(
+            prec=_Q_DECIMAL_PRECISION, rounding=ROUND_HALF_EVEN,
+            Emin=-999999999, Emax=999999999,
+        )
+        with localcontext(exp_context) as active:
+            exp_nearest = (-exponent_lower).exp(context=active)
+            # exp() is correctly rounded to nearest. One decimal successor
+            # encloses the exact positive value, including an exact result.
+            exp_upper = exp_nearest.next_plus(context=active)
+        with localcontext(context):
+            term_upper_bounds.append(Decimal.from_float(ratio) * exp_upper)
+
+    if not term_upper_bounds:
+        return 0.0
+    with localcontext(context):
+        total_upper = sum(term_upper_bounds, Decimal(0))
+    return _float_upper_from_decimal(total_upper)
 
 
 def _abstain(status: str, reason: str, *, source_status: str = "valid",

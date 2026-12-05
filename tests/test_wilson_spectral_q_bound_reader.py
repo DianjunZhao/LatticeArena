@@ -1,6 +1,7 @@
 import hashlib
 import json
 import math
+from decimal import Decimal, localcontext
 
 import pytest
 
@@ -15,6 +16,7 @@ from tasks.wilson_loop.spectral_q_bound_reader import (
     STATE_COUNTS,
     TMIN_VALUES,
     UNITS,
+    _q_upper,
     read_spectral_q_bounds,
 )
 
@@ -126,6 +128,20 @@ def test_derives_q_from_all_fit_variants_and_keeps_lanes_uncertified(tmp_path):
         row["q_upper"] for row in result["q_corner_bounds"]
         if row["kernel_id"] == "spatial_stout_rho0.10_n5"
     ]
+
+
+def test_q_upper_rounds_every_positive_term_outward_including_underflow():
+    with localcontext() as context:
+        context.prec = 100
+        expected_ordinary = Decimal(-5).exp()
+        expected_underflow = Decimal(-1000).exp()
+
+    ordinary = _q_upper([1.0], [1.0], 5)
+    underflow = _q_upper([1.0], [200.0], 5)
+
+    assert Decimal.from_float(ordinary) >= expected_ordinary
+    assert underflow > 0.0
+    assert Decimal.from_float(underflow) >= expected_underflow
 
 
 def test_missing_variant_abstains_with_exact_fit_denominator(tmp_path):

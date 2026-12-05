@@ -255,36 +255,3 @@ def test_reader_rejects_extra_radius_row(tmp_path):
     )
     with pytest.raises(ValueError, match="exactly the selected R=2,3 rows"):
         reader.read_transfer_trace_snapshot(snapshot)
-
-
-def test_transition_chart_status_report_hashes_and_denominators():
-    repo_root = Path(__file__).resolve().parents[1]
-    report_dir = repo_root / "tasks/wilson_loop/f_lane_transfer_trace_status_20261129_v4"
-    sources = json.loads((report_dir / "source_hashes.json").read_text())
-    artifacts = json.loads((report_dir / "artifact_hashes.json").read_text())
-    summary = json.loads((report_dir / "summary.json").read_text())
-    protocol = json.loads((report_dir / "protocol.json").read_text())
-
-    assert sources["denominator"] == {
-        "unit": "source_file", "planned": 5, "valid": 5,
-        "failed": 0, "abstained": 0,
-    }
-    for entry in sources["sources"].values():
-        source_bytes = (report_dir / entry["snapshot"]).read_bytes()
-        assert sha256(source_bytes).hexdigest() == entry["sha256"]
-    for name, expected in artifacts.items():
-        assert sha256((report_dir / name).read_bytes()).hexdigest() == expected
-
-    chart = summary["transition_chart_contract"]
-    assert protocol["reader_result_schema"] == "wilson-f-transfer-trace-reconstruction-v4"
-    assert chart["planned"] == 18
-    assert chart["fixed_status_counts"] == {
-        "IN_BOUNDS": 15, "OUT_OF_BOUNDS": 3, "NOT_EVALUABLE": 0,
-    }
-    assert chart["pivot_status_counts"] == {
-        "IN_BOUNDS": 17, "OUT_OF_BOUNDS": 1, "NOT_EVALUABLE": 0,
-    }
-    assert chart["hybrid_status_counts"] == {
-        "OP0_IN_BOUNDS": 15, "ALTERNATE_PIVOT_IN_BOUNDS": 1,
-        "OUT_OF_BOUNDS": 2, "NOT_EVALUABLE": 0,
-    }

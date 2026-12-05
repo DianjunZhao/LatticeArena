@@ -3076,4 +3076,42 @@ Raw matrix NPZ 升至 v2，在矩阵数组旁内嵌 `temporal_extent`、`ensembl
 
 configuration ID 检查改为 `ids[1:] <= ids[:-1]`，避免 `np.diff(int64)` 在全幅边界溢出；一个参数化回归覆盖 `[INT64_MAX, INT64_MIN]` 拒绝、`[INT64_MIN, INT64_MAX]` 接受、重复 ID 拒绝和把 Nt=16 bytes 错标为 Nt=32 的拒绝。另从 Creutz refinement 测试删去精确搜索组合数、最终方向数和轮数断言；保留外包包含、收紧、容差状态、可行性及哈希检查，并把三处重复 artifact-hash 循环收为一个 helper。物理输出与 source-reader 行为测试保留。
 
-文字诊断：`captured receipt v3 -> embedded Nt/ensemble/setup -> raw axes/IDs/finite 3x3 arrays -> fit support and per-radius branches -> source-bound bridge arithmetic -> production coverage/reviewer still pending`。这只证明输入内部标签一致与 CPU 分支算术，不证明标签真实或 `N_t=16/32` 来自声明的 ensembles。C calibration source、F 两个真实 matrix package、统一覆盖集合、q/h/x 和 estimator bridge、正 `F_ref,L`、独立 reviewer 仍未提供；保持 `C/F=NOT_READY/UNCERTIFIED`、`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+文字诊断：`captured receipt v3 -> embedded Nt/ensemble/setup -> raw axes/IDs/finite 3x3 arrays -> fit support and per-radius branches -> source-bound bridge arithmetic -> production coverage/reviewer still pending`。这只证明输入内部标签一致与 CPU 分支算术，不证明标签真实或 `N_t=16/32` 来自声明的 ensembles。定向验收：`test_wilson_evidence_adapter.py` **35 passed**，`test_wilson_creutz_ground_state_bridge.py` **22 passed**，`test_wilson_lane_contract.py` 与 `test_wilson_spectral_q_bound_reader.py` 合计 **30 passed**。C calibration source、F 两个真实 matrix package、统一覆盖集合、q/h/x 和 estimator bridge、正 `F_ref,L`、独立 reviewer 仍未提供；保持 `C/F=NOT_READY/UNCERTIFIED`、`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-05 F 谱尾 q upper 的正值向外舍入
+
+审阅 `_q_upper` 时发现旧 `log/exp` 路径对正项 `exp(-1000)` 返回 binary64 `0`，而 `exp(-5)` 的结果也会比真值略低；下游却把它作为 source spectral q 的上界。现将每个 stored binary64 ratio/gap 精确解码为 dyadic `Fraction`，以向下的 Decimal exponent lower bound 求正指数；官方 Decimal `exp` 的最近舍入值再取 `next_plus`，逐项乘法与求和向上舍入，最后作 binary64 outward conversion。若指数至少 4096，利用有限 binary64 ratio 的最大幅值给每个正项一个最小正次正规数上界，避免 Decimal 或 float 下溢把它归零；只有输入 ratio 本身精确为零时返回 0。输入长度、时间 extent、有限非负性及结果溢出都 fail-closed。
+
+同一 `tests/test_wilson_spectral_q_bound_reader.py` 加一个双负控：常规 `exp(-5)` 的返回端点不得低于 Decimal 真值；`exp(-1000)` 必须严格为正且仍是上界。和 Optimize 数值 reader 一起定向回归 **20 passed**（Wilson reader 13，Optimize D06 error reader 7），`py_compile` 与 `git diff --check` 通过；未运行全套 Wilson 测试。图文流程：`finite fit ratios/gaps -> exact stored-value exponent -> Decimal exp upper -> outward product/sum -> positive finite q endpoint or ABSTAIN`。该修复只认证输入上界的算术传播，不认证 GEVP fit、正谱假设、生产覆盖或 q/h/x 联合事件；C/F 生产状态继续 `NOT_READY/UNCERTIFIED`、`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
+
+### 2026-12-05 Astra 补充：C lane 放行事件与 F lane 联合力桥
+
+**C 的概率语义。** 若独立校准样本给正均值盒 $B$ 的保证是 $\Pr(\mu\notin B)\le .025$，并把实际放行事件定义为 $A=\{J=\chi(B)\subseteq H,\ \mathrm{halfwidth}(H)\le .02,\ldots\}$，则逐样本有 `A 且 χ(μ)∉H` 蕴含 `μ∉B`，从而 $\Pr(A\cap\{\chi(\mu)\notin H\})\le .025$。这是无条件错误放行概率的界；一般不能改写成条件覆盖 $\Pr(\chi(\mu)\in H\mid A)\ge.975$。一次 calibration 样本观察到 $J\subseteq H$ 也不能证明未来独立 confirmation 产生的随机 $H$ 会覆盖 $J$；要么对 confirmation 的随机 $H$ 重做该包含检查，要么给出对事前固定的整条 procedure（包括精度/放行规则）的覆盖定理。C reader 应继续输出条件/放行事件，不把此推导包装成未来确认集的覆盖率。
+
+**C source 的最小独立性材料。** 分别 pin calibration 与 confirmation roots，列 source/parent chain、包含拒绝更新的 transition clock、ordered IDs、同目标总体/配置等权、loop exporter 和共同 preprocessing。若共享选择/调参数据，覆盖定理须包含该共享步骤；不同 seed、文件 hash、MBB 长度不是独立性证明。独立 reviewer 从 raw 四角正均值重算 $J$、$B$、$H$、半宽和条件放行率，并确认 calibration procedure 的覆盖证明适用于目标的 configuration-equal mean。缺任一原始源/独立 review 时 C 仍 `NOT_READY`。
+
+**F 的联合有限-T 到基态力界。** 在一个同时覆盖的联合可行集合 $\Omega$ 上，对每个 kernel $k$ 令 $g_k$ 为有限-$T$ force fit，$p_k$ 为由四角有限-$T$ potential 得到的 proxy，$F_{0,k}$ 为冻结定义下的基态静态力。逐 $R$ 的 estimator-fit residual bridge 覆盖 $g_k-p_k$，matched $N_t=16/32$ 的正谱/热态 `q/h/x` 和模型 remainder 覆盖 $p_k-F_{0,k}$；因此可取
+\[
+B_k^+=\sup_{\Omega}\{(g_k-p_k)+(p_k-F_{0,k})\},\qquad
+F_{0,k}\ge L_{pair}-B_k^+.
+\]
+`M_k` 只含前一项尚未由 `q/h/x` 支付的估计器残差，不能重复扣热谱余量。若事前指定一个 $L_0\in\{2,5,10\}$，并证明它对配对 estimand $\theta=\min(g_{id},g_{stout})$ 的单侧下界误差不超过 `.00625`，由于 $L_{pair}=\min(L_2,L_5,L_{10})\le L_{L_0}$，该最小 hull 也保持同一单侧覆盖，不需假设三个 block length 互相独立。最后须有 $F_{ref,L}=\min_k(L_{pair}-B_k^+)>0$，才可形成两 kernel 的共同正参考力下界。要把 identity/stout 两结果等同于同一物理静态力，还需独立证明两者共享空间 transfer Hamiltonian 且目标基态可识别；单有相同半径标签或谱矩阵尺寸不够。
+
+**生产数据仍是不可代填的输入。** 每个 matched package 应绑定相同 gauge action/β/空间几何/边界/source-sink 与 operator basis，并提供 `N_t=16,32` 原始复 `3×3` 矩阵、configuration/trajectory IDs、矩阵轴/归一化/共轭约定、逐 slice hash 和所有 fit 的 planned/valid/failed/abstained 分母。联合谱审阅须在同一 $\Omega$ 上同时覆盖两个 kernel、四个 $(R,T)$ corners 的 q/h/x 及模型项、弱重叠和未解析谱尾；有限温拟合到 stencil proxy 再到基态力的 bridge 要列有符号区间及逐分项预算。结构 reader 只校验包内标签，不产生原始谱或覆盖率；独立 reviewer 必须从矩阵 bytes 重建 transfer trace、各分支 hull、`L_pair` 和 `F_ref,L`。
+
+文字诊断固定为两行而不生成 synthetic production 图：
+
+```text
+C: raw four positive means -> simultaneous box B [coverage .975] -> J=χ(B)
+   -> random H / width gate -> release event A -> P(A and miss) <= .025
+   [conditional coverage | A: NOT CLAIMED]
+F: matched Nt16/Nt32 3x3 bytes -> common Ω and q/h/x/model boxes
+   -> per-R six fit-minus-proxy branches -> I3-I2 signed bridge M_k
+   -> paired-min L_pair -> L_k=L_pair-B_k -> min_k L_k > 0 -> independent review
+```
+
+表格诊断列 `lane | source root/lineage | target weighting | planned/valid/failed/abstained | coverage theorem+alpha | B/J/H or Ω | estimator bridge | q/h/x/model components | L_pair | F_ref,L | reviewer`。本机无 C calibration roots、matched F matrix bytes、原始配对 draws 与独立 reviewer，图表对应栏均写 `NOT_COMPUTED`，不能填旧 D0–99、toy spectra 或历史合成图值；状态仍 `C/F=NOT_READY/UNCERTIFIED`、`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
+
+**测试精简记录。** 删除两个只重读固定日期报告并重复校验 artifact SHA/历史计数的函数：`test_producer_reader_integration_report_hashes_and_counts` 与 `test_transition_chart_status_report_hashes_and_denominators`。它们不调用当前 reader；保留当前 producer/transfer-trace snapshot 测试中的有效输入、错误谱/矩阵、覆盖分母、hash 错绑与 closed-split 行为。报告 artifacts 继续留在仓库供人工追溯，不再由重复测试硬编码其历史状态。
+
+**删除后的定向回归。** 与 Optimize D06 数值 reader 合并运行 `test_wilson_f_lane_two_sector_fit_candidate.py`、`test_wilson_f_lane_transfer_trace_reader.py`、`test_wilson_spectral_q_bound_reader.py` 和 `test_optimize_d06_numeric_error_bound.py`，结果 **45 passed**；`py_compile` 与 `git diff --check` 通过。仅 CPU/结构测试，未读取生产谱/校准包或运行 GPU/MPI。

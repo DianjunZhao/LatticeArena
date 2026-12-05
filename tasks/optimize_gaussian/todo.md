@@ -2668,3 +2668,35 @@ D06 的 solver solution-error 可采用左预条件 Neumann 证书作为一条�
 **当前选择。** 生产 D11 以 v2 source-bound norm-shell 为 admissible RHS 域；它是有限且可检验的 uniform claim，需绑定每个实际 dispatch 的 binary、field layout、节点范围/误差、reducer/FMA/FTZ/DAZ 和独立 review。小格点 arbitrary-rational oracle 保留为编码算子的 CPU reference，不作为全尺寸 GPU 运行时。全幅有限 binary64 RHS 仍由 v3 正确弃权：除非实现带无界 exponent 的 scaled 输出/逐节点误差传播，否则不得从单位输入界乘任意振幅外推。这个域选择解决合同如何落地，不替代真实 dispatch 收据。
 
 文字诊断：`同根 raw operands -> 重算原系统 residual -> verify ||I-HD||<1 -> solution ε -> C contraction bound -> frozen fit map -> C/A/f0 outward boxes -> paired SLSQP/Chebyshev risks`；D11 表逐节点显示 `range, local ε, parent gain, accumulated ε, runtime hash/reviewer`。在生产 package 缺失时行值应为 `NOT_COMPUTED`，不重复生成 synthetic optimizer 图。D04 reference、三臂执行记录、配对 IDs、失败分母、依赖/coverage 收据和 GPU dispatch 仍未到位，故保留 `NOT_READY/UNCERTIFIED`、`physical_score=null` 与 sealed-data 闭锁。
+
+**本地算术入口已接线。** `d06_numeric_error_bound.py` 新增 `derive_neumann_solution_error_bound` 与 `derive_bilinear_form_error_bound`：对已声明为向外上界的 binary64 输入按精确 Fraction 重算 $\epsilon_x=\|Hr\|_2/(1-\theta)$ 与 $\|\Gamma\|_{2\to2}(\epsilon_x\|\hat y\|_2+\|\hat x\|_2\epsilon_y+\epsilon_x\epsilon_y)$，向外舍入结果；若误差上界不能表示为有限 binary64 则返回 `ABSTAIN_*_OUTSIDE_BINARY64`。两者明确输出 Euclidean 2-norm/induced spectral norm 合同；原先“任意相同次乘范数”对复内积的 Hölder 配对并不足够。它不验证 `D,H,r,Γ` 的真实 bytes、$\theta$ 收缩证明或 residual producer，因此结果仍是条件算术，不是 source receipt。只在现有 `tests/test_optimize_d06_numeric_error_bound.py` 增加一个组合回归（精确 Neumann 值、bilinear 传播、$\theta\ge1$ 拒绝），没有新增测试文件；该文件定向回归 **7 passed**。
+
+### 2026-12-05 Astra 对生产 join 与 D11 runtime 合同的补充
+
+**D06 当前 reader 的真实边界。** `read_bounded_block_risk_snapshot` 消费的是已经聚合好的 `(block_id, q, arm_failure_mask)`，三条 comparator route 又要求这些 bytes/ID/score 相同。这能发现 route 间不一致，却不能发现 producer 同时从三臂、score matrix 和 block-chain receipt 删除同一个计划 block；当前 `expected_run_spec_sha256` 被传给 call-budget replay，但 score reader 没有从 RunSpec bytes 重建 planned ID 集再左连接。下一次生产 reader 修改必须从同一 captured root 读冻结 RunSpec、三臂 per-block terminal event ledger 及 raw operand/member receipts，先要求每个 `(block_id, arm, time)` 恰有 `complete | authenticated_solver_failure | unresolved` 一条，再重算 `C/A/f0` 向外区间和 `q`；RunSpec IDs 是左表。独立认证的 solver failure 才可把该 arm 的 clipped loss 固定为 `[1,1]`；missing/duplicate/wrong-arm/unsigned failure/unresolved 均触发整项 abstain，不能由共享 q mask 自证失败。
+
+最小负控应直接在现有 D06 snapshot/gate fixture 中加入一个 case：三臂、q matrix 与 block-chain receipt 同时删除同一 planned ID，但保留冻结 RunSpec/cost ledger 原列表；reader 必须拒绝。再保留已有错臂、重复、缺行与两项 comparator 负控即可，不要为同一个 schema 再复制一套 panel。若 RunSpec 与 cost ledger 的计划 hash 不可从可信外部固定值核验，结构 reader 只能报告内部一致，不能称作计划覆盖。
+
+**同源数值外包的闭合方式。** `derive_neumann_solution_error_bound` 给出条件 $ε_x=\|Hr\|_2/(1-\theta)$，要求实际同一范数下验证 $\|I-HD\|_2\le\theta<1$ 并对原系统重算 residual。继续按逐因子 telescoping 传播到 correlator contraction，随后由冻结 D04 reference/fit-map 对共同拟合窗口和所有允许 fit branches 向外传播到 $C,A,f_0$；逐时 $A,f_0$ 下端触零即 abstain。三个 arm 必须共享同一个 $f_0$ 成员/置信集合，在所有共同可行子域先按 planned block 配对、再取最不利子域。`d06_numeric_error_bound.py` 目前只从给定 boxes 传播到 $q$ 与 bounded risk，不产生/验证这些原始 boxes；producer 要附 source byte range、dtype/endianness、residual/error provenance、fit support、valid/failed/unresolved denominator 和对同源 root 的 slice hashes。依赖图、初始律 TV、coverage theorem 与 alpha 分配由独立审阅，不能从三路线 ID 相同推出。
+
+**D11 输入域和运行时。** 固定 shape/系数/DAG 时，数学上没有必须采用无界 exponent 的要求；有证明足够宽的有限 exponent 域即可覆盖声明的有限 norm-shell。普通 complex128 输出对任意 finite-amplitude RHS 仍被首个 $G$ 的溢出反例排除；若“任意输入”指任意方向，可采用 exact-unit 或 source-bound norm-shell 的 v2 uniform claim；若指全幅 finite binary64，须另实现有明确 decode 规则的扩展输出并覆盖 overflow/underflow/cancellation，否则保留 v3 `ABSTAIN_RUNTIME_CONTRACT`。现有 reader 会重放有序 DAG 与 receipt 字段，但 `division_path/reduction_order` 声明和 proof-byte hash 不等于实际 backend 逐指令证明；每个允许 dispatch 仍须绑定 binary/kernel/runtime/config/compiler bytes、complex division 与 reduction/FMA/FTZ/DAZ/subnormal 的节点局部界、各节点可达范围以及独立复核。已知本机 NumPy `complex128 / 12` 的单分量误差高于 $1u$，所以不得复用旧的单次舍入预算；对 dispatch 无法固定或 node proof 不全者 fail closed。
+
+图文诊断只保留一个模板：
+
+```text
+frozen D04 reference + RunSpec planned IDs
+  -> one immutable root: raw C/A/f0 slices + solver/event ledger
+  -> left join (planned block, arm, time)
+  -> complete | independently authenticated failure | unresolved
+  -> recompute residual/contraction/rounding -> outward C/A/f0 -> common-f0 risk boxes
+  -> dependence/initial-TV/coverage/alpha ledger -> SLSQP LCB and degree-4 LCB
+  -> compare each with r_star=10/9, else ABSTAIN
+
+D11 dispatch bytes + declared unit/norm-shell domain
+  -> fixed instruction DAG -> per-node range/local epsilon/parent gain
+  -> outward propagated error + operator/encoding bridge -> independent review or ABSTAIN
+```
+
+空 package 的诊断表固定列 `planned_id | arm | time | raw source slice | C/A/f0 interval | residual proof | solver terminal | failure authority | paired denominator | dependence/coverage | LCB`；所有端点标 `NOT_COMPUTED`，分母标 `1/0/0/1` 仅可表示“该 package source 缺失”的 intake 状态，不能冒充计划 block 数。现有 D06 两项 comparator、共同 bounded block-risk estimand、$r_*=10/9$ 与 `physical_score=null` 均不变。
+
+**本轮定向验收。** `test_wilson_f_lane_two_sector_fit_candidate.py`、`test_wilson_f_lane_transfer_trace_reader.py`、`test_wilson_spectral_q_bound_reader.py` 与 `test_optimize_d06_numeric_error_bound.py` 合计 **45 passed**（删除两项历史报告回归后）；`py_compile` 与 `git diff --check` 通过。未运行全仓库套件或 GPU/MPI。
