@@ -2321,6 +2321,7 @@ Astra 复核发现 anchor scalar reader 与四矩桥虽代数等价，实际一�
 \|\mu K^t-\pi\|_{TV}\le (1-\varepsilon)^{\lfloor t/m\rfloor}\|\mu-\pi\|_{TV},\qquad
 \|K^m-\Pi\|_{L^2(\pi)}^2\le 1-\varepsilon.
 \]
+第二个不等式可直接从 minorization 推出，不要求 minorizing measure $\nu=\pi$。当 $0<\varepsilon<1$ 时写 $K^m=\varepsilon\nu+(1-\varepsilon)R$；对 $\pi f=0$，由 $(I-\Pi)K^mf=K^mf$ 得 $K^mf=(1-\varepsilon)(I-\Pi)Rf$。Jensen 不等式及 stationarity 给出 $(1-\varepsilon)\pi R=\pi-\varepsilon\nu\le\pi$，所以 $\|Rf\|_{L^2(\pi)}^2\le\|f\|_{L^2(\pi)}^2/(1-\varepsilon)$，最终 $\|K^mf\|_2^2\le(1-\varepsilon)\|f\|_2^2$。$\varepsilon=1$ 时 stationarity 强制 $\nu=\pi$ 且 $K^m=\Pi$。这给出其后 pseudo-gap lift 的 operator-norm 起点；实际 producer 仍须证明全状态 minorization 与不变律。
 若保留状态组成长度 $b=5$、连续不重叠、等间距的完整 block-path，且 $K$ 已包括保存间隔，则 block kernel $Q$ 的第 $j$ 次奇异范数由 $K^{(j-1)b+1}$ 控制，因而可从同一 $\varepsilon,m$ 推出
 \[
 \gamma_{ps}(Q)\ge \sup_{j\ge1}\frac{1-(1-\varepsilon)^{\lfloor((j-1)b+1)/m\rfloor}}{j}.
