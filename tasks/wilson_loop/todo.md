@@ -12,6 +12,22 @@
 
 **公开目录边界（本轮只做 metadata 查询）。** [DESY ILDG metadata index](https://hpc.desy.de/ildg/metadata_indices/) 说明当前简单清单仅含 JLDG/LDG，并另列 [DOE Data Explorer for USQCD](https://www.osti.gov/dataexplorer/search/product-type%3ADataset/semantic%3ALattice%20QCD)；本轮 web reader 无法打开该 DOE 查询页，不能据此断言数据不存在。[JLDG 当前目录](https://www.jldg.org/ildg-data/index.html)列出 7 个 ensemble 数据集，并说明配置通过 ILDG/JLDG 服务访问；目录存在 `16^3×32` 条目不等于它满足这里的 Wilson action/β 与 matched `N_t=16/32` 需求。[历史 Shared Lattices 清单](https://www.desy.de/user/projects/Lattice/SharedData.html)仍只是 `16^3×32, β=6.0`、149 configurations 的历史线索，没有直接文件 ID/checksum。另有 2002 年论文报告从 NERSC “Gauge Connection” 取得 220 个 `β=6.0, 16^3×32` quenched Wilson 组态，但只引旧 `qcd.nersc.gov`，未列 LFN、配置 ID 或 checksum；该论文确认历史参数集，不确认当前可取性或与 149-config Kogut 样本为同一 lineage（[论文原文，§IV](https://cds.cern.ch/record/563295/files/0206026.pdf#page=5)，[引文中的 NERSC archive 说明](https://arxiv.org/pdf/hep-lat/0110040#page=1)）。本地文件名盘点只看到 `data/wilson/lattice2025_16c32/Q0.pt`、`Q2.pt`、`Q8.pt`；本轮未读取 payload，因缺 manifest/ordered IDs/source hashes 而不作为 raw matrix 或校准来源收据。当前仍无可复核的 calibration root 或 matched raw matrix package；后续只核对精确公开 URL/producer package，不猜路径、不下载封存内容。
 
+**2026-12-06 公开论文线索复核。** Bali–Schilling 的 [β=6.0 静态势论文](https://epub.uni-regensburg.de/40022/1/PhysRevD.46.2636.pdf)列出 `16^4` 与 `32^4` 两个体积，分别有 140 与 102 次测量（Table I），并给出拟合势 $V(R)$、基态 overlap $C(R)$、平滑次数及拟合优度（Table IV）；方法段还讨论了其自相关校正、$T$ 截断和单指数拟合。它是有限-$T$/基态力方法的参数与算法线索，但 `16^4` 与 `32^4` 的空间尺寸不同，论文所列汇总量不等于本任务需要的逐计划 $3\times3$ 复矩阵、ordered IDs 或覆盖/独立 lineage。故不把已发表势值当 C 校准 panels，也不把汇总 overlap 当 F 谱输入；该论文没有补齐当前 calibration root 或 matched-matrix package。
+
+补查的 [Wilson-loop correlation-matrix 研究](https://arxiv.org/pdf/hep-lat/9806005)明确构造 $M\times M$ 矩阵并报告 $β=5.95,L/a=16,N_{meas}=600,M=4$ 与 $β=6.07,L/a=20,N_{meas}=780,M=4$；这些数字可作算法和样本规模线索，但参数不是冻结的 $β=6.0$ matched $N_t=16/32$ 生产组，且 $M=4$ 不能直接替代当前 $3\times3$ basis。故它不构成当前 C 的独立校准 source 或 F 的谱输入。此次仍未取得逐配置复矩阵、source IDs、独立链 lineage 或覆盖收据。
+
+**C 的精确二项校准判据。** 令 $k$ 为 $n$ 个独立完整 calibration panels 中 $J\nsubseteq H_{MBB}$ 的次数；用单侧 Clopper–Pearson 上界证明失败率不超过 $q_0=1/80$，其精确整数放行条件为
+\[
+160\sum_{r=0}^{k}\binom{n}{r}79^{n-r}\le80^n,
+\]
+否则校准失败或弃权；$k=n$ 必不通过。该式对应校准失效概率预算 $\alpha_{cal}=1/160$，不使用浮点 beta 分位数；$k=0$ 至少要求 $n=404$。校准 panel 不完整或无独立 lineage 时不从分母删除。整体 $.025$ 目标按 reference-box miss $.00625$、二项上界失效 $.00625$、真实 MBB miss 上限 $.0125$ 合并；这是无条件的 release-and-miss 界，不是条件于已放行后的误差声明。这里的独立 panel 数必须由独立运行 lineage 支持，不能从同一链抽取出的不重叠窗口直接冒称独立。
+
+**F 的有符号 estimator bridge。** 在同一覆盖事件内定义 $\eta_k=F_k^{finite}-F^{ground}$。由共同谱集合的 $q/h/x$ 按冻结的 log-ratio 和 R 差分传播，得到 force-unit 定向修正区间 $[a_k,b_k]$；六分支 fit−proxy 与 proxy−ground 的剩余 bridge 以 $M_k\ge0$ 作对称外包，故 $\eta_k\in[a_k-M_k,b_k+M_k]$。若 paired finite-force 下界为 $L_{pair,k}\le\min F_k^{finite}$，则
+\[
+F_{ref,L}=\min_k\{L_{pair,k}-(b_k+M_k)\}
+\]
+是 ground-state reference force 的保守下界；只可在 $F_{ref,L}>0$ 后计算相对误差预算。若当前 v7 receipt 只接受对称污染量 $B_k$，取 $B_k=\max(|a_k|,|b_k|)+M_k$ 并沿现有 $L_{pair,k}-B_k$ 流程，不能用错误符号把负向端点当作扣减上界；该有向路线替代对应的 q/h/x 累计项，不能与原分项重复扣减。$q/h/x$、六分支 residual、proxy-to-ground remainder 与 paired interval 必须属于同一联合覆盖事件。使用 cross-product 将有理比值改写为多项式证书前，先证明公共分母严格为正；指数项则用 validated exponential interval，或证明重参数化等价，否则保留未决 $\Omega$ 子盒并弃权。此为确定性方向合同，不生成 matched spectra、覆盖概率、正参考力或独立 review。
+
 **交付诊断。** 用一张文本表报告 `lane | source root | planned/valid/failed/abstained | coverage event/alpha | interval/bridge endpoints | reviewer | first missing item`；流程为 `independent C source → four-corner box → Creutz image J ⊆ H_MBB` 与 `matched Nt16/32 matrices → joint spectrum → q/h/x + fit−proxy + proxy−ground → paired-min − B_k → positive F_ref → 28-cell budget`。理论规则已固定；收到真实来源前不新增 synthetic panels/测试，状态保持 `NOT_READY/UNCERTIFIED`。
 
 **2026-12-06 测试精简：**删去 C-lane 多 seed runner 的单独场景生成器测试；它对 68 个场景的 seed、方向、witness 与边界控制的核验与下方集成诊断测试重复。集成测试仍执行同一 runner，并检查计划/弃权分母、候选包含、witness、报告与源码哈希；解析端点、零预算及空交集等算法负控保留。另删除 Wilson MBB 报告中只匹配 README 固定英文词组的一条断言，保留 draw 分母、区间端点、协议字段与 artifact 哈希检查。本轮未运行测试，历史报告及其生成时测试计数不改写。

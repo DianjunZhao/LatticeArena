@@ -4,7 +4,7 @@
 
 **D04/D06/D11 均为 `NOT_READY/UNCERTIFIED`，`physical_score=null`。** 下列各项列出收到获准生产包后可执行的判断。当前缺同源生产 operands、真实依赖与覆盖依据、实际 dispatch 的算术收据和独立审阅。封存数据保持关闭。已冻结的比较和成本规则见[研究合同](research_contract_v1.json)。
 
-**2026-12-06 测试精简：**移除早期一维共同 $f_0$ 示例的 3 个固定面板测试（`test_optimize_d06_reference_f0_sensitivity.py`）；该 screen 只支持历史图示，不是 source-bound gate，后续四时联合 $f_0$ 外盒、分母、失败处理和正区间检查由 `test_optimize_d06_reference_f0_robust.py` 与 `test_optimize_d06_reference_f0_union.py` 覆盖。旧脚本与图文报告保留作历史诊断，早期测试数量只代表当时的运行记录，本轮未运行测试。
+**2026-12-06 测试精简：**移除早期一维共同 $f_0$ 示例的 3 个固定面板测试（`test_optimize_d06_reference_f0_sensitivity.py`）；该 screen 只支持历史图示，不是 source-bound gate，后续四时联合 $f_0$ 外盒、分母、失败处理和正区间检查由 `test_optimize_d06_reference_f0_robust.py` 与 `test_optimize_d06_reference_f0_union.py` 覆盖。另移除两项只匹配 README 固定短语的断言；结构化分母、数值端点、artifact hash 和图片存在性仍由同一报告测试检查。旧脚本与图文报告保留作历史诊断，早期测试数量只代表当时的运行记录，本轮未运行测试。
 
 ### 2026-12-06 Astra 理论边界与最小 intake
 
@@ -13,6 +13,8 @@
 - **D04/D06 operands 与分母：**固定 candidate-blind E-reference、训练/调参产物和 preflight root；按完整 planned IDs 左连接 learned-W、同预算 SLSQP、degree-4 Chebyshev。每个 complete `(root,split,block,arm,t)` 从同一 source snapshot 给出 `C/A/f0` 原始字节范围、轴/单位/端序、求解/拟合/归约/舍入误差 provenance 和外向端点。共同 `f0` 在所有臂/块/时刻及允许质量域中取同一成员；要求 `A_L>0,f0_L>0`。只有独立 solver-event authority 可把失败记成 `[1,1]` 并保留在 planned 分母；unresolved、缺臂或来源不明失败不得移除。两项原 risk-ratio 各自受控后，bounded block-risk 按既定 `.010` reference、`.001` path-TV、三个 `.013` 单侧尾结算；三项下界均正才通过该路线。
 - **依赖与覆盖：**收据必须绑定生成上述 paired rows 的实际链、训练冻结时点、完整采样计划和真实抽样律；附 dependency graph/着色联合独立证明或适用的 mixing/pseudo-gap 与 initial-TV，并逐项给 alpha 和有限计划偏移账。block ID 排列、样本自相关和有效样本数不能替代该证明。
 - **D11 任意有限 encoded RHS：**统一声明只接受 source-bound layout 与 v5 shared-exponent pair ABI。实际 producer 必须绑定 learned-W 与 degree-4 各自的 dispatch/编译物、输入有序轴和 strides、endianness/packing、`FTZ/DAZ`、每个 primitive 的舍入模式及 FMA/reassociation/reduction 路径、逐 DAG 节点 range/local-error/parent-gain、输出 `(mantissa, exponent)` ABI 和消费者解码。用同 root 的 outward `e_DAG,η,M_O` 重放 $E_s=e_{DAG}+\eta\sqrt{N_c}+M_O\delta_s$，原 RHS 单位界为 $2^eE_s$；任何中间溢出或 ABI/layout 不合即 `ABSTAIN_RUNTIME_CONTRACT`。exact-rational CPU oracle 只核算已编码有限维算术，不能认证实际 dispatch 或 SU(3) 到物理算子的桥。
+
+**D11 runtime 地址审核子合同。** 对当前非负 byte-stride affine layout，令元素宽度 $w=8$ bytes（float64）或 $16$ bytes（complex128），有序 shape 为 $n_j$、byte strides 为 $s_j$、相对 allocation 的 offset 为 $o$。对每个非空数组，必须从真实 field header 和 allocation receipt 验证 $0\le o$ 且 $o+w+\sum_j(n_j-1)s_j\le allocation\_nbytes$；每个 $(n_j-1)s_j$、累计加法、base-plus-offset 与最终地址均须在实际地址整数/指针类型范围内无溢出，并满足 producer 声明的 dtype/kernel 对齐。若 layout 使用 checkerboard、parity、tile、批 RHS 或重排，按实际 index map 逐分支证明地址范围与预期别名/互异关系，不把它折算成未验证的 affine 轴。layout digest 只绑定声明字段，不证明 allocation、header 或机器指令；任一范围、溢出、对齐或映射条件缺证即 `ABSTAIN_RUNTIME_CONTRACT`。这项加入独立 reviewer 的现有字节清单，不新增 schema 或测试。
 
 最低诊断是上述逐行表加流程 `pinned reference/training → same-root operands → paired planned-ID ledger → outward numerical boxes → dependency/coverage α → risk-ratio + bounded-risk → decision`；D11 另给逐节点误差表。来源未到时所有数值栏写 `NOT_COMPUTED`，生产状态保持 `NOT_READY/UNCERTIFIED`。
 

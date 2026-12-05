@@ -238,7 +238,6 @@ def test_tighter_gap_report_hashes_and_retains_global_abstention(tmp_path):
     assert (output / "projector_gap_comparison.png").is_file()
     assert (output / "coarse_tail_grid.png").is_file()
     assert len((output / "coarse_tail_boxes.csv").read_text().splitlines()) == 50
-    assert "equal-rank subspace-gap bound" in (output / "README.md").read_text()
 
 
 def test_taylor_branch_and_bound_preserves_full_domain_as_unresolved(tmp_path):

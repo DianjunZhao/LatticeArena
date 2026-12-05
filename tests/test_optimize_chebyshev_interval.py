@@ -58,4 +58,3 @@ def test_report_keeps_all_panel_denominators_and_hashes(tmp_path):
     for name, expected in manifest["files"].items():
         assert hashlib.sha256((out / name).read_bytes()).hexdigest() == expected
     assert (out / "chebyshev_positivity.png").is_file()
-    assert "planned/valid/failed/abstained = 3/3/0/0" in (out / "README.md").read_text()
