@@ -1,0 +1,41 @@
+{
+  "call_cap": 160,
+  "grid": [
+    2,
+    2,
+    2
+  ],
+  "heldout_seed": 20261204,
+  "interpretation": "can demonstrate local function-class expressivity only; not D04 risk or QCD evidence",
+  "physical_score": null,
+  "same_callback_objective": "normalized Frobenius operator-mimic loss against a fixed teacher P_U",
+  "schema": "optimize-local-learned-smear-training-protocol-v1",
+  "source_paths": [
+    "tasks/optimize_gaussian/local_learned_smear_training_diagnostic.py",
+    "tasks/optimize_gaussian/local_learned_smear.py",
+    "tasks/optimize_gaussian/features.py",
+    "tasks/optimize_gaussian/kernels.py",
+    "tasks/optimize_gaussian/chebyshev_baseline.py",
+    "tasks/optimize_gaussian/research_contract_v1.json",
+    "tests/test_optimize_local_learned_smear_training.py"
+  ],
+  "teacher": [
+    [
+      -0.8,
+      7.0
+    ],
+    [
+      0.2,
+      -6.0
+    ],
+    [
+      -0.5,
+      5.0
+    ],
+    [
+      0.1,
+      -4.0
+    ]
+  ],
+  "training_seed": 20261203
+}

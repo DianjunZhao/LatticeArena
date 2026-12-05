@@ -1,0 +1,6 @@
+scenario,status,physical_case_denominator
+positive_matched_spectrum,CONDITIONAL_GROUND_FORCE_CROSSCHECK,1/1/0/0
+time_dependent_A0_negative_control,MODEL_ASSUMPTION_VIOLATION_EXPOSED,1/1/0/0
+wrong_stencil_negative_control,ABSTAIN_WRONG_STENCIL_ORDER,1/0/0/1
+mixed_kernel_negative_control,ABSTAIN_ESTIMATOR_OR_PATH_MISMATCH,1/0/0/1
+nonpositive_corner_negative_control,ABSTAIN_NONPOSITIVE_TRACE_CORNER,1/0/0/1

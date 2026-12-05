@@ -2854,6 +2854,21 @@ Bv\le a u,\qquad B^\mathsf T u\le b v,\qquad ab\le\theta^2<1,
 
 **公开数据候选仍不匹配生产合同。** [NPLQCD Zenodo 20433639](https://zenodo.org/records/20433639) 的页面列出 pion operator-matrix HDF5，描述为 $N_{cfg}=16{,}368$、$N_t=24$，并提供 3.2 GB unblocked 文件；它不是本项目冻结的 S16T16、$N_t=16$、PP$_{n=0,8,16}$/local A4P candidate-blind D04 E-chain 包，页面也没有 D06 三臂 solver events、paired block IDs 或失败 authority。只可作为不同几何上的格式/方法参考，不能填 D04/D06 的生产 receipt。故 D04/D06/D11 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`；当前可继续的生产动作是接收一次获准 immutable root 并按既定表重放，不再扩展合成 optimizer 面板。
 
+### 2026-12-05 代表性图文诊断复核
+
+本轮从已有本地输出中只保留三份能约束方法选择的报告，没有新增测试文件或测试函数。
+
+| 报告 | 已观察诊断 | 可支持的结论 |
+|---|---|---|
+| [同预算 local learned smear 与全局 SLSQP/Chebyshev](local_learned_smear_same_budget_cpu_20261203_v1/README.md) | 12 个训练和 64 个 held-out synthetic `2³` SU(3) 场；local sigmoid 与全局 degree-4 SLSQP 均以 160 次 callback 为上限，实际分别使用 160 与 61 次。held-out operator-mimic loss 分别为 `5.10×10⁻⁴`、`7.83×10⁻⁴`；固定 Chebyshev 为 `6.31×10⁻²`。local 模型有 8 个拟合参数，全局为 4 个。准备合成输入约 0.067 s；local/global solve 分别约 0.079/0.026 s；整项流程约 0.584 s。 | 这组自选 in-family teacher 数据支持“局部控制类可表示该合成目标”的机制假设；它不证明物理 D06 风险优于 SLSQP，参数数和实际 callback 数也不同。生产判据仍是冻结 D04 reference 下配对 block-risk，并同时比较 SLSQP 与 degree-4 Chebyshev。 |
+| [binary64 最小 subnormal 下的 Y/full-smear 残差](local_learned_smear_subnormal_domain_20261203_v8/README.md) | 对最小 subnormal `η=2⁻¹⁰⁷⁴` 的七点 stencil，精确输出系数为 `(1/2,1/12,…,1/12)`；任意逐分量 binary64 输出的相对残差下界为 `√(7/24)≈0.5401`。在当前 CPU 上扫过 65 个 one-hot 幅值，并达到该量化下界。 | 全 binary64 输入域上不可能有小的、纯相对误差界。D11 v4 的 shared-exponent 输出与绝对 underflow 项是合理合同；实际 GPU dispatch、FTZ/DAZ 与 runtime receipt 仍未验证。 |
+| [空间变化 rational-SU(3) Y 原语账本](local_learned_smear_y_stencil_dag_20261203_v6/README.md) 与 [noncommuting full-smear 对照](local_learned_smear_same_y_full_20261203_v6/README.md) | 两个 RHS 的小格点 CPU fixture 记录了空间变化复 SU(3) links、系数与观测 complex128 节点的 exact-dyadic 对账。正性推导仅逐项成立；非交换局部控制之间没有普遍 Loewner 次序。 | 这是点输入/点算术账本，不是 outward-rounded 全域误差证书，也不替代实际 dispatch/DAG、operator bridge 或物理风险比较。 |
+
+图文流：`冻结 synthetic teacher -> 配对 callback 上限 -> held-out operator loss 与成本 -> 仅作表达能力诊断`；`任意 binary64 RHS -> subnormal 量化反例 -> shared-exponent 或受限动态域+绝对误差项 -> runtime proof 仍待生产`。本地报告不提供同源 `C/A/f0`、paired production IDs、失败 authority、依赖/覆盖收据或独立 review；D04/D06/D11 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`。
+
+![Learned local smear 与全局 SLSQP 的 synthetic held-out operator loss](local_learned_smear_same_budget_cpu_20261203_v1/learned_vs_global_slsqp.png)
+![binary64 subnormal 边界上的逐点残差](local_learned_smear_subnormal_domain_20261203_v8/subnormal_residual_domain.png)
+
 ### 2026-12-05 D11 v4 任意有限 RHS 绑定 field layout
 
 生产入口现要求 `rhs_layout` 与 runtime receipt、review、proof bundle 一起进入同一 immutable source snapshot。layout 声明精确的 shape、axes、dtype、scope，并把自身哈希并入 source root；reader 要求它与 link manifest 关联，且与 v4 runtime `input_domain` 的 shape/dtype/scope 完全相同。这样任意输入的范围由 source-bound field layout 固定，不能由 runtime receipt 自报一个较小 shape/domain。非字符串 dtype/scope 也在集合查找前拒绝，避免 malformed JSON 类型绕过或抛出非预期异常。

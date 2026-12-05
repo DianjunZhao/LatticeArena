@@ -3337,3 +3337,15 @@ $$
 C reader 现在要求独立 `coverage_proof` 字节作为必需 source role；proof digest 进入 coverage claim、review source root 与派生结果。C lineage 的 run/state/ancestor/RNG 字符串 ID 拒绝首尾空格，避免不同文本在交集检查时绕过重叠检测；reviewer/owner 比较使用规范化后的文本。文字流程：`captured calibration + comparison lineage -> canonical ID validation and disjointness checks -> positive four-mean box -> bind coverage-proof bytes + review/root -> structural interval -> unauthenticated coverage claim`。同一生产 C reader 集成测试 **10 passed**；F 的 matched-matrix/force snapshot 正反例 **2 passed**。仅扩展既有测试的 proof-authentication=false 诊断，没有增加测试函数。
 
 proof bytes 被捕获和哈希绑定，不等于 reader 已形式验证其中的统计证明；lineage 与 reviewer 身份仍是未认证声明。因此不能把合成 proof 文本、配置 ID 声明或被 source hash 覆盖的 receipt 视作真实独立 calibration 或 coverage。C 仍需可审计的独立 ordered calibration chain、真实四角 loop 与目标 law 兼容证据、依赖/coverage 数学证明及身份核验。F 的 v7 结构路径仍要求同源匹配 `N_t=16/32` 的 `3×3` 谱矩阵，分别绑定 q/h/x、estimator bridge、严格正 `F_ref` 下界、全误差预算和独立 review；真实矩阵、共同覆盖/污染 receipt 与 reviewer 未提供，故 C/F 均保持 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
+
+### 2026-12-05 C/F 图文诊断复核
+
+| 报告 | 已观察诊断 | 对生产判断的限制 |
+|---|---|---|
+| [C-lane active-face 与 affine B&B 多种子压力诊断](c_lane_interval_multiseed_stress_20261203_v4/README.md) | 104 个 synthetic boxes 中 102 个得到 conditional B&B 极值区间，1 个因细分预算弃权，1 个投影交集为空。可审计的 1,673 个常规候选值未逃出 B&B 区间；另有 8 个 subnormal 候选因 float 序列化未做点值核验。 | 这只验证有限压力样本中的方法互相包络；不证明一般全局正确性、coverage、校准源独立性或生产 lineage。subnormal 点值仍需有理数接口而不能先转 float。 |
+| [C-lane projection/Taylor 区间诊断](c_lane_projection_taylor_20261130_v2/README.md) | 同路径正均值盒与共同模式偏移可形成条件区间；从 score path 选 pilot、path IDs 不匹配、非正均值或 subnormal pilot 都显式弃权。 | 它是副诊断，不改变已冻结的有限-$T$ Creutz primary、MBB `L={2,5,10}` coverage 与 `.02` 精度门；不得把 pilot 区间替换成确认性 calibration。 |
+| [F-lane ground-force 公式交叉核对](f_lane_ground_force_crosscheck_20261130_v1/README.md) | 构造的正谱例给出有限-$T$ 到基态力的校正区间；时间依赖振幅负控暴露模型假设失效；错误 stencil、混合 kernel 和非正迹角点均弃权。 | 全部输入均为构造值；生产矩阵分母仍 `planned/valid/failed/abstained=1/0/0/1`，没有匹配 `N_t=16/32` 输入或污染界。 |
+
+文字流：`独立 C calibration bytes + lineage -> positive four-mean box -> coverage/reviewer -> finite-T interval`；`matched 3×3 Nt16/32 matrices -> common spectral set -> q/h/x + signed estimator bridge -> positive F_ref lower bound -> independent review`。新报告没有填入 calibration 或物理分母；两条 lane 仍 `NOT_READY/UNCERTIFIED`，F 仍 `GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
+
+![C-lane 多种子 active-face 与 affine B&B 区间宽度](c_lane_interval_multiseed_stress_20261203_v4/active_face_vs_affine_bnb_stress.png)
