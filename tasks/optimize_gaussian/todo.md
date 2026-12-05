@@ -2673,9 +2673,11 @@ D06 的 solver solution-error 可采用左预条件 Neumann 证书作为一条�
 
 ### 2026-12-05 Astra 对生产 join 与 D11 runtime 合同的补充
 
-**D06 当前 reader 的真实边界。** `read_bounded_block_risk_snapshot` 消费的是已经聚合好的 `(block_id, q, arm_failure_mask)`，三条 comparator route 又要求这些 bytes/ID/score 相同。这能发现 route 间不一致，却不能发现 producer 同时从三臂、score matrix 和 block-chain receipt 删除同一个计划 block；当前 `expected_run_spec_sha256` 被传给 call-budget replay，但 score reader 没有从 RunSpec bytes 重建 planned ID 集再左连接。下一次生产 reader 修改必须从同一 captured root 读冻结 RunSpec、三臂 per-block terminal event ledger 及 raw operand/member receipts，先要求每个 `(block_id, arm, time)` 恰有 `complete | authenticated_solver_failure | unresolved` 一条，再重算 `C/A/f0` 向外区间和 `q`；RunSpec IDs 是左表。独立认证的 solver failure 才可把该 arm 的 clipped loss 固定为 `[1,1]`；missing/duplicate/wrong-arm/unsigned failure/unresolved 均触发整项 abstain，不能由共享 q mask 自证失败。
+**D06 planned-ID join 已实现，生产重算仍未完成。** `source_reader.py` 现在从三个 immutable route snapshot 读取同一份、由外部 `expected_run_spec_sha256` 固定的 RunSpec；要求其 planned IDs 有序唯一，并与三臂 q matrix 的 block IDs 精确相等。相同 captured root 的 cost ledger 必须逐臂逐 ID 覆盖全计划，terminal ledger 与 RunSpec 的 seed/root 也要吻合。`planned_block_join` 输出 `planned_block_by_arm` 分母及两个 source digest，状态明确为 `STRUCTURALLY_JOINED_NOT_AUTHENTICATED`。这关闭了“三臂和 block-chain 一起漏掉同一个 ID、仅 route 间一致检查发现不了”的软件缺口；没有把结构自洽误称为来源认证。
 
-最小负控应直接在现有 D06 snapshot/gate fixture 中加入一个 case：三臂、q matrix 与 block-chain receipt 同时删除同一 planned ID，但保留冻结 RunSpec/cost ledger 原列表；reader 必须拒绝。再保留已有错臂、重复、缺行与两项 comparator 负控即可，不要为同一个 schema 再复制一套 panel。若 RunSpec 与 cost ledger 的计划 hash 不可从可信外部固定值核验，结构 reader 只能报告内部一致，不能称作计划覆盖。
+失败规则也已收紧：当前 ledger 的 `failed` 只是未认证标签，不具独立 solver-event/source authority，因此 reader 直接 abstain，不会凭 q mask 或成本行把该臂的 loss 记为 `[1,1]`。`valid` 只表示结构终态已填；实际 solver 事件真实性仍须后续的独立失败凭据与 review source。未完成的接口要让每个 `(block_id, arm)` 终态覆盖全四个固定 time slots；任一缺测/错臂/重复/未认证失败均 unresolved 并弃权。现有两条最小回归只测共同遗漏与 unsigned failure，沿用原有 `test_optimize_evidence_adapter.py`，没有新建测试文件。
+
+**同源生产重算的剩余边界。** reader 仍消费聚合 q；它尚未从同一个 immutable root 重算 raw `C/A/f0` 外包、拟合/舍入支撑、原系统 residual/solution error、`q` 区间与 numeric-enclosure provenance。后续 producer 必须附 source byte range、dtype/endianness/浮点位型、residual contraction bound、fit support、共同 reference/f0 member、依赖图与 coverage receipt；按 planned ID 左连接后再对两项比较分别计算分母和 LCB。对失败状态，须验证独立 event bytes、预注册失败码、执行身份和 reviewer 决定，才能将其改判为 authenticated failure。缺失源包不得用 synthetic 结果替代。
 
 **同源数值外包的闭合方式。** `derive_neumann_solution_error_bound` 给出条件 $ε_x=\|Hr\|_2/(1-\theta)$，要求实际同一范数下验证 $\|I-HD\|_2\le\theta<1$ 并对原系统重算 residual。继续按逐因子 telescoping 传播到 correlator contraction，随后由冻结 D04 reference/fit-map 对共同拟合窗口和所有允许 fit branches 向外传播到 $C,A,f_0$；逐时 $A,f_0$ 下端触零即 abstain。三个 arm 必须共享同一个 $f_0$ 成员/置信集合，在所有共同可行子域先按 planned block 配对、再取最不利子域。`d06_numeric_error_bound.py` 目前只从给定 boxes 传播到 $q$ 与 bounded risk，不产生/验证这些原始 boxes；producer 要附 source byte range、dtype/endianness、residual/error provenance、fit support、valid/failed/unresolved denominator 和对同源 root 的 slice hashes。依赖图、初始律 TV、coverage theorem 与 alpha 分配由独立审阅，不能从三路线 ID 相同推出。
 
@@ -2700,3 +2702,11 @@ D11 dispatch bytes + declared unit/norm-shell domain
 空 package 的诊断表固定列 `planned_id | arm | time | raw source slice | C/A/f0 interval | residual proof | solver terminal | failure authority | paired denominator | dependence/coverage | LCB`；所有端点标 `NOT_COMPUTED`，分母标 `1/0/0/1` 仅可表示“该 package source 缺失”的 intake 状态，不能冒充计划 block 数。现有 D06 两项 comparator、共同 bounded block-risk estimand、$r_*=10/9$ 与 `physical_score=null` 均不变。
 
 **本轮定向验收。** `test_wilson_f_lane_two_sector_fit_candidate.py`、`test_wilson_f_lane_transfer_trace_reader.py`、`test_wilson_spectral_q_bound_reader.py` 与 `test_optimize_d06_numeric_error_bound.py` 合计 **45 passed**（删除两项历史报告回归后）；`py_compile` 与 `git diff --check` 通过。未运行全仓库套件或 GPU/MPI。
+
+### 2026-12-05 D06 planned-ID join 与未认证失败 fail-closed
+
+`_read_d06_plan_and_terminal_ledger` 把 RunSpec planned IDs 作左表，逐 route 绑定相同 captured RunSpec/cost-ledger bytes、外部 RunSpec SHA、seed plan、split/arm/time 顺序和三臂逐 block ledger；q reader 要求观测 ID 集逐项等于计划表。输出诊断为 `STRUCTURALLY_JOINED_NOT_AUTHENTICATED`，列出计划分母、RunSpec/ledger digest 和未认证状态。成本账本 `failed` 标签没有独立 solver-event authority，因此直接导致 D06 abstain；只有后续增加独立事件来源、身份与 review 验证后才可按 `[1,1]` 记失败，当前实现不伪造认证。
+
+最小负控在原 adapter fixture 中验证：保留 RunSpec/cost-ledger 全计划，同时从全部 route 共用的 q matrix 与 block-chain ID 列表删掉同一个 block，读取器因 plan mismatch 拒绝；另一个负控验证未认证 `failed` ledger label 被拒。没有新增测试文件，也未扩展重复 schema panel。定向命令 `python -m pytest -q tests/test_optimize_evidence_adapter.py tests/test_optimize_snapshot_reader.py tests/test_optimize_d06_numeric_error_bound.py --tb=short`：**52 passed**。本地流程图：`RunSpec IDs -> per-arm cost terminal ledger -> q IDs and arm mask -> plan/ledger join -> structural denominator or ABSTAIN`。
+
+尚缺同根真实 raw `C/A/f0` 与 numerical enclosure 生产输入、独立 solver-failure event authority、共同 reference/f0 覆盖、依赖/coverage 收据、实际 optimizer 运行与 D11 dispatch proof；因此软件 join 闭合不提升生产证据等级，D04/D06/D11 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。

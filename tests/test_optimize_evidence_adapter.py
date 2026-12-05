@@ -40,7 +40,21 @@ from tasks.optimize_gaussian.source_reader import (
 
 
 H = [f"{i:064x}" for i in range(1, 40)]
-D06_RUN_SPEC_SHA256 = H[28]
+D06_SEED_PLAN_SHA256 = H[29]
+D06_RUN_SPEC_BYTES = json.dumps({
+    "schema": "optimize-d06-run-spec-v1",
+    "split_id": "D06-calibration-open",
+    "planned_block_ids": list(range(200, 2200)),
+    "arm_order": list(ARMS),
+    "times": list(TIMES),
+    "block_length_configurations": 5,
+    "comparison_family": [
+        "trainable_W_vs_same_budget_SLSQP",
+        "trainable_W_vs_fixed_degree4_Chebyshev",
+    ],
+    "seed_plan_sha256": D06_SEED_PLAN_SHA256,
+}, sort_keys=True, separators=(",", ":")).encode()
+D06_RUN_SPEC_SHA256 = hashlib.sha256(D06_RUN_SPEC_BYTES).hexdigest()
 
 
 def _apply_d06_snapshot_gate(*args, expected_run_spec_sha256=D06_RUN_SPEC_SHA256, **kwargs):
@@ -507,7 +521,8 @@ def _d06_fixtures(*, split="D06-calibration-open", gamma=0.2, tv=0.001,
 
 
 def _d06_score_matrix_payload(split_id="D06-calibration-open", n_blocks=2000,
-                              release_signal=True):
+                              release_signal=True, drop_block_id=None,
+                              unauthenticated_failure_block_id=None):
     from tasks.optimize_gaussian.bounded_block_risk import ARMS, TIMES
 
     q = np.full((n_blocks, len(ARMS), len(TIMES)), 0.8, dtype=np.float64)
@@ -518,14 +533,24 @@ def _d06_score_matrix_payload(split_id="D06-calibration-open", n_blocks=2000,
     else:
         q[:, :, :] = 1.0 - np.sqrt(0.60)
     failures = np.zeros((n_blocks, len(ARMS)), dtype=bool)
-    failures[0, 1] = True
-    q[0, 1, :] = np.nan
+    block_ids = np.arange(200, 200 + n_blocks, dtype=np.int64)
+    if unauthenticated_failure_block_id is not None:
+        matches = np.flatnonzero(block_ids == unauthenticated_failure_block_id)
+        if matches.size != 1:
+            raise ValueError("fixture failure block ID must be in the planned block range")
+        failures[matches[0], 1] = True
+        q[matches[0], 1, :] = np.nan
+    if drop_block_id is not None:
+        keep = block_ids != drop_block_id
+        q = q[keep]
+        failures = failures[keep]
+        block_ids = block_ids[keep]
     stream = BytesIO()
     np.savez_compressed(
         stream,
         schema=np.asarray(D06_SCORE_SCHEMA),
         split_id=np.asarray(split_id),
-        block_ids=np.arange(200, 200 + n_blocks, dtype=np.int64),
+        block_ids=block_ids,
         arm_order=np.asarray(ARMS),
         times=np.asarray(TIMES, dtype=np.int64),
         q_by_block_arm_time=q,
@@ -549,19 +574,68 @@ def _d06_score_map_bytes(route):
     return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
 
 
+def _d06_terminal_ledger_bytes(*, unauthenticated_failure_block_id=None):
+    phases = {
+        "setup": 0.0, "training": 0.0, "solve": 0.0,
+        "inference": 0.0, "io": 0.0, "failure_recovery": 0.0,
+    }
+    block_ids = [str(value) for value in range(200, 2200)]
+    cost_arm_names = (
+        "trainable_W", "same_budget_SLSQP", "fixed_degree4_Chebyshev",
+    )
+    arms = {}
+    for arm_index, arm in enumerate(cost_arm_names):
+        arms[arm] = {
+            "arm_protocol_sha256": H[30 + arm_index],
+            "environment": {
+                "device": "CPU", "precision": "float64", "thread_count": 1,
+                "software_versions": "synthetic-schema-fixture", "clock_policy": "fixed",
+            },
+            "shared_phase_seconds": {**phases, "setup": 1.0},
+            "shared_calls": {"objective": 0, "gradient": 0},
+            "blocks": [
+                {
+                    "block_id": block_id,
+                    "status": (
+                        "failed"
+                        if arm == "same_budget_SLSQP"
+                        and block_id == str(unauthenticated_failure_block_id)
+                        else "valid"
+                    ),
+                    "phase_seconds": phases,
+                    "calls": {"objective": 0, "gradient": 0},
+                }
+                for block_id in block_ids
+            ],
+        }
+    ledger = {
+        "schema": "optimize-paired-cost-ledger-v1",
+        "planned_block_ids": block_ids,
+        "input_manifest_sha256": D06_RUN_SPEC_SHA256,
+        "seed_plan_sha256": D06_SEED_PLAN_SHA256,
+        "arms": arms,
+    }
+    return json.dumps(ledger, sort_keys=True, separators=(",", ":")).encode()
+
+
 def _d06_snapshot_bundle(tmp_path, *, release_signal=True, receipt_gamma=1.0,
                          decision_mode="simultaneous", epsilon_num=1e-12,
                          matrix_hash_override=None, f0_half_width=0.01,
                          f0_alpha_miss=0.009, independent_reference=True,
                          f0_union=False, f0_union_box_count=2,
                          f0_union_duplicate_ids=False,
-                         uniform_error_scope=None):
+                         uniform_error_scope=None, drop_score_block_id=None,
+                         unauthenticated_failure_block_id=None):
     envelopes, _, _ = _d06_fixtures(
         gamma=1.0, tv=0.001, decision_mode=decision_mode,
     )
     n_blocks = 2000
     score_matrix_bytes = _d06_score_matrix_payload(n_blocks=n_blocks,
-                                                    release_signal=release_signal)
+                                                    release_signal=release_signal,
+                                                    drop_block_id=drop_score_block_id,
+                                                    unauthenticated_failure_block_id=(
+                                                        unauthenticated_failure_block_id
+                                                    ))
     routes = {}
     snapshots = {}
     first = envelopes[_D06_ROUTES[0]]
@@ -572,7 +646,10 @@ def _d06_snapshot_bundle(tmp_path, *, release_signal=True, receipt_gamma=1.0,
         "split_id": first["chain"]["split_id"],
         "state_unit": first["chain"]["state_unit"],
         "block_length_configurations": 5,
-        "block_ids": list(range(200, 200 + n_blocks)),
+        "block_ids": [
+            value for value in range(200, 200 + n_blocks)
+            if value != drop_score_block_id
+        ],
         "arm_order": list(ARMS), "times": list(TIMES),
         "review_receipt_sha256": review_sha256,
     }
@@ -592,7 +669,7 @@ def _d06_snapshot_bundle(tmp_path, *, release_signal=True, receipt_gamma=1.0,
         "review_receipt_sha256": review_sha256,
     }
     shared_payloads = {
-        "manifest": b"synthetic shared manifest",
+        "manifest": D06_RUN_SPEC_BYTES,
         "score_matrix": score_matrix_bytes,
         "block_chain_receipt": json.dumps(block_chain_receipt, sort_keys=True).encode(),
         "gamma_ps_receipt": json.dumps(gamma_receipt, sort_keys=True).encode(),
@@ -649,7 +726,7 @@ def _d06_snapshot_bundle(tmp_path, *, release_signal=True, receipt_gamma=1.0,
         "arms": {
             "same_budget_slsqp": budget_arm(
                 "same_budget_slsqp", objective_calls=100, gradient_calls=60,
-                finite_difference=4, run_status="failed",
+                finite_difference=4,
             ),
             "degree4_chebyshev": budget_arm(
                 "degree4_chebyshev", objective_calls=0, gradient_calls=0,
@@ -831,7 +908,9 @@ def _d06_snapshot_bundle(tmp_path, *, release_signal=True, receipt_gamma=1.0,
         route_payloads = {
             **shared_payloads,
             "score_map": score_maps[route],
-            "cost_ledger": f"synthetic cost ledger for {route}".encode(),
+            "cost_ledger": _d06_terminal_ledger_bytes(
+                unauthenticated_failure_block_id=unauthenticated_failure_block_id,
+            ),
         }
         if numerical_error_payload is not None:
             route_payloads["numerical_error_receipt"] = numerical_error_payload
@@ -868,15 +947,12 @@ def _d06_snapshot_bundle(tmp_path, *, release_signal=True, receipt_gamma=1.0,
                                                 valid=n_blocks),
             "assigned_arm_runs": denominator(
                 "assigned optimizer arm run", planned=n_blocks * 3,
-                valid=n_blocks * 3 - 1, failed=1,
+                valid=n_blocks * 3,
             ),
         },
         artifact_hashes={"fixture": H[22]},
         text_flow="captured q matrix -> paired score reader -> D06 source-byte gate -> draft or abstain",
-        reason_rows=[{
-            "unit": "assigned_arm_runs", "state": "failed", "count": 1,
-            "reason": "synthetic declared optimizer arm failure scored as loss 1",
-        }],
+        reason_rows=[],
     )
     return envelopes, receipt, routes, snapshots
 
@@ -1399,10 +1475,16 @@ def test_d06_snapshot_reader_reconciles_arrays_receipt_and_atomic_byte_gate(tmp_
                for row in result["reader_summary"].values())
     assert all(row["block_denominator"]["planned"] == 2000
                for row in result["reader_summary"].values())
-    assert all(row["assigned_arm_run_denominator"]["failed"] == 1
+    assert all(row["assigned_arm_run_denominator"]["failed"] == 0
                for row in result["reader_summary"].values())
     assert result["reader_decision"]["dependence_method"] == "corrected_markov_pseudo_gap_bernstein_support_only"
     assert result["reader_decision"]["status"] == "CONDITIONAL_MARKOV_PASS_BOTH_COMPARISONS"
+    assert result["planned_block_join"]["status"] == "STRUCTURALLY_JOINED_NOT_AUTHENTICATED"
+    assert result["planned_block_join"]["denominator"] == {
+        "unit": "planned_block_by_arm", "planned": 6000,
+        "valid": 6000, "failed": 0, "unresolved": 0,
+    }
+    assert result["planned_block_join"]["failure_authority_authenticated"] is False
     assert result["markov_receipt_denominator"] == {
         "unit": "D06_markov_receipt", "planned": 3, "valid": 3,
         "failed": 0, "abstained": 0,
@@ -1412,11 +1494,42 @@ def test_d06_snapshot_reader_reconciles_arrays_receipt_and_atomic_byte_gate(tmp_
         "unit": "D06_optimizer_arm_run", "planned": 3,
         "valid": 3, "failed": 0, "abstained": 0,
     }
-    assert result["budget_receipt_summary"]["arms"]["same_budget_slsqp"]["run_status"] == "failed"
+    assert result["budget_receipt_summary"]["arms"]["same_budget_slsqp"]["run_status"] == "success"
     assert result["reader_summary"]["trainable_w"]["gamma_ps_lower_assumed"] == 1.0
     assert result["reader_summary"]["trainable_w"]["trainable_w_lower_bound"] > 0.0
     assert all(value > 0.0 for value in result["reader_summary"]["trainable_w"]["comparison_lower_bounds"].values())
     assert result["physical_score"] is None and result["certified"] is False
+
+
+def test_d06_snapshot_reader_rejects_common_omission_from_plan_and_chain(tmp_path):
+    envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(
+        tmp_path, drop_score_block_id=200,
+    )
+    result = _apply_d06_snapshot_gate(
+        _upstream_ready(), envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+    )
+
+    assert result["status"] == "ABSTAIN_OPTIMIZE_D06_SNAPSHOT_READER"
+    assert any("RunSpec plan" in reason for reason in result["reasons"])
+    assert result["physical_score"] is None
+
+
+def test_d06_snapshot_reader_rejects_unsigned_failure_ledger_label(tmp_path):
+    envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(
+        tmp_path, unauthenticated_failure_block_id=200,
+    )
+    result = _apply_d06_snapshot_gate(
+        _upstream_ready(), envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+    )
+
+    assert result["status"] == "ABSTAIN_OPTIMIZE_D06_SNAPSHOT_READER"
+    assert any("not an independently authenticated solver-failure event" in reason
+               for reason in result["reasons"])
+    assert result["physical_score"] is None
 
 
 def _rewrite_d06_budget_receipt(tmp_path, envelopes, routes, snapshots, payload):

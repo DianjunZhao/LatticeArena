@@ -39,6 +39,15 @@ _REQUIRED_ARRAYS = frozenset({
     "schema", "split_id", "block_ids", "arm_order", "times",
     "q_by_block_arm_time", "arm_failure_mask",
 })
+_D06_RUN_SPEC_SCHEMA = "optimize-d06-run-spec-v1"
+_D06_RUN_SPEC_KEYS = frozenset({
+    "schema", "split_id", "planned_block_ids", "arm_order", "times",
+    "block_length_configurations", "comparison_family", "seed_plan_sha256",
+})
+_D06_COMPARISON_FAMILY = [
+    "trainable_W_vs_same_budget_SLSQP",
+    "trainable_W_vs_fixed_degree4_Chebyshev",
+]
 _CLOSED_SPLIT_MARKERS = (
     "gap", "validation", "holdout", "sealed", "confirmation",
 )
@@ -458,6 +467,7 @@ def read_bounded_block_risk_snapshot(
     tv_bound_after_burn_in: float = 0.0,
     burn_in_blocks: int = 0,
     method: str = "corrected_markov_pseudo_gap_bernstein",
+    expected_block_ids: list[int] | None = None,
 ) -> dict[str, Any]:
     """Parse one hash-matched D06 calibration NPZ from captured bytes.
 
@@ -556,6 +566,18 @@ def read_bounded_block_risk_snapshot(
             "ABSTAIN_BLOCK_ID_ORDER", "block IDs must be unique and strictly increasing integers",
             split_id, source_failed=1, source_abstained=0,
         )
+    if expected_block_ids is not None:
+        if (not isinstance(expected_block_ids, list) or len(expected_block_ids) < 2
+                or any(type(value) is not int or value < 0 for value in expected_block_ids)
+                or any(a >= b for a, b in zip(expected_block_ids, expected_block_ids[1:]))
+                or block_ids.tolist() != expected_block_ids):
+            return _abstention(
+                "ABSTAIN_BLOCK_PLAN_MISMATCH",
+                "observed q-matrix IDs must equal the independently captured RunSpec plan",
+                split_id, source_failed=1, source_abstained=0,
+                planned_blocks=len(expected_block_ids)
+                if isinstance(expected_block_ids, list) else None,
+            )
 
     n_blocks = int(block_ids.size)
     if (q_values.ndim != 3 or q_values.shape != (n_blocks, len(ARMS), len(TIMES))
@@ -712,6 +734,130 @@ def _reader_summary(parsed: dict[str, dict[str, Any]]) -> dict[str, Any]:
             } if isinstance(comparisons, dict) else None,
         }
     return summary
+
+
+def _read_d06_plan_and_terminal_ledger(
+    envelopes: dict[str, Any],
+    hashes_by_route: dict[str, Any],
+    snapshots_by_route: dict[str, Any],
+    routes: tuple[str, ...],
+    *,
+    expected_run_spec_sha256: str,
+) -> dict[str, Any]:
+    """Bind q rows to the frozen plan and cross-check per-arm terminal states.
+
+    The RunSpec bytes are the independent left table. The cost ledger supplies
+    a structural terminal-state map; its failure labels remain unauthenticated
+    claims until their event sources and review are independently established.
+    """
+    plan_payloads: list[bytes] = []
+    terminal_payloads: list[bytes] = []
+    for route in routes:
+        snapshot = snapshots_by_route.get(route)
+        if not isinstance(snapshot, SourceByteSnapshot):
+            raise ValueError(f"{route}: D06 plan join requires a captured immutable snapshot")
+        hashes = hashes_by_route.get(route)
+        if not isinstance(hashes, dict):
+            raise ValueError(f"{route}: D06 source hash map is missing")
+        for name, payloads in (("manifest", plan_payloads), ("cost_ledger", terminal_payloads)):
+            payload = snapshot.read_bytes(name)
+            expected = hashes.get(name)
+            if (not isinstance(expected, str)
+                    or sha256(payload).hexdigest() != expected
+                    or snapshot.expected_hashes.get(name) != expected):
+                raise ValueError(f"{route}: {name} bytes are not bound by the route source map")
+            payloads.append(payload)
+
+    if (len(set(plan_payloads)) != 1 or len(set(terminal_payloads)) != 1
+            or len(plan_payloads) != len(routes) or len(terminal_payloads) != len(routes)):
+        raise ValueError("paired routes must share one RunSpec and one terminal ledger")
+    plan_payload = plan_payloads[0]
+    plan_hash = sha256(plan_payload).hexdigest()
+    if plan_hash != expected_run_spec_sha256:
+        raise ValueError("captured D06 RunSpec bytes differ from the externally frozen hash")
+    first_snapshot = snapshots_by_route[routes[0]]
+    plan = read_json_object_snapshot(first_snapshot, source_name="manifest")
+    if set(plan) != _D06_RUN_SPEC_KEYS or plan.get("schema") != _D06_RUN_SPEC_SCHEMA:
+        raise ValueError("D06 manifest must be the exact frozen RunSpec schema")
+    ids = plan.get("planned_block_ids")
+    if (not isinstance(ids, list) or len(ids) < 2
+            or any(type(value) is not int or value < 0 for value in ids)
+            or any(left >= right for left, right in zip(ids, ids[1:]))):
+        raise ValueError("RunSpec planned_block_ids must be unique ordered nonnegative integers")
+    if (not isinstance(plan.get("split_id"), str) or not plan["split_id"].strip()
+            or plan.get("arm_order") != list(ARMS)
+            or plan.get("times") != list(TIMES)
+            or type(plan.get("block_length_configurations")) is not int
+            or plan["block_length_configurations"] != 5
+            or plan.get("comparison_family") != _D06_COMPARISON_FAMILY):
+        raise ValueError("RunSpec split, arm/time order, block length, or comparisons differ from D06")
+    seed_plan_sha256 = plan.get("seed_plan_sha256")
+    if (not isinstance(seed_plan_sha256, str)
+            or re.fullmatch(r"[0-9a-f]{64}", seed_plan_sha256) is None):
+        raise ValueError("RunSpec seed_plan_sha256 must be a lowercase SHA-256")
+    for route in routes:
+        chain = envelopes[route].get("chain") if isinstance(envelopes[route], dict) else None
+        if (not isinstance(chain, dict) or chain.get("split_id") != plan["split_id"]
+                or chain.get("manifest_sha256") != plan_hash):
+            raise ValueError(f"{route}: envelope split/manifest differs from the captured RunSpec")
+
+    terminal_payload = terminal_payloads[0]
+    terminal_hash = sha256(terminal_payload).hexdigest()
+    terminal = read_json_object_snapshot(first_snapshot, source_name="cost_ledger")
+    expected_terminal_fields = {
+        "schema", "planned_block_ids", "input_manifest_sha256",
+        "seed_plan_sha256", "arms",
+    }
+    if set(terminal) != expected_terminal_fields:
+        raise ValueError("D06 terminal ledger keys do not match the frozen source contract")
+    expected_string_ids = [str(value) for value in ids]
+    if (terminal.get("planned_block_ids") != expected_string_ids
+            or terminal.get("input_manifest_sha256") != plan_hash
+            or terminal.get("seed_plan_sha256") != seed_plan_sha256):
+        raise ValueError("D06 terminal ledger plan/root differs from the captured RunSpec")
+
+    from .paired_cost_accounting import ARMS as COST_ARMS
+    from .paired_cost_accounting import summarize_paired_cost_ledger
+
+    cost_summary = summarize_paired_cost_ledger(terminal)
+    if cost_summary.get("status") != "COST_LEDGER_COMPLETE":
+        raise ValueError("D06 terminal ledger is incomplete or internally inconsistent")
+    q_arm_by_cost_arm = {
+        "trainable_W": "trainable_w",
+        "same_budget_SLSQP": "same_budget_slsqp",
+        "fixed_degree4_Chebyshev": "degree4_chebyshev",
+    }
+    expected_failures = np.zeros((len(ids), len(ARMS)), dtype=bool)
+    q_arm_index = {arm: index for index, arm in enumerate(ARMS)}
+    for cost_arm in COST_ARMS:
+        q_arm = q_arm_by_cost_arm[cost_arm]
+        rows = terminal["arms"][cost_arm]["blocks"]
+        by_id = {row["block_id"]: row["status"] for row in rows}
+        if set(by_id) != set(expected_string_ids):
+            raise ValueError(f"{cost_arm}: terminal rows do not equal all planned RunSpec IDs")
+        for row_index, block_id in enumerate(expected_string_ids):
+            status = by_id[block_id]
+            if status == "abstained":
+                raise ValueError(f"{cost_arm}/{block_id}: unresolved terminal state requires abstention")
+            if status not in {"valid", "failed"}:
+                raise ValueError(f"{cost_arm}/{block_id}: unsupported terminal status")
+            if status == "failed":
+                raise ValueError(
+                    f"{cost_arm}/{block_id}: a cost-ledger failure label is not an independently "
+                    "authenticated solver-failure event"
+                )
+            expected_failures[row_index, q_arm_index[q_arm]] = status == "failed"
+
+    return {
+        "planned_block_ids": ids,
+        "expected_failure_mask": expected_failures,
+        "run_spec_sha256": plan_hash,
+        "terminal_ledger_sha256": terminal_hash,
+        "planned": len(ids),
+        "failed_arm_runs": int(expected_failures.sum()),
+        "failure_authority_authenticated": False,
+        "cost_summary": cost_summary,
+    }
 
 
 def _read_markov_receipts(
@@ -1024,6 +1170,15 @@ def apply_bounded_block_risk_snapshot_gate(
             if len(set(captured)) != 1:
                 return abstain(f"D06 F0-box {name} bytes differ across paired route snapshots")
 
+    try:
+        plan_binding = _read_d06_plan_and_terminal_ledger(
+            envelopes, required_source_hashes_by_envelope,
+            source_snapshots_by_envelope, _D06_ROUTES,
+            expected_run_spec_sha256=expected_run_spec_sha256,
+        )
+    except (TypeError, ValueError, KeyError, OverflowError) as exc:
+        return abstain(f"D06 frozen plan/terminal join failed: {exc}")
+
     dependence_records = {}
     for route in _D06_ROUTES:
         envelope = envelopes[route]
@@ -1057,6 +1212,7 @@ def apply_bounded_block_risk_snapshot_gate(
             tv_bound_after_burn_in=dependence["tv_bound_after_burn_in"],
             burn_in_blocks=dependence["burn_in_blocks"],
             method=method,
+            expected_block_ids=plan_binding["planned_block_ids"],
         )
         parsed[route] = result
         if result.get("status") != "ARRAY_REDUCED_NOT_CERTIFIED":
@@ -1067,6 +1223,14 @@ def apply_bounded_block_risk_snapshot_gate(
         route_hashes = required_source_hashes_by_envelope[route]
         if route_hashes.get("score_matrix") != result.get("source_sha256"):
             return abstain(f"{route}: parsed score matrix bytes differ from the required source hash")
+        if not np.array_equal(
+            np.asarray(result["arm_failure_mask"], dtype=bool),
+            plan_binding["expected_failure_mask"],
+        ):
+            return abstain(
+                f"{route}: q failure mask differs from the planned per-arm terminal ledger",
+                route_denominator=reader_denominator(parsed),
+            )
 
     summaries = {
         route: (
@@ -1443,5 +1607,18 @@ def apply_bounded_block_risk_snapshot_gate(
     result["reader_summary"] = _reader_summary(parsed)
     result["markov_receipt_denominator"] = markov_receipt_denominator
     result["budget_receipt_summary"] = budget_summary
+    result["planned_block_join"] = {
+        "status": "STRUCTURALLY_JOINED_NOT_AUTHENTICATED",
+        "run_spec_sha256": plan_binding["run_spec_sha256"],
+        "terminal_ledger_sha256": plan_binding["terminal_ledger_sha256"],
+        "denominator": {
+            "unit": "planned_block_by_arm",
+            "planned": plan_binding["planned"] * len(ARMS),
+            "valid": plan_binding["planned"] * len(ARMS) - plan_binding["failed_arm_runs"],
+            "failed": plan_binding["failed_arm_runs"],
+            "unresolved": 0,
+        },
+        "failure_authority_authenticated": False,
+    }
     result["decision_mode"] = decision_mode
     return result
