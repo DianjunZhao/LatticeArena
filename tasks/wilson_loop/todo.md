@@ -3372,3 +3372,11 @@ F 的更具体候选组合是 [Doi et al. quenched thermal study](https://arxiv.
 图文收口：`公开目录索引 -> 未见精确 C/F 生产包 -> 已有论文/历史清单仍为 acquisition lead -> 无 ordered IDs、raw link bytes、lineage 与谱/污染收据 -> 不进入分母或 calibration -> NOT_READY/UNCERTIFIED`。因此没有新增生产输入或测试；下一次目录核验应只在能取得具体 QCDml ensemble/configuration XML 与 LFN 列表时继续，并先比对 action、耦合、几何、配置 IDs 和祖先链，再决定是否下载并重测。C/F 的冻结 estimand、既有误差预算及 `physical_score=null` 不变。
 
 对 [JLDG QCDml Faceted Navigation](https://www.jldg.org/facetnavi/) 页面源码所指向的官方 `getensemble.php` 做了只读 POST 查询：`beta=6.0` 返回两条记录，均为 `[16/16/16/32]`、`treelevelSymanzikGluonAction (beta=6.0)`、`nf=2+1` 的 QCDSF clover 系综，URI 分别为 `mc://ldg/qcdsf/clover_nf2p1/b6p00kp12200kp12200-16x32` 和 `mc://ldg/qcdsf/clover_nf2p1/b6p00kp12250kp12250-16x32`；同一接口以 `beta=6.0, numberOfFlavours=0` 查询返回 0 条。这比目录 landing page 更具体：当前 facet 索引内 `16³×32` 几何有候选记录，但其动力学夸克数和 tree-level Symanzik gauge action 均不符合 C 的 quenched Wilson plaquette 源，也不能充当 F 的 matched Wilson Nt16/32 对。查询只读 metadata 响应，未取 XML/LFN 或配置文件；索引完整性仍受页面“可能不是最新”的提示限制。于是这两条记录也不加入校准/矩阵分母，现有 `NOT_READY/UNCERTIFIED` 结论不变。
+
+### 2026-12-06 精确 Wilson 文献线索复核（仍非数据 intake）
+
+补查了 [Bali–Schilling 的标准 Wilson SU(3) 静态势研究](https://arxiv.org/abs/hep-lat/9210003)：它报告 `β=6.0`，包含 `16⁴` 与更大体积的有限体积研究，可作为寻找 gauge-link 发布物或向原数据持有人申请的具体线索。论文页面没有本任务可下载的 raw link 包、ordered configuration IDs、trajectory/RNG lineage 或逐配置四角 loop 数组，因此参数和静态势点值不能填入 C/F 分母。`β=6.0,16⁴` 的 500-config de Forcrand–Pepe 线索已在上方 2026-12-05 段登记；本次没有发现它的 raw 配置发布。
+
+[Giordano–Meggiolaro 的 30,000-configuration `16⁴,β=6.0` 研究](https://arxiv.org/abs/0808.1022)观测的是两个 Wilson-loop 的相关函数，用于 dipole–dipole scattering；它与本 C lane 的单矩形有限-$T$ Creutz ratio 不同，也没有本合同的 per-configuration source bytes 和 IDs。故这些文献只缩小了后续 archive/持有人查询范围，不填 C calibration 或 F matrix 分母；本次未下载 payload、未联系作者、未改变 `NOT_READY/UNCERTIFIED` 与封存数据边界。
+
+文字诊断：`β/action/geometry paper metadata -> candidate source lead -> no raw bytes + no ordered IDs/lineage -> no source-bound remeasurement -> denominator unchanged`。若后续找到原始包，先核验可下载字节、configuration identity、action/geometry 与来源链；仅参数表、图、Creutz 点值或配置总数仍不能闭合 C/F。
