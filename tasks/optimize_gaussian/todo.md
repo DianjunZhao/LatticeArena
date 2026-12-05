@@ -2625,6 +2625,8 @@ D11 的有限计划分数可用上述同一批实际 operands 逐行外包，不
 
 源码顺序是 `out = (out + a*forward) + b*backward`，`shift` 按 `(z,y,x)` 对应 `d=0,1,2 → axes 2,1,0`；CPU `apply_gaussian_sandwich_cpu` 与 learned-smear 路径共用此首个 `G`。存在一个不依赖选定 link 数值的最坏输入构造：令 `M=DBL_MAX`，选格点 `x` 和一个正向邻点，取一行 unitary link 的 3 个复元素；至少一个模长不小于 `1/√3`，再从 `{1,−1,i,−i}` 选相位 `s` 使 `Re(U_aj s)≥1/√6`。输入仅令 `v_a(x)=M`、`v_j(x+e_d)=sM/2` 非零。若该方向长度至少 3，首个 `G` 的目标实部须加上至少 `0.1M/(2√6)`；该增量远大于 binary64 RN-even overflow threshold `2^970`，所以中间结果溢出。输入本身全为有限 complex128。更简单的 `16³`、identity-link 常数模控制给出 `Gv=8v/5`，也在首个 G 发生溢出。现实现不按 amplitude scaling、overflow marker 或扩展输出编码返回误差有界结果。
 
+**源码入口重放（本轮）。** 用 `apply_gaussian_sandwich_cpu([0,.25,.5,.75,1], I_3 links on 1×1×1, field=DBL_MAX for all 3 colors, alpha=.1, steps=2)` 并启用 NumPy `over='raise'`，在仓库 CPU 入口实际复现 `FloatingPointError: overflow encountered in add`。这验证当前函数路径确有首阶段溢出；它是算术反例重放，不是物理样本或 backend-wide proof。
+
 因此不能把一个只指定 binary64 输入域和 DAG 的 receipt 当作全幅合同。`verify_d11_runtime_arithmetic_receipt` 的 v3 `all_finite_encoded_rhs` 现保留为诊断 schema，但一律返回 `ABSTAIN_RUNTIME_CONTRACT`，原因是 schema 没有可重放的 overflow-capable 输出表示和终端误差规则；v2 的单位向量与 norm-shell 分支不受影响。若要恢复通过路径，须另定版本化输出表示（例如 mantissa/exponent 并给精确 decode 规则），证明全 DAG 的重标度、丢失低幅分量和最终解码误差；只在内部缩放而最终仍写普通 complex128 不足以表示超出 DBL_MAX 的目标结果。若研究合同实际只需任意方向，应明确限制到 exact-unit 或有来源 `δ` 的 norm-shell，而不能称作任意幅度。
 
 **以后若继续实现全幅域。** 新 schema 必须先声明输出编码、decode 语义和超范围目标的误差度量；输入幅度上界 `B=ceil(sqrt(K)M)` 仍按整数算术计算。reader 必须重放全 DAG 的输入/中间/输出范围与舍入，包含全零、次正规、归一化/反缩放、动态分支和最终解码；输出格式不能表示目标值时须作为显式失败终态返回，不可用一个有限数伪装近似值。普通 complex128 输出的现行 G 路径由上方反例排除。v2 的 exact-unit 或有来源 norm-shell 是可行的缩域合同，仍须实际 dispatch、节点 proof bytes 与独立 review。
