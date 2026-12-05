@@ -2243,3 +2243,17 @@ C_U/R=\max_j\max(|l_j|,|u_j|)/2.9,
 direct IUT 的 `target_set_coverage_receipt_sha256` 现在绑定含目标分支区间的 `target_receipt_sha256`，并单列支撑覆盖结论的 `target_proof_sha256`。直接物理 A* 路径不再要求无关的 `score_anchor_independence_receipt`：固定真目标下 IUT 的边际 size 与 `.01 + .04` 并集界允许共享随机性；scalar C/R fallback 仍保留该路径合同。共同 evidence schema 当前仍要求 anchor scalar-map 元数据，故 producer 应明确它作为 target projection map 的定义/哈希，不得仅为满足旧字段伪造另一物理量。
 
 文字诊断：`one composite root -> source reader replays score + anchor path/TV/gap/target -> both envelopes must match those same chain IDs and receipt digests -> direct A* IUT (or joint C/R fallback) -> conditional draft / ABSTAIN`; 当前 source hash 和链声明匹配只证明包内一致性，不证明发布权威、真实覆盖、依赖定理前提或 reviewer 独立性。定向回归覆盖 direct route 的成功重放、chain-ID mismatch 拒绝、非 Markov mode 的受控 abstain 及 target/proof digest 分离；真实 E/reference、anchor 与 score producer package 仍缺，三个生产 checklist 不勾选，状态保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-05 Astra 理论补齐：同源 E、anchor 覆盖与 C/R 共同偏差
+
+**最小来源合同。** 不要求 reference 和 anchor 各自复制一份 E 数组：同一 immutable candidate-blind E-root 可以同时提供两种角色，但两个角色的成员表必须回指同一 root、同一按序 state ID 与同一 PP-even/A4P-odd correlator 原数组字节摘要；对重叠行核对 source slice，列出共享/独有状态。score root 另绑定冻结 RunSpec、候选 artifact 和预先固定的 score block IDs。跨 root 或跨链只有在联合抽样律、目标对齐和额外误差预算都可审时才接受；文件名不同、ID 间距或 seed 标签不能替代独立性证明。
+
+**依赖与初始律。** anchor 的状态单位和 score 的 length-5 block 单位分别列计划、transition clock（含拒绝更新）、updater、初始律、burn-in 与首观测前的实际 transition 数。Markov 路线须把经证明的 pseudo-gap/浓缩界用于实际 block kernel，并提供初态到平稳律的路径 TV；若从平稳中心界推到有限计划均值，另按逐 block 边际 TV 扣 $B_{TV}=2N^{-1}\sum_i\delta_i$。完整路径 TV 只在相应事件概率账中扣一次，不能用逐块边际和替代联合路径界。receipt/hash 重放只验证声明内部一致，不能估计实际 gap、TV 或链独立性。
+
+**目标桥接选择。** 优先使用已接线的直接 $A^*$ 路线：从同一覆盖事件下的相关函数/允许谱可行集投影得到物理质量集合，并直接要求目标 $m_*$ 落在其并集；若该集合确实覆盖物理目标，scalar 共偏差项不再重复扣减。若必须退回 anchor scalar $s$，则对所有可行谱分支同时证明
+\[
+C=\sup_{\mathcal M}|\mathbb E[s]-m_*|\le 0.01R=0.029,
+\]
+并把同一 target receipt、scalar-map digest、分支全集及独立 coverage/review 绑定到 E-root；只用有效质量点值、最佳拟合或有限时间片不能给这个上界。此 fallback 还须从有符号分支重算 $C/R$，再接回完整 score-table/IUT，而不能停在算术桥接。
+
+**下一位 agent 的诊断输出。** 用一张表或文字流程列 `root/hash | reference 与 anchor 同行映射 | updater/chain/initial law | path TV 与逐块 TV | target route | branch coverage | C/R 或 A* hull | score planned/valid/failed/abstained | reviewer`。数据缺失时字段标 `NOT_COMPUTED` 并注明缺的 source receipt；不从合成 fixture 填 production 分母。流程为 `同一 E-root -> 两角色逐行映射 -> 链/初始律/coverage 审核 -> A* 直接投影或 C/R 有符号外包 -> 4000×3 score ID join -> TV/alpha/LCB -> conditional draft 或 ABSTAIN`。当前代码只完成包内结构、字节、指定区间算术和条件 IUT；没有授权的生产 E 数组、真实 updater/初态、完整谱覆盖、独立 reviewer 或失败事件证据。本段明确了验收责任，不关闭任何生产 TODO；保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
