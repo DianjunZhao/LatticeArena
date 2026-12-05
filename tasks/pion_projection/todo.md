@@ -2342,3 +2342,9 @@ C_U=\sup_{\theta\in S}|s(\theta)-m_*(\theta)|,\qquad C_U/2.9\le .01.
 **本次测试代码精简。** `test_pion_ground_overlap_alias_threshold.py` 的三个检查现在共用一次临时报告构建，保留阈值、`4000/4036` 门、PNG 解码和 artifact hash 检查；删除 moment-cone 两个测试中固定输出目录日期的断言，保留数值与真实输出断言。这里只减少重复 builder 调用和路径版本耦合，未删除物理 alias 反例、LCB 或拒绝路径覆盖。
 
 **剩余输入仍是生产证据。** 可由这一核证明同源计算出路径 TV 与 pseudo-gap，不代表已经找到适用于本项目的 $K,m,\varepsilon,\pi$；仍须有 source-bound transition/RNG/kernel 字节和覆盖全目标状态的独立证明。E/reference、anchor 的发布权威、完整原始数组、谱目标覆盖或 signed $C/R$ 分支、全计划 score 表和独立 review 未到位前，表格端点为 `NOT_COMPUTED`，生产状态不变。
+
+### 2026-12-05 Pion 本地数据目录复核
+
+只核对了项目内目录、文件名和占用量，没有读取历史 NPZ 数值，也没有打开 validation split。原主工作树的 `.cache/pion_projection/propagators` 当前为空；`results/pion_projection` 虽约 4.4 GiB，内容是多代 pilot、合成 calibration 与报告输出，能看到 `s16t16_v1` 等旧 run 的 development/validation 文件，但不是一个含受信发布清单、当前 RunSpec、完整 E/reference/anchor/score member table、实际链时钟和 transition/source authority 的 source-bound package。PR #5 当前工作树中的 `results/pion_projection` 约 19 MiB，主要是合同/算法诊断快照，同样不能补这些角色。
+
+可复用项仅限相应历史分析或开发诊断；已公开/已分析过的旧 validation 不能改作本轮候选盲 confirmation，目录大小和 payload hash 也不能推出 Markov 初态、TV、pseudo-gap 或谱覆盖。图文状态：`historical pilot outputs present -> propagator cache empty -> no immutable E/reference/anchor/score root or transition receipt -> no candidate-blind target coverage -> source intake remains NOT_COMPUTED / ABSTAIN`。三个 source/coverage TODO 保持未勾选，`NOT_READY/UNCERTIFIED`、`physical_score=null` 与 sealed-data 边界不变。
