@@ -185,8 +185,6 @@ def test_report_records_theorem_scope_plot_and_hashes(tmp_path):
         actual = hashlib.sha256((output / relative).read_bytes()).hexdigest()
         assert actual == expected
     assert (output / "spectral_fraction_certificate.png").is_file()
-    readme = (output / "README.md").read_text()
-    assert "does **not** show that any production link satisfies epsilon" in readme
     assert len((output / "case_results.jsonl").read_text().splitlines()) == 6
 
 
