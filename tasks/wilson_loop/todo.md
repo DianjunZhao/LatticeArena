@@ -3454,3 +3454,40 @@ P_-(\theta)=\prod_{c:s_c=-1}(1+z_c(\theta)).
 且 $P_->0$ 在全 $\Omega$ 成立，就有 $\Delta_{qhx}\in[\log l,\log u]$；最终对数再作定向外舍入。实现可在共同谱 box 上以 rational interval/Bernstein 或 branch-and-bound 验证两个多项式不等式；所有未决子盒继续并入界或触发弃权。共同因子可在 $P_+/P_-$ 中精确抵消，但不能跨不同谱分支拼出虚假的抵消。
 
 该方法可收紧 signed force bridge，不替代 finite-$T$ 到基态 estimator bridge $M_k$、两种 kernel 全部四角的正谱约束、$L_{pair}$ 覆盖或 $F_{ref,L}>0$。报告仍逐角列 q/h/x 供各自误差预算审计，同时增加 `Omega cell | P+ interval | P- lower | l/u | polynomial residual upper | log interval | unresolved cells | reviewer`；文字流为 `matched Nt16/32 matrices -> one joint Omega -> q/h/x -> P+/P- enclosure -> outward log -> add estimator/model bridge -> positive F_ref or ABSTAIN`。没有真实 $3\times3$ matrices 与共同覆盖定理时端点均为 `NOT_COMPUTED`，F 仍 `GROUND_STATE_FORCE_UNCERTIFIED`。
+
+### 2026-12-06 Astra 理论补充：C-lane 可交换全轨校准替代路线
+
+除了已有 exact Clopper–Pearson 失败率上界路线，还可冻结更小的“放行且末次漏覆盖”风险方案。设独立 reference 区间 \(J\) 覆盖同一个有限-\(T\) Creutz 均值 \(\mu\) 的概率至少 \(1-\alpha_{ref}\)，取 \(\alpha_{ref}=0.00625\)。在给定 \(J\) 后，预先固定 \(n\) 个校准整轨区间 \(I_1,\ldots,I_n\) 和一个从未观察的 confirmation 整轨 \(I_{n+1}\)；要求这些面板同目标路径律、相同样本长度和冻结 MBB hull 程序下 iid。定义 \(E_i=1\{J\nsubseteq I_i\}\)，无效 draw、拟合失败和 abstain 一律算 \(E_i=1\)。只有前 \(n\) 项全零才放行，且不得多次换组/重复确认后择优。
+
+给定真实条件失覆盖率 \(q=P(J\nsubseteq I_i\mid J)\)，独立性给出
+\[
+P(E_1=\cdots=E_n=0,\ E_{n+1}=1\mid J)=q(1-q)^n
+\le \frac{n^n}{(n+1)^{n+1}},
+\]
+其最大值在 \(q=1/(n+1)\) 处取得。要把校准与末次确认的联合错误放行概率压在冻结 \(q_0=0.0125\) 内，\(n=29\) 足够，界约为 \(0.0124711\)；\(n=28\) 的界约为 \(0.0129087\)，不够。加上 reference 失覆盖预算后总界约为 \(0.0187211<0.025\)，余下预算只能按事前方案分配或保持未用。该保证是无条件的联合错误放行界，不是“放行后区间条件覆盖率”保证，也不构成对总体 \(q\) 的 CP 置信上界；已有 CP 路线仍按其 404 面板语义单独保留，两者不得混搭或择优报告。
+
+此路要求独立 J、同一个一维有限-\(T\) Creutz estimand、可证 iid/可交换的完整轨迹和一次性确认；不同 seed 字符串或不重叠 configuration IDs 不能单独证明 iid。诊断表列 J/root/alpha_ref、calibration root、planned/valid/failed/abstained、E_1...E_n、confirmation root/E_(n+1)、bound、total alpha、reviewer。文字流为 independent covered J → n frozen whole-chain panels → zero misses → one unseen confirmation → joint false-release bound or ABSTAIN。没有独立来源、ordered IDs、路径律/覆盖 proof 与独立审阅时 C 仍 NOT_READY/UNCERTIFIED，不填 production denominator。
+
+### 2026-12-06 Astra 理论补充：F-lane block-Hankel 正谱必要条件
+
+对固定 \(N_t\)、\(R\)、相同的三算符基底和归一化，若 transfer-trace 矩阵有正谱表示
+\[
+C_{N_t}(t)=\sum_\ell \lambda_\ell^t B_{\ell,N_t},\qquad
+B_{\ell,N_t}\succeq0,\quad \lambda_\ell>0,
+\]
+则相邻三时刻构成的 \(6\times6\) block-Hankel 矩阵
+\[
+H_t=\begin{pmatrix}
+C(t)&C(t+1)\\
+C(t+1)^\dagger&C(t+2)
+\end{pmatrix}\succeq0,
+\]
+因为每个谱项对 \((u,v)\) 的二次型等于 \(\lambda_\ell^t (u+\lambda_\ell v)^\dagger B_{\ell,N_t}(u+\lambda_\ell v)\ge0\)。\(\lambda_\ell\) 可以大于 1；这一条件不依赖把热绕回项误设为零。Nt=16 与 Nt=32 各自建立自己的矩阵块，不能把不同时间边界/归一化的切片混拼。
+
+可把 H PSD 作为共同谱可行域 \(\Omega\) 的一个必要约束；用固定复有理向量 \(w\) 和同时覆盖的矩阵外盒，若能严格证明 \(\sup_{\theta\in\Omega} w^\dagger H_t(\theta)w<0\)，则排除该盒内全部正谱解释。反之 H PSD 只说明通过必要条件，不证明有限态模型正确或激发态污染小。带噪样本矩阵的负特征值不能直接作物理否决；须在源绑定的 joint confidence set 上作 outward bound。若 operator basis 随时间改变或矩阵规范/尺度未固定，此检查弃权。
+
+诊断按 Nt、R、t、basis/normalization digest、H eigenvalue enclosure or fixed-w quadratic interval、unresolved cells、coverage alpha、reviewer 出表，并用文字流 matched 3x3 Nt16/32 matrices → separate normalized trace sequences → joint positive-spectral Omega + Hankel checks → q/h/x simultaneous bounds → signed force bridge M_k → F_ref,L>0 or ABSTAIN。Hankel 条件只是收紧 \(\Omega\) 的数学筛查，不替代 q/h/x、有限温至基态估计量桥、正参考力下界或独立 review；真实谱输入仍未见，F 维持 GROUND_STATE_FORCE_UNCERTIFIED、NOT_READY/UNCERTIFIED、physical_score=null。
+
+### 2026-12-06 测试代码瘦身：删除 README 固定短语断言
+
+与 Optimize 一起删除的 Wilson 文案断言只检查报告中是否出现 Text flow、某个 td 解释短语、以及 gap/overlap 报告对 primary/comparison 的固定句子。合同协议字段、数值负控、完整分母、图像和 source/artifact hash 检查保留；报告图文保留。本轮不运行测试，也不删除仍支撑谱可行性或 fail-closed 的数值测试。

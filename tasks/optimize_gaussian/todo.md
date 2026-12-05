@@ -2926,3 +2926,19 @@ Bv\le a u,\qquad B^\mathsf T u\le b v,\qquad ab\le\theta^2<1,
 生产入口现要求 `rhs_layout` 与 runtime receipt、review、proof bundle 一起进入同一 immutable source snapshot。layout 声明精确的 shape、axes、dtype、scope，并把自身哈希并入 source root；reader 要求它与 link manifest 关联，且与 v4 runtime `input_domain` 的 shape/dtype/scope 完全相同。这样任意输入的范围由 source-bound field layout 固定，不能由 runtime receipt 自报一个较小 shape/domain。非字符串 dtype/scope 也在集合查找前拒绝，避免 malformed JSON 类型绕过或抛出非预期异常。
 
 文字流程：`captured link manifest + RHS layout -> verify layout hash/root and axes -> match runtime shape/dtype/all-finite scope -> v4 shared-exponent scaling -> exact rational DAG/error replay -> source-bound but unauthenticated proof/reviewer claims -> production remains NOT_READY`。D11 定向入口测试 **4 passed**；D06 weighted-Schur 正反例所在文件 **7 passed**；这一轮没有添加测试函数。现有合成 snapshot 只验证 reader 的结构闭合，不证明真实 field header、binary dispatch、FTZ/DAZ 与各 primitive 的误差上界。生产布局、actual GPU/runtime proof bytes 和独立审阅仍缺；D04/D06 的同根 `C/A/f0` 外包、paired IDs、失败 authority 与依赖/coverage 收据也仍未提供。
+
+### 2026-12-06 Astra 理论补充：D11 shared-exponent 输入缩放的尖锐界
+
+令 encoded RHS 有 \(k\) 个 binary64 实分量。非零 RHS 以最大分量的 frexp 指数 \(e\) 作二进制缩放；若每分量按 RN-even 转换且运行时保持 gradual underflow，则至少一个最大分量精确落在 \([1/2,1)\)，其余分量若发生舍入只能落到 subnormal 区域，每项绝对误差不超过 \(2^{-1075}\)。因此
+\[
+\|\operatorname{RN}(2^{-e}x)-2^{-e}x\|_2\le\sqrt{k-1}\,2^{-1075},
+\]
+全零输入误差为零，且 \(e\le0\) 时所有缩放均可精确表示。该上界可达：\(x=(1,2^{-1074},\ldots,2^{-1074})\)、\(e=1\) 时最大分量精确变为 \(1/2\)，其余分量都在 tie-to-even 下舍入为零。现有 reader 使用整数有理数向上界，数值上更保守；本段给出可收紧的解析值，不改变已声明的总算术界，也不需要新增 synthetic test。
+
+这个结论只闭合 v4 input-scaling 节点的数学误差，不认证实际 scalbn、gradual-underflow、layout/header 映射、shared-exponent encode/decode、输出 ABI、编译器重关联/FMA、DAG 与 device binary 一致性。任何 FTZ/DAZ 或不同舍入路径均使该前提失效，必须单独给覆盖所有 dispatch 的 runtime proof；production reviewer 仍须核查 source-bound RHS layout 和完整证明字节。
+
+后续 D11 诊断将这一项单列为 k、e range、scaling mode、theoretical input error、encoded output error、dispatch proof、reviewer；D06 继续用一张同 root 的 (split,block_id,arm,t) 左连接表，列出 C/A/f0 外包、numeric-enclosure 来源、planned/complete/authenticated-failure/unresolved 分母和 dependency/coverage alpha。图文流为 immutable reference + same-root operands → paired IDs/failure ledger → outward numeric replay → dependence/coverage → learned-W vs same-budget SLSQP and degree-4 baseline；任一生产来源缺失即 NOT_COMPUTED/ABSTAIN。以上是理论审阅收口，不把 D04/D06/D11 从 NOT_READY/UNCERTIFIED 升级，physical_score=null，sealed data closed。
+
+### 2026-12-06 测试代码瘦身：删除报告固定文案断言
+
+从 Optimize/Wilson 现有诊断测试中删除 11 条只要求 README 包含固定英文短语的断言，涉及 D06 mass-union、matrix-free、meta-init 和 Wilson moment-pilot、GEVP、gap/overlap 报告。保留协议字段、数值外包、planned/valid/failed/abstained 分母、报告/图像存在性、source/artifact hashes、物理状态和 fail-closed 断言；诊断 README 与图不删除。本轮没有增加或运行测试，避免把可编辑说明文案当作数值合同。

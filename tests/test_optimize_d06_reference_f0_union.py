@@ -265,16 +265,12 @@ def test_outward_union_diagnostic_has_hashed_figure_and_arithmetic_contract(tmp_
     summary = build_diagnostic(output)
     protocol = json.loads((output / "protocol.json").read_text())
     manifest = json.loads((output / "artifact_hashes.json").read_text())["artifacts"]
-    readme = (output / "README.md").read_text()
 
     assert summary["certified"] is False
     assert "Decimal.exp rounded-nearest" in summary["arithmetic_contract"]
     assert summary["dense_mass_curve_and_discrepancy_boundary_covered_by_32_boxes"] is True
     assert "240-digit Decimal" in summary["dense_coverage_oracle"]
     assert protocol["schema"].endswith("v2")
-    assert "adjacent Decimal endpoints" in readme
-    assert "not establish that the mass interval" in readme
-    assert "do not validate any production receipt" in readme
     assert (output / "mass_union_enclosure.png").is_file()
     assert set(manifest) >= {"README.md", "mass_union_enclosure.png", "protocol.json"}
     for name, expected in manifest.items():

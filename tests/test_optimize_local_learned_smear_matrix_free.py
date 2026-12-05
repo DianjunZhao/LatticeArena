@@ -104,7 +104,6 @@ def test_matrix_free_diagnostic_writes_hashed_error_and_cost_figure(tmp_path):
     output = tmp_path / "matrix-free-diagnostic"
     summary = run(output)
     manifest = json.loads((output / "artifact_hashes.json").read_text())["artifacts"]
-    readme = (output / "README.md").read_text()
 
     assert summary["certified"] is False
     assert summary["denominator"] == {
@@ -118,7 +117,6 @@ def test_matrix_free_diagnostic_writes_hashed_error_and_cost_figure(tmp_path):
                for row in summary["degrees"])
     assert all(row["p_eigenvalue_range_observed"][1] <= 1.0 + 1e-10
                for row in summary["degrees"])
-    assert "quadratic-work" in readme
     assert (output / "sqrt_error_and_cost.png").is_file()
     for name, expected in manifest.items():
         assert hashlib.sha256((output / name).read_bytes()).hexdigest() == expected

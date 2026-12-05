@@ -69,8 +69,6 @@ def test_report_binds_plot_protocol_and_does_not_overwrite(tmp_path):
         "planned": 19, "valid": 19, "failed": 0, "abstained": 0,
         "unit": "one fixed-time pair (mode,t,t0)",
     }
-    assert "meaning of `td`" in (out / "README.md").read_text(encoding="utf-8")
-
     hashes = json.loads((out / "artifact_hashes.json").read_text(encoding="utf-8"))
     for name, digest in hashes.items():
         if name == "gevp_t0_truncation_diagnostic.py":

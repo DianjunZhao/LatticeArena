@@ -200,7 +200,6 @@ def test_diagnostic_writes_text_figure_and_hash_bound_receipt(tmp_path):
     ] == "-1/100"
     assert b"\r" not in (output / "cases.csv").read_bytes()
     assert b"\r" not in (output / "moments.csv").read_bytes()
-    assert "Text flow" in (output / "README.md").read_text(encoding="utf-8")
 
     root = Path(__file__).resolve().parents[1]
     protocol = json.loads((output / "protocol.json").read_text(encoding="utf-8"))

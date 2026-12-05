@@ -47,7 +47,3 @@ def test_small_meta_initialization_report_is_hash_closed_and_unsealed(tmp_path):
         if name == "artifact_hashes.json":
             continue
         assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
-    report = (output / "README.md").read_text()
-    assert "No physical links, sealed split, GPU, or QUDA data are read" in report
-    assert "degree-4 Chebyshev" in report
-    assert "NOT_READY/UNCERTIFIED" in report
