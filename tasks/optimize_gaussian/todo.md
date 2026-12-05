@@ -6,6 +6,16 @@
 
 **2026-12-06 测试精简：**移除早期一维共同 $f_0$ 示例的 3 个固定面板测试（`test_optimize_d06_reference_f0_sensitivity.py`）；该 screen 只支持历史图示，不是 source-bound gate，后续四时联合 $f_0$ 外盒、分母、失败处理和正区间检查由 `test_optimize_d06_reference_f0_robust.py` 与 `test_optimize_d06_reference_f0_union.py` 覆盖。旧脚本与图文报告保留作历史诊断，早期测试数量只代表当时的运行记录，本轮未运行测试。
 
+### 2026-12-06 Astra 理论边界与最小 intake
+
+理论合同已足够确定；D04/D06/D11 仍缺生产源和独立 review，不能用 synthetic values 代填。下一执行者按以下字段接收获准开放包，输出文本表 `root | split | block_id | arm | time | C/A/f0 source slice + outward box | terminal authority | paired denominator | dependency/coverage | arithmetic/reviewer`；任一缺项保留首缺原因并弃权，不再新增同族面板或测试。
+
+- **D04/D06 operands 与分母：**固定 candidate-blind E-reference、训练/调参产物和 preflight root；按完整 planned IDs 左连接 learned-W、同预算 SLSQP、degree-4 Chebyshev。每个 complete `(root,split,block,arm,t)` 从同一 source snapshot 给出 `C/A/f0` 原始字节范围、轴/单位/端序、求解/拟合/归约/舍入误差 provenance 和外向端点。共同 `f0` 在所有臂/块/时刻及允许质量域中取同一成员；要求 `A_L>0,f0_L>0`。只有独立 solver-event authority 可把失败记成 `[1,1]` 并保留在 planned 分母；unresolved、缺臂或来源不明失败不得移除。两项原 risk-ratio 各自受控后，bounded block-risk 按既定 `.010` reference、`.001` path-TV、三个 `.013` 单侧尾结算；三项下界均正才通过该路线。
+- **依赖与覆盖：**收据必须绑定生成上述 paired rows 的实际链、训练冻结时点、完整采样计划和真实抽样律；附 dependency graph/着色联合独立证明或适用的 mixing/pseudo-gap 与 initial-TV，并逐项给 alpha 和有限计划偏移账。block ID 排列、样本自相关和有效样本数不能替代该证明。
+- **D11 任意有限 encoded RHS：**统一声明只接受 source-bound layout 与 v5 shared-exponent pair ABI。实际 producer 必须绑定 learned-W 与 degree-4 各自的 dispatch/编译物、输入有序轴和 strides、endianness/packing、`FTZ/DAZ`、每个 primitive 的舍入模式及 FMA/reassociation/reduction 路径、逐 DAG 节点 range/local-error/parent-gain、输出 `(mantissa, exponent)` ABI 和消费者解码。用同 root 的 outward `e_DAG,η,M_O` 重放 $E_s=e_{DAG}+\eta\sqrt{N_c}+M_O\delta_s$，原 RHS 单位界为 $2^eE_s$；任何中间溢出或 ABI/layout 不合即 `ABSTAIN_RUNTIME_CONTRACT`。exact-rational CPU oracle 只核算已编码有限维算术，不能认证实际 dispatch 或 SU(3) 到物理算子的桥。
+
+最低诊断是上述逐行表加流程 `pinned reference/training → same-root operands → paired planned-ID ledger → outward numerical boxes → dependency/coverage α → risk-ratio + bounded-risk → decision`；D11 另给逐节点误差表。来源未到时所有数值栏写 `NOT_COMPUTED`，生产状态保持 `NOT_READY/UNCERTIFIED`。
+
 ### 生产结果的交叉核验（待 producer 提供）
 
 - **D04/D06。** 由 preflight 的有序 block IDs 建主表，逐臂列 planned、complete、authenticated failure、unresolved，并标出第一个不能配对的 ID。对每个 complete 行，从同一源的字节范围重放 $C,A,f_0$ 外包，记录各端点来自哪项求解、拟合或归约误差，及哪个共享 $f_0$ 域决定两项 comparator 各自的最坏下界。失败行计入各自计划分母。依赖/coverage 收据须指向生成这些行的实际路径与冻结的训练过程，并给出可核算的联合错误率支出。

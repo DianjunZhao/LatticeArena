@@ -1,8 +1,18 @@
 # Wilson loop 两个物理量的验收与待交付证据
 
-## 当前状态与验收合同（2026-12-05，唯一有效）
+## 当前状态与验收合同（2026-12-06，唯一有效）
 
 **C/F 均为 `NOT_READY/UNCERTIFIED`，F 为 `GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。** 当前缺独立 C 校准源、完整匹配的生产矩阵、已校准的谱与估计量误差外包、正参考力收据及独立审阅。封存样本保持关闭。两条 lane 各用 .025 的错误概率预算，分别判定，分别记录弃权原因。[冻结合同](lane_contract_v2.json)
+
+### 2026-12-06 Astra 理论边界与最小 intake
+
+**C 校准源。** 接受同一 target ensemble/action/kernel/Creutz 定义下、独立生成且与开发/选择/确认数据 lineage 分开的 calibration runs；文件不同或 configuration IDs 不重叠本身不证明独立。提交 parent-chain、初态/热化、RNG stream、采样权重、缺测原因和四角正均值同时覆盖收据。一个可选的有限样本校准方案是把总 lane `.025` 分成 `alpha_ref=.00625`（独立参考盒漏盖概率）、`delta_cal=.00625`（二项上界失效概率）和 MBB 未包住参考盒概率上限 `.0125`；对独立完整 panel 计数 `J ⊄ H_MBB`，用单侧 exact binomial upper bound 控制后两项，零次漏盖时至少需 **404** 个独立 panel。失败非零时按同一界重算；未过门则继续 `ABSTAIN`。这是可执行的校准设计，不是当前已有的测量或授权，也不替代真实独立来源及 review。
+
+**F 绝对基态静态力。** 主估计量维持 absolute stout force。每个 `N_t=16,32` 必须提供匹配的物理设置和完整计划 IDs；每个计划 `(N_t,R,T,block)` 都要有完整复 `3×3 C_ij`、source/sink/时间约定、单位、正规化及失败分母。若无事前跨体积配对映射，分别构造 $S_{16},S_{32}$ 并按现有 `.0125/28` 逐格分配并集覆盖；不按行号配对。一个同覆盖事件须同时给出各裸算符的 `q/h/x`（允许保守的合并 `h+x`，但不得误称已分离）、遗漏态/正残数界、六分支 `fit−proxy` hull、`proxy−ground` estimator bridge 和协方差/选择误差。独立 reviewer 从原始矩阵重算后，逐 kernel 形成 $B_k=\sum_c(q_{kc}+h_{kc}+x_{kc})+M_k$、$L_k=L_{pair}-B_k$，要求 $F_{ref,L}=\min_k L_k>0$，并通过现行 paired-min、stout interval 和 28-cell 误差预算。没有 matched spectra、共同覆盖、正下界或独立审阅时不报告基态力。
+
+**公开目录边界（本轮只做 metadata 查询）。** [DESY ILDG metadata index](https://hpc.desy.de/ildg/metadata_indices/) 说明当前简单清单仅含 JLDG/LDG，并另列 [DOE Data Explorer for USQCD](https://www.osti.gov/dataexplorer/search/product-type%3ADataset/semantic%3ALattice%20QCD)；本轮 web reader 无法打开该 DOE 查询页，不能据此断言数据不存在。[JLDG 当前目录](https://www.jldg.org/ildg-data/index.html)列出 7 个 ensemble 数据集，并说明配置通过 ILDG/JLDG 服务访问；目录存在 `16^3×32` 条目不等于它满足这里的 Wilson action/β 与 matched `N_t=16/32` 需求。[历史 Shared Lattices 清单](https://www.desy.de/user/projects/Lattice/SharedData.html)仍只是 `16^3×32, β=6.0`、149 configurations 的历史线索，没有直接文件 ID/checksum。当前没有可复核的 calibration root 或 matched raw matrix package；后续只核对精确公开 URL/producer package，不猜路径、不下载封存内容。
+
+**交付诊断。** 用一张文本表报告 `lane | source root | planned/valid/failed/abstained | coverage event/alpha | interval/bridge endpoints | reviewer | first missing item`；流程为 `independent C source → four-corner box → Creutz image J ⊆ H_MBB` 与 `matched Nt16/32 matrices → joint spectrum → q/h/x + fit−proxy + proxy−ground → paired-min − B_k → positive F_ref → 28-cell budget`。理论规则已固定；收到真实来源前不新增 synthetic panels/测试，状态保持 `NOT_READY/UNCERTIFIED`。
 
 **2026-12-06 测试精简：**删去 C-lane 多 seed runner 的单独场景生成器测试；它对 68 个场景的 seed、方向、witness 与边界控制的核验与下方集成诊断测试重复。集成测试仍执行同一 runner，并检查计划/弃权分母、候选包含、witness、报告与源码哈希；解析端点、零预算及空交集等算法负控保留。另删除 Wilson MBB 报告中只匹配 README 固定英文词组的一条断言，保留 draw 分母、区间端点、协议字段与 artifact 哈希检查。本轮未运行测试，历史报告及其生成时测试计数不改写。
 
