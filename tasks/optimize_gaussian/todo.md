@@ -2731,12 +2731,13 @@ B_{TV,j}=\frac1n\sum_i w_{ij}\delta_i
 \]
 计算，并从端点下界扣除 $r_{N,j}+B_{TV,j}$。该结论只在实际三臂分数对应的 dependency/color theorem 和覆盖 receipt 被证明后有效；相同 IDs 不蕴含独立。
 
-**D11 runtime contract 的可声明范围。** 当前 [`d11_runtime_arithmetic_contract.py`](d11_runtime_arithmetic_contract.py) 已有 v2 exact-unit / certified norm-shell schema、有序 DAG 有理误差递推、source proof-byte digest、dispatch 和 review claim 绑定。若 $\|v-u\|_2\le\delta$、$\|u\|_2=1$，每个节点的局部误差 $e_j$ 与父边增益 $L_{jp}$ 对整个承诺范围成立，且执行算子 $T_d$ 与 canonical $T$ 的差满足 $\|T_d-T\|\le\eta$，则可用
+**D11 runtime contract 的可声明范围。** 当前 [`d11_runtime_arithmetic_contract.py`](d11_runtime_arithmetic_contract.py) 已有 v2 exact-unit / certified norm-shell schema、有序 DAG 有理误差递推、source proof-byte digest、dispatch 和 review claim 绑定。令 $u$ 是精确目标单位方向，$v$ 是送入 dispatch 的编码向量且 $\|v-u\|_2\le\delta$；$T$ 是 canonical 算子，$\widetilde T$ 是实际系数定义的精确算子，$E_{out}$ 外包 DAG 返回值相对 $\widetilde T v$ 的舍入误差，并令 $\|\widetilde T-T\|\le\eta$。则两个目标分别满足
 \[
 E_j=e_j+\sum_p L_{jp}E_p,\qquad
-\|\widehat{T_dv}-Tv\|\le E_{out}+\eta(1+\delta)+\|T\|\delta.
+\|\widehat{\widetilde T v}-Tv\|\le E_{out}+\eta(1+\delta),\qquad
+\|\widehat{\widetilde T v}-Tu\|\le E_{out}+\eta(1+\delta)+\|T\|\delta.
 \]
-这是对“声明域内任意 RHS”的统一合同；不是对有限样本 panel 的插值。local bounds 必须覆盖 exact 与 rounded parents、pre-round intermediate 和存储值，并交代 binary/ISA、complex division、FMA、reduce 顺序、overflow、渐进下溢/FTZ/DAZ。receipt 的哈希、字段 replay 和身份声明不认证这些前提。
+第二式才包含输入方向误差；第一式只比较编码输入下的两个算子。这是对“声明域内任意 RHS”的统一合同；不是对有限样本 panel 的插值。local bounds 必须覆盖 exact 与 rounded parents、pre-round intermediate 和存储值，并交代 binary/ISA、complex division、FMA、reduce 顺序、overflow、渐进下溢/FTZ/DAZ。receipt 的哈希、字段 replay 和身份声明不认证这些前提。
 
 全体 finite binary64 输入幅度的 v3 仍必须拒绝：无缩放的首级 $G$ 乘法可在最终 operator 输出本应有限时先中间溢出。若以后确需全幅域，可实现线性 map 的 mantissa/exponent scaled I/O（例如把 $v=2^e\tilde v$、执行有界范数的 $T\tilde v$、以不物化 $2^e$ 的编码返回），但必须将输入解码、取消相消、每个 dispatch 及输出转换的误差都纳入同一 DAG；在此之前 exact-unit / source-bound norm-shell 是唯一可声明域，不能把 v3 标成已完成。
 
@@ -2759,3 +2760,25 @@ E_j=e_j+\sum_p L_{jp}E_p,\qquad
 除法节点采用保守上界 `3u/2 + η`：这覆盖 correctly-rounded binary64 real divide 的 `u+η`，也覆盖乘以最近 binary64 `1/12` 倒数时系数误差与一次 RN multiply 合成的 `(3u/2-u²/2)|x/12|+η`。固定 `4^3`、单 RHS、先暂置 stored-link radius 为零的模型数值为 `α=1.653767329262401×10^-15`、`β=3.045691974903365×10^-322`；实际有链接表示扰动时仍用运行报告从链接字节计算的 radius。该预算仍是条件模型：实数除法具体 binary/dispatch、3×3 matmul 的 reduction/FMA、全体 $G^2P_4G^2$ 外层算术和 production reviewer 均未封存验证，故不得将该改动标作 runtime uniform receipt，也不解除 norm-shell 域约束。
 
 文字诊断：`旧 complex /12 counterexample >1u -> CPU helper splits real/imag -> probe matches exact-rounded real quotient -> conditional Y envelope changes 2u+2η to 3u/2+η -> 54 focused roundoff/Chebyshev/primitive-DAG/Clenshaw/operator-audit tests pass -> backend receipt/review absent -> D11 production remains NOT_READY/UNCERTIFIED`。本轮没有新增测试文件；只在既有 roundoff 测试内增加一条组件路径断言。测试覆盖是 CPU/fixture regression，不替代 binary/ISA/runtime producer proof。
+
+### 2026-12-05 bounded-risk 的 Markov 覆盖定理与先验可行性
+
+除现有 source-bound dependency graph 方案外，可在观测前固定直接作用于**实际长度 5 配对 block 状态链** $Q$ 的 Markov 路线；不得把底层 gauge-chain gap 不加证明地当作 block-chain gap。令 $z_W=\ell_W$、$z_a=\ell_a-(10/9)\ell_W$，其中 $a$ 分别为同预算 SLSQP 与 degree-4 Chebyshev。若 nuisance/reference 集 $D$ 由候选盲来源固定，对每个 block 定义确定性的下包络 $g_j(X_i)=\inf_{d\in D} z_j(X_i;d)$（数值外包时使用已证明的 score 下端）；则 $E_\pi g_j\le\inf_{d\in D}E_\pi z_j(\cdot;d)$。这个 blockwise inf 只构造更保守的 LCB，不改变 common-reference estimand；若不能对整个 $D$ 认证 inf，或训练/调参使函数依赖确认路径，则必须改用已证明的 uniform bound/joint law 或弃权。
+
+Paulin 修正版 arXiv v5 的非可逆 Markov Bernstein 定理（Theorem 3.11）对平稳块链给出；此处 $S_j=\sum_{i=1}^n g_j(X_i)$：
+\[
+\Pr_\pi\{|S_j-E_\pi S_j|\ge t\}\le2\exp\!\left[-\frac{t^2\gamma_{ps}(Q)}{8(n+1/\gamma_{ps}(Q))V_j+20tC_j}\right].
+\]
+取 $C_j=w_j$、$V_j=w_j^2/4$（支持宽度 $w_W=1$，$w_a=19/9$），并令 $L_j=\log(2/\alpha_j)$，单侧半径可由
+\[
+t_j=\frac{20C_jL_j+\sqrt{(20C_jL_j)^2+32\gamma_{ps}(Q)(n+1/\gamma_{ps}(Q))V_jL_j}}{2\gamma_{ps}(Q)},\qquad r_j=t_j/n
+\]
+直接复算。该定理假设 $Q$ 的平稳分布与实际 block-score 函数成立；非平稳初态先用同文 Proposition 3.15(3.29) 增加 $\delta_{path}=\|qQ^{t_0}-\pi\|_{TV}$ 的整条事件成本，有限计划均值另扣 $B_{TV,j}=n^{-1}\sum_i w_j\delta_i$。因此现有 `.010 + .001 + 3×.013 = .050` 可分别记 D04 联合 reference 事件、路径事件转移及 $W,S,C$ 三个单侧 Markov 尾概率；共享 block 内各臂随机性无需拆开，但三个列的联合放行须用该三项并集界。定理来源：[Paulin, arXiv:1212.2015v5, Theorem 3.11 / Proposition 3.15](https://arxiv.org/pdf/1212.2015)。这是可直接采用的校准路线，不提供生产 $Q$、$\gamma_{ps}$、初态或 TV 数值。
+
+另有不跑数据的必要性筛查。若三项下界分别从样本下端扣除 $p_W,p_a$（统计半径、适用 TV 与其余已计误差），且 $x_W,x_a\in[0,1]$，要同时有 $x_W-p_W>0$ 与 $x_a-(10/9)x_W-p_a>0$，必须满足
+\[
+\frac{10}{9}p_W+\max_{a\in\{S,C\}}p_a<1.
+\]
+在等宽 dependency-graph 半径、无 TV/额外误差时，令 $c=\sqrt{\kappa\log(1/.013)/(2n)}$，有 $p_W=c$、$p_a=(19/9)c$，故必要条件为 $n/\kappa>(29/9)^2\log(1/.013)/2\simeq22.54$。不满足时无需继续该预注册 bounded-risk 门；满足仅说明未被这一粗界排除，不代表覆盖或功效通过。
+
+文字流程：`freeze reference/training -> define actual paired-block chain Q -> prove gamma_ps and initial-TV, or prove source-bound graph -> compute three conservative score-column LCBs and B_TV -> check (10/9)p_W+max(p_a)<1 -> apply all three >0 gates / ABSTAIN`。source root、实际依赖与 coverage 仍由 producer 和独立 reviewer 提供，不能由该定理或模拟补写。
