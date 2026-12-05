@@ -2357,3 +2357,14 @@ C_U=\sup_{\theta\in S}|s(\theta)-m_*(\theta)|,\qquad C_U/2.9\le .01.
 C_U\ge\max(|s-m_1|,|s-m_2|)\ge\frac{|m_1-m_2|}{2}.
 \]
 因此只要**同一 $s$ 纤维**的可行质量直径大于 $2(0.029)=0.058$（单位 $a_t m_\pi$），该纤维就不可能满足冻结的 $C_U\le0.029$ 门；可在获取完整 score 表前停止这条 scalar fallback 的计算。诊断表列 `fiber/source root | s interval | feasible m_min,m_max | diameter/2 lower bound | 0.029 gate`。不同 $s$ 纤维间的质量跨度不能套用此判据；失败也只淘汰 C/R 路线，不淘汰保留全分支的 direct $A^*$ 路线。此为几何必要条件，不是生产覆盖证明或测量结果。
+
+
+### 2026-12-05 Astra 补充：C/R 纤维共偏差的完整双侧判据
+
+直径筛查只给必要条件，不能证明 C/R 通过：同一 surrogate 值 $s$ 下即使 $[l(s),u(s)]$ 很窄，整个区间仍可能偏离 $s$。在同一联合覆盖集合内，对每个 $s$ 取覆盖所有可行谱分支的质量外包 $M(s)=[l(s),u(s)]$，直接计算
+\[
+D_-=\sup_s\{s-l(s)\},\qquad D_+=\sup_s\{u(s)-s\},\qquad C_U=\max(D_-,D_+).
+\]
+当 $l,u$ 是完整纤维的精确端点时该式等于 $\sup_{s,m\in M(s)}|s-m|$；用向外端点时它是保守上界。只有 $C_U\le0.029$（单位 $a_t m_\pi$）且全谱/覆盖事件成立，C/R 才通过。此前的直径一半大于 $0.029$ 仍可作快速否决；直径一半不大于 $0.029$ 不代表通过。
+
+图或文本表按 $s$ 的覆盖分箱列 s-bin | l(s) | u(s) | s-l(s) | u(s)-s | max directional deviation | 0.029，另给两个全域 supremum。纤维缺失、谱分支未覆盖或仅有可行点而无全域外包时，标 NOT_COMPUTED 并弃权；这不改变 direct A* 路线。此项是几何合同，不需要新增 synthetic sweep 或测试。
