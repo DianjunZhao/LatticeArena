@@ -2834,3 +2834,15 @@ C_0=\hat x^\dagger\Gamma\hat y+r_x^\dagger z_x+z_y^\dagger r_y,
 若后续实现该可选路线，最小新增检查只需在既有 `d06_numeric_error_bound` 测试中加入一个精确复有理、非 Hermitian `2×2` 系统，直接比较真值与上述外界；交换任一 `†` 方向的负控必须失败。不需要新增测试文件或随机 sweep。当前 D06 的 source-bound `C/A/f0`、paired planned IDs、认证失败分母、数值 enclosure provenance 与依赖/coverage receipt 仍等真实 producer bytes 和独立 review；诊断流程为 `same root/slice -> primal/adjoint residuals -> intersected C box -> common f0 -> paired risk LCBs -> coverage/review`，所有无生产值字段标 `NOT_COMPUTED`。
 
 **D11 v4 输出语义收口。** v4 的 `scaled_rhs_norm_upper_exact` 明确表示共享指数缩放后的 mantissa-space 范数上界，避免消费者把它误当作原始 RHS 范数；误差上界也以 mantissa-space 为单位，物理绝对误差须保留同一个输入指数 $e$。这一字段更名只修正文义，不改变 D11 的 v3 fail-closed、v4 rational replay 或“runtime 未认证”状态。现有 runtime 测试只增加了字段语义断言，没有新增测试函数。
+
+### 2026-12-05 Astra 补充：D06 非 Hermitian contraction 的加权 Schur 证书
+
+对同一 source slice 的有限维系统 $Dx=b$ 与左预条件器 $H$，令 $T=I-HD$。不要求 $T$ Hermitian。若能从同一矩阵字节给出向外元素界 $B_{ij}\ge |T_{ij}|$，并给出正有理向量 $u,v$、非负有理数 $a,b$，逐项验证
+\[
+Bv\le a u,\qquad B^\mathsf T u\le b v,\qquad ab\le\theta^2<1,
+\]
+则加权 Schur 检验给出 $\|T\|_2\le\sqrt{ab}\le\theta$。于是现有 Neumann 路线可用 $\|x-\hat x\|_2\le\|H(b-D\hat x)\|_2/(1-\theta)$，再将同源 primal/adjoint 半径传播到 $C/A/f_0$ 外包。已把精确有理 replay 接入 `derive_weighted_schur_contraction`；它核对 stored binary64 矩阵、权向量和因子的精确有理不等式并回传输入摘要，但 `source_inputs_authenticated=false`，因此没有真实 $D,H$、舍入界和 producer/reviewer 字节时仍只是条件计算。
+
+不能把最大行和当成 Euclidean 收缩证据：$T=\begin{pmatrix}3/4&0\\3/4&0\end{pmatrix}$ 的最大行和为 $3/4$，但 $\|T\|_2^2=9/8>1$。诊断表应列 `root/slice | D,H hashes | B hash | u,v,a,b,theta | row/column inequalities | residual hash | derived epsilon_x | C/A/f0 endpoint | reviewer`；任一不等式或 source binding 缺失即 `ABSTAIN`。正反例仅并入既有 `test_optimize_d06_numeric_error_bound.py`，没有新测试文件/函数或随机 sweep。
+
+**公开数据候选仍不匹配生产合同。** [NPLQCD Zenodo 20433639](https://zenodo.org/records/20433639) 的页面列出 pion operator-matrix HDF5，描述为 $N_{cfg}=16{,}368$、$N_t=24$，并提供 3.2 GB unblocked 文件；它不是本项目冻结的 S16T16、$N_t=16$、PP$_{n=0,8,16}$/local A4P candidate-blind D04 E-chain 包，页面也没有 D06 三臂 solver events、paired block IDs 或失败 authority。只可作为不同几何上的格式/方法参考，不能填 D04/D06 的生产 receipt。故 D04/D06/D11 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`；当前可继续的生产动作是接收一次获准 immutable root 并按既定表重放，不再扩展合成 optimizer 面板。

@@ -17,6 +17,7 @@ from tasks.optimize_gaussian.d06_numeric_error_bound import (
     derive_bilinear_form_error_bound,
     derive_neumann_solution_error_bound,
     derive_q_interval_bounds,
+    derive_weighted_schur_contraction,
 )
 from tasks.optimize_gaussian.d06_numeric_error_bound_diagnostic import build
 
@@ -54,6 +55,22 @@ def test_neumann_residual_and_bilinear_bounds_propagate_exactly_outward():
     )
     assert overflow["status"] == "ABSTAIN_SOLUTION_ERROR_BOUND_OUTSIDE_BINARY64"
     assert overflow["solution_error_norm_upper"] is None
+
+    schur = derive_weighted_schur_contraction(
+        [[0.5, 0.0], [0.0, 0.5]], [1.0, 1.0], [1.0, 1.0],
+        0.5, 0.5, 0.5,
+    )
+    assert schur["status"] == "CONDITIONAL_WEIGHTED_SCHUR_CONTRACTION_DERIVED"
+    assert schur["operator_norm_upper_exact"] == "1/2"
+    assert schur["source_inputs_authenticated"] is False
+
+    # Row sums alone would suggest 3/4, while this non-Hermitian matrix has
+    # ||B||_2^2 = 9/8 and cannot support any theta < 1.
+    with np.testing.assert_raises(ValueError):
+        derive_weighted_schur_contraction(
+            [[0.75, 0.0], [0.75, 0.0]], [1.0, 1.0], [1.0, 1.0],
+            0.75, 1.5, 0.99,
+        )
 
 
 def test_q_ratio_bounds_outward_enclose_exact_box_corners_and_bind_inputs():

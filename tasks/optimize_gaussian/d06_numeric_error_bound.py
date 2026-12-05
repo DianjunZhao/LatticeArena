@@ -95,6 +95,71 @@ def derive_neumann_solution_error_bound(
     }
 
 
+def derive_weighted_schur_contraction(
+    absolute_entry_upper: object,
+    left_weights: object,
+    right_weights: object,
+    row_factor_upper: object,
+    column_factor_upper: object,
+    theta_upper: object,
+) -> dict[str, Any]:
+    """Replay a weighted Schur certificate for a possibly non-Hermitian matrix.
+
+    ``absolute_entry_upper`` must be an outward entrywise bound on
+    ``abs(I - H @ D)`` for the same source snapshot. Positive vectors ``u,v``
+    and nonnegative ``a,b`` must satisfy ``B v <= a u`` and ``B.T u <= b v``.
+    Then ``||I-H D||_2 <= sqrt(a*b) <= theta < 1``. This helper replays the
+    rational inequalities only; it does not authenticate the matrix or B.
+    """
+    raw = np.asarray(absolute_entry_upper)
+    if raw.ndim != 2 or raw.shape[0] != raw.shape[1] or raw.shape[0] == 0:
+        raise ValueError("absolute_entry_upper must be a nonempty square matrix")
+    n = raw.shape[0]
+    matrix = _float_array(raw, name="absolute_entry_upper", shape=(n, n))
+    left = _float_array(left_weights, name="left_weights", shape=(n,))
+    right = _float_array(right_weights, name="right_weights", shape=(n,))
+    if np.any(matrix < 0.0) or np.any(left <= 0.0) or np.any(right <= 0.0):
+        raise ValueError("entry bounds must be nonnegative and Schur weights strictly positive")
+    a_float, a = _nonnegative_bound(row_factor_upper, name="row_factor_upper")
+    b_float, b = _nonnegative_bound(column_factor_upper, name="column_factor_upper")
+    theta_float, theta = _nonnegative_bound(theta_upper, name="theta_upper")
+    if theta >= 1 or a * b > theta * theta:
+        raise ValueError("weighted Schur factors do not prove a contraction below one")
+
+    B = [[_fraction(matrix[i, j]) for j in range(n)] for i in range(n)]
+    u = [_fraction(value) for value in left]
+    v = [_fraction(value) for value in right]
+    if any(sum(B[i][j] * v[j] for j in range(n)) > a * u[i] for i in range(n)):
+        raise ValueError("weighted Schur row inequalities fail")
+    if any(sum(B[i][j] * u[i] for i in range(n)) > b * v[j] for j in range(n)):
+        raise ValueError("weighted Schur column inequalities fail")
+
+    canonical = {
+        "absolute_entry_upper": matrix.tolist(), "left_weights": left.tolist(),
+        "right_weights": right.tolist(), "row_factor_upper": a_float,
+        "column_factor_upper": b_float, "theta_upper": theta_float,
+    }
+    return {
+        "schema": "optimize-d06-weighted-schur-contraction-v1",
+        "status": "CONDITIONAL_WEIGHTED_SCHUR_CONTRACTION_DERIVED",
+        "norm_contract": "induced_spectral_2",
+        "row_factor_upper_exact": f"{a.numerator}/{a.denominator}",
+        "column_factor_upper_exact": f"{b.numerator}/{b.denominator}",
+        "factor_product_upper_exact": f"{(a * b).numerator}/{(a * b).denominator}",
+        "operator_norm_upper_exact": f"{theta.numerator}/{theta.denominator}",
+        "source_inputs_authenticated": False,
+        "physical_score": None,
+        "input_sha256": hashlib.sha256(
+            json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest(),
+        "premises": [
+            "absolute_entry_upper bounds abs(I-H D) for the actual same-source system",
+            "left/right weights are strictly positive and all inequalities use exact stored binary64 values",
+            "D, H, residual, layout, rounding and source hashes are authenticated separately",
+        ],
+    }
+
+
 def derive_bilinear_form_error_bound(
     operator_norm_upper: object,
     xhat_norm_upper: object,
