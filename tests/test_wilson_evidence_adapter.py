@@ -26,7 +26,9 @@ from tasks.wilson_loop.evidence_adapter import (
 )
 from tasks.wilson_loop.lane_contract import selected_protocol
 from tasks.wilson_loop.force_summary_reader import (
+    _MATRIX_DATA_SCHEMA,
     _parse_matched_matrix_receipt,
+    _parse_raw_matrix_payload,
     _parse_summary_bytes,
     apply_wilson_force_snapshot_gate,
     read_force_summary_snapshots,
@@ -75,6 +77,60 @@ from tasks.wilson_loop.c_lane_open_development_diagnostic import (
 
 H = [f"{i:064x}" for i in range(1, 80)]
 PAIRED_DRAWS = 30_000
+
+
+@pytest.mark.parametrize("configuration_ids,accepted", [
+    ([np.iinfo(np.int64).max, np.iinfo(np.int64).min], False),
+    ([np.iinfo(np.int64).min, np.iinfo(np.int64).max], True),
+    ([7, 7], False),
+])
+def test_raw_matrix_ids_use_overflow_safe_strict_order(configuration_ids, accepted):
+    ids = np.asarray(configuration_ids, dtype="<i8")
+    setup = {
+        "spatial_geometry_id": "test-geometry",
+        "gauge_action_id": "test-action",
+        "boundary_condition_id": "test-boundary",
+        "operator_basis_id": "test-basis",
+        "source_sink_convention_id": "test-source-sink",
+    }
+    buffer = BytesIO()
+    np.savez(
+        buffer,
+        schema=np.asarray(_MATRIX_DATA_SCHEMA),
+        temporal_extent=np.asarray(16, dtype="<i8"),
+        ensemble_id=np.asarray("int64-order-test"),
+        **{name: np.asarray(value) for name, value in setup.items()},
+        configuration_ids=ids,
+        R_values=np.asarray(R_VALUES, dtype="<i8"),
+        time_slices=np.arange(1, 8, dtype="<i8"),
+        operator_order=np.asarray(KERNELS),
+        matrix_axes=np.asarray([
+            "configuration", "R", "t", "sink_operator", "source_operator",
+            "complex_component",
+        ]),
+        correlator_re_im=np.zeros(
+            (ids.size, len(R_VALUES), 7, len(KERNELS), len(KERNELS), 2), dtype="<f8",
+        ),
+    )
+
+    if accepted:
+        parsed = _parse_raw_matrix_payload(
+            buffer.getvalue(), label="Nt=16", expected_temporal_extent=16,
+            expected_ensemble_id="int64-order-test", expected_setup=setup,
+        )
+        assert parsed["configuration_count"] == 2
+        with pytest.raises(ValueError, match="embedded temporal extent"):
+            _parse_raw_matrix_payload(
+                buffer.getvalue(), label="crosswired Nt=32",
+                expected_temporal_extent=32, expected_ensemble_id="int64-order-test",
+                expected_setup=setup,
+            )
+    else:
+        with pytest.raises(ValueError, match="unique increasing little-endian int64"):
+            _parse_raw_matrix_payload(
+                buffer.getvalue(), label="Nt=16", expected_temporal_extent=16,
+                expected_ensemble_id="int64-order-test", expected_setup=setup,
+            )
 
 
 def _q_fit_support_payload(split_id="F-calibration-open", overlap_ratio=0.0001):
@@ -790,7 +846,15 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
         overlap_ratio=overlap_ratio,
     )
     (tmp_path / "q-fit-support.json").write_bytes(q_support_bytes)
-    def matrix_payload(configuration_ids):
+    setup = {
+        "spatial_geometry_id": "synthetic-spatial-geometry",
+        "gauge_action_id": "synthetic-gauge-action",
+        "boundary_condition_id": "synthetic-boundary-conditions",
+        "operator_basis_id": "synthetic-identity-ape-stout-basis",
+        "source_sink_convention_id": "synthetic-source-sink-convention",
+    }
+
+    def matrix_payload(configuration_ids, temporal_extent, ensemble_id):
         ids = np.asarray(configuration_ids, dtype="<i8")
         matrices = np.zeros(
             (ids.size, len(R_VALUES), 7, len(KERNELS), len(KERNELS), 2), dtype="<f8",
@@ -798,7 +862,10 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
         buffer = BytesIO()
         np.savez(
             buffer,
-            schema=np.asarray("wilson-f-matched-nt16-32-raw-matrices-v1"),
+            schema=np.asarray(_MATRIX_DATA_SCHEMA),
+            temporal_extent=np.asarray(temporal_extent, dtype="<i8"),
+            ensemble_id=np.asarray(ensemble_id),
+            **{name: np.asarray(value) for name, value in setup.items()},
             configuration_ids=ids,
             R_values=np.asarray(R_VALUES, dtype="<i8"),
             time_slices=np.arange(1, 8, dtype="<i8"),
@@ -810,8 +877,8 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
         )
         return buffer.getvalue(), hashlib.sha256(ids.tobytes()).hexdigest()
 
-    nt16_bytes, nt16_ids_hash = matrix_payload(range(8))
-    nt32_bytes, nt32_ids_hash = matrix_payload(range(100, 108))
+    nt16_bytes, nt16_ids_hash = matrix_payload(range(8), 16, "synthetic-ensemble-nt16")
+    nt32_bytes, nt32_ids_hash = matrix_payload(range(100, 108), 32, "synthetic-ensemble-nt32")
     (tmp_path / "nt16-matrices.npz").write_bytes(nt16_bytes)
     (tmp_path / "nt32-matrices.npz").write_bytes(nt32_bytes)
     common_hash = hashlib.sha256(common_bytes).hexdigest()
@@ -819,18 +886,14 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
     nt16_hash = hashlib.sha256(nt16_bytes).hexdigest()
     nt32_hash = hashlib.sha256(nt32_bytes).hexdigest()
     matrix_receipt = {
-        "schema": "wilson-f-matched-nt16-32-matrix-source-v2",
+        "schema": "wilson-f-matched-nt16-32-matrix-source-v3",
         "split_id": envelopes["q_excited"]["chain"]["split_id"],
         "manifest_sha256": common_hash,
         "gevp_fit_support_sha256": q_support_hash,
         "nt16_matrix_data_sha256": nt16_hash,
         "nt32_matrix_data_sha256": nt32_hash,
         "match_scope": "same-spatial-geometry-action-boundary-operator-source-sink",
-        "spatial_geometry_id": "synthetic-spatial-geometry",
-        "gauge_action_id": "synthetic-gauge-action",
-        "boundary_condition_id": "synthetic-boundary-conditions",
-        "operator_basis_id": "synthetic-identity-ape-stout-basis",
-        "source_sink_convention_id": "synthetic-source-sink-convention",
+        **setup,
         "operator_order": list(KERNELS),
         "R_values": list(R_VALUES),
         "time_slices": list(range(1, 8)),
@@ -841,6 +904,8 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
         "nt32_configuration_count": 8,
         "nt16_temporal_extent": 16,
         "nt32_temporal_extent": 32,
+        "nt16_ensemble_id": "synthetic-ensemble-nt16",
+        "nt32_ensemble_id": "synthetic-ensemble-nt32",
         "nt16_configuration_ids_sha256": nt16_ids_hash,
         "nt32_configuration_ids_sha256": nt32_ids_hash,
     }

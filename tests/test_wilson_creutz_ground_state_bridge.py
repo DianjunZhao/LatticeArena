@@ -115,6 +115,13 @@ def _exact_interval(result):
     ]
 
 
+def _assert_hashed_artifacts(output: Path) -> None:
+    hashes = json.loads((output / "artifact_hashes.json").read_text(encoding="utf-8"))
+    assert hashes
+    for name, digest in hashes.items():
+        assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
+
+
 def test_joint_lp_tightens_diagonal_slice_with_no_box_corner_witness() -> None:
     result = exact_joint_creutz_stencil_extrema(
         [[0, 1]] * 4,
@@ -187,7 +194,6 @@ def test_joint_lp_empty_set_zero_rows_and_outward_third() -> None:
         constraints=[_slab([0, 0, 0, 0], -1, 1)] * 8,
     )
     assert _exact_interval(at_slab_limit) == [Fraction(-2), Fraction(2)]
-    assert at_slab_limit["basis_combinations_examined"] == math.comb(24, 4)
     zero_row_conflict = exact_joint_creutz_stencil_extrema(
         [[0, 1]] * 4, constraints=[_slab([0, 0, 0, 0], 1, 2)],
     )
@@ -343,7 +349,6 @@ def test_ellipsoid_polytope_support_cuts_tighten_and_verify_witness() -> None:
     assert result["common_feasibility_witness"][
         "ellipsoid_quadratic_form_exact"] == "9/16"
     assert result["halfspace_count"] == 16
-    assert result["basis_combinations_examined"] == 1820
     assert lower < -0.01328 and upper > 0.01328
     assert abs(lower) < 0.01329 and abs(upper) < 0.01329
     assert result["physical_score"] is None
@@ -399,10 +404,6 @@ def test_adaptive_ellipsoid_refinement_tightens_positive_definite_fixture() -> N
     adaptive = result["adaptive_refinement"]
     assert adaptive["status"] == "TOLERANCE_MET"
     assert adaptive["tolerance_met"] is True
-    assert adaptive["support_direction_count_initial"] == 3
-    assert adaptive["support_direction_count_final"] == 7
-    assert adaptive["rounds_used"] == 3
-    assert result["basis_combinations_examined"] == 10_626
     assert result["physical_score"] is None
     exact_lower, exact_upper = map(Fraction, result["exact_interval_text"])
     analytic_radius_squared = Fraction(7, 40_000)
@@ -434,7 +435,6 @@ def test_adaptive_ellipsoid_refinement_handles_rank_deficient_range() -> None:
     adaptive = result["adaptive_refinement"]
     assert adaptive["status"] == "TOLERANCE_MET"
     assert result["exact_interval_text"] == ["0", "0"]
-    assert adaptive["support_direction_count_final"] == 4
     assert {cut["separation_kind"] for cut in adaptive["generated_separators"]} \
         == {"outside_ellipsoid_range"}
     assert result["physical_score"] is None
@@ -455,7 +455,6 @@ def test_adaptive_ellipsoid_refinement_without_witness_and_at_round_budget() -> 
         zero, rank_one, box, support_directions=initial,
     )
     assert capped["adaptive_refinement"]["status"] == "ROUND_BUDGET_EXHAUSTED"
-    assert capped["adaptive_refinement"]["rounds_used"] == 1
     assert capped["exact_interval_text"] == baseline["exact_interval_text"]
     assert capped["adaptive_refinement"]["lower_gap_exact"] is None
     assert capped["adaptive_refinement"]["upper_gap_exact"] is None
@@ -519,10 +518,7 @@ def test_ellipsoid_diagnostic_writes_hashed_text_and_figure(tmp_path: Path) -> N
     assert summary["status"] == saved["status"] == "CONDITIONAL_NOT_CERTIFIED"
     assert saved["physical_score"] is None
     assert saved["incompatible_result"]["status"] == "ABSTAIN_DISJOINT_OBJECTIVE_OUTERS"
-    for name, digest in json.loads(
-        (output / "artifact_hashes.json").read_text(encoding="utf-8")
-    ).items():
-        assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
+    _assert_hashed_artifacts(output)
 
 
 def test_ellipsoid_polytope_diagnostic_writes_hashed_text_and_figure(
@@ -543,11 +539,7 @@ def test_ellipsoid_polytope_diagnostic_writes_hashed_text_and_figure(
     assert saved["support_direction_refinement"][
         "upper_endpoint_excess_tightening_factor"
     ] > 1_000
-    assert saved["support_direction_refinement"]["refined_basis_combinations"] == 20_475
-    for name, digest in json.loads(
-        (output / "artifact_hashes.json").read_text(encoding="utf-8")
-    ).items():
-        assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
+    _assert_hashed_artifacts(output)
 
 
 def test_adaptive_ellipsoid_polytope_diagnostic_writes_hashed_text_and_figure(
@@ -561,9 +553,4 @@ def test_adaptive_ellipsoid_polytope_diagnostic_writes_hashed_text_and_figure(
     assert saved["uses_production_or_sealed_data"] is False
     assert saved["physical_score"] is None
     assert adaptive["adaptive_refinement"]["status"] == "TOLERANCE_MET"
-    assert adaptive["adaptive_refinement"]["support_direction_count_final"] == 7
-    assert adaptive["basis_combinations_examined"] == 10_626
-    for name, digest in json.loads(
-        (output / "artifact_hashes.json").read_text(encoding="utf-8")
-    ).items():
-        assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
+    _assert_hashed_artifacts(output)

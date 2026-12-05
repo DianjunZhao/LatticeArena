@@ -2652,3 +2652,19 @@ planned 行必须逐 arm 恰落在 `complete | authenticated_failure | unresolve
 **agent 交付的诊断表。** D04/D06 逐行列 `root | split | block_id | arm | time | source byte range | C/A/f0 intervals | residual-to-solution/contraction/rounding enclosure | terminal state | paired comparator contribution`；按 arm 报 `planned/complete/authenticated_failure/unresolved`。另列两项基线各自的 LCB、statistical/path-TV/finite-plan 半径、`r_star` margin 与对应依赖/coverage receipt。D11 列 `dispatch | binary/hash | field shape/dtype/layout | input domain | node | range | local ε | parent gain | propagated error | proof/review status`。缺 source package 时输出相同表头、端点 `NOT_COMPUTED` 和缺项行；不重跑同类 synthetic optimizer，也不把合成图标作 production。
 
 文字流程：`pinned D04 E-reference + RunSpec -> one-root C/A/f0 raw slices -> residual/fit/rounding outer boxes -> paired block-ID join -> complete/[1,1] authenticated failure/unresolved -> both SLSQP and degree-4 risk LCBs + coverage/dependence ledger -> compare to frozen r_star`；`D11 runtime domain -> actual binary/dispatch + field layout -> node-wise range/error proof -> exact outward replay -> restricted uniform claim or ABSTAIN`。本轮只精简重复/版本敏感测试并推进 Wilson v7 bridge；Optimize 未取得新的 production E/operand/cost/runtime receipts，D04/D06/D11 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。
+
+### 2026-12-05 Astra 数值外包的可复算充分条件
+
+D06 的 solver solution-error 可采用左预条件 Neumann 证书作为一条充分路线。对实际有限维系统 $Dx=b$、近似解 $\hat x$ 和固定预条件器 $H$，若在声明的同一向量/算子范数中从实际矩阵证明 $\|I-HD\|\le\theta<1$，并用原系统重算残差 $r=b-D\hat x$，则
+\[
+\|x-\hat x\|=\|D^{-1}r\|\le\frac{\|Hr\|}{1-\theta}.
+\]
+必须把 $D,H,r,\theta$ 的字节来源、边界/奇偶布局、范数定义、kernel 舍入外包以及 residual 的 outward 上界一起绑定到该 `(split,block,arm,time)`；solver 自报停止阈值不能替代重算 residual 或对 $\theta$ 的证明。若相关函数为 $C=x^\dagger\Gamma y$，由 $\|x-\hat x\|\le\epsilon_x$、$\|y-\hat y\|\le\epsilon_y$ 得
+\[
+|C-\hat C|\le\|\Gamma\|\bigl(\epsilon_x\|\hat y\|+\|\hat x\|\epsilon_y+\epsilon_x\epsilon_y\bigr).
+\]
+多传播子收缩按逐因子替换的 telescoping bound 传播；$A,f_0$ 的拟合输出再通过冻结 fit map 和显式 fit-window/协方差支持集作有向区间映射。由此可把外包输入现有 `derive_q_interval_bounds`，但不声称本 reader 已验证 producer 的残差、反演算子、迭代舍入或拟合支持集。
+
+**当前选择。** 生产 D11 以 v2 source-bound norm-shell 为 admissible RHS 域；它是有限且可检验的 uniform claim，需绑定每个实际 dispatch 的 binary、field layout、节点范围/误差、reducer/FMA/FTZ/DAZ 和独立 review。小格点 arbitrary-rational oracle 保留为编码算子的 CPU reference，不作为全尺寸 GPU 运行时。全幅有限 binary64 RHS 仍由 v3 正确弃权：除非实现带无界 exponent 的 scaled 输出/逐节点误差传播，否则不得从单位输入界乘任意振幅外推。这个域选择解决合同如何落地，不替代真实 dispatch 收据。
+
+文字诊断：`同根 raw operands -> 重算原系统 residual -> verify ||I-HD||<1 -> solution ε -> C contraction bound -> frozen fit map -> C/A/f0 outward boxes -> paired SLSQP/Chebyshev risks`；D11 表逐节点显示 `range, local ε, parent gain, accumulated ε, runtime hash/reviewer`。在生产 package 缺失时行值应为 `NOT_COMPUTED`，不重复生成 synthetic optimizer 图。D04 reference、三臂执行记录、配对 IDs、失败分母、依赖/coverage 收据和 GPU dispatch 仍未到位，故保留 `NOT_READY/UNCERTIFIED`、`physical_score=null` 与 sealed-data 闭锁。

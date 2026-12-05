@@ -57,12 +57,12 @@ _COMMON_REQUIRED = frozenset({
 _REQUIRED_V7 = _COMMON_REQUIRED | {"qhx_corner_bounds", "estimator_bridge"}
 
 _BRIDGE_SCHEMA = "wilson-f-per-radius-fit-minus-proxy-bridge-v1"
-_MATRIX_RECEIPT_SCHEMA = "wilson-f-matched-nt16-32-matrix-source-v2"
+_MATRIX_RECEIPT_SCHEMA = "wilson-f-matched-nt16-32-matrix-source-v3"
 _BRIDGE_REVIEW_SCHEMA = "wilson-f-per-radius-fit-bridge-independent-review-v1"
 _BRIDGE_REVIEW_SCOPE = "all-selected-kernel-fit-branches-and-fit-minus-proxy-enclosures"
 _BRIDGE_COVERAGE_SCOPE = "simultaneous-six-fit-branches-per-kernel-and-radius"
 _BRIDGE_COVERAGE_METHOD = "simultaneous-over-6-branches-and-2-endpoints-per-kernel-radius-cell"
-_MATRIX_DATA_SCHEMA = "wilson-f-matched-nt16-32-raw-matrices-v1"
+_MATRIX_DATA_SCHEMA = "wilson-f-matched-nt16-32-raw-matrices-v2"
 
 
 def _canonical_sha256(value: object) -> str:
@@ -247,6 +247,7 @@ def _parse_matched_matrix_receipt(
         "operator_basis_id", "source_sink_convention_id", "operator_order",
         "R_values", "time_slices", "matrix_axes", "nt16_configuration_count",
         "nt32_configuration_count", "nt16_temporal_extent", "nt32_temporal_extent",
+        "nt16_ensemble_id", "nt32_ensemble_id",
         "nt16_configuration_ids_sha256",
         "nt32_configuration_ids_sha256",
     }
@@ -277,13 +278,26 @@ def _parse_matched_matrix_receipt(
     if (receipt["nt16_temporal_extent"] != 16
             or receipt["nt32_temporal_extent"] != 32):
         raise ValueError("matched matrix receipt must label the Nt=16 and Nt=32 source extents")
+    for name in ("nt16_ensemble_id", "nt32_ensemble_id"):
+        if not isinstance(receipt[name], str) or not receipt[name].strip():
+            raise ValueError(f"matched matrix receipt {name} must be explicit")
     for name in ("nt16_configuration_ids_sha256", "nt32_configuration_ids_sha256",
                  "manifest_sha256", "gevp_fit_support_sha256", "nt16_matrix_data_sha256",
                  "nt32_matrix_data_sha256"):
         _digest(receipt[name], f"matched_matrix_receipt.{name}")
+    setup = {name: receipt[name] for name in (
+        "spatial_geometry_id", "gauge_action_id", "boundary_condition_id",
+        "operator_basis_id", "source_sink_convention_id",
+    )}
     observed = {
-        "nt16": _parse_raw_matrix_payload(nt16_matrix_payload, label="Nt=16"),
-        "nt32": _parse_raw_matrix_payload(nt32_matrix_payload, label="Nt=32"),
+        "nt16": _parse_raw_matrix_payload(
+            nt16_matrix_payload, label="Nt=16", expected_temporal_extent=16,
+            expected_ensemble_id=receipt["nt16_ensemble_id"], expected_setup=setup,
+        ),
+        "nt32": _parse_raw_matrix_payload(
+            nt32_matrix_payload, label="Nt=32", expected_temporal_extent=32,
+            expected_ensemble_id=receipt["nt32_ensemble_id"], expected_setup=setup,
+        ),
     }
     for extent, prefix in (("nt16", "nt16"), ("nt32", "nt32")):
         actual = observed[extent]
@@ -296,17 +310,34 @@ def _parse_matched_matrix_receipt(
     return receipt, observed
 
 
-def _parse_raw_matrix_payload(payload: bytes, *, label: str) -> dict[str, Any]:
-    """Decode a bounded, canonical NPZ and derive matrix axes and ID coverage."""
+def _parse_raw_matrix_payload(
+    payload: bytes,
+    *,
+    label: str,
+    expected_temporal_extent: int,
+    expected_ensemble_id: str,
+    expected_setup: Mapping[str, str],
+) -> dict[str, Any]:
+    """Decode raw matrices and bind their embedded run/setup identity to the receipt."""
     validate_npz_payload(payload, max_uncompressed_bytes=512 * 1024 * 1024)
     try:
         with np.load(BytesIO(payload), allow_pickle=False) as archive:
             if set(archive.files) != {
-                "schema", "configuration_ids", "R_values", "time_slices",
-                "operator_order", "matrix_axes", "correlator_re_im",
+                "schema", "temporal_extent", "ensemble_id", "spatial_geometry_id",
+                "gauge_action_id", "boundary_condition_id", "operator_basis_id",
+                "source_sink_convention_id", "configuration_ids", "R_values",
+                "time_slices", "operator_order", "matrix_axes", "correlator_re_im",
             }:
                 raise ValueError(f"{label} matrix NPZ fields differ from the raw source contract")
             schema = np.asarray(archive["schema"])
+            temporal_extent = np.asarray(archive["temporal_extent"])
+            ensemble_id = np.asarray(archive["ensemble_id"])
+            setup = {
+                name: np.asarray(archive[name]) for name in (
+                    "spatial_geometry_id", "gauge_action_id", "boundary_condition_id",
+                    "operator_basis_id", "source_sink_convention_id",
+                )
+            }
             ids = np.asarray(archive["configuration_ids"])
             radii = np.asarray(archive["R_values"])
             times = np.asarray(archive["time_slices"])
@@ -319,8 +350,19 @@ def _parse_raw_matrix_payload(payload: bytes, *, label: str) -> dict[str, Any]:
     if (schema.ndim != 0 or schema.dtype.kind != "U"
             or schema.item() != _MATRIX_DATA_SCHEMA):
         raise ValueError(f"{label} raw matrix schema is not {_MATRIX_DATA_SCHEMA!r}")
+    if (temporal_extent.ndim != 0 or temporal_extent.dtype.str != "<i8"
+            or int(temporal_extent) != expected_temporal_extent):
+        raise ValueError(f"{label} embedded temporal extent differs from the matched receipt")
+    if (ensemble_id.ndim != 0 or ensemble_id.dtype.kind != "U"
+            or ensemble_id.item() != expected_ensemble_id or not expected_ensemble_id.strip()):
+        raise ValueError(f"{label} embedded ensemble ID differs from the matched receipt")
+    for name, expected in expected_setup.items():
+        actual = setup[name]
+        if (actual.ndim != 0 or actual.dtype.kind != "U"
+                or not actual.item().strip() or actual.item() != expected):
+            raise ValueError(f"{label} embedded {name} differs from the matched receipt")
     if (ids.ndim != 1 or ids.dtype.str != "<i8" or ids.size == 0
-            or np.unique(ids).size != ids.size or np.any(np.diff(ids) <= 0)):
+            or np.any(ids[1:] <= ids[:-1])):
         raise ValueError(f"{label} configuration IDs must be unique increasing little-endian int64")
     if (radii.dtype.str != "<i8" or radii.shape != (len(R_VALUES),)
             or radii.tolist() != list(R_VALUES)):
@@ -344,6 +386,9 @@ def _parse_raw_matrix_payload(payload: bytes, *, label: str) -> dict[str, Any]:
         )
     return {
         "schema": _MATRIX_DATA_SCHEMA,
+        "temporal_extent": int(temporal_extent),
+        "ensemble_id": str(ensemble_id.item()),
+        **{name: str(value.item()) for name, value in setup.items()},
         "configuration_count": int(ids.size),
         "configuration_ids_sha256": hashlib.sha256(ids.tobytes()).hexdigest(),
         "correlator_shape": list(matrices.shape),
