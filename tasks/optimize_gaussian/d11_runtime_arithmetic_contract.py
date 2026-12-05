@@ -146,9 +146,10 @@ def verify_d11_runtime_arithmetic_receipt(
 ) -> dict[str, Any]:
     """Replay exact DAG error bounds for a declared uniform RHS domain.
 
-    The input scope must cover every finite RHS of the frozen shape and dtype
-    in the declared domain: exact units, a source-bound norm shell, or (v3)
-    the complete finite binary64 component range, including the zero vector.
+    The accepted v2 domains are all exact-unit RHS vectors and a source-bound
+    norm shell.  The v3 schema describes the complete finite binary64 range,
+    but is retained as a diagnostic-only rejected contract until it also binds
+    an overflow-capable output representation and its decode error.
     """
     if not isinstance(receipt, dict):
         return _abstain(["receipt must be a mapping"])
