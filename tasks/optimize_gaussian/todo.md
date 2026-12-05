@@ -2589,6 +2589,8 @@ helper 以整数平方根和 `Fraction` 生成精确有理数，reader 绑定并
 
 ### 2026-12-05 待执行的 D06 联合外包和 D11 节点证明复算
 
+**D11 软件合同与生产证明分开计。** 当前 [`d11_runtime_arithmetic_contract.py`](d11_runtime_arithmetic_contract.py) 已实现 v3 `all_finite_encoded_rhs` 结构：按 shape/dtype 用整数算术重算 `B=ceil(sqrt(K)·DBL_MAX)`，重放 `E_DAG+ηB`，并要求 scaling/reassociation 和 binary/kernel/runtime-config/compiler-flags proof bytes。Astra 的同文件定向回归为 **6 passed**；CPU `DBL_MAX` 溢出反例也已记录在下方。本节第三个未勾选项现在只代表 producer 提交实际 dispatch/node range/error proof、field/header 布局映射并经独立 reviewer 核验；reader 的有理算术重放不会认证这些前提。后续不要再增加同族 synthetic contract 或 report-hash 测试。文字流程：`v3 receipt parser -> actual dispatch + per-node range/error proof bytes -> independent runtime/DAG review -> conditional uniform claim or ABSTAIN`。
+
 - [ ] 由同一 immutable source root 捕获的生产 reference、RunSpec、原始 operand、C/A/f0 区间、solver-event 与 numeric-enclosure provenance 重建三臂全计划表。逐个 paired block ID 核对三臂均来自相同预注册单位/时间窗；按 ID 显式连接，不得按数组行序配对、删除缺臂 ID 或以成功行重命名。逐行核对 planned = complete + authenticated_failure + unresolved，完整列出各 arm 的 planned/valid/failed/abstained。重算 C/A/f0、残差到 contraction 的放大界、拟合分支和舍入外包。对共同 f0 可行集合 S 的每个覆盖子域 D 和每个计划 block i，保留原有 score 外端点 l(i,j,D)、u(i,j,D)。对照 j 的样本中心下界为 min_D mean_i[l(i,j,D)−(10/9)u(i,W,D)]，W 分母下界为 min_D mean_i l(i,W,D)。这个次序允许对同一 D 的区间作保守解耦，且保证一个共同 nuisance 落入至少一个覆盖子域。不得只取最优子域或把各 block 的最佳拟合成员拼成一个 reference。未覆盖 S 或存在 unresolved 行即弃权。两项比较分别列结果。
 - [ ] 由 producer 绑定 block 选择及适用于**实际**三臂分数的依赖定理。对随机共同 reference 可在已证条件抽样律下应用集中界，或先为固定真实 reference 证明边际事件，再以同时覆盖的 score 盒确定性下包该事件所需样本中心。第二条仅支持预先固定的真实 reference，不能用逐点 size 声称全族同时覆盖。输出各项置信半径、路径失覆盖与 finite-plan 偏差并逐项重算门槛。
 - [ ] D11 每个节点随 proof bytes 提供同一范数下的全域局部误差 ε、父边增益 L 和包含真实及扰动输入的范围。独立复核员验证对每个合规 operand 有局部舍入误差 ≤ ε，精确节点在此范围满足父边扰动和界；有理 replay 再算 e(v)=ε(v)+Σ L(v,p)e(p)。乘法节点可用 |ab−a'b'| ≤ |b|·|a−a'|+|a'|·|b−b'|，其中范围须含扰动值。重复 operand 的贡献合并到同父边。逐 dispatch 检查编译器重关联/FMA、库归约顺序、overflow、次正规数策略和可达分支，若顺序可变则需覆盖全部允许顺序。方向编码的 direct-cast 理论上界已由 shape-derived helper 重算；尚须 source proof 证明生产 RHS 是 exact unit vector 且只经历一次 RN-even 编码，并证明计划 field/header 的 shape/dtype/layout 映射、任何预归一化误差及实际 dispatch 次正规数策略。再加入 canonical operator 扰动预算。字节和有理递推可独立重放，节点不等式的前提、binary 对 DAG 的忠实性与全输入覆盖仍需实际编译/设备记录和外部复核。
@@ -2618,6 +2620,8 @@ D11 的有限计划分数可用上述同一批实际 operands 逐行外包，不
 **本轮测试精简。** 删除 `test_optimize_d11_clenshaw_rounding_bound.py::test_report_artifact_and_source_hashes`：它只检查历史 diagnostic builder 的源码/报告 SHA 与 no-clobber；同文件的精确误差包含、算子范数、非法输入拒绝，以及当前 D11 snapshot/gate 测试覆盖活动行为。保留有理 DAG 和 source-byte tamper 的回归，不以历史 report digest 代替当前源码功能测试。Optimize/Wilson 两个相关 reader 文件定向 **20 passed**，`git diff --check` 通过；未运行 PR #6 全套 CPU suite。
 
 ### D11 全幅度 RHS：当前 CPU 实现已有溢出反例
+
+下一执行者按实际声明填写 `implementation | dispatch | RHS 域 | 理想输出格式 | 失败输入 | 最早溢出节点 | 最大误差 | 结论`。当前未缩放 CPU 在全幅度域这行应记 `COUNTEREXAMPLE`。v2 的单位方向仍须在其自身域内核算；其他 backend 在提交实际运行与节点证明前记 `UNVERIFIED`。D06 有限 panel 按计划三臂另列分母，这一反例没有确定三臂的风险排序。
 
 冻结的周期空间、单位规范链和空间常数颜色向量给出 `Yx=x`、`P₄(1)=b₄=1`。在 `alpha=0.1, steps=2` 时，每次 Gaussian 步的常数模增益为 `1+6α=8/5`，双侧夹层的精确增益为 `(8/5)^4=6.5536`。令向量各实分量为 binary64 最大有限数 M，则最后每个非零分量的理想值已经超出有限 binary64 输出范围。任何饱和实现若仍返回普通有限分量，单分量绝对误差至少为 `((8/5)^4−1)M`。已在 CPU 入口 `apply_gaussian_sandwich_cpu` 用一格周期晶格、单位 links、`field=(1,1,1,3,1)`、controls `[0,.25,.5,.75,1]` 重放；NumPy 在 `errstate(over="raise",invalid="raise")` 下返回 `FloatingPointError: overflow encountered in add`。因此已排除当前 CPU 调用对任意幅度返回有限结果的声明。内部缩放可解决部分中间溢出；若输出采用 mantissa/exponent 等扩展表示，应另定输出格式与误差合同。
 
