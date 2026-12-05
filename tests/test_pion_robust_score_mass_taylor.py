@@ -72,7 +72,6 @@ def test_natural_vs_taylor2_runner_writes_plot_and_hashes(tmp_path) -> None:
     summary = json.loads((output / "summary.json").read_text(encoding="utf-8"))
     assert summary["physical_score"] is None
     assert summary["scenario_denominator"]["planned"] == 8
-    assert (output / "mass_interval_method_comparison.png").stat().st_size > 1000
     assert (output / "mass_cells.csv").is_file()
     for name, digest in result["artifact_sha256"].items():
         assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest

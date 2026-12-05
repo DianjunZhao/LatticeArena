@@ -113,7 +113,5 @@ def test_report_hashes_and_no_clobber(tmp_path) -> None:
     for name, digest in hashes.items():
         if name != "source_snapshot_manifest":
             assert hashlib.sha256((out / name).read_bytes()).hexdigest() == digest
-    assert (out / "moment_cone_global.png").stat().st_size > 10_000
-
     with pytest.raises(FileExistsError):
         build(out)

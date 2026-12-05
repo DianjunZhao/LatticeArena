@@ -73,7 +73,6 @@ def test_bootstrap_mass_enclosure_smoke_writes_figure_and_hashes(tmp_path) -> No
     assert summary["physical_score"] is None
     assert summary["bootstrap_draw_count"] == 12
     assert summary["scenario_denominator"]["planned"] == 2
-    assert (out / "complete_risk_mass_profile.png").stat().st_size > 1000
     for name, digest in result["artifact_sha256"].items():
         assert hashlib.sha256((out / name).read_bytes()).hexdigest() == digest
     for name, digest in summary["source_sha256"].items():

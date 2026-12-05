@@ -16,6 +16,8 @@
 
 **诊断读法。** `预注册 RunSpec → 同一 E 字节全部行 → 两条有序路径及各自覆盖声明 → A* 投影，或 scalar mean box 减 signed C/R branches → source-bound score table → 六个 LCB / 0.05 门 → conditional draft 或 ABSTAIN`。两路现都能重算目标区间、读同一 score table、核对候选 digest 与完整计划分母，并运行 decision-only IUT。scalar fallback 不要求 score/anchor independence receipt：固定真目标下分别控制 score 事件与 target-set 事件，按 `.04+.01` 并集界，不依赖两者独立。anchor 均值区间仍须满足真实链的 Markov 定理及初始 TV；target proof 须覆盖全谱分支，二者的 miss 成本都计入 `.01`。当前包缺真实 correlators、可信发布的 E/reference/anchor、真实 chain/updater 与初态依据、可审阅的全谱和遗漏态覆盖，以及能认证失败事件与 reviewer 独立性的证据。reader 核对格式、字节引用和区间算术，不重新拟合 D04 E-reference、不重建谱、不从有限样本推导实际 gap/TV，也不认证 target proof 内容；恒定 stride 和 non-overlap 是本格式的适用条件。score 表中的 `authenticated_failure` 仍是待外部授权核实的结构标签。因此现有 LCB 只能是条件结果，`physical_score=null`。
 
+**测试精简（2026-12-05）。** 删除仅按 PNG/CSV 字节数阈值判断图表和表格是否有效的断言；保留数值/分母语义检查、artifact SHA-256 与 source-root 绑定。当前 `tests/` 下不再有这类 `st_size`/`getsize` 断言。Optimize 中曾被提议删除的固定 132 次 callback 断言在当前 checkout 已不存在；Wilson 的单位、符号和空 kernel 输入拒绝仍是活动合同边界，不作为冗余清理。
+
 ### 已选主方案与可复算阈值
 
 - **来源与目标。** 参考拟合和 anchor 使用同一个 candidate-blind E 快照的同一批有序状态，预先冻结同一 ensemble 的独立 score run 及训练产物。E 的原始行键为 `(generation,chain,trajectory,channel,source,time)`，两角色保留相同的原数组引用、fold 和单位。用 PP(n=0,8,16) 偶折叠与 local A4P 奇折叠做协议的共享两态主拟合（$t=3,\ldots,8$），并保留窗口与三态检查。anchor 直接使用这些原始相关函数的**总体均值向量**。一个构型的有效质量和一个拟合得到的点质量均不充作该向量。[冻结参数](bounded_block_risk_contract_v1.json)

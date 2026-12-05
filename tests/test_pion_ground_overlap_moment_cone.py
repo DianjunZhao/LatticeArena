@@ -82,9 +82,6 @@ def test_overlap_floor_slightly_above_saved_alias_still_keeps_lower_ground_witne
         if name == "source_snapshot_manifest":
             continue
         assert hashlib.sha256((out / name).read_bytes()).hexdigest() == digest
-    assert (out / "moment_cone_overlap_floor.png").stat().st_size > 10_000
-
-
 def test_witness_ground_energy_respects_frozen_mass_support() -> None:
     assert math.acosh(float(LOW_GROUND_NODE)) > 0.1
     assert math.acosh(float(LOW_GROUND_NODE)) < 3.0

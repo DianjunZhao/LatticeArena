@@ -33,8 +33,6 @@ def test_dependency_profile_keeps_panel_fixed_and_records_budget_pressure(tmp_pa
         "local_mean_sha256", "candidate_mean_sha256", "local_inverse_sha256",
         "candidate_inverse_sha256",
     )}) == 7
-    assert (output / "dependency_pressure.png").stat().st_size > 1000
-    assert (output / "cells.csv").stat().st_size > 100
     for name, digest in summary["artifact_sha256"].items():
         assert hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
     for name, digest in summary["source_sha256"].items():
