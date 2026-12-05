@@ -187,6 +187,8 @@ def test_constant_ratio_has_zero_weight_and_jensen_terms_up_to_roundoff():
     assert result["weight_shift_h_interval"] == pytest.approx([0.0, 0.0], abs=2e-13)
     assert result["jensen_remainder_interval"] == pytest.approx([0.0, 0.0], abs=2e-13)
     assert result["anchor_to_target_bias_interval"] == pytest.approx([0.0, 0.0], abs=3e-13)
+    assert result["scalar_map_rounding_abs_upper"] == 2.0**-50
+    assert result["ideal_anchor_to_target_bias_interval"][0] <= 0.0
 
 
 def test_target_alignment_bound_expands_both_total_interval_sides():

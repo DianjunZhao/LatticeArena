@@ -2290,3 +2290,26 @@ direct A* 与 scalar C/R 两路现在共用 `4,000×3` 有序 score table、cand
 同时修复 `common_bias = abs(Decimal endpoint)` 的精度缺陷：Python Decimal 的一元 `abs` 会按全局上下文舍入，可能把 $1+2^{-100}$ 向内变成 1；现改用 `copy_abs()` 保留端点，再将最终值向外转成 binary64。现有 `tests/test_pion_anchor_nonlinear_bridge.py` 扩展了一个二态包络断言和一个低于 Decimal 默认有效精度的预算边界回归，定向结果 **13 passed**。这些 CPU fixture 不提供实际 $r$ 支撑、谱尾界、anchor 链覆盖或独立 review。
 
 文字诊断：`同一 E/root 与预声明 [a,b] -> 同次覆盖的 c=E[r]、w=E[ur]/E[u] 区间 -> Taylor/Jensen 与 chord/Jensen 两个外包 -> 求交并传播 spectral/alignment -> 有向舍入 C/R -> score IUT 或 ABSTAIN`。实际支撑、初态 TV/gap、全谱目标覆盖、source authority 和独立 reviewer 仍未提供；TODO 生产门保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-05 C/R scalar-map 与四矩桥数值同源
+
+Astra 复核发现 anchor scalar reader 与四矩桥虽代数等价，实际一个先按最大分量缩放再作 binary64 除法，另一个直接形成 `v/u`；对 folded `(C3,C4,C5)=(1,1,5)`，两个入口得到相差 1 ULP 的 `r`，`acosh` 也不同。现将 map 升为 v2：从输入 binary64 的精确 dyadic 值用 `Fraction` 形成 `(C3+C5)/(2*C4)`，ratio 只作一次最近舍入；桥接 feature 同时构造 `u*r`，避免 scalar 和 nonlinear bridge 各自实现除法。`acosh(r)` 由 100 位 Decimal 定向区间夹住后取中点 binary64，并以固定 `2^-50` 绝对实现误差界记录在 map hash 中。超出 `[0.1,3.0]`、中间结果非有限或超过这个舍入界的行仍失败并留在分母。
+
+四矩 Markov reader 现在要求 `v` 和 `r²` 恰等于相应 binary64 最近舍入乘积；对 `u*r`、`r²` 的乘积舍入及 exact-ratio 到 binary64 的半 ULP 差，分别扩大 `v/r²` 的支持、均值区间后再进入 Jensen/割线桥。signed C/R 输入明确为 ideal shared-ratio branch；生产 reader 在计算 `C/R`、物理质量集和 target-set digest 前，将每个分支一次性扩大 `[-2^-50,+2^-50]`。`jensen_remainder_interval` 的负端点改用 Decimal `copy_negate()`，避免全局 context 精度介入。
+
+文字诊断：`同一 folded E-row -> exact-dyadic (C3+C5)/(2C4) -> common rounded r + u*r/r² feature -> Markov support and mean boxes widened for product rounding -> exact Decimal acosh enclosure -> ideal signed branch ±2^-50 -> C/R and target hull -> score-table IUT`。在现有 scalar、nonlinear-bridge、production-adapter 三个测试文件中新增/调整最小回归，定向结果 **52 passed**。这证明代码入口的同源算术与条件外包，不证明 E-root 的物理权威、全链支持覆盖、TV/Markov 定理、谱尾、目标对齐或独立审阅；这些 package 仍未到位，保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。上游 producer 必须按 map v2 重建 scalar-map bytes/hash，并在 ideal branch receipt 中保留至少 `2^-50` 的 C/R 预算余量。
+
+### 2026-12-05 Astra 路径 TV 理论与 E 行成员表接线
+
+**代码接线已完成。** `production_source_reader.py` 的 `pion-e-reference-anchor-member-table-v1` 从已捕获的 `e_correlators` 重建每个 `(configuration_id, trajectory_id)` 的 PP-even、A4P-odd reference 切片摘要和 anchor `PP_n0` 切片摘要；同一个 E-root、原数组 bytes、channel 顺序、dtype/shape/axes 与每行摘要必须逐项一致。现有 production-adapter fixture 已按该 schema 输出 member table；Pion 三个定向测试文件 **52 passed**。这只建立包内来源/行映射一致性，不能认证 root 发布者、E 样本合法性、reference 拟合覆盖或 anchor 统计有效性。
+
+**可接受的初始律推导。** 若目标平稳过程与观测过程使用完全相同的冻结 Markov kernel，且首个保留状态的边际分布分别为 $\mu_0$ 与 $\pi$，包含该首状态的完整隐状态路径满足
+\[
+\|\mathcal L_{\mu_0}(X_0,\ldots,X_n)-\mathcal L_{\pi}(X_0,\ldots,X_n)\|_{TV}
+=\|\mu_0-\pi\|_{TV};
+\]
+任意固定的相关函数、block score 或预先确定后处理是路径的 measurable projection，其 TV 距离不大于此值。因此，不应把一次初态 TV 乘以 4,000 个样本数；完整路径事件预算记一次，有限计划均值另用逐 block 边际 $B_{TV}=2N^{-1}\sum_i\delta_i$。如果 producer 能证明统一的 $m$ 步 Doeblin minorization $K^m(x,\cdot)\ge\varepsilon\nu(\cdot)$，则 burn-in 后第 $t_i$ 步的边际界可取 $\delta_i\le(1-\varepsilon)^{\lfloor t_i/m\rfloor}\|\mu_{init}-\pi\|_{TV}$，再按真实、包含拒绝更新的 transition clock 求和。拒绝更新不会自动给出 $\varepsilon$；若前置随机选择、训练或适应过程影响确认样本，必须纳入联合初态/整条路径事件或给出独立的条件覆盖证明。
+
+**不能由上述等式代替的证明。** anchor 的单状态 Markov concentration 与 score 的 length-5 block-kernel pseudo-gap 是不同对象；路径初态 TV 不能推出 block gap、stationarity、confirmation/selection 有效性或不同 run 独立。HMC 的接受率、burn-in 长度、不同 seed/ID 也不能自行证明这些条件。producer 要么交付经独审的实际 $\gamma_{ps}$、初始律和路径/逐块 TV 上界，要么提交可复算的 minorization + 初态上界及精确时钟；不能满足时仍按预注册规则弃权，不把理论条件写成已观测数值。
+
+图文诊断模板：一表逐行列 `E-root SHA | config/trajectory ID | reference slice hashes | anchor slice hash | score block ID | transition step incl. rejection | initial-TV/path-TV | marginal δ_i | gamma_ps/block-kernel proof | target branch/A* hull | planned/valid/failed/unresolved | reviewer`。无生产包时保留表头，所有数据量写 `NOT_COMPUTED`；文字流为 `same E-root -> per-row reference/anchor member join -> frozen-kernel initial-TV -> path-event and marginal-mean budgets -> full-spectrum A* or signed C/R target hull -> 4000×3 score IUT -> conditional draft or ABSTAIN`。当前仍缺获准 E/reference bytes、真实链与初态、gap/TV/谱目标覆盖及独立 review，故生产门仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。

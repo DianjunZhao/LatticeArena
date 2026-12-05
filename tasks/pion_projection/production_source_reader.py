@@ -19,11 +19,14 @@ from .anchor_scalar_reader import (
     IMPLEMENTATION_SHA256 as ANCHOR_SCALAR_IMPLEMENTATION_SHA256,
     MAP_HASH as ANCHOR_SCALAR_MAP_HASH,
     MAP_ID as ANCHOR_SCALAR_MAP_ID,
+    SCALAR_MAP_ROUNDING_ABS_UPPER,
 )
 from .anchor_scalar_reader import _strict_json, anchor_scalar
 from .bounded_block_risk_anchor_vector import markov_anchor_mean_box
 from .bounded_block_risk_contract import selected_protocol
 from .per_block_tv_source_reader import read_per_block_tv_bounds
+
+E_MEMBER_TABLE_SCHEMA = "pion-e-reference-anchor-member-table-v1"
 
 
 def _digest(snapshot, role):
@@ -56,7 +59,65 @@ def _float_outward(value: Fraction, *, lower: bool) -> float:
     return result
 
 
-def _read_e_rows(snapshot, plan, n_anchor):
+def _slice_receipt(array, *, array_key, row_index, axes):
+    index = tuple(row_index) if isinstance(row_index, list) else row_index
+    sliced = np.asarray(array[index])
+    metadata = {
+        "array_key": array_key,
+        "row_index": row_index,
+        "axes": list(axes),
+        "dtype": sliced.dtype.str,
+        "shape": list(sliced.shape),
+    }
+    digest = sha256(
+        json.dumps(metadata, sort_keys=True, separators=(",", ":")).encode()
+        + b"\0" + np.ascontiguousarray(sliced).tobytes(order="C")
+    ).hexdigest()
+    return {**metadata, "slice_sha256": digest}
+
+
+def _e_member_table(plan, source_sha256, configuration_ids, trajectory_ids, pp, a4p):
+    """Rebuild the exact decoded row map for shared E/reference/anchor arrays."""
+    pp_order = plan["pp_order"]
+    expected_channels = pp_order + ["local_A4P"]
+    if plan["channels"] != expected_channels:
+        raise ValueError("member table channels must be PP basis followed by local A4P")
+    rows = []
+    for row_index, (configuration_id, trajectory_id) in enumerate(
+        zip(configuration_ids, trajectory_ids)
+    ):
+        reference = {
+            observable: _slice_receipt(
+                pp, array_key="pp", row_index=[row_index, channel_index], axes=["time"],
+            )
+            for channel_index, observable in enumerate(pp_order)
+        }
+        reference["local_A4P"] = _slice_receipt(
+            a4p, array_key="a4p", row_index=row_index, axes=["time"],
+        )
+        rows.append({
+            "configuration_id": int(configuration_id),
+            "trajectory_id": int(trajectory_id),
+            "reference_chain_id": plan["anchor_chain_id"],
+            "anchor_chain_id": plan["anchor_chain_id"],
+            "reference": reference,
+            "anchor": {"PP_n0": reference["PP_n0"]},
+        })
+    return {
+        "schema": E_MEMBER_TABLE_SCHEMA,
+        "source_role": "e_correlators",
+        "source_sha256": source_sha256,
+        "array_contract": {
+            "pp": {"axes": ["configuration", "channel", "time"],
+                   "dtype": pp.dtype.str, "shape": list(pp.shape)},
+            "a4p": {"axes": ["configuration", "time"],
+                    "dtype": a4p.dtype.str, "shape": list(a4p.shape)},
+        },
+        "entries": rows,
+    }
+
+
+def _read_e_rows(snapshot, plan, n_anchor, member_table, source_sha256):
     payload = snapshot.read_bytes("e_correlators")
     validate_npz_payload(payload, max_uncompressed_bytes=64 * 1024 * 1024)
     with np.load(BytesIO(payload), allow_pickle=False) as arrays:
@@ -76,6 +137,14 @@ def _read_e_rows(snapshot, plan, n_anchor):
             if (array.shape != shape or array.dtype.kind != "f"
                     or not np.isfinite(array).all()):
                 raise ValueError(f"E {key} must have finite real entries and shape {shape}")
+        expected_member_table = _e_member_table(
+            plan, source_sha256, arrays["configuration_ids"], arrays["trajectory_ids"],
+            arrays["pp"], arrays["a4p"],
+        )
+        if member_table != expected_member_table:
+            raise ValueError(
+                "E/reference/anchor row member table differs from captured decoded arrays"
+            )
         return np.asarray(arrays["pp"], dtype=np.float64).copy()
 
 
@@ -400,7 +469,7 @@ def _inspect(snapshot, expected_root, expected_plan, reference, *,
         raise ValueError("RunSpec E split, channels, ensemble, or folding mismatch")
     if set(manifest) != {
         "schema", "run_spec_sha256", "reference_claim_sha256",
-        "reference_members", "anchor_members",
+        "reference_members", "anchor_members", "member_table",
     }:
         raise ValueError("E-root manifest has unknown or missing members")
     if (any(not isinstance(plan.get(key), str) or not plan[key].strip()
@@ -414,7 +483,10 @@ def _inspect(snapshot, expected_root, expected_plan, reference, *,
             or manifest.get("reference_claim_sha256") != reference
             or reference != _digest(snapshot, "reference_claim")):
         raise ValueError("reference and anchor must share frozen E members and reference claim")
-    pp = _read_e_rows(snapshot, plan, protocol["anchor_design"]["planned_anchor_units"])
+    pp = _read_e_rows(
+        snapshot, plan, protocol["anchor_design"]["planned_anchor_units"],
+        manifest["member_table"], raw_hash,
+    )
     ids = plan.get("score_block_ids")
     if (not isinstance(ids, list) or len(ids) != protocol["dependence_design"]["planned_scored_blocks"]
             or not all(isinstance(i, str) and i.strip() for i in ids) or len(set(ids)) != len(ids)):
@@ -445,8 +517,8 @@ def _inspect(snapshot, expected_root, expected_plan, reference, *,
               "branch_coverage_proof_sha256", "route", "branch_intervals", "projection_miss_upper"}
     if route == "surrogate_signed_difference":
         fields.update({"scalar_map_sha256", "bound_over_R", "branch_quantity"})
-        if target.get("branch_quantity") != "anchor_scalar_minus_m_star":
-            raise ValueError("C/R branches must be signed anchor_scalar minus physical m_star")
+        if target.get("branch_quantity") != "ideal_acosh_of_shared_binary64_ratio_minus_m_star":
+            raise ValueError("C/R branches must bound the ideal shared-ratio map minus physical m_star")
     if set(target) != fields:
         raise ValueError("target receipt must use exactly one selected route")
     miss = _exact(target["projection_miss_upper"])
@@ -455,14 +527,22 @@ def _inspect(snapshot, expected_root, expected_plan, reference, *,
     branches = target.get("branch_intervals")
     if not isinstance(branches, dict) or not branches:
         raise ValueError("nonempty named spectral branches required")
-    intervals = []
+    source_claimed_intervals = []
     for key, endpoints in branches.items():
         if not key.strip() or not isinstance(endpoints, list) or len(endpoints) != 2:
             raise ValueError("malformed branch endpoints")
         lo, hi = map(_exact, endpoints)
         if lo > hi:
             raise ValueError("reversed branch interval")
-        intervals.append((lo, hi))
+        source_claimed_intervals.append((lo, hi))
+    intervals = source_claimed_intervals
+    scalar_map_error = Fraction.from_float(SCALAR_MAP_ROUNDING_ABS_UPPER)
+    if route == "surrogate_signed_difference":
+        # The four-moment bridge is exact-real acosh of the common stored r;
+        # the scalar reader returns a rounded binary64 representative of that
+        # value. Widen each signed branch once before computing C/R and masses.
+        intervals = [(lo - scalar_map_error, hi + scalar_map_error)
+                     for lo, hi in source_claimed_intervals]
     difference_lower = min(lo for lo, _ in intervals)
     difference_upper = max(hi for _, hi in intervals)
     ratio = None
@@ -514,6 +594,11 @@ def _inspect(snapshot, expected_root, expected_plan, reference, *,
             "branch_difference_intervals": {
                 key: [str(lo), str(hi)] for key, (lo, hi) in zip(branches, intervals)
             },
+            "ideal_branch_difference_intervals": {
+                key: [str(lo), str(hi)]
+                for key, (lo, hi) in zip(branches, source_claimed_intervals)
+            },
+            "scalar_map_rounding_abs_upper": str(scalar_map_error),
             "mass_intervals": mass_intervals,
             "projection_miss_upper": str(miss),
             "coverage_miss_upper": str(miss + Fraction(paths["anchor"]["adjusted_event_size"])),
@@ -529,6 +614,10 @@ def _inspect(snapshot, expected_root, expected_plan, reference, *,
             "ordered_score_block_ids": list(ids),
             "target_route": route, "branches": len(intervals),
             "branch_intervals": {key: [str(lo), str(hi)] for key, (lo, hi) in zip(branches, intervals)},
+            "source_claimed_branch_intervals": {
+                key: [str(lo), str(hi)]
+                for key, (lo, hi) in zip(branches, source_claimed_intervals)
+            },
             "target_receipt_sha256": target_receipt_sha256,
             "target_proof_sha256": _digest(snapshot, "target_proof"),
             "target_set_receipt_sha256": target_set_receipt_sha256,

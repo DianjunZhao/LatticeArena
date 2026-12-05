@@ -17,6 +17,7 @@ from decimal import (
     ROUND_HALF_EVEN,
     localcontext,
 )
+from fractions import Fraction
 import json
 import math
 from numbers import Real
@@ -28,7 +29,10 @@ from core.source_integrity import SourceByteSnapshot
 from .anchor_scalar_reader import (
     FEATURE_VECTOR_RESULT_SCHEMA,
     MAP_ID,
+    SCALAR_RATIO_ROUNDING_ABS_UPPER,
+    SCALAR_MAP_ROUNDING_ABS_UPPER,
     SUPPORT as SCALAR_SUPPORT,
+    anchor_scalar_features,
     read_anchor_scalar_snapshot,
 )
 from .bounded_block_risk_anchor_vector import markov_anchor_mean_box
@@ -276,6 +280,16 @@ def _float_outward(value: Decimal, *, direction: str) -> float:
     return result
 
 
+def _float_outward_fraction(value: Fraction, *, lower: bool) -> float:
+    result = float(value)
+    represented = Fraction.from_float(result)
+    if lower and represented > value:
+        result = math.nextafter(result, -math.inf)
+    elif not lower and represented < value:
+        result = math.nextafter(result, math.inf)
+    return result
+
+
 def _float_interval_outward(value: tuple[Decimal, Decimal]) -> list[float]:
     return [
         _float_outward(value[0], direction="down"),
@@ -408,10 +422,12 @@ def propagate_anchor_bridge_from_mean_box(
     if nonlinear[0] > nonlinear[1]:
         raise ValueError("four-moment box conflicts with the support-based Jensen enclosure")
     base_total = _decimal_add(nonlinear, spectral)
-    total = (
+    ideal_total = (
         _decimal_binary(base_total[0], alignment, lambda x, y: x - y, ROUND_FLOOR),
         _decimal_binary(base_total[1], alignment, lambda x, y: x + y, ROUND_CEILING),
     )
+    scalar_map_error = Decimal.from_float(SCALAR_MAP_ROUNDING_ABS_UPPER)
+    total = _decimal_add(ideal_total, (scalar_map_error.copy_negate(), scalar_map_error))
     # Decimal.__abs__ is context-rounded; copy_abs preserves the exact endpoint
     # before the final directed conversion to binary64.
     common_bias = max(total[0].copy_abs(), total[1].copy_abs())
@@ -431,13 +447,15 @@ def propagate_anchor_bridge_from_mean_box(
         "r_second_moment_interval": _float_interval_outward(d),
         "weight_shift_h_interval": _float_interval_outward(h),
         "jensen_remainder_interval": [
-            _float_outward(-j, direction="down"), 0.0,
+            _float_outward(j.copy_negate(), direction="down"), 0.0,
         ],
         "support_jensen_difference_interval": _float_interval_outward(support_nonlinear),
         "nonlinear_map_difference_interval": _float_interval_outward(nonlinear),
         "spectral_bias_interval": list(spectral_float),
         "target_alignment_interval": [-alignment_float, alignment_float],
+        "ideal_anchor_to_target_bias_interval": _float_interval_outward(ideal_total),
         "anchor_to_target_bias_interval": _float_interval_outward(total),
+        "scalar_map_rounding_abs_upper": SCALAR_MAP_ROUNDING_ABS_UPPER,
         "common_bias_upper_C": _float_outward(common_bias, direction="up"),
         "score_scale_R": scale_float,
         "common_bias_over_R": _float_outward(ratio_c, direction="up"),
@@ -447,7 +465,8 @@ def propagate_anchor_bridge_from_mean_box(
             "spectral-bias and target-alignment bounds must be deterministic or included in the same alpha ledger"
         ),
         "arithmetic_status": (
-            "100-digit Decimal floor/ceiling propagation; correctly-rounded sqrt expanded to adjacent Decimal values; "
+            "100-digit Decimal floor/ceiling propagation; scalar-map rounding allowance included; "
+            "correctly-rounded sqrt expanded to adjacent Decimal values; "
             "binary64 output conversion directed outward; input interval coverage remains unauthenticated"
         ),
         "support_authenticated": False,
@@ -489,15 +508,24 @@ def analyze_anchor_feature_samples(
     u, v, r, r2 = values.T
     if np.any(u <= 0.0) or np.any(v <= 0.0) or np.any(r <= 1.0):
         raise ValueError("every planned state must have positive u,v and r>1")
-    if not np.allclose(v / u, r, rtol=2e-12, atol=2e-12):
-        raise ValueError("r values must be derived statewise from v/u")
-    if not np.allclose(r * r, r2, rtol=2e-12, atol=2e-12):
-        raise ValueError("r_squared values must be derived statewise from r")
+    expected_v = np.asarray([
+        float(Fraction.from_float(float(ui)) * Fraction.from_float(float(ri)))
+        for ui, ri in zip(u, r)
+    ])
+    expected_r2 = np.asarray([
+        float(Fraction.from_float(float(ri)) ** 2) for ri in r
+    ])
+    if not np.array_equal(v, expected_v):
+        raise ValueError("v values must be the nearest-binary64 product of statewise u*r")
+    if not np.array_equal(r2, expected_r2):
+        raise ValueError("r_squared values must be the nearest-binary64 square of statewise r")
 
     support = np.asarray(feature_support_bounds)
     if support.shape != (4, 2) or np.iscomplexobj(support) or not np.issubdtype(support.dtype, np.number):
         raise ValueError("feature_support_bounds must have shape (4,2) in frozen feature order")
     support = support.astype(float, copy=False)
+    if not np.isfinite(support).all() or np.any(support[:, 0] > support[:, 1]):
+        raise ValueError("feature support endpoints must be finite and ordered")
     if np.any(support[:2, 0] <= 0.0):
         raise ValueError("u and v supports must prove statewise positivity for the weighted-ratio identity")
     r_support = _interval(r_support_interval, "r_support_interval", allow_point=False)
@@ -508,9 +536,40 @@ def analyze_anchor_feature_samples(
             or not _r_squared_support_is_outward(r_support, tuple(support[3]))):
         raise ValueError("r and r_squared support must outwardly match the frozen t=4 scalar map")
 
+    u_upper = Fraction.from_float(float(support[0, 1]))
+    r_upper = Fraction.from_float(float(r_support[1]))
+    half_min_subnormal = Fraction(1, 2**1075)
+    ratio_rounding = Fraction.from_float(SCALAR_RATIO_ROUNDING_ABS_UPPER)
+    v_product_rounding = (
+        u_upper * r_upper * Fraction(1, 2**53) + half_min_subnormal
+    )
+    v_feature_support_error = u_upper * ratio_rounding + v_product_rounding
+    r2_rounding = r_upper * r_upper * Fraction(1, 2**53) + half_min_subnormal
+    bridge_support = support.copy()
+    bridge_support[1] = [
+        _float_outward_fraction(
+            Fraction.from_float(float(support[1, 0])) - v_feature_support_error,
+            lower=True,
+        ),
+        _float_outward_fraction(
+            Fraction.from_float(float(support[1, 1])) + v_feature_support_error,
+            lower=False,
+        ),
+    ]
+    bridge_support[3] = [
+        _float_outward_fraction(
+            Fraction.from_float(float(support[3, 0])) - r2_rounding, lower=True,
+        ),
+        _float_outward_fraction(
+            Fraction.from_float(float(support[3, 1])) + r2_rounding, lower=False,
+        ),
+    ]
+    if bridge_support[1, 0] <= 0.0:
+        raise ValueError("rounded v feature support no longer proves positivity")
+
     box = markov_anchor_mean_box(
         values,
-        support_bounds=support,
+        support_bounds=bridge_support,
         gamma_ps_lower=gamma_ps_lower,
         alpha_anchor=alpha_anchor,
         initial_law_tv_bound=initial_law_tv_bound,
@@ -521,6 +580,26 @@ def analyze_anchor_feature_samples(
         name: box["feature_intervals"][index]["confidence_interval"]
         for index, name in enumerate(_INTERVAL_FIELDS)
     }
+    v_interval = intervals["v_half_C3_plus_C5"]
+    intervals["v_half_C3_plus_C5"] = [
+        _float_outward_fraction(
+            Fraction.from_float(float(v_interval[0])) - v_product_rounding,
+            lower=True,
+        ),
+        _float_outward_fraction(
+            Fraction.from_float(float(v_interval[1])) + v_product_rounding,
+            lower=False,
+        ),
+    ]
+    r2_interval = intervals["r_squared"]
+    intervals["r_squared"] = [
+        _float_outward_fraction(
+            Fraction.from_float(float(r2_interval[0])) - r2_rounding, lower=True,
+        ),
+        _float_outward_fraction(
+            Fraction.from_float(float(r2_interval[1])) + r2_rounding, lower=False,
+        ),
+    ]
     bridge = propagate_anchor_bridge_from_mean_box(
         intervals,
         r_support_interval=r_support,
@@ -530,6 +609,12 @@ def analyze_anchor_feature_samples(
     )
     bridge.update({
         "markov_mean_box": box,
+        "feature_rounding_bridge_bounds": {
+            "ratio_rounding_abs_upper": SCALAR_RATIO_ROUNDING_ABS_UPPER,
+            "v_support_expansion": str(v_feature_support_error),
+            "v_mean_expansion": str(v_product_rounding),
+            "r_squared_support_and_mean_expansion": str(r2_rounding),
+        },
         "support_authenticated": False,
         "chain_receipts_authenticated": False,
         "denominator": {
@@ -619,11 +704,11 @@ def read_anchor_nonlinear_bridge_snapshot(
             "physical_score": None,
         }
     matrix = np.asarray(source["feature_vector"]["matrix"], dtype=float)
-    c3, c4, c5 = matrix.T
-    u = c4
-    v = (c3 + c5) / 2.0
-    r = v / u
-    rows = np.column_stack((u, v, r, r * r))
+    feature_rows = []
+    for c3, c4, c5 in matrix:
+        u, v, r = anchor_scalar_features(c3, c4, c5)
+        feature_rows.append((u, v, r, r * r))
+    rows = np.asarray(feature_rows, dtype=np.float64)
     try:
         result = analyze_anchor_feature_samples(
             rows,

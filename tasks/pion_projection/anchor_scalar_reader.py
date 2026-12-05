@@ -9,9 +9,19 @@ creates a certified physical score.
 """
 from __future__ import annotations
 
+from decimal import (
+    Context,
+    Decimal,
+    ROUND_CEILING,
+    ROUND_FLOOR,
+    ROUND_HALF_EVEN,
+    localcontext,
+)
+from fractions import Fraction
 from hashlib import sha256
 from io import BytesIO
 import json
+import math
 from pathlib import Path
 from typing import Any
 
@@ -28,10 +38,16 @@ FEATURE_VECTOR_RESULT_SCHEMA = "pion-anchor-pp-feature-vector-read-v1"
 TEMPORAL_EXTENT = 16
 MAP_TIME = 4
 SUPPORT = (0.1, 3.0)
-MAP_ID = "pion-folded-pp-cosh-effective-mass-t4-v1"
+MAP_ID = "pion-folded-pp-cosh-effective-mass-t4-v2"
+SCALAR_MAP_ROUNDING_ABS_UPPER = 2.0**-50
+SCALAR_RATIO_ROUNDING_ABS_UPPER = 2.0**-50
 MAP_HASH = sha256(json.dumps({
     "schema": MAP_ID,
-    "formula": "acosh((C_fold(3)+C_fold(5))/(2*C_fold(4)))",
+    "formula": "acosh(r), r=(0.5*C_fold(3)+0.5*C_fold(5))/C_fold(4)",
+    "ratio_evaluation": "exact dyadic average/division; one nearest-binary64 conversion",
+    "ratio_rounding_abs_upper_hex": SCALAR_RATIO_ROUNDING_ABS_UPPER.hex(),
+    "acosh_evaluation": "100-digit Decimal enclosure midpoint rounded to binary64",
+    "scalar_map_rounding_abs_upper_hex": SCALAR_MAP_ROUNDING_ABS_UPPER.hex(),
     "fold": "0.5*(C(t)+C(T-t))",
     "temporal_extent": TEMPORAL_EXTENT,
     "map_time": MAP_TIME,
@@ -90,23 +106,79 @@ def fold_pp_even(correlators: object) -> np.ndarray:
     )
 
 
+def anchor_scalar_features(c3: object, c4: object, c5: object) -> tuple[float, float, float]:
+    """Return shared ``(u, v, r)`` features from exact dyadic source entries.
+
+    The exact ratio is rounded once to binary64. ``v`` is the rounded product
+    ``u*r`` so the bridge uses the same ratio and denominator as the scalar map.
+    """
+    c3_value, c4_value, c5_value = map(float, (c3, c4, c5))
+    if (not all(math.isfinite(value) for value in (c3_value, c4_value, c5_value))
+            or c4_value <= 0.0):
+        raise ValueError("anchor scalar denominator is non-positive or non-finite")
+    v_exact = (Fraction.from_float(c3_value) + Fraction.from_float(c5_value)) / 2
+    try:
+        r_value = float(v_exact / Fraction.from_float(c4_value))
+        v_value = float(Fraction.from_float(c4_value) * Fraction.from_float(r_value))
+    except OverflowError as exc:
+        raise ValueError("anchor scalar ratio is outside finite binary64") from exc
+    if not math.isfinite(v_value) or v_value <= 0.0 or not math.isfinite(r_value):
+        raise ValueError("anchor scalar ratio is non-positive or non-finite")
+    return c4_value, v_value, r_value
+
+
+_SCALAR_DECIMAL_PRECISION = 100
+
+
+def _scalar_decimal_context(rounding: str) -> Context:
+    return Context(prec=_SCALAR_DECIMAL_PRECISION, rounding=rounding)
+
+
+def _scalar_acosh_enclosure(value: float) -> tuple[Decimal, Decimal]:
+    """Enclose acosh of an exact binary64 input using directed Decimal steps."""
+    x = Decimal.from_float(value)
+    one = Decimal(1)
+    with localcontext(_scalar_decimal_context(ROUND_FLOOR)):
+        product_lower = (x - one) * (x + one)
+    with localcontext(_scalar_decimal_context(ROUND_CEILING)):
+        product_upper = (x - one) * (x + one)
+
+    def sqrt_enclosure(endpoint: Decimal) -> tuple[Decimal, Decimal]:
+        context = _scalar_decimal_context(ROUND_HALF_EVEN)
+        nearest = endpoint.sqrt(context=context)
+        return nearest.next_minus(context=context), nearest.next_plus(context=context)
+
+    radical_lower = sqrt_enclosure(product_lower)[0]
+    radical_upper = sqrt_enclosure(product_upper)[1]
+    with localcontext(_scalar_decimal_context(ROUND_FLOOR)):
+        argument_lower = x + radical_lower
+    with localcontext(_scalar_decimal_context(ROUND_CEILING)):
+        argument_upper = x + radical_upper
+
+    def ln_enclosure(endpoint: Decimal) -> tuple[Decimal, Decimal]:
+        context = _scalar_decimal_context(ROUND_HALF_EVEN)
+        nearest = endpoint.ln(context=context)
+        return nearest.next_minus(context=context), nearest.next_plus(context=context)
+
+    return ln_enclosure(argument_lower)[0], ln_enclosure(argument_upper)[1]
+
+
 def anchor_scalar(correlator: object) -> float:
     """Apply the fixed t=4 map; out-of-support values abstain without clipping."""
     folded = fold_pp_even(correlator)
     if folded.shape != (TEMPORAL_EXTENT // 2 + 1,):
         raise ValueError("one anchor state must provide exactly one PP time series")
-    c3, c4, c5 = (float(folded[t]) for t in (3, 4, 5))
-    if not all(np.isfinite(value) for value in (c3, c4, c5)) or c4 <= 0:
-        raise ValueError("anchor scalar denominator is non-positive or non-finite")
-    scale = max(abs(c3), abs(c4), abs(c5))
-    scaled_c3, scaled_c4, scaled_c5 = c3 / scale, c4 / scale, c5 / scale
-    scaled_denominator = 2.0 * scaled_c4
-    if scaled_denominator <= 0:
-        raise ValueError("anchor scalar denominator is numerically unresolved")
-    argument = (scaled_c3 + scaled_c5) / scaled_denominator
-    if not np.isfinite(argument) or argument < 1.0:
+    _, _, argument = anchor_scalar_features(*(folded[t] for t in (3, 4, 5)))
+    if argument < 1.0:
         raise ValueError("anchor scalar cosh argument is below one or non-finite")
-    value = float(np.arccosh(argument))
+    lower, upper = _scalar_acosh_enclosure(argument)
+    with localcontext(_scalar_decimal_context(ROUND_HALF_EVEN)):
+        midpoint = (lower + upper) / Decimal(2)
+    value = float(midpoint)
+    represented = Decimal.from_float(value)
+    error = max(represented - lower, upper - represented)
+    if error > Decimal.from_float(SCALAR_MAP_ROUNDING_ABS_UPPER):
+        raise ValueError("anchor scalar arithmetic exceeds its frozen rounding allowance")
     if not SUPPORT[0] <= value <= SUPPORT[1]:
         raise ValueError("anchor scalar lies outside the frozen support [0.1,3.0]")
     return value

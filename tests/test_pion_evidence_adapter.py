@@ -758,8 +758,13 @@ def test_snapshot_common_bias_receipt_rejects_duplicate_json_keys(tmp_path):
 def test_production_intake_replays_both_routes_and_rejects_crossed_lineage(tmp_path):
     from io import BytesIO
     import numpy as np
-    from tasks.pion_projection.production_source_reader import read_pion_production_snapshot
-    from tasks.pion_projection.anchor_scalar_reader import MAP_HASH, MAP_ID
+    from tasks.pion_projection.production_source_reader import (
+        _e_member_table, read_pion_production_snapshot,
+    )
+    from tasks.pion_projection.anchor_scalar_reader import (
+        MAP_HASH, MAP_ID, SCALAR_MAP_ROUNDING_ABS_UPPER,
+        SCALAR_RATIO_ROUNDING_ABS_UPPER,
+    )
 
     sources = {}
     def put(name, value):
@@ -776,20 +781,27 @@ def test_production_intake_replays_both_routes_and_rejects_crossed_lineage(tmp_p
     time = np.arange(16)
     distance = np.minimum(time, 16 - time)
     pp_row = np.exp(-1.5 * distance) + np.exp(-1.5 * (16 - distance))
+    pp_data = np.broadcast_to(pp_row, (n, 3, 16)).copy()
+    a4p_data = np.ones((n, 16))
     data = BytesIO()
     np.savez(data, **edges, schema="optimize-d04-raw-correlators-v1",
-             pp=np.broadcast_to(pp_row, (n, 3, 16)).copy(), a4p=np.ones((n, 16)))
+             pp=pp_data, a4p=a4p_data)
     raw = {"source_sha256": put("e_correlators", data.getvalue()), "scope": "all E rows"}
-    plan = put("run_spec", {**edges, "schema": "pion-production-plan-v1",
+    plan_value = {**edges, "schema": "pion-production-plan-v1",
         "split": "open candidate-blind E calibration", "protocol_id": protocol["protocol_id"],
         "ensemble": protocol["target"]["ensemble"], "channels": protocol["reference_fit"]["channels"],
         "folding": protocol["reference_fit"]["folding"], "temporal_boundary": "periodic",
         "pp_order": protocol["reference_fit"]["channels"][:3],
         "dimension_order": "configuration,channel,time",
-        "score_chain_id": "S", "anchor_chain_id": "E", "target_law_id": "pi", "score_block_ids": blocks})
+        "score_chain_id": "S", "anchor_chain_id": "E", "target_law_id": "pi", "score_block_ids": blocks}
+    plan = put("run_spec", plan_value)
     ref = put("reference_claim", b"fixture reference")
+    member_table = _e_member_table(
+        plan_value, raw["source_sha256"], np.asarray(ids), np.asarray(ids), pp_data, a4p_data,
+    )
     root = put("e_root", {"schema": "pion-production-e-root-v1", "run_spec_sha256": plan,
-        "reference_claim_sha256": ref, "reference_members": raw, "anchor_members": raw})
+        "reference_claim_sha256": ref, "reference_members": raw, "anchor_members": raw,
+        "member_table": member_table})
     marginal = put("score_marginal_tv", {"schema": "pion.per-block-tv-bounds-source.v1",
         "scope": "each_scored_block_marginal", "target_law_id": "pi", "burn_in_blocks": 8,
         "ordered_block_ids": blocks, "tv_upper_bounds": [0.001] * n})
@@ -827,7 +839,11 @@ def test_production_intake_replays_both_routes_and_rejects_crossed_lineage(tmp_p
     assert result["target_receipt_sha256"] == sources["target_receipt"]
     scalar_map = json.dumps({
         "schema": MAP_ID,
-        "formula": "acosh((C_fold(3)+C_fold(5))/(2*C_fold(4)))",
+        "formula": "acosh(r), r=(0.5*C_fold(3)+0.5*C_fold(5))/C_fold(4)",
+        "ratio_evaluation": "exact dyadic average/division; one nearest-binary64 conversion",
+        "ratio_rounding_abs_upper_hex": SCALAR_RATIO_ROUNDING_ABS_UPPER.hex(),
+        "acosh_evaluation": "100-digit Decimal enclosure midpoint rounded to binary64",
+        "scalar_map_rounding_abs_upper_hex": SCALAR_MAP_ROUNDING_ABS_UPPER.hex(),
         "fold": "0.5*(C(t)+C(T-t))",
         "temporal_extent": 16,
         "map_time": 4,
@@ -837,26 +853,30 @@ def test_production_intake_replays_both_routes_and_rejects_crossed_lineage(tmp_p
     assert hashlib.sha256(scalar_map).hexdigest() == MAP_HASH
     scalar_map_hash = put("scalar_map", scalar_map)
     target.update(route="surrogate_signed_difference", scalar_map_sha256=scalar_map_hash,
-                  branch_quantity="anchor_scalar_minus_m_star", bound_over_R=".01",
-                  branch_intervals={"weak": ["-.029", ".01"]})
+                  branch_quantity="ideal_acosh_of_shared_binary64_ratio_minus_m_star",
+                  bound_over_R=".01", branch_intervals={"weak": ["-.0289", ".01"]})
     surrogate = replay()
     assert surrogate["status"] == "STRUCTURALLY_REPLAYED_NOT_CERTIFIED", surrogate.get("reason")
-    assert surrogate["common_bias_over_R"] == "1/100"
+    assert Fraction(surrogate["common_bias_over_R"]) < Fraction(1, 100)
+    assert Fraction(surrogate["branch_intervals"]["weak"][0]) == (
+        Fraction("-.0289") - Fraction.from_float(SCALAR_MAP_ROUNDING_ABS_UPPER)
+    )
     assert surrogate["scalar_mean_box"]["denominator"] == {
         "planned": n, "valid": n, "failed": 0, "abstained": 0,
     }
     assert surrogate["scalar_mean_box"]["interval"][0] < 1.5 < surrogate["scalar_mean_box"]["interval"][1]
     scalar_interval = [Fraction.from_float(value)
                        for value in surrogate["scalar_mean_box"]["interval"]]
+    scalar_error = Fraction.from_float(SCALAR_MAP_ROUNDING_ABS_UPPER)
     assert [Fraction(value) for value in surrogate["surrogate_mass_intervals"]["weak"]] == [
-        scalar_interval[0] - Fraction(1, 100),
-        scalar_interval[1] + Fraction(29, 1000),
+        scalar_interval[0] - Fraction(1, 100) - scalar_error,
+        scalar_interval[1] + Fraction(289, 10000) + scalar_error,
     ]
     assert surrogate["interval_hull"] == surrogate["surrogate_mass_intervals"]["weak"]
     assert surrogate["target_set_receipt_sha256"] != surrogate["target_receipt_sha256"]
     target["branch_quantity"] = "m_star_minus_anchor_scalar"
-    assert "signed anchor_scalar minus physical m_star" in replay()["reason"]
-    target["branch_quantity"] = "anchor_scalar_minus_m_star"
+    assert "ideal shared-ratio map minus physical m_star" in replay()["reason"]
+    target["branch_quantity"] = "ideal_acosh_of_shared_binary64_ratio_minus_m_star"
     coverage["lineage_sha256"] = sources["anchor_lineage"]
     put("score_coverage", coverage)
     assert "coverage proof binding mismatch" in replay()["reason"]

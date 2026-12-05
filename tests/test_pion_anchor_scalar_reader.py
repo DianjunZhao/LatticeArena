@@ -16,6 +16,7 @@ from tasks.pion_projection.anchor_scalar_reader import (
     MAP_ID,
     MANIFEST_SCHEMA,
     anchor_scalar,
+    anchor_scalar_features,
     read_anchor_scalar_snapshot,
 )
 from tasks.pion_projection.anchor_spectral_interval import (
@@ -79,7 +80,7 @@ def test_anchor_scalar_recovers_one_cosh_mass_without_clipping():
     t = np.arange(16, dtype=float)
     correlator = np.exp(-0.5 * t) + np.exp(-0.5 * (16 - t))
     assert anchor_scalar(correlator) == pytest.approx(0.5, abs=1e-12)
-    assert MAP_ID == "pion-folded-pp-cosh-effective-mass-t4-v1"
+    assert MAP_ID == "pion-folded-pp-cosh-effective-mass-t4-v2"
     assert len(MAP_HASH) == 64
 
 
@@ -216,6 +217,10 @@ def test_anchor_reader_rejects_uint64_state_id_before_int64_cast(tmp_path):
 def test_scalar_map_rejects_invalid_support_or_denominator(bad):
     with pytest.raises(ValueError):
         anchor_scalar(bad)
+
+
+def test_scalar_and_nonlinear_bridge_share_the_same_ratio_evaluation():
+    assert anchor_scalar_features(1.0, 1.0, 5.0) == (1.0, 3.0, 3.0)
 
 
 @pytest.mark.parametrize(("amplitude", "tolerance"), [
