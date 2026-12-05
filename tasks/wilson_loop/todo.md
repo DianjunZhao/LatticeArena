@@ -10,6 +10,10 @@
 
 较早章节中“联合拟合 candidate 尚待实现”的描述已经过时。当前 [two-sector candidate](f_lane_two_sector_fit_candidate.py) 从同一个 hash-bound raw `3×3 C_ij(R,t)` snapshot 联合拟合 vacuum gap $\epsilon_m$、static energies $V_n(R)$ 与 complex transition overlaps $A_{i,mn}(R)$，并给出 q/h/x 点值及可选的渐近 delta-method 区间；[three-static extension](f_lane_three_static_two_vacuum_candidate.py) 也已消费同类 snapshot 并输出绝对 stout ground-state force candidate。两者都显式标记 `certified=false`；前者的 delta-method 区间不是有限样本 coverage，后者的 inverse-Jacobian 标准误也未校准。已有 synthetic fixture 已覆盖这些候选的 CPU 接线，因此下一步不再是重复实现 raw parser、联合拟合或扩充同族 toy，而是取得并审阅开放的 matched `N_t=16/32` 生产矩阵和 source/sink convention，再校准共同谱集合、q/h/x 与 fit-to-proxy bridge。当前没有这些 bytes、coverage proof、正 `F_ref,L` 或独立 review，故 C/F 状态不变。
 
+### 2026-12-05 Wilson 公开数据入口复核
+
+重新追查了历史 `16^3×32, β=6.0`、149-config Kogut 数据线索。[DESY Shared Lattices](https://www.desy.de/user/projects/Lattice/SharedData.html) 自述只是历史共享清单，数据“可能可用”，并未列文件路径、configuration IDs、checksum 或直接下载入口；它不构成 source receipt。当前 [NERSC public sharing 文档](https://portal.nersc.gov/index.html) 说明匿名访问只对 owner 明确发布的 world-readable `/www` 目录开放。我实际请求通用 `/archive/home/projects/` 根目录时收到 “only www paths accepted”；本环境对旧 `qcd.nersc.gov` 与 `qcd.nersc.org` API host 的 DNS 查询也失败。当前公开检索未找到该 Kogut ensemble 的具体 `/www` URL。此结果只说明本轮没有可用的公开入口，不证明 HPSS 内不存在数据，也没有下载或读取任何 gauge/loop bytes。后续只接收精确公开 URL 或经授权 producer package；不继续猜项目目录名，也不联系数据持有人。
+
 ### 2026-12-05 理论合同核对与 intake 关闭条件
 
 **C lane 的 source 独立性条件。** calibration chain 必须来自目标总体相同的 ensemble/action/kernel/Creutz 定义、但由独立生成的校准运行；不能用 confirmation path 调参、选投影或拟合覆盖盒。相异目录、文件名或 SHA 只能证明字节不同，不能证明随机生成律独立。需交付源 run lineage、初态/热化与配置抽样规则、四角正均值的联合覆盖证明及独立 reviewer；随后 reader 检查 `.975` simultaneous box、Creutz 映射区间包含于 MBB hull、失败率和数值精度门。缺少真实校准链时，C 仍 `NOT_READY`，不从 sealed/confirmation 样本回填。
