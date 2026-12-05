@@ -2,8 +2,9 @@
 
 This reader derives the positive reference-force lower bound from a paired
 identity/stout statistical lower bound and same-snapshot q/h/x/model envelopes.
-It does not fit the force interval, validate GEVP/thermal coverage receipts,
-authenticate the reviewer, or certify physical bounds.
+It does not fit the force interval or establish GEVP/thermal coverage. Per-Nt
+ledger parsing is structural replay only; referenced proofs, reviewer identity,
+and physical bounds are not authenticated here.
 """
 from __future__ import annotations
 
@@ -58,10 +59,26 @@ _REQUIRED_V7 = _COMMON_REQUIRED | {"qhx_corner_bounds", "estimator_bridge"}
 
 _BRIDGE_SCHEMA = "wilson-f-per-radius-fit-minus-proxy-bridge-v1"
 _MATRIX_RECEIPT_SCHEMA = "wilson-f-matched-nt16-32-matrix-source-v4"
-_BRIDGE_REVIEW_SCHEMA = "wilson-f-per-radius-fit-bridge-independent-review-v1"
-_BRIDGE_REVIEW_SCOPE = "all-selected-kernel-fit-branches-and-fit-minus-proxy-enclosures"
+_SPECTRAL_COVERAGE_SCHEMA = "wilson-f-per-nt-spectral-coverage-v1"
+_BRIDGE_REVIEW_SCHEMA = "wilson-f-per-radius-bridge-and-spectral-coverage-review-v2"
+_BRIDGE_REVIEW_SCOPE = (
+    "all-selected-kernel-fit-branches-fit-minus-proxy-enclosures-and-per-nt-spectral-coverage"
+)
 _BRIDGE_COVERAGE_SCOPE = "simultaneous-six-fit-branches-per-kernel-and-radius"
 _BRIDGE_COVERAGE_METHOD = "simultaneous-over-6-branches-and-2-endpoints-per-kernel-radius-cell"
+_NT_COVERAGE_METHOD = "separate-per-nt-simultaneous-sets-combined-by-product-and-union-bound"
+_NT_COVERAGE_EVENT_SCOPE = "all 24 q/h/x corner cells and 4 model cells for this Nt"
+_SPECTRAL_COVERAGE_CELLS = tuple(
+    f"{component}:{kernel}:{corner}"
+    for component in ("q", "h", "x")
+    for kernel in FORCE_Q_KERNEL_ORDER
+    for corner in FORCE_Q_CORNER_LABELS
+) + tuple(
+    f"model:{kernel}:R{radius}"
+    for kernel in FORCE_Q_KERNEL_ORDER
+    for radius in R_VALUES
+)
+_SPECTRAL_CELL_ALPHA_LIMIT = Fraction(1, 2240)
 _MATRIX_DATA_SCHEMA = "wilson-f-matched-nt16-32-raw-matrices-v3"
 
 
@@ -427,6 +444,121 @@ def _parse_raw_matrix_payload(
     }
 
 
+def _ordered_configuration_ids(value: object, name: str) -> list[int]:
+    if (not isinstance(value, list) or not value
+            or any(type(item) is not int or not -(2**63) <= item < 2**63 for item in value)
+            or any(right <= left for left, right in zip(value, value[1:]))):
+        raise ValueError(f"{name} must be a nonempty ordered int64 list")
+    return value
+
+
+def _parse_nt_spectral_coverage_receipt(
+    payload: bytes,
+    *,
+    nt: int,
+    receipt_sha256: str,
+    matrix_receipt: Mapping[str, Any],
+    matrix_observed: Mapping[str, Any],
+    matrix_data_sha256: str,
+    fit_support_sha256: str,
+    proof_sha256: str,
+) -> dict[str, Any]:
+    """Replay the per-Nt coverage ledger; this binds claims but proves no coverage theorem."""
+    try:
+        value = json.loads(
+            payload.decode("utf-8"), object_pairs_hook=_reject_duplicate_keys,
+            parse_constant=_reject_constant,
+        )
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError) as exc:
+        raise ValueError(f"Nt={nt} spectral coverage receipt is not strict JSON") from exc
+    fields = {
+        "schema", "split_id", "nt", "ensemble_id", "matrix_receipt_sha256",
+        "matrix_data_sha256", "fit_support_sha256", "proof_sha256",
+        "coverage_method", "event_scope", "alpha_by_cell",
+        "planned_configuration_ids", "valid_configuration_ids",
+        "failed_configuration_ids", "abstained_configuration_ids",
+    }
+    if not isinstance(value, dict) or set(value) != fields:
+        raise ValueError(f"Nt={nt} spectral coverage receipt fields differ from the selected contract")
+    prefix = f"nt{nt}"
+    if (value["schema"] != _SPECTRAL_COVERAGE_SCHEMA
+            or value["split_id"] != matrix_receipt["split_id"]
+            or type(value["nt"]) is not int or value["nt"] != nt
+            or value["ensemble_id"] != matrix_receipt[f"{prefix}_ensemble_id"]
+            or value["matrix_receipt_sha256"] != receipt_sha256
+            or value["matrix_data_sha256"] != matrix_data_sha256
+            or value["fit_support_sha256"] != fit_support_sha256
+            or value["coverage_method"] != _NT_COVERAGE_METHOD
+            or value["event_scope"] != _NT_COVERAGE_EVENT_SCOPE):
+        raise ValueError(f"Nt={nt} spectral coverage receipt is not bound to its captured matrix/support")
+    _digest(value["proof_sha256"], f"nt{nt}_spectral_coverage.proof_sha256")
+    if value["proof_sha256"] != proof_sha256:
+        raise ValueError(f"Nt={nt} spectral coverage proof digest differs from captured proof bytes")
+
+    planned = _ordered_configuration_ids(
+        value["planned_configuration_ids"], f"nt{nt}.planned_configuration_ids",
+    )
+    valid = _ordered_configuration_ids(
+        value["valid_configuration_ids"], f"nt{nt}.valid_configuration_ids",
+    )
+    failed = value["failed_configuration_ids"]
+    abstained = value["abstained_configuration_ids"]
+    if any(not isinstance(rows, list) for rows in (failed, abstained)):
+        raise ValueError(f"Nt={nt} failed/abstained configuration IDs must be lists")
+    if failed:
+        failed = _ordered_configuration_ids(failed, f"nt{nt}.failed_configuration_ids")
+    if abstained:
+        abstained = _ordered_configuration_ids(abstained, f"nt{nt}.abstained_configuration_ids")
+    if (set(valid) & set(failed) or set(valid) & set(abstained)
+            or set(failed) & set(abstained)
+            or set(planned) != set(valid) | set(failed) | set(abstained)):
+        raise ValueError(f"Nt={nt} configuration IDs do not partition the full planned denominator")
+    if (len(valid) != matrix_observed["configuration_count"]
+            or hashlib.sha256(np.asarray(valid, dtype="<i8").tobytes()).hexdigest()
+            != matrix_observed["configuration_ids_sha256"]):
+        raise ValueError(f"Nt={nt} valid coverage IDs differ from the captured matrix IDs")
+
+    alpha_by_cell = value["alpha_by_cell"]
+    if not isinstance(alpha_by_cell, dict) or set(alpha_by_cell) != set(_SPECTRAL_COVERAGE_CELLS):
+        raise ValueError(f"Nt={nt} alpha ledger must name all 28 q/h/x and model cells")
+    parsed_alpha = {}
+    for cell in _SPECTRAL_COVERAGE_CELLS:
+        raw = alpha_by_cell[cell]
+        alpha = _exact_fraction(raw, f"nt{nt}.alpha_by_cell.{cell}")
+        if alpha <= 0 or str(alpha) != raw:
+            raise ValueError(f"Nt={nt} alpha for {cell} must be a positive canonical rational")
+        parsed_alpha[cell] = alpha
+    return {
+        "nt": nt,
+        "coverage_method": _NT_COVERAGE_METHOD,
+        "alpha_by_cell": {cell: str(alpha) for cell, alpha in parsed_alpha.items()},
+        "denominator": {
+            "unit": "planned configuration ID",
+            "planned": len(planned), "valid": len(valid),
+            "failed": len(failed), "abstained": len(abstained),
+        },
+        "planned_configuration_ids_sha256": hashlib.sha256(
+            np.asarray(planned, dtype="<i8").tobytes()
+        ).hexdigest(),
+        "valid_configuration_ids_sha256": matrix_observed["configuration_ids_sha256"],
+        "failed_configuration_ids": failed,
+        "abstained_configuration_ids": abstained,
+        "coverage_receipt_sha256": hashlib.sha256(payload).hexdigest(),
+        "coverage_proof_sha256": proof_sha256,
+        "coverage_claim_replayed": False,
+    }
+
+
+def _combined_nt_alpha_by_cell(nt16: Mapping[str, Any], nt32: Mapping[str, Any]) -> dict[str, str]:
+    totals = {
+        cell: str(Fraction(nt16["alpha_by_cell"][cell]) + Fraction(nt32["alpha_by_cell"][cell]))
+        for cell in _SPECTRAL_COVERAGE_CELLS
+    }
+    if any(Fraction(alpha) > _SPECTRAL_CELL_ALPHA_LIMIT for alpha in totals.values()):
+        raise ValueError("per-Nt alpha allocations exceed 1/2240 for a spectral cell")
+    return totals
+
+
 def _two_kernel_corner_bounds(values: object, name: str) -> list[list[float]]:
     if not isinstance(values, list) or len(values) != 2:
         raise ValueError(f"{name} must contain two kernels")
@@ -771,10 +903,12 @@ def read_estimator_bridge_source_snapshot(
     *,
     spectral_q_reader: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
-    """Bind the radius-wise bridge to captured matched matrices and review bytes."""
+    """Bind bridge and per-Nt coverage ledgers to captured matrices and review bytes."""
     roles = (
         "manifest", "gevp_receipt", "matched_matrix_receipt", "nt16_matrix_data",
-        "nt32_matrix_data", "estimator_bridge_review_receipt",
+        "nt32_matrix_data", "nt16_spectral_coverage_receipt",
+        "nt32_spectral_coverage_receipt", "nt16_coverage_proof", "nt32_coverage_proof",
+        "estimator_bridge_review_receipt",
     )
     denominator = {"unit": "estimator-bridge source file", "planned": len(roles),
                    "valid": 0, "failed": 0, "abstained": 0}
@@ -849,6 +983,31 @@ def read_estimator_bridge_source_snapshot(
             "denominator": denominator, "certified": False, "physical_score": None,
         }
 
+    try:
+        nt16_coverage = _parse_nt_spectral_coverage_receipt(
+            payloads["nt16_spectral_coverage_receipt"], nt=16,
+            receipt_sha256=hashes["matched_matrix_receipt"],
+            matrix_receipt=matrix_receipt, matrix_observed=observed_matrices["nt16"],
+            matrix_data_sha256=hashes["nt16_matrix_data"],
+            fit_support_sha256=hashes["gevp_receipt"],
+            proof_sha256=hashes["nt16_coverage_proof"],
+        )
+        nt32_coverage = _parse_nt_spectral_coverage_receipt(
+            payloads["nt32_spectral_coverage_receipt"], nt=32,
+            receipt_sha256=hashes["matched_matrix_receipt"],
+            matrix_receipt=matrix_receipt, matrix_observed=observed_matrices["nt32"],
+            matrix_data_sha256=hashes["nt32_matrix_data"],
+            fit_support_sha256=hashes["gevp_receipt"],
+            proof_sha256=hashes["nt32_coverage_proof"],
+        )
+        alpha_sum_by_cell = _combined_nt_alpha_by_cell(nt16_coverage, nt32_coverage)
+    except (ValueError, TypeError, OverflowError) as exc:
+        return {
+            "status": "ABSTAIN_F_ESTIMATOR_BRIDGE_COVERAGE",
+            "reason": f"per-Nt spectral coverage receipts are invalid: {type(exc).__name__}",
+            "denominator": denominator, "certified": False, "physical_score": None,
+        }
+
     q_result = spectral_q_reader
     if q_result is None:
         try:
@@ -908,7 +1067,9 @@ def read_estimator_bridge_source_snapshot(
         "schema", "bridge_claim_sha256", "gevp_fit_support_sha256",
         "matched_matrix_receipt_sha256", "source_owner_id", "reviewer_id",
         "independence_attested", "review_scope", "coverage_method",
-        "cell_alpha_exact", "decision",
+        "cell_alpha_exact", "nt16_spectral_coverage_receipt_sha256",
+        "nt32_spectral_coverage_receipt_sha256", "nt16_coverage_proof_sha256",
+        "nt32_coverage_proof_sha256", "spectral_coverage_method", "decision",
     }
     if not isinstance(review, dict) or set(review) != review_fields:
         return {
@@ -922,6 +1083,12 @@ def read_estimator_bridge_source_snapshot(
             or review.get("bridge_claim_sha256") != bridge.get("bridge_claim_sha256")
             or review.get("gevp_fit_support_sha256") != hashes["gevp_receipt"]
             or review.get("matched_matrix_receipt_sha256") != hashes["matched_matrix_receipt"]
+            or review.get("nt16_spectral_coverage_receipt_sha256")
+            != nt16_coverage["coverage_receipt_sha256"]
+            or review.get("nt32_spectral_coverage_receipt_sha256")
+            != nt32_coverage["coverage_receipt_sha256"]
+            or review.get("nt16_coverage_proof_sha256") != hashes["nt16_coverage_proof"]
+            or review.get("nt32_coverage_proof_sha256") != hashes["nt32_coverage_proof"]
             or not isinstance(owner, str) or not owner.strip()
             or not isinstance(reviewer, str) or not reviewer.strip()
             or owner.strip() == reviewer.strip()
@@ -929,6 +1096,7 @@ def read_estimator_bridge_source_snapshot(
             or review.get("review_scope") != _BRIDGE_REVIEW_SCOPE
             or review.get("coverage_method") != _BRIDGE_COVERAGE_METHOD
             or review.get("cell_alpha_exact") != "1/2240"
+            or review.get("spectral_coverage_method") != _NT_COVERAGE_METHOD
             or review.get("decision") != "accept"):
         return {
             "status": "ABSTAIN_F_ESTIMATOR_BRIDGE_REVIEW",
@@ -952,6 +1120,12 @@ def read_estimator_bridge_source_snapshot(
             "observed_nt16": observed_matrices["nt16"],
             "observed_nt32": observed_matrices["nt32"],
         },
+        "per_nt_spectral_coverage": {
+            "nt16": nt16_coverage, "nt32": nt32_coverage,
+            "alpha_sum_by_cell": alpha_sum_by_cell,
+            "cell_alpha_limit": str(_SPECTRAL_CELL_ALPHA_LIMIT),
+            "joint_coverage_certified": False,
+        },
         "branch_set_sha256": bridge["branch_set_sha256"],
         "bridge_claim_sha256": bridge["bridge_claim_sha256"],
         "reviewer_id_claim": reviewer,
@@ -963,6 +1137,7 @@ def read_estimator_bridge_source_snapshot(
         "limitations": [
             "source binding and distinct reviewer IDs are structural claims; identities are not authenticated",
             "raw matrix bytes are hash-bound and structurally decoded but not spectrally fitted by this reader",
+            "per-Nt planned-ID partitions and alpha ledgers are replayed but the referenced coverage proofs are not verified here",
             "coverage, spectral positivity, and fit-to-proxy endpoints remain reviewer claims pending independent raw-matrix reconstruction",
             "the g-p force bridge combines the R=3 and R=2 fit-minus-proxy hulls; q/h/x must bound p-F0 on the same covered domain",
         ],

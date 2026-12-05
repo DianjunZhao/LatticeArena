@@ -28,6 +28,7 @@ from tasks.wilson_loop.lane_contract import selected_protocol
 from tasks.wilson_loop.force_summary_reader import (
     _MATRIX_DATA_SCHEMA,
     _MATRIX_RECEIPT_SCHEMA,
+    _combined_nt_alpha_by_cell,
     _parse_matched_matrix_receipt,
     _parse_raw_matrix_payload,
     _parse_summary_bytes,
@@ -743,6 +744,10 @@ def _force_fixture():
                     "matched_matrix_receipt": H[37],
                     "nt16_matrix_data": H[38],
                     "nt32_matrix_data": H[39],
+                    "nt16_spectral_coverage_receipt": H[41],
+                    "nt32_spectral_coverage_receipt": H[42],
+                    "nt16_coverage_proof": H[43],
+                    "nt32_coverage_proof": H[44],
                     "estimator_bridge_review_receipt": H[40],
                 })
         routes[route] = hashes
@@ -889,8 +894,9 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
         )
         return buffer.getvalue(), hashlib.sha256(ids.tobytes()).hexdigest()
 
-    nt16_bytes, nt16_ids_hash = matrix_payload(range(8), 16, "synthetic-ensemble-nt16")
-    nt32_bytes, nt32_ids_hash = matrix_payload(range(100, 108), 32, "synthetic-ensemble-nt32")
+    nt16_ids, nt32_ids = list(range(8)), list(range(100, 108))
+    nt16_bytes, nt16_ids_hash = matrix_payload(nt16_ids, 16, "synthetic-ensemble-nt16")
+    nt32_bytes, nt32_ids_hash = matrix_payload(nt32_ids, 32, "synthetic-ensemble-nt32")
     (tmp_path / "nt16-matrices.npz").write_bytes(nt16_bytes)
     (tmp_path / "nt32-matrices.npz").write_bytes(nt32_bytes)
     common_hash = hashlib.sha256(common_bytes).hexdigest()
@@ -927,6 +933,47 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
     ).encode()
     (tmp_path / "matched-matrix-receipt.json").write_bytes(matrix_receipt_bytes)
     matrix_receipt_hash = hashlib.sha256(matrix_receipt_bytes).hexdigest()
+    spectral_cells = [
+        f"{component}:{kernel}:{corner}"
+        for component in ("q", "h", "x")
+        for kernel in FORCE_Q_KERNEL_ORDER
+        for corner in FORCE_Q_CORNER_LABELS
+    ] + [
+        f"model:{kernel}:R{radius}"
+        for kernel in FORCE_Q_KERNEL_ORDER for radius in R_VALUES
+    ]
+    coverage_proofs = {
+        16: b"synthetic Nt16 coverage theorem fixture",
+        32: b"synthetic Nt32 coverage theorem fixture",
+    }
+    coverage_receipts = {}
+    for nt, ids, ensemble_id, matrix_hash in (
+        (16, nt16_ids, "synthetic-ensemble-nt16", nt16_hash),
+        (32, nt32_ids, "synthetic-ensemble-nt32", nt32_hash),
+    ):
+        prefix = f"nt{nt}"
+        coverage_receipts[nt] = json.dumps({
+            "schema": "wilson-f-per-nt-spectral-coverage-v1",
+            "split_id": envelopes["q_excited"]["chain"]["split_id"],
+            "nt": nt,
+            "ensemble_id": ensemble_id,
+            "matrix_receipt_sha256": matrix_receipt_hash,
+            "matrix_data_sha256": matrix_hash,
+            "fit_support_sha256": q_support_hash,
+            "proof_sha256": hashlib.sha256(coverage_proofs[nt]).hexdigest(),
+            "coverage_method": "separate-per-nt-simultaneous-sets-combined-by-product-and-union-bound",
+            "event_scope": "all 24 q/h/x corner cells and 4 model cells for this Nt",
+            "alpha_by_cell": {cell: "1/4480" for cell in spectral_cells},
+            "planned_configuration_ids": ids,
+            "valid_configuration_ids": ids,
+            "failed_configuration_ids": [],
+            "abstained_configuration_ids": [],
+        }, sort_keys=True, separators=(",", ":")).encode()
+        (tmp_path / f"{prefix}-coverage-proof.bin").write_bytes(coverage_proofs[nt])
+        (tmp_path / f"{prefix}-spectral-coverage.json").write_bytes(coverage_receipts[nt])
+    coverage_hashes = {
+        nt: hashlib.sha256(coverage_receipts[nt]).hexdigest() for nt in (16, 32)
+    }
     bridge = raw_summary.get("estimator_bridge") if isinstance(raw_summary, dict) else None
     if isinstance(bridge, dict) and {
         "schema", "branch_residuals_by_kernel", "branch_coverage_scope"
@@ -938,16 +985,21 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
             review_hash=H[8],
         )
         review_bytes = json.dumps({
-            "schema": "wilson-f-per-radius-fit-bridge-independent-review-v1",
+            "schema": "wilson-f-per-radius-bridge-and-spectral-coverage-review-v2",
             "bridge_claim_sha256": bridge_claim_hash,
             "gevp_fit_support_sha256": q_support_hash,
             "matched_matrix_receipt_sha256": matrix_receipt_hash,
+            "nt16_spectral_coverage_receipt_sha256": coverage_hashes[16],
+            "nt32_spectral_coverage_receipt_sha256": coverage_hashes[32],
+            "nt16_coverage_proof_sha256": hashlib.sha256(coverage_proofs[16]).hexdigest(),
+            "nt32_coverage_proof_sha256": hashlib.sha256(coverage_proofs[32]).hexdigest(),
             "source_owner_id": "synthetic-owner",
             "reviewer_id": "synthetic-reviewer",
             "independence_attested": True,
-            "review_scope": "all-selected-kernel-fit-branches-and-fit-minus-proxy-enclosures",
+            "review_scope": "all-selected-kernel-fit-branches-fit-minus-proxy-enclosures-and-per-nt-spectral-coverage",
             "coverage_method": "simultaneous-over-6-branches-and-2-endpoints-per-kernel-radius-cell",
             "cell_alpha_exact": "1/2240",
+            "spectral_coverage_method": "separate-per-nt-simultaneous-sets-combined-by-product-and-union-bound",
             "decision": "accept",
         }, sort_keys=True, separators=(",", ":")).encode()
         review_hash = hashlib.sha256(review_bytes).hexdigest()
@@ -992,6 +1044,10 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
                    else matrix_receipt_hash if name == "matched_matrix_receipt"
                    else nt16_hash if name == "nt16_matrix_data"
                    else nt32_hash if name == "nt32_matrix_data"
+                   else coverage_hashes[16] if name == "nt16_spectral_coverage_receipt"
+                   else coverage_hashes[32] if name == "nt32_spectral_coverage_receipt"
+                   else hashlib.sha256(coverage_proofs[16]).hexdigest() if name == "nt16_coverage_proof"
+                   else hashlib.sha256(coverage_proofs[32]).hexdigest() if name == "nt32_coverage_proof"
                    else review_hash if name == "estimator_bridge_review_receipt"
                    else common_hash)
             for name in routes[route]
@@ -1007,6 +1063,10 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
                    else "matched-matrix-receipt.json" if name == "matched_matrix_receipt"
                    else "nt16-matrices.npz" if name == "nt16_matrix_data"
                    else "nt32-matrices.npz" if name == "nt32_matrix_data"
+                   else "nt16-spectral-coverage.json" if name == "nt16_spectral_coverage_receipt"
+                   else "nt32-spectral-coverage.json" if name == "nt32_spectral_coverage_receipt"
+                   else "nt16-coverage-proof.bin" if name == "nt16_coverage_proof"
+                   else "nt32-coverage-proof.bin" if name == "nt32_coverage_proof"
                    else "bridge-review.json" if name == "estimator_bridge_review_receipt"
                    else "common.bin")
             for name in route_hashes
@@ -1508,8 +1568,8 @@ def test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts(tmp_pat
     bridge_source = reader["diagnostic"]["estimator_bridge_reader"]
     assert bridge_source["status"] == "SOURCE_BOUND_REPLAYED_REVIEW_CLAIM_NOT_AUTHENTICATED"
     assert bridge_source["denominator"] == {
-        "unit": "estimator-bridge source file", "planned": 6,
-        "valid": 6, "failed": 0, "abstained": 0,
+        "unit": "estimator-bridge source file", "planned": 10,
+        "valid": 10, "failed": 0, "abstained": 0,
     }
     assert bridge_source["matched_matrix_contract"]["operator_order"] == list(KERNELS)
     assert bridge_source["matched_matrix_contract"]["beta_exact"] == "6"
@@ -1517,6 +1577,19 @@ def test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts(tmp_pat
     assert bridge_source["matched_matrix_contract"]["observed_nt16"]["configuration_count"] == 8
     assert bridge_source["matched_matrix_contract"]["observed_nt32"]["configuration_count"] == 8
     assert bridge_source["matched_matrix_contract"]["observed_nt16"]["correlator_shape"] == [8, 2, 7, 3, 3, 2]
+    coverage = bridge_source["per_nt_spectral_coverage"]
+    assert coverage["nt16"]["denominator"] == {
+        "unit": "planned configuration ID", "planned": 8,
+        "valid": 8, "failed": 0, "abstained": 0,
+    }
+    assert coverage["nt32"]["denominator"]["planned"] == 8
+    assert set(coverage["alpha_sum_by_cell"].values()) == {"1/2240"}
+    assert coverage["joint_coverage_certified"] is False
+    over_budget = dict(coverage["nt16"])
+    over_budget["alpha_by_cell"] = dict(over_budget["alpha_by_cell"])
+    over_budget["alpha_by_cell"][next(iter(over_budget["alpha_by_cell"]))] = "1/1000"
+    with pytest.raises(ValueError, match="exceed 1/2240"):
+        _combined_nt_alpha_by_cell(over_budget, coverage["nt32"])
     assert bridge_source["certified"] is False
     matrix_snapshot = snapshots["spectral_model_truncation"]
     matrix_receipt = json.loads(matrix_snapshot.read_bytes("matched_matrix_receipt"))

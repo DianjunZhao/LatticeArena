@@ -2784,3 +2784,9 @@ t_j=\frac{20C_jL_j+\sqrt{(20C_jL_j)^2+32\gamma_{ps}(Q)(n+1/\gamma_{ps}(Q))V_jL_j
 在等宽 dependency-graph 半径、无 TV/额外误差时，令 $c=\sqrt{\kappa\log(1/.013)/(2n)}$，有 $p_W=c$、$p_a=(19/9)c$，故必要条件为 $n/\kappa>(29/9)^2\log(1/.013)/2\simeq22.54$。不满足时无需继续该预注册 bounded-risk 门；满足仅说明未被这一粗界排除，不代表覆盖或功效通过。
 
 文字流程：`freeze reference/training -> define actual paired-block chain Q -> prove gamma_ps and initial-TV, or prove source-bound graph -> compute three conservative score-column LCBs and B_TV -> check (10/9)p_W+max(p_a)<1 -> apply all three >0 gates / ABSTAIN`。source root、实际依赖与 coverage 仍由 producer 和独立 reviewer 提供，不能由该定理或模拟补写。
+
+### 2026-12-05 候选报告测试精简与 production intake 边界
+
+从 `test_optimize_candidate_contract.py::test_candidate_contract_report_is_hashed_and_has_text_flow` 删除 README 固定短语和 11 个 snapshot 文件名 allow-list：它们把可变文案和目录枚举锁死，没有增加运行状态证据。仍保留完整实际 artifact-manifest SHA 遍历、`physical_score=null`、状态/分母、receipt schema 与核心 source hashes 检查。本轮没有新增 Optimize 测试。
+
+source reader 可核对 RunSpec、三臂计划/终态和 ID join；`d06_numeric_error_bound.py` 可从给定 `C/A/f0` 盒传播到 q 与风险，但目前没有 producer 从同根原始字节重建这些外盒和 numerical-enclosure provenance。其余 `solver-event` 权威、common-f0/reference 联合覆盖、长度 5 paired-block 的 dependency/initial-TV/coverage receipt 与实际 SLSQP/degree-4 Chebyshev 生产执行仍需接线或外部字节。D11 的实际 binary/dispatch/runtime proof 未提供：生产统一声明保持有限 source-bound norm-shell；若“任意输入”包含任意 finite amplitude，则普通 complex128 输出首级会溢出，只有增加可重放 scaled/exponent 编码并覆盖 encode/decode、overflow/underflow 和逐节点舍入后才能扩大域；当前仍 fail closed。状态 `NOT_READY/UNCERTIFIED`、`physical_score=null`，两项比较都保留。

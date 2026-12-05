@@ -3212,3 +3212,17 @@ DESY 的 [历史 Shared Lattices 清单](https://www.desy.de/user/projects/Latti
 receipt v4 / raw matrix NPZ v3 现在将 `beta_exact="6"`、`spatial_extents=[16,16,16]`、`spatial_boundary=temporal_boundary="periodic"` 和共同 `normalization_id` 同时绑定到两个 Nt 的 receipt 与矩阵 bytes。reader 对非规范 β、错空间尺寸、非周期边界、两 Nt 归一化错绑或旧 schema fail-closed；两 Nt 的 configuration IDs 仍独立排序并分别 hash，不要求相等。此举关闭的是 setup header 的包内一致性，不认证发布者、采样覆盖或矩阵物理内容。
 
 复用 `test_wilson_evidence_adapter.py` 的现有 reader/ID 测试函数，没有新增测试函数或文件。定向命令分别得到 `test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts: 1 passed` 与 `test_raw_matrix_ids_use_overflow_safe_strict_order: 3 passed`；总计 **4 passed**。仍未接入逐 Nt 的 spectral coverage receipt/alpha ledger，也未完成生产矩阵拟合、共同谱集合、`q/h/x` 与 estimator bridge coverage、正 `F_ref,L` 或独立 review；物理 lane 状态不变。
+
+### 2026-12-05 F per-Nt coverage intake 接线
+
+reader 现在将两份 per-Nt coverage receipt 与 proof bytes 一起纳入 `spectral_model_truncation` immutable snapshot。每份 receipt 绑定 Nt、split、ensemble、matched-matrix receipt、该 Nt 的 raw matrix、GEVP support 和 proof-byte SHA；要求 planned IDs 被 `valid / failed / abstained` 精确分割，valid IDs 与对应 raw matrix 的 ordered-ID hash/count 一致。alpha ledger 固定包含 24 个 `q/h/x × kernel × corner` 与 4 个 `model × kernel × R` 格；两 Nt 不要求共享 configuration IDs，并逐格检查
+
+$$
+\alpha_{16,c}+\alpha_{32,c}\le \frac{0.0125}{28}=\frac1{2240}.
+$$
+
+独立 review receipt 现在同时绑定 bridge、两份 coverage receipt 与证明字节；reader 输出逐 Nt 分母和 alpha-sum 表。文本流：`Nt16/32 raw matrices + ordered full denominators -> two bound coverage receipts/proofs -> 28-cell alpha ledger -> per-cell union bound -> joint Ω input -> q/h/x + estimator bridge -> positive F_ref -> independent review`。图文数字会由真实 snapshot 生成；当前测试仅用 synthetic fixture 验证结构/分母/alpha 的可重放性，输出显式 `joint_coverage_certified=false`。reader 不证明 proof bytes 的定理适用性、不重做谱拟合、不认证身份或独立性。
+
+同轮收紧测试体积：不新增测试函数/文件，只在现有 `test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts` 增加逐 Nt 分母和 alpha-sum 断言。Optimize 删除 `test_optimize_candidate_contract.py` 中 README 固定措辞与 11 个文件名 allow-list；仍遍历 manifest 中所有实际 artifact 并重算 SHA，也保留物理状态、失败分母与来源摘要检查。
+
+生产的匹配矩阵、覆盖定理、实际 24+4 个数值端点、共同谱可行集、q/h/x 到力的 estimator bridge、正 `F_ref,L` 和独立身份审阅仍未提供；不得以此 synthetic receipt 升级 F。状态继续 `NOT_READY/UNCERTIFIED`、`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
