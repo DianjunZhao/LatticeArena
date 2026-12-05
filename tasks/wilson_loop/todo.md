@@ -3357,3 +3357,9 @@ proof bytes 被捕获和哈希绑定，不等于 reader 已形式验证其中的
 另一条几何更匹配的获取线索是 [quenched SU(3) ghost-propagator study 的参数表](https://arxiv.org/pdf/hep-lat/0506031#page=9)：论文报告 Wilson action 下 `β=6.0, 16⁴` 有 1,000 个 configurations，并说明 10,000 updates thermalization、每 100 sweeps 留一个配置。它比 DESY 清单更接近 C 的几何与耦合，但现读到的是论文方法/参数，不是 raw-link 数据发布；也没有 ordered IDs、trajectory/RNG lineage 或与本项目 comparison source 不重叠的证明。不能按论文样本数补 calibration denominator。后续只需查找该 run 的公开 raw archive/数据发布；找到后先核对链身份及 disjointness，再按冻结 stout kernel 重测四角 loops，否则维持 `NOT_READY`。
 
 F 的更具体候选组合是 [Doi et al. quenched thermal study](https://arxiv.org/abs/hep-lat/0309124) 报告的 standard Wilson action、`β=6.0`、`16³×N_t`（含 `N_t=16`，每个 lattice 100 configurations），加上上列 DESY `16³×32, β=6.0` 条目。它们在已报告的 action、耦合和空间范围上可作为匹配候选，但当前仅有论文/目录元数据；Nt=32 记录是否与该论文的生成链相同、两份数据是否 disjoint、raw link bytes 是否仍可获取，均未知。两篇论文或两个目录条目不自动等于独立 source，也没有任何 `3×3` spectral matrices、q/h/x 界或 contamination receipt。把这对记录作为一次定向 raw-archive 核验目标；取得原始包后先审 ID/trajectory/RNG lineage 和共同参数，再重算矩阵，否则 F 保持 `NOT_READY/UNCERTIFIED`。
+
+### 2026-12-06 官方 ILDG/JLDG 目录范围核验
+
+[DESY 的 ILDG metadata indices](https://hpc.desy.de/ildg/metadata_indices/) 当前列出 JLDG facet navigator、LDG 简单列表和图形搜索入口，并提示 JLDG facet 页面可能不是最新状态；[JLDG 数据集索引](https://www.jldg.org/ildg-data/index.html) 自述当前列有七组数据，逐项介绍的是 dynamical 2+1-flavor 或 two-flavor ensembles，没有列出与本任务匹配的 quenched Wilson `β=6.0` `16⁴` C 校准源，也没有 F 所需的 matched `16³×16/32` 对。JLDG 页面说明配置以 ILDG/QCDml 元数据登记，成员可由 ILDG/JLDG 服务访问。此次只读了目录页，没有登录、查询区域 catalog、下载文件或检查 payload；这只能说明这两个当前可见索引没有给出匹配包，不能推出全部 ILDG 区域网格或历史公开档案中不存在此类配置。
+
+图文收口：`公开目录索引 -> 未见精确 C/F 生产包 -> 已有论文/历史清单仍为 acquisition lead -> 无 ordered IDs、raw link bytes、lineage 与谱/污染收据 -> 不进入分母或 calibration -> NOT_READY/UNCERTIFIED`。因此没有新增生产输入或测试；下一次目录核验应只在能取得具体 QCDml ensemble/configuration XML 与 LFN 列表时继续，并先比对 action、耦合、几何、配置 IDs 和祖先链，再决定是否下载并重测。C/F 的冻结 estimand、既有误差预算及 `physical_score=null` 不变。
