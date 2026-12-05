@@ -14,6 +14,14 @@
 
 有限时间窗存在结构性不可识别性：可加入任意小正 overlap 的轻态，使所有已测时刻的相关矩阵变化任意小，同时改变最低能量。因此拟合一致、增加有限几个时间片或经验协方差都不能自行产生全谱遗漏态界或 $C_U$。若原始证明没有排除该态，首个对应项必须 `ABSTAIN`，保留完整失败分母；不要用新的 synthetic panel 替代来源证明，也不新增测试代码。图文交付用上述表和流程 `immutable E bytes → reference/anchor alignment → path + initial-TV coverage → A* or signed C/R bridge → six LCBs → decision` 即可。
 
+### 2026-12-06 partial-map 坏态质量的有限样本上界
+
+对预注册 total extension，坏态集合记为 $D_{bad}$，目标不变律下坏态概率为 $p=\pi(D_{bad})$。如果真实 updater 的 $m$ 步核有经独立审阅的全状态 minorization $P^m(x,\cdot)\ge\epsilon\nu(\cdot)$，则 $\sup_x\|P^{qm}(x,\cdot)-\pi\|_{TV}\le\delta_q=(1-\epsilon)^q$。在看结果前固定 $K$ 个观测点，首点距已记录初态至少 $qm$ 次实际转移，之后每对观测点也至少相隔 $qm$ 次实际转移；拒绝更新照计时。条件于此前所有观测，每个新点为坏态的概率至少 $(p-\delta_q)_+$，故零坏态概率至多 $[1-(p-\delta_q)_+]^K$。零坏态时单侧 $1-\alpha_{bad}$ 上界为 $p_U=\min\{1,\delta_q+1-\alpha_{bad}^{1/K}\}$；只要选中点出现坏态，这个简单零计数规则就取 $p_U=1$，不另作事后筛选。
+
+为 partial-map extension 预留 $\alpha_{bad}=0.001$，并要求 $\delta_q\le0.001$。取 $q=\lceil\log(0.001)/\log(1-\epsilon)\rceil$（$\epsilon=1$ 时取 $q=1$），零坏态至少需要事前选定 $K=361$ 个观测点，才能使 $p_U=0.001+1-0.001^{1/361}=0.019953143\ldots\le0.02$；它们必须实际放得进冻结的 4,000-unit 计划。anchor、score 若来自不同链/目标律须分别出具证明；只有同一随机事件和同一目标律已被来源绑定，才可共用坏态界。窗口/路径定义的坏态使用相应路径核，不能把重叠窗口计成独立状态。$\alpha_{bad}$ 从既有目标/anchor bridge 的 $.01$ 总预算中支出，余下最多 $.009$ 留给其余 reference、anchor 和 conditional-bridge 覆盖，不能额外叠加预算。
+
+若 conditional-good bridge 上界为 $b_U$，总共偏差按 $C_U^{ext}=\max\{b_U,(1-p_U)b_U+1.45p_U\}$ 计算并须通过 $.029$ 门；当 $b_U<.029$ 时，所需坏态质量条件为 $p_U\le(.029-b_U)/(1.45-b_U)$。因此 $p_U\le.02$ 只在 $b_U=0$ 的最好情形足够。诊断列出 $m,\epsilon,q,K$、真实 transition clock、坏态计数、$p_U$、$b_U$、共同 alpha、$C_U^{ext}$ 和 reviewer。该推导给出可执行的收件标准，不产生当前 updater 的 $\epsilon$、坏态观测或生产覆盖证据；若全状态 minorization/初态时钟无来源证明，仍写 NOT_COMPUTED 并由 direct $A^*$ 分支独立继续。
+
 ### 开放包的逐项核验记录（待 producer 提供）
 
 | 外部收据 | 独立重算并记录 |
