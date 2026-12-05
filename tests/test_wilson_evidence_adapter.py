@@ -29,6 +29,8 @@ from tasks.wilson_loop.force_summary_reader import (
     _MATRIX_DATA_SCHEMA,
     _MATRIX_RECEIPT_SCHEMA,
     _combined_nt_alpha_by_cell,
+    _parse_nt_spectral_coverage_receipt,
+    _spectral_claim_sha256,
     _parse_matched_matrix_receipt,
     _parse_raw_matrix_payload,
     _parse_summary_bytes,
@@ -933,6 +935,18 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
     ).encode()
     (tmp_path / "matched-matrix-receipt.json").write_bytes(matrix_receipt_bytes)
     matrix_receipt_hash = hashlib.sha256(matrix_receipt_bytes).hexdigest()
+    bridge = raw_summary.get("estimator_bridge") if isinstance(raw_summary, dict) else None
+    bridge_claim_hash = None
+    if isinstance(bridge, dict) and {
+        "schema", "branch_residuals_by_kernel", "branch_coverage_scope"
+    }.issubset(bridge):
+        bridge_claim_hash = _bind_estimator_bridge_sources(
+            raw_summary, gevp_hash=q_support_hash,
+            matrix_receipt_hash=matrix_receipt_hash, review_hash=H[8],
+        )
+        spectral_claim_hash = _spectral_claim_sha256(raw_summary)
+    else:
+        spectral_claim_hash = "0" * 64
     spectral_cells = [
         f"{component}:{kernel}:{corner}"
         for component in ("q", "h", "x")
@@ -961,6 +975,7 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
             "matrix_data_sha256": matrix_hash,
             "fit_support_sha256": q_support_hash,
             "proof_sha256": hashlib.sha256(coverage_proofs[nt]).hexdigest(),
+            "spectral_claim_sha256": spectral_claim_hash,
             "coverage_method": "separate-per-nt-simultaneous-sets-combined-by-product-and-union-bound",
             "event_scope": "all 24 q/h/x corner cells and 4 model cells for this Nt",
             "alpha_by_cell": {cell: "1/4480" for cell in spectral_cells},
@@ -974,16 +989,9 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
     coverage_hashes = {
         nt: hashlib.sha256(coverage_receipts[nt]).hexdigest() for nt in (16, 32)
     }
-    bridge = raw_summary.get("estimator_bridge") if isinstance(raw_summary, dict) else None
     if isinstance(bridge, dict) and {
         "schema", "branch_residuals_by_kernel", "branch_coverage_scope"
-    }.issubset(bridge):
-        bridge_claim_hash = _bind_estimator_bridge_sources(
-            raw_summary,
-            gevp_hash=q_support_hash,
-            matrix_receipt_hash=matrix_receipt_hash,
-            review_hash=H[8],
-        )
+    }.issubset(bridge) and bridge_claim_hash is not None:
         review_bytes = json.dumps({
             "schema": "wilson-f-per-radius-bridge-and-spectral-coverage-review-v2",
             "bridge_claim_sha256": bridge_claim_hash,
@@ -1584,6 +1592,7 @@ def test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts(tmp_pat
     }
     assert coverage["nt32"]["denominator"]["planned"] == 8
     assert set(coverage["alpha_sum_by_cell"].values()) == {"1/2240"}
+    assert coverage["spectral_claim_sha256"] == _spectral_claim_sha256(parsed_summary)
     assert coverage["joint_coverage_certified"] is False
     over_budget = dict(coverage["nt16"])
     over_budget["alpha_by_cell"] = dict(over_budget["alpha_by_cell"])
@@ -1593,6 +1602,23 @@ def test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts(tmp_pat
     assert bridge_source["certified"] is False
     matrix_snapshot = snapshots["spectral_model_truncation"]
     matrix_receipt = json.loads(matrix_snapshot.read_bytes("matched_matrix_receipt"))
+    _, matrix_observed = _parse_matched_matrix_receipt(
+        matrix_snapshot.read_bytes("matched_matrix_receipt"),
+        routes["spectral_model_truncation"],
+        expected_split_id=envelopes["q_excited"]["chain"]["split_id"],
+        nt16_matrix_payload=matrix_snapshot.read_bytes("nt16_matrix_data"),
+        nt32_matrix_payload=matrix_snapshot.read_bytes("nt32_matrix_data"),
+    )
+    with pytest.raises(ValueError, match="not bound to its captured matrix/support"):
+        _parse_nt_spectral_coverage_receipt(
+            matrix_snapshot.read_bytes("nt16_spectral_coverage_receipt"), nt=16,
+            receipt_sha256=routes["spectral_model_truncation"]["matched_matrix_receipt"],
+            matrix_receipt=matrix_receipt, matrix_observed=matrix_observed["nt16"],
+            matrix_data_sha256=routes["spectral_model_truncation"]["nt16_matrix_data"],
+            fit_support_sha256=routes["spectral_model_truncation"]["gevp_receipt"],
+            proof_sha256=routes["spectral_model_truncation"]["nt16_coverage_proof"],
+            spectral_claim_sha256="0" * 64,
+        )
     matrix_receipt["nt16_configuration_count"] += 1
     with pytest.raises(ValueError, match="count or ordered configuration-ID hash"):
         _parse_matched_matrix_receipt(

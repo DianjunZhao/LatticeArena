@@ -3203,15 +3203,15 @@ DESY 的 [历史 Shared Lattices 清单](https://www.desy.de/user/projects/Latti
 | 预注册配对 | ID 映射、抽样设计、联合 coverage set 与 alpha 证明 | 按设计建联合集；禁止行号配对 |
 | 分别覆盖 | 两个 source roots、每格 $S_{16,c},S_{32,c}$、失败分母、alpha ledger | $\alpha_{16,c}+\alpha_{32,c}\le .0125/28$；无需独立性假设 |
 
-**reader 实现边界：** PR #6 的 F receipt v4 与 raw matrix NPZ v3 已要求并交叉核对显式 `beta_exact="6"`、`spatial_extents=[16,16,16]`、周期时空边界和共同 `normalization_id`；NPZ/receipt 缺字段、错标或两 Nt 归一化不一致都会被拒绝。parser 仍逐 Nt 校验 extent、ensemble ID、有序 IDs/count/hash、共享 setup labels、矩阵轴与有限 `3×3` 复矩阵，且不要求两 Nt IDs 相同。所有这些仍是 source bytes 内部一致性，不认证 header 的发布权威或物理覆盖。未接入的下一项是 `nt16_spectral_coverage_receipt_sha256`、`nt32_spectral_coverage_receipt_sha256` 及逐格 `coverage_alpha_by_nt_cell[c]={nt16,nt32}`；reader 需捕获两个 coverage receipt 原始字节，重算每格 alpha 和不超过 `.0125/28`，并保留两 Nt 各自 planned/valid/failed/abstained block IDs。失败/弃权处理、joint-spectrum 拟合与 coverage theorem 仍需外部 producer/reviewer 证明。复用现有不同-ID fixture，在同一个现有 reader 测试中增加 beta、空间尺寸、周期边界、归一化错绑和错误 beta receipt 拒绝；不加新测试文件或 PNG/路径/固定计数 smoke assertions。
+**reader 实现边界（该段为 per-Nt coverage 接线前快照，后由 §“F per-Nt coverage intake 接线”更新）：** PR #6 的 F receipt v4 与 raw matrix NPZ v3 要求显式 `beta_exact="6"`、`spatial_extents=[16,16,16]`、周期时空边界和共同 `normalization_id`；reader 逐 Nt 校验 extent、ensemble ID、有序 IDs/count/hash、共享 setup labels、矩阵轴与有限 `3×3` 复矩阵，且不要求两 Nt IDs 相同。header/source bytes 内部一致不认证发布权威或物理覆盖。该快照提出的 coverage receipt、逐格 alpha ledger 和 planned/valid/failed/abstained 分母，已在后文接入；coverage theorem、joint-spectrum 拟合和污染端点仍需外部 producer/reviewer 证明。
 
-文字诊断：`Nt16/32 raw roots -> receipt v4 + NPZ v3 (beta=6, Ns=16^3, periodic, normalization) -> per-Nt coverage receipts -> S16,c/S32,c -> alpha sum <= .0125/28 -> product set Ω -> q/h/x + model bridge -> L_pair -> F_ref,L > 0 -> independent review`。当前 reader 已验证 header/NPZ 的结构和共同 metadata，但 `S16/S32`、alpha receipts、谱覆盖和正参考力均为 `NOT_COMPUTED`；不得用 synthetic fixture 填生产分母或端点。
+文字诊断：`Nt16/32 raw roots -> receipt v4 + NPZ v3 -> per-Nt coverage receipts/proofs -> ordered-ID denominators + 28-cell alpha sum <= 1/2240 -> q/h/x + model-claim digest -> joint Ω input -> L_pair -> F_ref,L > 0 -> independent review`。reader 可重放 source hashes、ID partitions、alpha sums 与 claim digest；实际 `S16/S32`、谱覆盖证明、矩阵拟合和正参考力仍为 `NOT_COMPUTED`，不得用 synthetic fixture 填生产分母或端点。
 
 ### 2026-12-05 F matched-matrix physical metadata header
 
 receipt v4 / raw matrix NPZ v3 现在将 `beta_exact="6"`、`spatial_extents=[16,16,16]`、`spatial_boundary=temporal_boundary="periodic"` 和共同 `normalization_id` 同时绑定到两个 Nt 的 receipt 与矩阵 bytes。reader 对非规范 β、错空间尺寸、非周期边界、两 Nt 归一化错绑或旧 schema fail-closed；两 Nt 的 configuration IDs 仍独立排序并分别 hash，不要求相等。此举关闭的是 setup header 的包内一致性，不认证发布者、采样覆盖或矩阵物理内容。
 
-复用 `test_wilson_evidence_adapter.py` 的现有 reader/ID 测试函数，没有新增测试函数或文件。定向命令分别得到 `test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts: 1 passed` 与 `test_raw_matrix_ids_use_overflow_safe_strict_order: 3 passed`；总计 **4 passed**。仍未接入逐 Nt 的 spectral coverage receipt/alpha ledger，也未完成生产矩阵拟合、共同谱集合、`q/h/x` 与 estimator bridge coverage、正 `F_ref,L` 或独立 review；物理 lane 状态不变。
+复用 `test_wilson_evidence_adapter.py` 的现有 reader/ID 测试函数，没有新增测试函数或文件。该快照的定向命令分别得到 `test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts: 1 passed` 与 `test_raw_matrix_ids_use_overflow_safe_strict_order: 3 passed`；总计 **4 passed**。后续 per-Nt reader 接线与当前测试结果见紧随其后的章节；生产矩阵拟合、共同谱集合、真实 `q/h/x` 覆盖、正 `F_ref,L` 与独立身份审阅仍未完成，物理 lane 状态不变。
 
 ### 2026-12-05 F per-Nt coverage intake 接线
 
@@ -3226,3 +3226,9 @@ $$
 同轮收紧测试体积：不新增测试函数/文件，只在现有 `test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts` 增加逐 Nt 分母和 alpha-sum 断言。Optimize 删除 `test_optimize_candidate_contract.py` 中 README 固定措辞与 11 个文件名 allow-list；仍遍历 manifest 中所有实际 artifact 并重算 SHA，也保留物理状态、失败分母与来源摘要检查。
 
 生产的匹配矩阵、覆盖定理、实际 24+4 个数值端点、共同谱可行集、q/h/x 到力的 estimator bridge、正 `F_ref,L` 和独立身份审阅仍未提供；不得以此 synthetic receipt 升级 F。状态继续 `NOT_READY/UNCERTIFIED`、`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`。
+
+### 2026-12-05 F coverage receipt 与数值声明绑定
+
+补上 per-Nt coverage ledger 与 summary 数值之间的遗漏绑定。两份 coverage receipt 现在都带 `spectral_claim_sha256`，该 digest 覆盖 ordered kernel/corner maps、24 个 q/h/x 数值上界、两项 model truncation bound，以及 estimator bridge 的 claim digest；reader 从捕获的 summary 重算并逐份比对。这样不能保留旧覆盖 receipt 却替换 q/h/x 或 estimator bridge 数字。review receipt 已绑定两份 coverage bytes 与 proof bytes，因此 review 的结构化 claim 同时覆盖这些端点。
+
+复用现有 `test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts` 加一项错误 claim digest 负控；没有新增测试函数/文件。此改动只绑定声明字节，reader 仍不从矩阵估计 q/h/x、验证 proof theorem 或认证 reviewer 身份。实际谱界、共同覆盖集合、正 reference force 和物理 gate 仍保持 `NOT_COMPUTED` / `NOT_READY/UNCERTIFIED`。

@@ -241,6 +241,27 @@ def _parse_estimator_bridge(value: object, model_by_kernel: Mapping[str, float])
     }
 
 
+def _spectral_claim_sha256(summary: Mapping[str, Any]) -> str:
+    bridge = summary.get("estimator_bridge")
+    required = {
+        "force_kernel_order", "force_corner_order", "qhx_corner_bounds",
+        "model_truncation_bound", "identity_model_truncation_bound",
+    }
+    if not required.issubset(summary) or not isinstance(bridge, Mapping):
+        raise ValueError("spectral summary is missing the bound cells or estimator bridge")
+    bridge_claim_sha256 = _digest(
+        bridge.get("bridge_claim_sha256"), "estimator_bridge.bridge_claim_sha256",
+    )
+    return _canonical_sha256({
+        "force_kernel_order": summary["force_kernel_order"],
+        "force_corner_order": summary["force_corner_order"],
+        "qhx_corner_bounds": summary["qhx_corner_bounds"],
+        "model_truncation_bound": summary["model_truncation_bound"],
+        "identity_model_truncation_bound": summary["identity_model_truncation_bound"],
+        "bridge_claim_sha256": bridge_claim_sha256,
+    })
+
+
 def _parse_matched_matrix_receipt(
     payload: bytes,
     hashes: Mapping[str, str],
@@ -462,6 +483,7 @@ def _parse_nt_spectral_coverage_receipt(
     matrix_data_sha256: str,
     fit_support_sha256: str,
     proof_sha256: str,
+    spectral_claim_sha256: str,
 ) -> dict[str, Any]:
     """Replay the per-Nt coverage ledger; this binds claims but proves no coverage theorem."""
     try:
@@ -474,7 +496,7 @@ def _parse_nt_spectral_coverage_receipt(
     fields = {
         "schema", "split_id", "nt", "ensemble_id", "matrix_receipt_sha256",
         "matrix_data_sha256", "fit_support_sha256", "proof_sha256",
-        "coverage_method", "event_scope", "alpha_by_cell",
+        "spectral_claim_sha256", "coverage_method", "event_scope", "alpha_by_cell",
         "planned_configuration_ids", "valid_configuration_ids",
         "failed_configuration_ids", "abstained_configuration_ids",
     }
@@ -488,6 +510,7 @@ def _parse_nt_spectral_coverage_receipt(
             or value["matrix_receipt_sha256"] != receipt_sha256
             or value["matrix_data_sha256"] != matrix_data_sha256
             or value["fit_support_sha256"] != fit_support_sha256
+            or value["spectral_claim_sha256"] != spectral_claim_sha256
             or value["coverage_method"] != _NT_COVERAGE_METHOD
             or value["event_scope"] != _NT_COVERAGE_EVENT_SCOPE):
         raise ValueError(f"Nt={nt} spectral coverage receipt is not bound to its captured matrix/support")
@@ -531,6 +554,7 @@ def _parse_nt_spectral_coverage_receipt(
     return {
         "nt": nt,
         "coverage_method": _NT_COVERAGE_METHOD,
+        "spectral_claim_sha256": spectral_claim_sha256,
         "alpha_by_cell": {cell: str(alpha) for cell, alpha in parsed_alpha.items()},
         "denominator": {
             "unit": "planned configuration ID",
@@ -984,6 +1008,7 @@ def read_estimator_bridge_source_snapshot(
         }
 
     try:
+        spectral_claim_sha256 = _spectral_claim_sha256(summary)
         nt16_coverage = _parse_nt_spectral_coverage_receipt(
             payloads["nt16_spectral_coverage_receipt"], nt=16,
             receipt_sha256=hashes["matched_matrix_receipt"],
@@ -991,6 +1016,7 @@ def read_estimator_bridge_source_snapshot(
             matrix_data_sha256=hashes["nt16_matrix_data"],
             fit_support_sha256=hashes["gevp_receipt"],
             proof_sha256=hashes["nt16_coverage_proof"],
+            spectral_claim_sha256=spectral_claim_sha256,
         )
         nt32_coverage = _parse_nt_spectral_coverage_receipt(
             payloads["nt32_spectral_coverage_receipt"], nt=32,
@@ -999,6 +1025,7 @@ def read_estimator_bridge_source_snapshot(
             matrix_data_sha256=hashes["nt32_matrix_data"],
             fit_support_sha256=hashes["gevp_receipt"],
             proof_sha256=hashes["nt32_coverage_proof"],
+            spectral_claim_sha256=spectral_claim_sha256,
         )
         alpha_sum_by_cell = _combined_nt_alpha_by_cell(nt16_coverage, nt32_coverage)
     except (ValueError, TypeError, OverflowError) as exc:
@@ -1124,6 +1151,7 @@ def read_estimator_bridge_source_snapshot(
             "nt16": nt16_coverage, "nt32": nt32_coverage,
             "alpha_sum_by_cell": alpha_sum_by_cell,
             "cell_alpha_limit": str(_SPECTRAL_CELL_ALPHA_LIMIT),
+            "spectral_claim_sha256": spectral_claim_sha256,
             "joint_coverage_certified": False,
         },
         "branch_set_sha256": bridge["branch_set_sha256"],
