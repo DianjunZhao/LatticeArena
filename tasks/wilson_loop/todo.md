@@ -14,7 +14,7 @@
 
 **2026-12-06 公开论文线索复核。** Bali–Schilling 的 [β=6.0 静态势论文](https://epub.uni-regensburg.de/40022/1/PhysRevD.46.2636.pdf)列出 `16^4` 与 `32^4` 两个体积，分别有 140 与 102 次测量（Table I），并给出拟合势 $V(R)$、基态 overlap $C(R)$、平滑次数及拟合优度（Table IV）；方法段还讨论了其自相关校正、$T$ 截断和单指数拟合。它是有限-$T$/基态力方法的参数与算法线索，但 `16^4` 与 `32^4` 的空间尺寸不同，论文所列汇总量不等于本任务需要的逐计划 $3\times3$ 复矩阵、ordered IDs 或覆盖/独立 lineage。故不把已发表势值当 C 校准 panels，也不把汇总 overlap 当 F 谱输入；该论文没有补齐当前 calibration root 或 matched-matrix package。
 
-补查的 [Wilson-loop correlation-matrix 研究](https://arxiv.org/pdf/hep-lat/9806005)明确构造 $M\times M$ 矩阵并报告 $β=5.95,L/a=16,N_{meas}=600,M=4$ 与 $β=6.07,L/a=20,N_{meas}=780,M=4$；这些数字可作算法和样本规模线索，但参数不是冻结的 $β=6.0$ matched $N_t=16/32$ 生产组，且 $M=4$ 不能直接替代当前 $3\times3$ basis。故它不构成当前 C 的独立校准 source 或 F 的谱输入。此次仍未取得逐配置复矩阵、source IDs、独立链 lineage 或覆盖收据。
+补查的 [Wilson-loop correlation-matrix 研究](https://arxiv.org/pdf/hep-lat/9806005)明确构造 $M\times M$ 矩阵并报告 $\beta=5.95,L/a=16,N_{meas}=600,M=4$ 与 $\beta=6.07,L/a=20,N_{meas}=780,M=4$；这些数字可作算法和样本规模线索，但它们不是冻结的 $\beta=6.0,N_t=16/32$ matched 生产输入，且 $M=4$ 汇总不能直接替代当前 $3\times3$ 谱字节。故它不构成当前 C 的独立校准 source 或 F 的谱输入。此次仍未取得逐配置复矩阵、source IDs、独立链 lineage 或覆盖收据。
 
 **C 的精确二项校准判据。** 令 $k$ 为 $n$ 个独立完整 calibration panels 中 $J\nsubseteq H_{MBB}$ 的次数；用单侧 Clopper–Pearson 上界证明失败率不超过 $q_0=1/80$，其精确整数放行条件为
 \[
