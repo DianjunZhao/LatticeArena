@@ -2797,6 +2797,8 @@ t_j=\frac{20C_jL_j+\sqrt{(20C_jL_j)^2+32\gamma_{ps}(Q)(n+1/\gamma_{ps}(Q))V_jL_j
 \]
 在等宽 dependency-graph 半径、无 TV/额外误差时，令 $c=\sqrt{\kappa\log(1/.013)/(2n)}$，有 $p_W=c$、$p_a=(19/9)c$，故必要条件为 $n/\kappa>(29/9)^2\log(1/.013)/2\simeq22.54$。不满足时无需继续该预注册 bounded-risk 门；满足仅说明未被这一粗界排除，不代表覆盖或功效通过。
 
+实际 preflight 应使用已选定校准路线的三个向上保守总扣减 $p_W,p_S,p_C$，包含相应统计半径、path-TV/初态偏移、reference 与数值外包误差。若以精确有理数或经向下舍入的和确认 $(10/9)p_W+\max(p_S,p_C)\ge1$，则在 score 支持 $[0,1]$ 下该组 LCB 不可能同时严格为正，可在读取 score outcomes 前标为“此统计判据无功效/不可能放行”。该判断不证明 trainable-W 的真实风险比未超过 `10/9`，也不等价于 SLSQP 或 Chebyshev 物理比较失败；左端小于 1 也只表示未被此必要条件排除。
+
 文字流程：`freeze reference/training -> define actual paired-block chain Q -> prove gamma_ps and initial-TV, or prove source-bound graph -> compute three conservative score-column LCBs and B_TV -> check (10/9)p_W+max(p_a)<1 -> apply all three >0 gates / ABSTAIN`。source root、实际依赖与 coverage 仍由 producer 和独立 reviewer 提供，不能由该定理或模拟补写。
 
 ### 2026-12-05 候选报告测试精简与 production intake 边界

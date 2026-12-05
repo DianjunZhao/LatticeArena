@@ -3241,4 +3241,11 @@ L_{set}=\inf_{\theta\in S_{pair}}\min\{g_{id}(\theta),g_{stout}(\theta)\}.
 \]
 则在集合覆盖事件上 `L_set ≤ min(g_id(theta_true),g_stout(theta_true))`，无需另证 bootstrap 对 `min` 的一致性。若保留现有 MBB 点估计 `L_pair`，只有在逐次数据包内证明 `L_pair ≤ L_set` 时，才可把它作为同一 `.00625` 覆盖事件下的保守下界；否则直接使用 `L_set` 或弃权。若以 `L_set` 取代 MBB，后续 `L_pair` 统一指 `L_set`，不得对同一统计误差重复扣界。该路线不能通过摘要点值或历史 bootstrap hull 构造 `S_pair`，也不能免除完整失败分母。
 
+在同一个覆盖集 $S_{pair}$、同一冻结 selector/拟合分支和完整未排除 nuisance 域上，有
+\[
+\inf_{\theta\in S_{pair}}\min\{g_{id}(\theta),g_{stout}(\theta)\}
+=\min\left\{\inf_{\theta\in S_{pair}}g_{id}(\theta),\;\inf_{\theta\in S_{pair}}g_{stout}(\theta)\right\}.
+\]
+因此 producer 可以分别给出两个经过认证的向下外界，再取较小值构造 `L_set`，不必直接优化非光滑的 `min`。两个优化必须使用完全相同的 $S_{pair}$ 及覆盖事件；单个可行拟合点只给各自 infimum 的上界，不能当作所需下界。这个代数分解不提供矩阵、覆盖证明或 reviewer 认证。
+
 F 的其余界仍在同一个 `Omega` 上重算：六个 `(kernel,R)` fit-minus-proxy 分支的全 hull、`R=3−2` 的有符号 model bridge、24 个 `q/h/x` 分量及四个 model cells、`B_k` 和 `F_ref,L=min_k(L_pair−B_k)>0`。独立 review 从 raw `3×3` matrices 重建 `S_pair` 覆盖证明与极值；28-cell alpha、统计/系统误差预算不得因改用该路线而重复或挪用。这个备选只绕过非光滑 min 的 bootstrap theorem，不提供真实 `N_t=16/32` 矩阵、谱/热污染上界或 reviewer 身份。诊断表另列 `coverage(S_pair) | alpha | L_set | L_pair | L_pair−L_set | min_k(L_pair−B_k) | failed/abstained | review`；无生产集合时端点写 `NOT_COMPUTED`。当前 primary 与 `NOT_READY/UNCERTIFIED` 状态不变。
