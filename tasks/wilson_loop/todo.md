@@ -3115,3 +3115,36 @@ F: matched Nt16/Nt32 3x3 bytes -> common Ω and q/h/x/model boxes
 **测试精简记录。** 删除两个只重读固定日期报告并重复校验 artifact SHA/历史计数的函数：`test_producer_reader_integration_report_hashes_and_counts` 与 `test_transition_chart_status_report_hashes_and_denominators`。它们不调用当前 reader；保留当前 producer/transfer-trace snapshot 测试中的有效输入、错误谱/矩阵、覆盖分母、hash 错绑与 closed-split 行为。报告 artifacts 继续留在仓库供人工追溯，不再由重复测试硬编码其历史状态。
 
 **删除后的定向回归。** 与 Optimize D06 数值 reader 合并运行 `test_wilson_f_lane_two_sector_fit_candidate.py`、`test_wilson_f_lane_transfer_trace_reader.py`、`test_wilson_spectral_q_bound_reader.py` 和 `test_optimize_d06_numeric_error_bound.py`，结果 **45 passed**；`py_compile` 与 `git diff --check` 通过。仅 CPU/结构测试，未读取生产谱/校准包或运行 GPU/MPI。
+
+### 2026-12-05 Wilson 理论输入收敛与轻量测试审计
+
+**C finite-$T$ Creutz lane。** 独立 calibration root 必须来自与 confirmation 相同目标总体、定义和权重，但不能复用 confirmation 的结果选择或调参。若独立 calibration 给四角均值同时盒 $B$ 的覆盖率下界为 `.975`，令 $J=\chi(B)$，实际放行事件 $A$ 要求 $J\subseteq H$、`halfwidth(H)≤.02`、正均值和有效分母。逐样本有 $A\cap\{\chi(\mu)\notin H\}\subseteq\{\mu\notin B\}$，故
+\[
+\Pr\{A\text{ 且漏掉真实 Creutz 值}\}\le .025.
+\]
+这是无条件 false-release bound；不能换写成 $\Pr(\chi(\mu)\in H\mid A)\ge.975$，也不推出未来随机 confirmation hull 自动包含当前 calibration hull。独审要从 calibration raw four-corner means 重算 target weighting、$B,J,H$ 和放行规则。C lane 仍选有限-$T$ Creutz primary；同一 calibration 数据上选出的更窄方法不能冒充独立 confirmation。
+
+**F ground-state force lane。** 同一 source/coverage 集 $\Omega$ 必须包含 matched `N_t=16/32` 原始复 `3×3` 矩阵、合法跨 $N_t$ 配对、两 kernel × 四角的 $q/h/x$（24 个分量）和四个模型格。先为每个 `(kernel,R)` 对六条 fit branch 的 $g-p$ 有符号区间取 hull $I_{kR}$，再取
+\[
+M_k=I_{k3}-I_{k2}
+=[l_{k3}-u_{k2},\ u_{k3}-l_{k2}].
+\]
+在同一个 $\Omega$ 上，前一 estimator bridge 与 $q/h/x$、model remainder 的 $p-F_{0,k}$ 合并成 $B_k^+$；已在 $q/h/x$ 计过的热/弱态项不得重复放入 $M_k$。若预先冻结某一 block length $L_0\in\{2,5,10\}$ 的 paired-min 单侧误差界为 `.00625`，则 `L_pair=min(L_2,L_5,L_10)≤L_L0` 更保守，保留该覆盖率无需假定不同 block-length hull 独立。最终
+\[
+L_k=L_{pair}-B_k^+,\qquad F_{ref,L}=\min_k L_k>0
+\]
+才给出可作归一化的正参考力下界。
+
+可作辅助物理一致性检查的谱 witness：对热污染已经去除/外包的固定投影
+\[
+c_R(t)=\sum_n w_n z_n^t,\quad w_n\ge0,\quad z_0=\max_n z_n,
+\]
+若独立来源给某个 $t_0$ 的基态贡献 fraction $\omega_R>0$，则对 $d>0$ 的矩比 $r=c_R(t_0+d)/c_R(t_0)$ 有
+\[
+\omega_R z_0^d\le r\le z_0^d.
+\]
+因此 $r_L^{1/d}\le z_0\le \min[1,(r_U/\omega_R)^{1/d}]$（仅当能量非负已证时可使用上端的 1 截断），外向传播 $E_0=-\log z_0$ 可校验弱 overlap / ground-state bridge。有限时间矩阵自身不能给出 $\omega_R$；该 witness 不能代替 joint estimator bridge 或 `q/h/x` coverage。若不同 kernel 要识别为同一物理基态力，还需独立确认它们共享空间 transfer Hamiltonian 与算符目标。
+
+**文本诊断。** `C: independent calibration lineage -> four positive means -> simultaneous B(.975) -> J=chi(B) -> random H/precision gate -> release A; unconditional P(A and miss)≤.025, conditional coverage NOT CLAIMED`。`F: matched Nt16/Nt32 matrices -> one Ω -> six fit−proxy branches per (k,R) -> M_k -> q/h/x + model -> L_pair -> positive F_ref,L -> independent review`。空包分母必须写 `NOT_COMPUTED`，不能把 toy matrix、历史图或 reviewer 的身份自述转换成生产输入。
+
+**本次测试代码精简。** 把 `test_wilson_f_lane_omitted_coverage_source_manifest.py` 三条 transitive source-role 映射检查并入 `test_wilson_f_lane_multistratum_screen.py`，删除仅作字典路径比较的独立测试文件；映射告警保留。Pion/Optimize 的重复输出目录名或固定 snapshot 名断言也已删减，数值、coverage、overflow、矩阵错绑和真实 reader 拒绝行为未删。

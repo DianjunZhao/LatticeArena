@@ -2710,3 +2710,36 @@ D11 dispatch bytes + declared unit/norm-shell domain
 最小负控在原 adapter fixture 中验证：保留 RunSpec/cost-ledger 全计划，同时从全部 route 共用的 q matrix 与 block-chain ID 列表删掉同一个 block，读取器因 plan mismatch 拒绝并输出缺失 ID 数/样例及整项 unresolved 分母；另一个负控验证未认证 `failed` ledger label 被拒，并按 arm 列出 valid、未认证失败声明和 unresolved。没有新增测试文件，也未扩展重复 schema panel。定向命令 `python -m pytest -q tests/test_optimize_evidence_adapter.py tests/test_optimize_snapshot_reader.py tests/test_optimize_d06_numeric_error_bound.py --tb=short`：**52 passed**。本地流程图：`RunSpec IDs -> per-arm terminal ledger -> q IDs/mask -> complete denominator, or annotated ABSTAIN with missing IDs and per-arm unresolved counts`。
 
 尚缺同根真实 raw `C/A/f0` 与 numerical enclosure 生产输入、独立 solver-failure event authority、共同 reference/f0 覆盖、依赖/coverage 收据、实际 optimizer 运行与 D11 dispatch proof；因此软件 join 闭合不提升生产证据等级，D04/D06/D11 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
+
+### 2026-12-05 Optimize 共同 reference 外包与 D11 输入域边界冻结
+
+**D06 可复算合同。** 三臂必须从同一 immutable source root 左连接相同的 `(RunSpec, split, block_id, time, arm)` 计划表。每臂每块每个冻结时间点外包 $C,A,f_0$，只有 $A_L>0$ 且 $f_{0,L}>0$ 才传播
+\[
+q=\frac{C}{A f_0},\qquad \ell(q)=\min\{(q-1)^2,1\}.
+\]
+先用正分母区间的端点传播 $q$，再对整个 $q$ 区间传播 $\ell$：区间含 $1$ 时下端为 0；区间含 $q\le0$ 或 $q\ge2$ 时上端为 1；其余端点值由单调支路给出。独立 solver-event 字节和 authority review 通过的失败臂整块记 `[1,1]`；仅有 ledger 的 `failed` 字符串、缺行、重复 ID 或 unresolved 不构成失败观测，关联比较应 abstain 并留在完整 planned 分母。
+
+所有 arm/block 共用同一个 $f_0$ 可行成员 $D$。先在每个 $D$ 上对完整计划求均值，再对 nuisance domain 取最坏值：
+\[
+L_W=\min_D\frac1n\sum_i l_{iWD},\qquad
+L_a=\min_D\frac1n\sum_i\left(l_{iaD}-\frac{10}{9}u_{iWD}\right),
+\]
+其中 $a$ 分别为同预算 SLSQP 和固定 degree-4 Chebyshev；不得逐块拼接不同的最佳 reference。当前保留三分量 widths $(1,19/9,19/9)$，bounded-block single-event alpha 预算为 `.010 + .001 + 3×.013 = .050`（reference、path-TV、三项 score 分别列账）；颜色数 $\chi$ 的半径按
+\[
+r_{N,j}=\sqrt{\frac{\chi\log(1/\alpha_j)}{2n^2}\sum_i w_{ij}^2},\qquad
+B_{TV,j}=\frac1n\sum_i w_{ij}\delta_i
+\]
+计算，并从端点下界扣除 $r_{N,j}+B_{TV,j}$。该结论只在实际三臂分数对应的 dependency/color theorem 和覆盖 receipt 被证明后有效；相同 IDs 不蕴含独立。
+
+**D11 runtime contract 的可声明范围。** 当前 [`d11_runtime_arithmetic_contract.py`](d11_runtime_arithmetic_contract.py) 已有 v2 exact-unit / certified norm-shell schema、有序 DAG 有理误差递推、source proof-byte digest、dispatch 和 review claim 绑定。若 $\|v-u\|_2\le\delta$、$\|u\|_2=1$，每个节点的局部误差 $e_j$ 与父边增益 $L_{jp}$ 对整个承诺范围成立，且执行算子 $T_d$ 与 canonical $T$ 的差满足 $\|T_d-T\|\le\eta$，则可用
+\[
+E_j=e_j+\sum_p L_{jp}E_p,\qquad
+\|\widehat{T_dv}-Tv\|\le E_{out}+\eta(1+\delta)+\|T\|\delta.
+\]
+这是对“声明域内任意 RHS”的统一合同；不是对有限样本 panel 的插值。local bounds 必须覆盖 exact 与 rounded parents、pre-round intermediate 和存储值，并交代 binary/ISA、complex division、FMA、reduce 顺序、overflow、渐进下溢/FTZ/DAZ。receipt 的哈希、字段 replay 和身份声明不认证这些前提。
+
+全体 finite binary64 输入幅度的 v3 仍必须拒绝：无缩放的首级 $G$ 乘法可在最终 operator 输出本应有限时先中间溢出。若以后确需全幅域，可实现线性 map 的 mantissa/exponent scaled I/O（例如把 $v=2^e\tilde v$、执行有界范数的 $T\tilde v$、以不物化 $2^e$ 的编码返回），但必须将输入解码、取消相消、每个 dispatch 及输出转换的误差都纳入同一 DAG；在此之前 exact-unit / source-bound norm-shell 是唯一可声明域，不能把 v3 标成已完成。
+
+**文本诊断与剩余工作：** `one RunSpec/root -> raw C/A/f0 slices -> paired planned-ID join -> exact/residual/fit enclosure -> common-f0 D -> W/SLSQP/Chebyshev LCB + full denominator -> actual dependence/coverage receipt`；`D11 RHS domain -> exact dispatch/DAG bytes -> per-node range/e_j/L_jp -> rational replay -> operator/encoding bridge -> independent review`。生产 raw slices、真实 solver failure authority、dependency/coverage receipt、actual dispatch bytes 和独立复核均未提供，端点仍 `NOT_COMPUTED`；Optimize 的生产状态继续 `NOT_READY/UNCERTIFIED`。
+
+**本次测试代码精简。** `test_optimize_draft_plan.py` 保留逐项 source/artifact SHA 遍历，删除 11 条重复写死 snapshot 文件名的断言；完整计划定义和 no-launch 约束仍由第一个测试覆盖。未删除 D06 区间传播、D11 overflow 负控或任何生产 reader fail-closed 检查。

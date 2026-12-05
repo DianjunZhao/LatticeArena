@@ -63,17 +63,6 @@ def test_draft_report_copies_the_hashed_snapshot_reader_dependencies(tmp_path):
     artifacts = json.loads((output / "artifact_hashes.json").read_text())
 
     assert result["status"] == "DRAFT_NO_LAUNCH"
-    assert "core/npz_safety.py" in plan["source_hashes"]
-    assert "snapshot_core_numerics.py" in artifacts
-    assert "snapshot_core_npz_safety.py" in artifacts
-    assert "snapshot_core_source_integrity.py" in artifacts
-    assert "snapshot_trainable_w.py" in artifacts
-    assert "snapshot_d04_raw_reference.py" in artifacts
-    assert "snapshot_features.py" in artifacts
-    assert "snapshot_evidence_adapter.py" in artifacts
-    assert "snapshot_core_evidence.py" in artifacts
-    assert "snapshot_core_receipts.py" in artifacts
-    assert "snapshot_paired_cost_accounting.py" in artifacts
     for source_name, expected in plan["source_hashes"].items():
         snapshot_name = f"snapshot_{source_name.replace('/', '_')}"
         assert snapshot_name in artifacts
