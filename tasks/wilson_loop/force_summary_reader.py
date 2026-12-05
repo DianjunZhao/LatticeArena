@@ -3,8 +3,9 @@
 This reader derives the positive reference-force lower bound from a paired
 identity/stout statistical lower bound and same-snapshot q/h/x/model envelopes.
 It does not fit the force interval or establish GEVP/thermal coverage. Per-Nt
-ledger parsing is structural replay only; referenced proofs, reviewer identity,
-and physical bounds are not authenticated here.
+planned IDs are checked against separately captured frozen-plan bytes, but the
+plan's precommit timing, referenced proofs, reviewer identity, and physical
+bounds are not authenticated here.
 """
 from __future__ import annotations
 
