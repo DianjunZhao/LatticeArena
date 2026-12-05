@@ -57,12 +57,12 @@ _COMMON_REQUIRED = frozenset({
 _REQUIRED_V7 = _COMMON_REQUIRED | {"qhx_corner_bounds", "estimator_bridge"}
 
 _BRIDGE_SCHEMA = "wilson-f-per-radius-fit-minus-proxy-bridge-v1"
-_MATRIX_RECEIPT_SCHEMA = "wilson-f-matched-nt16-32-matrix-source-v3"
+_MATRIX_RECEIPT_SCHEMA = "wilson-f-matched-nt16-32-matrix-source-v4"
 _BRIDGE_REVIEW_SCHEMA = "wilson-f-per-radius-fit-bridge-independent-review-v1"
 _BRIDGE_REVIEW_SCOPE = "all-selected-kernel-fit-branches-and-fit-minus-proxy-enclosures"
 _BRIDGE_COVERAGE_SCOPE = "simultaneous-six-fit-branches-per-kernel-and-radius"
 _BRIDGE_COVERAGE_METHOD = "simultaneous-over-6-branches-and-2-endpoints-per-kernel-radius-cell"
-_MATRIX_DATA_SCHEMA = "wilson-f-matched-nt16-32-raw-matrices-v2"
+_MATRIX_DATA_SCHEMA = "wilson-f-matched-nt16-32-raw-matrices-v3"
 
 
 def _canonical_sha256(value: object) -> str:
@@ -250,6 +250,8 @@ def _parse_matched_matrix_receipt(
         "nt16_ensemble_id", "nt32_ensemble_id",
         "nt16_configuration_ids_sha256",
         "nt32_configuration_ids_sha256",
+        "beta_exact", "spatial_extents", "spatial_boundary", "temporal_boundary",
+        "normalization_id",
     }
     if not isinstance(receipt, dict) or set(receipt) != fields:
         raise ValueError("matched 3x3 matrix receipt fields differ from the selected source contract")
@@ -262,9 +264,20 @@ def _parse_matched_matrix_receipt(
             or receipt["match_scope"] != "same-spatial-geometry-action-boundary-operator-source-sink"):
         raise ValueError("matched 3x3 receipt does not bind the captured split, raw matrices, and fit support")
     for name in ("spatial_geometry_id", "gauge_action_id", "boundary_condition_id",
-                 "operator_basis_id", "source_sink_convention_id"):
+                 "operator_basis_id", "source_sink_convention_id", "beta_exact",
+                 "spatial_boundary", "temporal_boundary", "normalization_id"):
         if not isinstance(receipt[name], str) or not receipt[name].strip():
             raise ValueError(f"matched 3x3 receipt {name} must be explicit")
+    if receipt["beta_exact"] != "6":
+        raise ValueError("matched 3x3 receipt beta_exact must be canonical '6'")
+    spatial_extents = receipt["spatial_extents"]
+    if (not isinstance(spatial_extents, list) or len(spatial_extents) != 3
+            or any(type(extent) is not int for extent in spatial_extents)
+            or spatial_extents != [16, 16, 16]):
+        raise ValueError("matched 3x3 receipt spatial_extents must be [16,16,16]")
+    if (receipt["spatial_boundary"] != "periodic"
+            or receipt["temporal_boundary"] != "periodic"):
+        raise ValueError("matched 3x3 receipt must declare periodic spatial and temporal boundaries")
     if (receipt["operator_order"] != list(KERNELS)
             or receipt["R_values"] != list(R_VALUES)
             or receipt["time_slices"] != list(range(1, 8))
@@ -287,16 +300,19 @@ def _parse_matched_matrix_receipt(
         _digest(receipt[name], f"matched_matrix_receipt.{name}")
     setup = {name: receipt[name] for name in (
         "spatial_geometry_id", "gauge_action_id", "boundary_condition_id",
-        "operator_basis_id", "source_sink_convention_id",
+        "operator_basis_id", "source_sink_convention_id", "beta_exact",
+        "spatial_boundary", "temporal_boundary", "normalization_id",
     )}
     observed = {
         "nt16": _parse_raw_matrix_payload(
             nt16_matrix_payload, label="Nt=16", expected_temporal_extent=16,
             expected_ensemble_id=receipt["nt16_ensemble_id"], expected_setup=setup,
+            expected_spatial_extents=(16, 16, 16),
         ),
         "nt32": _parse_raw_matrix_payload(
             nt32_matrix_payload, label="Nt=32", expected_temporal_extent=32,
             expected_ensemble_id=receipt["nt32_ensemble_id"], expected_setup=setup,
+            expected_spatial_extents=(16, 16, 16),
         ),
     }
     for extent, prefix in (("nt16", "nt16"), ("nt32", "nt32")):
@@ -317,6 +333,7 @@ def _parse_raw_matrix_payload(
     expected_temporal_extent: int,
     expected_ensemble_id: str,
     expected_setup: Mapping[str, str],
+    expected_spatial_extents: tuple[int, int, int] = (16, 16, 16),
 ) -> dict[str, Any]:
     """Decode raw matrices and bind their embedded run/setup identity to the receipt."""
     validate_npz_payload(payload, max_uncompressed_bytes=512 * 1024 * 1024)
@@ -325,7 +342,9 @@ def _parse_raw_matrix_payload(
             if set(archive.files) != {
                 "schema", "temporal_extent", "ensemble_id", "spatial_geometry_id",
                 "gauge_action_id", "boundary_condition_id", "operator_basis_id",
-                "source_sink_convention_id", "configuration_ids", "R_values",
+                "source_sink_convention_id", "beta_exact", "spatial_extents",
+                "spatial_boundary", "temporal_boundary", "normalization_id",
+                "configuration_ids", "R_values",
                 "time_slices", "operator_order", "matrix_axes", "correlator_re_im",
             }:
                 raise ValueError(f"{label} matrix NPZ fields differ from the raw source contract")
@@ -335,9 +354,11 @@ def _parse_raw_matrix_payload(
             setup = {
                 name: np.asarray(archive[name]) for name in (
                     "spatial_geometry_id", "gauge_action_id", "boundary_condition_id",
-                    "operator_basis_id", "source_sink_convention_id",
+                    "operator_basis_id", "source_sink_convention_id", "beta_exact",
+                    "spatial_boundary", "temporal_boundary", "normalization_id",
                 )
             }
+            spatial_extents = np.asarray(archive["spatial_extents"])
             ids = np.asarray(archive["configuration_ids"])
             radii = np.asarray(archive["R_values"])
             times = np.asarray(archive["time_slices"])
@@ -361,6 +382,15 @@ def _parse_raw_matrix_payload(
         if (actual.ndim != 0 or actual.dtype.kind != "U"
                 or not actual.item().strip() or actual.item() != expected):
             raise ValueError(f"{label} embedded {name} differs from the matched receipt")
+    if (spatial_extents.dtype.str != "<i8" or spatial_extents.shape != (3,)
+            or spatial_extents.tolist() != list(expected_spatial_extents)):
+        raise ValueError(f"{label} embedded spatial_extents differ from the matched receipt")
+    if (setup["beta_exact"].ndim != 0 or setup["beta_exact"].dtype.kind != "U"
+            or setup["beta_exact"].item() != "6"):
+        raise ValueError(f"{label} embedded beta_exact must be canonical '6'")
+    if (setup["spatial_boundary"].item() != "periodic"
+            or setup["temporal_boundary"].item() != "periodic"):
+        raise ValueError(f"{label} embedded boundary conditions must both be periodic")
     if (ids.ndim != 1 or ids.dtype.str != "<i8" or ids.size == 0
             or np.any(ids[1:] <= ids[:-1])):
         raise ValueError(f"{label} configuration IDs must be unique increasing little-endian int64")
@@ -389,6 +419,7 @@ def _parse_raw_matrix_payload(
         "temporal_extent": int(temporal_extent),
         "ensemble_id": str(ensemble_id.item()),
         **{name: str(value.item()) for name, value in setup.items()},
+        "spatial_extents": spatial_extents.tolist(),
         "configuration_count": int(ids.size),
         "configuration_ids_sha256": hashlib.sha256(ids.tobytes()).hexdigest(),
         "correlator_shape": list(matrices.shape),
@@ -910,6 +941,11 @@ def read_estimator_bridge_source_snapshot(
         "source_sha256": hashes,
         "matched_matrix_contract": {
             "schema": matrix_receipt["schema"],
+            "beta_exact": matrix_receipt["beta_exact"],
+            "spatial_extents": matrix_receipt["spatial_extents"],
+            "spatial_boundary": matrix_receipt["spatial_boundary"],
+            "temporal_boundary": matrix_receipt["temporal_boundary"],
+            "normalization_id": matrix_receipt["normalization_id"],
             "operator_order": matrix_receipt["operator_order"],
             "R_values": matrix_receipt["R_values"],
             "time_slices": matrix_receipt["time_slices"],

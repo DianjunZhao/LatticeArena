@@ -27,6 +27,7 @@ from tasks.wilson_loop.evidence_adapter import (
 from tasks.wilson_loop.lane_contract import selected_protocol
 from tasks.wilson_loop.force_summary_reader import (
     _MATRIX_DATA_SCHEMA,
+    _MATRIX_RECEIPT_SCHEMA,
     _parse_matched_matrix_receipt,
     _parse_raw_matrix_payload,
     _parse_summary_bytes,
@@ -92,6 +93,10 @@ def test_raw_matrix_ids_use_overflow_safe_strict_order(configuration_ids, accept
         "boundary_condition_id": "test-boundary",
         "operator_basis_id": "test-basis",
         "source_sink_convention_id": "test-source-sink",
+        "beta_exact": "6",
+        "spatial_boundary": "periodic",
+        "temporal_boundary": "periodic",
+        "normalization_id": "test-correlator-normalization-v1",
     }
     buffer = BytesIO()
     np.savez(
@@ -100,6 +105,7 @@ def test_raw_matrix_ids_use_overflow_safe_strict_order(configuration_ids, accept
         temporal_extent=np.asarray(16, dtype="<i8"),
         ensemble_id=np.asarray("int64-order-test"),
         **{name: np.asarray(value) for name, value in setup.items()},
+        spatial_extents=np.asarray([16, 16, 16], dtype="<i8"),
         configuration_ids=ids,
         R_values=np.asarray(R_VALUES, dtype="<i8"),
         time_slices=np.arange(1, 8, dtype="<i8"),
@@ -117,13 +123,14 @@ def test_raw_matrix_ids_use_overflow_safe_strict_order(configuration_ids, accept
         parsed = _parse_raw_matrix_payload(
             buffer.getvalue(), label="Nt=16", expected_temporal_extent=16,
             expected_ensemble_id="int64-order-test", expected_setup=setup,
+            expected_spatial_extents=(16, 16, 16),
         )
         assert parsed["configuration_count"] == 2
         with pytest.raises(ValueError, match="embedded temporal extent"):
             _parse_raw_matrix_payload(
                 buffer.getvalue(), label="crosswired Nt=32",
                 expected_temporal_extent=32, expected_ensemble_id="int64-order-test",
-                expected_setup=setup,
+                expected_setup=setup, expected_spatial_extents=(16, 16, 16),
             )
     else:
         with pytest.raises(ValueError, match="unique increasing little-endian int64"):
@@ -852,6 +859,10 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
         "boundary_condition_id": "synthetic-boundary-conditions",
         "operator_basis_id": "synthetic-identity-ape-stout-basis",
         "source_sink_convention_id": "synthetic-source-sink-convention",
+        "beta_exact": "6",
+        "spatial_boundary": "periodic",
+        "temporal_boundary": "periodic",
+        "normalization_id": "synthetic-correlator-normalization-v1",
     }
 
     def matrix_payload(configuration_ids, temporal_extent, ensemble_id):
@@ -866,6 +877,7 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
             temporal_extent=np.asarray(temporal_extent, dtype="<i8"),
             ensemble_id=np.asarray(ensemble_id),
             **{name: np.asarray(value) for name, value in setup.items()},
+            spatial_extents=np.asarray([16, 16, 16], dtype="<i8"),
             configuration_ids=ids,
             R_values=np.asarray(R_VALUES, dtype="<i8"),
             time_slices=np.arange(1, 8, dtype="<i8"),
@@ -886,7 +898,7 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
     nt16_hash = hashlib.sha256(nt16_bytes).hexdigest()
     nt32_hash = hashlib.sha256(nt32_bytes).hexdigest()
     matrix_receipt = {
-        "schema": "wilson-f-matched-nt16-32-matrix-source-v3",
+        "schema": _MATRIX_RECEIPT_SCHEMA,
         "split_id": envelopes["q_excited"]["chain"]["split_id"],
         "manifest_sha256": common_hash,
         "gevp_fit_support_sha256": q_support_hash,
@@ -908,6 +920,7 @@ def _force_summary_snapshot_bundle(tmp_path, *, summary_override=None, overlap_r
         "nt32_ensemble_id": "synthetic-ensemble-nt32",
         "nt16_configuration_ids_sha256": nt16_ids_hash,
         "nt32_configuration_ids_sha256": nt32_ids_hash,
+        "spatial_extents": [16, 16, 16],
     }
     matrix_receipt_bytes = json.dumps(
         matrix_receipt, sort_keys=True, separators=(",", ":"), allow_nan=False,
@@ -1499,6 +1512,8 @@ def test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts(tmp_pat
         "valid": 6, "failed": 0, "abstained": 0,
     }
     assert bridge_source["matched_matrix_contract"]["operator_order"] == list(KERNELS)
+    assert bridge_source["matched_matrix_contract"]["beta_exact"] == "6"
+    assert bridge_source["matched_matrix_contract"]["spatial_extents"] == [16, 16, 16]
     assert bridge_source["matched_matrix_contract"]["observed_nt16"]["configuration_count"] == 8
     assert bridge_source["matched_matrix_contract"]["observed_nt32"]["configuration_count"] == 8
     assert bridge_source["matched_matrix_contract"]["observed_nt16"]["correlator_shape"] == [8, 2, 7, 3, 3, 2]
@@ -1511,6 +1526,40 @@ def test_force_snapshot_reader_recomputes_qhx_and_rechecks_matrix_counts(tmp_pat
             json.dumps(matrix_receipt).encode(), routes["spectral_model_truncation"],
             expected_split_id=envelopes["q_excited"]["chain"]["split_id"],
             nt16_matrix_payload=matrix_snapshot.read_bytes("nt16_matrix_data"),
+            nt32_matrix_payload=matrix_snapshot.read_bytes("nt32_matrix_data"),
+        )
+    matrix_receipt_bytes = matrix_snapshot.read_bytes("matched_matrix_receipt")
+    hashes = routes["spectral_model_truncation"]
+    split_id = envelopes["q_excited"]["chain"]["split_id"]
+
+    def replace_npz_member(payload, member, value):
+        with np.load(BytesIO(payload), allow_pickle=False) as archive:
+            arrays = {name: np.asarray(archive[name]) for name in archive.files}
+        arrays[member] = np.asarray(value)
+        buffer = BytesIO()
+        np.savez(buffer, **arrays)
+        return buffer.getvalue()
+
+    nt16_payload = matrix_snapshot.read_bytes("nt16_matrix_data")
+    for member, value, reason in (
+        ("beta_exact", "5", "embedded beta_exact"),
+        ("spatial_extents", [16, 16, 32], "embedded spatial_extents"),
+        ("spatial_boundary", "open", "embedded spatial_boundary"),
+        ("temporal_boundary", "open", "embedded temporal_boundary"),
+        ("normalization_id", "other-normalization", "embedded normalization_id"),
+    ):
+        with pytest.raises(ValueError, match=reason):
+            _parse_matched_matrix_receipt(
+                matrix_receipt_bytes, hashes, expected_split_id=split_id,
+                nt16_matrix_payload=replace_npz_member(nt16_payload, member, value),
+                nt32_matrix_payload=matrix_snapshot.read_bytes("nt32_matrix_data"),
+            )
+    bad_contract = json.loads(matrix_receipt_bytes)
+    bad_contract["beta_exact"] = "5"
+    with pytest.raises(ValueError, match="beta_exact must be canonical"):
+        _parse_matched_matrix_receipt(
+            json.dumps(bad_contract).encode(), hashes, expected_split_id=split_id,
+            nt16_matrix_payload=nt16_payload,
             nt32_matrix_payload=matrix_snapshot.read_bytes("nt32_matrix_data"),
         )
     components = reader["diagnostic"]["q_h_x_force_unit_bounds"]
