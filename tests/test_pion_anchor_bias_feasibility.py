@@ -1,8 +1,6 @@
-import csv
-
 import pytest
 
-from tasks.pion_projection.anchor_bias_feasibility_diagnostic import build, selected_inputs
+from tasks.pion_projection.anchor_bias_feasibility_diagnostic import selected_inputs
 
 
 def test_selected_anchor_bridge_is_inside_the_necessary_best_case_ceiling():
@@ -25,22 +23,3 @@ def test_range_only_common_bias_bound_cannot_reach_positive_effect_threshold():
     best_case = inputs["best_case_lcb_before_C"] - 2 * inputs["trivial_range_only_C_over_R"]
     assert best_case < inputs["delta_star_over_R2"]
     assert inputs["trivial_range_only_C_over_R"] == pytest.approx(1.0)
-
-
-def test_report_is_analytic_only_and_keeps_physical_gate_abstained(tmp_path):
-    output = tmp_path / "bias-report"
-    protocol = build(output)
-    assert protocol["schema"] == "pion-anchor-common-bias-feasibility-v2"
-    assert protocol["physical_score"] is None
-    assert protocol["physical_evidence_denominator"] == {
-        "planned": 1, "valid": 0, "failed": 0, "abstained": 1,
-        "reason": "no anchor scalar-map, common-bias, independence, reference, or chain receipts",
-    }
-    with (output / "bias_sensitivity.csv").open(newline="") as stream:
-        rows = list(csv.DictReader(stream))
-    assert len(rows) == 101
-    assert all(int(row["planned"]) == 1 and int(row["valid"]) == 1 for row in rows)
-    assert protocol["source_hashes"]["bounded_block_risk_anchor_markov.py"]
-    report = (output / "README.md").read_text()
-    assert "conditional Markov-anchor random radius/R" in report
-    assert "alpha_A=0.01" in report

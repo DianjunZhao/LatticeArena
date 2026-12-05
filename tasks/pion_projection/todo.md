@@ -2413,3 +2413,11 @@ reader 对路径首项 TV 与 pseudo-gap 门限采用有资源上限的精确有
 **公开 correlator 数据不能替换 frozen E 包。** [NPLQCD Zenodo 20433639](https://zenodo.org/records/20433639) 页面列有 pion operator-matrix HDF5，$N_{cfg}=16{,}368$、$N_t=24$，且提供 unblocked 文件。它与当前 $N_t=16$、4,000 个 E 单位、指定 PP$_{n=0,8,16}$/local A4P、同一 reference/anchor root 的合同不符；元数据也没有本任务的 updater/initial-law、全计划 score lineage 与 target bridge 收据。因此它可作不同 ensemble 的格式参考，但不能填 production evidence。本项依据 landing-page 元数据，不表示读取或下载了 HDF5 payload。
 
 文本流程：`frozen scalar map -> prove pi-a.s. domain or total bounded extension -> same-event C_U bridge -> initial TV + finite-j pseudo-gap -> full 4000×3 score table -> joint .01/.04 coverage -> conditional draft or ABSTAIN`。direct 路线独立为 `same E-root PP/A4P -> all finite-T spectrum branches -> A* target hull -> score table -> decision`。两个候选分支在真实 root、链和独立审阅到位前仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-05 Astra 二次复核与测试瘦身
+
+Astra 复核未发现需要研究者再选择的理论参数。当前可执行合同已明确：reference 与 anchor 共用同一 immutable E-root、同一有序 PP-even/A4P-odd 数据与 state IDs；每条实际 updater/目标不变律均需初始律和路径覆盖收据；direct $A^*$ 要覆盖所有相容有限-$T$ 弱重叠分支，surrogate 要在目标律全支持上定义或使用事前 total extension，并在同一覆盖事件上给出 signed $C/R$ hull。alpha 账户为 anchor/目标桥 ≤`.01`、score ≤`.04`；surrogate 另要求 $C_U/2.9\le.01$。因此缺项是实际 producer 字节与独立审阅，不是理论选择。
+
+**测试代码精简。** 删除 `test_pion_anchor_bias_feasibility.py` 与 `test_pion_anchor_support_theory.py` 中只重建图文/hash/文件清单的报告 smoke；保留前者的 best-case 与共偏差可行性计算，以及后者的周期谱比值解析反例和非法能量拒绝。缩短 multitime-alias 与三份已保存 Monte Carlo receipt tests，删除重复 artifact/source SHA 遍历、硬编码文件数和整段 README 文案断言；仍检查核心数值、`physical_score=null`、完整计划分母、拒绝重新运行昂贵模拟以及必需图像存在。未新增测试文件或函数；本轮未运行测试。报告图文和历史 artifacts 原样保留。
+
+接收包后的单一诊断路径仍为 `immutable E-root -> reference/anchor member and fit coverage -> updater + initial-TV/dependence receipt -> full planned 4,000×3 score table -> A* or same-event signed C/R bridge -> alpha and C_U gates -> independent review -> score or ABSTAIN`。任一真实来源缺失时输出首缺项和相应分母，不以合成数据、hash 自洽或 reviewer 声明升级物理状态。

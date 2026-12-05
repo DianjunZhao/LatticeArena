@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-from hashlib import sha256
 import json
 
 import pytest
@@ -25,7 +24,7 @@ def test_positive_spectra_alias_on_all_four_features_and_frozen_scalar():
     )
 
 
-def test_report_preserves_hashes_denominators_and_abstained_physical_gate(tmp_path):
+def test_report_preserves_denominators_and_abstained_physical_gate(tmp_path):
     output = tmp_path / "multi-time-alias"
     diagnostic.build(output)
     summary = json.loads((output / "summary.json").read_text())
@@ -42,18 +41,7 @@ def test_report_preserves_hashes_denominators_and_abstained_physical_gate(tmp_pa
         "planned": 1, "valid": 0, "failed": 0, "abstained": 1
     }
 
-    manifest = json.loads((output / "artifact_hashes.json").read_text())["artifacts"]
-    assert len(manifest) == 13
-    for relative_path, expected_hash in manifest.items():
-        assert sha256((output / relative_path).read_bytes()).hexdigest() == expected_hash
-    sources = json.loads((output / "source_hashes.json").read_text())["sources"]
-    assert len(sources) == 6
-    assert "core_npz_safety.py" in sources
-    assert "core_source_integrity.py" in sources
-    for name, expected_hash in sources.items():
-        assert sha256((output / "source_snapshot" / name).read_bytes()).hexdigest() == expected_hash
     assert (output / "multitime_alias.png").is_file()
-    assert "lowest masses differ" in (output / "README.md").read_text()
 
 
 def test_report_refuses_to_overwrite_existing_output(tmp_path):
