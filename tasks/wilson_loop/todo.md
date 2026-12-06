@@ -3393,6 +3393,8 @@ $$
 
 **公开 Nt=32 候选边界。** [RQCD `ens_004_selected`](https://zenodo.org/records/17494830) 页面给出 quenched plaquette $\beta=6.0$、$16^3\times32$、HMC/OMF4、20 steps、$\tau=2$，文件为 755 MB；页面明确称这是为 machine-learning 目的而选出的 configurations。它既不是 C lane 冻结的 $16^4$ 独立 calibration source，也不能单独满足 F 的 $N_t=16/32$ matched spectral package；页面未列本任务需要的复 $3\times3$ 矩阵、complete coverage denominator 或谱 review。没有下载 archive 或检查 payload。DESY 的历史清单本身说明数据“可能可用，需联系”，所以仍只是 acquisition lead，不是已取得的数据。现有 selected Q0/Q2/Q8 convenience files 不升级为 C/F 生产证据。
 
+**2026-12-06 RQCD DOI alias 去重。** 2025 Lattice 2025 演示文稿第 15 页把 `10.5281/zenodo.17494829` 列作 `16^3×32` quenched Wilson 数据集；只读解析该 DOI/Zenodo API 时，`17494829` 返回 HTTP 302 并落到 `17494830`（最终响应 HTTP 200）。规范记录 [`mc://ldg/rqcd/qcdML/ens_004_selected`](https://zenodo.org/records/17494830) 明确说明为 machine-learning 目的挑选的 configuration subset。因此两个编号按同一 acquisition lead 去重，不能计作两条独立链或扩大 calibration denominator。文字流：`presentation DOI 17494829 → redirect 17494830 → same selected-record URI → one lead, no source-denominator change`。未下载文件或读取 payload；这项只核实 catalog identity，不改变 C/F 的 `NOT_READY/UNCERTIFIED` 状态。
+
 只读查询 Zenodo 的 RQCD metadata 还找到 [`ens_001`](https://zenodo.org/records/15018324)：页面列为 quenched plaquette、$\beta=6.0$、$8^3\times16$，archive 为 22.6 GB，license 为 CC-BY-4.0。它是一个公开 Nt16 包线索，但和 `ens_004_selected` 的 $16^3$ 空间几何不匹配；该差异不能靠按配置 ID 配对或重采样消除。页面的 update algorithm 字段写作 `SU(2) heat bath`，具体实现语义仍须以包内 provenance 核验。本次未下载或检查 payload。因此这两条 RQCD 记录不能组成当前 F 的 matched Nt16/32 package，也不提供 C 所需 $16^4$ 校准链；若保留为将来有限体积桥接研究，需先版本化合同并另证体积修正，而不能放宽当前 gate。
 
 ### 2026-12-05 Wilson C coverage bytes 与 lineage ID 规范化
