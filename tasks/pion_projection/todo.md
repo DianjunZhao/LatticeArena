@@ -2600,3 +2600,9 @@ Astra 对照本文件开头的零坏态有限样本界与实际 reader 后，未
 A later exact `test -d` check found that the main checkout's `.cache/pion_projection/propagators` currently exists. This supersedes the older “cache path empty” note only for path existence; no directory listing, file count, manifest, IDs, split, digest, or payload was read. The project README describes this location as an old `S16T16` pilot propagator cache, not as the immutable production E/reference/anchor package. No source role, chain identity, candidate-blind split, or payload integrity has been verified. Do not add it to any planned denominator or use it to certify the frozen target.
 
 Text diagnostic: `known pilot-cache path -> present by exact existence check -> no names/IDs/splits/payload inspected -> E/reference/anchor roles, chain dependence, and coverage remain NOT_COMPUTED`. Pion stays `NOT_READY/UNCERTIFIED`, `physical_score=null`, and sealed inputs remain closed. No tests were run.
+
+### 2026-12-06 旧公开共享格点目录筛查
+
+DESY 的 [Shared Lattices 目录](https://www.desy.de/user/projects/Lattice/SharedData.html) 自述为 1996 年更新的“曾在群组间共享”的配置清单，并称数据“可能可供使用”，需联系相关人员；它列出 quenched、β=6.0 的 `16^3×24`（100 configs）和 `16^3×32`（149 configs），未列出本任务冻结的 `S16T16` / `16^3×16`。这是可能需要 owner 另行确认的旧 acquisition lead，不含公开 raw links、ordered IDs/checksums、目标 PP-even/A4P-odd correlators 或同源 reference/anchor/path-coverage 收据。邻近 `N_t` 不代替冻结 target，也不计入 planned denominator。
+
+文字诊断：`legacy shared-lattice index -> Nt24/Nt32 Wilson candidates only; access requires separate confirmation -> no S16T16 payload/IDs/chain receipts -> no E/reference/anchor bridge -> remain NOT_COMPUTED`。本轮只读公开目录，没有联系 owner、下载数据或读取 sealed cache；Pion 仍为 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
