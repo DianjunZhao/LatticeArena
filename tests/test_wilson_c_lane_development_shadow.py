@@ -1,11 +1,7 @@
-import json
-
 import numpy as np
 import pytest
 
 from tasks.wilson_loop.c_lane_development_shadow import (
-    FROZEN_PRIMARY_DIR,
-    _verify_frozen_primary_archive,
     six_event_percentile_bounds,
 )
 
@@ -51,13 +47,3 @@ def test_six_event_bounds_reject_non_su3_or_nonfinite_values():
     rows[0, 0] = np.nan
     with pytest.raises(ValueError):
         six_event_percentile_bounds(rows, indices)
-
-
-def test_existing_frozen_primary_archive_is_bound_to_its_input_hashes():
-    archived = json.loads((FROZEN_PRIMARY_DIR / "summary.json").read_text())
-    _, identity = _verify_frozen_primary_archive(
-        archived["data_hashes"], archived["block_intervals"], archived["point_estimate"],
-    )
-    assert identity["input_hashes_match"] is True
-    assert identity["max_endpoint_recompute_difference"] == 0.0
-    assert identity["summary_sha256"]

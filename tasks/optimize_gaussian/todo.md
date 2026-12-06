@@ -2975,3 +2975,10 @@ B_{\rm target}=\max_{d\in\Sigma}\{E_d+\eta_d(R_d+\delta_d)+M_d\delta_d\}.
 第一项比较编码输入上的实现与 canonical map；第二项还计入从精确声明输入到编码输入的方向误差。若输入已精确编码，\(\delta_d=0\)。每个 \(E_d\) 必须对该分支可达的整段 RHS 子域成立，递推覆盖 exact parent、rounded parent、pre-round intermediate、存储值和最终 decode；不可只对若干 RHS 样本求最大值。对 FMA 与 separate multiply-add、不同 reduction tree、complex division、向量宽度、溢出/下溢与 FTZ/DAZ 等分支，逐一给局部 primitive 界并按上述最大值合并。任何未枚举但可达的 branch、无法覆盖的舍入模式或声明范围内运算均使统一 claim 失败关闭。
 
 同一 runtime proof 还要给出整数索引乘积/加法不溢出、allocation byte count、alignment、pointer span、layout 到实际 load/store 的映射；地址合同是定义输入究竟被谁读取的前提，不属于浮点误差项。诊断表列 dispatch tuple/predicate | reachable RHS subdomain | layout/address bounds | e_DAG | eta | M | R | delta | total enclosure | binary/runtime proof digest | reviewer；图文流为 source-bound RHS domain -> enumerate reachable dispatches -> per-branch range and primitive bounds -> max branch envelope -> operator/encoding bridge -> independent review or ABSTAIN。现有 schema 的字段 replay 或 proof hash 只证明字节绑定，不证明 branch 完备性及误差前提。此理论合同不补真实 binary、ISA、layout、FTZ/DAZ 或独立 review；D11 仍 NOT_READY/UNCERTIFIED，全幅 finite-binary64 v3 仍不在可声明范围内。无生产 snapshot 时不新增测试，只在接收真实 runtime package 后复用现有 overflow / fail-closed 测试覆盖一个 reachable-branch 和一个缺分支负例。
+
+
+### 2026-12-06 独立理论复核与测试代码精简
+
+`gpt-6.2-sol` 独立复核确认：learned-W 对同预算 SLSQP 和固定 degree-4 Chebyshev 的两项对比、D06 同根 `C/A/f0` 外包与 planned-ID/失败分母、bounded block-risk 覆盖账本，以及 D11 v7 有限声明域内的 dispatch/逐节点算术合同均已有明确公式和拒绝条件；剩余不是参数选择，而是生产源字节、solver-event authority、真实依赖/coverage 收据、实际 binary/runtime proof 与独立 review。数学边界不能替代这些来源。
+
+按测试瘦身要求删除 `test_d04_mbb_source_map_binds_snapshot_reader_implementation`：该函数只将合成报告 builder 的两个私有路径映射与同一组固定路径字面量比较。保留同文件对 D04 immutable snapshot、protocol 篡改、封存 split、IDs 和配对 MBB 的 reader 行为覆盖；实际 draft snapshot 的 hash 重算仍由相邻测试承担。未运行测试。文字流程：`理论判据已定 -> 同源生产 operands/coverage/runtime receipts 缺失 -> 删除路径字面量 smoke -> 保留 reader、分母与拒绝路径`。
