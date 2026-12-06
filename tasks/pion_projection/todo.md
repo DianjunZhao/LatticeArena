@@ -2530,3 +2530,10 @@ K_{\min}=\left\lceil\frac{\log\alpha_{\rm bad}}{\log(1-p_*+\delta_q)}\right\rcei
 Astra 对照本文件开头的零坏态有限样本界与实际 reader 后，未发现需要再加一条理论路线：现有合同在首个检查点前要求明确 burn-in/实际 transition count，之后要求每个相邻点至少间隔固定 minorization 时间，并将 K 个点都纳入条件概率乘积。因此它比“任意初态首点只用 1 上界”的 N-1 检查点界更强；本轮不采用较弱替代式，也不重复加代码或 synthetic tests。
 
 同一 immutable E-root 的 reference/anchor member 对齐、每条实际 updater 的不变律/初始-TV/Doeblin 或 block-dependence receipt、direct A* 全目标覆盖，以及 surrogate 的 signed C/R 联合覆盖和 0.029 门均已写成明确 intake 条件。remaining items 是真实 producer bytes、覆盖证明前提与独立 review；不把合同完整等同于输入已到。诊断继续报告 root/member join、实际 transition clock、derived path/block TV、target hull 或 C_U、完整 planned/valid/failed/abstained 分母和 alpha。未增加或运行测试；状态保持 NOT_READY/UNCERTIFIED、physical_score=null、sealed inputs closed。
+
+
+### 2026-12-06 独立理论复核与诊断测试精简
+
+`gpt-6.2-sol` 独立复核与本文件现行合同一致：同源 E/reference/anchor、两条真实 Markov 路径的初态与覆盖、direct $A^*$ 全谱分支或 surrogate signed $C/R$、六个 LCB 和 `.01/.04` 错误预算均已有明确验收规则；没有剩余理论参数要猜。未关闭项仍是获准 producer 原始字节、可重放的实际 updater/目标律证明及独立 review。精确检索 `S16T16` 未定位到可验证的格点 QCD ensemble/raw-correlator 发布；这是有限检索结果，不证明公开来源全局不存在。
+
+按测试瘦身要求删除 `test_report_has_readable_plot_and_complete_source_artifact_hashes`：它只重复验证生成器输出的 PNG 解码与自带 hash 清单。保留同文件的精确 overlap 阈值、`4000/4036` 放行边界、完整分母及 `physical_score=null` 数值断言；诊断生成器、图和报告不变，且该测试文件仍留在来源快照清单中。未运行测试。文字流程：`理论合同已闭合 -> 搜索未取得可核验 E 包 -> 保留物理弃权 -> 删除报告 smoke、保留数值负控与完整分母`。

@@ -1,17 +1,12 @@
 from __future__ import annotations
 
-import hashlib
-import json
 from fractions import Fraction
 from pathlib import Path
 
 import pytest
-from matplotlib.image import imread
 
 from tasks.pion_projection.ground_overlap_alias_threshold_diagnostic import build
 
-
-ROOT = Path(__file__).resolve().parents[1]
 
 
 @pytest.fixture(scope="module")
@@ -50,24 +45,3 @@ def test_alias_width_and_n4000_score_gate_are_distinct_constraints(overlap_alias
         "planned": 1, "valid": 0, "failed": 0, "abstained": 1,
     }
     assert result["physical_score"] is None
-
-
-def test_report_has_readable_plot_and_complete_source_artifact_hashes(overlap_alias_report):
-    output, result = overlap_alias_report
-    protocol = json.loads((output / "protocol.json").read_text())
-    for relative, digest in protocol["source_hashes"].items():
-        source = ROOT / relative
-        assert hashlib.sha256(source.read_bytes()).hexdigest() == digest
-        snapshot = output / ("snapshot_" + source.name)
-        assert hashlib.sha256(snapshot.read_bytes()).hexdigest() == digest
-
-    artifacts = json.loads((output / "artifact_hashes.json").read_text())
-    plot = output / "overlap_alias_and_midpoint_gate.png"
-    assert "overlap_alias_and_midpoint_gate.png" in artifacts
-    decoded = imread(plot)
-    assert decoded.ndim in (2, 3) and min(decoded.shape[:2]) > 0
-    assert all(
-        hashlib.sha256((output / name).read_bytes()).hexdigest() == digest
-        for name, digest in artifacts.items()
-    )
-    assert result["status"] == "EXACT_ALIAS_FLOOR_THRESHOLD_AND_RELEASE_BOUNDARY"
