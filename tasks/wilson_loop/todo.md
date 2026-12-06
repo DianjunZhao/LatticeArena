@@ -3660,3 +3660,15 @@ C(t+1)^\dagger&C(t+2)
 继续追查 β=6.0 quenched 配置线索时，旧 Gauge Connection 论文说明其历史服务曾提供 ensemble 搜索和批量下载；但 `qcd.nersc.gov` 在当前执行环境的 DNS 查询失败，无法访问旧 catalogue。NERSC 当前 [Science Gateway 页面](https://portal.nersc.gov/index.html)描述的公开共享 URL 是 `/cfs/DIRNAME/` 或 `/archive/home/projects/DIRNAME/www/`，依赖已知项目目录名；我检查的页面没有提供全局 QCD ensemble 浏览器。对 `portal.nersc.gov` 域名按 `β=6.0`、`16^4`、quenched gauge configuration 做的精确公开搜索没有返回匹配条目。这些结果说明目前没有可直接定位的数据 URL，不证明 HPSS 或非索引项目目录中没有数据。
 
 后续可执行路线：取得公开项目的 `DIRNAME` 或现行 Gauge Connection catalogue URL 后，先仅读元数据，按 β、几何、作用量与目标 source role 筛选；只在找到精确 package pointer 且许可、split 与 lineage 通过审查后，才请求/读取 raw payload。NERSC 路径不替代独立 C calibration provenance，也不能单独给 F 提供 matched `N_t=16/32` 的 `3×3` matrices。诊断流：`historical NERSC catalogue lead -> legacy host DNS unavailable -> current gateway requires project DIRNAME -> no exact public URL indexed -> producer/package locator still missing -> no denominator change`。本轮没有认证、下载或读取任何 HPSS/QCD payload，也未联系数据持有人或运行测试；C/F 仍 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
+
+### 2026-12-06 Wilson F-lane：补充公开 Nt=16/32 配置档案线索
+
+找到两份可以接续追索的公开来源说明，但还没有取得可用于本任务的输入字节。第一份 2002 年文章报告使用来自 NERSC Gauge Connection 的 220 个 quenched `16^3×32, β=6.0` 配置；其参考文献把 archive 指向旧 `qcd.nersc.gov`。这为 Nt=32 提供了精确的历史来源线索，不能证明现在仍可下载、配置 ID/校验和完整，或该组与其他 NERSC/LATTICE2025 文件是同一条链。[原文：quenched configurations and NERSC archive](https://cds.cern.ch/record/563295/files/0206026.pdf#page=5)
+
+第二份有限温研究明确使用标准 Wilson gauge action，在 `β=6.0` 的 `16^3×N_t` 上包含 `N_t=16`，每个格点几何生成 100 个配置；该工作使用 Kogut–Susskind valence fermion，但这不改变其报告的 gauge action。[原文：action、几何与配置数](https://arxiv.org/abs/hep-lat/0311015) 这与 F-lane 所需的 `N_t=16` 几何及既有 `16^3×32` 候选在表面参数上相容，可作为分开构造 `S_16`、`S_32` 的 acquisition lead；但两篇文章并未证明两组配置的跨 `N_t` 物理匹配合同、共同源谱/算符定义或独立性。
+
+**本轮 intake 结果：**旧 `qcd.nersc.gov` 仍未能解析；NERSC 当前 Science Gateway 只说明已知项目 `DIRNAME` 下的公开路径格式，没有提供可替代 Gauge Connection 的全局 QCD catalogue；对历史 Wayback CDX 的只读目录查询超时。[当前 NERSC 路径规则](https://portal.nersc.gov/index.html) 因而 raw links、ordered configuration IDs、checksums、action/边界条件 manifest、初态与 updater lineage、`3×3` 矩阵元素均为 `NOT_OBTAINED`。文献中的 220 与 100 只描述各自研究的配置数量，不计入本任务 planned denominator，也不形成 coverage、joint-spectrum、`q/h/x`、基态力 bridge 或正 `F_ref` 收据。
+
+后续若由公开索引、项目 `DIRNAME` 或获准 owner package 提供具体 pointer，先只读取 ensemble metadata 与文件清单，核对 β、`16^3×N_t`、Wilson gauge action、边界条件、source role、独立 lineage、ordered IDs 和 checksums；通过 metadata/许可/来源审查后才按项目授权读取 raw links。若 Nt16 与 Nt32 只能从不同来源获取，可沿现有合同分别形成 `S_16`、`S_32`，并对 28 个谱格分配 `α_16,c+α_32,c≤.0125/28`，再与共同谱/热模型约束集求交；不能假定跨 Nt 独立或用表格聚合值替代逐块矩阵。每个 Nt 内需按真实 block ID 重算 `R=2,3,t=1…7` 的九个复矩元，并给出完整失败/弃权分母、联合 `q/h/x`、到基态力的 estimator bridge 与独立 review；缺任一项即保持 `NOT_COMPUTED/ABSTAIN`。
+
+文字诊断：`literature metadata: Nt32 NERSC archive (220) + Nt16 Wilson-action paper (100) -> geometry lead only -> current catalogue/IDs/raw links unavailable -> no 3×3 rows, lineage, joint coverage, q/h/x, force bridge or positive F_ref -> C/F denominators unchanged`。本轮只读公开论文与网关说明，未下载、未解包或计算配置；C/F 仍为 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
