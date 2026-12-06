@@ -6,7 +6,11 @@
 
 ### 2026-12-06 Kunshan DCU runtime preflight
 
-Slurm job `130296176` 在 `kshdnormal` 请求一个 `dcu:Hygon`，分配到 `b13r3n02` 并以 `ExitCode=0:0` 完成（1:11）。加载 `apps/PyTorch/1.10/dtk-22.04-py37` 后观测到 PyTorch `1.10.0a0+git450cdd1-dtk22.04`、HIP `4.3.22224-5368911`、`torch.cuda.is_available()=True`、设备名 `66a1`。这只证明排队、模块和单 DCU 可用；没有加载 Arena 算子或生产数据，不覆盖 D11 的实际 dispatch/舍入/DAG 证明，也不改变 D04/D06/D11 状态。文字流：`scheduler allocates Hygon DCU -> ROCm-backed PyTorch sees device -> no task kernel/source loaded -> runtime proof still NOT_COMPUTED`。
+Slurm job `130296176` 在 `kshdnormal` 请求一个 `dcu:Hygon`，分配到 `b13r3n02` 并以 `ExitCode=0:0` 完成（1:11）。加载 `apps/PyTorch/1.10/dtk-22.04-py37` 后观测到 PyTorch `1.10.0a0+git450cdd1-dtk22.04`、HIP `4.3.22224-5368911`、`torch.cuda.is_available()=True`、设备名 `66a1`。
+
+同一 module 的 follow-up job `130296610` 用 `importlib.util.find_spec` 检查 `cupy` 与 `cupy_backends` 均为 `None`，当前 module 列表也没有 CuPy module。仓库 `features._lib` 只将 CuPy 数组分派到 CuPy；非 CuPy 输入走 NumPy 路径，因此 `torch.cuda` 可见设备并不能执行当前 Optimize GPU 分支。使用该节点跑任务 kernel 前，需先加载兼容的 CuPy/ROCm 环境或提供经审阅的 backend adapter，再取得实际 dispatch 和算术 proof。
+
+该 preflight 只证明排队、PyTorch module 和单 DCU 可用；没有加载 Arena 算子或生产数据，不覆盖 D11 的实际 dispatch/舍入/DAG 证明，也不改变 D04/D06/D11 状态。文字流：`scheduler allocates Hygon DCU -> ROCm-backed PyTorch sees device -> CuPy backend absent -> no task kernel/source loaded -> runtime proof still NOT_COMPUTED`。
 
 ### 2026-12-06 D11 v7：冻结输出零值 ABI
 
