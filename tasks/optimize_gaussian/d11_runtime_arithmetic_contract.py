@@ -56,10 +56,11 @@ _DISPATCH_PROOFS = {"dispatch_binary": "binary_sha256", "dispatch_kernel": "kern
                     "runtime_config": "runtime_config_sha256", "compiler_flags": "compiler_flags_sha256"}
 PROOF_SCHEMA = "optimize-d11-runtime-proof-bytes-v1"
 RHS_LAYOUT_SCHEMA = "optimize-d11-runtime-rhs-layout-v2"
-REVIEW_SCHEMA = "optimize-d11-runtime-review-v1"
+REVIEW_SCHEMA = "optimize-d11-runtime-review-v2"
 REVIEW_SCOPE = (
     "all-rhs-domain; dispatch; ordered-dag; local-roundoff-and-range-bounds; "
-    "canonical-operator-bridge; proof-bytes; exact-rational-replay"
+    "canonical-operator-bridge; scaled-output-pair-serialization-and-consumer-abi; "
+    "proof-bytes; exact-rational-replay"
 )
 _SOURCE_ROOT_KEYS = frozenset({"link_manifest", "operator_map", "kernel_source", "su3_receipt", "rhs_layout"})
 _HASH = re.compile(r"^[0-9a-f]{64}$")
