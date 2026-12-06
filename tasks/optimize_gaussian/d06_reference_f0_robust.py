@@ -348,13 +348,105 @@ def reference_box_block_lower_envelopes(
     }
 
 
+def _shared_interval_minimum(terms, left: Fraction, right: Fraction) -> Fraction:
+    """Lower envelope on one time slice over a common inverse f0 scale."""
+    def branch(lo, hi, weight, x):
+        if weight > 0 and lo * x <= 1 <= hi * x:
+            return (0, 0, 0)
+        pick = min if weight > 0 else max
+        q = pick((lo, hi), key=lambda endpoint: abs(endpoint * x - 1))
+        if 0 < q * x < 2:
+            return (weight * q * q, -2 * weight * q, weight)
+        return (0, 0, weight)
+
+    # For each row find its own few branch switches, then sweep their union.
+    # A negative weight maximizes the learned-arm loss before multiplying.
+    coeffs = [Fraction(0)] * 3
+    changes = {}
+    for lo, hi, weight in terms:
+        cuts = {Fraction(k, q) for q in (lo, hi) if q > 0 for k in (1, 2)}
+        if lo + hi > 0:
+            cuts.add(2 / (lo + hi))
+        points = [left, *sorted(x for x in cuts if left < x < right), right]
+        previous = (0, 0, 0)
+        for start, end in zip(points, points[1:]):
+            current = branch(lo, hi, weight, (start + end) / 2)
+            update = coeffs if start == left else changes.setdefault(start, [Fraction(0)] * 3)
+            for j in range(3):
+                update[j] += current[j] - previous[j]
+            previous = current
+
+    minimum = None
+    for end in [*sorted(changes), right]:
+        a, b, c = coeffs
+        candidates = [left, end]
+        if a > 0 and left < -b / (2 * a) < end:
+            candidates.append(-b / (2 * a))
+        cell_min = min((a * x + b) * x + c for x in candidates)
+        minimum = cell_min if minimum is None else min(minimum, cell_min)
+        if end in changes:
+            coeffs = [v + dv for v, dv in zip(coeffs, changes[end])]
+        left = end
+    return minimum
+
+
+def _interval_shared_mean(boxes, scales, failure_mask, block_ids, planned_block_ids):
+    if (boxes.ndim != 4 or boxes.shape[-1] != 2 or boxes.dtype != np.float64
+            or np.asarray(scales).dtype != np.float64):
+        raise ValueError("interval q and scale bounds must have binary64 endpoints")
+    lo, bounds, failed = _validate_inputs(boxes[..., 0], scales, failure_mask)
+    hi, _, _ = _validate_inputs(boxes[..., 1], scales, failure_mask)
+    if np.any((lo > hi) & ~failed[:, :, None]):
+        raise ValueError("nonfailed q bounds must be ordered")
+    ids, plan = np.asarray(block_ids), np.asarray(planned_block_ids)
+    if (ids.dtype.kind not in "iu" or plan.dtype.kind not in "iu"
+            or ids.shape != (len(lo),) or not np.array_equal(ids, plan)
+            or np.any(ids < 0) or len(np.unique(ids)) != len(ids)):
+        raise ValueError("q rows must match all unique nonnegative planned block IDs in order")
+    if failure_mask is None:
+        raise ValueError("interval q rows require an explicit arm failure mask")
+
+    totals = [Fraction(0) for _ in ARMS]
+    for t, (scale_lo, scale_hi) in enumerate(bounds):
+        xlo, xhi = 1 / _as_fraction(scale_hi), 1 / _as_fraction(scale_lo)
+        arm_boxes = [[(Fraction(0), Fraction(0)) if failed[b, j] else
+                      (_as_fraction(lo[b, j, t]), _as_fraction(hi[b, j, t]))
+                      for b in range(len(lo))] for j in range(len(ARMS))]
+        def terms(j, weight):
+            return [(a, b, weight) for a, b in arm_boxes[j]]
+        totals[0] += _shared_interval_minimum(terms(0, Fraction(1)), xlo, xhi)
+        for j in range(1, len(ARMS)):
+            totals[j] += _shared_interval_minimum(
+                terms(j, Fraction(1)) + terms(0, -_R_STAR_EXACT), xlo, xhi)
+    means = [_directed_float(v / (len(ids) * len(TIMES)), direction="down") for v in totals]
+    return {
+        "schema": "optimize-d06-reference-f0-shared-interval-mean-envelope-v1",
+        "envelope_scope": "one joint source subdomain; one shared f0 vector across all planned rows",
+        "block_ids": ids.tolist(),
+        "planned_blocks": len(ids),
+        "failed_blocks_by_arm": dict(zip(ARMS, failed.sum(axis=0).tolist())),
+        "shared_reference_trainable_risk_lower": means[0],
+        "shared_reference_contrast_lower": dict(zip(ARMS[1:], means[1:])),
+        "extremum_method": "exact Fraction breakpoint sweep of row intervals",
+    }
+
+
 def reference_box_shared_mean_envelopes(
     q_snapshot: object,
     *,
     f0_scale_bounds: object,
     arm_failure_mask: object | None = None,
+    block_ids: object | None = None,
+    planned_block_ids: object | None = None,
 ) -> dict[str, Any]:
     """Minimize the *aggregate* planned mean over one shared F0 vector.
+
+    Interval inputs append a final [lower, upper] axis to the point layout.
+    They require binary64 outward bounds for q at the frozen reference, one
+    resolved planned-ID join and its authenticated failure mask. The caller
+    must bind all arms and f0 to one joint source subdomain before invoking
+    this helper. Reduce distinct subdomains separately, then take their hull.
+    An unresolved row has no valid encoding in this API.
 
     The same four scale coordinates apply to every paired block.  Because the
     product box is separable by time, each coordinate minimizes a single
@@ -368,6 +460,12 @@ def reference_box_shared_mean_envelopes(
     implication requires the independently captured reference set and frozen
     score maps already enforced by the source reader.
     """
+    raw = np.asarray(q_snapshot)
+    if raw.ndim == 4:
+        return _interval_shared_mean(raw, f0_scale_bounds, arm_failure_mask,
+                                     block_ids, planned_block_ids)
+    if block_ids is not None or planned_block_ids is not None:
+        raise ValueError("block_ids and planned_block_ids arguments are for interval q rows")
     q, bounds, failures = _validate_inputs(q_snapshot, f0_scale_bounds, arm_failure_mask)
     n = int(q.shape[0])
     x_intervals = [

@@ -25,14 +25,14 @@ from core.source_integrity import SourceByteSnapshot, verify_source_snapshot
 
 SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v2"
 FULL_RANGE_SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v3"
-SCALED_RANGE_SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v5"
+SCALED_RANGE_SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v6"
 FULL_RANGE_SCOPE = "all_finite_encoded_rhs"
 FULL_RANGE_NORM = (
     "all finite binary64 real components, including zeros and subnormals; "
     "exact encoded RHS is the target input"
 )
 SCALED_OUTPUT_REPRESENTATION = {
-    "schema": "optimize-d11-scaled-output-representation-v1",
+    "schema": "optimize-d11-scaled-output-representation-v2",
     "mantissa_dtype": "complex128",
     "exponent_dtype": "int16",
     "value_semantics": "each output component represents 2**e times its stored mantissa component",
@@ -41,10 +41,13 @@ SCALED_OUTPUT_REPRESENTATION = {
     "exponent_max": 1024,
     "decode_policy": "retain mantissa/exponent pair; ordinary complex128 materialization is excluded",
     "error_bound_units": "mantissa-space absolute L2 bound; physical error pair uses the same exponent e",
+    "input_zero_sign_policy": "source bytes distinguish signed zeros; shared-exponent scaling preserves the input sign bit",
+    "norm_zero_policy": "signed zeros are equal as real values in L2 error enclosures",
+    "output_zero_sign_policy": "instruction-defined; byte consumers require a separately frozen preserve-or-canonicalize rule",
 }
 SCALED_RHS_POLICY = (
     "per-component RN-even scalbn by negative frexp exponent of max absolute real/imaginary RHS component; "
-    "all-zero exponent 0; gradual underflow; FTZ/DAZ disabled; return input exponent"
+    "preserve signed-zero input bits; all-zero exponent 0; gradual underflow; FTZ/DAZ disabled; return input exponent"
 )
 _DISPATCH_PROOFS = {"dispatch_binary": "binary_sha256", "dispatch_kernel": "kernel_sha256",
                     "runtime_config": "runtime_config_sha256", "compiler_flags": "compiler_flags_sha256"}
@@ -223,8 +226,9 @@ def verify_d11_runtime_arithmetic_receipt(
 
     The accepted v2 domains are all exact-unit RHS vectors and a source-bound
     norm shell.  v3 describes the full finite binary64 input range without an
-    output representation and is rejected.  v4 uses a shared input exponent
-    and retains the output as a mantissa/exponent pair.
+    output representation and is rejected.  v6 uses a shared input exponent,
+    retains the output as a mantissa/exponent pair, and freezes signed-zero
+    input, norm, and output-byte semantics.
     """
     if not isinstance(receipt, dict):
         return _abstain(["receipt must be a mapping"])
@@ -252,7 +256,7 @@ def verify_d11_runtime_arithmetic_receipt(
             "all_finite_encoded_rhs lacks a replayable overflow-capable output representation"
         )
     if scaled_full_range and receipt.get("output_representation") != SCALED_OUTPUT_REPRESENTATION:
-        reasons.append("v4 output representation does not match the frozen shared-exponent contract")
+        reasons.append("v6 output representation does not match the frozen shared-exponent and signed-zero contract")
     implementation = receipt.get("implementation")
     if (not isinstance(implementation, str)
             or implementation not in {"learned_smear", "degree4_chebyshev"}):
@@ -381,9 +385,9 @@ def verify_d11_runtime_arithmetic_receipt(
     if full_range:
         if scaled_full_range:
             if arithmetic.get("scaling_policy") != SCALED_RHS_POLICY:
-                reasons.append("v4 scaling policy does not match the frozen shared-exponent contract")
+                reasons.append("v6 scaling policy does not match the frozen shared-exponent and signed-zero contract")
             if arithmetic.get("ftz") is not False or arithmetic.get("daz") is not False:
-                reasons.append("v4 requires gradual underflow with FTZ and DAZ disabled")
+                reasons.append("v6 requires gradual underflow with FTZ and DAZ disabled")
         elif arithmetic.get("scaling_policy") not in ("none", "all normalization and rescaling included in DAG"):
             reasons.append("v3 must cover the executed normalization and rescaling, including zero inputs")
         if arithmetic.get("reassociation_policy") not in ("fixed instruction order", "all permitted orders covered"):

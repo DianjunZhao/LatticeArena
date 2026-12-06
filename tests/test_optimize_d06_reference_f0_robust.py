@@ -253,3 +253,24 @@ def test_positive_f0_scale_bounds_required():
     bounds[2, 0] = 0.0
     with pytest.raises(ValueError, match="strictly positive"):
         reference_box_block_lower_envelopes(q, f0_scale_bounds=bounds)
+
+
+def test_interval_q_shared_scale_stationary_point_and_planned_failures():
+    # 1.25*x and 1.75*x give the closest endpoints across the two SLSQP
+    # blocks at the common optimum x=24/37. Separate x per row gives zero.
+    boxes = np.empty((2, len(ARMS), len(TIMES), 2), dtype=np.float64)
+    boxes[:, 0] = [0, 4]
+    boxes[0, 1] = [1, 1.25]
+    boxes[1, 1] = [1.75, 2]
+    boxes[:, 2] = [np.nan, np.nan]
+    options = dict(f0_scale_bounds=np.tile([1., 2.], (len(TIMES), 1)),
+                   arm_failure_mask=np.array([[False, False, True]] * 2),
+                   block_ids=[11, 17], planned_block_ids=[11, 17])
+    result = reference_box_shared_mean_envelopes(boxes, **options)
+    assert result["shared_reference_trainable_risk_lower"] == 0.
+    assert result["failed_blocks_by_arm"][ARMS[2]] == 2
+    for arm, exact in zip(ARMS[1:], [Fraction(1, 37) - Fraction(10, 9), Fraction(-1, 9)]):
+        lower = result["shared_reference_contrast_lower"][arm]
+        assert Fraction(lower) <= exact <= Fraction(float(np.nextafter(lower, np.inf)))
+    with pytest.raises(ValueError, match="planned block IDs"):
+        reference_box_shared_mean_envelopes(boxes, **{**options, "block_ids": [17, 11]})
