@@ -3577,3 +3577,18 @@ C(t+1)^\dagger&C(t+2)
 因此 S-4 目前仅是待 acquisition 的候选 C lineage，不是独立 calibration receipt；只有拿到 immutable raw-link root 和 ID/updater/coverage 记录后，才可检查它与 development/confirmation 的 ancestry 是否分离并重算 loop means。论文所列 β=6.0 的 `32⁴` 样本与 `16⁴` 的空间体积不同，且没有 matched `N_t=16/32` 复 `3×3` transfer-trace 输入，不能填 F lane。当前本地 `data/` 清点只有 `lattice2025_16c32/Q0.pt`, `Q2.pt`, `Q8.pt`，未见 S-4 links 或 F 的矩阵包。
 
 诊断流：`thesis S-4 metadata -> exact β/action/16⁴ geometry + 40 configs -> no raw links/IDs/loop measurements -> C source remains NOT_COMPUTED; 32⁴ is not matched F pair -> F spectral package absent -> independent acquisition/replay/review still required`。下一位 agent 若收到包，先固定 manifest/root 和全 planned IDs，再按真实 trajectory clock 审 lineage、重算四角均值盒与 coverage；F 另需同空间体积 matched `N_t=16/32` 原始复 `3×3` 矩阵及共同 `q/h/x`、estimator bridge 与独立 reviewer。未下载 payload、未联系数据持有人、未改分母或运行测试；C/F 仍 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
+
+### 2026-12-06 C-lane Wilson-loop aggregate lead：Bowler et al. 1985
+
+定向检索到 Bowler et al. 关于 SU(3) Wilson loop 的 [1985 论文全文](https://noah.nrw/ubbihs/download/pdf/5115016)。论文说明 β=6.0 的 `16⁴` 样本有 60 个配置，配置相隔 112 次 pseudo-heatbath sweeps；loop 采用 multihit 方差缩减。Table 1 恰好列出 C 主点所需四个 loop 的发表均值与边际误差：
+
+| loop | 发表均值 ± 报告误差 |
+|---|---:|
+| $\bar W(2,5)$ | $0.030188(69)$ |
+| $\bar W(2,6)$ | $0.016592(44)$ |
+| $\bar W(3,5)$ | $0.011151(43)$ |
+| $\bar W(3,6)$ | $0.005518(28)$ |
+
+只将四个已舍入发表均值代入本 TODO 的 signed log stencil，得到未涂抹的发表点值 $\chi_{\rm table}\approx0.10499$。这是由表格重算的交叉检查，不是当前 stout `(R,T)=(2,5)` estimator 的生产结果。四个 marginal errors 未给 joint covariance/逐配置值，无法重放 paired MBB、联合覆盖盒或 `.02` 半宽与 containment 门；即使可用 multihit 估计非涂抹 loop，也不能据此替代 `spatial_stout_rho0.10_n5` 的目标 observable。论文还明确说其采样未见相关不等于排除更长时间尺度相关，且该分析使用了与先前研究相同的 gauge-configuration set；这两篇论文/两种分析不可合并算作独立 calibration 链。[表格与相关性说明](https://noah.nrw/ubbihs/download/pdf/5115016#page=2)
+
+当前只发现已发表聚合表，没有逐配置 gauge links/loop rows、ordered IDs、完整 updater/RNG/初态或 covariance package；也没有 F 所需 matched `N_t=16/32` 复 `3×3` transfer matrices。下一位 agent 可把此 lead 用于有限-$T$ central-value cross-check；若得到原始包，先审与先前 MCRG 研究的共同 lineage、重算冻结 stout loops，再处理真实 path coverage 与独立 calibration split，未完成前不得把此来源加入 planned/valid 分母。文字流：`16⁴ β=6.0 / 60 cfg / table has four corners -> rounded non-stout χ≈0.1050 -> no raw members/covariance/lineage receipt -> C calibration NOT_COMPUTED; no matched Nt pair -> F NOT_COMPUTED`。未下载数据、未联系作者、未改物理状态。
