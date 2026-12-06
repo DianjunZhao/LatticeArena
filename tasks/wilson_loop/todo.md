@@ -3632,3 +3632,7 @@ C(t+1)^\dagger&C(t+2)
 静态清点当前 Git 索引：`tests/` 共 101 个文件，其中 `tests/test_wilson_f_lane_*.py` 余 12 个，分别覆盖 finite-T trace/non-identifiability、matched-matrix candidate、transfer-trace `q/h/x`、force bridge 与必要的谱/拒收合同。较早的“36→17”是那一轮清理后的历史计数；后续 no-go profile/max-T/bootstrap 清理后当前为 12。这个文件计数不是测试通过率。本轮未运行测试，也未删除 `source_snapshot` 中作为历史证据保存的测试副本。
 
 文字诊断：`no-go/重复报告断言 -> 删除停用测试 -> 保留 no-go 脚本与图文记录 -> 当前 reader/physics-gate 测试仍在索引 -> 本轮未运行`。若将来重新启用已停用的替代 estimator，需在接入生产 reader 前恢复最小的数值与拒收用例。
+
+### 2026-12-06 mac mini 精确路径复核
+
+经已登记的 mac mini SSH alias 只执行目录存在性检查：`/data/jinchen/ensembles/S16T16` 不存在（`test -d` 返回 false）；没有遍历父目录或其他位置。这条 S16T16 候选路径不能供 C-lane 原始输入或 F-lane 的匹配 `N_t=16/32` 复 `3×3` 矩阵 intake；尤其不改变 F 的独立谱/热污染和正 `F_ref` 证明要求。此为单主机、单路径负结果，不表示其他 archive 不存在。诊断：`registered host reachable -> exact S16T16 root absent -> no C/F bytes read -> C/F NOT_READY/UNCERTIFIED; F GROUND_STATE_FORCE_UNCERTIFIED`；`physical_score=null`、sealed inputs closed 不变。本轮未运行测试。

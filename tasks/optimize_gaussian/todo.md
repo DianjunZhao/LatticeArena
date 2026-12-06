@@ -2999,6 +2999,10 @@ B_{\rm target}=\max_{d\in\Sigma}\{E_d+\eta_d(R_d+\delta_d)+M_d\delta_d\}.
 
 只读清点发现 `data/wilson/lattice2025_16c32/` 仅有 `Q0.pt`、`Q2.pt`、`Q8.pt` 三个约 72 MB 的文件；已绑定的 public-config audit 将它们指向 LATTICE2025 `configs/16c32`，用于 Wilson link/D11 数值 smoke。它们不是 Optimize 的同源生产 `C/A/f0`、D04 candidate-blind reference、solver-event 或 paired-block 包，不能形成 Optimize 的 planned/valid 分母。当前本机探针中 `nvidia-smi` 不存在，`/dev/nvidia*`、`/dev/dri/*` 均未发现，系统 `python3` 未安装 `torch`；这是当前 checkout 主机和解释器的观察，不推断远端集群或其他 runtime 的状态。文字流程：`三个 public Wilson config files -> 仅支持既有 link/D11 局部诊断 -> Optimize production operands/reference/paired IDs 仍缺 -> 本机 CUDA/PyTorch probe 未就绪 -> 不外推远端资源状态 -> 保持 NOT_COMPUTED/NOT_READY`。本轮未加载 pickle、未触碰 sealed split、未运行测试或 GPU；后续只有取得同源 production root 和实际 runtime package 后，才按既有 receipt reader 补采，不新增 synthetic panel。
 
+### 2026-12-06 mac mini 精确路径复核
+
+经已登记的 mac mini SSH alias 只执行目录存在性检查：`/data/jinchen/ensembles/S16T16` 不存在（`test -d` 返回 false）。没有枚举父目录或读取其他位置。该精确路径未提供 D04 candidate-blind reference、同源三臂 `C/A/f0`、paired block IDs 或 D11 runtime package；此结果只覆盖单主机上的单一路径。诊断：`registered host reachable -> exact S16T16 root absent -> no production bytes or runtime receipt -> D04/D06/D11 remain NOT_READY/UNCERTIFIED`；`physical_score=null`、sealed inputs closed 不变。本轮未运行测试。
+
 ### 2026-12-06 D11 all-finite source-level contract 与 runtime-proof 分界复核
 
 - [x] **source-level contract/schema 已实现。** `d11_runtime_arithmetic_contract.py` 的 v7 (`SCALED_RANGE_SCHEMA`) 把 RHS 域定义为固定 source-bound `shape/dtype/layout` 内的全部有限 binary64 分量（含 signed zero 和 subnormals），并固定共享 `frexp` 指数、逐分量 RN-even `scalbn`、渐进 underflow、FTZ/DAZ 关闭；输出保留为 `complex128 mantissa + int16 exponent`，普通 complex128 物化不属于 ABI，指数范围 `[-1073,1024]`。producer DAG 在 pair 序列化前将输出 mantissa 的零分量规范为 +0，consumer 原样保留 mantissa/exponent pair；L2 误差用实数零等价语义。snapshot reader 将完整 RHS layout digest 与 receipt、proof/review bytes 绑定，重算 DAG 的 exact-rational 节点误差和算子桥，`evidence_adapter.py` 已把该 reader 接入 D11 gate。旧 v3 full-range schema 仍因无 overflow-capable output ABI 而 fail-closed；当前 v7 规定的是固定 layout 下任意有限 RHS 值，不是任意 shape、未知设备或未经枚举的 dispatch。
