@@ -1854,15 +1854,15 @@ C lane 新增 moment 一致性守门：若输入违反 `mean(f²)>=mean(f)^2`，
 
 ### 2026-11-30 F-lane `16^3 x 32` β=6 历史配置线索的来源交叉核查
 
-发现一个几何上比 `16^4/32^4` 更合适、但目前仍不可消费的 `N_t=32` 候选。[DESY Shared Lattices](https://www.desy.de/user/projects/Lattice/SharedData.html) 的 quenched 清单称曾共享 `16^3 x 32, beta=6.0, 149 configurations, from Kogut et al`；该页自述这只是历史共享列表，数据“might be available”，不是下载目录。[Davies et al., hep-lat/9703010](https://arxiv.org/abs/hep-lat/9703010) §2.2 说明其 `n_f=0` gauge fields 使用 standard Wilson gauge action，并称 β=6 配置由 J. Kogut 提供；脚注 [10] 对应 149 个 `16^3 x 32` 配置。因此公开文献支持这一候选的 `N_s=16, N_t=32, β=6, n_f=0` 与 gauge-action 元数据。DESY 行与论文的提供者/几何/计数相符，但因无配置清单，尚不能证明它们就是同一份 bytes。
+发现一个几何上比 `16^4/32^4` 更合适、但目前仍不可消费的 `N_t=32` 候选。[DESY Shared Lattices](https://www.desy.de/user/projects/Lattice/SharedData.html) 的 quenched 清单称曾共享 `16^3 x 32, beta=6.0, 149 configurations, from Kogut et al`；该页自述这只是历史共享列表，数据“might be available”，不是下载目录。[Davies et al., hep-lat/9802024, Table I](https://arxiv.org/pdf/hep-lat/9802024#page=20) 列出 `β=6.0, 16^3×32, 149` 个 configurations、`8×4` sources 和 `Kogut et al`；正文说明计算所用 configurations 由标准未改良 Wilson plaquette action 生成，并感谢 Kogut 等人提供配置（[原文](https://arxiv.org/pdf/hep-lat/9802024#page=5)）。这与 DESY 条目在几何、耦合、计数及提供者标签上相符，但论文编号不是旧稿所写的 `hep-lat/9703010`（该编号实际是 Davies 等人的 α_s 研究），且现有材料仍不能证明两条记录对应同一份 bytes。公开文献因此支持这个候选的 `N_s=16, N_t=32, β=6, n_f=0` 与 Wilson-plaquette 元数据，不提供配置身份收据。
 
 边界也更清楚了：前一节的 [arXiv:1301.2646](https://arxiv.org/html/1301.2646#S3) 所报 β=6 数据是 `16^4` 和 `32^4`，后者同时改变空间范围；它**不能**充当本合同要求的固定 `N_s=(16,16,16)` 的 `N_t=32` 热污染支路。F 所需的几何组合应为 `16^3 x 16` 加 `16^3 x 32`。跨 `N_t` 的“matched”在后续 reader 中必须由相同空间几何、Wilson gauge action、β、边界条件、loop/kernel/normalization 等定义；除非配置身份确实相同且可证，不得从表格行号或配置数量构造逐配置配对。独立 ensemble 的协方差/重采样规则也要按实际来源单独冻结。
 
 本轮公开目录核查还发现：JLDG facet 对精确 `16/16/16/16` 与 `32/32/32/32` 返回空列表；`16/16/16/32` 有 61 条记录，但都为 `N_f=2` 或 `2+1`，其中 β=6 项为 QCDSF tree-level Symanzik；附加 `N_f=0` 与 plaquette-action/β=6 过滤返回零条。这只是当前 JLDG/LDG facet 的覆盖结果，不代表全球没有可用数据。旧 DESY ILDG CGI 当前返回 invalid action，NERSC Gauge Connection 当前主机 DNS 不可解析；没有登录、下载或联系作者。
 
-文字诊断：`DESY historical entry + hep-lat/9703010 -> 16^3x32 / beta6 / nf0 / Wilson-action metadata hit -> compatible F geometry candidate -> no per-config IDs, trajectory/update spacing, checksums, raw URL, boundary receipt or C_ij bytes -> raw F-source gate P/V/F/A=1/0/0/1 -> no fit/bootstrap -> F=GROUND_STATE_FORCE_UNCERTIFIED`。候选库存可读作：`metadata-compatible Nt32=1; geometry-confounded Nt32=1 (32^4); current JLDG exact Nt32=61 but 61/61 action/flavor-incompatible; verified raw byte package=0`。这些是目录/论文条目计数，不是物理测量样本数；production denominator 不增加。
+文字诊断：`DESY historical entry + hep-lat/9802024 Table I -> 16^3x32 / beta6 / nf0 / Wilson-plaquette metadata hit -> compatible F geometry candidate -> no per-config IDs, trajectory/update spacing, checksums, raw URL, boundary receipt or C_ij bytes -> raw F-source gate P/V/F/A=1/0/0/1 -> no fit/bootstrap -> F=GROUND_STATE_FORCE_UNCERTIFIED`。候选库存可读作：`metadata-compatible Nt32=1; geometry-confounded Nt32=1 (32^4); current JLDG exact Nt32=61 but 61/61 action/flavor-incompatible; verified raw byte package=0`。这些是目录/论文条目计数，不是物理测量样本数；production denominator 不增加。
 
-**下一执行者：**优先只读追踪 hep-lat/9703010 脚注 [10] / DESY 的 149-config Kogut package 是否有公开、可下载且带文件清单的副本；如果线索只能依赖旧页面中的联系人，不发信，也不把“历史共享”当当前下载授权。并行核对 `N_t=16` 来源的同 action/β/`N_s=16`、周期边界与 raw-byte identity。找到 bytes 后先锁定两个 ensemble 的实际重叠/独立关系和 source SHA-256，再按已冻结方案导出四个 stout corners 的完整 `3x3 C_ij(R,T)`、`R=2,3,T=3..7`；严格按适用的 paired 或 independent-stream resampling/协方差路径分析，不以相同 `N_cfg` 假设配对。仍须单独生成共同正谱、`q_U`、combined `H/D` 的同时污染界、正 reference-force 下界及统计/模型预算 receipts。若 package 不可公开取得或任一 source/BC 字段无法核验，停止数据门并保留 `P/V/F/A=1/0/0/1`；不重跑合成扫描，不改 `N_t=16/32` 几何要求，C/F 仍 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+**下一执行者：**优先只读追踪 hep-lat/9802024 Table I / DESY 的 149-config Kogut package 是否有公开、可下载且带文件清单的副本；如果线索只能依赖旧页面中的联系人，不发信，也不把“历史共享”当当前下载授权。并行核对 `N_t=16` 来源的同 action/β/`N_s=16`、周期边界与 raw-byte identity。找到 bytes 后先锁定两个 ensemble 的实际重叠/独立关系和 source SHA-256，再按已冻结方案导出四个 stout corners 的完整 `3x3 C_ij(R,T)`、`R=2,3,T=3..7`；严格按适用的 paired 或 independent-stream resampling/协方差路径分析，不以相同 `N_cfg` 假设配对。仍须单独生成共同正谱、`q_U`、combined `H/D` 的同时污染界、正 reference-force 下界及统计/模型预算 receipts。若 package 不可公开取得或任一 source/BC 字段无法核验，停止数据门并保留 `P/V/F/A=1/0/0/1`；不重跑合成扫描，不改 `N_t=16/32` 几何要求，C/F 仍 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 
 ### 2026-12-01 F-lane 识别到 OSU-Q60a 历史 archive ID
 
@@ -3455,7 +3455,7 @@ P_-(\theta)=\prod_{c:s_c=-1}(1+z_c(\theta)).
 
 该方法可收紧 signed force bridge，不替代 finite-$T$ 到基态 estimator bridge $M_k$、两种 kernel 全部四角的正谱约束、$L_{pair}$ 覆盖或 $F_{ref,L}>0$。报告仍逐角列 q/h/x 供各自误差预算审计，同时增加 `Omega cell | P+ interval | P- lower | l/u | polynomial residual upper | log interval | unresolved cells | reviewer`；文字流为 `matched Nt16/32 matrices -> one joint Omega -> q/h/x -> P+/P- enclosure -> outward log -> add estimator/model bridge -> positive F_ref or ABSTAIN`。没有真实 $3\times3$ matrices 与共同覆盖定理时端点均为 `NOT_COMPUTED`，F 仍 `GROUND_STATE_FORCE_UNCERTIFIED`。
 
-### 2026-12-06 Astra 理论补充：C-lane 可交换全轨校准替代路线
+### 2026-12-06 Astra 理论补充：C-lane 全轨校准的 iid 与可交换路线
 
 除了已有 exact Clopper–Pearson 失败率上界路线，还可冻结更小的“放行且末次漏覆盖”风险方案。设独立 reference 区间 \(J\) 覆盖同一个有限-\(T\) Creutz 均值 \(\mu\) 的概率至少 \(1-\alpha_{ref}\)，取 \(\alpha_{ref}=0.00625\)。在给定 \(J\) 后，预先固定 \(n\) 个校准整轨区间 \(I_1,\ldots,I_n\) 和一个从未观察的 confirmation 整轨 \(I_{n+1}\)；要求这些面板同目标路径律、相同样本长度和冻结 MBB hull 程序下 iid。定义 \(E_i=1\{J\nsubseteq I_i\}\)，无效 draw、拟合失败和 abstain 一律算 \(E_i=1\)。只有前 \(n\) 项全零才放行，且不得多次换组/重复确认后择优。
 
@@ -3466,7 +3466,15 @@ P(E_1=\cdots=E_n=0,\ E_{n+1}=1\mid J)=q(1-q)^n
 \]
 其最大值在 \(q=1/(n+1)\) 处取得。要把校准与末次确认的联合错误放行概率压在冻结 \(q_0=0.0125\) 内，\(n=29\) 足够，界约为 \(0.0124711\)；\(n=28\) 的界约为 \(0.0129087\)，不够。加上 reference 失覆盖预算后总界约为 \(0.0187211<0.025\)，余下预算只能按事前方案分配或保持未用。该保证是无条件的联合错误放行界，不是“放行后区间条件覆盖率”保证，也不构成对总体 \(q\) 的 CP 置信上界；已有 CP 路线仍按其 404 面板语义单独保留，两者不得混搭或择优报告。
 
-此路要求独立 J、同一个一维有限-\(T\) Creutz estimand、可证 iid/可交换的完整轨迹和一次性确认；不同 seed 字符串或不重叠 configuration IDs 不能单独证明 iid。诊断表列 J/root/alpha_ref、calibration root、planned/valid/failed/abstained、E_1...E_n、confirmation root/E_(n+1)、bound、total alpha、reviewer。文字流为 independent covered J → n frozen whole-chain panels → zero misses → one unseen confirmation → joint false-release bound or ABSTAIN。没有独立来源、ordered IDs、路径律/覆盖 proof 与独立审阅时 C 仍 NOT_READY/UNCERTIFIED，不填 production denominator。
+上式的 `n=29` 结论只适用于给定 \(J\) 后完整面板误差指标 \((E_1,\ldots,E_{n+1})\) 条件 iid。若可证明的只有 \((E_1,\ldots,E_{n+1}\mid J)\) 可交换，则
+\[
+P(E_1=\cdots=E_n=0,E_{n+1}=1\mid J)
+=\frac{P(\sum_{i=1}^{n+1}E_i=1\mid J)}{n+1}
+\le \frac{1}{n+1}.
+\]
+上界在恰有一个失败、失败位置均匀时可达。冻结 \(q_0=0.0125\) 时，可交换路线至少需 \(n=79\) 个校准面板（\(1/80=0.0125\)；\(n=78\) 不足）；加上 \(\alpha_{ref}=0.00625\) 后联合错误放行界为 \(.01875<.025\)。这是无条件的联合错误放行界，不是放行后的条件覆盖率保证。该替代路线不要求校准面板之间 iid，但仍要求 reference \(J\) 独立覆盖、面板全轨在给定 \(J\) 后可交换、样本长度和算法冻结、仅一次 confirmation；不同 seed 或无交 configuration IDs 不会自行证明可交换性。不得把可交换公式的 `n=79` 与 iid 公式的 `n=29` 混用。
+
+诊断表列 `law=iid/exchangeable | J/root/alpha_ref | calibration root | planned/valid/failed/abstained | E_1...E_n | confirmation root/E_(n+1) | n threshold/bound | total alpha | reviewer`。文字流为 `independent covered J -> frozen full-trajectory panels -> verify conditional iid or exchangeability -> zero calibration misses -> one unseen confirmation -> joint false-release bound or ABSTAIN`。没有独立来源、ordered IDs、路径律/覆盖 proof 与独立审阅时 C 仍 `NOT_READY/UNCERTIFIED`，不填 production denominator。
 
 ### 2026-12-06 Astra 理论补充：F-lane block-Hankel 正谱必要条件
 
@@ -3488,6 +3496,23 @@ C(t+1)^\dagger&C(t+2)
 
 诊断按 Nt、R、t、basis/normalization digest、H eigenvalue enclosure or fixed-w quadratic interval、unresolved cells、coverage alpha、reviewer 出表，并用文字流 matched 3x3 Nt16/32 matrices → separate normalized trace sequences → joint positive-spectral Omega + Hankel checks → q/h/x simultaneous bounds → signed force bridge M_k → F_ref,L>0 or ABSTAIN。Hankel 条件只是收紧 \(\Omega\) 的数学筛查，不替代 q/h/x、有限温至基态估计量桥、正参考力下界或独立 review；真实谱输入仍未见，F 维持 GROUND_STATE_FORCE_UNCERTIFIED、NOT_READY/UNCERTIFIED、physical_score=null。
 
+### 2026-12-06 Astra 补充：无 eigengap 假设的 GEVP 投影比值包络
+
+对每个固定 `Nt,R`、相同的三算符基底与归一化，若同一个 source-bound simultaneous matrix set \(\Omega\) 上可证明 \(C(t_0;\theta)\succ0\)，并对待用时间片给出端点为有限实数且满足 \(0\le\ell_t\le u_t\) 的全域矩阵序界
+
+\[
+\ell_t C(t_0;\theta)\preceq C(t;\theta)\preceq u_t C(t_0;\theta),\qquad \forall\theta\in\Omega,
+\]
+则任意非零投影向量（包括由同一数据选出的 GEVP 方向、简并/近简并时不唯一的本征向量）均满足 \(\ell_t\le v^\dagger C(t;\theta)v/[v^\dagger C(t_0;\theta)v]\le u_t\)。可以用固定归一化下的有理矩阵区间、严格正的 denominator lower bound 与向外 PSD 检查证明这组不等式，无需先证明 eigengap。该路线只包住投影后的矩阵比值，可供六分支 fit-minus-proxy hull 使用；它不认证裸算符 overlap `q`，也不替代逐项 `q/h/x` 上界、matched `Nt=16/32` raw matrices、联合 coverage、finite-T-to-ground-force estimator bridge、正 \(F_{ref,L}\) 或独立 review。
+
+诊断表增加 `Nt/R/t0/t | basis+normalization digest | C(t0) lambda_min lower | ell_t/u_t | PSD residual enclosure | unresolved cells | fit-minus-proxy hull | coverage alpha | reviewer`；文字流为 `matched raw 3x3 matrices -> one joint Omega -> positive C(t0) -> Loewner ratio bounds -> all GEVP directions covered -> fit bridge + q/h/x -> F_ref,L>0 or ABSTAIN`。matrix box 或 PSD 残差有未决子域时保留在 hull 或弃权；没有真实矩阵和覆盖收据时均写 `NOT_COMPUTED`，F 仍 `GROUND_STATE_FORCE_UNCERTIFIED`、`NOT_READY/UNCERTIFIED`、`physical_score=null`。
+
 ### 2026-12-06 测试代码瘦身：删除 README 固定短语断言
 
 与 Optimize 一起删除的 Wilson 文案断言只检查报告中是否出现 Text flow、某个 td 解释短语、以及 gap/overlap 报告对 primary/comparison 的固定句子。合同协议字段、数值负控、完整分母、图像和 source/artifact hash 检查保留；报告图文保留。本轮不运行测试，也不删除仍支撑谱可行性或 fail-closed 的数值测试。
+
+### 2026-12-06 测试精简：移除已停止 F-lane profile 支线的专项测试
+
+删除 5 个只覆盖 `three-static` overlap-profile 支线/合成报告 helper 的测试文件：`test_wilson_f_lane_three_static_identifiability_screen.py`、`test_wilson_f_lane_three_static_nonlinear_overlap_profile.py`、`test_wilson_f_lane_three_static_overlap_profile.py`、`test_wilson_f_lane_three_static_overlap_profile_calibration.py`、`test_wilson_f_lane_three_static_stratified_profile_screen.py`，合计 294 行。依据是本 TODO 已记录该 profile procedure 在 omitted-vacuum、near-degenerate/weak-overlap 和依赖噪声上的覆盖/完整率 no-go，且明确停止对同一 procedure 堆 solver/seed；它不进入当前 v7 producer/reader/F gate。保留源码、已生成图文报告和 no-go 数值记录供审计；保留当前 two-sector/three-static forward candidate、raw-matrix intake、transfer reader、q/h/x、force bridge 与 fail-closed gate 的活动测试。此次未运行测试；删除的是停用方法测试，不代表相关代码或物理路线通过验证。
+
+文字诊断：`profile synthetic coverage/fit tests -> documented no-go + no production-gate consumer -> remove 5 test files / 294 LOC -> preserve source, reports, forward-fit and active gate tests -> C/F status unchanged`。本轮只做文件/文档边界核对与 whitespace 检查；完整或定向测试未运行。

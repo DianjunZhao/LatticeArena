@@ -2942,3 +2942,22 @@ Bv\le a u,\qquad B^\mathsf T u\le b v,\qquad ab\le\theta^2<1,
 ### 2026-12-06 测试代码瘦身：删除报告固定文案断言
 
 从 Optimize/Wilson 现有诊断测试中删除 11 条只要求 README 包含固定英文短语的断言，涉及 D06 mass-union、matrix-free、meta-init 和 Wilson moment-pilot、GEVP、gap/overlap 报告。保留协议字段、数值外包、planned/valid/failed/abstained 分母、报告/图像存在性、source/artifact hashes、物理状态和 fail-closed 断言；诊断 README 与图不删除。本轮没有增加或运行测试，避免把可编辑说明文案当作数值合同。
+
+### 2026-12-06 Astra 补充：D06 区间 C/A 与共同 f0 的有限断点外包
+
+在现有共同-reference风险 reducer 之外，若每个同源切片只能给 \(a=C/A\in[a_-,a_+]\)、\(a_->0\)，并令同一时刻、所有 paired block/arm 共用 \(u=1/f_0(t)>0\)，则 \(q=au\) 落在 \([a_-u,a_+u]\)。对冻结 clipped loss \(\ell(q)=\min\{(q-1)^2,1\}\)，每个 \(u\) 上的精确下/上包分别是该 q 区间内的 \(\min\ell\) 和 \(\max\ell\)。随 \(u\) 变化仅在有限断点切换：端点经过 `q=1,2` 的 \(1/a_+,1/a_-,2/a_+,2/a_-\)，以及离 1 最远端切换点 \(2/(a_-+a_+)\)；合并所有 arm/block/time 断点后，每个开区间的加权目标是二次式，因此检查区间端点与域内驻点即可得到精确有理下界。对两项配对 contrast，逐点下包用对照臂的 \(\min\ell\) 减去 \((10/9)\max\ell\) 的 reference 臂项；正分母取 learned-W 的 \(\min\ell\)。认证失败仍用 `[1,1]`，未决仍保留并使比较弃权。允许各行在其同源外盒内独立变化只扩大可行集，因而保守；若这些比值/盒端点随 `f0` 的拟合或选择变化，必须把相应参数一并纳入 joint enclosure，否则弃权。
+
+该算法可收紧现有 exact-Fraction shared-mean helper 的输入不确定度，但不创造 `C/A/f0` 来源、joint reference coverage、paired IDs、failure authority 或真实链依赖证明。建议仅在接获生产 snapshot 时实现一次，复用 `test_optimize_d06_reference_f0_robust.py` 的既有边界用例加一个确定性端点/驻点反例，不新建测试文件或随机 sweep。诊断表仍列 `root/split/block/arm/t | C/A interval | common u interval | finite breakpoints | extremizer | score lower | paired denominator | coverage alpha | reviewer`；图文流为 `same-root C/A boxes -> common f0 coordinate -> quadratic cells -> exact lower mean/contrasts -> dependence/coverage -> SLSQP + Chebyshev or ABSTAIN`。无生产输入时该精确端点只属条件算法，D04/D06/D11 维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`。
+
+### 2026-12-06 Astra 补充：D11 声明域内任意 RHS 的 dispatch 分支统一界
+
+“任意 RHS”只对 source-bound 的有限声明域成立：layout 固定 shape、axes、dtype、有限值条件及可表示的地址范围；runtime/compiler/ISA/configuration tuple 必须落入冻结的 dispatch 集合 \(\Sigma\)。对该域中每个可达分支 \(d\in\Sigma\)，分别证明输入编码误差 \(\delta_d\)、该分支完整 DAG 的 outward roundoff \(E_d\)、实际系数算子与 canonical 算子的偏差 \(\eta_d\)，以及 canonical 算子范数上界 \(M_d\ge\|T\|_2\)。对每个分支，source-bound 输入域给出 \(R_d\ge\sup_u\|u\|_2\)，编码误差满足 \(\|v_d-u\|_2\le\delta_d\)，故 \(\|v_d\|_2\le R_d+\delta_d\)。则目标参考算子的统一误差可取
+
+\[
+B_{\rm enc}=\max_{d\in\Sigma}\{E_d+\eta_d(R_d+\delta_d)\},\qquad
+B_{\rm target}=\max_{d\in\Sigma}\{E_d+\eta_d(R_d+\delta_d)+M_d\delta_d\}.
+\]
+
+第一项比较编码输入上的实现与 canonical map；第二项还计入从精确声明输入到编码输入的方向误差。若输入已精确编码，\(\delta_d=0\)。每个 \(E_d\) 必须对该分支可达的整段 RHS 子域成立，递推覆盖 exact parent、rounded parent、pre-round intermediate、存储值和最终 decode；不可只对若干 RHS 样本求最大值。对 FMA 与 separate multiply-add、不同 reduction tree、complex division、向量宽度、溢出/下溢与 FTZ/DAZ 等分支，逐一给局部 primitive 界并按上述最大值合并。任何未枚举但可达的 branch、无法覆盖的舍入模式或声明范围内运算均使统一 claim 失败关闭。
+
+同一 runtime proof 还要给出整数索引乘积/加法不溢出、allocation byte count、alignment、pointer span、layout 到实际 load/store 的映射；地址合同是定义输入究竟被谁读取的前提，不属于浮点误差项。诊断表列 dispatch tuple/predicate | reachable RHS subdomain | layout/address bounds | e_DAG | eta | M | R | delta | total enclosure | binary/runtime proof digest | reviewer；图文流为 source-bound RHS domain -> enumerate reachable dispatches -> per-branch range and primitive bounds -> max branch envelope -> operator/encoding bridge -> independent review or ABSTAIN。现有 schema 的字段 replay 或 proof hash 只证明字节绑定，不证明 branch 完备性及误差前提。此理论合同不补真实 binary、ISA、layout、FTZ/DAZ 或独立 review；D11 仍 NOT_READY/UNCERTIFIED，全幅 finite-binary64 v3 仍不在可声明范围内。无生产 snapshot 时不新增测试，只在接收真实 runtime package 后复用现有 overflow / fail-closed 测试覆盖一个 reachable-branch 和一个缺分支负例。
