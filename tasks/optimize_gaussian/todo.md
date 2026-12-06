@@ -16,7 +16,13 @@ v7 runtime receipt（`optimize-d11-runtime-arithmetic-receipt-v7`）、scaled ou
 
 - **D04/D06 operands 与分母：**固定 candidate-blind E-reference、训练/调参产物和 preflight root；按完整 planned IDs 左连接 learned-W、同预算 SLSQP、degree-4 Chebyshev。每个 complete `(root,split,block,arm,t)` 从同一 source snapshot 给出 `C/A/f0` 原始字节范围、轴/单位/端序、求解/拟合/归约/舍入误差 provenance 和外向端点。共同 `f0` 在所有臂/块/时刻及允许质量域中取同一成员；要求 `A_L>0,f0_L>0`。只有独立 solver-event authority 可把失败记成 `[1,1]` 并保留在 planned 分母；unresolved、缺臂或来源不明失败不得移除。两项原 risk-ratio 各自受控后，bounded block-risk 按既定 `.010` reference、`.001` path-TV、三个 `.013` 单侧尾结算；三项下界均正才通过该路线。**当前 reader 边界：**`source_reader.py` 将 cost ledger 中所有 `failed` 标签保留为 unresolved，并以 `failure_authority_authenticated=False` 弃权；生产入口尚无独立 solver-event authority 的 adapter。数学 reducer 可处理已认证的 `[1,1]` 失败端点，但目前不能由 cost ledger 标签触发该路径。
 - **依赖与覆盖：**收据必须绑定生成上述 paired rows 的实际链、训练冻结时点、完整采样计划和真实抽样律；附 dependency graph/着色联合独立证明或适用的 mixing/pseudo-gap 与 initial-TV，并逐项给 alpha 和有限计划偏移账。block ID 排列、样本自相关和有效样本数不能替代该证明。TV 两端必须定义在同一状态编码与目标律上：有限精度 sampler 的有限支持离散律与无原子的连续高斯目标律在原始状态空间相互奇异，二者原始 TV 为 1，不能把它记作小初态误差；应先覆盖实际 sampler law，再给有界风险到连续目标均值的 source-bound 量化/算子桥。路径 TV 的逐步耦合上界仅在共同编码下、对每个可达共同历史有条件转移界时成立，不能由 block IDs 推出。
-- **D11 任意有限 encoded RHS：**统一声明只接受 source-bound layout 与 v7 shared-exponent pair ABI；“任意”限定为固定 source-bound shape/dtype/layout 下的全部有限 binary64 分量，而不是任意数组形状。实际 producer 必须绑定 learned-W 与 degree-4 各自的 dispatch/编译物、输入有序轴和 strides、endianness/packing、FTZ/DAZ、每个 primitive 的舍入模式及 FMA/reassociation/reduction 路径、逐 DAG 节点 range/local-error/parent-gain、输出 mantissa/exponent ABI 和消费者。proof bundle 与 review 必须覆盖 pair reader 的源字节及 consumer ABI；消费者可原样转发 pair，不得静默物化成普通 complex128、截断指数或重归一化。若 consumer 后续做数值运算或物化，须把其指令、范围与舍入作为 DAG 后续节点一并证明；实际 operator 放大导致 mantissa 溢出时该声明失败。用同 root 的 outward e_DAG,η,M_O 重放 $E_s=e_{DAG}+\\eta\\sqrt{N_c}+M_O\\delta_s$，原 RHS 单位界为 $2^eE_s$；分支证明须穷尽所有可达 runtime/compiler/ISA 路径，任何未覆盖 dispatch、中间溢出或 ABI/layout 不合即 ABSTAIN_RUNTIME_CONTRACT。exact-rational CPU oracle 只核算已编码有限维算术，不能认证实际 dispatch 或 SU(3) 到物理算子的桥。v7 冻结输入零符号保留、L2 中 +0/-0 等价性，以及输出 mantissa 的每个零值分量在序列化前规范为 +0、消费者原样保留 mantissa/exponent。全零 RHS 的共享指数固定为 0。
+**bounded-risk 的 estimand 标签。** 已接受的 bounded block-risk 是有界分数总体均值这个独立 estimand；生产报告按实际 encoded algorithm-law 定义，不得静默称作连续精确算法的风险。只有未来确需报告 latter 时，才另交预注册的两律 coupling：每臂成败不一致概率上界 \(p_a\)，双方成功时四时点平均 \(|q_{enc}-q_{phys}|\) 条件均值界 \(d_a\)，以及共同 \(f_0\) 和失败配对来源。因 \(\phi(q)=\min\{(q-1)^2,1\}\in[0,1]\) 且全域 2-Lipschitz，可用
+\[
+\Delta_a=\min\{1,\ p_a+\min(1,2d_a)\}
+\]
+外包 \( |R_{enc,a}-R_{phys,a}| \)。只有在同一覆盖账本支付该 coupling 后，才从 \(W\) 下界扣 \(\Delta_W\)，并从 comparator contrast 下界扣 \(\Delta_c+(10/9)\Delta_W\)；unresolved solver rows 仍整项弃权。此桥不改变当前 bounded-risk estimand 或任一 gate。
+
+- **D11 任意有限 encoded RHS：**统一声明只接受 source-bound layout 与 v7 shared-exponent pair ABI；“任意”限定为固定 source-bound shape/dtype/layout 下的全部有限 binary64 分量，而不是任意数组形状。实际 producer 必须绑定 learned-W 与 degree-4 各自的 dispatch/编译物、输入有序轴和 strides、endianness/packing、FTZ/DAZ、每个 primitive 的舍入模式及 FMA/reassociation/reduction 路径、逐 DAG 节点 range/local-error/parent-gain、输出 mantissa/exponent ABI 和消费者。proof bundle 与 review 必须覆盖 pair reader 的源字节及 consumer ABI；消费者可原样转发 pair，不得静默物化成普通 complex128、截断指数或重归一化。若 consumer 后续做数值运算或物化，须把其指令、范围与舍入作为 DAG 后续节点一并证明；实际 operator 放大导致 mantissa 溢出时该声明失败。用同 root 的 outward e_DAG,η,M_O 重放 $E_s=e_{DAG}+\eta\sqrt{N_c}+M_O\delta_s$，原 RHS 单位界为 $2^eE_s$；分支证明须穷尽所有可达 runtime/compiler/ISA 路径，任何未覆盖 dispatch、中间溢出或 ABI/layout 不合即 ABSTAIN_RUNTIME_CONTRACT。exact-rational CPU oracle 只核算已编码有限维算术，不能认证实际 dispatch 或 SU(3) 到物理算子的桥。v7 冻结输入零符号保留、L2 中 +0/-0 等价性，以及输出 mantissa 的每个零值分量在序列化前规范为 +0、消费者原样保留 mantissa/exponent。全零 RHS 的共享指数固定为 0。
 
 **D11 runtime 地址审核子合同。** 对当前非负 byte-stride affine layout，令元素宽度 $w=8$ bytes（float64）或 $16$ bytes（complex128），有序 shape 为 $n_j$、byte strides 为 $s_j$、相对 allocation 的 offset 为 $o$。对每个非空数组，必须从真实 field header 和 allocation receipt 验证 $0\le o$ 且 $o+w+\sum_j(n_j-1)s_j\le allocation\_nbytes$；每个 $(n_j-1)s_j$、累计加法、base-plus-offset 与最终地址均须在实际地址整数/指针类型范围内无溢出，并满足 producer 声明的 dtype/kernel 对齐。若 layout 使用 checkerboard、parity、tile、批 RHS 或重排，按实际 index map 逐分支证明地址范围与预期别名/互异关系，不把它折算成未验证的 affine 轴。layout digest 只绑定声明字段，不证明 allocation、header 或机器指令；任一范围、溢出、对齐或映射条件缺证即 `ABSTAIN_RUNTIME_CONTRACT`。这项加入独立 reviewer 的现有字节清单，不新增 schema 或测试。
 
@@ -53,13 +59,13 @@ v7 runtime receipt（`optimize-d11-runtime-arithmetic-receipt-v7`）、scaled ou
 该式分别替换左因子、中间多项式、右因子，不假设相互对易。对 degree-4 的 power-basis 表示 $P(H)=\sum_{k=0}^4 c_kH^k$、$\widetilde P(\widetilde H)=\sum_{k=0}^4\tilde c_k\widetilde H^k$，可用
 
 \[
-\delta_P\le\sum_{k=0}^4|\tilde c_k-c_k|\|\widetilde H\|^k+
+D_P:=\sum_{k=0}^4|\tilde c_k-c_k|\|\widetilde H\|^k+
 \sum_{k=1}^4|c_k|\sum_{r=0}^{k-1}
-\|\widetilde H\|^{k-1-r}\,\delta_H\,\|H\|^r,qquad
-\delta_H\ge\|\widetilde H-H\|,
+\|\widetilde H\|^{k-1-r}\,\delta_H\,\|H\|^r,\qquad
+\|\widetilde P-P\|\le D_P,\quad \delta_H\ge\|\widetilde H-H\|,
 \]
 
-并为所有范数、系数和舍入端点提供同 root 的外向界。再将 $\eta_O$ 代入全幅缩放误差 $e_{DAG}+\eta_O\sqrt{N_c}+M_O\delta_s$。这只规定可接受的 deterministic bridge；实际 link/算子字节、SU(3) 条件、dispatch/DAG 和逐节点舍入 receipt 缺失时，不能计算 production $\eta_O$，仍弃权。
+并为所有范数、系数和舍入端点提供同 root 的外向界；在上式中取 $\delta_P=D_P$，或采用另有独立证明的更紧 $\delta_P$。不能从“$\delta_P$ 是任一上界”推出 $\delta_P\le D_P$。再将 $\eta_O$ 代入全幅缩放误差 $e_{DAG}+\eta_O\sqrt{N_c}+M_O\delta_s$。这只规定可接受的 deterministic bridge；实际 link/算子字节、SU(3) 条件、dispatch/DAG 和逐节点舍入 receipt 缺失时，不能计算 production $\eta_O$，仍弃权。
 
 **可选的原风险数值外包（不替代 bounded block-risk）。** 若同时保留 D04/D06 的原 risk-ratio estimand，对一组 $n$ 个评分 $z_i$，其中 $s_z^2$ 是 ddof=1 样本方差，当前风险 $R=s_z^2+(\bar z-1)^2$ 可重写为
 
@@ -90,9 +96,9 @@ s_z^2=\frac{\sum_{i<j}(z_i-z_j)^2}{n(n-1)}.
 2. 每个完成行将两条传播子和算子误差沿冻结的 contraction 归约到 $C(t)$。例如对 $x^\dagger K y$ 和固定精确 $K$，上界加上 $\|K\|(e_x\|\hat y\|+\|\hat x\|e_y+e_xe_y)$ 以及实际收缩舍入项。若 $K$ 仅有外包，还要传播其扰动。当前首要 bounded-risk estimand 条件于 candidate-blind 冻结 E-reference；若沿用固定振幅，必须逐键绑定该振幅与共同 $f_0$ 的数值外包。不能把 `f0_scale_bounds` 当成振幅重拟合的证明。若另行推广到共同 D04 质量子域 $D$ 并随 $m$ 重拟合 $A(m)$，须捕获 $t=6,7,8$ 原始输入、冻结权重/协方差、mask 与拟合规则，对同一个 $m$ 外向重算全部臂/block/time 的 $A(m)$，并核对正分母；现有 D06 `f0` scale reader 不覆盖这条重拟合路线。记录原数组字节范围、dtype/端序、单位、所用精度和舍入、拟合支路、端点以及各界的来源。随后按表中的除法与截断平方传播。
 3. 设同一子域 $D$ 下三臂的最终 score 盒为 $[l_{iaD},u_{iaD}]$。经认证失败的臂保留 $[1,1]$；另外两臂各按其自己的终态编码。每臂列 planned/complete/authenticated_failure/unresolved，任何 unresolved 令关联的比较弃权。候选风险的样本下端为 $\min_D n^{-1}\sum_i l_{iWD}$，对照 $a$ 的差值下端为 $\min_D n^{-1}\sum_i(l_{iaD}-(10/9)u_{iWD})$。子域须覆盖全部允许质量；独立抽取各臂最有利参考会破坏配对。[参考域与风险外包](d06_reference_f0_union.py)
 
-**D06 已选声明顺序与覆盖账本。** 先按原协议检验两项 risk ratio（各 $.025$），仅在原检验有实际覆盖依据且整个 family 通过后，才允许 bounded-risk 作为第二项确认性联合声明；两项始终分别报告。此固定顺序可在每个 family 的整项错误率各自受控时控制至少一次错误声明的概率，第一项未通过时仍可给第二项条件结果。
+**D06 已选声明顺序与覆盖账本。** 先按原协议检验两项 risk ratio（各 $.025$），仅在原检验有实际覆盖依据且整个 family 通过后，才允许 bounded-risk 作为第二项确认性联合声明；两项始终分别报告。此固定顺序可在每个 family 的整项错误率各自受控时控制至少一次错误声明的概率；若原 risk-ratio family 未通过，bounded-risk 只作非确认性的条件诊断，不单独宣称通过。若要把 bounded-risk 作为独立确认性声明，必须在看数据前重新分配总错误率并相应改写各门槛。
 
-bounded-risk 默认采用实际三臂配对结果的来源绑定 dependency graph，图未获证明时不从样本相关性估计颜色数。对 $X_W$、$X_S-(10/9)X_W$、$X_C-(10/9)X_W$ 三列使用支持宽度 $1,19/9,19/9$，预留 $.010$ 给 D04 联合参考域，$.001$ 给同一 score 路径向所用定理抽样律的 TV 转移，其余 $.039$ 等分为三项单侧尾 $.013$。若有多个独立转移事件，其总成本必须落在同一预算内。训练和调参产物必须事前冻结，并证明相应条件抽样律满足所用界，或直接证明包含共同随机量的联合律。直接对实际抽样律成立的图界无需支付路径转移。以平稳中心估计实际有限计划均值时，另扣 $n^{-1}\sum_i w_{ij}\delta_i$ 的逐块边际 TV 偏移。用上述样本下端扣除半径和适用的偏移，三列均严格为正才通过该路线。登记值未绑定实际生成律前只能给条件结果；固定尾概率的现有 reader 必须与本项分配相容。
+bounded-risk 默认采用实际三臂配对结果的来源绑定 dependency graph，图未获证明时不从样本相关性估计颜色数。对 $X_W$、$X_S-(10/9)X_W$、$X_C-(10/9)X_W$ 三列使用支持宽度 $1,19/9,19/9$，预留 $.010$ 给 D04 联合参考域，$.001$ 给同一 score 路径向所用定理抽样律的 TV 转移，其余 $.039$ 等分为三项单侧尾 $.013$。若有多个独立转移事件，其总成本必须落在同一预算内。训练和调参产物必须事前冻结，并证明相应条件抽样律满足所用界，或直接证明包含共同随机量的联合律。直接对实际抽样律成立的图界无需支付路径转移。以平稳中心估计实际有限计划均值时，另扣 $n^{-1}\sum_i w_{ij}\delta_i$ 的逐块边际 TV 偏移。用上述样本下端扣除半径和适用的偏移，三列均严格为正才通过该路线。登记值未绑定实际生成律前只能给条件结果；固定尾概率的现有 reader 必须与本项分配相容。每份诊断还固定列 method_id | claim_scope | alpha_ledger | denominator_rule：默认 dependency-graph bounded-risk 路线给 \(W,S-(10/9)W,C-(10/9)W\) 三个同时下界，各用 0.013；shared-\(f_0\) Markov-IUT 路线则以 0.039 检验各 fixed-null component，利用任一真零假设控制联合错误，不除以 2，但它输出 joint PASS/ABSTAIN，正分母 witness 不是正风险的数值下界。两种方法不互换尾概率、不混并结果；两种 estimand 都可能触发对外声明时须按现有 gatekeeping 条款预注册整体错误率。
 
 若使用有限 dependency graph 而非独立完整运行，必须对每个计划 block 的三维配对结果一起绑定图、生成律和着色；各颜色类所需的联合独立不能从 ID 间距或样本相关估计推出。可审计的单侧图界为
 \[

@@ -698,3 +698,14 @@ rechecks the 28-cell alpha ledger but reports
 `coverage_claim_replayed=false`; its current reader also requires every
 planned matrix ID. These are extension seams for typed adapters and review,
 not grounds to infer production evidence from synthetic fixtures.
+
+The task contracts also distinguish inference routes that share an observable but
+not a calibration claim. Optimize diagnostics must record
+method_id | claim_scope | alpha_ledger | denominator_rule: the dependency-graph
+bounded-risk route uses three 0.013 simultaneous tails, while the shared-f0
+Markov IUT uses 0.039 per fixed-null component and a positive-denominator witness
+for a joint pass/abstain decision. Wilson C's direct J subset H_MBB check is separate
+from optional CP calibration of future panel miss probability; the exact 404-panel
+arithmetic helper is not a production lineage or containment check. Pion's
+zero-bad-state sample-size feasibility must be checked against the actual
+minorization-derived per-clock TV bounds before planning collection.
