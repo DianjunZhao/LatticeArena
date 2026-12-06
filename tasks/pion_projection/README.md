@@ -28,10 +28,14 @@ exist. Reproduction does not make these previously inspected configurations a
 new hidden test set. `plot` uses recorded results and needs no new inversion.
 
 Small result arrays, provenance, frozen proposals, and figures are stored under
-`results/`. The approximately 6.4 GiB of point propagators for 45 configurations
-live under ignored `.cache/pion_projection/propagators/`; no gauge files are copied
-into the repository. Cache loading checks the gauge/software provenance, array
-checksum, and, in the fixed measurement runner, all 12 explicit Dirac residuals.
+`results/`. A historical pilot record describes approximately 6.4 GiB of point
+propagators for 45 configurations under the ignored
+`.cache/pion_projection/propagators/`; that count is not a promise that a checkout
+contains the cache. On 2026-12-06 the main checkout's path existed but was empty,
+and the Pion PR worktree's corresponding path was absent. No gauge files are
+copied into the repository. Cache loading checks the gauge/software provenance,
+array checksum, and, in the fixed measurement runner, all 12 explicit Dirac
+residuals.
 
 ## Fixed v1 protocol
 
