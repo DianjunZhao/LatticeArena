@@ -43,7 +43,10 @@ SCALED_OUTPUT_REPRESENTATION = {
     "error_bound_units": "mantissa-space absolute L2 bound; physical error pair uses the same exponent e",
     "input_zero_sign_policy": "source bytes distinguish signed zeros; shared-exponent scaling preserves the input sign bit",
     "norm_zero_policy": "signed zeros are equal as real values in L2 error enclosures",
-    "output_zero_sign_policy": "instruction-defined; byte consumers require a separately frozen preserve-or-canonicalize rule",
+    "output_zero_sign_policy": (
+        "canonicalize every zero-valued output mantissa component to positive zero "
+        "before pair serialization; the consumer preserves the stored mantissa/exponent pair"
+    ),
 }
 SCALED_RHS_POLICY = (
     "per-component RN-even scalbn by negative frexp exponent of max absolute real/imaginary RHS component; "

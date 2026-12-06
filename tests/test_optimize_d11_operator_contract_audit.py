@@ -188,6 +188,13 @@ def test_d11_runtime_receipt_replays_exact_dag_and_rejects_finite_panel():
         "same per-input exponent e"
     )
     assert result["certified"] is False
+    noncanonical_output_zero = json.loads(json.dumps(scaled_full_range))
+    noncanonical_output_zero["output_representation"]["output_zero_sign_policy"] = (
+        "preserve instruction-generated sign"
+    )
+    result = verify_d11_runtime_arithmetic_receipt(noncanonical_output_zero)
+    assert result["status"] == "ABSTAIN_RUNTIME_CONTRACT"
+    assert any("output representation" in reason for reason in result["reasons"])
     uncharged_scaling = json.loads(json.dumps(scaled_full_range))
     uncharged_scaling["error_claim"]["reported_total_error_bound_exact"] = "1141/1000"
     result = verify_d11_runtime_arithmetic_receipt(uncharged_scaling)
