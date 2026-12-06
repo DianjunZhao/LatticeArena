@@ -2616,3 +2616,7 @@ DESY 的 [Shared Lattices 目录](https://www.desy.de/user/projects/Lattice/Shar
 ### 2026-12-06 历史单文件 identity clue
 
 `doc/environment.md` 保留了旧 S16T16 smoke 中 `wilson_b6.0` 的 SHA-256：`a5014e41446fe7ac50556de0b7ff57d8f9b5d9fe7759e7a8d44b24779890a07f`，并记录当时 NERSC parser、checksum、link-trace 与 plaquette 检查通过。按该完整哈希及文件名做了精确公开索引检索，没有得到可取回副本。此 hash 是一个历史文件的 identity clue：若该文件被合法重新取得，可用它做逐字节校验；它不能重建该文件，也不代表其余配置的 hashes、ordered chain、E/reference/anchor role 或 coverage。诊断：`historical one-file hash -> exact public lookup no match -> current local path absent -> no authorized ensemble package -> source/chain gates remain open`。
+
+### 2026-12-06 DOI/archive API 精确查询边界
+
+只读查询 Zenodo Records API 的 `S16T16` 与精确文件名 `"wilson_b6.0"` 均返回 0 hits；DataCite 对 `S16T16 lattice QCD` 返回 0。Zenodo 对字面 `"16^3x16" Wilson lattice` 查询超时；更宽的 `quenched gauge configurations beta 6.0 16^3` 返回大量噪声项，未见相关记录。此为有限查询日志，不是全 archive 不存在的证明；目前仍无可验证的 raw links、配置清单或同源 E/reference/anchor package。文字流：`exact terms -> zero hits; geometry query -> timeout; broad query -> high-noise results -> no source receipt -> keep intake open`。
