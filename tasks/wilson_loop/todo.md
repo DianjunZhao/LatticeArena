@@ -3532,3 +3532,11 @@ C(t+1)^\dagger&C(t+2)
 从 `tests/test_wilson_f_lane_pivot_chart_exact_zero.py` 删除 `test_multireplicate_noise_levels_scale_the_same_seeded_innovations` 和其唯一用途的 `f_lane_pivot_chart_exact_zero_multireplicate_screen` import。该检查只验证历史 synthetic helper 对相同 seeded innovations 作常数缩放的代数关系，不进入当前 F producer/reader/force gate；相应报告与原始诊断代码保留。保留同文件的 Hermitian/exact-zero 输入复现和 exact-zero pivot 对 fixed-chart 下界的物理编码回归。文字流：`inactive seeded-noise scaling identity -> remove one test/import -> retain exact-zero and Hermitian coverage -> F gate/evidence unchanged`。未运行测试。
 
 本轮还从 `test_wilson_f_lane_multistratum_screen.py` 删除 3 个只绑定历史 helper 文件名的断言；保留分层、seed、真值变换及有限样本诊断检查。
+
+### 2026-12-06 追索补充：SESAM 对 Bali–Schilling–Wachter quenched run 的引用
+
+对照阅读 [SESAM 的 1996 年 static-potential 论文](https://arxiv.org/pdf/hep-lat/9604014#page=6)与其参考文献页后，确认一个更具体的 archive 追索点：§4 报告 quenched `β=6.0, 16⁴` run 有 570 个 configurations，并使用 link integration；参考文献 [21] 将该数据归于 G. S. Bali、K. Schilling、A. Wachter 的 “in preparation” 工作。该描述应与本文件已有 Bali–Schilling–Wachter lead 合并视为同一潜在 source lineage，**不能另算一条独立链或叠加 570 个 calibration IDs**。
+
+目前论文只给 run 元数据和已分析的势能流程；没有逐配置 gauge-link bytes、ordered IDs/trajectory clock、checksum/lineage，也没有本任务所需冻结 stout kernel 下的 `(W25,W26,W35,W36)` 配对 loop means。link-integrated published potential 不能重建这些逐配置输入；文中也未提供匹配的 `N_t=32` `3×3` transfer-trace matrices、q/h/x joint bounds 或 finite-T-to-ground-force receipt。因此这是可定向查询该 run 的档案/作者论文线索，不是 C calibration source、F spectral source 或生产覆盖证明；本轮未联系作者、未下载 payload，也未改变任何分母。
+
+文本诊断：`1996 paper §4: 570 × (16⁴, β=6.0) quenched run → ref. [21] Bali–Schilling–Wachter → no raw-link/ordered-ID package located → no C loop path or F matched spectral matrices → retain one acquisition lead; C/F NOT_READY/UNCERTIFIED`。
