@@ -3682,3 +3682,9 @@ C(t+1)^\dagger&C(t+2)
 对 [Boucaud et al. 原文 PDF](https://arxiv.org/pdf/hep-lat/0506031) 的抽取全文定向检索 `available`、`http`、`NERSC` 均无命中。Table 2 与 §3.3 仍给出 C-lane 候选所需的 quenched Wilson SU(3)、`beta=6.0, 16^4`、1000 configs、10,000 updates 热化及每 100 sweeps 取样 metadata；但这次只关闭“该论文正文是否直接含 archive locator”的检查，不证明外部 supplement、作者仓库或其它 archive 不存在。
 
 不要重复检索该 PDF 正文。C 仍缺逐配置 links/IDs/checksums、与 confirmation 的独立 lineage、同一 stout kernel 下四角 loop rows、正均值联合 coverage 与 reviewer；1000 不能计入 calibration denominator。该论文只有 `N_t=16` gauge metadata，不含匹配 `N_t=32` 的 `3x3` matrices，故 F 仍缺 joint spectrum、q/h/x、force bridge 和正 `F_ref`。下一步只有找到具名公开 archive/supplement locator 或获准 package pointer 时才接续 intake；本轮不联系持有人、不下载数据。文字流：`16^4 beta6 paper -> no in-body data locator -> C remains metadata lead / F lacks matched Nt32 matrices -> no source or coverage denominator change -> C/F NOT_READY/UNCERTIFIED`。
+
+### 2026-12-07 F-lane `N_t=16` 论文 locator 复核
+
+[Doi et al., hep-lat/0311015](https://arxiv.org/abs/hep-lat/0311015) 明确报告 quenched SU(3)、标准 Wilson gauge action、`beta=6.0`、`16^3×N_t`（包括 `N_t=16`），每个几何 100 个 gauge configurations。这为已有的 `N_t=16` acquisition lead 补上精确出处；但该文使用 Kogut–Susskind valence fermions，讨论 condensates，未报告 F 合同要求的 Wilson-loop `3×3` 矩阵。全文检索 `archive`、`http`、`available`、`qcd.nersc` 均无命中；没有 raw links、配置 IDs/checksums 或 updater lineage，也未建立与任何 `N_t=32` ensemble 的跨几何匹配。
+
+文字诊断：`Nt16 Wilson-gauge metadata (100) -> no archive locator/IDs -> no raw matrices or Nt32 match -> no joint spectrum, q/h/x, force bridge, positive F_ref or reviewer -> F remains uncertified`。100 只描述论文配置数，不计入 C/F planned denominator；不替代独立 C calibration source。若将来出现带 manifest 的 package，先审 geometry/action/lineage 和许可，再重放完整 `3×3` matrix contract。当前 C/F 保持 `NOT_READY/UNCERTIFIED`、F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed；本轮未下载或运行测试。

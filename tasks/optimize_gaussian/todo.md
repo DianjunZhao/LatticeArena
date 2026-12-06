@@ -3032,6 +3032,12 @@ B_{\rm target}=\max_{d\in\Sigma}\{E_d+\eta_d(R_d+\delta_d)+M_d\delta_d\}.
 
 文字流程：`pinned public Q4 link candidate -> source/sample only -> no RunSpec-bound operator + binary/layout/dispatch/error receipt -> D11 remains NOT_READY`。没有读取 sealed inputs 或运行测试；Optimize 现有 comparison、bounded block-risk estimand 与生产状态不变。
 
+### 2026-12-07 `N_t=16` Wilson gauge metadata lead for D11
+
+[Doi et al., hep-lat/0311015](https://arxiv.org/abs/hep-lat/0311015) 报告 quenched SU(3)、标准 Wilson gauge action、`beta=6.0`、`16^3×N_t`（含 `N_t=16`）及每个几何 100 个 gauge configurations，可作为未来 D11 source locator 的 metadata lead。文章全文对 `archive`、`http`、`available`、`qcd.nersc` 无命中，未给 raw links、ordered IDs、checksums 或 layout/dispatch provenance；故当前没有可绑定 `RunSpec` 的 raw root。即使取得 links，也须逐项核验 SU(3)、canonical operator/kernel、field layout、真实 binary dispatch、全域 outward error 和独立 review。该论文不提供 D04 candidate-blind `kappa=.14` E-reference、D06 同源 `C/A/f0` 与 paired IDs，也不进入任何 Optimize denominator。
+
+文字流程：`exact gauge metadata -> no raw link package/RunSpec -> no canonical D11 dispatch proof -> D11 NOT_READY; D04/D06 inputs unaffected`。这是来源目录更新，不改变 D04/D06/D11 的 `NOT_READY/UNCERTIFIED`、`physical_score=null` 或 sealed-input 状态；未下载数据、未运行测试。
+
 ### 2026-12-06 `hep-lat/0506031` 文献 locator screen 收口
 
 对 [Boucaud et al. 原文 PDF](https://arxiv.org/pdf/hep-lat/0506031) 的抽取全文检索 `available`、`http`、`NERSC` 均无命中。其 `16^4, beta=6.0` quenched Wilson 1000-config run 仍是几何/作用量相近的 metadata lead；此次结果只说明论文正文没有给出 raw-data locator，不说明其它 supplement、作者仓库或外部 archive 不存在。
