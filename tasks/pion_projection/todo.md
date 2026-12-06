@@ -2620,3 +2620,9 @@ DESY 的 [Shared Lattices 目录](https://www.desy.de/user/projects/Lattice/Shar
 ### 2026-12-06 DOI/archive API 精确查询边界
 
 只读查询 Zenodo Records API 的 `S16T16` 与精确文件名 `"wilson_b6.0"` 均返回 0 hits；DataCite 对 `S16T16 lattice QCD` 返回 0。Zenodo 对字面 `"16^3x16" Wilson lattice` 查询超时；更宽的 `quenched gauge configurations beta 6.0 16^3` 返回大量噪声项，未见相关记录。此为有限查询日志，不是全 archive 不存在的证明；目前仍无可验证的 raw links、配置清单或同源 E/reference/anchor package。文字流：`exact terms -> zero hits; geometry query -> timeout; broad query -> high-noise results -> no source receipt -> keep intake open`。
+
+### 2026-12-06 `hep-lat/0506031` 论文内 raw-data locator screen
+
+对 [Boucaud et al. 原文 PDF](https://arxiv.org/pdf/hep-lat/0506031) 的抽取全文定向检索 `available`、`http`、`NERSC` 均无命中。文章仍直接支持已记录的 gauge-side metadata：quenched Wilson SU(3)、`16^4, beta=6.0`、1000 configs、10,000 updates 热化后每 100 sweeps 取样；但正文检索没有给出 raw-link archive locator。这个负结果只限该 PDF 的文本层，不排除单独 supplement、作者仓库或未索引 archive。
+
+因此把该条 lead 标记为 `NO_LOCATOR_IN_ARTICLE_TEXT`，不要再重复全文同词检索，也不要将 1000 计入 Pion planned denominator。只有出现可定位的补充材料、公开仓库文件清单或 archive manifest 时，才继续核验许可、ordered update/config IDs、逐文件 hash、BC 和 chain lineage；取得 links 后还须实际生成冻结 `kappa=0.14` 的 PP-even/A4P-odd arrays、同源 E/reference/anchor、路径覆盖与 target-bridge 收据。文字流：`exact gauge-law paper metadata -> no in-article locator -> no link bytes/IDs -> no valence correlators or same-root E/reference/anchor -> no coverage/bridge -> Pion remains NOT_READY/UNCERTIFIED`。本轮未下载或联系作者，未改变 denominator、`physical_score=null` 或 sealed-input boundary。
