@@ -1022,6 +1022,39 @@ def test_production_intake_replays_both_routes_and_rejects_crossed_lineage(tmp_p
     assert Fraction(boundary_result["paths"]["score"]["derived_gamma_ps_lower"]) == Fraction(1, 5)
 
 
+def test_pion_e_reader_rejects_float_values_wider_than_binary64():
+    from io import BytesIO
+
+    import numpy as np
+    from tasks.pion_projection.production_source_reader import _read_e_rows
+
+    if np.dtype(np.longdouble).itemsize <= 8:
+        pytest.skip("platform longdouble is not wider than binary64")
+    payload = BytesIO()
+    np.savez(
+        payload,
+        schema=np.asarray("optimize-d04-raw-correlators-v1"),
+        configuration_ids=np.asarray([1], dtype=np.int64),
+        trajectory_ids=np.asarray([10], dtype=np.int64),
+        pp=np.full((1, 3, 16), 0.5, dtype=np.longdouble),
+        a4p=np.full((1, 16), 0.25, dtype=np.longdouble),
+    )
+    raw = payload.getvalue()
+
+    class Snapshot:
+        @staticmethod
+        def read_bytes(source_name):
+            assert source_name == "e_correlators"
+            return raw
+
+    with pytest.raises(ValueError, match="widening to binary64 must be exact"):
+        _read_e_rows(
+            Snapshot(),
+            {"configuration_ids": [1], "trajectory_ids": [10]},
+            1, None, hashlib.sha256(raw).hexdigest(),
+        )
+
+
 def test_score_prediction_reader_preserves_failure_and_unresolved_denominators(tmp_path):
     from io import BytesIO
     import numpy as np

@@ -4,6 +4,10 @@
 
 物理状态为 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。现有 CPU 结果已给出下面的条件判据。当前 checkout 的 preflight 只找到开发归档与合成摘要；2026-12-04 另核查了协议指定的 `/data/jinchen/ensembles/S16T16`，本地和 Kunshan 该精确路径均不存在。此结果只排除本轮可见的指定路径，不证明其他位置或公开归档中全局不存在匹配输入；本轮未打开原始或 sealed 内容。未取得授权的原始数据包或所需证明时，在首个缺口记下来源、缺少的字段及 `ABSTAIN` 原因即可结束本次 intake；不必继续扩展同族合成面板。下方按日期保留的计划值与测试数是历史记录。
 
+### 2026-12-06 E 源数组的精确数值 widening
+
+`production_source_reader.py::_read_e_rows` 现在只接受有限 float16/32/64 的 PP/A4P 数组，再转为 binary64；拒绝更宽 dtype，避免静默舍入或溢出改变拟合输入。现有 production-intake 的 float64 正路径通过。新增的宽精度拒收用例在本机跳过：此处 NumPy `longdouble` 没有额外有效位，不能构造 float128 反例。该修改只闭合 reader 的类型/转换合同，不提供原始 E/reference、链覆盖或目标桥接证据。
+
 ### 2026-12-06 D-development 归档资格复核
 
 复核 `d_development_reference_archive_20261125_v1` 的 README 与 source manifest：它保存的是 100 个 D-development 构型的派生拟合报告、图、源码快照及 hash，不包含 raw correlator arrays 或 bootstrap fit arrays；报告明确将 single-state reference gate 判失败，two-state 结果仍是同一 D 链上的探索拟合。该归档不能提供 E/reference 与 anchor 所需的共同 PP/A4P 原始切片，也没有 E 链 lineage、updater/初态/coverage 收据。因此它可保留作开发诊断，但不得进入 anchor 或 score 分母。文字流：`D-development summary/source hashes -> no raw PP/A4P bytes -> no same-root E reference/anchor -> no chain-TV/coverage replay -> keep NOT_COMPUTED/NOT_READY`。下一步仍是拿到开放的 E producer package 或精确公开 raw-source 入口；不再从这些派生结果反推生产证书。

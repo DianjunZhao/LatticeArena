@@ -213,8 +213,12 @@ def _read_e_rows(snapshot, plan, n_anchor, member_table, source_sha256):
         for key, shape in (("pp", (n_anchor, 3, 16)), ("a4p", (n_anchor, 16))):
             array = arrays[key]
             if (array.shape != shape or array.dtype.kind != "f"
+                    or array.dtype.itemsize not in (2, 4, 8)
                     or not np.isfinite(array).all()):
-                raise ValueError(f"E {key} must have finite real entries and shape {shape}")
+                raise ValueError(
+                    f"E {key} must have finite float16/32/64 entries and shape {shape}; "
+                    "widening to binary64 must be exact"
+                )
         expected_member_table = _e_member_table(
             plan, source_sha256, arrays["configuration_ids"], arrays["trajectory_ids"],
             arrays["pp"], arrays["a4p"],
