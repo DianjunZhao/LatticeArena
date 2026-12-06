@@ -2585,6 +2585,10 @@ Astra 对照本文件开头的零坏态有限样本界与实际 reader 后，未
 
 本地只读扫描限定于当前 checkout 的 `data/` 与 `tasks/pion_projection` 深度 4 的 `.h5/.hdf5/.nc/.npz/.pt` 文件；唯一发现的 NPZ 是 `bounded_block_risk_nonuniform_multistate_coverage_20261128_v1/synthetic_inputs.npz` 和 `bounded_block_risk_independent_anchor_coverage_20261128_v1/synthetic_inputs.npz`，两者均明确为 synthetic 输入，没有看到原始 correlator 包。文字流程：`精确目标参数检索 -> 无匹配公开 E 包 -> checkout 文件筛查 -> 仅两份 synthetic NPZ -> 不形成生产分母/receipt -> 等待可审计的 immutable source root`。不把本次有限搜索升级成“数据不存在”的结论；状态仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed，未运行测试。
 
+### 2026-12-06 mac mini 精确路径复核
+
+经已登记的 mac mini SSH alias 只执行目录存在性检查：`/data/jinchen/ensembles/S16T16` 不存在（`test -d` 返回 false）。没有列举父目录或读取其他位置。该精确路径未提供本任务缺少的不可变 E/reference/anchor/score root；这是单主机、单路径的负结果，不代表该主机其他位置或其他 archive 均无数据。诊断：`registered host reachable -> exact S16T16 root absent -> no source bytes read -> E/reference/anchor/chain/coverage remain NOT_COMPUTED`；`NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed 不变。本轮未运行测试。
+
 ### 2026-12-06 scalar-map 当前 schema 与可选坏态扩展的接缝
 
 本轮 Astra 对照 [`production_source_reader.py`](production_source_reader.py) 后明确了一个实现边界：当前 `_read_scalar_map_domain` 只接收 `domain_claim="pi_almost_sure_defined"`、`invalid_state_mass_upper_exact="0"`、支持 `[1/10,3]`，且 receipt 必须绑定同一 `E-root`、target law、冻结 map digest 和 domain-proof bytes。上文允许 `p_bad>0` 的 total extension/Poisson-binomial 公式是可选理论分支，不是当前 v1 intake 可提交的 receipt；接入前须版本化 map、domain receipt 与 digest，在共同目标覆盖事件中计入坏态质量及 alpha，再重算 `C_U`。在此之前，surrogate 只能走当前几乎处处有定义合同，或由 direct `A*` 全谱覆盖独立完成目标桥；不得把 `p_bad>0` 写入现行 schema 或以 synthetic receipt 通过。
