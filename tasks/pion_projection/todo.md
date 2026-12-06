@@ -2632,3 +2632,9 @@ DESY 的 [Shared Lattices 目录](https://www.desy.de/user/projects/Lattice/Shar
 [Doi et al., hep-lat/0311015](https://arxiv.org/abs/hep-lat/0311015) 报告 quenched SU(3)、标准 Wilson gauge action、`beta=6.0`、`16^3×N_t`（含 `N_t=16`），每个几何 100 个 gauge configurations。它是与 `S16T16` 几何和 gauge-side action 相符的新增文献线索；论文的 valence fermion 是 Kogut–Susskind，测量对象是 condensates，不是冻结的 Wilson `kappa=0.14` PP-even/A4P-odd correlators。全文 locator screen 对 `archive`、`http`、`available`、`qcd.nersc` 无命中；没有 raw links、ordered configuration IDs、checksums 或 chain lineage。
 
 文字诊断：`paper metadata -> exact gauge geometry/action lead -> no archive locator or raw bytes -> no Wilson-valence correlators / same-root E-reference-anchor / coverage bridge -> no denominator change`。它只扩充可追索来源清单；100 不能计入 Pion planned denominator，也不能替代候选解盲前的 E/reference/anchor package。除非出现明确补充文件或 manifest，不重复检索该 PDF；Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。本轮只读论文，没有下载、运行测试或生成物理分数。
+
+### 2026-12-07 DOE Data Explorer exact-source screen
+
+通过 DOE Data Explorer 当前公开搜索表单直接提交只读 metadata 查询：精确 `S16T16` 与 `16^3x16 beta 6.0 Wilson gauge` 查询均为 0 条；较宽的 `lattice QCD` 查询返回 2 条，其中一条是 C103 上的 nucleon correlation-function 数据，另一条是 OSTI Semantic Thesaurus。该 catalog screen 没有目标 quenched Wilson `S16T16` 配置或 PP/A4P/reference/anchor package。结果范围仅限 DOE Data Explorer 的已索引记录，不证明其他 archive 不存在。
+
+文字流：`DOE Data Explorer: S16T16=0; exact geometry/action=0; broad LQCD=unrelated C103 + thesaurus -> no target bytes/IDs -> Pion source intake unchanged`。没有将 catalog 命中计作 planned denominator；Pion 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。公开检索页：[S16T16](https://www.osti.gov/dataexplorer/search/semantic:S16T16/product-type:Dataset)、[几何/action](https://www.osti.gov/dataexplorer/search/semantic:16^3x16%20beta%206.0%20Wilson%20gauge/product-type:Dataset)、[lattice QCD](https://www.osti.gov/dataexplorer/search/semantic:lattice%20QCD/product-type:Dataset)。
