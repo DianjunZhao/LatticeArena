@@ -3618,3 +3618,11 @@ C(t+1)^\dagger&C(t+2)
 复核 [JLDG ensemble/configuration 官方目录](https://www.jldg.org/ildg-data/)：页面列出 7 个数据集，标明通过 QCDml/ILDG 搜索和 LFN 组织配置，并注明 ILDG VO/JLDG 访问方式；可见条目为 JLQCD、PACS/PACS-CS、CP-PACS/JLQCD 等 full-QCD 或改进作用量项目。目录当前未列出本合同要求的 quenched Wilson-plaquette `β=6.0,16^4` 独立 C 校准包，也未列出同 `16^3` 空间体积下匹配的 `N_t=16/32` F 谱矩阵包。故本轮官方目录 screen 新增可审索引证据，但候选 raw package 数仍为 0；这只约束该页面列出的七项，不证明其他 ILDG/机构存储全局没有匹配源。
 
 文字流：`JLDG current list (7 entries, QCDml/ILDG index) → visible action/ensemble descriptions do not match frozen quenched Wilson-plaquette C or matched-Nt F contract → 0 compatible package located → no planned/valid denominator changes; C/F NOT_READY/UNCERTIFIED`。本轮只读页面、未下载配置或联系持有人，C/F 维持 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
+
+### 2026-12-06 新的 β=6.0、16⁴ C-lane 配置元数据线索
+
+定向核读 [Boucaud et al. 的 quenched SU(3) ghost-propagator 论文](https://arxiv.org/pdf/hep-lat/0506031)：Table 2 列出 Wilson action、β=6.0、16⁴、1,000 configurations；§3.3 说明由 Cabibbo–Marinari heatbath 与 Creutz overrelaxation 组合生成，舍弃 10,000 次 lattice updates，并在 16⁴ 上每 100 sweeps 分析一次。[表格与生成段落](https://arxiv.org/pdf/hep-lat/0506031#page=8) 提供比纯发表 loop 点值更明确的候选 run 元数据。
+
+这仍不是 C calibration source：本轮只找到论文及其派生 propagator 分析，没有取得逐配置 gauge-link bytes、ordered configuration/trajectory IDs、RNG/初态及 lineage、checksums，或本合同冻结 stout kernel 下的四角 loop rows 和 simultaneous positive-box coverage。论文没有证明该 run 与 D-development、选模或 confirmation lineage 独立；1,000 的统计数不能直接记作本任务 planned denominator。它也不是 F 的 matched Nt pair，因为只有 Nt=16 的元数据，没有同空间体积 Nt=32 的 matched 3×3 transfer matrices。
+
+文字流程：`paper: quenched Wilson β=6.0, 16⁴, 1000 cfg + heatbath/overrelaxation metadata -> no raw links/IDs/lineage or frozen-stout four-loop rows -> C remains acquisition lead, not calibration receipt -> no Nt32 partner or 3×3 spectra -> F NOT_COMPUTED`。下一位 agent 可按论文/作者公开仓库追索其原始配置包；拿到之前保持 C/F `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。本轮未下载数据、未联系作者、未改分母或运行测试。

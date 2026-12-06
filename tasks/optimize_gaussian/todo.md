@@ -34,6 +34,8 @@
 
 最低诊断是上述逐行表加流程 `pinned reference/training → same-root operands → paired planned-ID ledger → outward numerical boxes → dependency/coverage α → risk-ratio + bounded-risk → decision`；D11 另给逐节点误差表。来源未到时所有数值栏写 `NOT_COMPUTED`，生产状态保持 `NOT_READY/UNCERTIFIED`。
 
+**D11 相对输入范数误差的解析推论（2026-12-06 Astra 复核）。** 对任意非零声明输入，`frexp(max_component)` 选出的共享指数使精确缩放向量 $u=2^{-e}x$ 至少有一个实分量的绝对值落在 $[1/2,1)$，故 $\|u\|_2\ge1/2$。若上述完整分支证明已给出 pair mantissa 空间的统一绝对误差 $B$（包括 DAG、算子桥和输入缩放项），则不物化可能溢出的 $2^e$ 也可得 $\|\widehat{Tx}-Tx\|_2/\|x\|_2\le2B$。该量是相对输入范数误差，不是除以 $\|Tx\|_2$ 的输出相对误差；后者还需 $\sigma_{\min}(T)>0$ 或已覆盖方向的正增益下界。$x=0$ 的相对量未定义，应另验绝对误差/精确零编码。此推论不替代真实 dispatch、浮点状态及 pair ABI 的证明。
+
 ### 生产结果的交叉核验（待 producer 提供）
 
 - **D04/D06。** 由 preflight 的有序 block IDs 建主表，逐臂列 planned、complete、authenticated failure、unresolved，并标出第一个不能配对的 ID。对每个 complete 行，从同一源的字节范围重放 $C,A,f_0$ 外包，记录各端点来自哪项求解、拟合或归约误差，及哪个共享 $f_0$ 域决定两项 comparator 各自的最坏下界。失败行计入各自计划分母。依赖/coverage 收据须指向生成这些行的实际路径与冻结的训练过程，并给出可核算的联合错误率支出。
