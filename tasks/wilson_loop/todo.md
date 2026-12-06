@@ -3636,3 +3636,9 @@ C(t+1)^\dagger&C(t+2)
 ### 2026-12-06 mac mini 精确路径复核
 
 经已登记的 mac mini SSH alias 只执行目录存在性检查：`/data/jinchen/ensembles/S16T16` 不存在（`test -d` 返回 false）；没有遍历父目录或其他位置。这条 S16T16 候选路径不能供 C-lane 原始输入或 F-lane 的匹配 `N_t=16/32` 复 `3×3` 矩阵 intake；尤其不改变 F 的独立谱/热污染和正 `F_ref` 证明要求。此为单主机、单路径负结果，不表示其他 archive 不存在。诊断：`registered host reachable -> exact S16T16 root absent -> no C/F bytes read -> C/F NOT_READY/UNCERTIFIED; F GROUND_STATE_FORCE_UNCERTIFIED`；`physical_score=null`、sealed inputs closed 不变。本轮未运行测试。
+
+### 2026-12-06 新 C-lane acquisition lead：Tucker–Stack 600 个 `16^4` 配置
+
+[Tucker–Stack 的 arXiv 记录](https://arxiv.org/abs/hep-lat/0110165)报告在 `β=6.0` 的 `16^4` SU(3) 系综上 gauge-fix 600 个配置；文中报告按每配置一个 gauge copy 分析，并计算到 `R,T≤8` 的 Wilson loops。它提供了与 C lane `16^4/β=6.0` 几何相符的论文级候选，但公开记录没有给出 raw-link 下载、逐配置 IDs/checksums、updater/RNG/初态 lineage 或本项目冻结 stout 四角的行级结果；arXiv HTML 记录本身也未明确声明其为 quenched Wilson-plaquette 作用量。故它只是需要继续核明来源与许可的 acquisition lead，不是独立 calibration source、coverage receipt 或可计入的 planned denominator。`16^4` 亦不满足 F lane 固定的 `16^3` 空间体积 matched `N_t=16/32` 输入合同。
+
+诊断流：`paper metadata: 600 × SU(3), β=6.0, 16^4 -> candidate geometry only -> action/source lineage/raw bytes/IDs/coverage absent -> no C denominator; F geometry mismatched`。本轮只核读公开论文记录，未下载数据、未联系作者、未读取 sealed split、未运行测试；C/F 仍 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。后续若获得明确 archive pointer，仅先审许可、action、文件清单和 IDs，再决定是否允许 raw intake。
