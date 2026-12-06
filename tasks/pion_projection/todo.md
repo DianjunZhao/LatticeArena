@@ -103,7 +103,7 @@
 
 若只能交付 scalar surrogate $s$，在同一联合覆盖事件上提交 $C_U\ge\sup_{(s,m)\in J}|s-m|$；只有同时盒 $s\in[l,u]$, $m_*\in[L,U]$ 时可取 $C_U=\max(|u-L|,|U-l|)$。四矩途径还须提供实际 observable 的事前支持/尾界、四矩联合盒及谱余项。合同门为 **$C_U\le0.029$（质量单位），即 $C_U/R\le0.01$**。因冻结的两臂预测差至多 $R$，截断平方损失差对质量的 Lipschitz 常数至多 $2/R$。若以 scalar 点估计为中心、随机覆盖半径为 $r$，LCB 扣 $2(r+C_U)/R$；若随机半径或 bridge 已通过对集合取最坏界计入，分别只扣未计入部分。在同一事件中，对每个可行的 $(s,m)$ 和每项比较使用同一个目标偏移 $s-m$；$C_U$ 与 $R$ 均以 $a_t m$ 表示，$C_U/R$ 无量纲。分别拟合所得的三个边际偏差上限，须先证明共同覆盖或在 .01 内分配失覆盖概率。无独立于拟合点差的物理偏差依据，或质量门未过，scalar 路线弃权。
 
-**交付判据。** 在每个固定真目标、每个成立的分量零假设下，score 检验在包含共享 reference/anchor 随机性的完整联合律上误拒概率须 $\le.04$；若用条件检验，其 size 界须在实际条件律下几乎处处成立。对所有 $m\in A^*$ 均通过三项检验才放行。因此只要有一个真零假设，联合误放行概率至多 $.01+.04=.05$，无需假设 $A^*$ 与 score 独立。这个证明只适用于“三项全部通过”的决定。每臂报告 $L_j=\inf_{m\in A^*}\mathrm{LCB}_j(m)$；[现有 reducer](bounded_block_risk_iut_adaptive_support.py) 在其凹性假设下只需两个区间端点。每臂同时列 planned/valid/failed/abstained、失败规则、coverage 来源和各项 α 开销。事前定义的失败块按合同记 $-1$；身份缺失或未计算的块不能据此补值。仅当三项 $L_j>0.05$ 且全部收据通过审阅，才满足此联合判据；该 reducer 自身只返回 conditional decision。
+**交付判据。** 在每个固定真目标、每个成立的分量零假设下，score 检验在包含共享 reference/anchor 随机性的完整联合律上误拒概率须 $\le.04$；若用条件检验，其 size 界须在实际条件律下几乎处处成立。对所有 $m\in A^*$ 均通过三项检验才放行。因此只要有一个真零假设，联合误放行概率至多 $.01+.04=.05$，无需假设 $A^*$ 与 score 独立。这个证明只适用于“三项全部通过”的决定。每臂报告 $L_j=\inf_{m\in A^*}\mathrm{LCB}_j(m)$；[当前生产 reducer](bounded_block_risk_iut.py) 在冻结域内 clip 不激活，得分关于固定目标仿射，Markov 半径及误差扣减与目标无关，因此只需计算 $A^*$ 两端；当前调用使用双侧 support-gap 半径（family=1），该结果是 decision-only IUT，不是三项同时置信带。`bounded_block_risk_iut_adaptive_support.py` 是可选/历史原型，不是当前生产 adapter 调用路径。每臂同时列 planned/valid/failed/abstained、失败规则、coverage 来源和各项 α 开销。事前定义的失败块按合同记 $-1$；身份缺失或未计算的块不能据此补值。仅当三项 $L_j>0.05$ 且全部收据通过审阅，才满足此联合判据；该 reducer 自身只返回 conditional decision。
 
 `核对 E 与 score 角色清单 → 选择实际抽样律的覆盖证明 → 反演完整 A* 或验证 C_U → 三项全计划最坏 LCB → 条件通过或报告首个弃权原因`
 
@@ -114,7 +114,7 @@
 | E 与 score | reference/anchor 两角色逐成员 ID 与原数组摘要、二者重叠、score 计划与实际 IDs 差集、失败事件及失败分母 | [绑定检查](iut_adaptive_support_receipt.py) |
 | 依赖与初始律 | anchor 和各 score 的目标、生成轨迹→保存状态→计划块→分数的映射（含拒绝后重复状态及相邻块共用状态）、每步转移数、定理假设依据、路径 TV 与逐块边际 TV、事件 α 及有限计划均值扣减分别列账 | [逐块 TV 收据读取](per_block_tv_source_reader.py) |
 | 目标桥接 | 联合域、已覆盖的遗漏态、各质量分支、域外/空集检查；scalar 分支另列最坏质量对、外向上界及 $C_U/R$，指明共偏差为何对所有比较同时成立 | [谱区间方法](anchor_spectral_interval.py) |
-| 联合放行 | 画完整目标域上三项 LCB 与 0.05 门或列出严格最小值及其证书；列明每项支持、尾概率、失败和弃权分母 | [条件 IUT reducer](bounded_block_risk_iut_adaptive_support.py) |
+| 联合放行 | 画完整目标域上三项 LCB 与 0.05 门或列出严格最小值及其证书；列明每项支持、尾概率、失败和弃权分母 | [当前固定目标 decision-only IUT](bounded_block_risk_iut.py)；adaptive-support 文件不是生产 gate 的当前调用 |
 
 **怎样判断目标桥是否具有辨识力。** 对有限的 PP-even / A4P-odd 时间窗，考虑在允许的谱模型中加入更轻的态 $m'$。若其两个端点矩阵元均按 $\sqrt{\epsilon}$ 缩小且其比值符合该模型约束，两个通道的新增项分别为 $O(\epsilon)[e^{-m't} \pm e^{-m'(16-t)}]$。在预测值位于联合盒内部时，两通道可同时留在原盒内，而谱底变为 $m'$。因此 producer 要报告在实际余项/重叠假设下仍可行的最轻质量，并将它纳入 $A^*$ 或 scalar 路线的 $C_U$；真实谱约束若排除此反例，列明排除它的输入与适用的质量范围。同一 E 字节和两通道拟合一致本身无法排除弱耦合轻态。
 
