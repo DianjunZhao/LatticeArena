@@ -3023,3 +3023,9 @@ B_{\rm target}=\max_{d\in\Sigma}\{E_d+\eta_d(R_d+\delta_d)+M_d\delta_d\}.
 和 Wilson source audit 共用的只读上游清单发现，固定 commit [`032520642d25c3570300168ee6312823b8934550`](https://github.com/simon-pfahler/LATTICE2025/tree/032520642d25c3570300168ee6312823b8934550/configs/16c32) 中还公开有 `configs/16c32/Q4.pt`（75,498,627 bytes），但当前 `data/wilson/lattice2025_16c32/` 副本只有 Q0/Q2/Q8。Q4 可作为未来有针对性的公开 gauge-link replay 候选；它不是同 `RunSpec` 绑定的 D11 producer/root/runtime bundle，也没有 canonical kernel/source map、全输入 outward error receipt、设备 dispatch 记录或独立 review。当前不下载该约 72 MiB 文件：增加一个拓扑选样本不会关闭这些门槛，也不构成 D04 reference 或 D06 paired-score 分母。
 
 文字流程：`pinned public Q4 link candidate -> source/sample only -> no RunSpec-bound operator + binary/layout/dispatch/error receipt -> D11 remains NOT_READY`。没有读取 sealed inputs 或运行测试；Optimize 现有 comparison、bounded block-risk estimand 与生产状态不变。
+
+### 2026-12-06 `hep-lat/0506031` 文献 locator screen 收口
+
+对 [Boucaud et al. 原文 PDF](https://arxiv.org/pdf/hep-lat/0506031) 的抽取全文检索 `available`、`http`、`NERSC` 均无命中。其 `16^4, beta=6.0` quenched Wilson 1000-config run 仍是几何/作用量相近的 metadata lead；此次结果只说明论文正文没有给出 raw-data locator，不说明其它 supplement、作者仓库或外部 archive 不存在。
+
+不要重复同一 PDF 的全文搜索。只有得到可核验 archive/repository URI 与 manifest，才继续检查许可、ordered IDs、link layout/hash，并判断能否在该 immutable root 上重算 candidate-blind `kappa=0.14` PP/A4P reference 及三臂 `C/A/f0`。原文没有 D04 reference、paired `C/A/f0`、solver-event authority、numeric-enclosure provenance、dependency/coverage receipt 或 D11 binary/runtime proof；1000 个配置也不进入 D04/D06 planned denominator。文字流：`paper metadata -> no in-article locator -> no immutable root -> no same-root D04/D06 operands or D11 dispatch proof -> NOT_READY/UNCERTIFIED`。未下载数据、未运行测试或碰 sealed inputs；bounded block-risk 与 SLSQP/degree-4 comparator 冻结不变。

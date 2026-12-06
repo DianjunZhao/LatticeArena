@@ -3676,3 +3676,9 @@ C(t+1)^\dagger&C(t+2)
 **补充：核对 LATTICE2025 固定快照的实际文件清单。** 在 commit [`032520642d25c3570300168ee6312823b8934550`](https://github.com/simon-pfahler/LATTICE2025/tree/032520642d25c3570300168ee6312823b8934550/configs) 下，仓库仅列出 `16c32/` 与 `8c16/`：`16c32/` 有 `Q0.pt/Q2.pt/Q4.pt/Q8.pt`（各 75,498,627 bytes），而本地诊断副本目前仅有 Q0/Q2/Q8；`8c16/` 的空间尺寸为 `8^3`，不是所需匹配的 `16^3×16` partner。故这个快照没有 `16^3×16` 文件；`Q4.pt` 是额外的单个 `N_t=32` 拓扑选样本，不能补成有序 Markov chain、覆盖收据或 F-lane 的 `N_t=16/32` 配对谱输入。文件清单见 [16c32](https://github.com/simon-pfahler/LATTICE2025/tree/032520642d25c3570300168ee6312823b8934550/configs/16c32)、[8c16](https://github.com/simon-pfahler/LATTICE2025/tree/032520642d25c3570300168ee6312823b8934550/configs/8c16)；缺少匹配 partner 的判断只针对该固定快照，不代表互联网上不存在其他来源。
 
 文字诊断：`pinned source inventory: 16c32 Q0/Q2/Q4/Q8 + 8c16 (wrong spatial size) -> no 16^3x16 partner in this snapshot -> Q4 adds one selected Nt32 sample only -> no chain/coverage or F pair -> C/F denominators unchanged`。未下载或处理 Q4，因为它不满足任何当前开放门槛。
+
+### 2026-12-06 Wilson `16^4` candidate 的论文 locator screen
+
+对 [Boucaud et al. 原文 PDF](https://arxiv.org/pdf/hep-lat/0506031) 的抽取全文定向检索 `available`、`http`、`NERSC` 均无命中。Table 2 与 §3.3 仍给出 C-lane 候选所需的 quenched Wilson SU(3)、`beta=6.0, 16^4`、1000 configs、10,000 updates 热化及每 100 sweeps 取样 metadata；但这次只关闭“该论文正文是否直接含 archive locator”的检查，不证明外部 supplement、作者仓库或其它 archive 不存在。
+
+不要重复检索该 PDF 正文。C 仍缺逐配置 links/IDs/checksums、与 confirmation 的独立 lineage、同一 stout kernel 下四角 loop rows、正均值联合 coverage 与 reviewer；1000 不能计入 calibration denominator。该论文只有 `N_t=16` gauge metadata，不含匹配 `N_t=32` 的 `3x3` matrices，故 F 仍缺 joint spectrum、q/h/x、force bridge 和正 `F_ref`。下一步只有找到具名公开 archive/supplement locator 或获准 package pointer 时才接续 intake；本轮不联系持有人、不下载数据。文字流：`16^4 beta6 paper -> no in-body data locator -> C remains metadata lead / F lacks matched Nt32 matrices -> no source or coverage denominator change -> C/F NOT_READY/UNCERTIFIED`。

@@ -728,3 +728,24 @@ from optional CP calibration of future panel miss probability; the exact 404-pan
 arithmetic helper is not a production lineage or containment check. Pion's
 zero-bad-state sample-size feasibility must be checked against the actual
 minorization-derived per-clock TV bounds before planning collection.
+
+## Extension note: document locator screens are not archive inspections
+
+Repeated literature searches need a bounded negative receipt so later agents do not keep querying the same article body or mistake a missing link for missing data. A reusable metadata-only extension can record:
+
+```text
+DocumentLocatorScreen = (document_id, revision, text_source, extractor, query_terms, matched_locators, screen_scope)
+screen_status = MATCHED_LOCATOR | NO_LOCATOR_IN_DOCUMENT | UNREADABLE
+```
+
+`NO_LOCATOR_IN_DOCUMENT` means only that the recorded text/extractor/query set found no locator. It must not mean `SOURCE_ABSENT`, `ARCHIVE_ABSENT`, or `NOT_PUBLIC`; an unindexed supplement, repository, or owner-held package can still exist. The record belongs in the literature-lead ledger and cannot satisfy `ArchiveInspection`, `SourceReceipt`, chain lineage, or any measurement/coverage denominator.
+
+Concrete example: the current bounded text search of the `hep-lat/0506031` PDF for `available`, `http`, and `NERSC` returned no matches, while the article's table/method section still supplies `16^4, beta=6.0`, quenched Wilson, and 1000-configuration sampling metadata. That helps characterize an acquisition lead; it does not produce gauge-link bytes, ordered IDs, stout loop rows, Pion valence correlators, Optimize `C/A/f0`, or Wilson's matched `Nt=16/32` matrices.
+
+```text
+paper/catalog metadata -> DocumentLocatorScreen -> named archive locator
+  -> authorized ArchiveInspection -> ordered bytes/IDs + SourceReceipt
+  -> task-specific observable, lineage, dependence and coverage gates
+```
+
+This seam should remain a small search receipt, not a new data-certification gate. A first implementation can be metadata-only; it should preserve the search scope and return `UNREADABLE` on extraction failure rather than converting failure to a negative locator result.
