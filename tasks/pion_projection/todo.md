@@ -2503,6 +2503,20 @@ p_U\le\frac{0.029-b_U}{1.45-b_U};
 
 最小诊断表增加 `E-root | planned clock t_i | initial-TV/burn-in | gap h_i | delta_i | bad indicator k/K | alpha_bad | p_U | conditional bridge b_U | C_U_ext | reviewer`；文字流为 `frozen total extension -> same-root clock/Doeblin bounds -> Poisson-binomial lower-tail inversion -> same-event conditional bridge -> C_U<=0.029 or ABSTAIN`。4000 行中零坏态不能单独给出总体坏态上界；缺少真实 transition/minorization、initial-law 或 coverage receipt 时端点仍 `NOT_COMPUTED`，生产状态维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。当前零坏态 gate 继续有效，任何替代需另有预注册与独立 review。
 
+**零坏态路线的样本量预检。** 给定同一联合覆盖事件内的 conditional-good bridge 上界 \(b_U\)，总扩展满足
+\[
+C_U^{ext}=\max\{b_U,(1-p_U)b_U+1.45p_U\}\le0.029.
+\]
+当 \(0\le b_U<0.029\) 时，先算 \(p_*=(0.029-b_U)/(1.45-b_U)\)。若每个事前检查点的条件分布距目标不变律至多为同一 \(\delta_q\)，且观测到零个 bad state，则在 \(p\ge p_*\) 下
+\[
+P(k=0)\le[1-(p_*-\delta_q)_+]^K.
+\]
+仅当 \(p_*>\delta_q\) 时，有限零坏态样本量才可能通过；最小 \(K\) 由
+\[
+K_{\min}=\left\lceil\frac{\log\alpha_{\rm bad}}{\log(1-p_*+\delta_q)}\right\rceil
+\]
+给出，并以向外算术复核 \((1-p_*+\delta_q)^K\le\alpha_{\rm bad}\)。若各点为不同的 \(\delta_i\)，改检验 \(\prod_i[1-(p_*-\delta_i)_+]\le\alpha_{\rm bad}\)；较松的个别点不自动使整条路线失败。若 \(b_U=0\)，则 \(p_*=0.02\)；若 \(b_U=0.029\)，只能由确定性支持证明 \(p=0\) 通过；若 \(b_U>0.029\)，此充分界不通过。 \(\alpha_{\rm bad}\) 必须从既有 anchor/target-bridge 0.01 预算中预先分配，不得另加预算。观测点须按实际 updater transition clock 事前排定，拒绝更新也计步；仅有 \(K\) 个 ID 或名义间隔不够。direct \(A^*\) 仍可保留尚未排除的弱重叠轻态，只要完整投影在冻结域内且六个端点下界均过门；弃权针对漏掉可行态或最坏下界未过门的路线。
+
 **缺失观测按最坏坏态处理，或弃权。** 固定计划时钟上的缺行、解析失败、state/member 对不上或原始 bytes 不可读均列作 unresolved，不能标成已观测的 \(B_i=0\)。若该计划时钟仍可由独立、source-bound receipt 确认，且它对应的 \(\delta_i\)、transition-clock gap 与初始律界完整可重放，可对 bad-mass 上界采用最坏计数 \(k_{\max}=k_{\rm observed}+m_{\rm unresolved}\)，其中每个 unresolved 都按坏态计；这只是一侧保守外包，报告仍须区分实际 observed bad 与 imputed worst-case count。若 root/member、实际时钟或该点 \(\delta_i\) 本身无法验证，则 Poisson-binomial 反演为 NOT_COMPUTED/ABSTAIN。无论哪种情况都保留完整 planned denominator，不删除缺失点、也不把剩余样本数改作新的 \(K\)。只有这些 \(K\) 个计划点都有可验证的时钟/依赖界时，才可用 \(k_{\max}\) 反演 \(p_U\) 并计算 \(C_U^{ext}\)。表格分列 planned / observed-classified / observed-bad / unresolved / worst-case bad count；文字流为 fixed planned clocks -> source/member and transition join -> classify observed \(B_i\) -> unresolved retained and worst-case counted when \(\delta_i\) is certified -> PB inversion -> \(C_U\) gate or ABSTAIN。
 
 ### 2026-12-06 Astra 独立复核：Pion 依赖与目标桥已闭合为验收合同
