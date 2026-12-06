@@ -2606,3 +2606,7 @@ Text diagnostic: `known pilot-cache path -> present by exact existence check -> 
 DESY 的 [Shared Lattices 目录](https://www.desy.de/user/projects/Lattice/SharedData.html) 自述为 1996 年更新的“曾在群组间共享”的配置清单，并称数据“可能可供使用”，需联系相关人员；它列出 quenched、β=6.0 的 `16^3×24`（100 configs）和 `16^3×32`（149 configs），未列出本任务冻结的 `S16T16` / `16^3×16`。这是可能需要 owner 另行确认的旧 acquisition lead，不含公开 raw links、ordered IDs/checksums、目标 PP-even/A4P-odd correlators 或同源 reference/anchor/path-coverage 收据。邻近 `N_t` 不代替冻结 target，也不计入 planned denominator。
 
 文字诊断：`legacy shared-lattice index -> Nt24/Nt32 Wilson candidates only; access requires separate confirmation -> no S16T16 payload/IDs/chain receipts -> no E/reference/anchor bridge -> remain NOT_COMPUTED`。本轮只读公开目录，没有联系 owner、下载数据或读取 sealed cache；Pion 仍为 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
+
+### 2026-12-06 精确缓存目录的只读内容清点
+
+在 README 指向的唯一精确路径 `/Users/zhaodianjun/LatticeArena/.cache/pion_projection/propagators` 做只读目录清点：路径存在，但当前普通文件数为 **0**、总字节数为 **0**，目录项也为空。此前记录的 `test -d` 只证明目录存在；README 中约 6.4 GiB / 45 configurations 描述的是旧 pilot 运行，不是本轮检查到的当前缓存内容。这个结果只覆盖该路径，不表示其他主机、备份或来源不存在；它也没有触碰任何 propagator payload。诊断流：`documented cache path -> empty directory at this checkout -> no source bytes/member IDs -> immutable E/reference/anchor intake remains NOT_COMPUTED`。未读取 sealed inputs、未运行测试，Pion 状态不变。
