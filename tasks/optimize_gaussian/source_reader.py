@@ -48,6 +48,29 @@ _D06_COMPARISON_FAMILY = [
     "trainable_W_vs_same_budget_SLSQP",
     "trainable_W_vs_fixed_degree4_Chebyshev",
 ]
+
+
+def _exact_float64_array(values: np.ndarray) -> np.ndarray:
+    """Convert real source values to float64 only when the conversion is exact."""
+    source = np.asarray(values)
+    if source.dtype.kind not in "iuf":
+        raise ValueError("q values must be real numeric data")
+    with np.errstate(over="ignore", invalid="ignore"):
+        converted = np.asarray(source, dtype=np.float64)
+    if source.dtype.kind == "f":
+        with np.errstate(over="ignore", invalid="ignore"):
+            restored = converted.astype(source.dtype)
+        equal = np.equal(restored, source) | (np.isnan(restored) & np.isnan(source))
+        if not np.all(equal):
+            raise ValueError("q values are not exactly representable as float64")
+    else:
+        for value in source.flat:
+            integer = int(value)
+            if int(float(integer)) != integer:
+                raise ValueError("q integer values are not exactly representable as float64")
+    return converted.copy()
+
+
 _CLOSED_SPLIT_MARKERS = (
     "gap", "validation", "holdout", "sealed", "confirmation",
 )
@@ -605,7 +628,13 @@ def read_bounded_block_risk_snapshot(
             split_id, source_failed=1, source_abstained=0, planned_blocks=n_blocks,
         )
 
-    values = np.asarray(q_values, dtype=np.float64)
+    try:
+        values = _exact_float64_array(q_values)
+    except (TypeError, ValueError, OverflowError, FloatingPointError) as exc:
+        return _abstention(
+            "ABSTAIN_Q_NUMERIC_CONVERSION", str(exc),
+            split_id, source_failed=1, source_abstained=0, planned_blocks=n_blocks,
+        )
     scores = np.full((n_blocks, len(ARMS)), np.nan, dtype=np.float64)
     valid_blocks = np.zeros(n_blocks, dtype=bool)
     for index in range(n_blocks):

@@ -63,6 +63,29 @@ _MANIFEST_KEYS = frozenset({
     "boundary_conditions", "r_values", "t_values", "kernel_ids",
     "primary_kernel_id", "kernel_parameters",
 })
+
+
+def _exact_float64_array(values: np.ndarray) -> np.ndarray:
+    """Convert real source values to float64 only when the conversion is exact."""
+    source = np.asarray(values)
+    if source.dtype.kind not in "iuf":
+        raise ValueError("loop values must be real numeric data")
+    with np.errstate(over="ignore", invalid="ignore"):
+        converted = np.asarray(source, dtype=np.float64)
+    if source.dtype.kind == "f":
+        with np.errstate(over="ignore", invalid="ignore"):
+            restored = converted.astype(source.dtype)
+        equal = np.equal(restored, source) | (np.isnan(restored) & np.isnan(source))
+        if not np.all(equal):
+            raise ValueError("loop values are not exactly representable as float64")
+    else:
+        for value in source.flat:
+            integer = int(value)
+            if int(float(integer)) != integer:
+                raise ValueError("loop integer values are not exactly representable as float64")
+    return converted.copy()
+
+
 _SUMMARY_KEYS = frozenset({
     "schema", "units", "hull_lower", "hull_upper", "halfwidth",
     "invalid_draws", "planned_draws", "resampling_protocol",
@@ -782,6 +805,11 @@ def read_creutz_calibration_snapshot(
     if (loops.ndim != 4 or loops.shape != (n_config, len(kernel_ids), len(R_VALUES), len(T_VALUES))
             or loops.dtype.kind not in "iuf" or not np.isfinite(loops).all()):
         return abstain("ABSTAIN_C_LOOP_SHAPE_OR_FINITE", "loop array has the wrong shape/type or nonfinite entries",
+                       config_count=n_config)
+    try:
+        loops = _exact_float64_array(loops)
+    except (TypeError, ValueError, OverflowError, FloatingPointError) as exc:
+        return abstain("ABSTAIN_C_LOOP_NUMERIC_CONVERSION", str(exc),
                        config_count=n_config)
     if manifest.get("kernel_ids") != kernel_ids.tolist():
         return abstain("ABSTAIN_C_KERNEL_ORDER", "measurement kernel order differs from manifest",

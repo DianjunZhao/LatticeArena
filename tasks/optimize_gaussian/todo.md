@@ -8,6 +8,8 @@
 
 v7 runtime receipt（`optimize-d11-runtime-arithmetic-receipt-v7`）、scaled output representation v3 与 runtime review v2 构成当前配套合同，取代此前 v6 草案。v6 对输出零符号只要求“由指令/DAG 决定”，没有把具体字节策略冻结；因此不接受 v6 收据。v7 要求输出 mantissa 每个数值为零的实分量在 pair 序列化前规范为 `+0`，消费者保留 `(mantissa, exponent)` 原样；实际 DAG proof 必须包含该规范化步骤并绑定消费者 ABI；review v2 的必审范围显式加入 pair 序列化与消费者 ABI。精确有理数 reader 只能重放申报误差，生产 dispatch、零规范化、SU(3) bridge 和独立 review 仍未认证。
 
+**2026-12-06 q 源数组窄化修复：**D06 snapshot reader 现在要求每个 q 源值都能无损转换成 binary64；浮点输入须逐元素 round-trip 回原 dtype 相等，整数输入须精确可表示。失败时输出 `ABSTAIN_Q_NUMERIC_CONVERSION` 并保留全计划 block 分母。回归使用 `2^53+1` 整数诱发原先的窄化，拒收与正常 2,000-block 路径各通过一项定点测试。此处只保证 reader 不改变已捕获值；仍须另交 producer-side 求解/拟合/归约误差外包，不能把精确 cast 当作 enclosure provenance。
+
 **2026-12-06 测试精简：**移除早期一维共同 $f_0$ 示例的 3 个固定面板测试（`test_optimize_d06_reference_f0_sensitivity.py`）；该 screen 只支持历史图示，不是 source-bound gate，后续四时联合 $f_0$ 外盒、分母、失败处理和正区间检查由 `test_optimize_d06_reference_f0_robust.py` 与 `test_optimize_d06_reference_f0_union.py` 覆盖。另移除两项只匹配 README 固定短语的断言；结构化分母、数值端点、artifact hash 和图片存在性仍由同一报告测试检查。旧脚本与图文报告保留作历史诊断，早期测试数量只代表当时的运行记录，本轮未运行测试。
 
 ### 2026-12-06 Astra 理论边界与最小 intake

@@ -549,7 +549,8 @@ def _d06_fixtures(*, split="D06-calibration-open", gamma=0.2, tv=0.001,
 
 def _d06_score_matrix_payload(split_id="D06-calibration-open", n_blocks=2000,
                               release_signal=True, drop_block_id=None,
-                              unauthenticated_failure_block_id=None):
+                              unauthenticated_failure_block_id=None,
+                              q_inexact_integer=False):
     from tasks.optimize_gaussian.bounded_block_risk import ARMS, TIMES
 
     q = np.full((n_blocks, len(ARMS), len(TIMES)), 0.8, dtype=np.float64)
@@ -559,6 +560,9 @@ def _d06_score_matrix_payload(split_id="D06-calibration-open", n_blocks=2000,
         q[:, 2, :] = 1.0 - np.sqrt(0.95)
     else:
         q[:, :, :] = 1.0 - np.sqrt(0.60)
+    if q_inexact_integer:
+        q = np.asarray(q, dtype=np.int64)
+        q[0, 0, 0] = 2**53 + 1
     failures = np.zeros((n_blocks, len(ARMS)), dtype=bool)
     block_ids = np.arange(200, 200 + n_blocks, dtype=np.int64)
     if unauthenticated_failure_block_id is not None:
@@ -652,7 +656,8 @@ def _d06_snapshot_bundle(tmp_path, *, release_signal=True, receipt_gamma=1.0,
                          f0_union=False, f0_union_box_count=2,
                          f0_union_duplicate_ids=False,
                          uniform_error_scope=None, drop_score_block_id=None,
-                         unauthenticated_failure_block_id=None):
+                         unauthenticated_failure_block_id=None,
+                         q_inexact_integer=False):
     envelopes, _, _ = _d06_fixtures(
         gamma=1.0, tv=0.001, decision_mode=decision_mode,
     )
@@ -662,7 +667,8 @@ def _d06_snapshot_bundle(tmp_path, *, release_signal=True, receipt_gamma=1.0,
                                                     drop_block_id=drop_score_block_id,
                                                     unauthenticated_failure_block_id=(
                                                         unauthenticated_failure_block_id
-                                                    ))
+                                                    ),
+                                                    q_inexact_integer=q_inexact_integer)
     routes = {}
     snapshots = {}
     first = envelopes[_D06_ROUTES[0]]
@@ -1991,6 +1997,21 @@ def test_d06_snapshot_reader_rejects_route_specific_markov_inputs(tmp_path):
     assert result["status"] == "ABSTAIN_OPTIMIZE_D06_SNAPSHOT_READER"
     assert state.status["statistical"] == "abstained"
     assert any("shared Markov gap" in reason for reason in result["reasons"])
+
+
+def test_d06_snapshot_reader_rejects_inexact_integer_to_float64_q_values(tmp_path):
+    envelopes, receipt, routes, snapshots = _d06_snapshot_bundle(
+        tmp_path, q_inexact_integer=True,
+    )
+    result = _apply_d06_snapshot_gate(
+        _upstream_ready(), envelopes, receipt,
+        required_source_hashes_by_envelope=routes,
+        source_snapshots_by_envelope=snapshots,
+    )
+    assert result["status"] == "ABSTAIN_OPTIMIZE_D06_SNAPSHOT_READER"
+    assert any("not exactly representable as float64" in reason
+               for reason in result["reasons"])
+    assert result["physical_score"] is None
 
 
 def test_d06_snapshot_reader_reconciles_gamma_receipt_bytes_with_envelope(tmp_path):

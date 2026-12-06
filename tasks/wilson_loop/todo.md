@@ -4,6 +4,12 @@
 
 **C/F 均为 `NOT_READY/UNCERTIFIED`，F 为 `GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。** 当前缺独立 C 校准源、完整匹配的生产矩阵、已校准的谱与估计量误差外包、正参考力收据及独立审阅。封存样本保持关闭。两条 lane 各用 .025 的错误概率预算，分别判定，分别记录弃权原因。[冻结合同](lane_contract_v2.json)
 
+### 2026-12-06 reader 数值边界与测试瘦身
+
+C reader 现在只在源数组到 binary64 的转换逐元素精确时继续；int64 中 `2^53+1` 这样的值会在 SU(3) 支持判定前触发 `ABSTAIN_C_LOOP_NUMERIC_CONVERSION`。exact-cast 拒收与普通 float64 重算各通过定点测试。这只防止输入窄化，不外包生产测量误差、校准覆盖或来源独立性。
+
+本轮从 `tests/` 删除 19 个、共 2,430 行只覆盖非当前 v7 主门的替代 CPU estimator/fitter 测试：combined-hx、moment/Hausdorff/rational-dual、旧 joint-GLS/raw-matrix candidate、gap-overlap 与 state-count screens。其研究脚本、协议、README、图、数值表和源码快照均保留；这些替代方法目前不再有 pytest 回归保证，若将来选为主路线，接入 production reader 前须恢复最小数值/拒收测试。当前活动路径保留 source/evidence adapter、matched-matrix two-sector candidate、transfer-trace q/h/x reader、finite-T non-identifiability、ground-force bridge 与 force budget 测试；`test_wilson_f_lane_*.py` 从 36 个模块减为 17 个。
+
 ### 2026-12-06 Astra 理论边界与最小 intake
 
 **C 校准源。** 接受同一 target ensemble/action/kernel/Creutz 定义下、独立生成且与开发/选择/确认数据 lineage 分开的 calibration runs；文件不同或 configuration IDs 不重叠本身不证明独立。提交 parent-chain、初态/热化、RNG stream、采样权重、缺测原因和四角正均值同时覆盖收据。若 reference 区间 J 本身由随机数据产生，calibration panels 必须共用同一个 hash-pinned J；给定 J 与冻结规则后，miss 指示量须为同一 p_J 下 iid Bernoulli，confirmation 也须有同一条件失效率且独立于 calibration。仅在该条件下使用 CP 二项界，再对随机 J 积分并支付 reference 覆盖预算；不得把共享随机 J 引起的边际相关 miss 指标直接当作二项样本。若采用独立 panels 校准未来 MBB procedure 的失覆盖率，可用一个可选有限样本方案；它不是当次直接 containment 判定的必要条件。该方案把总 lane `.025` 分成 `alpha_ref=.00625`（独立参考盒漏盖概率）、`delta_cal=.00625`（二项上界失效概率）和 MBB 未包住参考盒概率上限 `.0125`；对独立完整 panel 计数 `J ⊄ H_MBB`，用单侧 exact binomial upper bound 控制后两项，零次漏盖时至少需 **404** 个独立 panel；该数只适用于这条 CP 失覆盖率校准路线，不是直接检查当次 $J\subseteq H_{MBB}$ 的通用样本量门。失败非零时按同一界重算；未过门则继续 `ABSTAIN`。这是可执行的校准设计，不是当前已有的测量或授权，也不替代真实独立来源及 review。若能证明校准与一次未见 confirmation 的整轨失覆盖指标条件可交换，可作更省面板数的备选 release-and-miss 规则：事前允许 $k$ 个校准 miss 时，联合误放行概率至多 $(k+1)/(n+1)$；在 $q_0=1/80$ 下需 $n\ge80(k+1)-1$（$k=0$ 为 79，$k=1$ 为 159）。这不是 CP 失败率上界，也不保证放行后的条件覆盖；需对可交换性、独立 reference $J$ 和一次性 confirmation 另行审阅，默认仍保留 CP/404 路线。

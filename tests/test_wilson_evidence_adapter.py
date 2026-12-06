@@ -294,7 +294,8 @@ def _creutz_fixture(*, split="C-calibration-open", halfwidth=math.nextafter(0.01
 def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_delta=0.0,
                             summary_seed_base=None, legacy_summary=False,
                             finite_precision_mutation=None, coverage_mean_box=None,
-                            coverage_probability="39/40", coverage_review_failure=None):
+                            coverage_probability="39/40", coverage_review_failure=None,
+                            loop_narrowing=False):
     envelope, receipt, _summary, _hashes = _creutz_fixture(split=split)
     protocol = selected_protocol()
     c_lane = protocol["finite_T_Creutz"]
@@ -319,6 +320,10 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
         manifest, sort_keys=True, separators=(",", ":"), allow_nan=False
     ).encode()
     loops = np.full((len(ids), len(kernel_ids), 4, 5), 0.4, dtype=np.float64)
+    measurement_loops = loops
+    if loop_narrowing:
+        measurement_loops = np.asarray(loops, dtype=np.int64)
+        measurement_loops[0, 0, 0, 0] = 2**53 + 1
     stout = loops[:, kernel_ids.index(c_lane["kernel_id"])]
     stout[:, 2, 2] = 0.3  # W(3,6)
     stout[:, 1, 1] = 0.5  # W(2,5)
@@ -332,7 +337,7 @@ def _creutz_snapshot_fixture(tmp_path, *, split="C-calibration-open", summary_de
         r_values=np.asarray([1, 2, 3, 4], dtype=np.int64),
         t_values=np.asarray([4, 5, 6, 7, 8], dtype=np.int64),
         manifest_sha256=np.asarray(hashlib.sha256(manifest_bytes).hexdigest()),
-        loops=loops,
+        loops=measurement_loops,
     )
     measurement_bytes = npz_stream.getvalue()
     seed_base = protocol["finite_T_Creutz"]["bootstrap_seed_base"]
@@ -1374,6 +1379,19 @@ def test_production_creutz_snapshot_rejects_unreviewed_uniform_factor_bound(tmp_
     )
     assert result["status"] == "ABSTAIN_WILSON_C_LANE"
     assert result["creutz_snapshot_reader"]["status"] == "ABSTAIN_C_FINITE_PRECISION_RECEIPT"
+    assert result["physical_score"] is None
+
+
+def test_creutz_snapshot_reader_rejects_inexact_integer_to_float64_loops(tmp_path):
+    envelope, receipt, hashes, snapshot, _measurement_bytes = _creutz_snapshot_fixture(
+        tmp_path, loop_narrowing=True,
+    )
+    result = apply_wilson_creutz_snapshot_gate(
+        _ready_state("operator", "numerical"), envelope, receipt,
+        required_source_hashes=hashes, source_snapshot=snapshot,
+    )
+    assert result["status"] == "ABSTAIN_WILSON_C_LANE"
+    assert result["creutz_snapshot_reader"]["status"] == "ABSTAIN_C_LOOP_NUMERIC_CONVERSION"
     assert result["physical_score"] is None
 
 
