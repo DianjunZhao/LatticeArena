@@ -4,6 +4,10 @@
 
 **D04/D06/D11 均为 `NOT_READY/UNCERTIFIED`，`physical_score=null`。** 下列各项列出收到获准生产包后可执行的判断。当前缺同源生产 operands、真实依赖与覆盖依据、实际 dispatch 的算术收据和独立审阅。封存数据保持关闭。已冻结的比较和成本规则见[研究合同](research_contract_v1.json)。
 
+### 2026-12-06 Kunshan DCU runtime preflight
+
+Slurm job `130296176` 在 `kshdnormal` 请求一个 `dcu:Hygon`，分配到 `b13r3n02` 并以 `ExitCode=0:0` 完成（1:11）。加载 `apps/PyTorch/1.10/dtk-22.04-py37` 后观测到 PyTorch `1.10.0a0+git450cdd1-dtk22.04`、HIP `4.3.22224-5368911`、`torch.cuda.is_available()=True`、设备名 `66a1`。这只证明排队、模块和单 DCU 可用；没有加载 Arena 算子或生产数据，不覆盖 D11 的实际 dispatch/舍入/DAG 证明，也不改变 D04/D06/D11 状态。文字流：`scheduler allocates Hygon DCU -> ROCm-backed PyTorch sees device -> no task kernel/source loaded -> runtime proof still NOT_COMPUTED`。
+
 ### 2026-12-06 D11 v7：冻结输出零值 ABI
 
 当前精确配套 schema 为 runtime receipt v7（`optimize-d11-runtime-arithmetic-receipt-v7`）、scaled-output representation v3、RHS layout v2 与 runtime review v2。它取代此前 v6 草案和历史文段中的 `v4 shared-exponent ABI` 简称；intake 必须按上述四个 schema ID 读取，不以历史简称匹配。v6 对输出零符号只要求“由指令/DAG 决定”，没有把具体字节策略冻结；因此不接受 v6 收据。v7 要求输出 mantissa 每个数值为零的实分量在 pair 序列化前规范为 `+0`，消费者保留 `(mantissa, exponent)` 原样；实际 DAG proof 必须包含该规范化步骤并绑定消费者 ABI；review v2 的必审范围显式加入 pair 序列化与消费者 ABI。精确有理数 reader 只能重放申报误差，生产 dispatch、零规范化、SU(3) bridge 和独立 review 仍未认证。
