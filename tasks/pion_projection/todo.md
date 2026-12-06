@@ -2541,3 +2541,24 @@ Astra 对照本文件开头的零坏态有限样本界与实际 reader 后，未
 `gpt-6.2-sol` 独立复核与本文件现行合同一致：同源 E/reference/anchor、两条真实 Markov 路径的初态与覆盖、direct $A^*$ 全谱分支或 surrogate signed $C/R$、六个 LCB 和 `.01/.04` 错误预算均已有明确验收规则；没有剩余理论参数要猜。未关闭项仍是获准 producer 原始字节、可重放的实际 updater/目标律证明及独立 review。精确检索 `S16T16` 未定位到可验证的格点 QCD ensemble/raw-correlator 发布；这是有限检索结果，不证明公开来源全局不存在。
 
 按测试瘦身要求删除 `test_report_has_readable_plot_and_complete_source_artifact_hashes`：它只重复验证生成器输出的 PNG 解码与自带 hash 清单。保留同文件的精确 overlap 阈值、`4000/4036` 放行边界、完整分母及 `physical_score=null` 数值断言；诊断生成器、图和报告不变，且该测试文件仍留在来源快照清单中。未运行测试。文字流程：`理论合同已闭合 -> 搜索未取得可核验 E 包 -> 保留物理弃权 -> 删除报告 smoke、保留数值负控与完整分母`。
+
+### 2026-12-06 Pion 替代路线测试代码精简
+
+为降低无效维护量，删除 10 个仅覆盖当前冻结 reader 不消费的替代校准/coverage/report receipt 路线的测试文件，共 33 个测试函数：
+
+- `test_pion_bounded_block_risk_anchor_coverage_mc.py`
+- `test_pion_bounded_block_risk_coverage_mc.py`
+- `test_pion_bounded_block_risk_independent_anchor_coverage.py`
+- `test_pion_bounded_block_risk_markov_coverage_screen.py`
+- `test_pion_bounded_block_risk_nonreversible_tv_coverage_screen.py`
+- `test_pion_bounded_block_risk_nonuniform_multistate_coverage.py`
+- `test_pion_bounded_block_risk_empirical_bernstein.py`
+- `test_pion_bounded_block_risk_coverage_receipt.py`
+- `test_pion_bounded_block_risk_anchor_coverage_receipt.py`
+- `test_pion_independent_run_hoeffding.py`
+
+依据是当前 production intake 只接受 `production_source_reader.py::_read_path` 支持的 Markov path-coverage receipt；这些被删测试分别针对 IID anchor MC、dependency-graph/nonreversible/setwise screen、empirical-Bernstein 与独立完整运行等候选，以及由旧 synthetic MC 输出派生的 receipt。它们均不被冻结的 production reader 或 `evidence_adapter.py` 调用。为保留研究可追溯性，没有删除相应 calculator、诊断脚本、已生成结果、图、协议或 source snapshot。重新选择其中某条路线时，应先补 source-bound reader/contract，再只恢复该路线必要的 focused tests。
+
+保留 `test_pion_bounded_block_risk_contract.py`、`test_pion_evidence_adapter.py`、生产 snapshot/path reader、`test_pion_bounded_block_risk_markov_score.py`、IUT、目标桥、失败分母及数值外包相关测试；这些直接覆盖冻结接口或仍由其调用的数学 helper。`setwise`、`endpoint` 与 varying-Markov helper 的源代码和单元测试也保留，避免删除仍被其它数学模块复用的 primitive。
+
+文字诊断：`frozen Markov reader -> source-bound path receipt -> full denominator + Markov score/IUT -> conditional decision or ABSTAIN`；旁路的 `IID/graph/setwise/endpoint/independent-run MC -> retained historical code and chart -> no active intake consumer -> focused tests removed`。本轮只做静态引用审查与文件清理，未运行测试；生产 E/reference/anchor 字节、真实链覆盖收据和独立 review 仍缺，物理状态不变为 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
