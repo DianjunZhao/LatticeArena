@@ -3569,3 +3569,11 @@ C(t+1)^\dagger&C(t+2)
 `16by39` 不是 C lane 冻结的 `16^4` calibration geometry，也不是 F lane 所需匹配空间体积的 `N_t=16/32` 矩阵对；19 个配置亦未提供 loop bytes、ordered IDs、RNG/祖先 lineage、四角正均值覆盖、复 `3×3` transfer matrices、`q/h/x` 与 force bridge。网页没有直接 LFN/checksum 或可下载 package。本轮未联系持有人、未下载任何数据；此条只作 archive acquisition lead，不能计入任何 planned/valid 分母或 calibration/spectral receipt。
 
 文字流：`历史目录条目 -> 16×39 / 19 cfg / β=6.0 -> 几何及分母不符 + 无 raw IDs/checksums -> 不进入 C/F intake -> 当前证据缺口不变`。
+
+### 2026-12-06 新的 C-lane 几何线索：Sternbeck S-4
+
+对 `hep-lat/0609016` 学位论文做了定向全文核查。论文 §4.1.1 说明其 quenched 样本由标准 Wilson gauge action 生成；Table 4.1 的 S-4 条目给出 `β=6.0, 16⁴, 40 configurations, N_cp=30`，并说明热化 update cycle 为一次 heatbath 加四次 micro-canonical over-relaxation。[论文与表格](https://arxiv.org/abs/hep-lat/0609016) 因而 S-4 是一个比历史 16×39 更接近 C lane 冻结几何/作用量的来源线索，但论文只列研究样本统计和分析结果，没有给出逐配置 gauge-link 原始字节、ordered IDs/trajectory clock、RNG/初态、checksums 或本项目冻结 stout kernel 下的四角 Wilson-loop 序列。`N_cp=30` 是每配置的 gauge-copy 数，不能算成 30 条独立 Markov 样本，也不能与 40 configurations 相乘扩充分母。
+
+因此 S-4 目前仅是待 acquisition 的候选 C lineage，不是独立 calibration receipt；只有拿到 immutable raw-link root 和 ID/updater/coverage 记录后，才可检查它与 development/confirmation 的 ancestry 是否分离并重算 loop means。论文所列 β=6.0 的 `32⁴` 样本与 `16⁴` 的空间体积不同，且没有 matched `N_t=16/32` 复 `3×3` transfer-trace 输入，不能填 F lane。当前本地 `data/` 清点只有 `lattice2025_16c32/Q0.pt`, `Q2.pt`, `Q8.pt`，未见 S-4 links 或 F 的矩阵包。
+
+诊断流：`thesis S-4 metadata -> exact β/action/16⁴ geometry + 40 configs -> no raw links/IDs/loop measurements -> C source remains NOT_COMPUTED; 32⁴ is not matched F pair -> F spectral package absent -> independent acquisition/replay/review still required`。下一位 agent 若收到包，先固定 manifest/root 和全 planned IDs，再按真实 trajectory clock 审 lineage、重算四角均值盒与 coverage；F 另需同空间体积 matched `N_t=16/32` 原始复 `3×3` 矩阵及共同 `q/h/x`、estimator bridge 与独立 reviewer。未下载 payload、未联系数据持有人、未改分母或运行测试；C/F 仍 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
