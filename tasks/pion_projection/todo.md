@@ -2626,3 +2626,9 @@ DESY 的 [Shared Lattices 目录](https://www.desy.de/user/projects/Lattice/Shar
 对 [Boucaud et al. 原文 PDF](https://arxiv.org/pdf/hep-lat/0506031) 的抽取全文定向检索 `available`、`http`、`NERSC` 均无命中。文章仍直接支持已记录的 gauge-side metadata：quenched Wilson SU(3)、`16^4, beta=6.0`、1000 configs、10,000 updates 热化后每 100 sweeps 取样；但正文检索没有给出 raw-link archive locator。这个负结果只限该 PDF 的文本层，不排除单独 supplement、作者仓库或未索引 archive。
 
 因此按框架状态将该条 lead 记为 `NO_LOCATOR_IN_DOCUMENT`（scope=`article text`），不要再重复全文同词检索，也不要将 1000 计入 Pion planned denominator。只有出现可定位的补充材料、公开仓库文件清单或 archive manifest 时，才继续核验许可、ordered update/config IDs、逐文件 hash、BC 和 chain lineage；取得 links 后还须实际生成冻结 `kappa=0.14` 的 PP-even/A4P-odd arrays、同源 E/reference/anchor、路径覆盖与 target-bridge 收据。文字流：`exact gauge-law paper metadata -> no in-article locator -> no link bytes/IDs -> no valence correlators or same-root E/reference/anchor -> no coverage/bridge -> Pion remains NOT_READY/UNCERTIFIED`。本轮未下载或联系作者，未改变 denominator、`physical_score=null` 或 sealed-input boundary。
+
+### 2026-12-07 `N_t=16` Wilson gauge metadata lead
+
+[Doi et al., hep-lat/0311015](https://arxiv.org/abs/hep-lat/0311015) 报告 quenched SU(3)、标准 Wilson gauge action、`beta=6.0`、`16^3×N_t`（含 `N_t=16`），每个几何 100 个 gauge configurations。它是与 `S16T16` 几何和 gauge-side action 相符的新增文献线索；论文的 valence fermion 是 Kogut–Susskind，测量对象是 condensates，不是冻结的 Wilson `kappa=0.14` PP-even/A4P-odd correlators。全文 locator screen 对 `archive`、`http`、`available`、`qcd.nersc` 无命中；没有 raw links、ordered configuration IDs、checksums 或 chain lineage。
+
+文字诊断：`paper metadata -> exact gauge geometry/action lead -> no archive locator or raw bytes -> no Wilson-valence correlators / same-root E-reference-anchor / coverage bridge -> no denominator change`。它只扩充可追索来源清单；100 不能计入 Pion planned denominator，也不能替代候选解盲前的 E/reference/anchor package。除非出现明确补充文件或 manifest，不重复检索该 PDF；Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。本轮只读论文，没有下载、运行测试或生成物理分数。
