@@ -611,6 +611,8 @@ ArchiveInspection = (URI, requested byte ranges, observed members, parser/versio
                     partial/full status, whole-archive hash status)
 SourceReceipt = (authorized URI, ordered IDs, per-file hashes, header checks,
                  estimator payload, parser/version, capture time)
+LocalPathInventory = (host_id, exact_root, checked_at, observation_status,
+                      regular_file_count, total_bytes, listing_scope)
 ExecutionBudgetReceipt = (RunSpec hash, scope, per-arm cap, ordered call events,
                           replayed objective/gradient totals, decision)
 CostLedger = (RunSpec hash, setup/training/solve/inference/I-O/recovery seconds,
@@ -627,6 +629,23 @@ separate ledgers for (1) literature/catalog lead screening, (2) source-package
 intake, and (3) task measurement/coverage denominators. A source receipt still
 does not prove Markov independence, statistical coverage, operator equivalence,
 or physical validity; those remain task-owned claims.
+
+A local path check should also be its own evidence type. `exists=true` alone
+does not establish that a cache contains any files: the current Pion main
+checkout's documented propagator path exists but has zero regular files and
+zero bytes, while the PR worktree's corresponding path is absent. A future
+`LocalPathInventory` reader should distinguish `ROOT_ABSENT`, `PRESENT_EMPTY`,
+`PRESENT_NONEMPTY`, and `UNOBSERVED` (including access/stat errors), bind every
+result to one exact host and path, and state whether it only statted the root
+or enumerated directory entries. It must not read payload bytes without the
+relevant authorization, infer that the source is absent elsewhere, satisfy a
+`SourceReceipt`, or increase any measurement/coverage denominator. This gives
+the intake flow a clear metadata-only preflight before immutable byte capture:
+
+```text
+exact host/path -> metadata inventory -> authorized immutable package
+  -> ordered IDs + hashes + task-specific parser/physics receipts
+```
 
 Optimize exposes a second reusable seam: an execution budget and a cost ledger
 answer different questions. The cost reducer may show complete, comparable
