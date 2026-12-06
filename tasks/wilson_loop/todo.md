@@ -14,6 +14,8 @@ C reader 现在只在源数组到 binary64 的转换逐元素精确时继续；i
 
 本轮公开检索找到的 quenched Wilson 近邻仍是 `16^3×32, β=6.0`：历史 Shared Lattices 清单登记 149 个 Kogut 配置；另一篇论文称从 “Gauge Connection” 取得前 54 个 OSU_Q60a 配置。它们分别只给历史 metadata/source lead，没有提供可核对的当前 LFN、配置 ID、raw-byte checksum，也没有形成冻结合同所需的匹配 `N_t=16/32` 矩阵包；两条记录不据此认定为同一 lineage，也不计入 calibration 或 F 分母。[Shared Lattices](https://www.desy.de/user/projects/Lattice/SharedData.html)；[hep-lat/0108007](https://arxiv.org/pdf/hep-lat/0108007#page=17)。该筛查只表示本轮检索到的目录结果，不证明所有公开或私有位置都不存在目标数据。
 
+另找到 Kamata 博士论文 Table 8 的一个不同近邻：纯规范 Wilson 作用量、`β=6.42` 下有 `16^3×16` 与 `32^3×32` 各 100 个配置。这个集合保持 `N_s/N_t=1`，但跨 `N_t` 时空间体积也从 `16^3` 变成 `32^3`，并且当前主合同固定 `β=6.0` 与相同 `16^3` 空间几何；论文报告的是 gradient-flow action density，不是本任务所需的 Wilson-loop `3×3` 矩阵。论文和本轮检索未提供可定位的 raw-link LFN、ordered configuration IDs、checksum 或 data repository，因此只作为可追索 producer lead，不能进入 calibration/F 分母。[论文 Table 8](https://tohoku.repo.nii.ac.jp/record/125627/files/180327-Kamata-3101-1.pdf#page=64)。若后续另立 `β=6.42` 的版本化 estimand，必须把有限空间体积变化纳入同一可覆盖集合，并重新给出物理匹配合同；不能将 aspect-ratio matching 当成同空间体积匹配。
+
 测试清理复核未再删除 `test_wilson_c_lane_invalid_completion_mbb_pilot.py`：它验证的 worst-completion 方案不是当前 C primary reader 的放行路径，但报告生成器把该测试文件纳入 `_SOURCE_PATHS`，已发布的 pilot 又保留 source/artifact hashes；直接删测试会使历史报告无法按原流程重建。保留该测试、脚本、协议、CSV 与图文说明，待若要退役此 pilot 时一并版本化迁移 source manifest 并重建报告。其余当前 F reader / gate 测试仍覆盖不同的矩阵、分支、误差与拒收合同；静态核查没有发现可安全合并的逐字重复测试。文字诊断：`公开 metadata 近邻 -> 缺 raw IDs/checksums 与 Nt16 mate -> 不形成 C/F 分母；source-hashed pilot test -> 保留历史复现链 -> 不改 production reader`。未运行测试，C/F 和 `physical_score=null` 状态不变。
 
 ### 2026-12-06 Astra 理论边界与最小 intake
