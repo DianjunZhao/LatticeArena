@@ -2440,9 +2440,11 @@ reader 对路径首项 TV 与 pseudo-gap 门限采用有资源上限的精确有
 
 文本流程：`frozen scalar map -> prove pi-a.s. domain or total bounded extension -> same-event C_U bridge -> initial TV + finite-j pseudo-gap -> full 4000×3 score table -> joint .01/.04 coverage -> conditional draft or ABSTAIN`。direct 路线独立为 `same E-root PP/A4P -> all finite-T spectrum branches -> A* target hull -> score table -> decision`。两个候选分支在真实 root、链和独立审阅到位前仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
 
-### 2026-12-05 Astra 二次复核与测试瘦身
+### 2026-12-06 Astra 复核与测试瘦身
 
 Astra 复核未发现需要研究者再选择的理论参数。当前可执行合同已明确：reference 与 anchor 共用同一 immutable E-root、同一有序 PP-even/A4P-odd 数据与 state IDs；每条实际 updater/目标不变律均需初始律和路径覆盖收据；direct $A^*$ 要覆盖所有相容有限-$T$ 弱重叠分支，surrogate 要在目标律全支持上定义或使用事前 total extension，并在同一覆盖事件上给出 signed $C/R$ hull。alpha 账户为 anchor/目标桥 ≤`.01`、score ≤`.04`；surrogate 另要求 $C_U/2.9\le.01$。因此缺项是实际 producer 字节与独立审阅，不是理论选择。
+
+**继续执行约定。** 下一位 agent 不再等待研究者补理论参数；直接尝试取得符合 checklist 的原始 producer package，并在同一捕获字节上完成 ID join、路径/初始律/coverage replay、目标桥和独立 review。若公开或已授权来源仍无包，交付逐字段 `NOT_COMPUTED` 清单与 acquisition 路径，保持 `NOT_READY/UNCERTIFIED`、`physical_score=null` 和 sealed-data 边界；不得以旧 validation、synthetic fixture 或哈希自洽代替 production receipt。
 
 **测试代码精简。** 删除 `test_pion_anchor_bias_feasibility.py` 与 `test_pion_anchor_support_theory.py` 中只重建图文/hash/文件清单的报告 smoke；保留前者的 best-case 与共偏差可行性计算，以及后者的周期谱比值解析反例和非法能量拒绝。缩短 multitime-alias 与三份已保存 Monte Carlo receipt tests，删除重复 artifact/source SHA 遍历、硬编码文件数和整段 README 文案断言；仍检查核心数值、`physical_score=null`、完整计划分母、拒绝重新运行昂贵模拟以及必需图像存在。未新增测试文件或函数；本轮未运行测试。报告图文和历史 artifacts 原样保留。
 
