@@ -2638,3 +2638,11 @@ DESY 的 [Shared Lattices 目录](https://www.desy.de/user/projects/Lattice/Shar
 通过 DOE Data Explorer 当前公开搜索表单直接提交只读 metadata 查询：精确 `S16T16` 与 `16^3x16 beta 6.0 Wilson gauge` 查询均为 0 条；较宽的 `lattice QCD` 查询返回 2 条，其中一条是 C103 上的 nucleon correlation-function 数据，另一条是 OSTI Semantic Thesaurus。该 catalog screen 没有目标 quenched Wilson `S16T16` 配置或 PP/A4P/reference/anchor package。结果范围仅限 DOE Data Explorer 的已索引记录，不证明其他 archive 不存在。
 
 文字流：`DOE Data Explorer: S16T16=0; exact geometry/action=0; broad LQCD=unrelated C103 + thesaurus -> no target bytes/IDs -> Pion source intake unchanged`。没有将 catalog 命中计作 planned denominator；Pion 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。公开检索页：[S16T16](https://www.osti.gov/dataexplorer/search/semantic:S16T16/product-type:Dataset)、[几何/action](https://www.osti.gov/dataexplorer/search/semantic:16^3x16%20beta%206.0%20Wilson%20gauge/product-type:Dataset)、[lattice QCD](https://www.osti.gov/dataexplorer/search/semantic:lattice%20QCD/product-type:Dataset)。
+
+### 2026-12-07 历史 PP correlator 近邻来源核对
+
+[Giusti, Hoelbling 与 Rebbi, hep-lat/0108007](https://arxiv.org/pdf/hep-lat/0108007#page=6) 明确报告：从旧 NERSC “Gauge Connection” 取得 OSU_Q60a 的首批 54 个 quenched 配置，标准 Wilson gauge action、`beta=6.0`、`16^3×32`；valence 使用 overlap fermion，并计算局域源的 $G_{PP}(t)$ 与导数 axial-pseudoscalar $G_{VAP}(t)$。参考文献将仓库定位到旧 `qcd.nersc.gov`。本轮只读论文；没有 raw 文件名、ordered configuration IDs/checksums 或 correlator 数组。当前环境对 `qcd.nersc.gov` 的 HTTPS DNS 解析失败，因此未能核验/取得其历史 catalog 文件清单。
+
+这条线索比纯 gauge-side 参数表更接近 correlator 角色，但仍不是冻结的 `S16T16` 包：时间 extent 是 32 而目标是 16，论文只报告 54 个配置而目标计划为 4000 个单位，valence/observable 也不是冻结的 Wilson `kappa=0.14` PP-even/local-A4P-odd 原数组；没有同根 E/reference/anchor/member table、链时钟、score blocks 或 coverage/target bridge 收据。故该文不能进入 planned denominator，也不支持用图中点值重建原始 member 数据。
+
+文字诊断：`paper reports OSU_Q60a + PP/VAP at 16^3×32 -> historical Gauge Connection lead -> target Nt/channel/count mismatch + no raw IDs/bytes or same-root receipts -> no source intake -> Pion NOT_READY/UNCERTIFIED`。不再重复检索该 PDF 或假定旧 archive 仍可访问；只有可核验的 manifest/file catalog 或获准 producer package 出现时，才做同快照 intake。`physical_score=null`，sealed inputs closed；本轮未下载数据、未运行测试。
