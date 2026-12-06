@@ -3626,3 +3626,9 @@ C(t+1)^\dagger&C(t+2)
 这仍不是 C calibration source：本轮只找到论文及其派生 propagator 分析，没有取得逐配置 gauge-link bytes、ordered configuration/trajectory IDs、RNG/初态及 lineage、checksums，或本合同冻结 stout kernel 下的四角 loop rows 和 simultaneous positive-box coverage。论文没有证明该 run 与 D-development、选模或 confirmation lineage 独立；1,000 的统计数不能直接记作本任务 planned denominator。它也不是 F 的 matched Nt pair，因为只有 Nt=16 的元数据，没有同空间体积 Nt=32 的 matched 3×3 transfer matrices。
 
 文字流程：`paper: quenched Wilson β=6.0, 16⁴, 1000 cfg + heatbath/overrelaxation metadata -> no raw links/IDs/lineage or frozen-stout four-loop rows -> C remains acquisition lead, not calibration receipt -> no Nt32 partner or 3×3 spectra -> F NOT_COMPUTED`。下一位 agent 可按论文/作者公开仓库追索其原始配置包；拿到之前保持 C/F `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。本轮未下载数据、未联系作者、未改分母或运行测试。
+
+### 2026-12-06 测试瘦身后的 tracked inventory
+
+静态清点当前 Git 索引：`tests/` 共 101 个文件，其中 `tests/test_wilson_f_lane_*.py` 余 12 个，分别覆盖 finite-T trace/non-identifiability、matched-matrix candidate、transfer-trace `q/h/x`、force bridge 与必要的谱/拒收合同。较早的“36→17”是那一轮清理后的历史计数；后续 no-go profile/max-T/bootstrap 清理后当前为 12。这个文件计数不是测试通过率。本轮未运行测试，也未删除 `source_snapshot` 中作为历史证据保存的测试副本。
+
+文字诊断：`no-go/重复报告断言 -> 删除停用测试 -> 保留 no-go 脚本与图文记录 -> 当前 reader/physics-gate 测试仍在索引 -> 本轮未运行`。若将来重新启用已停用的替代 estimator，需在接入生产 reader 前恢复最小的数值与拒收用例。
