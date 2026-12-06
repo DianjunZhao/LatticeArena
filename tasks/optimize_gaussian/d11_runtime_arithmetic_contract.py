@@ -25,14 +25,14 @@ from core.source_integrity import SourceByteSnapshot, verify_source_snapshot
 
 SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v2"
 FULL_RANGE_SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v3"
-SCALED_RANGE_SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v6"
+SCALED_RANGE_SCHEMA = "optimize-d11-runtime-arithmetic-receipt-v7"
 FULL_RANGE_SCOPE = "all_finite_encoded_rhs"
 FULL_RANGE_NORM = (
     "all finite binary64 real components, including zeros and subnormals; "
     "exact encoded RHS is the target input"
 )
 SCALED_OUTPUT_REPRESENTATION = {
-    "schema": "optimize-d11-scaled-output-representation-v2",
+    "schema": "optimize-d11-scaled-output-representation-v3",
     "mantissa_dtype": "complex128",
     "exponent_dtype": "int16",
     "value_semantics": "each output component represents 2**e times its stored mantissa component",
@@ -229,7 +229,7 @@ def verify_d11_runtime_arithmetic_receipt(
 
     The accepted v2 domains are all exact-unit RHS vectors and a source-bound
     norm shell.  v3 describes the full finite binary64 input range without an
-    output representation and is rejected.  v6 uses a shared input exponent,
+    output representation and is rejected.  v7 uses a shared input exponent,
     retains the output as a mantissa/exponent pair, and freezes signed-zero
     input, norm, and output-byte semantics.
     """
@@ -259,7 +259,7 @@ def verify_d11_runtime_arithmetic_receipt(
             "all_finite_encoded_rhs lacks a replayable overflow-capable output representation"
         )
     if scaled_full_range and receipt.get("output_representation") != SCALED_OUTPUT_REPRESENTATION:
-        reasons.append("v6 output representation does not match the frozen shared-exponent and signed-zero contract")
+        reasons.append("v7 output representation does not match the frozen shared-exponent and signed-zero contract")
     implementation = receipt.get("implementation")
     if (not isinstance(implementation, str)
             or implementation not in {"learned_smear", "degree4_chebyshev"}):
@@ -388,9 +388,9 @@ def verify_d11_runtime_arithmetic_receipt(
     if full_range:
         if scaled_full_range:
             if arithmetic.get("scaling_policy") != SCALED_RHS_POLICY:
-                reasons.append("v6 scaling policy does not match the frozen shared-exponent and signed-zero contract")
+                reasons.append("v7 scaling policy does not match the frozen shared-exponent and signed-zero contract")
             if arithmetic.get("ftz") is not False or arithmetic.get("daz") is not False:
-                reasons.append("v6 requires gradual underflow with FTZ and DAZ disabled")
+                reasons.append("v7 requires gradual underflow with FTZ and DAZ disabled")
         elif arithmetic.get("scaling_policy") not in ("none", "all normalization and rescaling included in DAG"):
             reasons.append("v3 must cover the executed normalization and rescaling, including zero inputs")
         if arithmetic.get("reassociation_policy") not in ("fixed instruction order", "all permitted orders covered"):
