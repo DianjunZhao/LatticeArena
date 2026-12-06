@@ -2984,3 +2984,9 @@ B_{\rm target}=\max_{d\in\Sigma}\{E_d+\eta_d(R_d+\delta_d)+M_d\delta_d\}.
 `gpt-6.2-sol` 独立复核确认：learned-W 对同预算 SLSQP 和固定 degree-4 Chebyshev 的两项对比、D06 同根 `C/A/f0` 外包与 planned-ID/失败分母、bounded block-risk 覆盖账本，以及 D11 v7 有限声明域内的 dispatch/逐节点算术合同均已有明确公式和拒绝条件；剩余不是参数选择，而是生产源字节、solver-event authority、真实依赖/coverage 收据、实际 binary/runtime proof 与独立 review。数学边界不能替代这些来源。
 
 按测试瘦身要求删除 `test_d04_mbb_source_map_binds_snapshot_reader_implementation`：该函数只将合成报告 builder 的两个私有路径映射与同一组固定路径字面量比较。保留同文件对 D04 immutable snapshot、protocol 篡改、封存 split、IDs 和配对 MBB 的 reader 行为覆盖；实际 draft snapshot 的 hash 重算仍由相邻测试承担。未运行测试。文字流程：`理论判据已定 -> 同源生产 operands/coverage/runtime receipts 缺失 -> 删除路径字面量 smoke -> 保留 reader、分母与拒绝路径`。
+
+### 2026-12-06 测试代码边界复核
+
+对照当前 D04/D06/D11 intake 合同与测试导入关系，PR #6 现有 Optimize 回归为 53 个模块、366 个 `test_*` 函数。它们分别覆盖 candidate-blind reference reader、同源 `C/A/f0` 数值盒和 paired failure ledger、bounded block-risk 与 SLSQP/degree-4 Chebyshev 比较、以及 D11 shared-exponent/rational-DAG/runtime-reader 的溢出、欠报和布局错绑拒绝。没有发现一组已被明确 no-go、同时又不覆盖当前 reader/helper 的独立测试族；按“数量多”整体删除会失去已冻结运行时合同的关键负控，因此本轮 Optimize 不删数值/reader 测试。
+
+文字诊断：`D04 reference bytes -> D06 same-root operands + paired denominator + risk bounds -> D11 actual-layout/runtime contract -> source/reviewer receipts still missing`。此审计只用静态测试清单、导入搜索和现有合同；未运行测试。生产 `C/A/f0`、D04 reference、失败权威、依赖/coverage 收据及 D11 实际 dispatch/runtime proof 仍未到，Optimize 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
