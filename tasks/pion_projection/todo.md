@@ -2646,3 +2646,9 @@ DESY 的 [Shared Lattices 目录](https://www.desy.de/user/projects/Lattice/Shar
 这条线索比纯 gauge-side 参数表更接近 correlator 角色，但仍不是冻结的 `S16T16` 包：时间 extent 是 32 而目标是 16，论文只报告 54 个配置而目标计划为 4000 个单位，valence/observable 也不是冻结的 Wilson `kappa=0.14` PP-even/local-A4P-odd 原数组；没有同根 E/reference/anchor/member table、链时钟、score blocks 或 coverage/target bridge 收据。故该文不能进入 planned denominator，也不支持用图中点值重建原始 member 数据。
 
 文字诊断：`paper reports OSU_Q60a + PP/VAP at 16^3×32 -> historical Gauge Connection lead -> target Nt/channel/count mismatch + no raw IDs/bytes or same-root receipts -> no source intake -> Pion NOT_READY/UNCERTIFIED`。不再重复检索该 PDF 或假定旧 archive 仍可访问；只有可核验的 manifest/file catalog 或获准 producer package 出现时，才做同快照 intake。`physical_score=null`，sealed inputs closed；本轮未下载数据、未运行测试。
+
+### 2026-12-07 UKQCD `PP/PA_4` correlator metadata lead
+
+[UKQCD, hep-lat/0110159](https://arxiv.org/pdf/hep-lat/0110159#page=20) 的 Table I 报告了直接包含 $C_{PP}$ 与 $C_{PA_4}$ 的 quenched correlator 数据：`β=5.93, 16^3×32, 684` 配置，及 `β=6.0, 16^3×48, 496` 配置；还列出 `β=6.0, 32^3×64, 70` 与 `β=6.2, 24^3×48, 214`。该文使用非微扰 $O(a)$ improved Wilson/clover valence action；相关 $kappa$ 分别为 `.1327–.1339`（β=5.93）、`.13344/.13417/.13455`（β=6.0）及 `.1346/.1371/.13745`（β=6.2），并提供 LL/FL/FF smearing 相关函数。Appendix B 将 $C_{PA_4}$ 写成反射奇的 sinh 组合、$C_{PP}$ 写成偶的 cosh 组合，故它是通道结构的近邻证据，但不是本任务冻结的 `β=6.0, κ=0.14, N_t=16` 数据。
+
+论文表格与图给出 ensemble metadata 和派生拟合结果；本轮检索未定位原始 correlator 数组、配置 LFN/ordered IDs/checksum、同根 E/reference/anchor 或 updater/coverage receipt。文字流程：`published PP/PA4 + smearing metadata -> Nt/kappa mismatch; valence-action map unresolved -> no raw rows or chain lineage -> no E/reference/anchor/target bridge -> no planned-denominator change`。不以图表点值回填 member table；Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。本轮只读论文，未下载数据或运行测试。
