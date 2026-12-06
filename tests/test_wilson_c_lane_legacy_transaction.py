@@ -306,3 +306,9 @@ def test_legacy_calibration_adapter_rechecks_transaction_hashes_after_capture(tm
     assert result["status"] == "ABSTAIN_C_LEGACY_COMMIT"
     assert "does not bind" in result["reason"]
     assert result["source_denominator"]["valid"] == 4
+
+
+def test_c_lane_cp_gate_uses_exact_404_panel_boundary():
+    assert c_reader.clopper_pearson_mbb_gate(0, 404)["arithmetic_gate"] == "PASS"
+    assert c_reader.clopper_pearson_mbb_gate(0, 403)["arithmetic_gate"] == "FAIL"
+    assert c_reader.clopper_pearson_mbb_gate(404, 404)["arithmetic_gate"] == "FAIL"

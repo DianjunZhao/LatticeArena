@@ -167,6 +167,34 @@ def _coverage_fraction(value: object, label: str, *, positive: bool = False) -> 
     return result
 
 
+def clopper_pearson_mbb_gate(misses: int, planned_panels: int) -> dict[str, Any]:
+    """Replay the frozen one-sided C-lane CP miss-rate gate using integers.
+
+    The caller must include failed, abstained, and unresolved planned panels in
+    ``misses``. This function checks only the binomial arithmetic; it does not
+    authenticate panel IDs, iid lineage, reference-box coverage, or review.
+    """
+    if (type(misses) is not int or type(planned_panels) is not int
+            or planned_panels < 1 or not 0 <= misses <= planned_panels):
+        raise ValueError("C CP gate requires integer misses within a positive planned denominator")
+    tail_numerator = sum(
+        math.comb(planned_panels, index) * 79 ** (planned_panels - index)
+        for index in range(misses + 1)
+    )
+    tail_denominator = 80 ** planned_panels
+    passed = 160 * tail_numerator <= tail_denominator
+    return {
+        "schema": "wilson-c-calibration-cp-miss-gate-v1",
+        "misses_including_unresolved": misses,
+        "planned_panels": planned_panels,
+        "miss_rate_limit_exact": "1/80",
+        "failure_probability_budget_exact": "1/160",
+        "binomial_cdf_at_limit_exact": f"{tail_numerator}/{tail_denominator}",
+        "arithmetic_gate": "PASS" if passed else "FAIL",
+        "source_and_independence_replayed": False,
+    }
+
+
 def _validate_confirmation_design(
     payload: bytes,
     *,

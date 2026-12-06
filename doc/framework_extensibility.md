@@ -667,3 +667,34 @@ converge on the same relation vocabulary and denominator semantics; it must
 not turn citations or archive counts into inferred physical samples. Current
 Pion, Optimize and Wilson gates remain `NOT_READY/UNCERTIFIED`,
 `physical_score=null`; sealed inputs remain closed.
+
+## Extension update: 2026-12-06 source and calibration boundaries
+
+The current task readers expose a useful shared boundary: hash and capture
+bytes first, then let each task replay its own axis, ID, event, and physics
+meaning. The reusable part is the immutable snapshot, complete planned-ID
+joins, exact rational/integer arithmetic, and an explicit status that separates
+replayed arithmetic from unauthenticated source or coverage claims. The
+task-specific part remains the transition law, solver failure authority,
+spectral constraints, estimator bridge, and physical target.
+
+```text
+Pion:    one E root -> reference/anchor row join -> path coverage
+         -> A* or signed C/R hull -> six score bounds -> review/ABSTAIN
+Optimize:pinned RunSpec -> same-root C/A/f0 boxes -> paired arm/block ledger
+         -> SLSQP + degree-4 bounds -> dependence/coverage -> review/ABSTAIN
+Wilson C:independent calibration -> exact CP panel gate -> confirmation
+Wilson F:matched Nt=16/32 matrices -> joint q/h/x bounds -> force bridge
+         -> positive F_ref lower bound -> independent review/ABSTAIN
+```
+
+Two implementation boundaries are now explicit. Pion's reader accepts only
+its selected Markov path-coverage receipts; alternative dependence theorems
+need an adapter. Optimize's D06 reducer can envelope a shared nuisance scale
+over paired rows, while its production reader leaves unverified solver-failure
+labels unresolved. Wilson C has an exact integer Clopper–Pearson arithmetic
+gate, but the gate does not establish independent panel lineage. Wilson F
+rechecks the 28-cell alpha ledger but reports
+`coverage_claim_replayed=false`; its current reader also requires every
+planned matrix ID. These are extension seams for typed adapters and review,
+not grounds to infer production evidence from synthetic fixtures.

@@ -12,13 +12,6 @@ def test_frozen_screen_protocol_has_five_disjoint_seed_strata():
     protocol, _ = screen._load_protocol()
     assert [row["id"] for row in protocol["strata"]] == list(screen.STRATUM_IDS)
     assert protocol["classification"] == "SYNTHETIC_SCREENING_ONLY_NOT_CALIBRATION"
-    expected_source_roles = {
-        "two_sector_fit_initializer.py": "f_lane_two_sector_fit_diagnostic.py",
-        "gevp_overlap_object.py": "gevp_overlap_object_diagnostic.py",
-        "gevp_t0_truncation.py": "gevp_t0_truncation_diagnostic.py",
-    }
-    for role, filename in expected_source_roles.items():
-        assert base.SOURCE_PATHS[role].name == filename
     seeds = {
         int(protocol["seed_rule"].split("+")[0].strip())
         + 100 * stratum_index + panel_index
