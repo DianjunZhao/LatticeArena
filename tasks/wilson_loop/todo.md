@@ -3561,3 +3561,11 @@ C(t+1)^\dagger&C(t+2)
 依据前文已冻结的 `NO_GO_FOR_THIS_GAUSSIAN_PARAMETER_MAXT_CANDIDATE` 与五-strata screen 停止决定，删除 3 个仅覆盖这一停用 synthetic estimator/screen 的测试文件：`test_wilson_f_lane_multistratum_screen.py`、`test_wilson_f_lane_qhx_maxt_interval.py`、`test_wilson_f_lane_qhx_maxt_screen.py`（198 行，12 个 test 函数）。这些测试只检查旧 Gaussian-parameter max-T 区间及其历史 DGP/报告生成；该方法的 60-panel screen 两种区间均为 0/60 familywise success，且不进入当前 v7 reader 或 F force gate。保留原始 screen 源码、protocol、panel 数据和图文 no-go 报告，供审计；不删除当前 transfer-trace reader、正谱/`q/h/x`、ground-force bridge、分母和 fail-closed 测试。
 
 文字诊断：`frozen five-strata Gaussian max-T -> 0/60 familywise successes -> documented no-go -> remove 3 stale test modules / 198 LOC -> preserve source + protocol + panels + figures -> current F intake unchanged`。本轮未运行测试；matched `N_t=16/32` 复 `3×3` 矩阵、联合 `q/h/x` 覆盖、有限温到基态力 estimator bridge、正 `F_ref` 下界和独立 review 仍未到，因此 F 保持 `GROUND_STATE_FORCE_UNCERTIFIED`，C/F 保持 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
+
+### 2026-12-06 精确公开目录检索补充：Bernard–Soni 16×39 线索
+
+按 Wilson β=6.0、quenched、16×16 与 raw gauge configurations 精确检索到 DESY 的历史 Shared Lattices 清单。清单称 Bernard–Soni public-domain configs 中有 `16by39, β=6.0, 19 configurations`，并说明这些旧共享数据“可能可用”，需联系清单中的持有人；同页另列 Kogut 的 `16^3×32, β=6.0, 149 configurations`。[清单原文](https://www.desy.de/user/projects/Lattice/SharedData.html)（页面标注最后更新于 1996-12-16）。
+
+`16by39` 不是 C lane 冻结的 `16^4` calibration geometry，也不是 F lane 所需匹配空间体积的 `N_t=16/32` 矩阵对；19 个配置亦未提供 loop bytes、ordered IDs、RNG/祖先 lineage、四角正均值覆盖、复 `3×3` transfer matrices、`q/h/x` 与 force bridge。网页没有直接 LFN/checksum 或可下载 package。本轮未联系持有人、未下载任何数据；此条只作 archive acquisition lead，不能计入任何 planned/valid 分母或 calibration/spectral receipt。
+
+文字流：`历史目录条目 -> 16×39 / 19 cfg / β=6.0 -> 几何及分母不符 + 无 raw IDs/checksums -> 不进入 C/F intake -> 当前证据缺口不变`。
