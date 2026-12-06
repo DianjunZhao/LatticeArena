@@ -3600,3 +3600,9 @@ C(t+1)^\dagger&C(t+2)
 另查 DESY 的历史 Shared Lattices 目录：它列有 `16by39`、`24by39`、`16^3×24` 与 `16^3×32` 等 quenched 记录，并说明数据可能需联系原持有人获取；页面未列出本任务 C 所需 `16^4` calibration package，也没有给出匹配空间体积的 `N_t=16/32` source pair 或可直接读取的 raw-matrix receipt。[目录页面](https://www.desy.de/user/projects/Lattice/SharedData.html)。该目录年代久且仅是一个公开索引，不能证明其他机构 archive 不存在。
 
 文字流：`Zenodo ens_004: 16^3×32, β=6.0 -> candidate Nt=32 raw configs -> ens_001: 8^3×16 fails same-spatial-volume match -> no matched raw 3×3 rows/joint coverage/force bridge -> retain only acquisition lead; F NOT_COMPUTED`；`DESY index -> listed geometries do not close C 16^4 or matched F pair -> possible holder follow-up, not a receipt`。未下载 755 MB/22.6 GB 归档、未联系持有人、未改变 planned/valid denominator；C/F 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
+
+### 2026-12-06 Nt=16 几何 source lead：Chu–Schramm finite-temperature SU(3)
+
+再查到 Chu 与 Schramm 的 finite-temperature quenched SU(3) 工作：论文报告固定 `β=6.0`、空间体积 `16^3`，改变 `N_t` 包括 16；`N_t=16` 使用 40 个 configurations，配置间隔为 300 lattice sweeps，并说明生成使用 Metropolis 算法。[原始论文](https://arxiv.org/abs/nucl-th/9412016) 的这些参数使它成为可能的 F-lane `N_t=16` 几何/抽样元数据线索，能够与已发现的 RQCD `16^3×32` lead 对照调查；但可见论文记录未给出逐配置 gauge-link bytes、ordered trajectory/configuration IDs、初态/RNG/拒绝事件、完整 action 与边界条件 manifest、checksum 或本任务的 `3×3` transfer-matrix entries。故目前不能确认两组的固定算符/空间理论匹配，也不能构造 `S_16`、path coverage 或 joint spectrum。该论文报告的拓扑与 screening observables不替代静态力矩阵；未把 40 计入 planned/valid 分母，未将 Metropolis 与 HMC 论文线索视作独立校准证明。
+
+文字流：`paper metadata: Ns=16, Nt=16, β=6.0, 40 cfg / 300 sweeps -> possible F Nt=16 acquisition lead -> raw links/IDs/action+BC receipt/3×3 matrices absent -> compare provenance with RQCD Ns=16,Nt=32 package only after bytes arrive -> no matched source or coverage claim yet`。本轮未下载数据或联系作者；若要联系持有人取得 archive，需要数据持有人授权流程。C/F 仍 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
