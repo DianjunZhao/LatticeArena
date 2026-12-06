@@ -2535,6 +2535,8 @@ Astra 对照本文件开头的零坏态有限样本界与实际 reader 后，未
 
 同一 immutable E-root 的 reference/anchor member 对齐、每条实际 updater 的不变律/初始-TV/Doeblin 或 block-dependence receipt、direct A* 全目标覆盖，以及 surrogate 的 signed C/R 联合覆盖和 0.029 门均已写成明确 intake 条件。remaining items 是真实 producer bytes、覆盖证明前提与独立 review；不把合同完整等同于输入已到。诊断继续报告 root/member join、实际 transition clock、derived path/block TV、target hull 或 C_U、完整 planned/valid/failed/abstained 分母和 alpha。未增加或运行测试；状态保持 NOT_READY/UNCERTIFIED、physical_score=null、sealed inputs closed。
 
+本轮按用户要求由 `gpt-6.2-astra` 只读复核当前 TODO 与 production reader；结论是以上数学接收规则已闭合，没有需要补选的理论参数。读入端只接受有限 `float16/32/64` E 数组并精确扩展到 `float64`，未发现此前“宽浮点转型可能丢精度”的风险在当前代码中成立。下游 agent 的下一步是拿到获准 immutable root 后重放 member/slice join、真实 updater 与 initial-TV/path coverage、A* 或 signed C/R bridge 和独立复核；无 root 时逐字段报告 `NOT_COMPUTED`，不要再扩 synthetic 路线或新增测试。
+
 
 ### 2026-12-06 独立理论复核与诊断测试精简
 
