@@ -3554,8 +3554,6 @@ C(t+1)^\dagger&C(t+2)
 
 本轮对 `OSU_Q60a` 做精确名称的公开检索，找到的仍是旧 Gauge Connection 的历史取数记录：论文提到有研究使用首批 54 和 80 个配置；另一篇配置表报告该组为 quenched Wilson、`16^3×32`、100 configurations，并说明来源为 Gauge Connection（[2001 论文](https://arxiv.org/pdf/hep-lat/0108007#page=17)、[2004 论文](https://arxiv.org/pdf/hep-lat/0406019#page=10)、[配置参数表](https://ctp.itp.ac.cn/EN/PDF/11321#page=2)）。这些是不同论文中的使用记录，不可把 54/80/100 当作可合并的独立分母；本轮搜索没有定位到可下载 raw-link 包、ordered IDs、checksum 或 lineage。几何 `16^3×32` 也不满足 C 的 `16^4` calibration 设置，且不能替代 F 所需的 matched `N_t=16/32` 原始谱矩阵。诊断流：`paper metadata -> historic archive lead -> no raw package/IDs -> no calibration or matched spectra -> C/F NOT_READY`。这不是“数据不存在”的证明；未下载 payload、未联系持有人。网页读取 [历史 Gauge Connection API](https://qcd.nersc.gov/nersc/api/files/OSU_Q60a) 返回不可访问，shell `curl -I` 则明确返回 `Could not resolve host: qcd.nersc.gov`；这只证明当前解析/访问路径失败，不证明远端数据已删除。
 
-测试精简删除 `test_existing_frozen_primary_archive_is_bound_to_its_input_hashes`：它把归档自身的 hash、区间和点值再次送回同一归档核验函数，独立内容只剩静态 manifest 摘要检查。保留同文件的 six-event alpha/索引/SU(3) 拒收；实际开发 shadow runner 仍以重算结果调用 archive comparison，生产 C reader 的同源 loop/coverage 回归也保留。未运行测试，C/F 的物理状态和全部分母不变。
-
 ### 2026-12-06 继续清理已 no-go 的 F-lane Gaussian max-T screen 测试
 
 依据前文已冻结的 `NO_GO_FOR_THIS_GAUSSIAN_PARAMETER_MAXT_CANDIDATE` 与五-strata screen 停止决定，删除 3 个仅覆盖这一停用 synthetic estimator/screen 的测试文件：`test_wilson_f_lane_multistratum_screen.py`、`test_wilson_f_lane_qhx_maxt_interval.py`、`test_wilson_f_lane_qhx_maxt_screen.py`（198 行，12 个 test 函数）。这些测试只检查旧 Gaussian-parameter max-T 区间及其历史 DGP/报告生成；该方法的 60-panel screen 两种区间均为 0/60 familywise success，且不进入当前 v7 reader 或 F force gate。保留原始 screen 源码、protocol、panel 数据和图文 no-go 报告，供审计；不删除当前 transfer-trace reader、正谱/`q/h/x`、ground-force bridge、分母和 fail-closed 测试。
@@ -3606,3 +3604,11 @@ C(t+1)^\dagger&C(t+2)
 再查到 Chu 与 Schramm 的 finite-temperature quenched SU(3) 工作：论文报告固定 `β=6.0`、空间体积 `16^3`，改变 `N_t` 包括 16；`N_t=16` 使用 40 个 configurations，配置间隔为 300 lattice sweeps，并说明生成使用 Metropolis 算法。[原始论文](https://arxiv.org/abs/nucl-th/9412016) 的这些参数使它成为可能的 F-lane `N_t=16` 几何/抽样元数据线索，能够与已发现的 RQCD `16^3×32` lead 对照调查；但可见论文记录未给出逐配置 gauge-link bytes、ordered trajectory/configuration IDs、初态/RNG/拒绝事件、完整 action 与边界条件 manifest、checksum 或本任务的 `3×3` transfer-matrix entries。故目前不能确认两组的固定算符/空间理论匹配，也不能构造 `S_16`、path coverage 或 joint spectrum。该论文报告的拓扑与 screening observables不替代静态力矩阵；未把 40 计入 planned/valid 分母，未将 Metropolis 与 HMC 论文线索视作独立校准证明。
 
 文字流：`paper metadata: Ns=16, Nt=16, β=6.0, 40 cfg / 300 sweeps -> possible F Nt=16 acquisition lead -> raw links/IDs/action+BC receipt/3×3 matrices absent -> compare provenance with RQCD Ns=16,Nt=32 package only after bytes arrive -> no matched source or coverage claim yet`。本轮未下载数据或联系作者；若要联系持有人取得 archive，需要数据持有人授权流程。C/F 仍 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
+
+### 2026-12-06 第二轮测试精简与 Wilson source 边界复核
+
+删除 `tests/test_wilson_f_lane_joint_spectral_mbb_diagnostic.py` 和 `tests/test_wilson_f_lane_absolute_force_bootstrap.py`，共 2 个模块、8 个声明的 `test_*` 函数、143 行。第一份只验证已停止的三态 GLS 点态 q 上界 MBB pilot 和它的报告 builder；TODO 已记录 B=40/80 在近简并与 AR(1) 场景欠覆盖、small-overlap 高弃权，故不能进入 `spectral_q_bound_reader` 或 F gate。第二份只覆盖 B=39 极差区间、旧 synthetic bootstrap 重抽及 raw-snapshot roundtrip；该轮只有 6 个 outer panels，不能校准区间，且 `_validate_raw_snapshot` 的活动拒收路径仍由 `test_wilson_f_lane_two_sector_fit_candidate.py` 覆盖。只删测试，不删其诊断脚本、协议、报告、面板和哈希快照。
+
+本轮未发现新的 C calibration 原始链或 F matched 矩阵包。公开 `16^4, β=6.0` 论文元数据仍不含 ordered gauge-link bytes/IDs/checksum；公开 `ens_004_selected` 仍只是 `16^3×32` 的 selected-for-ML link lead，未与目标 `N_t=16` 组成匹配生产 source，也不提供当前 reader 所需的 `3×3` transfer matrices。文本流：`no-go/仅 pilot MBB tests -> 删除重复测试模块 -> 保留 source 与历史结果 -> current reader tests unchanged -> calibration/matched matrices still NOT_COMPUTED`。未下载大归档、未运行测试、未读取 sealed data；C/F 仍 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。
+
+测试精简删除 `test_existing_frozen_primary_archive_is_bound_to_its_input_hashes`：它把归档自身的 hash、区间和点值再次送回同一归档核验函数，独立内容只剩静态 manifest 摘要检查。保留同文件的 six-event alpha/索引/SU(3) 拒收；实际开发 shadow runner 仍以重算结果调用 archive comparison，生产 C reader 的同源 loop/coverage 回归也保留。未运行测试，C/F 的物理状态和全部分母不变。
