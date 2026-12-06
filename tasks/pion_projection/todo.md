@@ -2562,3 +2562,11 @@ Astra 对照本文件开头的零坏态有限样本界与实际 reader 后，未
 保留 `test_pion_bounded_block_risk_contract.py`、`test_pion_evidence_adapter.py`、生产 snapshot/path reader、`test_pion_bounded_block_risk_markov_score.py`、IUT、目标桥、失败分母及数值外包相关测试；这些直接覆盖冻结接口或仍由其调用的数学 helper。`setwise`、`endpoint` 与 varying-Markov helper 的源代码和单元测试也保留，避免删除仍被其它数学模块复用的 primitive。
 
 文字诊断：`frozen Markov reader -> source-bound path receipt -> full denominator + Markov score/IUT -> conditional decision or ABSTAIN`；旁路的 `IID/graph/setwise/endpoint/independent-run MC -> retained historical code and chart -> no active intake consumer -> focused tests removed`。本轮只做静态引用审查与文件清理，未运行测试；生产 E/reference/anchor 字节、真实链覆盖收据和独立 review 仍缺，物理状态不变为 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
+
+### 2026-12-06 新增公开 correlator 归档筛查：CERN Pion tarball
+
+对公开 raw-correlator 归档作了一次精确筛查。CERN 2024 dataset 页面说明其包含 pion-like connected correlator 的 HDF5 文件，每条 trajectory 有 `tsource=0…95`、每源 96 个时间片，double real/imag 数组 shape 为 `(96,2)`；列出的 `Pion.tar.gz` 为 444.2 MB，整个相关数据集约 759.1 GB。[数据集页面](https://repository.cern/records/vy9x7-bzn92) 的关联论文使用 domain-wall fermions、physical quark masses。[论文记录](https://arxiv.org/abs/2406.19193)
+
+这个归档没有满足冻结的 `S16T16` E-package 合同：公开说明的 `N_t=96`、domain-wall 作用量与目标 `N_t=16` 任务不同；描述的是 pion-like connected channel，未说明提供本任务指定的 PP-even/A4P-odd 原数组、逐成员 candidate-blind reference 切片、anchor 共根 member table、目标 updater/初始律/coverage 或 signed `A*`/`C/R` bridge。页面还将分量描述为 Wick contraction data，须按论文图表重建完整 correlator；单个文件或最终拟合量不能代替冻结 E-root。故这里只记作 correlator 格式/读取接口的公开参考，不进入任一 planned denominator，不下载 444.2 MB 文件。
+
+诊断流：`public HDF5 lead -> Nt=96 + domain-wall + connected pion channel -> mismatch with frozen S16T16 PP/A4P E-root -> no source/chain/target receipt -> keep NOT_COMPUTED / NOT_READY`。本轮未改变 source 状态、分母或 sealed-input 状态。
