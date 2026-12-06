@@ -18,6 +18,12 @@
 
 有限时间窗存在结构性不可识别性：可加入任意小正 overlap 的轻态，使所有已测时刻的相关矩阵变化任意小，同时改变最低能量。因此拟合一致、增加有限几个时间片或经验协方差都不能自行产生全谱遗漏态界或 $C_U$。若原始证明没有排除该态，首个对应项必须 `ABSTAIN`，保留完整失败分母；不要用新的 synthetic panel 替代来源证明，也不新增测试代码。图文交付用上述表和流程 `immutable E bytes → reference/anchor alignment → path + initial-TV coverage → A* or signed C/R bridge → six LCBs → decision` 即可。
 
+**初态 TV 的可复算充分条件。** 对同一离散编码状态空间上的真实转移核 \(P\) 与平稳律 \(\pi\)，若初态律 \(\nu\ll\pi\)，来源证明给出 \(W\ge\|d\nu/d\pi-1\|_{L^2(\pi)}\)，并对实际 \(k\)-step kernel 证明 \(\|P^k-\Pi\|_{2\to2}\le\rho_k<1\)，则按实际转移时钟热化 \(b\) 步可取
+\[
+\|\nu P^b-\pi\|_{TV}\le\tfrac12 W\rho_k^{\lfloor b/k\rfloor}.
+\]
+余下不足 \(k\) 步由 Markov operator 的 \(L^2\) contraction 不增该界；同一 kernel 下将初态映射为整条路径也不增加 TV。这里必须审 \(W,k,\rho_k,b\) 的单位和各自 source bytes；单独给 \(\gamma_{ps}\ge.20\) 不推出 \(TV\le.001\)，也不能把 8 个 length-5 score blocks 默认为 8 次 elementary update。若使用不同编码或连续 Haar 目标，需另给目标桥，不能套用该原始状态 TV 式。
+
 ### 2026-12-06 partial-map 坏态质量的有限样本上界
 
 对预注册 total extension，坏态集合记为 $D_{bad}$，目标不变律下坏态概率为 $p=\pi(D_{bad})$。如果真实 updater 的 $m$ 步核有经独立审阅的全状态 minorization $P^m(x,\cdot)\ge\epsilon\nu(\cdot)$，则 $\sup_x\|P^{qm}(x,\cdot)-\pi\|_{TV}\le\delta_q=(1-\epsilon)^q$。在看结果前固定 $K$ 个观测点，首点距已记录初态至少 $qm$ 次实际转移，之后每对观测点也至少相隔 $qm$ 次实际转移；拒绝更新照计时。条件于此前所有观测，每个新点为坏态的概率至少 $(p-\delta_q)_+$，故零坏态概率至多 $[1-(p-\delta_q)_+]^K$。零坏态时单侧 $1-\alpha_{bad}$ 上界为 $p_U=\min\{1,\delta_q+1-\alpha_{bad}^{1/K}\}$；只要选中点出现坏态，这个简单零计数规则就取 $p_U=1$，不另作事后筛选。
