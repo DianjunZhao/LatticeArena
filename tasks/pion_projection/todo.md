@@ -2610,3 +2610,5 @@ DESY 的 [Shared Lattices 目录](https://www.desy.de/user/projects/Lattice/Shar
 ### 2026-12-06 精确缓存目录的只读内容清点
 
 在 README 指向的唯一精确路径 `/Users/zhaodianjun/LatticeArena/.cache/pion_projection/propagators` 做只读目录清点：路径存在，但当前普通文件数为 **0**、总字节数为 **0**，目录项也为空。此前记录的 `test -d` 只证明目录存在；README 中约 6.4 GiB / 45 configurations 描述的是旧 pilot 运行，不是本轮检查到的当前缓存内容。这个结果只覆盖该路径，不表示其他主机、备份或来源不存在；它也没有触碰任何 propagator payload。诊断流：`documented cache path -> empty directory at this checkout -> no source bytes/member IDs -> immutable E/reference/anchor intake remains NOT_COMPUTED`。未读取 sealed inputs、未运行测试，Pion 状态不变。
+
+**补充：双 checkout 与本机目标路径核对。** Pion PR worktree 的 `.cache/pion_projection/propagators/` 不存在；主 checkout 的同路径存在但仍为空。本机任务规格指定的 `/data/jinchen/ensembles/S16T16` 也不存在（mac mini 上这一精确路径的先前只读检查同样为 false）。因此本轮可见的两个 checkout 和这两个已指定路径均未提供缓存或目标 ensemble；不据此推断其它主机/备份不存在。文字流：`PR worktree cache absent + main cache empty + local S16T16 path absent -> no local raw producer root -> retain source-dependent gates`。
