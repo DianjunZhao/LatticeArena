@@ -2,7 +2,7 @@
 
 ## 当前状态与验收合同（2026-12-06，唯一有效）
 
-物理状态为 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。现有 CPU 结果已给出下面的条件判据。当前 checkout 的 preflight 只找到开发归档与合成摘要；2026-12-04 另核查了协议指定的 `/data/jinchen/ensembles/S16T16`，本地和 Kunshan 该精确路径均不存在。此结果只排除本轮可见的指定路径，不证明其他位置或公开归档中全局不存在匹配输入；本轮未打开原始或 sealed 内容。未取得授权的原始数据包或所需证明时，在首个缺口记下来源、缺少的字段及 `ABSTAIN` 原因即可结束本次 intake；不必继续扩展同族合成面板。下方按日期保留的计划值与测试数是历史记录。
+物理状态为 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed。现有 CPU 结果已给出下面的条件判据。当前 checkout 的 preflight 只找到开发归档与合成摘要；2026-12-04 另核查了协议指定的 `/data/jinchen/ensembles/S16T16`，本地和 Kunshan 该精确路径均不存在；2026-12-06 又在 Kunshan 对同一父目录做 `maxdepth=2` 的 `S16T16*` 目录名筛选，未命中。筛选只覆盖该父目录两层内的名字，不证明其他位置或公开归档中全局不存在匹配输入；本轮未打开原始或 sealed 内容。未取得授权的原始数据包或所需证明时，在首个缺口记下来源、缺少的字段及 `ABSTAIN` 原因即可结束本次 intake；不必继续扩展同族合成面板。下方按日期保留的计划值与测试数是历史记录。
 
 ### 2026-12-06 E 源数组的精确数值 widening
 
