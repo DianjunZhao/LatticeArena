@@ -3612,3 +3612,9 @@ C(t+1)^\dagger&C(t+2)
 本轮未发现新的 C calibration 原始链或 F matched 矩阵包。公开 `16^4, β=6.0` 论文元数据仍不含 ordered gauge-link bytes/IDs/checksum；公开 `ens_004_selected` 仍只是 `16^3×32` 的 selected-for-ML link lead，未与目标 `N_t=16` 组成匹配生产 source，也不提供当前 reader 所需的 `3×3` transfer matrices。文本流：`no-go/仅 pilot MBB tests -> 删除重复测试模块 -> 保留 source 与历史结果 -> current reader tests unchanged -> calibration/matched matrices still NOT_COMPUTED`。未下载大归档、未运行测试、未读取 sealed data；C/F 仍 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。
 
 测试精简删除 `test_existing_frozen_primary_archive_is_bound_to_its_input_hashes`：它把归档自身的 hash、区间和点值再次送回同一归档核验函数，独立内容只剩静态 manifest 摘要检查。保留同文件的 six-event alpha/索引/SU(3) 拒收；实际开发 shadow runner 仍以重算结果调用 archive comparison，生产 C reader 的同源 loop/coverage 回归也保留。未运行测试，C/F 的物理状态和全部分母不变。
+
+### 2026-12-06 JLDG 官方目录复核
+
+复核 [JLDG ensemble/configuration 官方目录](https://www.jldg.org/ildg-data/)：页面列出 7 个数据集，标明通过 QCDml/ILDG 搜索和 LFN 组织配置，并注明 ILDG VO/JLDG 访问方式；可见条目为 JLQCD、PACS/PACS-CS、CP-PACS/JLQCD 等 full-QCD 或改进作用量项目。目录当前未列出本合同要求的 quenched Wilson-plaquette `β=6.0,16^4` 独立 C 校准包，也未列出同 `16^3` 空间体积下匹配的 `N_t=16/32` F 谱矩阵包。故本轮官方目录 screen 新增可审索引证据，但候选 raw package 数仍为 0；这只约束该页面列出的七项，不证明其他 ILDG/机构存储全局没有匹配源。
+
+文字流：`JLDG current list (7 entries, QCDml/ILDG index) → visible action/ensemble descriptions do not match frozen quenched Wilson-plaquette C or matched-Nt F contract → 0 compatible package located → no planned/valid denominator changes; C/F NOT_READY/UNCERTIFIED`。本轮只读页面、未下载配置或联系持有人，C/F 维持 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
