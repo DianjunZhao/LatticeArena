@@ -2488,6 +2488,17 @@ p_U\le\frac{0.029-b_U}{1.45-b_U};
 接收包后的诊断表只需填 E-root/member IDs、reference/anchor slices、initial law 与实际 updater clock、derived path-TV/block-TV/pseudo-gap、target A* coverage 或 signed C/R hull、p_U/b_U/C_U、planned/valid/failed/abstained、alpha 和 reviewer。逐行保留完整计划分母；表中每个端点须能从同一 immutable snapshot 重放。文字流为：one E-root -> reference/anchor join -> actual transition/minorization replay -> full target coverage -> A* or same-event C_U -> score IUT -> review or ABSTAIN。
 
 当前理论合同与 CPU reader 已足以规定如何验收；未计算量仍是外部 producer 必须交付的原始 E/reference/anchor bytes、真实 updater/RNG 与初始律证明、目标谱/共偏差覆盖和独立 review。没有这些来源时把相应字段写成 NOT_COMPUTED，维持 NOT_READY/UNCERTIFIED、physical_score=null、sealed inputs closed；不以合成数据填空。
+
+### 2026-12-06 Astra 补充：允许少量 bad states 的 Poisson-binomial 上界
+
+现行生产 scalar reader 在任一目标行无效时会拒绝整项，且已冻结的零 bad-state 路线不变。若要利用预注册 total extension（坏态映射到固定 `1.55`）而允许少量坏态，须先单独冻结该 estimand 和兼容的 reader/schema；不得把以下公式当成当前 reader 已支持，也不能在看到结果后换路线。
+
+在目标不变律 \(\pi\)、实际 updater \(K\) 和固定检查时钟下，令 \(B_i=1\) 表示第 \(i\) 个 anchor 检查状态属于 \(D_{bad}\)，目标坏态质量 \(p=\pi(D_{bad})\)。若 source-bound Doeblin 证书给出 \(\sup_x\|K^{h_i}(x,\cdot)-\pi\|_{TV}\le\delta_i\)，则每个条件坏态概率满足 \(P(B_i=1\mid\mathcal F_{i-1})\ge r_i(p_0):=(p_0-\delta_i)_+\) whenever \(p\ge p_0\)。首点的 \(\delta_1\) 必须覆盖真实初始律与 burn-in；后续 \(\delta_i\) 用实际包含拒绝更新的相邻 transition-clock 间隔推导。由逐点随机序支配，若实际共观测到 \(k=\sum_iB_i\) 个 bad states，则可用 Poisson-binomial 下尾反演 \(p_U\)：对候选 \(p_0\)，计算 \(\Pr\{S\le k\},\ S\sim\mathrm{PB}(r_1(p_0),\ldots,r_K(p_0))\)；尾概率不大于事前 \(\alpha_{bad}\) 时拒绝 \(p\ge p_0\)，最终端点向上舍入。若 \(k=0\) 且所有 \(\delta_i=\delta\)，退化为 \(p_U\le\min(1,\delta+1-\alpha_{bad}^{1/K})\)。该界只给 bad-mass；还须在同一联合覆盖事件上给 conditional-good bridge \(b_U\)，并验 \(C_U^{ext}=\max\{b_U,(1-p_U)b_U+1.45p_U\}\le0.029\)。
+
+最小诊断表增加 `E-root | planned clock t_i | initial-TV/burn-in | gap h_i | delta_i | bad indicator k/K | alpha_bad | p_U | conditional bridge b_U | C_U_ext | reviewer`；文字流为 `frozen total extension -> same-root clock/Doeblin bounds -> Poisson-binomial lower-tail inversion -> same-event conditional bridge -> C_U<=0.029 or ABSTAIN`。4000 行中零坏态不能单独给出总体坏态上界；缺少真实 transition/minorization、initial-law 或 coverage receipt 时端点仍 `NOT_COMPUTED`，生产状态维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed data closed。当前零坏态 gate 继续有效，任何替代需另有预注册与独立 review。
+
+**缺失观测按最坏坏态处理，或弃权。** 固定计划时钟上的缺行、解析失败、state/member 对不上或原始 bytes 不可读均列作 unresolved，不能标成已观测的 \(B_i=0\)。若该计划时钟仍可由独立、source-bound receipt 确认，且它对应的 \(\delta_i\)、transition-clock gap 与初始律界完整可重放，可对 bad-mass 上界采用最坏计数 \(k_{\max}=k_{\rm observed}+m_{\rm unresolved}\)，其中每个 unresolved 都按坏态计；这只是一侧保守外包，报告仍须区分实际 observed bad 与 imputed worst-case count。若 root/member、实际时钟或该点 \(\delta_i\) 本身无法验证，则 Poisson-binomial 反演为 NOT_COMPUTED/ABSTAIN。无论哪种情况都保留完整 planned denominator，不删除缺失点、也不把剩余样本数改作新的 \(K\)。只有这些 \(K\) 个计划点都有可验证的时钟/依赖界时，才可用 \(k_{\max}\) 反演 \(p_U\) 并计算 \(C_U^{ext}\)。表格分列 planned / observed-classified / observed-bad / unresolved / worst-case bad count；文字流为 fixed planned clocks -> source/member and transition join -> classify observed \(B_i\) -> unresolved retained and worst-case counted when \(\delta_i\) is certified -> PB inversion -> \(C_U\) gate or ABSTAIN。
+
 ### 2026-12-06 Astra 独立复核：Pion 依赖与目标桥已闭合为验收合同
 
 Astra 对照本文件开头的零坏态有限样本界与实际 reader 后，未发现需要再加一条理论路线：现有合同在首个检查点前要求明确 burn-in/实际 transition count，之后要求每个相邻点至少间隔固定 minorization 时间，并将 K 个点都纳入条件概率乘积。因此它比“任意初态首点只用 1 上界”的 N-1 检查点界更强；本轮不采用较弱替代式，也不重复加代码或 synthetic tests。
