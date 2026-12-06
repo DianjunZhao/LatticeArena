@@ -2572,3 +2572,9 @@ Astra 对照本文件开头的零坏态有限样本界与实际 reader 后，未
 这个归档没有满足冻结的 `S16T16` E-package 合同：公开说明的 `N_t=96`、domain-wall 作用量与目标 `N_t=16` 任务不同；描述的是 pion-like connected channel，未说明提供本任务指定的 PP-even/A4P-odd 原数组、逐成员 candidate-blind reference 切片、anchor 共根 member table、目标 updater/初始律/coverage 或 signed `A*`/`C/R` bridge。页面还将分量描述为 Wick contraction data，须按论文图表重建完整 correlator；单个文件或最终拟合量不能代替冻结 E-root。故这里只记作 correlator 格式/读取接口的公开参考，不进入任一 planned denominator，不下载 444.2 MB 文件。
 
 诊断流：`public HDF5 lead -> Nt=96 + domain-wall + connected pion channel -> mismatch with frozen S16T16 PP/A4P E-root -> no source/chain/target receipt -> keep NOT_COMPUTED / NOT_READY`。本轮未改变 source 状态、分母或 sealed-input 状态。
+
+### 2026-12-06 目标系综精确检索与当前 checkout 文件筛查
+
+按 `S16T16`、quenched Wilson `\kappa=0.14`、`16^3×16` pion correlator 等精确条件再次检索公开索引，没有发现提供目标 PP-even/A4P-odd 原始 correlator、成员 IDs 或 candidate-blind E/reference package 的匹配记录。结果中可复核的 NPLQCD [Zenodo 20433639](https://zenodo.org/records/20433639) 标注 `N_t=24`、`N_cfg=16,368`，与冻结目标不匹配，且早先 source screen 已记录其不提供目标 chain/coverage 证明。此检索不是对所有未索引或机构内 archive 的穷尽证明。
+
+本地只读扫描限定于当前 checkout 的 `data/` 与 `tasks/pion_projection` 深度 4 的 `.h5/.hdf5/.nc/.npz/.pt` 文件；唯一发现的 NPZ 是 `bounded_block_risk_nonuniform_multistate_coverage_20261128_v1/synthetic_inputs.npz` 和 `bounded_block_risk_independent_anchor_coverage_20261128_v1/synthetic_inputs.npz`，两者均明确为 synthetic 输入，没有看到原始 correlator 包。文字流程：`精确目标参数检索 -> 无匹配公开 E 包 -> checkout 文件筛查 -> 仅两份 synthetic NPZ -> 不形成生产分母/receipt -> 等待可审计的 immutable source root`。不把本次有限搜索升级成“数据不存在”的结论；状态仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed，未运行测试。
