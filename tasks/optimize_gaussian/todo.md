@@ -1,8 +1,8 @@
 # Optimize Gaussian 验收与待交付证据
 
-## 当前状态与验收合同（2026-12-06，唯一有效）
+## 当前状态与验收合同（2026-12-07，唯一有效）
 
-**D04/D06/D11 均为 `NOT_READY/UNCERTIFIED`，`physical_score=null`。** 下列各项列出收到获准生产包后可执行的判断。当前缺同源生产 operands、真实依赖与覆盖依据、实际 dispatch 的算术收据和独立审阅。封存数据保持关闭。已冻结的比较和成本规则见[研究合同](research_contract_v1.json)。
+**D04/D06/D11 均为 `NOT_READY/UNCERTIFIED`，`physical_score=null`。** 下列各项列出收到获准生产包后可执行的判断。当前缺同源生产 operands、真实依赖与覆盖依据、实际 dispatch 的算术收据和独立审阅。封存数据保持关闭。已冻结的比较和成本规则见[研究合同](research_contract_v1.json)。2026-12-07 对 [JLDG 官方 ensemble/configuration 索引](https://www.jldg.org/ildg-data/index.html) 的复核未找到可提供本任务同源 D04 candidate-blind E-reference 或 D06 `C/A/f0`、paired IDs 的条目；Wilson TODO 的 JLDG/API 查询亦记录了 action/flavor/geometry 不匹配。该结果只限定已查索引，不证明其他 archive 不存在。
 
 ### 2026-12-06 Kunshan DCU runtime preflight
 
