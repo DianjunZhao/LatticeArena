@@ -4,6 +4,8 @@
 
 **D04/D06/D11 均为 `NOT_READY/UNCERTIFIED`，`physical_score=null`。** 下列各项列出收到获准生产包后可执行的判断。当前缺同源生产 operands、真实依赖与覆盖依据、实际 dispatch 的算术收据和独立审阅。封存数据保持关闭。已冻结的比较和成本规则见[研究合同](research_contract_v1.json)。2026-12-07 对 [JLDG 官方 ensemble/configuration 索引](https://www.jldg.org/ildg-data/index.html) 的复核未找到可提供本任务同源 D04 candidate-blind E-reference 或 D06 `C/A/f0`、paired IDs 的条目；Wilson TODO 的 JLDG/API 查询亦记录了 action/flavor/geometry 不匹配。该结果只限定已查索引，不证明其他 archive 不存在。
 
+**补充来源筛查（TIFR）。** [纯规范页面](https://theory.tifr.res.in/~sgupta/ilgti/physics/0flav.php)列的是热临界耦合 metadata；其[可申请配置清单](https://theory.tifr.res.in/~sgupta/ilgti/physics/configs.php)当前可见项为 $N_f=2,N_t=4$ staggered ensembles。没有本任务所需的 candidate-blind E/reference PP/A4P raw slice，也没有同根 D06 `C/A/f0`、paired block IDs、solver events 或 failure authority。页面说明配置可申请，但本轮未联系持有人；这仅限定公开列出的目录，不能证明其他 archive 或未列数据不存在。文字流：`TIFR visible catalog -> no matching raw operands/events -> D04/D06 roots remain NOT_COMPUTED -> D11 runtime evidence still separate`。
+
 ### 2026-12-06 Kunshan DCU runtime preflight
 
 Slurm job `130296176` 在 `kshdnormal` 请求一个 `dcu:Hygon`，分配到 `b13r3n02` 并以 `ExitCode=0:0` 完成（1:11）。加载 `apps/PyTorch/1.10/dtk-22.04-py37` 后观测到 PyTorch `1.10.0a0+git450cdd1-dtk22.04`、HIP `4.3.22224-5368911`、`torch.cuda.is_available()=True`、设备名 `66a1`。
