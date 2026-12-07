@@ -3801,3 +3801,17 @@ six F route snapshots
 图中文字流：`C frozen contract -> immutable loop snapshot -> 12 paired configurations -> recomputed finite-T interval -> draft only`；`F six routes + matched Nt16/Nt32 matrix receipt -> q reader -> q/h/x + M budget -> paired identity/stout reference bridge -> draft only`；`missing F route -> planned 6 / valid 5 / abstained 1 -> fail closed`。C/F 仍是分开的 estimand lanes；本轮未关闭生产 gate。后续只需在出现受信 producer/package 时把其原始 bytes、完整 planned IDs 和对应 receipts 接入现有 readers，再重放同一诊断表；在此之前三项生产输入保持 `PRODUCTION_INPUT_REQUIRED`。
 
 本轮验证：`PYTHONPATH=. python -m pytest -q tests/test_wilson_evidence_adapter.py tests/test_wilson_f_lane_two_sector_fit_candidate.py tests/test_optimize_d04_raw_reference.py tests/test_optimize_d06_bounded_block_risk.py tests/test_optimize_d06_failure_penalty.py tests/test_optimize_d11_operator_contract_audit.py`，`91 passed in 113.85s`。Wilson `run_pipeline.py` 的 fresh temporary-output replay、完整 manifest source/input/artifact hashes 核验通过；图已人工查看。更新本节后，PR6 `git diff --check` 通过。
+
+
+### 2026-12-07 公开纯规范场 ensemble 的 C/F acquisition lead
+
+本轮核读 Nakamura 与 Schierholz 的 arXiv:2106.11369v4 HTML，source 与 artifact hashes、检索字段和按 lane 分开的分母见 [locator report](public_ensemble_locator_20261207_v1/README.md)。论文报告纯 SU(3) Yang–Mills、Wilson plaquette、beta=6.0，几何 16^4/24^4/32^4，且 16^4 有 4000 个配置。这只让 16^4 成为 C finite-T Creutz 的 gauge-side acquisition lead；没有 raw link bytes、ordered IDs/trajectory clock、frozen-stout 四角 loop rows、独立 calibration lineage、正均值盒或 MBB coverage receipt，4000 不计入 C 分母。F 需要同空间体积匹配的 Nt=16/32 package；文中 16^4 与 32^4 的空间体积不同，且无复 3x3 transfer-trace matrices、联合 q/h/x、estimator bridge、正 F_ref 下界或独立 review，故不形成 F 来源。
+
+文章 HTML 正文对 archive、available、Zenodo、NERSC、data repository、configuration file、access to data 和 supplement 的查询无命中。该 screen 仅限这篇文章，不声称全网无 archive。metadata screen 分母为 1/1/0/0；candidate payload intake 为 1/0/0/1，该 abstain 仅表示文章没有 raw-package locator/payload，不是生产 block。文字流：paper metadata -> C exact gauge-side lead / F matched pair absent -> no raw links, loop rows or matrices -> no coverage and bridge receipts -> intake abstains。没有下载 gauge payload 或联系数据持有人，未访问 sealed/validation/holdout。公开 locator screen 步骤标 COMPLETE；C calibration 与 F spectral production gates 仍 PRODUCTION_INPUT_REQUIRED。C 的有限-T Creutz 和 F 的绝对基态静态力 estimand 均保持冻结；两 lane 继续 NOT_READY/UNCERTIFIED，F=GROUND_STATE_FORCE_UNCERTIFIED，physical_score=null。
+
+
+#### 同一 4000-config 来源 lead 的早期文献交叉核对
+
+2023 paper 引用 Nakamura 与 Schierholz 的 [2019 Lattice proceedings, arXiv:1912.03941](https://arxiv.org/html/1912.03941)，并说明 16^4/24^4 较小体积的早期结果发表于该文。2019 文本同样报告 SU(3) Yang–Mills、Wilson plaquette、beta=6.0、16^4、4000 configs，并称其为 uncorrelated。将两篇论文作为一个相关的 4000-config metadata lead 记账，不按篇数叠加为 8000，也不把它们当作独立 calibration source；具体成员是否完全相同尚未由 IDs/bytes 证明。该文的 arXiv HTML source hash 与 locator 查询记录见同一 [locator report](public_ensemble_locator_20261207_v1/README.md)。
+
+2019 文本对 archive、available、Zenodo、NERSC、data repository、configuration file、access to data 和 supplement 的正文检索均无命中。“uncorrelated”是论文描述，不是 ordered configuration IDs/trajectory clock、frozen-stout 四角 loop means、positive-mean box 或 C MBB coverage receipt；因此 C 不入 calibration denominator，F 也无 matched Nt=16/32 matrices。文字流：2019/2023 related papers -> one reported 4000-config candidate -> no raw links/IDs/loop rows/coverage -> no C calibration or F matrix intake -> abstain；C/F 均保持 NOT_READY/UNCERTIFIED，F=GROUND_STATE_FORCE_UNCERTIFIED，physical_score=null。
