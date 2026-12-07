@@ -3714,3 +3714,9 @@ C(t+1)^\dagger&C(t+2)
 [Zenodo 17557835](https://zenodo.org/records/17557835) 页面说明该补充材料的 `interface_tension.zip` 为 8.0 GB，内容是纯 SU(N) `N=4,5,8,10,16`、`N_t=5,6,7,8` 的 confined/deconfined interface fluctuation spectra 与相应分析文件；另两个小包提供临界耦合与 plaquette 汇总。它不是本任务的 SU(3) Wilson-link configuration archive，也未提供冻结算符下的有限温 Wilson-loop 配对序列或 `3×3` transfer matrices，因此对 C 的独立 `16^4, beta=6` calibration 和 F 的匹配 `N_t=16/32` 谱输入均不适配。
 
 文字诊断：`Zenodo record inspected -> SU(N≠3), Nt=5–8 interface observables -> target action/geometry/source-role mismatch -> no C/F denominator or coverage change`; 不下载 8.0 GB 文件，不从观测汇总倒造配置级矩阵。C/F 仍为 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
+
+### 2026-12-07 Historical Gauge Connection archive locator attempt
+
+[Giusti et al.](https://arxiv.org/pdf/hep-lat/0108007#page=17) state that they used 54 quenched Wilson-action configurations at `β=6.0`, `16^3×32` and retrieved them from the NERSC “Gauge Connection” (`qcd.nersc.gov`). This confirms the historical provenance of the OSU_Q60a lead, not a current download location or raw-byte receipt. A bounded Wayback CDX lookup for `qcd.nersc.gov/*OSU_Q60a*` and the archived root both timed out at the 20-second request limit; the browser source tool also could not open the CDX/availability endpoints. These are access failures, not evidence that no snapshots exist. No archive payload was downloaded.
+
+文字诊断：`published Gauge Connection pointer -> exact historical OSU_Q60a source lead -> current and Wayback locators unavailable in this run -> no manifest/raw bytes/ordered IDs/checksums -> no C calibration or F Nt32 denominator change`。若之后出现可访问的精确 archive URL 或 mirror，只核对 manifest、许可、configuration IDs、hash 与 lineage；在此之前此 lead 仍不能替代独立 C calibration 或 matched `Nt=16/32` 的 `3×3` 矩阵。C/F 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
