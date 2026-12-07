@@ -123,9 +123,11 @@ def test_iut_markov_radius_matches_fixed_target_affine_score():
             scores = (((target - reference[:, j]) ** 2
                        - (target - candidate[:, j]) ** 2) / 2.9**2)
             direct_lcbs.append(float(scores.mean() - expected_radius - 0.002))
-        assert [row["target"] for row in comparison["target_interval_endpoint_tests"]] == target_interval
+        endpoint_rows = comparison["target_interval_endpoint_tests"]
+        assert [row["target_exact"] for row in endpoint_rows] == ["11/10", "13/10"]
+        assert [row["target"] for row in endpoint_rows] == pytest.approx(target_interval)
         assert [row["pointwise_lcb"]
-                for row in comparison["target_interval_endpoint_tests"]] == pytest.approx(direct_lcbs)
+                for row in endpoint_rows] == pytest.approx(direct_lcbs)
         assert comparison["decision_lower_envelope"] == pytest.approx(min(direct_lcbs))
 
 
@@ -188,7 +190,7 @@ def test_iut_rejects_invalid_error_ledger_and_prediction_support():
     reference = np.full((8, 3), 1.0)
     candidate = np.full((8, 3), 2.0)
     valid = np.ones(8, dtype=bool)
-    with pytest.raises(ValueError, match=r"family \* initial_law_tv_bound"):
+    with pytest.raises(ValueError, match="initial-law path TV leaves no stationary score alpha"):
         _call(reference, candidate, valid, [1.0, 2.0], initial_law_tv_bound=0.04)
     with pytest.raises(ValueError, match="inside prediction_domain"):
         _call(reference, np.full((8, 3), 3.1), valid, [1.0, 2.0])

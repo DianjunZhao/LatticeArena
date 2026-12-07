@@ -2692,3 +2692,9 @@ endpoint Markov LCB 还要减去非负的集中、anchor/数值与依赖误差�
 | 641 | 0.0496875 | 不可能通过 |
 
 该 shortcut 只对满足上述冻结定义、`m_c` 属于获覆盖 target hull、计划分母完整且失败事件已认证的 comparison 有效；`unresolved`、缺失或无法判因的块不能改记为失败，应保留在分母并弃权。它不产生失败标签、coverage 或物理分数，也不影响 direct `A*` 保留弱重叠分支的合同。当前没有生产失败计数，`f_j=NOT_COMPUTED`；这是可供接收器先行应用的确定性上界，不新增合成报告或测试。文字流：`source-backed planned IDs -> classify failure / valid / unresolved -> if m_c in target hull and certified f_j>=640, stop that comparison -> otherwise replay all LCB/coverage gates`。
+
+### 2026-12-07 当前 Markov-IUT / production-reader CPU 回归
+
+运行 8 个仍覆盖当前冻结入口的模块：bounded-block-risk contract、evidence adapter、dependency graph bound、Markov score、IUT、anchor scalar reader、source snapshot reader 与 IUT snapshot integration。首轮结果为 `129 passed, 1 skipped, 2 failed`；复核后两项均为过期测试断言：其一要求诊断 `target` 恰等于十进制端点，但 reducer 保存精确 `11/10,13/10` 并把 binary64 显示值向下外包；其二匹配旧的 TV 预算错误文案。保留 exact-rational score/IUT 与向下外包实现，只把测试改为检查精确有理端点及近似展示值，并匹配当前“initial-law path TV leaves no stationary score alpha”拒收原因。
+
+复跑相同命令结果 `131 passed, 1 skipped`。文字流：`exact target interval -> rational endpoint score -> downward float display enclosure -> Markov radius/TV ledger -> fail-closed snapshot/evidence readers -> regression pass; raw E/reference/anchor and real path coverage still absent`。这验证的是现有 CPU 数值与 reader 合同，不产生真实 chain coverage 或 anchor theorem。E/reference/anchor bytes、ordered IDs、initial-TV/path receipt、目标 bridge 与独立 review 仍未取得；Pion 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
