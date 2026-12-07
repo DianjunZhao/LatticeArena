@@ -3755,3 +3755,25 @@ C(t+1)^\dagger&C(t+2)
 分项路线只扣一次：`B_k=P_k+M_k`、`L_k=L_pair−B_k`，并要求 `min_k L_k>0`。现有 v7 `force_summary_reader.py` 会从 fit-support 重算 `G_k` 并检查 `M_k≥G_k`，但尚不核算 `D_k` 的独立来源，也不能仅凭一个 scalar 证明 `M_k≥G_k+D_k`；故仅通过该检查不够 release。一个直接的 full bridge `H_k≥sup_Ω|g_k−F_0|` 在代数上可作互斥替代路线：若选择它，则 `B_k=H_k`，不得再把已包含的 `P_k` 或 `G_k` 叠加；但它还须在新版本合同中重新规定 28-cell alpha/系统预算如何整体支付。当前 v7 parser 与冻结预算没有 direct-full-bridge 路线，不能把 `H_k` 填进 `model_truncation_bound` 后再叠加 q/h/x，也不能将该理论选项当成已有可放行输入。
 
 接收器应在版本化 schema 中明确路线枚举（`decomposed_qhx_plus_non_qhx_M` 或 `direct_full_bridge`）、字段来源及非重叠证明；缺 `D_k`、路径标记或 reviewer replay 时 fail closed。诊断表逐 kernel 列 `P_k | G_k | D_k | M_k | H_k(if direct) | selected route | L_pair | F_ref,L | planned/valid/failed/abstained | coverage alpha | reviewer`，未取得生产字节的量均写 `NOT_COMPUTED`。这只是把现有代数修正落实为互斥接收合同；C 独立 calibration source、F matched `N_t=16/32` 矩阵、joint `q/h/x` coverage 与污染来源仍未取得，C/F 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。本轮未改 reader 或运行测试。
+
+### 2026-12-07 F summary v8：source-bound 的额外 remainder $D_k$
+
+将前述 v7 reader 语义缺口落实为 fail-closed schema 升级。summary 使用 `wilson-f-force-summary-input-v8-nonoverlap-model-remainder`；旧 v7 summary 被明确拒收，因为它没有独立来源的额外 remainder 字段。每个 kernel 的 `estimator_bridge` 现在同时列出 branch-derived $G_k$、exact rational $D_k$、remainder receipt/proof SHA-256 和 bridge claim。新增 receipt 把 `split_id`、force units、GEVP fit-support hash、matched-matrix receipt hash、排除 fit-minus-proxy 与 q/h/x 的 scope、两个 kernel 的 $D_k$ 及 proof hash 绑定起来；review v4 必须逐字节绑定该 receipt、proof 与桥接 claim。reader 从捕获 bytes 重算两个 SHA-256，并用有理数加法及 outward binary64 conversion 检查 `M_k ≥ G_k + D_k`；仅有 `M_k ≥ G_k` 不再满足入口条件。
+
+**文字诊断流：**
+
+```text
+six F route snapshots
+  -> identical v8 summary + six-branch fit/support bytes
+  -> exact branch hulls -> outward G_k
+  -> matched remainder receipt + proof bytes -> exact D_k
+  -> outward M_k >= G_k + D_k for both kernels
+  -> unchanged q/h/x corners + paired L_pair bridge + 28-cell budget
+  -> structural review replay only; physical_score remains null
+```
+
+**本地合成验证：** estimator-bridge 源文件分母 `13/13/0/0`，含 matched `N_t=16/32` 矩阵、frozen plan、两份 coverage receipt/proof、remainder receipt/proof 与独立 review 收据。合成 receipt 的两个 $D_k$ 均为 `1/1000`，reader 重算 $G_k\approx0.008$ 与 $M_k\ge G_k+D_k\approx0.009$；当 `M_k=0.008` 时两个 kernel 均拒收。v7 summary 拒收也有直接回归例。运行 `python -m pytest -q tests/test_wilson_evidence_adapter.py --tb=short`：`37 passed`；连同 `test_wilson_lane_contract.py`、`test_wilson_force_budget.py`、`test_wilson_spectral_q_bound_reader.py` 共 `105 passed`。同一测试模块中的 C source-byte gate 收据计数同步核为 11 个必需 source keys；C snapshot reader 的局部输入分母仍为 10，二者是不同层级，不能混写。
+
+这只证明 schema、hash 闭环、区间加法和拒收路径在合成输入上可重放；proof 文件内容没有由 reader 形式化验证，reviewer/owner 身份、remainder theorem、联合覆盖和输入授权仍未认证。故生产 $D_k$ 依旧 `NOT_COMPUTED`，没有实际谱矩阵时不得填数或沿用夹具值；C/F 仍 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+**后续给接手 agent 的工作：**先拿到获准且不可变的 matched `N_t=16/32` 矩阵 package 与具名 remainder proof，再在独立 review 中逐 kernel 从原始矩阵重建 $G_k$、由 proof 证明 $D_k$ 的 force-unit 上界与 q/h/x 不重叠，核验同一覆盖事件及 28-cell alpha 预算；同时以真实 paired blocks 重放 $L_{pair}$ 和正 $F_{ref,L}$。如果来源或证明缺失，保持 `ABSTAIN` 并报告缺项分母，不以 synthetic 收据推进 release。建议诊断表：`kernel | P_k | G_k | D_k | M_k | L_pair | F_ref,L | planned/valid/failed/abstained | alpha | independent reviewer | status`，每个未实测格写 `NOT_COMPUTED`。

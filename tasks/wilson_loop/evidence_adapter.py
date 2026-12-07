@@ -93,6 +93,7 @@ _F_SOURCE_KEYS = {
         "review_receipt", "authorization_receipt", "matched_matrix_receipt", "frozen_plan",
         "nt16_matrix_data", "nt32_matrix_data", "nt16_spectral_coverage_receipt",
         "nt32_spectral_coverage_receipt", "nt16_coverage_proof", "nt32_coverage_proof",
+        "non_qhx_model_remainder_receipt", "non_qhx_model_remainder_proof",
         "estimator_bridge_review_receipt",
     }),
 }
@@ -635,6 +636,8 @@ def apply_wilson_force_gate(
                                 "nt16_spectral_coverage_receipt",
                                 "nt32_spectral_coverage_receipt",
                                 "nt16_coverage_proof", "nt32_coverage_proof",
+                                "non_qhx_model_remainder_receipt",
+                                "non_qhx_model_remainder_proof",
                                 "estimator_bridge_review_receipt",
                             )
                             model_paths = source_paths_by_envelope["spectral_model_truncation"]
@@ -736,8 +739,8 @@ def apply_wilson_force_gate(
     else:
         if force_summary.get("units") != LATTICE_FORCE_UNITS:
             reasons.append(f"F summary units must be {LATTICE_FORCE_UNITS!r}")
-        if force_summary.get("summary_input_schema") != "wilson-f-force-summary-input-v7-source-bound-estimator-bridge":
-            reasons.append("F summary must derive from v7 source-bound estimator-bridge bytes")
+        if force_summary.get("summary_input_schema") != "wilson-f-force-summary-input-v8-nonoverlap-model-remainder":
+            reasons.append("F summary must derive from v8 source-bound non-overlapping model-remainder bytes")
         reference = None
         budget_replay = None
         from .force_summary_reader import paired_lower_by_length
@@ -802,7 +805,7 @@ def apply_wilson_force_gate(
             "contamination_route", "separate_q_h_x_upper",
         )
         if contamination_route != "separate_q_h_x_upper":
-            reasons.append("F summary must use the separate q/h/x v7 accounting route")
+            reasons.append("F summary must use the selected separate q/h/x accounting route")
         if not _finite(reference) or float(reference) <= 0:
             reasons.append("F lane requires a positive replayed identity/stout ground-force lower bound")
         if (not _finite(estimate) or not _finite(interval_lower)
