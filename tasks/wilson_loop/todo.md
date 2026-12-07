@@ -3722,3 +3722,23 @@ C(t+1)^\dagger&C(t+2)
 [Giusti et al.](https://arxiv.org/pdf/hep-lat/0108007#page=17) state that they used 54 quenched Wilson-action configurations at `β=6.0`, `16^3×32` and retrieved them from the NERSC “Gauge Connection” (`qcd.nersc.gov`). This confirms the historical provenance of the OSU_Q60a lead, not a current download location or raw-byte receipt. A bounded Wayback CDX lookup for `qcd.nersc.gov/*OSU_Q60a*` and the archived root both timed out at the 20-second request limit; the browser source tool also could not open the CDX/availability endpoints. These are access failures, not evidence that no snapshots exist. No archive payload was downloaded.
 
 文字诊断：`published Gauge Connection pointer -> exact historical OSU_Q60a source lead -> current and Wayback locators unavailable in this run -> no manifest/raw bytes/ordered IDs/checksums -> no C calibration or F Nt32 denominator change`。若之后出现可访问的精确 archive URL 或 mirror，只核对 manifest、许可、configuration IDs、hash 与 lineage；在此之前此 lead 仍不能替代独立 C calibration 或 matched `Nt=16/32` 的 `3×3` 矩阵。C/F 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`，sealed inputs closed。
+
+### 2026-12-07 F bridge remainder 字段语义核对
+
+复核当前 `force_summary_reader.py`、`force_budget.py` 与 `lane_contract_v2.json` 后，将 v7 reader 的实际代数和生产输入缺口分开记录。reader 从六个 fit branch/半径重算 $G_k=\sup|g_k-p_k|$ 的 outward force bound，再要求 summary 的 `model_truncation_bound` 至少不小于 $G_k$；同一个 scalar 随后与四角 $q/h/x$ 一起用于 $B_k=\sum_c(q_{kc}+h_{kc}+x_{kc})+M_k$，并进入 primary 的 1% remainder budget。若 producer 将该字段定义为覆盖所有**未由 q/h/x 支付**部分的聚合 remainder $M_k\ge G_k+D_k$，其中 $D_k$ 是额外 model/spectral remainder，则代数不重复扣减，且现有 1% cap 保守作用于整个聚合项。当前实现只检查 `M_k >= G_k`，并未从独立 source bytes 计算或验证 $D_k$；合同 JSON 又把 1% 项命名为 `spectral_model_truncation`。这是 v7 字段/receipt 语义缺口，不是已观察到的生产结果偏差。
+
+后续实现应在版本化 schema/合同中明确两条互斥收件路径：
+
+1. 分开捕获 fit/selector bridge $G_k$ 与额外 model remainder $D_k$，以外向算术形成 $M_k\ge G_k+D_k$，并把聚合 $M_k/F_{ref,L}\le1\%$ 作为同一非-q/h/x 系统项门；或
+2. 直接提供同一 joint-$\Omega$ 上覆盖全部非-q/h/x remainder 的独立 signed/absolute bridge receipt，证明其与逐项 q/h/x 分解不重叠。
+
+两路都保留 $q/h/x$ 对 $p_k-F_{0,k}$ 的逐角覆盖、28-cell alpha ledger 和独立 review；不得把直接的 $g_k-F_{0,k}$ 全桥再加到 q/h/x 上。schema 更新只需增加对应 source role、字段重算与两种负控，不扩大 synthetic stress-test 家族。若输入不能说明 $M_k$ 是否含 $D_k$，reader 必须拒绝 production promotion。
+
+| 量 | 定义/当前来源 | 生产状态 |
+|---|---|---|
+| $G_k$ | v7 reader 从六分支 fit-minus-proxy hull 重算 $R=3-R=2$ 外包 | 结构可重算；coverage 未认证 |
+| $D_k$ | 未由 q/h/x 覆盖的谱模型/遗漏项 remainder | 当前无独立字段/receipt，`NOT_COMPUTED` |
+| $M_k$ | 非-q/h/x aggregate，需覆盖 $G_k+D_k$ | 当前 summary scalar 可与 $G_k$ 比较，不能证明包含 $D_k$ |
+| $F_{ref,L}$ | $L_{pair}-\sum q/h/x-M_k$ 的两 kernel 最小值 | 生产矩阵/配对下界/共同覆盖均未到，`NOT_COMPUTED` |
+
+文字诊断：`matched Nt16/32 matrices → joint Ω → q/h/x bounds for p−F0 → six-branch G for g−p + source-bound D → M≥G+D → paired L_pair−qhx−M → F_ref,L>0 → independent replay`。C calibration、F matched matrices、联合覆盖、$D_k$ 来源与独立审阅均未取得；保留三个开放项与 `NOT_READY/UNCERTIFIED`、`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`，sealed inputs closed。本轮只更新验收合同说明，未改 reader 或运行测试。

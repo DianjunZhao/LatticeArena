@@ -3049,3 +3049,15 @@ B_{\rm target}=\max_{d\in\Sigma}\{E_d+\eta_d(R_d+\delta_d)+M_d\delta_d\}.
 ### 2026-12-07 DOE Data Explorer source screen
 
 对 DOE Data Explorer 当前公开索引提交 `S16T16`、`16^3x16 beta 6.0 Wilson gauge` 与 `OSU-Q60a` 查询均返回 0 条；`lattice QCD` 返回 C103 nucleon-correlation 数据和 OSTI Semantic Thesaurus 两条，不含同源 candidate-blind D04 reference、paired D06 `C/A/f0` 或 D11 raw-link/runtime package。此结论只限该 catalog 的已索引记录。文字流：`public catalog exact queries -> 0 target records -> no RunSpec-bound root or paired operands -> D04/D06/D11 inputs unchanged`。不新增生产分母，Optimize 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。查询页：[S16T16](https://www.osti.gov/dataexplorer/search/semantic:S16T16/product-type:Dataset)、[几何/action](https://www.osti.gov/dataexplorer/search/semantic:16^3x16%20beta%206.0%20Wilson%20gauge/product-type:Dataset)、[OSU-Q60a](https://www.osti.gov/dataexplorer/search/semantic:OSU-Q60a/product-type:Dataset)。
+
+### 2026-12-07 D11 本机 CPU 算术探针复现
+
+在当前 arm64 / CPython `3.13.12` / NumPy `2.5.1` 环境重新运行一次性只读探针，复现 `d11_runtime_arithmetic_contract.py::scale_rhs_to_shared_binary_exponent` 的局部行为：`fegetround()=0`；binary64 ties-to-even 两个中点分别得到 `0x1.0000000000000p+0` 与 `0x1.0000000000002p+0`；最小 subnormal 乘 2 得 `0x0.0000000000002p-1022`，最小 normal 除 2 得 `0x0.8000000000000p-1022`；`fma(1+2^-27,1-2^-27,-1)=-2^-54`，分步乘减为 `+0`。对 `[DBL_MAX-0i, 2^-1074-2^-1074 i]` 做共享指数缩放，得到 `e=1024`、小分量 `(+0,-0)`，mantissa-space outward bound 精确为 `2^-1074`。
+
+| 诊断阶段 | 结果 | 证据边界 |
+|---|---|---|
+| 本机标量舍入/次正规行为 | 上述 probe 值复现 | 当前进程的 Python/libm/NumPy 路径 |
+| source-level v7 DAG 回放 | 仍可重算 | 有理算术重放不证明硬件执行了同一 DAG |
+| 生产 CPU/GPU dispatch、地址 span/alias、所有 worker FP state | `NOT_OBTAINED` | 仍需真实 binary/ISA/launch/layout/runtime bytes 与独立 reviewer |
+
+文字诊断：`host primitive replay → observed values → no production dispatch attestation → full v7 runtime bundle + per-node outward proof + independent review`。这是本机事实复现，不升级为 runtime arithmetic proof；D04 immutable E/reference、D06 同源三臂 `C/A/f0` 与 paired IDs/失败 authority/依赖覆盖收据，以及 D11 真实 dispatch proof 仍未取得。2689–2691 三个生产收件项保留未勾选，状态仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed；本次未新增测试或合成数据。
