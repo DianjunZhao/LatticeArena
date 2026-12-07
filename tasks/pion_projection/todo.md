@@ -2715,3 +2715,17 @@ endpoint Markov LCB 还要减去非负的集中、anchor/数值与依赖误差�
 |有覆盖的 A* 分支并集或 source-bound C/R 共偏差界与独立复核|**PRODUCTION_INPUT_REQUIRED**|synthetic nonlinear bridge 超过既定预算；真实谱可行集/target bytes、A* 或 C/R proof 与外审仍缺|
 
 三个未决生产 checkbox 保留；`physical_score=null`，Pion 仍为 `NOT_READY/UNCERTIFIED`。此演练补齐了 reader/reducer 的合成路径，但不等价于 production acceptance。该实现对应的定向 reader 回归已运行：`PYTHONPATH=. pytest -q tests/test_pion_anchor_nonlinear_bridge.py tests/test_pion_robust_score_reader.py tests/test_pion_per_block_tv_source_reader.py`，`25 passed`；本轮随后对 PR5 工作树执行 `git diff --check`，通过。复看图时发现 reducer 将 block 分母命名为 `planned_blocks/valid_blocks/...`，旧绘图映射只识别普通 `planned/valid/...` 字段，曾误画为 0/0；已增加两种 schema 名称的显式映射、按 valid/failed/abstained 正确堆叠，图现显示 256 planned、255 valid、1 failed，并刷新脚本 source hash 与 artifact hash。
+
+
+### 2026-12-07 公开纯规范场 ensemble 的 S16T16 source lead
+
+本轮核读 Nakamura 与 Schierholz 的 arXiv:2106.11369v4 HTML，来源 hash、检索字段和分母见 [locator report](public_ensemble_locator_20261207_v1/README.md)。论文报告纯 SU(3) Yang–Mills、Wilson plaquette、beta=6.0、16^4/24^4/32^4，并称 16^4 有 4000 个配置；这与冻结 Pion 目标在 gauge action、耦合、几何和数量级上相符，但只建立 metadata acquisition lead。论文讨论 bulk gradient-flow observable；未给 raw link package/locator、配置 IDs/trajectory 顺序/checksum，也不含所需的 Wilson kappa=0.14 PP-even/local-A4P-odd 数组、同源 E/reference/anchor 或 chain/initial-TV/path-coverage/target-bridge 收据。文章 HTML 对 archive、available、Zenodo、NERSC、data repository、configuration file、access to data 和 supplement 的正文查询无命中；该结论限于所读文章，不外推为全网不存在。
+
+文字流：paper metadata -> coarse S16T16 gauge-law match -> no raw bytes or member lineage -> no Pion valence arrays / same-root receipts -> payload intake abstains。metadata screen 分母为 1/1/0/0；candidate payload intake 为 1/0/0/1；这不是生产单位，真实 planned denominator 不变。没有下载 gauge payload 或联系作者，未访问 sealed/validation/holdout。此 acquisition lead 的检索步骤标为 **COMPLETE**；E/reference/anchor、valence arrays、chain/coverage 与 A*/C-R bridge 仍为 **PRODUCTION_INPUT_REQUIRED**。Pion 仍 NOT_READY/UNCERTIFIED，physical_score=null，目标及评分合同不变。
+
+
+#### 同一 4000-config 来源 lead 的早期文献交叉核对
+
+2023 paper 引用 Nakamura 与 Schierholz 的 [2019 Lattice proceedings, arXiv:1912.03941](https://arxiv.org/html/1912.03941)，并说明 16^4/24^4 较小体积的早期结果发表于该文。2019 文本同样报告 SU(3) Yang–Mills、Wilson plaquette、beta=6.0、16^4、4000 configs，并称其为 uncorrelated。将两篇论文作为一个相关的 4000-config metadata lead 记账，不按篇数叠加为 8000，也不把它们当作独立 source families；具体成员是否完全相同尚未由 IDs/bytes 证明。该文的 arXiv HTML source hash 与 locator 查询记录见同一 [locator report](public_ensemble_locator_20261207_v1/README.md)。
+
+2019 文本对 archive、available、Zenodo、NERSC、data repository、configuration file、access to data 和 supplement 的正文检索均无命中。“uncorrelated”是论文描述，不是 transition clock、initial law、每路径 TV/coverage proof 或冻结 Pion E/reference/anchor role/join 收据。故 candidate payload intake 仍为 planned/valid/failed/abstained=1/0/0/1，生产 denominator 不变。文字流：2019/2023 related papers -> one reported 4000-config candidate -> no raw package/IDs/path receipts -> no Pion valence or same-root source receipt -> abstain；Pion 保持 NOT_READY/UNCERTIFIED 与 physical_score=null。

@@ -1,0 +1,112 @@
+{
+  "schema": "latticearena-public-source-screen-v1",
+  "classification": "COMPLETE_BOUNDED_METADATA_SCREEN_NOT_PRODUCTION",
+  "task": "pion_projection",
+  "screen_date_local": "2026-12-07",
+  "random_seed": null,
+  "seed_reason": "Deterministic public metadata lookup; no sampling or simulation.",
+  "source": {
+    "title": "The strong CP problem solved by itself due to long-distance vacuum effects",
+    "authors": [
+      "Y. Nakamura",
+      "G. Schierholz"
+    ],
+    "arxiv": "2106.11369v4",
+    "url": "https://arxiv.org/html/2106.11369",
+    "retrieval": {
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 327202,
+      "sha256": "83895506597d66c590d3dd1d47924000d7cb8e7f88f8dca3033ac9d080772728"
+    },
+    "reported_metadata": {
+      "theory": "pure SU(3) Yang-Mills",
+      "gauge_action": "Wilson plaquette",
+      "beta": 6.0,
+      "geometries": [
+        "16^4",
+        "24^4",
+        "32^4"
+      ],
+      "reported_configurations_16^4": 4000
+    },
+    "article_text_locator_terms_checked": [
+      "archive",
+      "available",
+      "zenodo",
+      "nersc",
+      "data repository",
+      "configuration file",
+      "access to data",
+      "supplement"
+    ],
+    "data_scope": "metadata and bulk gradient-flow observables; no Pion valence PP/A4P data package identified"
+  },
+  "denominators": {
+    "metadata_screen": {
+      "planned": 1,
+      "valid": 1,
+      "failed": 0,
+      "abstained": 0
+    },
+    "candidate_payload_intake": {
+      "planned": 1,
+      "valid": 0,
+      "failed": 0,
+      "abstained": 1,
+      "reason": "Neither inspected article gives a raw package locator or payload."
+    },
+    "production_pion_units": "UNCHANGED_NOT_ADMITTED",
+    "metadata_sources_reviewed": {
+      "planned": 2,
+      "valid": 2,
+      "failed": 0,
+      "abstained": 0
+    },
+    "candidate_leads": 1
+  },
+  "diagnostic_flow": "article metadata -> coarse gauge-law/geometry/count match -> no raw bytes/member lineage -> no Wilson-kappa 0.14 PP/A4P or same-root receipts -> abstain",
+  "external_review": "not claimed",
+  "payload_downloaded": false,
+  "sealed_validation_holdout_accessed": false,
+  "artifacts": [
+    "README.md",
+    "manifest.json",
+    "artifact_hashes.json"
+  ],
+  "corroborating_source": {
+    "title": "Does confinement imply CP invariance of the strong interactions?",
+    "authors": [
+      "Y. Nakamura",
+      "G. Schierholz"
+    ],
+    "arxiv": "1912.03941v2",
+    "url": "https://arxiv.org/html/1912.03941",
+    "retrieval": {
+      "http_status": 200,
+      "content_type": "text/html; charset=utf-8",
+      "bytes": 132326,
+      "sha256": "42e2fc02ed7fa970eb1c21a2330bd2e7230b7d30942db611c5a035115f49cf8d"
+    },
+    "reported_metadata": {
+      "theory": "SU(3) Yang-Mills",
+      "gauge_action": "Wilson plaquette",
+      "beta": 6.0,
+      "geometry": "16^4",
+      "reported_configurations": 4000,
+      "author_characterization": "uncorrelated configurations"
+    },
+    "article_text_locator_terms_checked": [
+      "archive",
+      "available",
+      "zenodo",
+      "nersc",
+      "data repository",
+      "configuration file",
+      "access to data",
+      "supplement"
+    ],
+    "relation_to_2023_report": "The 2023 article cites this as the first report on its two smaller volumes. Treat as one related 4000-configuration metadata lead; exact shared member identity is not established by the papers.",
+    "data_scope": "gauge metadata and gradient-flow observables; no Pion valence PP/A4P package or path-coverage receipt"
+  }
+}
