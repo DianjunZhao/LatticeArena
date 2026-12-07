@@ -3075,3 +3075,9 @@ B_{\rm target}=\max_{d\in\Sigma}\{E_d+\eta_d(R_d+\delta_d)+M_d\delta_d\}.
 | Review | `optimize-d11-runtime-review-v2` | 绑定需独立重放的 proof scope 与审阅声明 |
 
 因此“v7”指 receipt schema，不是 output ABI 版本；“v3”指 scaled-output representation，而不是旧 full-range receipt（后者是 receipt v3，且没有 overflow-capable pair 输出）；`v2` layout/review 也各自有独立 schema。接手者应将整组 schema IDs、source hashes 和同一 dispatch tuple 写入一个 runtime manifest。这个文字校正不改变现有 reader：它仍只会返回 `RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF`，没有 actual binary/ISA、dispatch 完备性、worker FP-state、地址范围/alias、逐节点 runtime enclosure 或独立 reviewer bytes。D11 及 D04/D06 状态保持 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed；本轮只核对常量，无新增测试。
+
+### 2026-12-07 当前 D04/D06/D11 入口 CPU 回归
+
+运行当前 intake 主链相关的 7 个测试模块：`test_optimize_evidence_adapter.py`、`test_optimize_d04_raw_reference.py`、`test_optimize_d06_bounded_block_risk.py`、`test_optimize_d06_failure_penalty.py`、`test_optimize_d11_operator_contract_audit.py`、`test_optimize_d11_matrix_free_clenshaw_rounding.py`、`test_optimize_d11_clenshaw_rounding_bound.py`；结果 `93 passed`。这是 CPU/合成 reader 与数学合同回归，不是 production 收件、GPU/runtime 或物理性能结果。
+
+文字诊断：`D04 immutable reference reader -> D06 same-root bounded block risk / failure denominator -> D11 fixed-domain arithmetic and operator reader -> 93 regression checks pass -> production source, dependency/coverage receipts, real dispatch/runtime proof and independent review remain NOT_COMPUTED`。本次没有发现需要继续删除的停用测试组；按前述边界只保留当前 reader、算法和 fail-closed 回归。D04/D06/D11 仍为 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed；不把通过测试升级为 production approval。
