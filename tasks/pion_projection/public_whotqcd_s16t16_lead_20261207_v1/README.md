@@ -26,4 +26,3 @@ The next admissible source intake is one immutable, licensed producer/archive ro
 ## Reproducibility
 
 This was a deterministic, read-only metadata screen, so `seed` is not applicable. Raw public source hashes and retrieval metadata are in `source_hashes.json`; report-file hashes are in `artifact_hashes.json`. Text diagnostics are intentional; no plot is needed for this catalog/source decision.
-
