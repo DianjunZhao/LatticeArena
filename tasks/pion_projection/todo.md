@@ -2658,3 +2658,16 @@ DESY 的 [Shared Lattices 目录](https://www.desy.de/user/projects/Lattice/Shar
 [UKQCD, hep-lat/0110159](https://arxiv.org/pdf/hep-lat/0110159#page=20) 的 Table I 报告了直接包含 $C_{PP}$ 与 $C_{PA_4}$ 的 quenched correlator 数据：`β=5.93, 16^3×32, 684` 配置，及 `β=6.0, 16^3×48, 496` 配置；还列出 `β=6.0, 32^3×64, 70` 与 `β=6.2, 24^3×48, 214`。该文使用非微扰 $O(a)$ improved Wilson/clover valence action；相关 $kappa$ 分别为 `.1327–.1339`（β=5.93）、`.13344/.13417/.13455`（β=6.0）及 `.1346/.1371/.13745`（β=6.2），并提供 LL/FL/FF smearing 相关函数。Appendix B 将 $C_{PA_4}$ 写成反射奇的 sinh 组合、$C_{PP}$ 写成偶的 cosh 组合，故它是通道结构的近邻证据，但不是本任务冻结的 `β=6.0, κ=0.14, N_t=16` 数据。
 
 论文表格与图给出 ensemble metadata 和派生拟合结果；本轮检索未定位原始 correlator 数组、配置 LFN/ordered IDs/checksum、同根 E/reference/anchor 或 updater/coverage receipt。文字流程：`published PP/PA4 + smearing metadata -> Nt/kappa mismatch; valence-action map unresolved -> no raw rows or chain lineage -> no E/reference/anchor/target bridge -> no planned-denominator change`。不以图表点值回填 member table；Pion 仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。本轮只读论文，未下载数据或运行测试。
+
+### 2026-12-07 直接 A* 弱重叠门槛复核
+
+逐项核对当前入口摘要、目标桥接章节和仍开放的 producer 收件项后，没有发现“必须先排除弱重叠轻态”的有效规则。直接 `A*` 路线应保留所有与有限-$T$ 数据相容的弱重叠分支；只有来源支持的完整联合谱可行集、其目标质量并集完整落在 `[0.1,3.0]`，且六个冻结 endpoint LCB 都严格高于 `.05` 时才可通过。漏掉可行分支、无法证明覆盖、目标集合越界或最坏 LCB 不过门才 `ABSTAIN`。任何旧 handoff 若要求先排除弱态，按本节与上方直接路线规则更正。
+
+| 输入/诊断项 | 当前值 | 下一步可核验材料 |
+|---|---|---|
+| 同源 E/reference/anchor 原数组与 member IDs | `NOT_OBTAINED` | 获准 immutable root、source roles/digests、按计划键重放的 slice/member join |
+| anchor/score updater、初始律、真实 transition clock 与路径覆盖 | `NOT_COMPUTED` | 同一覆盖 claim 下的 lineage、burn-in、gap/TV 或等价定理 proof bytes、完整计划分母 |
+| 直接 A* 或 signed C/R bridge | `NOT_COMPUTED` | 全部未剪枝谱分支的有覆盖投影 hull，或同 root 的 signed branch/C-U 外包与 alpha 账本 |
+| 独立复核与六个 endpoint LCB | 未认证 | reviewer 从捕获原始字节重放；保留 planned/valid/failed/unresolved/abstained |
+
+文字诊断：`immutable E bytes → reference/anchor member join → actual path + initial-TV coverage → A* (保留全部相容弱态) 或 signed C/R bridge → full target hull/domain gate → 六个 LCB → release 或 ABSTAIN`。本次只是合同文字复核，没有获得新的生产 byte、coverage theorem 或独立 review；没有新增测试。三个生产收件项仍未勾选，状态维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
