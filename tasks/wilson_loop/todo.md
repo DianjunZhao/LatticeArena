@@ -3708,3 +3708,9 @@ C(t+1)^\dagger&C(t+2)
 只读 GitHub API 核对该公开来源的当前 `main`：它仍指向 commit `032520642d25c3570300168ee6312823b8934550`（commit date `2025-11-08`），即前述 pinned inventory；`configs/16c32/` 仍只有 `Q0/Q2/Q4/Q8.pt`，`configs/8c16/` 仍只有 `Q0/Q1/Q2/Q3.pt`。因此本次复核没有发现上游新增的 `16^3×16` 配置，也没有发现可构成同空间体积 `N_t=16/32` 的 partner。这里只读目录名、Git blob metadata 和文件大小，没有读或下载 payload；selected `16c32` 文件也仍不是代表性 ordered chain 或独立 C calibration receipt。
 
 文字流：`current main SHA equals pinned snapshot -> 16c32 selected files + 8c16 smaller-spatial files unchanged -> no matched 16^3 Nt16/32 source -> no C/F denominator or status change`。来源目录：[当前固定配置清单](https://github.com/simon-pfahler/LATTICE2025/tree/032520642d25c3570300168ee6312823b8934550/configs)、[16c32](https://github.com/simon-pfahler/LATTICE2025/tree/032520642d25c3570300168ee6312823b8934550/configs/16c32)、[8c16](https://github.com/simon-pfahler/LATTICE2025/tree/032520642d25c3570300168ee6312823b8934550/configs/8c16)。C/F 仍 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed；本轮没有运行测试。
+
+### 2026-12-07 Zenodo 17557835 source-role check
+
+[Zenodo 17557835](https://zenodo.org/records/17557835) 页面说明该补充材料的 `interface_tension.zip` 为 8.0 GB，内容是纯 SU(N) `N=4,5,8,10,16`、`N_t=5,6,7,8` 的 confined/deconfined interface fluctuation spectra 与相应分析文件；另两个小包提供临界耦合与 plaquette 汇总。它不是本任务的 SU(3) Wilson-link configuration archive，也未提供冻结算符下的有限温 Wilson-loop 配对序列或 `3×3` transfer matrices，因此对 C 的独立 `16^4, beta=6` calibration 和 F 的匹配 `N_t=16/32` 谱输入均不适配。
+
+文字诊断：`Zenodo record inspected -> SU(N≠3), Nt=5–8 interface observables -> target action/geometry/source-role mismatch -> no C/F denominator or coverage change`; 不下载 8.0 GB 文件，不从观测汇总倒造配置级矩阵。C/F 仍为 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
