@@ -1,0 +1,46 @@
+{
+  "schema": "latticearena-public-source-screen-v1",
+  "task": "pion_projection",
+  "created": "2026-12-07",
+  "status": "SYNTHETIC_PIPELINE_ONLY",
+  "production_status": "NOT_READY/UNCERTIFIED",
+  "physical_score": null,
+  "sealed_data_accessed": false,
+  "random_seed": null,
+  "seed_reason": "Read-only metadata acquisition screen; no stochastic computation.",
+  "candidate": {
+    "label": "WHOT-QCD beta6.0 Ns16 Nt16 pure-gauge S16T16 metadata lead",
+    "identity_count": 1,
+    "source_documents_are_independent_ensembles": false,
+    "direct_metadata": {
+      "gauge_group": "SU(3)",
+      "gauge_action": "standard plaquette",
+      "beta": 6.0,
+      "Ns": 16,
+      "Nt": 16,
+      "temperature_label": "approximately zero",
+      "reported_count": "350k conf. in the YITP slide table"
+    },
+    "count_interpretation": "Metadata only; not a verified raw-file count, chain denominator, or independent-sample count."
+  },
+  "source_claim_boundaries": {
+    "paper": "Supports SU(3), standard plaquette, pseudo-heat-bath method, beta=6.0 Ns=16 set, and Nt=16 T=0 subtraction; reports up to a few million configurations across the campaign.",
+    "talk": "Reports the beta=6.0 Ns=16 Nt=16 T~0 row with 350k conf.; does not give raw configuration locator or member IDs.",
+    "jldg_index": "Seven current full-QCD dataset families; no listed matching quenched pure-gauge package. This is limited to that index."
+  },
+  "denominators": {
+    "source_documents": {"planned": 3, "valid": 3, "failed": 0, "abstained": 0},
+    "candidate_ensemble_metadata": {"planned": 1, "valid": 1, "failed": 0, "abstained": 0},
+    "raw_source_package_intake": {"planned": 1, "valid": 0, "failed": 0, "abstained": 1},
+    "production_pion_members": {"planned": 0, "valid": 0, "failed": 0, "abstained": 0, "note": "No producer plan or raw member IDs were obtained; the slide's 350k is not counted."}
+  },
+  "missing_production_receipts": [
+    "immutable raw gauge-link bytes, source roles, licence, member IDs, and per-file hashes",
+    "boundary conditions, ordered update/configuration clock, initial law, and path coverage receipt",
+    "kappa=0.14 PP-even and local-A4P-odd raw arrays under the frozen conventions",
+    "same-root E/reference/anchor join and target bridge or C/R co-bias bound",
+    "independent review of source bytes, coverage, and score replay"
+  ],
+  "source_hashes_file": "source_hashes.json",
+  "diagnostic": "paper metadata -> exact-geometry candidate -> no immutable payload/IDs -> no valence arrays or same-root receipts -> abstain; no production denominator change"
+}
