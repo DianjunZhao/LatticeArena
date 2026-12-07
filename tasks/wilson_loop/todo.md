@@ -800,7 +800,7 @@ q_v(T) = Σ_{n>0} |Z_n(v0)/Z_0(v0)|² exp[-(E_n-E_0)T],  T∈{5,6}.
 
 ### 2026-11-26 F-lane covariance-aware joint spectrum 与 q 上界覆盖诊断
 
-新增 [`f_lane_joint_spectral_gls_diagnostic.py`](f_lane_joint_spectral_gls_diagnostic.py)、[`test_wilson_f_lane_joint_spectral_gls.py`](../../tests/test_wilson_f_lane_joint_spectral_gls.py) 与[可复核报告](f_lane_joint_spectral_gls_20261126_v1/README.md)。脚本在每份 synthetic panel 内，从 3×3 Hermitian correlator 的 `t=1..7`、共 63 个独立实/虚分量估计同一 full covariance，经候选 25% diagonal shrinkage 与 `1e-10` eigen floor 后白化联合拟合 18 个共享能量/overlap 参数；`t0=1` GEVP 只用于初始化。评估 bare operator 0/2、`T=5,6` 上 `qhat + 1.95996 SE_delta` 的逐点上界。每种 noise/block 数的 200 panels 按预先固定 replicate index 分为 100 calibration + 100 holdout；另用 `(q_true-qhat)/SE_delta` 的有限样本 split-conformal 次序统计量产生独立 synthetic holdout 上界，`ceil((n_cal+1)×0.975)` 超出计划样本或分位为无穷时记为 abstain。报告同时保留覆盖率 Wilson MC 区间、逐 panel/逐 q cell 表、脚本快照、source/artifact hashes 与图。
+新增 [`f_lane_joint_spectral_gls_diagnostic.py`](f_lane_joint_spectral_gls_diagnostic.py)；该 pilot 的历史定向测试文件已于 2026-12-06 测试精简时删除，历史测试计数仅作记录；保留[可复核报告](f_lane_joint_spectral_gls_20261126_v1/README.md)。脚本在每份 synthetic panel 内，从 3×3 Hermitian correlator 的 `t=1..7`、共 63 个独立实/虚分量估计同一 full covariance，经候选 25% diagonal shrinkage 与 `1e-10` eigen floor 后白化联合拟合 18 个共享能量/overlap 参数；`t0=1` GEVP 只用于初始化。评估 bare operator 0/2、`T=5,6` 上 `qhat + 1.95996 SE_delta` 的逐点上界。每种 noise/block 数的 200 panels 按预先固定 replicate index 分为 100 calibration + 100 holdout；另用 `(q_true-qhat)/SE_delta` 的有限样本 split-conformal 次序统计量产生独立 synthetic holdout 上界，`ceil((n_cal+1)×0.975)` 超出计划样本或分位为无穷时记为 abstain。报告同时保留覆盖率 Wilson MC 区间、逐 panel/逐 q cell 表、脚本快照、source/artifact hashes 与图。
 
 首选 delta-method 对照在 800/800 panels、3200/3200 q cells 都有效，但 16/16 单元的覆盖点估计仅为 `0.870–0.960`，全部低于 `0.975` 目标；其中 14/16 单元的 Wilson 95% Monte Carlo 上限也低于目标，故本合成设计下不应将未校准 delta rule 作为 q certification 基线。split-conformal 在 16/16 strata 得到有限 calibration multiplier，holdout `1600/1600` 有效，点覆盖为 `0.930–0.990`；仍有 2/16 strata 的 Wilson MC 上限低于 0.975。中位 `q_upper/q_true` 为 `1.017–1.246`，显示覆盖与保守度的代价。有限样本 split-conformal 的边际保证依赖同一 stratum 内 exchangeability；这次固定 synthetic holdout 有 MC 波动，不能把理论保证写成每个有限测试批次均达到名义值。
 
@@ -828,7 +828,7 @@ q_v(T) = Σ_{n>0} |Z_n(v0)/Z_0(v0)|² exp[-(E_n-E_0)T],  T∈{5,6}.
 
 ### 2026-11-26 joint GLS 区间的 circular moving-block bootstrap 对照
 
-按上节的 CPU-only handoff，新增 [`f_lane_joint_spectral_mbb_diagnostic.py`](f_lane_joint_spectral_mbb_diagnostic.py)、[`test_wilson_f_lane_joint_spectral_mbb_diagnostic.py`](../../tests/test_wilson_f_lane_joint_spectral_mbb_diagnostic.py) 和[图文报告](f_lane_joint_spectral_mbb_20261126_v1/README.md)。输入是经 artifact/source SHA-256 核验的六场景 synthetic GLS stress bundle。每场景固定使用独立前 40 panels 校准 split-conformal、后 40 panels 测试；在每个留出 panel 的 96 个顺序 block 上以 circular moving-block 重抽、固定 block length `L=8`、每 panel `B=40` 次，并对每次重抽完整重拟合三态 full-covariance GLS。`L=8` 依据 AR(1) `rho=0.75` 的约 7-block integrated correlation scale 预先固定，所有情景共用；没有用测试结果调参。MBB 单侧 97.5% 使用 `ceil((B+1)*0.975)` 次序统计量，因此 `B=40` 时取样本最大值；任何失败/缺失的 q bootstrap 值按 `+infinity` 处理，抽样数不足或所选次序统计量无穷即 abstain。此 `B` 的尾部解析度很粗，结果是方法 pilot。
+按上节的 CPU-only handoff，新增 [`f_lane_joint_spectral_mbb_diagnostic.py`](f_lane_joint_spectral_mbb_diagnostic.py)；该 pilot 的历史定向测试文件已于 2026-12-06 测试精简时删除，历史计数仅作记录；保留[图文报告](f_lane_joint_spectral_mbb_20261126_v1/README.md)。输入是经 artifact/source SHA-256 核验的六场景 synthetic GLS stress bundle。每场景固定使用独立前 40 panels 校准 split-conformal、后 40 panels 测试；在每个留出 panel 的 96 个顺序 block 上以 circular moving-block 重抽、固定 block length `L=8`、每 panel `B=40` 次，并对每次重抽完整重拟合三态 full-covariance GLS。`L=8` 依据 AR(1) `rho=0.75` 的约 7-block integrated correlation scale 预先固定，所有情景共用；没有用测试结果调参。MBB 单侧 97.5% 使用 `ceil((B+1)*0.975)` 次序统计量，因此 `B=40` 时取样本最大值；任何失败/缺失的 q bootstrap 值按 `+infinity` 处理，抽样数不足或所选次序统计量无穷即 abstain。此 `B` 的尾部解析度很粗，结果是方法 pilot。
 
 总分母为 holdout panel `240/240/0/0`、bootstrap refit `9600/9510/90/0`、q bootstrap estimates `38400/38040/360/0`、MBB q intervals `960/860/0/100`（均为 planned/valid/failed/abstained）；90 次失败拟合来自 small-`Z0` `77` 次与 AR(1) `13` 次。small-`Z0` 有 `68/160` 个 q interval abstain（每个 cell 17/40），AR(1) 有 `32/160` abstain（每个 cell 8/40）；其它四个场景各 `160/160` 有效。条件于有效区间的 MBB 覆盖范围分别为 matched `0.975–1.000`、omitted-4th `0.975–1.000`、near-degenerate `0.925`、small-`Z0` `0.957`（仅 `23/40` 有效）、AR(1) `0.875–0.969`（`32/40` 有效）、Student-t5 `0.950–1.000`。同一留出样本的 conformal 范围分别为 `1.000`、`0.975–1.000`、`1.000`、`0.925–0.975`、`0.975`、`1.000`；Wilson 95% Monte Carlo 区间和中位上界/真值比均逐 cell 保存在 `method_comparison.csv`。
 
@@ -2229,7 +2229,7 @@ B(nu) = [[nu1,nu2],[nu2,nu3]]
 
 新增 [`f_lane_hausdorff_node_outer.py`](f_lane_hausdorff_node_outer.py)，对 `(x,w)` 盒使用 `mpmath.iv` 向外区间算术。只在某个 `A`、`B`、`xA-B` 的对角元/行列式被证明严格为负，或 `m1-(1+q_U)wx` 被证明严格为正时，才排除整个盒。由 `w<=1` 推出的 `x>=m1_lower/(1+q_U)` 作为安全初始下界。盒预算耗尽时，所有未检查盒都并入 `outer_x_intervals`；输出另报 `budget_exhausted`、已检查数和 terminal-box 分母。range 条件对每个 exact `x>0` 可由 `0⪯B⪯xA` 推出，但逐项区间判定不能证明这些多项式约束在某个共同 `(x,w,m)` 点上同时可行；因此该结果仍只是**外包**，不能声称找到矩表示或物理静态力已认证。
 
-定向测试 [`test_wilson_f_lane_hausdorff_node_outer.py`](../../tests/test_wilson_f_lane_hausdorff_node_outer.py) 为 **8 passed**；再用固定 seed `20261202`、40 组 2–5 点正谱混合做了外包保留 smoke，40/40 的最大节点都留在输出区间。该 smoke 只检查已知合成见证的包含性，不是覆盖率或一般性证明。PR #6 当前全仓 `python -m pytest -q tests` 为 **881 passed in 176.03 s**；另 `py_compile` 与 `git diff --check` 通过。文字诊断如下：
+历史定向测试（源码文件已于 2026-12-06 测试精简时删除）曾报告 **8 passed**；实现仍见 [`f_lane_hausdorff_node_outer.py`](f_lane_hausdorff_node_outer.py)；再用固定 seed `20261202`、40 组 2–5 点正谱混合做了外包保留 smoke，40/40 的最大节点都留在输出区间。该 smoke 只检查已知合成见证的包含性，不是覆盖率或一般性证明。PR #6 当时全仓 `python -m pytest -q tests` 为 **881 passed in 176.03 s**（历史运行记录）；当时另有 `py_compile` 与 `git diff --check` 通过。文字诊断如下：
 
 ```text
 输入：C4..C7/C4 的 joint outward moment box + q_U(T=5)
@@ -2281,7 +2281,7 @@ B11 = m3 - m1*x^2/(1+q) >= 0.
 
 新增 [`f_lane_hausdorff_node_reduced.py`](f_lane_hausdorff_node_reduced.py)，以 `mpmath.iv` 对一维 `x` 做保守投影，并把结果明确标成 `CONDITIONAL_OUTER_NODE_SET`、`certified=false`。相较旧二维方法，双态 fixture 的真值 `x=.75` 仍在两种外包中；新外包约为 `[.7375,.7500]`，旧外包约为 `[.6387,.7754]`。固定 seed `20261202` 的 16 个 2–5 节点 dyadic 正谱，取精确点盒和宽度 `2^-13` 的盒，共 **32/32** 已知最大节点都被新旧外包保留。`max_boxes=1` 的新 helper 返回整个尚未检查区间，不会因预算截断而变窄。q=0 单节点控制保留真节点，不一致双矩控制空集弃权。
 
-定向 [`test_wilson_f_lane_hausdorff_node_reduced.py`](../../tests/test_wilson_f_lane_hausdorff_node_reduced.py) 与旧二维 helper 测试共 **17 passed in 1.46s**；同一 PR #6 worktree 完整 `python -m pytest -q tests` **909 passed in 182.75s**，`py_compile` 与 `git diff --check` 通过。文字流程：
+历史定向测试源码已于 2026-12-06 测试精简时删除；当时与旧二维 helper 测试共报告 **17 passed in 1.46s**，实现仍见 [`f_lane_hausdorff_node_reduced.py`](f_lane_hausdorff_node_reduced.py)；同一 PR #6 worktree 当时完整 `python -m pytest -q tests` **909 passed in 182.75s**（历史运行记录），当时 `py_compile` 与 `git diff --check` 通过。文字流程：
 
 ```text
 同源 C4..C7/C4 joint outward box + q_U(T=5)
