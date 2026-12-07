@@ -1,6 +1,6 @@
 # Wilson loop 两个物理量的验收与待交付证据
 
-## 当前状态与验收合同（2026-12-06，唯一有效）
+## 当前状态与验收合同（2026-12-07，唯一有效）
 
 **C/F 均为 `NOT_READY/UNCERTIFIED`，F 为 `GROUND_STATE_FORCE_UNCERTIFIED`，`physical_score=null`。** 当前缺独立 C 校准源、完整匹配的生产矩阵、已校准的谱与估计量误差外包、正参考力收据及独立审阅。封存样本保持关闭。两条 lane 各用 .025 的错误概率预算，分别判定，分别记录弃权原因。[冻结合同](lane_contract_v2.json)
 
