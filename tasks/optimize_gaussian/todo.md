@@ -3061,3 +3061,17 @@ B_{\rm target}=\max_{d\in\Sigma}\{E_d+\eta_d(R_d+\delta_d)+M_d\delta_d\}.
 | 生产 CPU/GPU dispatch、地址 span/alias、所有 worker FP state | `NOT_OBTAINED` | 仍需真实 binary/ISA/launch/layout/runtime bytes 与独立 reviewer |
 
 文字诊断：`host primitive replay → observed values → no production dispatch attestation → full v7 runtime bundle + per-node outward proof + independent review`。这是本机事实复现，不升级为 runtime arithmetic proof；D04 immutable E/reference、D06 同源三臂 `C/A/f0` 与 paired IDs/失败 authority/依赖覆盖收据，以及 D11 真实 dispatch proof 仍未取得。2689–2691 三个生产收件项保留未勾选，状态仍 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed；本次未新增测试或合成数据。
+
+### 2026-12-07 D11 receipt 与输出/layout/review 版本号对照
+
+核对 `d11_runtime_arithmetic_contract.py` 后，统一跨接手说明中容易混淆的版本号。版本号属于不同 schema 层，不能互换：
+
+| 层 | 源码中的 schema ID | 作用 |
+|---|---|---|
+| Runtime arithmetic receipt | `optimize-d11-runtime-arithmetic-receipt-v7` | 固定声明域内有限 RHS 的 shared-exponent 算术收据 |
+| Scaled output representation | `optimize-d11-scaled-output-representation-v3` | `complex128 mantissa + int16 exponent` 成对输出语义 |
+| RHS layout | `optimize-d11-runtime-rhs-layout-v2` | source-bound shape、axes、dtype 与地址布局声明 |
+| Proof bytes | `optimize-d11-runtime-proof-bytes-v1` | 绑定 producer 的 binary/runtime proof 材料 |
+| Review | `optimize-d11-runtime-review-v2` | 绑定需独立重放的 proof scope 与审阅声明 |
+
+因此“v7”指 receipt schema，不是 output ABI 版本；“v3”指 scaled-output representation，而不是旧 full-range receipt（后者是 receipt v3，且没有 overflow-capable pair 输出）；`v2` layout/review 也各自有独立 schema。接手者应将整组 schema IDs、source hashes 和同一 dispatch tuple 写入一个 runtime manifest。这个文字校正不改变现有 reader：它仍只会返回 `RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF`，没有 actual binary/ISA、dispatch 完备性、worker FP-state、地址范围/alias、逐节点 runtime enclosure 或独立 reviewer bytes。D11 及 D04/D06 状态保持 `NOT_READY/UNCERTIFIED`，`physical_score=null`，sealed inputs closed；本轮只核对常量，无新增测试。

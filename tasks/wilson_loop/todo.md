@@ -3742,3 +3742,16 @@ C(t+1)^\dagger&C(t+2)
 | $F_{ref,L}$ | $L_{pair}-\sum q/h/x-M_k$ 的两 kernel 最小值 | 生产矩阵/配对下界/共同覆盖均未到，`NOT_COMPUTED` |
 
 文字诊断：`matched Nt16/32 matrices → joint Ω → q/h/x bounds for p−F0 → six-branch G for g−p + source-bound D → M≥G+D → paired L_pair−qhx−M → F_ref,L>0 → independent replay`。C calibration、F matched matrices、联合覆盖、$D_k$ 来源与独立审阅均未取得；保留三个开放项与 `NOT_READY/UNCERTIFIED`、`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`，sealed inputs closed。本轮只更新验收合同说明，未改 reader 或运行测试。
+
+### 2026-12-07 F-lane 全桥与分项污染界的互斥记账说明
+
+为消除旧段落中 `g−F0` 全桥与 `q/h/x` 分项同时出现时可能造成的重复扣减，固定如下可审计分解。对 kernel `k`，令 `p_k` 为冻结有限-$T$ 四角 proxy force，`g_k` 为冻结拟合得到的 force，`F_0` 为基态力；在同一个联合覆盖集 `Ω` 上分别形成：
+
+- `P_k`: `q/h/x` 对 `p_k−F_0` 的 force-unit outward bound；
+- `G_k`: 六个拟合分支给出的 `g_k−p_k` outward bridge bound；
+- `D_k`: 尚未包含在 `G_k`、且不由 `q/h/x` 支付的额外 model/spectral remainder；
+- `M_k`: 单一 reader 字段承载的全部非 `q/h/x` remainder，须证明 `M_k≥G_k+D_k`。
+
+分项路线只扣一次：`B_k=P_k+M_k`、`L_k=L_pair−B_k`，并要求 `min_k L_k>0`。现有 v7 `force_summary_reader.py` 会从 fit-support 重算 `G_k` 并检查 `M_k≥G_k`，但尚不核算 `D_k` 的独立来源，也不能仅凭一个 scalar 证明 `M_k≥G_k+D_k`；故仅通过该检查不够 release。一个直接的 full bridge `H_k≥sup_Ω|g_k−F_0|` 在代数上可作互斥替代路线：若选择它，则 `B_k=H_k`，不得再把已包含的 `P_k` 或 `G_k` 叠加；但它还须在新版本合同中重新规定 28-cell alpha/系统预算如何整体支付。当前 v7 parser 与冻结预算没有 direct-full-bridge 路线，不能把 `H_k` 填进 `model_truncation_bound` 后再叠加 q/h/x，也不能将该理论选项当成已有可放行输入。
+
+接收器应在版本化 schema 中明确路线枚举（`decomposed_qhx_plus_non_qhx_M` 或 `direct_full_bridge`）、字段来源及非重叠证明；缺 `D_k`、路径标记或 reviewer replay 时 fail closed。诊断表逐 kernel 列 `P_k | G_k | D_k | M_k | H_k(if direct) | selected route | L_pair | F_ref,L | planned/valid/failed/abstained | coverage alpha | reviewer`，未取得生产字节的量均写 `NOT_COMPUTED`。这只是把现有代数修正落实为互斥接收合同；C 独立 calibration source、F matched `N_t=16/32` 矩阵、joint `q/h/x` coverage 与污染来源仍未取得，C/F 继续 `NOT_READY/UNCERTIFIED`，F=`GROUND_STATE_FORCE_UNCERTIFIED`、`physical_score=null`、sealed inputs closed。本轮未改 reader 或运行测试。
