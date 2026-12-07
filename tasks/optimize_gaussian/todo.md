@@ -3109,3 +3109,12 @@ D11 复用现有 exact-arithmetic receipt fixture，验证完整 DAG 有理递�
 bounded block-risk 仍是与原 D04/D06 score estimand 分开的 estimand；两条冻结比较均保留，Chebyshev 作为 degree-4 fixed strong baseline，不改变 `r_star=10/9`。所有生产项保持打开，`physical_score=null`，Optimize 仍 `NOT_READY/UNCERTIFIED`。
 
 本轮定向回归将 Optimize 的 `test_optimize_d04_raw_reference.py`、`test_optimize_d06_bounded_block_risk.py`、`test_optimize_d06_failure_penalty.py`、`test_optimize_d11_operator_contract_audit.py` 与 Wilson 两个 reader/producer 模块一并运行，结果 `91 passed in 113.85s`；这不是全套 Optimize 测试或生产验证。Optimize synthetic pipeline 的 fresh temporary-output replay 与 source/input/artifact hash 核对均通过；PR6 `git diff --check` 通过。
+
+
+### 2026-12-07 WHOT-QCD S16T16 source screen: shared Optimize/Wilson lead
+
+The [source-screen report](public_whotqcd_s16t16_lead_20261207_v1/README.md) records the additional public lead and its source hashes. The read-only screen is `COMPLETE` for the paper, YITP slides, and current JLDG index. It identifies one related SU(3) standard-plaquette beta=6.0, `16^3x16` metadata candidate; the slide's `350k` is not a raw-file count, solver denominator, effective sample size, or planned D04/D06 population. The current JLDG page lists seven full-QCD families and no matching quenched pure-gauge package; this is limited to that page. No raw link package or immutable RunSpec root was found.
+
+For Optimize, this lead supplies neither the candidate-blind D04 `kappa=0.14` PP-even/A4P-odd reference nor same-root three-arm `C/A/f0` enclosures, solver-event authority, paired block IDs, failure authority, numeric-enclosure provenance, or dependency/coverage receipt. It also does not provide a D11 execution package, actual binary/dispatch/layout/FP-state evidence, per-node enclosure provenance, or independent review. No Optimize production member was counted; the `350k` remains metadata only.
+
+Text flow: `one related public S16T16 metadata candidate -> no raw links/IDs/RunSpec -> no D04 reference or D06 paired operands/events/coverage -> no D11 source/runtime package -> source intake 1/0/0/1 -> D04/D06/D11 remain PRODUCTION_INPUT_REQUIRED`. Existing fixed-seed D04/D06 three-arm and D11 rational-replay exercise remains `SYNTHETIC_PIPELINE_ONLY`; the bounded block-risk estimand and learned-W vs same-budget SLSQP vs degree-4 Chebyshev comparison are unchanged. `physical_score=null`, `NOT_READY/UNCERTIFIED`, sealed inputs closed.

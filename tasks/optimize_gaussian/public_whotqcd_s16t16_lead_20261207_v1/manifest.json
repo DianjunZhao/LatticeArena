@@ -1,0 +1,43 @@
+{
+  "schema": "latticearena-public-source-screen-v1",
+  "tasks": ["optimize_gaussian", "wilson_loop"],
+  "created": "2026-12-07",
+  "screen_status": "COMPLETE",
+  "production_status": "NOT_READY/UNCERTIFIED",
+  "production_input_status": "PRODUCTION_INPUT_REQUIRED",
+  "physical_score": null,
+  "sealed_validation_holdout_accessed": false,
+  "random_seed": null,
+  "seed_reason": "Read-only metadata acquisition screen; no stochastic computation.",
+  "candidate": {
+    "label": "WHOT-QCD beta6.0 Ns16 Nt16 pure-gauge S16T16 metadata lead",
+    "related_metadata_identity_count": 1,
+    "paper_and_slides_are_independent_ensembles": false,
+    "direct_metadata": {
+      "gauge_group": "SU(3)",
+      "gauge_action": "standard plaquette",
+      "update_method": "pseudo-heat-bath",
+      "beta": 6.0,
+      "Ns": 16,
+      "Nt": 16,
+      "temperature_label": "approximately zero",
+      "reported_count": "350k conf. in the YITP slide table"
+    },
+    "count_interpretation": "Metadata only; not a verified raw-file count, chain denominator, effective sample size, independent-chain count, or task planned denominator."
+  },
+  "denominators": {
+    "source_documents": {"planned": 3, "valid": 3, "failed": 0, "abstained": 0},
+    "metadata_candidates": {"planned": 1, "valid": 1, "failed": 0, "abstained": 0},
+    "raw_source_package_intake": {"planned": 1, "valid": 0, "failed": 0, "abstained": 1},
+    "wilson_f_matched_nt16_nt32_pair": {"planned": 1, "valid": 0, "failed": 0, "abstained": 1},
+    "optimize_production_units": {"planned": 0, "valid": 0, "failed": 0, "abstained": 0, "note": "No production RunSpec or planned member IDs were supplied; 350k is not counted."}
+  },
+  "task_gates_left_open": {
+    "optimize_d04_d06": ["candidate-blind immutable E/reference root", "same-root C/A/f0 enclosures", "solver-event authority", "paired block IDs and failure denominator", "numeric-enclosure provenance", "dependency/coverage receipts"],
+    "optimize_d11": ["RunSpec-bound links/operator", "actual binary/compiler/dispatch", "layout/address-span and FP-state receipts", "all-reachable-branch per-node proof", "runtime replay", "independent review"],
+    "wilson_c": ["raw links and ordered chain lineage", "frozen stout four-loop rows", "independent-chain provenance", "joint precision/coverage receipt", "review"],
+    "wilson_f": ["matched isotropic beta6.0 Ns16 Nt16/Nt32 source pair", "3x3 transfer matrices", "joint q/h/x bounds", "absolute ground-state-force estimator bridge", "source-bound contamination bound", "positive F_ref lower bound", "review"]
+  },
+  "source_hashes_file": "source_hashes.json",
+  "diagnostic": "three public documents -> one related S16T16 metadata candidate -> no raw payload/member IDs/lineage -> no D04/D06/D11 or Wilson C/F production receipt -> source intake abstains"
+}

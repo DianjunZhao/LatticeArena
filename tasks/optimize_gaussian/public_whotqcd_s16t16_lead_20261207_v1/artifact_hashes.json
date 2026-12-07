@@ -1,0 +1,9 @@
+{
+  "files": {
+    "README.md": "deed9484b3662487ed4a47639463c39acbd5140dc920f94b7e3a99d3eb83ff7a",
+    "manifest.json": "3f5fefe550c1478bc92f90dac2cb51120e1f5d301acd624b22ab81c2910062e6",
+    "source_hashes.json": "c58281c0ca66b5ebd7ab10accbe283637246263fdb2f676df023121a14a9d6ba"
+  },
+  "hashes_exclude_this_file": true,
+  "schema": "latticearena-artifact-hashes-v1"
+}
