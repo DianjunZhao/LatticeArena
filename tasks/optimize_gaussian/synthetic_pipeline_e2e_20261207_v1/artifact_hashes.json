@@ -1,0 +1,22 @@
+{
+  "README.md": "709aae85eeeaf62ff11e0d9349709a591a9830adb8d2371cff3d1d216aa98d42",
+  "d04_reference_source/correlators.npz": "cd9fbdb022345f2901bffd108a15b605bc60eaa31bd8c894e7c3bb07cab9aa0f",
+  "d04_reference_source/manifest.json": "2b2f4b54b793ea4d80b6cd500c5553f4375be95c4f14374438965e696f23b9ea",
+  "d04_reference_source/source_protocol.json": "7c44544e73f5e801122ac9faf3594b10af50fcfcfe3d2da77fcd47d8adcfa5e0",
+  "d06_paired_score_source/paired_scores.npz": "a7da3a41b8b3b02baeab69bf565f490287ae845e93d97652f546e7a478ca1ec1",
+  "d11_exact_arithmetic/malformed_output_node_replay.json": "27c42ea3f0ec4c7eb0e9e4480c7a6b5aaeed0fbc5a4705e5cf60aa71bd40adc9",
+  "d11_exact_arithmetic/replay.json": "05e6252f80ae118fa49d6c549ac5ac34d333809587b864b7b00959c818567ce0",
+  "d11_exact_arithmetic/synthetic_receipt.json": "f0290c36d1201d3ea1ecf42c8bdd14e53a332336857836fa99b034f6c406a81e",
+  "manifest.json": "4eb2317b8f06b2b0a04a55ea5122e51cd9b5db5fbd9ae9b521e389f4375ee92b",
+  "paired_cost_ledger.json": "aece34edca84f4ae26b4524174bcc3f24a140bc14af5c04ecc94d34fcd1f6b83",
+  "paired_risk_and_f0.png": "0d313e621871701d43d59f3f2ed4f6f90e609ad7e4f7b67c868541c28234571c",
+  "reader_results.json": "92e48bb73bdcc5e8bbdb047c8e4346cfcf59ede3d009ec529c5f794cb12e873c",
+  "run_pipeline.py": "dbacbd2a08a094914a86d2f707c3cfe60e29f11971829ddbb911431ca63a387e",
+  "same_budget_operator_mimic/README.md": "b0bebd6ad0ad14c1d630972602538bf3375e45934beaba688200fb27eacefbce",
+  "same_budget_operator_mimic/arm_results.csv": "d82ee4444ac531c3d2e0f443e9649f342fd01b7834531ac68c21609d060be4c5",
+  "same_budget_operator_mimic/learned_vs_global_slsqp.png": "6c2aa53e6ada88d08da10b011056db111633949c22af43dbbaff5f380c39104c",
+  "same_budget_operator_mimic/protocol.json": "c63577531cf41c5ff6ef0a3830a37cf777ebf8ddfa1a2e81c778a9a4bf098cb8",
+  "same_budget_operator_mimic/source_hashes.json": "992e36668e8963ce3d5a6e48dbfd42c49d6307dedfcec92d99b8db877d902e13",
+  "same_budget_operator_mimic/summary.json": "de78577f8dbdab23dbac1ba45daeacd2b47a963b0c3f860cccf8ee22b5bdd372",
+  "summary.json": "2bdacdb3e964365b2d3aabc09da60258c0321ed53ce9597280bee89fbbad8181"
+}

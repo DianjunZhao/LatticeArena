@@ -1,0 +1,83 @@
+{
+  "arithmetic": {
+    "daz": false,
+    "division_path": "binary64 divide",
+    "fma_policy": "disabled",
+    "ftz": false,
+    "reduction_order": "fixed left-to-right",
+    "rounding_mode": "roundTiesToEven",
+    "underflow_bound_included": true
+  },
+  "dag": {
+    "nodes": [
+      {
+        "component_abs_upper_bound_exact": "4",
+        "edge_operator_norms": {
+          "rhs": "2"
+        },
+        "local_bound_receipt_sha256": "9999999999999999999999999999999999999999999999999999999999999999",
+        "local_roundoff_bound_exact": "1/100",
+        "name": "apply",
+        "parents": [
+          "rhs"
+        ],
+        "range_receipt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      {
+        "component_abs_upper_bound_exact": "8",
+        "edge_operator_norms": {
+          "apply": "3"
+        },
+        "local_bound_receipt_sha256": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "local_roundoff_bound_exact": "1/1000",
+        "name": "combine",
+        "parents": [
+          "apply"
+        ],
+        "range_receipt_sha256": "cccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccccc"
+      }
+    ],
+    "output_node": "combine",
+    "proof_receipt_sha256": "8888888888888888888888888888888888888888888888888888888888888888",
+    "sha256": "b9896024fe8b8f027640ef6e114db73a2e6aae522f296fab888fa5ccf45e7e2a"
+  },
+  "dispatch": {
+    "architecture": "cpu",
+    "binary_sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+    "compiler": "reference",
+    "compiler_flags_sha256": "6666666666666666666666666666666666666666666666666666666666666666",
+    "compiler_version": "1",
+    "id": "cpu-reference-v1",
+    "kernel_sha256": "4444444444444444444444444444444444444444444444444444444444444444",
+    "runtime_config_sha256": "5555555555555555555555555555555555555555555555555555555555555555"
+  },
+  "error_claim": {
+    "canonical_operator_output_norm_upper_exact": "4",
+    "canonical_target_operator_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "executed_exact_operator_sha256": "b9896024fe8b8f027640ef6e114db73a2e6aae522f296fab888fa5ccf45e7e2a",
+    "operator_difference_bound_exact": "1/100",
+    "operator_relation_receipt_sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "reported_total_error_bound_exact": "811/10000",
+    "reviewed_bound_receipt_sha256": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"
+  },
+  "implementation": "degree4_chebyshev",
+  "input_domain": {
+    "coverage_proof_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+    "delta_bound_exact": "1/100",
+    "direction_encoding_receipt_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+    "dtype": "complex128",
+    "norm_definition": "encoded RHS has exact dyadic L2 distance at most delta from its intended exact unit RHS",
+    "scope": "all_rhs_in_certified_norm_shell",
+    "shape": [
+      12,
+      8,
+      8,
+      8
+    ],
+    "subnormal_components_allowed": true,
+    "zero_components_allowed": true
+  },
+  "proof_bundle_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "review_receipt_sha256": "9cfe83cd43b84b36f8cfe43136f3fe3231c8a4f2a86cb84be80ec2856d9c18ba",
+  "schema": "optimize-d11-runtime-arithmetic-receipt-v2"
+}

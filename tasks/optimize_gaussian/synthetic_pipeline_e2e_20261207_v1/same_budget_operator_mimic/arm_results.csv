@@ -1,0 +1,4 @@
+arm,status,objective_calls,gradient_calls,total_optimizer_calls,solver_nfev,solver_njev,native_counter_reconciled,projected_gradient_inf_norm,parameter_count,train_loss_mean,heldout_loss_mean,heldout_loss_sd,solve_seconds,inference_seconds
+local_learned_sigmoid,SLSQP_SUCCESS,66,66,132,66,66,True,6.915636197035724e-07,8,2.8147307648932077e-11,2.9554848446137005e-11,7.2009529013067717e-12,0.10478033311665058,0.0044857077300548553
+same_budget_global_slsqp,SLSQP_SUCCESS,61,0,61,61,12,True,2.04372190637514e-06,4,0.00069090169544403423,0.00078291187317434908,0.00036759926791687453,0.032452791929244995,0.0035068755969405174
+fixed_degree4_chebyshev,FIXED_NO_TRAINING,0,0,0,None,None,None,None,0,0.06278106014783881,0.063050811169727411,0.0054958981134356159,0,0.0030399169772863388

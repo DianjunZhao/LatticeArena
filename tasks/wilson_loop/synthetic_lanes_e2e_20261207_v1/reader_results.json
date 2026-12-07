@@ -1,0 +1,1896 @@
+{
+  "C": {
+    "certified": false,
+    "creutz_snapshot_reader": {
+      "block_intervals": [
+        {
+          "alpha_lane": 0.025,
+          "ambiguous_draws": 0,
+          "block_length": 2,
+          "computed_lower": 0.0645385211375713,
+          "computed_upper": 0.0645385211375713,
+          "definite_invalid_draws": 0,
+          "empirical_numeric_gate_pass": true,
+          "halfwidth": 1.681140975040574e-08,
+          "hull_halfwidth": 1.681140975040574e-08,
+          "hull_lower": 0.06453850432616155,
+          "hull_upper": 0.06453853794898105,
+          "interval_level": 0.975,
+          "invalid_draws": 0,
+          "invalid_fraction": 0.0,
+          "invalid_gate_pass": true,
+          "lower": 0.06453850432616155,
+          "max_pointwise_chi_shift_upper": 1.6811409750405737e-08,
+          "mean_sign_policy": "exact stored-dyadic mean enclosure; ambiguous sign fails closed",
+          "planned_draws": 10000,
+          "point_definitely_invalid": false,
+          "point_sign_ambiguous": false,
+          "precision_gate_pass": true,
+          "precision_target_halfwidth": 0.02,
+          "seed": 20261127,
+          "upper": 0.06453853794898105,
+          "valid_draws": 10000
+        },
+        {
+          "alpha_lane": 0.025,
+          "ambiguous_draws": 0,
+          "block_length": 5,
+          "computed_lower": 0.0645385211375713,
+          "computed_upper": 0.0645385211375713,
+          "definite_invalid_draws": 0,
+          "empirical_numeric_gate_pass": true,
+          "halfwidth": 1.681140975040574e-08,
+          "hull_halfwidth": 1.681140975040574e-08,
+          "hull_lower": 0.06453850432616155,
+          "hull_upper": 0.06453853794898105,
+          "interval_level": 0.975,
+          "invalid_draws": 0,
+          "invalid_fraction": 0.0,
+          "invalid_gate_pass": true,
+          "lower": 0.06453850432616155,
+          "max_pointwise_chi_shift_upper": 1.6811409750405737e-08,
+          "mean_sign_policy": "exact stored-dyadic mean enclosure; ambiguous sign fails closed",
+          "planned_draws": 10000,
+          "point_definitely_invalid": false,
+          "point_sign_ambiguous": false,
+          "precision_gate_pass": true,
+          "precision_target_halfwidth": 0.02,
+          "seed": 20261130,
+          "upper": 0.06453853794898105,
+          "valid_draws": 10000
+        },
+        {
+          "alpha_lane": 0.025,
+          "ambiguous_draws": 0,
+          "block_length": 10,
+          "computed_lower": 0.0645385211375713,
+          "computed_upper": 0.0645385211375713,
+          "definite_invalid_draws": 0,
+          "empirical_numeric_gate_pass": true,
+          "halfwidth": 1.681140975040574e-08,
+          "hull_halfwidth": 1.681140975040574e-08,
+          "hull_lower": 0.06453850432616155,
+          "hull_upper": 0.06453853794898105,
+          "interval_level": 0.975,
+          "invalid_draws": 0,
+          "invalid_fraction": 0.0,
+          "invalid_gate_pass": true,
+          "lower": 0.06453850432616155,
+          "max_pointwise_chi_shift_upper": 1.6811409750405737e-08,
+          "mean_sign_policy": "exact stored-dyadic mean enclosure; ambiguous sign fails closed",
+          "planned_draws": 10000,
+          "point_definitely_invalid": false,
+          "point_sign_ambiguous": false,
+          "precision_gate_pass": true,
+          "precision_target_halfwidth": 0.02,
+          "seed": 20261135,
+          "upper": 0.06453853794898105,
+          "valid_draws": 10000
+        }
+      ],
+      "canonical_point_interval_dimensionless": {
+        "lower": 0.06453850432616155,
+        "upper": 0.06453853794898105
+      },
+      "certified": false,
+      "configuration_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 12,
+        "unit": "paired saved gauge configuration",
+        "valid": 12
+      },
+      "confirmation_design_validation": {
+        "calibration_exclusion_predeclared": true,
+        "design_id": "synthetic-independent-confirmation-design-v1",
+        "design_sha256": "296547a1270719d4b0d2dcb74718ca39cd124e0208acf819d65c5ada2e093e69",
+        "source_independence_authenticated": false,
+        "target_law_matches_calibration": true
+      },
+      "draw_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 30000,
+        "unit": "paired circular-bootstrap draw",
+        "valid": 30000
+      },
+      "four_required_loop_means": {
+        "W(2,5)": 0.5,
+        "W(2,6)": 0.39999999999999997,
+        "W(3,5)": 0.39999999999999997,
+        "W(3,6)": 0.29999999999999993
+      },
+      "interval_summary": {
+        "ambiguous_draws": 0,
+        "computed_halfwidth": 0.0,
+        "computed_hull_lower": 0.0645385211375713,
+        "computed_hull_upper": 0.0645385211375713,
+        "confirmation_design_sha256": "296547a1270719d4b0d2dcb74718ca39cd124e0208acf819d65c5ada2e093e69",
+        "coverage_box_diagnostics": {
+          "confirmation_design_sha256": "296547a1270719d4b0d2dcb74718ca39cd124e0208acf819d65c5ada2e093e69",
+          "coverage_authenticated": false,
+          "coverage_claim_sha256": "3458a0a60825cb9319f32f66919702cffb3c35a30ca4d082d07f917cc14a0e3c",
+          "coverage_method_id": "synthetic-known-constant-fixture",
+          "coverage_probability_lower_bound_exact": "39/40",
+          "coverage_proof_authenticated": false,
+          "coverage_proof_sha256": "86bb8046fa4786fac2b4b5ba7e28abf49818204d6e4d6e00b08b1bec7a0d14ca",
+          "coverage_review_binding": "CLAIM_HASH_MATCHED_REVIEW_RECEIPT_NOT_IDENTITY_AUTHENTICATED",
+          "coverage_review_receipt_sha256": "4ccbd885f1991852f530279f5c50778b24ed0506d6436650f9cffd40c3a9072e",
+          "creutz_interval_dimensionless": {
+            "lower": 0.06453852113757116,
+            "upper": 0.06453852113757118
+          },
+          "denominator": {
+            "abstained": 0,
+            "failed": 0,
+            "planned": 12,
+            "unit": "planned calibration configuration",
+            "valid": 12
+          },
+          "independence_attested": true,
+          "mean_box_exact": [
+            [
+              "3/10",
+              "3/10"
+            ],
+            [
+              "1/2",
+              "1/2"
+            ],
+            [
+              "2/5",
+              "2/5"
+            ],
+            [
+              "2/5",
+              "2/5"
+            ]
+          ],
+          "review_identity_authenticated": false,
+          "reviewer_id_claim": "synthetic-coverage-independent-reviewer",
+          "schema": "wilson-c-creutz-positive-mean-box-coverage-v1",
+          "source_owner_id_claim": "synthetic-coverage-owner"
+        },
+        "coverage_box_interval_dimensionless": {
+          "lower": 0.06453852113757116,
+          "upper": 0.06453852113757118
+        },
+        "coverage_claim_sha256": "3458a0a60825cb9319f32f66919702cffb3c35a30ca4d082d07f917cc14a0e3c",
+        "coverage_mbb_containment": "PASS_STRUCTURAL_CLAIM",
+        "coverage_proof_sha256": "86bb8046fa4786fac2b4b5ba7e28abf49818204d6e4d6e00b08b1bec7a0d14ca",
+        "coverage_receipt_sha256": "394a147654d052bc836d355843709ba471309566bd1c3440932b6c2290736e51",
+        "coverage_review_binding": "CLAIM_HASH_MATCHED_REVIEW_RECEIPT_NOT_IDENTITY_AUTHENTICATED",
+        "coverage_review_claim_sha256": "3458a0a60825cb9319f32f66919702cffb3c35a30ca4d082d07f917cc14a0e3c",
+        "coverage_review_receipt_sha256": "4ccbd885f1991852f530279f5c50778b24ed0506d6436650f9cffd40c3a9072e",
+        "definite_invalid_draws": 0,
+        "finite_precision_receipt": {
+          "analysis_arithmetic_error_upper": 1e-12,
+          "analyzer_sha256": "95f630265e198829313b693045f32d56a20bc59f322474a242c55fa024975cca",
+          "determinant_phase_upper_radian": 0.0,
+          "gram_defect_upper": 0.0,
+          "kernel_id": "spatial_stout_rho0.10_n5",
+          "loop_arithmetic_error_upper_by_corner": {
+            "W25": 1e-12,
+            "W26": 1e-12,
+            "W35": 1e-12,
+            "W36": 1e-12
+          },
+          "loop_map_sha256": "7c69562555caa79916e9eb340cac3041ab2f169c3cd89fe6cf611807087961ef",
+          "loop_measurements_sha256": "e32e3302f06d8b5e222f7f8ee8c12124b1e4a78f154fab4d79322aaa4350e03b",
+          "manifest_sha256": "a116aa1fdd8b74d0fe6d64240851db5c326d3b176c3b7de8dfd31fa9834e2ba8",
+          "mean_enclosure_schema": "c-lane-exact-dyadic-mean-enclosure-v1",
+          "mean_sign_policy": "definite-valid-only; any ambiguous draw abstains",
+          "polar_to_canonical_factor_error_upper": 1e-10,
+          "quantile_policy": "linear empirical quantile; invalid planned slots completed as minus-infinity for lower and plus-infinity for upper; exact-rational interpolation",
+          "reader_sha256": "6b3024d1deeb6749064c8ce254a84636631d2345be7965d4f3cf5a20084e1c92",
+          "review_receipt_sha256": "cbe5e0c1a9a9518448dd913df248be16b3e53bf814dbb7837caf3486a8497645",
+          "review_scope": "uniform_over_every_factor_configuration_orientation_and_corner; includes_canonical_kernel_factor_error_loop_arithmetic_and_bootstrap_analysis_arithmetic; covers_exact_dyadic_mean_enclosure_and_mean_sign_classification; includes_planned_draw_worst_completion_and_linear_quantile_rule",
+          "review_status": "independently_reviewed",
+          "schema": "wilson-c-canonical-factor-error-receipt-v2",
+          "target_semantics": "canonical_spatial_stout"
+        },
+        "finite_precision_receipt_sha256": "b74e9e0343e4337c8b195b93e047ca0cbfa688a18121dd99c8c91d607bbf1660",
+        "halfwidth": 1.681140975040574e-08,
+        "hull_lower": 0.06453850432616155,
+        "hull_upper": 0.06453853794898105,
+        "invalid_draws": 0,
+        "max_pointwise_chi_shift_upper": 1.6811409750405737e-08,
+        "minimum_canonical_mean_floor": 0.2999999981989918,
+        "planned_draws": 30000,
+        "resampling_protocol": {
+          "alpha_lane": 0.025,
+          "ambiguous_mean_policy": "fail closed",
+          "block_lengths": [
+            2,
+            5,
+            10
+          ],
+          "draws_per_length": 10000,
+          "interval_level": 0.975,
+          "invalid_fraction_max": 0.01,
+          "mean_enclosure": "exact stored-dyadic mean with outward binary64 endpoints",
+          "method": "paired circular moving-block bootstrap",
+          "precision_halfwidth_target": 0.02,
+          "quantile_completion": "linear empirical quantile over all planned draws; invalid lower slots=-inf, invalid upper slots=+inf; exact-rational interpolation rounded outward",
+          "seed_base": 20261125,
+          "seed_rule": "seed = seed_base + block_length"
+        },
+        "summary_sha256": "6895b70d1dd8f75db26bbae0c9caab494b6ace592a45cffc6b129b82b0f96ed0",
+        "units": "dimensionless"
+      },
+      "limitations": [
+        "does not read raw gauge links or validate the measurement producer",
+        "does not establish block-bootstrap coverage or dependence/gap/TV assumptions",
+        "does not authenticate coverage, review, authorization, or HMC receipts",
+        "finite-precision and independent-review fields are hash-bound declarations; hash checks do not prove the declared uniform bounds or reviewer independence",
+        "is the finite-T Creutz C estimand and does not estimate the F ground-state force",
+        "does not produce a physical score or certification"
+      ],
+      "lineage_validation": {
+        "calibration_configuration_ids": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "independence_proven": false,
+        "reasons": [],
+        "status": "LINEAGE_SCHEMA_COMPLETE_NOT_INDEPENDENCE_PROOF"
+      },
+      "physical_score": null,
+      "point_estimate_dimensionless": 0.0645385211375713,
+      "resampling_protocol": {
+        "block_lengths": [
+          2,
+          5,
+          10
+        ],
+        "draws_per_length": 10000,
+        "interval_level": 0.975,
+        "invalid_fraction_max": 0.01,
+        "invalid_rule": "any required draw mean is nonpositive or nonfinite; retain in planned denominator",
+        "method": "paired circular moving-block bootstrap",
+        "precision_halfwidth_target": 0.02,
+        "same_indices_for_all_four_loop_means": true,
+        "seed_base": 20261125,
+        "seed_rule": "seed = seed_base + block_length"
+      },
+      "schema": "wilson-c-calibration-snapshot-read-v1",
+      "source_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 10,
+        "unit": "C calibration input file",
+        "valid": 10
+      },
+      "source_hashes": {
+        "confirmation_design": "296547a1270719d4b0d2dcb74718ca39cd124e0208acf819d65c5ada2e093e69",
+        "coverage_calibration_receipt": "394a147654d052bc836d355843709ba471309566bd1c3440932b6c2290736e51",
+        "coverage_proof": "86bb8046fa4786fac2b4b5ba7e28abf49818204d6e4d6e00b08b1bec7a0d14ca",
+        "coverage_review_receipt": "4ccbd885f1991852f530279f5c50778b24ed0506d6436650f9cffd40c3a9072e",
+        "dependence_receipt": "d8f0f3c89cdab13b1869967526e102af7bf4f1f51c59028f30aea3cbe941675e",
+        "interval_summary": "6895b70d1dd8f75db26bbae0c9caab494b6ace592a45cffc6b129b82b0f96ed0",
+        "loop_map": "7c69562555caa79916e9eb340cac3041ab2f169c3cd89fe6cf611807087961ef",
+        "loop_measurements": "e32e3302f06d8b5e222f7f8ee8c12124b1e4a78f154fab4d79322aaa4350e03b",
+        "manifest": "a116aa1fdd8b74d0fe6d64240851db5c326d3b176c3b7de8dfd31fa9834e2ba8",
+        "review_receipt": "cbe5e0c1a9a9518448dd913df248be16b3e53bf814dbb7837caf3486a8497645"
+      },
+      "source_read_mode": "immutable_snapshot",
+      "split_id": "C-calibration-open",
+      "status": "ARRAY_REDUCED_NOT_CERTIFIED",
+      "summary_consistency": "MATCHED_TO_CAPTURED_LOOP_MATRIX",
+      "text_flow": [
+        "explicit C manifest + loop matrix + loop map + dependence/lineage receipt + reviewer receipt + canonical interval summary snapshots",
+        "split/geometry/action/boundary/kernel/R/T/ID/hash preflight",
+        "bind uniform factor/kernel/loop/analysis error receipt; transfer each loop mean box through monotone signed-log Creutz and bootstrap endpoints",
+        "same circular-block indices at L=2,5,10; retain invalid draws in all 30,000 planned slots",
+        "recompute canonical interval hull, numerical hull, mean floor and denominator; compare all saved values",
+        "pass the same snapshot and derived summary to the C evidence gate; draft remains uncertified"
+      ]
+    },
+    "physical_score": null,
+    "reasons": [],
+    "run_state": {
+      "evidence": {
+        "comparison": [],
+        "numerical": [
+          "fixture numerical"
+        ],
+        "operator": [
+          "fixture operator"
+        ],
+        "reference": [],
+        "statistical": [
+          "metadata and denominator contracts are complete; source and scientific validation remain"
+        ]
+      },
+      "evidence_hash": {
+        "comparison": null,
+        "numerical": "000000000000000000000000000000000000000000000000000000000000002c",
+        "operator": "000000000000000000000000000000000000000000000000000000000000002c",
+        "reference": null,
+        "statistical": null
+      },
+      "physical_ready": false,
+      "score": null,
+      "status": {
+        "comparison": "not_run",
+        "numerical": "validated",
+        "operator": "validated",
+        "reference": "not_run",
+        "statistical": "draft"
+      },
+      "validation_observed": false
+    },
+    "source_byte_identity_verified": true,
+    "source_verification": {
+      "denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "not_run": 0,
+        "planned": 11,
+        "unit": "source_file",
+        "valid": 11
+      },
+      "entries": {
+        "authorization_receipt": {
+          "expected_sha256": "cbe5e0c1a9a9518448dd913df248be16b3e53bf814dbb7837caf3486a8497645",
+          "observed_sha256": "cbe5e0c1a9a9518448dd913df248be16b3e53bf814dbb7837caf3486a8497645",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "confirmation_design": {
+          "expected_sha256": "296547a1270719d4b0d2dcb74718ca39cd124e0208acf819d65c5ada2e093e69",
+          "observed_sha256": "296547a1270719d4b0d2dcb74718ca39cd124e0208acf819d65c5ada2e093e69",
+          "path": "confirmation-design.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "coverage_calibration_receipt": {
+          "expected_sha256": "394a147654d052bc836d355843709ba471309566bd1c3440932b6c2290736e51",
+          "observed_sha256": "394a147654d052bc836d355843709ba471309566bd1c3440932b6c2290736e51",
+          "path": "coverage.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "coverage_proof": {
+          "expected_sha256": "86bb8046fa4786fac2b4b5ba7e28abf49818204d6e4d6e00b08b1bec7a0d14ca",
+          "observed_sha256": "86bb8046fa4786fac2b4b5ba7e28abf49818204d6e4d6e00b08b1bec7a0d14ca",
+          "path": "coverage-proof.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "coverage_review_receipt": {
+          "expected_sha256": "4ccbd885f1991852f530279f5c50778b24ed0506d6436650f9cffd40c3a9072e",
+          "observed_sha256": "4ccbd885f1991852f530279f5c50778b24ed0506d6436650f9cffd40c3a9072e",
+          "path": "coverage-review.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "dependence_receipt": {
+          "expected_sha256": "d8f0f3c89cdab13b1869967526e102af7bf4f1f51c59028f30aea3cbe941675e",
+          "observed_sha256": "d8f0f3c89cdab13b1869967526e102af7bf4f1f51c59028f30aea3cbe941675e",
+          "path": "lineage.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "interval_summary": {
+          "expected_sha256": "6895b70d1dd8f75db26bbae0c9caab494b6ace592a45cffc6b129b82b0f96ed0",
+          "observed_sha256": "6895b70d1dd8f75db26bbae0c9caab494b6ace592a45cffc6b129b82b0f96ed0",
+          "path": "interval-summary.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "loop_map": {
+          "expected_sha256": "7c69562555caa79916e9eb340cac3041ab2f169c3cd89fe6cf611807087961ef",
+          "observed_sha256": "7c69562555caa79916e9eb340cac3041ab2f169c3cd89fe6cf611807087961ef",
+          "path": "loop-map.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "loop_measurements": {
+          "expected_sha256": "e32e3302f06d8b5e222f7f8ee8c12124b1e4a78f154fab4d79322aaa4350e03b",
+          "observed_sha256": "e32e3302f06d8b5e222f7f8ee8c12124b1e4a78f154fab4d79322aaa4350e03b",
+          "path": "loops.npz",
+          "reason": null,
+          "status": "valid"
+        },
+        "manifest": {
+          "expected_sha256": "a116aa1fdd8b74d0fe6d64240851db5c326d3b176c3b7de8dfd31fa9834e2ba8",
+          "observed_sha256": "a116aa1fdd8b74d0fe6d64240851db5c326d3b176c3b7de8dfd31fa9834e2ba8",
+          "path": "manifest.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "review_receipt": {
+          "expected_sha256": "cbe5e0c1a9a9518448dd913df248be16b3e53bf814dbb7837caf3486a8497645",
+          "observed_sha256": "cbe5e0c1a9a9518448dd913df248be16b3e53bf814dbb7837caf3486a8497645",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        }
+      },
+      "read_mode": "immutable_snapshot",
+      "schema": "latticearena-source-byte-verification-v1",
+      "status": "verified"
+    },
+    "status": "DRAFT_PENDING_TASK_VALIDATION"
+  },
+  "F": {
+    "certified": false,
+    "chain_identity_checks": [],
+    "envelope_results": {
+      "force_interval": {
+        "certified": false,
+        "normalized_envelope": {
+          "certified": false,
+          "chain": {
+            "chain_id": "paired-F-calibration-chain",
+            "manifest_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "split_id": "F-calibration-open",
+            "state_unit": "paired saved gauge configuration"
+          },
+          "confidence": {
+            "alpha_allocated": 0.00625,
+            "alpha_total": 0.0125,
+            "family_id": "wilson-two-lane-selected-v3/F/statistical",
+            "family_size": 2
+          },
+          "dependence": {
+            "assumptions": [
+              "source receipt covers the declared route and saved-state unit"
+            ],
+            "burn_in": {
+              "count": 8,
+              "unit": "paired saved gauge configuration"
+            },
+            "gamma_ps_lower": 0.3,
+            "mode": "markov",
+            "tv_bound_after_burn_in": 0.001
+          },
+          "evidence_kind": "ground_state_force_interval",
+          "method": {
+            "assumptions": [
+              "stout corners set the primary budget; identity/stout corners both enter the paired positive-reference bridge"
+            ],
+            "name": "paired_circular_block_bootstrap_hull",
+            "version": "selected-F-v1"
+          },
+          "observable": {
+            "map_id": "wilson-ground-state-force-R2.5-v2/force_interval",
+            "map_sha256": "284739e75afa8cf355bf715ec23c03f93ae3b629426bb61899aa3c98fe54da60",
+            "support": {
+              "lower": 0.99,
+              "unit": "dimensionless lattice force a_s*a_t*F",
+              "upper": 1.07
+            }
+          },
+          "physical_score": null,
+          "review": {
+            "independence_claim_sha256": "000000000000000000000000000000000000000000000000000000000000002a",
+            "receipt_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "reviewer_role_claim": "independent",
+            "scope_sha256": "0000000000000000000000000000000000000000000000000000000000000029",
+            "status": "reviewed"
+          },
+          "schema": "latticearena-evidence-envelope-v2",
+          "source_hashes": {
+            "authorization_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "coverage_calibration_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "data_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "dependence_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "force_summary": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+            "manifest": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "observable_map": "284739e75afa8cf355bf715ec23c03f93ae3b629426bb61899aa3c98fe54da60",
+            "review_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110"
+          },
+          "task": "wilson_loop"
+        },
+        "physical_score": null,
+        "reasons": [],
+        "status": "SCHEMA_COMPLETE_NOT_CERTIFIED"
+      },
+      "h_thermal_nt32": {
+        "certified": false,
+        "normalized_envelope": {
+          "certified": false,
+          "chain": {
+            "chain_id": "h_thermal_nt32-spectral-chain",
+            "manifest_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "split_id": "F-calibration-h_thermal_nt32",
+            "state_unit": "spectral fit cell"
+          },
+          "confidence": {
+            "alpha_allocated": 0.0035714285714285718,
+            "alpha_total": 0.0125,
+            "family_id": "wilson-two-lane-selected-v3/F/systematic",
+            "family_size": 8
+          },
+          "dependence": {
+            "assumptions": [
+              "source receipt covers the declared route and saved-state unit"
+            ],
+            "burn_in": {
+              "count": 8,
+              "unit": "spectral fit cell"
+            },
+            "gamma_ps_lower": 0.3,
+            "mode": "markov",
+            "tv_bound_after_burn_in": 0.001
+          },
+          "evidence_kind": "matched_nt32_thermal_h_envelope",
+          "method": {
+            "assumptions": [
+              "stout corners set the primary budget; identity/stout corners both enter the paired positive-reference bridge"
+            ],
+            "name": "joint_3x3_finite_Nt_spectral_envelope",
+            "version": "selected-F-v1"
+          },
+          "observable": {
+            "map_id": "wilson-ground-state-force-R2.5-v2/h_thermal_nt32",
+            "map_sha256": "83bcf41e34114e2f2eee9e7e1b54ea75d47a8890c5685add63c54b414a653820",
+            "support": {
+              "lower": 0.0,
+              "unit": "dimensionless h bound",
+              "upper": 1.0
+            }
+          },
+          "physical_score": null,
+          "review": {
+            "independence_claim_sha256": "000000000000000000000000000000000000000000000000000000000000002a",
+            "receipt_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "reviewer_role_claim": "independent",
+            "scope_sha256": "0000000000000000000000000000000000000000000000000000000000000029",
+            "status": "reviewed"
+          },
+          "schema": "latticearena-evidence-envelope-v2",
+          "source_hashes": {
+            "authorization_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "component_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "data_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "force_summary": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+            "gevp_receipt": "25c00b8dd034acd70dacef4bbdb1990205c0644521c260de3a6bb2f393fec0ea",
+            "manifest": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "matched_nt32_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "observable_map": "83bcf41e34114e2f2eee9e7e1b54ea75d47a8890c5685add63c54b414a653820",
+            "propagation_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "review_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110"
+          },
+          "task": "wilson_loop"
+        },
+        "physical_score": null,
+        "reasons": [],
+        "status": "SCHEMA_COMPLETE_NOT_CERTIFIED"
+      },
+      "positive_force_scale": {
+        "certified": false,
+        "normalized_envelope": {
+          "certified": false,
+          "chain": {
+            "chain_id": "paired-F-calibration-chain",
+            "manifest_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "split_id": "F-calibration-open",
+            "state_unit": "paired saved gauge configuration"
+          },
+          "confidence": {
+            "alpha_allocated": 0.00625,
+            "alpha_total": 0.0125,
+            "family_id": "wilson-two-lane-selected-v3/F/statistical",
+            "family_size": 2
+          },
+          "dependence": {
+            "assumptions": [
+              "source receipt covers the declared route and saved-state unit"
+            ],
+            "burn_in": {
+              "count": 8,
+              "unit": "paired saved gauge configuration"
+            },
+            "gamma_ps_lower": 0.3,
+            "mode": "markov",
+            "tv_bound_after_burn_in": 0.001
+          },
+          "evidence_kind": "positive_absolute_force_scale",
+          "method": {
+            "assumptions": [
+              "stout corners set the primary budget; identity/stout corners both enter the paired positive-reference bridge"
+            ],
+            "name": "paired_circular_block_bootstrap_hull",
+            "version": "selected-F-v1"
+          },
+          "observable": {
+            "map_id": "wilson-ground-state-force-R2.5-v2/positive_force_scale",
+            "map_sha256": "01ad838014909dce6e29766bab5c2c5d8bf5ab79c54f048b0343338c83c07c06",
+            "support": {
+              "lower": 0.9,
+              "unit": "dimensionless lattice force a_s*a_t*F",
+              "upper": 1.1
+            }
+          },
+          "physical_score": null,
+          "review": {
+            "independence_claim_sha256": "000000000000000000000000000000000000000000000000000000000000002a",
+            "receipt_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "reviewer_role_claim": "independent",
+            "scope_sha256": "0000000000000000000000000000000000000000000000000000000000000029",
+            "status": "reviewed"
+          },
+          "schema": "latticearena-evidence-envelope-v2",
+          "source_hashes": {
+            "authorization_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "coverage_calibration_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "data_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "dependence_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "force_summary": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+            "manifest": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "observable_map": "01ad838014909dce6e29766bab5c2c5d8bf5ab79c54f048b0343338c83c07c06",
+            "review_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110"
+          },
+          "task": "wilson_loop"
+        },
+        "physical_score": null,
+        "reasons": [],
+        "status": "SCHEMA_COMPLETE_NOT_CERTIFIED"
+      },
+      "q_excited": {
+        "certified": false,
+        "normalized_envelope": {
+          "certified": false,
+          "chain": {
+            "chain_id": "q_excited-spectral-chain",
+            "manifest_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "split_id": "F-calibration-q_excited",
+            "state_unit": "spectral fit cell"
+          },
+          "confidence": {
+            "alpha_allocated": 0.0035714285714285718,
+            "alpha_total": 0.0125,
+            "family_id": "wilson-two-lane-selected-v3/F/systematic",
+            "family_size": 8
+          },
+          "dependence": {
+            "assumptions": [
+              "source receipt covers the declared route and saved-state unit"
+            ],
+            "mode": "spectral"
+          },
+          "evidence_kind": "excited_state_q_envelope",
+          "method": {
+            "assumptions": [
+              "stout corners set the primary budget; identity/stout corners both enter the paired positive-reference bridge"
+            ],
+            "name": "joint_3x3_finite_Nt_spectral_envelope",
+            "version": "selected-F-v1"
+          },
+          "observable": {
+            "map_id": "wilson-ground-state-force-R2.5-v2/q_excited",
+            "map_sha256": "cdc4715cc71c2e511c496e40a8b9db11dca53dce06b72b0afea1098b1daf575c",
+            "support": {
+              "lower": 0.0,
+              "unit": "dimensionless q bound",
+              "upper": 1.0
+            }
+          },
+          "physical_score": null,
+          "review": {
+            "independence_claim_sha256": "000000000000000000000000000000000000000000000000000000000000002a",
+            "receipt_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "reviewer_role_claim": "independent",
+            "scope_sha256": "0000000000000000000000000000000000000000000000000000000000000029",
+            "status": "reviewed"
+          },
+          "schema": "latticearena-evidence-envelope-v2",
+          "source_hashes": {
+            "authorization_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "component_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "data_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "force_summary": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+            "gevp_receipt": "25c00b8dd034acd70dacef4bbdb1990205c0644521c260de3a6bb2f393fec0ea",
+            "manifest": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "observable_map": "cdc4715cc71c2e511c496e40a8b9db11dca53dce06b72b0afea1098b1daf575c",
+            "propagation_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "review_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110"
+          },
+          "task": "wilson_loop"
+        },
+        "physical_score": null,
+        "reasons": [],
+        "status": "SCHEMA_COMPLETE_NOT_CERTIFIED"
+      },
+      "spectral_model_truncation": {
+        "certified": false,
+        "normalized_envelope": {
+          "certified": false,
+          "chain": {
+            "chain_id": "spectral_model_truncation-spectral-chain",
+            "manifest_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "split_id": "F-calibration-spectral_model_truncation",
+            "state_unit": "spectral fit cell"
+          },
+          "confidence": {
+            "alpha_allocated": 0.0017857142857142859,
+            "alpha_total": 0.0125,
+            "family_id": "wilson-two-lane-selected-v3/F/systematic",
+            "family_size": 4
+          },
+          "dependence": {
+            "assumptions": [
+              "source receipt covers the declared route and saved-state unit"
+            ],
+            "mode": "spectral"
+          },
+          "evidence_kind": "spectral_model_truncation_envelope",
+          "method": {
+            "assumptions": [
+              "stout corners set the primary budget; identity/stout corners both enter the paired positive-reference bridge"
+            ],
+            "name": "joint_3x3_finite_Nt_spectral_envelope",
+            "version": "selected-F-v1"
+          },
+          "observable": {
+            "map_id": "wilson-ground-state-force-R2.5-v2/spectral_model_truncation",
+            "map_sha256": "2082afa82263b5c6380fdee4b854875c0ba8bdcbb9969a730d941c53f4b2a944",
+            "support": {
+              "lower": 0.0,
+              "unit": "dimensionless lattice force a_s*a_t*F",
+              "upper": 1.0
+            }
+          },
+          "physical_score": null,
+          "review": {
+            "independence_claim_sha256": "000000000000000000000000000000000000000000000000000000000000002a",
+            "receipt_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "reviewer_role_claim": "independent",
+            "scope_sha256": "0000000000000000000000000000000000000000000000000000000000000029",
+            "status": "reviewed"
+          },
+          "schema": "latticearena-evidence-envelope-v2",
+          "source_hashes": {
+            "authorization_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "component_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "data_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "estimator_bridge_review_receipt": "ea8d74333e2cbca83bea9f9a7db0d3655261275ed6b53f0cc490cb39dbe2eb0b",
+            "force_summary": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+            "frozen_plan": "4f422888ef9e66536a4a8e7f87f86d670c5d6bd6660ced5cacb194d9c46dc2e4",
+            "gevp_receipt": "25c00b8dd034acd70dacef4bbdb1990205c0644521c260de3a6bb2f393fec0ea",
+            "manifest": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "matched_matrix_receipt": "f7b737d8173b31f33ecd2338301802ed8d2e397d330c34df20271a993a9f1ec6",
+            "non_qhx_model_remainder_proof": "5b678cea4f603bbc48b1bcf5d110d0f83a4cd9b2960e4b071818ad02ae0ce37f",
+            "non_qhx_model_remainder_receipt": "ffa0fdc8284d796093838da36cb1508737d39850999d475830306c5171bba652",
+            "nt16_coverage_proof": "914a50b7e852009e0019af5bfd873766168e9df85b7313f9d26abd1960daf7f4",
+            "nt16_matrix_data": "2e03c720f6774118863241d31ec0923bda847939e28e614db65c4c49cf4be3cf",
+            "nt16_spectral_coverage_receipt": "b451523ff50846ce3d79f9f753fea4e5719c720fedb4ceee1dd464d9bbf9c53f",
+            "nt32_coverage_proof": "e7cc27452473900f26804be513579438dd9d5006be98d890f29c93cf5bcc0921",
+            "nt32_matrix_data": "8b84c0bfa804bda0e013f663c583d438cbcfd087465ca8fbb4582581e6159d99",
+            "nt32_spectral_coverage_receipt": "8f8d7bb0743d49335120fe78dc297103c712cef93a2eea7e93a22b57bc8692fd",
+            "observable_map": "2082afa82263b5c6380fdee4b854875c0ba8bdcbb9969a730d941c53f4b2a944",
+            "propagation_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "review_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110"
+          },
+          "task": "wilson_loop"
+        },
+        "physical_score": null,
+        "reasons": [],
+        "status": "SCHEMA_COMPLETE_NOT_CERTIFIED"
+      },
+      "x_mixed": {
+        "certified": false,
+        "normalized_envelope": {
+          "certified": false,
+          "chain": {
+            "chain_id": "x_mixed-spectral-chain",
+            "manifest_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "split_id": "F-calibration-x_mixed",
+            "state_unit": "spectral fit cell"
+          },
+          "confidence": {
+            "alpha_allocated": 0.0035714285714285718,
+            "alpha_total": 0.0125,
+            "family_id": "wilson-two-lane-selected-v3/F/systematic",
+            "family_size": 8
+          },
+          "dependence": {
+            "assumptions": [
+              "source receipt covers the declared route and saved-state unit"
+            ],
+            "mode": "spectral"
+          },
+          "evidence_kind": "mixed_sector_x_envelope",
+          "method": {
+            "assumptions": [
+              "stout corners set the primary budget; identity/stout corners both enter the paired positive-reference bridge"
+            ],
+            "name": "joint_3x3_finite_Nt_spectral_envelope",
+            "version": "selected-F-v1"
+          },
+          "observable": {
+            "map_id": "wilson-ground-state-force-R2.5-v2/x_mixed",
+            "map_sha256": "f921d69dacf6653f29a37b6f26486521ef25fa3689e849862ebcb646498fc093",
+            "support": {
+              "lower": 0.0,
+              "unit": "dimensionless x bound",
+              "upper": 1.0
+            }
+          },
+          "physical_score": null,
+          "review": {
+            "independence_claim_sha256": "000000000000000000000000000000000000000000000000000000000000002a",
+            "receipt_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "reviewer_role_claim": "independent",
+            "scope_sha256": "0000000000000000000000000000000000000000000000000000000000000029",
+            "status": "reviewed"
+          },
+          "schema": "latticearena-evidence-envelope-v2",
+          "source_hashes": {
+            "authorization_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "component_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "data_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "force_summary": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+            "gevp_receipt": "25c00b8dd034acd70dacef4bbdb1990205c0644521c260de3a6bb2f393fec0ea",
+            "manifest": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "observable_map": "f921d69dacf6653f29a37b6f26486521ef25fa3689e849862ebcb646498fc093",
+            "propagation_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "review_receipt": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110"
+          },
+          "task": "wilson_loop"
+        },
+        "physical_score": null,
+        "reasons": [],
+        "status": "SCHEMA_COMPLETE_NOT_CERTIFIED"
+      }
+    },
+    "force_summary_reader": {
+      "bundle_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 1,
+        "unit": "shared force-summary bundle",
+        "valid": 1
+      },
+      "certified": false,
+      "denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 6,
+        "unit": "F force-summary route",
+        "valid": 6
+      },
+      "diagnostic": {
+        "analysis_source_sha256": {
+          "core/numerics.py": "27631552db9e2fb0879e6dc1c91bfce553f516386bb3a26b405921f33824fe47",
+          "evidence_adapter.py": "b53ced4541925e2ed0858399b372789e638e7e0eaed18343d4e4843a8bd16b3a",
+          "force_budget.py": "a30eb25734c76e7926a99b224462a5a9a013d5e9858d3948b9ef7b75c418c8ca",
+          "force_summary_reader.py": "20a9dabf8157cfe0bba0d63dbd482305b8ec25e52bdd550247340d601b9eaa4c"
+        },
+        "comparison_diagnostic": {
+          "component_force_bounds": {
+            "h": 0.007996002664668265,
+            "q": 0.007996002664668265,
+            "x": 0.003999000333208384
+          },
+          "estimand": "stout_minus_identity_finite_time_contamination_envelope_only",
+          "force_corner_count": 8,
+          "interpretation": "identity corners feed the separate positive-reference bridge; only stout corners enter the absolute primary force budget"
+        },
+        "contamination_route": "separate_q_h_x_upper",
+        "estimator_bridge_reader": {
+          "branch_set_sha256": "76bb714b67b1c460ae2cc194f9c54393b94ee8380973a2de656cdfcb121bc1bd",
+          "bridge_claim_sha256": "e8a91fc67587e9964e97b5c7646d56de9e5368235b690bd038eb43281d503d69",
+          "certified": false,
+          "denominator": {
+            "abstained": 0,
+            "failed": 0,
+            "planned": 13,
+            "unit": "estimator-bridge source file",
+            "valid": 13
+          },
+          "fit_variant_denominator": {
+            "abstained": 0,
+            "failed": 0,
+            "planned": 36,
+            "unit": "prespecified_GEVP_fit_variant",
+            "valid": 36
+          },
+          "limitations": [
+            "source binding and distinct reviewer IDs are structural claims; identities are not authenticated",
+            "raw matrix bytes are hash-bound and structurally decoded but not spectrally fitted by this reader",
+            "per-Nt planned-ID partitions are matched to the separately pinned plan bytes, but precommit timing/authority and referenced coverage proofs are not authenticated here",
+            "coverage, spectral positivity, and fit-to-proxy endpoints remain reviewer claims pending independent raw-matrix reconstruction",
+            "the g-p force bridge combines the R=3 and R=2 fit-minus-proxy hulls; q/h/x must bound p-F0 on the same covered domain"
+          ],
+          "matched_matrix_contract": {
+            "R_values": [
+              2,
+              3
+            ],
+            "beta_exact": "6",
+            "frozen_plan_owner_id_claim": "synthetic-precommit-owner",
+            "frozen_plan_sha256": "4f422888ef9e66536a4a8e7f87f86d670c5d6bd6660ced5cacb194d9c46dc2e4",
+            "normalization_id": "synthetic-correlator-normalization-v1",
+            "observed_nt16": {
+              "beta_exact": "6",
+              "boundary_condition_id": "synthetic-boundary-conditions",
+              "configuration_count": 8,
+              "configuration_ids_sha256": "fece8d601cd4c9020e24f9e4a47feedefb2bceff5e9798d8056aea8700052eaa",
+              "correlator_shape": [
+                8,
+                2,
+                7,
+                3,
+                3,
+                2
+              ],
+              "dtype": "<f8",
+              "ensemble_id": "synthetic-ensemble-nt16",
+              "gauge_action_id": "synthetic-gauge-action",
+              "normalization_id": "synthetic-correlator-normalization-v1",
+              "operator_basis_id": "synthetic-identity-ape-stout-basis",
+              "schema": "wilson-f-matched-nt16-32-raw-matrices-v3",
+              "source_sink_convention_id": "synthetic-source-sink-convention",
+              "spatial_boundary": "periodic",
+              "spatial_extents": [
+                16,
+                16,
+                16
+              ],
+              "spatial_geometry_id": "synthetic-spatial-geometry",
+              "temporal_boundary": "periodic",
+              "temporal_extent": 16
+            },
+            "observed_nt32": {
+              "beta_exact": "6",
+              "boundary_condition_id": "synthetic-boundary-conditions",
+              "configuration_count": 8,
+              "configuration_ids_sha256": "d5745be804be4e7778b0ecca42dfa3922f30f048eac1a76049fc4495fc9442a2",
+              "correlator_shape": [
+                8,
+                2,
+                7,
+                3,
+                3,
+                2
+              ],
+              "dtype": "<f8",
+              "ensemble_id": "synthetic-ensemble-nt32",
+              "gauge_action_id": "synthetic-gauge-action",
+              "normalization_id": "synthetic-correlator-normalization-v1",
+              "operator_basis_id": "synthetic-identity-ape-stout-basis",
+              "schema": "wilson-f-matched-nt16-32-raw-matrices-v3",
+              "source_sink_convention_id": "synthetic-source-sink-convention",
+              "spatial_boundary": "periodic",
+              "spatial_extents": [
+                16,
+                16,
+                16
+              ],
+              "spatial_geometry_id": "synthetic-spatial-geometry",
+              "temporal_boundary": "periodic",
+              "temporal_extent": 32
+            },
+            "operator_order": [
+              "identity",
+              "ape_alpha0.4_n5",
+              "spatial_stout_rho0.10_n5"
+            ],
+            "precommit_timing_authenticated": false,
+            "schema": "wilson-f-matched-nt16-32-matrix-source-v5",
+            "spatial_boundary": "periodic",
+            "spatial_extents": [
+              16,
+              16,
+              16
+            ],
+            "temporal_boundary": "periodic",
+            "time_slices": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7
+            ]
+          },
+          "non_qhx_model_remainder": {
+            "additional_model_remainder_exact_by_kernel": {
+              "identity": "1/1000",
+              "spatial_stout_rho0.10_n5": "1/1000"
+            },
+            "certified": false,
+            "physical_score": null,
+            "proof_bytes_sha256_replayed": true,
+            "proof_sha256": "5b678cea4f603bbc48b1bcf5d110d0f83a4cd9b2960e4b071818ad02ae0ce37f",
+            "receipt_sha256": "ffa0fdc8284d796093838da36cb1508737d39850999d475830306c5171bba652",
+            "remainder_scope": "additional-non-qhx-model-remainder-excluding-fit-minus-proxy-and-q-h-x",
+            "schema": "wilson-f-non-qhx-model-remainder-v1",
+            "split_id": "F-calibration-q_excited",
+            "units": "dimensionless lattice force a_s*a_t*F"
+          },
+          "per_nt_spectral_coverage": {
+            "alpha_sum_by_cell": {
+              "h:identity:R2_T5": "1/2240",
+              "h:identity:R2_T6": "1/2240",
+              "h:identity:R3_T5": "1/2240",
+              "h:identity:R3_T6": "1/2240",
+              "h:spatial_stout_rho0.10_n5:R2_T5": "1/2240",
+              "h:spatial_stout_rho0.10_n5:R2_T6": "1/2240",
+              "h:spatial_stout_rho0.10_n5:R3_T5": "1/2240",
+              "h:spatial_stout_rho0.10_n5:R3_T6": "1/2240",
+              "model:identity:R2": "1/2240",
+              "model:identity:R3": "1/2240",
+              "model:spatial_stout_rho0.10_n5:R2": "1/2240",
+              "model:spatial_stout_rho0.10_n5:R3": "1/2240",
+              "q:identity:R2_T5": "1/2240",
+              "q:identity:R2_T6": "1/2240",
+              "q:identity:R3_T5": "1/2240",
+              "q:identity:R3_T6": "1/2240",
+              "q:spatial_stout_rho0.10_n5:R2_T5": "1/2240",
+              "q:spatial_stout_rho0.10_n5:R2_T6": "1/2240",
+              "q:spatial_stout_rho0.10_n5:R3_T5": "1/2240",
+              "q:spatial_stout_rho0.10_n5:R3_T6": "1/2240",
+              "x:identity:R2_T5": "1/2240",
+              "x:identity:R2_T6": "1/2240",
+              "x:identity:R3_T5": "1/2240",
+              "x:identity:R3_T6": "1/2240",
+              "x:spatial_stout_rho0.10_n5:R2_T5": "1/2240",
+              "x:spatial_stout_rho0.10_n5:R2_T6": "1/2240",
+              "x:spatial_stout_rho0.10_n5:R3_T5": "1/2240",
+              "x:spatial_stout_rho0.10_n5:R3_T6": "1/2240"
+            },
+            "cell_alpha_limit": "1/2240",
+            "joint_coverage_certified": false,
+            "nt16": {
+              "abstained_configuration_ids": [],
+              "alpha_by_cell": {
+                "h:identity:R2_T5": "1/4480",
+                "h:identity:R2_T6": "1/4480",
+                "h:identity:R3_T5": "1/4480",
+                "h:identity:R3_T6": "1/4480",
+                "h:spatial_stout_rho0.10_n5:R2_T5": "1/4480",
+                "h:spatial_stout_rho0.10_n5:R2_T6": "1/4480",
+                "h:spatial_stout_rho0.10_n5:R3_T5": "1/4480",
+                "h:spatial_stout_rho0.10_n5:R3_T6": "1/4480",
+                "model:identity:R2": "1/4480",
+                "model:identity:R3": "1/4480",
+                "model:spatial_stout_rho0.10_n5:R2": "1/4480",
+                "model:spatial_stout_rho0.10_n5:R3": "1/4480",
+                "q:identity:R2_T5": "1/4480",
+                "q:identity:R2_T6": "1/4480",
+                "q:identity:R3_T5": "1/4480",
+                "q:identity:R3_T6": "1/4480",
+                "q:spatial_stout_rho0.10_n5:R2_T5": "1/4480",
+                "q:spatial_stout_rho0.10_n5:R2_T6": "1/4480",
+                "q:spatial_stout_rho0.10_n5:R3_T5": "1/4480",
+                "q:spatial_stout_rho0.10_n5:R3_T6": "1/4480",
+                "x:identity:R2_T5": "1/4480",
+                "x:identity:R2_T6": "1/4480",
+                "x:identity:R3_T5": "1/4480",
+                "x:identity:R3_T6": "1/4480",
+                "x:spatial_stout_rho0.10_n5:R2_T5": "1/4480",
+                "x:spatial_stout_rho0.10_n5:R2_T6": "1/4480",
+                "x:spatial_stout_rho0.10_n5:R3_T5": "1/4480",
+                "x:spatial_stout_rho0.10_n5:R3_T6": "1/4480"
+              },
+              "coverage_claim_replayed": false,
+              "coverage_method": "separate-per-nt-simultaneous-sets-combined-by-product-and-union-bound",
+              "coverage_proof_sha256": "914a50b7e852009e0019af5bfd873766168e9df85b7313f9d26abd1960daf7f4",
+              "coverage_receipt_sha256": "b451523ff50846ce3d79f9f753fea4e5719c720fedb4ceee1dd464d9bbf9c53f",
+              "denominator": {
+                "abstained": 0,
+                "failed": 0,
+                "planned": 8,
+                "unit": "planned configuration ID",
+                "valid": 8
+              },
+              "failed_configuration_ids": [],
+              "frozen_plan_sha256": "4f422888ef9e66536a4a8e7f87f86d670c5d6bd6660ced5cacb194d9c46dc2e4",
+              "nt": 16,
+              "planned_configuration_ids_sha256": "fece8d601cd4c9020e24f9e4a47feedefb2bceff5e9798d8056aea8700052eaa",
+              "spectral_claim_sha256": "3673784ff48eb054340c587f671ecd6fe064a943cd1ca2954ba06b3ae1504f2b",
+              "valid_configuration_ids_sha256": "fece8d601cd4c9020e24f9e4a47feedefb2bceff5e9798d8056aea8700052eaa"
+            },
+            "nt32": {
+              "abstained_configuration_ids": [],
+              "alpha_by_cell": {
+                "h:identity:R2_T5": "1/4480",
+                "h:identity:R2_T6": "1/4480",
+                "h:identity:R3_T5": "1/4480",
+                "h:identity:R3_T6": "1/4480",
+                "h:spatial_stout_rho0.10_n5:R2_T5": "1/4480",
+                "h:spatial_stout_rho0.10_n5:R2_T6": "1/4480",
+                "h:spatial_stout_rho0.10_n5:R3_T5": "1/4480",
+                "h:spatial_stout_rho0.10_n5:R3_T6": "1/4480",
+                "model:identity:R2": "1/4480",
+                "model:identity:R3": "1/4480",
+                "model:spatial_stout_rho0.10_n5:R2": "1/4480",
+                "model:spatial_stout_rho0.10_n5:R3": "1/4480",
+                "q:identity:R2_T5": "1/4480",
+                "q:identity:R2_T6": "1/4480",
+                "q:identity:R3_T5": "1/4480",
+                "q:identity:R3_T6": "1/4480",
+                "q:spatial_stout_rho0.10_n5:R2_T5": "1/4480",
+                "q:spatial_stout_rho0.10_n5:R2_T6": "1/4480",
+                "q:spatial_stout_rho0.10_n5:R3_T5": "1/4480",
+                "q:spatial_stout_rho0.10_n5:R3_T6": "1/4480",
+                "x:identity:R2_T5": "1/4480",
+                "x:identity:R2_T6": "1/4480",
+                "x:identity:R3_T5": "1/4480",
+                "x:identity:R3_T6": "1/4480",
+                "x:spatial_stout_rho0.10_n5:R2_T5": "1/4480",
+                "x:spatial_stout_rho0.10_n5:R2_T6": "1/4480",
+                "x:spatial_stout_rho0.10_n5:R3_T5": "1/4480",
+                "x:spatial_stout_rho0.10_n5:R3_T6": "1/4480"
+              },
+              "coverage_claim_replayed": false,
+              "coverage_method": "separate-per-nt-simultaneous-sets-combined-by-product-and-union-bound",
+              "coverage_proof_sha256": "e7cc27452473900f26804be513579438dd9d5006be98d890f29c93cf5bcc0921",
+              "coverage_receipt_sha256": "8f8d7bb0743d49335120fe78dc297103c712cef93a2eea7e93a22b57bc8692fd",
+              "denominator": {
+                "abstained": 0,
+                "failed": 0,
+                "planned": 8,
+                "unit": "planned configuration ID",
+                "valid": 8
+              },
+              "failed_configuration_ids": [],
+              "frozen_plan_sha256": "4f422888ef9e66536a4a8e7f87f86d670c5d6bd6660ced5cacb194d9c46dc2e4",
+              "nt": 32,
+              "planned_configuration_ids_sha256": "d5745be804be4e7778b0ecca42dfa3922f30f048eac1a76049fc4495fc9442a2",
+              "spectral_claim_sha256": "3673784ff48eb054340c587f671ecd6fe064a943cd1ca2954ba06b3ae1504f2b",
+              "valid_configuration_ids_sha256": "d5745be804be4e7778b0ecca42dfa3922f30f048eac1a76049fc4495fc9442a2"
+            },
+            "spectral_claim_sha256": "3673784ff48eb054340c587f671ecd6fe064a943cd1ca2954ba06b3ae1504f2b"
+          },
+          "physical_score": null,
+          "reviewer_id_claim": "synthetic-reviewer",
+          "schema": "wilson-f-estimator-bridge-source-read-v1",
+          "source_owner_id_claim": "synthetic-owner",
+          "source_sha256": {
+            "estimator_bridge_review_receipt": "ea8d74333e2cbca83bea9f9a7db0d3655261275ed6b53f0cc490cb39dbe2eb0b",
+            "frozen_plan": "4f422888ef9e66536a4a8e7f87f86d670c5d6bd6660ced5cacb194d9c46dc2e4",
+            "gevp_receipt": "25c00b8dd034acd70dacef4bbdb1990205c0644521c260de3a6bb2f393fec0ea",
+            "manifest": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+            "matched_matrix_receipt": "f7b737d8173b31f33ecd2338301802ed8d2e397d330c34df20271a993a9f1ec6",
+            "non_qhx_model_remainder_proof": "5b678cea4f603bbc48b1bcf5d110d0f83a4cd9b2960e4b071818ad02ae0ce37f",
+            "non_qhx_model_remainder_receipt": "ffa0fdc8284d796093838da36cb1508737d39850999d475830306c5171bba652",
+            "nt16_coverage_proof": "914a50b7e852009e0019af5bfd873766168e9df85b7313f9d26abd1960daf7f4",
+            "nt16_matrix_data": "2e03c720f6774118863241d31ec0923bda847939e28e614db65c4c49cf4be3cf",
+            "nt16_spectral_coverage_receipt": "b451523ff50846ce3d79f9f753fea4e5719c720fedb4ceee1dd464d9bbf9c53f",
+            "nt32_coverage_proof": "e7cc27452473900f26804be513579438dd9d5006be98d890f29c93cf5bcc0921",
+            "nt32_matrix_data": "8b84c0bfa804bda0e013f663c583d438cbcfd087465ca8fbb4582581e6159d99",
+            "nt32_spectral_coverage_receipt": "8f8d7bb0743d49335120fe78dc297103c712cef93a2eea7e93a22b57bc8692fd"
+          },
+          "status": "SOURCE_BOUND_REPLAYED_REVIEW_CLAIM_NOT_AUTHENTICATED"
+        },
+        "force_budget_recalculation": {
+          "component_gates_pass": true,
+          "model_gate_pass": true,
+          "statistical_gate_pass": true,
+          "total_gate_pass": true
+        },
+        "force_corner_order": [
+          "R2_T5",
+          "R2_T6",
+          "R3_T5",
+          "R3_T6"
+        ],
+        "force_kernel_order": [
+          "spatial_stout_rho0.10_n5",
+          "identity"
+        ],
+        "interval_derived_statistical_halfwidth": 0.04000000000000004,
+        "invalid_force_interval_draws_by_block_length": {
+          "10": 0,
+          "2": 0,
+          "5": 0
+        },
+        "invalid_force_scale_draws_by_block_length": {
+          "10": 0,
+          "2": 0,
+          "5": 0
+        },
+        "limitations": [
+          "does not derive force intervals or positive force-scale bounds from raw loops",
+          "does not validate GEVP, matched-Nt32 thermal, mixed-sector, or the mathematical proof/coverage for D",
+          "raw Nt=16/32 matrix bytes are decoded and checked for schema, ordered axes, IDs, finite values, and 3x3 shape, but are not fitted or physically validated",
+          "replays branch hull and R=3 minus R=2 arithmetic only; the reviewer must reconstruct every fit residual from matched raw matrices",
+          "v8 requires q/h/x rows in stout-then-identity order and columns R2_T5, R2_T6, R3_T5, R3_T6; its source receipt binds D but does not prove the bound",
+          "does not establish joint-bootstrap coverage of the identity/stout minimum or validate the positive-spectrum premises",
+          "does not authenticate input authority, reviewer identity, or independence",
+          "does not certify the ground-state force or set a physical score"
+        ],
+        "model_truncation_bound": 0.009000000000000001,
+        "positive_force_scale_lower": 0.9309999999999999,
+        "positive_force_scale_statistical_lower": 0.95,
+        "positive_force_scale_statistical_lower_by_block_length": {
+          "10": 0.98,
+          "2": 0.96,
+          "5": 0.95
+        },
+        "primary_force_corner_count": 4,
+        "primary_force_kernel": "spatial_stout_rho0.10_n5",
+        "q_h_x_force_unit_bounds": {
+          "excited_state_force": 0.004,
+          "finite_T_thermal": 0.004,
+          "mixed": 0.002,
+          "spectral_model_truncation": 0.009000000000000001
+        },
+        "reference_force_bridge": {
+          "certified": false,
+          "ground_force_lower_by_kernel": {
+            "identity": 0.9309999999999999,
+            "stout": 0.9309999999999999
+          },
+          "inequality": "log1p(q+h+x) <= q+h+x for nonnegative q/h/x, summed over four force corners",
+          "method": "paired_lcb_of_min_identity_stout_finite_T_force_minus_signed_bias_envelopes-v1",
+          "physical_score": null,
+          "positive_force_scale_lower": 0.9309999999999999,
+          "schema": "wilson-f-positive-reference-bridge-v1",
+          "statistical_min_lower": 0.95,
+          "status": "COMPUTED_FROM_DECLARED_BOUNDS_NOT_COVERAGE_CERTIFIED",
+          "systematic_bias_interval_by_kernel": {
+            "identity": [
+              -0.019000000000000003,
+              0.019000000000000003
+            ],
+            "stout": [
+              -0.019000000000000003,
+              0.019000000000000003
+            ]
+          }
+        },
+        "reported_statistical_halfwidth": 0.04,
+        "schema": "wilson-f-force-summary-read-v1",
+        "source_read_mode": "immutable_snapshot",
+        "source_sha256": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+        "statistical_halfwidth": 0.04000000000000004,
+        "status": "DERIVED_FROM_IMMUTABLE_SNAPSHOT",
+        "stout_force_estimate": 1.03,
+        "stout_force_interval": [
+          0.99,
+          1.07
+        ],
+        "summary_input_schema": "wilson-f-force-summary-input-v8-nonoverlap-model-remainder",
+        "systematic_total_bound": 0.019000000000000003,
+        "text_flow": [
+          "six route snapshots -> parse identical v8 force-summary bytes, R-indexed fit-minus-proxy bridge G, and source-bound additional remainder D",
+          "recompute outward M >= G + D by kernel; take the minimum supplied paired lower endpoint across L=2,5,10 and check both kernels' q/h/x corners",
+          "bind force-interval and positive-scale invalid counts separately to 10,000 planned draws at L=2,5,10",
+          "derive symmetric signed contamination intervals with exact dyadic sums using log1p(x) <= x",
+          "subtract each bias upper endpoint outward and take the smaller identity/stout ground-force lower bound",
+          "use the derived positive scale in the stout component/systematic budget",
+          "pass the derived summary and the same snapshots to the F evidence gate",
+          "complete metadata and bytes can reach draft only; physical score remains null"
+        ],
+        "total_linear_bound": 0.059000000000000045
+      },
+      "physical_score": null,
+      "status": "F_SUMMARY_READ_NOT_CERTIFIED"
+    },
+    "physical_score": null,
+    "reasons": [],
+    "run_state": {
+      "evidence": {
+        "comparison": [],
+        "numerical": [
+          "fixture numerical"
+        ],
+        "operator": [
+          "fixture operator"
+        ],
+        "reference": [
+          "fixture reference"
+        ],
+        "statistical": [
+          "metadata and denominator contracts are complete; source and scientific validation remain"
+        ]
+      },
+      "evidence_hash": {
+        "comparison": null,
+        "numerical": "000000000000000000000000000000000000000000000000000000000000002c",
+        "operator": "000000000000000000000000000000000000000000000000000000000000002c",
+        "reference": "000000000000000000000000000000000000000000000000000000000000002c",
+        "statistical": null
+      },
+      "physical_ready": false,
+      "score": null,
+      "status": {
+        "comparison": "not_run",
+        "numerical": "validated",
+        "operator": "validated",
+        "reference": "validated",
+        "statistical": "draft"
+      },
+      "validation_observed": false
+    },
+    "source_byte_identity_verified": true,
+    "source_verification": {
+      "denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "not_run": 0,
+        "planned": 64,
+        "unit": "source_file",
+        "valid": 64
+      },
+      "entries": {
+        "force_interval::authorization_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "force_interval::coverage_calibration_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "force_interval::data_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "force_interval::dependence_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "force_interval::force_summary": {
+          "expected_sha256": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+          "observed_sha256": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+          "path": "force-summary.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "force_interval::manifest": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "force_interval::observable_map": {
+          "expected_sha256": "284739e75afa8cf355bf715ec23c03f93ae3b629426bb61899aa3c98fe54da60",
+          "observed_sha256": "284739e75afa8cf355bf715ec23c03f93ae3b629426bb61899aa3c98fe54da60",
+          "path": "force_interval-map.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "force_interval::review_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "h_thermal_nt32::authorization_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "h_thermal_nt32::component_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "h_thermal_nt32::data_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "h_thermal_nt32::force_summary": {
+          "expected_sha256": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+          "observed_sha256": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+          "path": "force-summary.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "h_thermal_nt32::gevp_receipt": {
+          "expected_sha256": "25c00b8dd034acd70dacef4bbdb1990205c0644521c260de3a6bb2f393fec0ea",
+          "observed_sha256": "25c00b8dd034acd70dacef4bbdb1990205c0644521c260de3a6bb2f393fec0ea",
+          "path": "q-fit-support.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "h_thermal_nt32::manifest": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "h_thermal_nt32::matched_nt32_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "h_thermal_nt32::observable_map": {
+          "expected_sha256": "83bcf41e34114e2f2eee9e7e1b54ea75d47a8890c5685add63c54b414a653820",
+          "observed_sha256": "83bcf41e34114e2f2eee9e7e1b54ea75d47a8890c5685add63c54b414a653820",
+          "path": "h_thermal_nt32-map.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "h_thermal_nt32::propagation_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "h_thermal_nt32::review_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "positive_force_scale::authorization_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "positive_force_scale::coverage_calibration_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "positive_force_scale::data_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "positive_force_scale::dependence_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "positive_force_scale::force_summary": {
+          "expected_sha256": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+          "observed_sha256": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+          "path": "force-summary.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "positive_force_scale::manifest": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "positive_force_scale::observable_map": {
+          "expected_sha256": "01ad838014909dce6e29766bab5c2c5d8bf5ab79c54f048b0343338c83c07c06",
+          "observed_sha256": "01ad838014909dce6e29766bab5c2c5d8bf5ab79c54f048b0343338c83c07c06",
+          "path": "positive_force_scale-map.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "positive_force_scale::review_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "q_excited::authorization_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "q_excited::component_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "q_excited::data_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "q_excited::force_summary": {
+          "expected_sha256": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+          "observed_sha256": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+          "path": "force-summary.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "q_excited::gevp_receipt": {
+          "expected_sha256": "25c00b8dd034acd70dacef4bbdb1990205c0644521c260de3a6bb2f393fec0ea",
+          "observed_sha256": "25c00b8dd034acd70dacef4bbdb1990205c0644521c260de3a6bb2f393fec0ea",
+          "path": "q-fit-support.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "q_excited::manifest": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "q_excited::observable_map": {
+          "expected_sha256": "cdc4715cc71c2e511c496e40a8b9db11dca53dce06b72b0afea1098b1daf575c",
+          "observed_sha256": "cdc4715cc71c2e511c496e40a8b9db11dca53dce06b72b0afea1098b1daf575c",
+          "path": "q_excited-map.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "q_excited::propagation_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "q_excited::review_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::authorization_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::component_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::data_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::estimator_bridge_review_receipt": {
+          "expected_sha256": "ea8d74333e2cbca83bea9f9a7db0d3655261275ed6b53f0cc490cb39dbe2eb0b",
+          "observed_sha256": "ea8d74333e2cbca83bea9f9a7db0d3655261275ed6b53f0cc490cb39dbe2eb0b",
+          "path": "bridge-review.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::force_summary": {
+          "expected_sha256": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+          "observed_sha256": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+          "path": "force-summary.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::frozen_plan": {
+          "expected_sha256": "4f422888ef9e66536a4a8e7f87f86d670c5d6bd6660ced5cacb194d9c46dc2e4",
+          "observed_sha256": "4f422888ef9e66536a4a8e7f87f86d670c5d6bd6660ced5cacb194d9c46dc2e4",
+          "path": "frozen-plan.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::gevp_receipt": {
+          "expected_sha256": "25c00b8dd034acd70dacef4bbdb1990205c0644521c260de3a6bb2f393fec0ea",
+          "observed_sha256": "25c00b8dd034acd70dacef4bbdb1990205c0644521c260de3a6bb2f393fec0ea",
+          "path": "q-fit-support.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::manifest": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::matched_matrix_receipt": {
+          "expected_sha256": "f7b737d8173b31f33ecd2338301802ed8d2e397d330c34df20271a993a9f1ec6",
+          "observed_sha256": "f7b737d8173b31f33ecd2338301802ed8d2e397d330c34df20271a993a9f1ec6",
+          "path": "matched-matrix-receipt.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::non_qhx_model_remainder_proof": {
+          "expected_sha256": "5b678cea4f603bbc48b1bcf5d110d0f83a4cd9b2960e4b071818ad02ae0ce37f",
+          "observed_sha256": "5b678cea4f603bbc48b1bcf5d110d0f83a4cd9b2960e4b071818ad02ae0ce37f",
+          "path": "non-qhx-model-remainder-proof.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::non_qhx_model_remainder_receipt": {
+          "expected_sha256": "ffa0fdc8284d796093838da36cb1508737d39850999d475830306c5171bba652",
+          "observed_sha256": "ffa0fdc8284d796093838da36cb1508737d39850999d475830306c5171bba652",
+          "path": "non-qhx-model-remainder.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::nt16_coverage_proof": {
+          "expected_sha256": "914a50b7e852009e0019af5bfd873766168e9df85b7313f9d26abd1960daf7f4",
+          "observed_sha256": "914a50b7e852009e0019af5bfd873766168e9df85b7313f9d26abd1960daf7f4",
+          "path": "nt16-coverage-proof.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::nt16_matrix_data": {
+          "expected_sha256": "2e03c720f6774118863241d31ec0923bda847939e28e614db65c4c49cf4be3cf",
+          "observed_sha256": "2e03c720f6774118863241d31ec0923bda847939e28e614db65c4c49cf4be3cf",
+          "path": "nt16-matrices.npz",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::nt16_spectral_coverage_receipt": {
+          "expected_sha256": "b451523ff50846ce3d79f9f753fea4e5719c720fedb4ceee1dd464d9bbf9c53f",
+          "observed_sha256": "b451523ff50846ce3d79f9f753fea4e5719c720fedb4ceee1dd464d9bbf9c53f",
+          "path": "nt16-spectral-coverage.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::nt32_coverage_proof": {
+          "expected_sha256": "e7cc27452473900f26804be513579438dd9d5006be98d890f29c93cf5bcc0921",
+          "observed_sha256": "e7cc27452473900f26804be513579438dd9d5006be98d890f29c93cf5bcc0921",
+          "path": "nt32-coverage-proof.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::nt32_matrix_data": {
+          "expected_sha256": "8b84c0bfa804bda0e013f663c583d438cbcfd087465ca8fbb4582581e6159d99",
+          "observed_sha256": "8b84c0bfa804bda0e013f663c583d438cbcfd087465ca8fbb4582581e6159d99",
+          "path": "nt32-matrices.npz",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::nt32_spectral_coverage_receipt": {
+          "expected_sha256": "8f8d7bb0743d49335120fe78dc297103c712cef93a2eea7e93a22b57bc8692fd",
+          "observed_sha256": "8f8d7bb0743d49335120fe78dc297103c712cef93a2eea7e93a22b57bc8692fd",
+          "path": "nt32-spectral-coverage.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::observable_map": {
+          "expected_sha256": "2082afa82263b5c6380fdee4b854875c0ba8bdcbb9969a730d941c53f4b2a944",
+          "observed_sha256": "2082afa82263b5c6380fdee4b854875c0ba8bdcbb9969a730d941c53f4b2a944",
+          "path": "spectral_model_truncation-map.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::propagation_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "spectral_model_truncation::review_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "x_mixed::authorization_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "x_mixed::component_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "x_mixed::data_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "x_mixed::force_summary": {
+          "expected_sha256": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+          "observed_sha256": "461de047b49107c0d130d9e8e0bebcdc1f17b93fca85ff525a9deeac15fae513",
+          "path": "force-summary.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "x_mixed::gevp_receipt": {
+          "expected_sha256": "25c00b8dd034acd70dacef4bbdb1990205c0644521c260de3a6bb2f393fec0ea",
+          "observed_sha256": "25c00b8dd034acd70dacef4bbdb1990205c0644521c260de3a6bb2f393fec0ea",
+          "path": "q-fit-support.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "x_mixed::manifest": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "x_mixed::observable_map": {
+          "expected_sha256": "f921d69dacf6653f29a37b6f26486521ef25fa3689e849862ebcb646498fc093",
+          "observed_sha256": "f921d69dacf6653f29a37b6f26486521ef25fa3689e849862ebcb646498fc093",
+          "path": "x_mixed-map.json",
+          "reason": null,
+          "status": "valid"
+        },
+        "x_mixed::propagation_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        },
+        "x_mixed::review_receipt": {
+          "expected_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "observed_sha256": "da9d67e2456d7f7adfed1da6ab945ddee7e51bee8028a10c9667e83125a80110",
+          "path": "common.bin",
+          "reason": null,
+          "status": "valid"
+        }
+      },
+      "read_mode": "immutable_snapshot",
+      "root_binding": {
+        "root_count": 1,
+        "roots_disclosed": false,
+        "status": "same_root"
+      },
+      "schema": "latticearena-source-byte-verification-v1",
+      "status": "verified"
+    },
+    "spectral_q_reader": {
+      "certified": false,
+      "fit_variant_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 36,
+        "unit": "prespecified_GEVP_fit_variant",
+        "valid": 36
+      },
+      "force_q_corner_bounds": {
+        "identity": [
+          6.711447710277591e-05,
+          5.7560002995921536e-05,
+          6.711447710277591e-05,
+          5.7560002995921536e-05
+        ],
+        "spatial_stout_rho0.10_n5": [
+          6.711447710277591e-05,
+          5.7560002995921536e-05,
+          6.711447710277591e-05,
+          5.7560002995921536e-05
+        ]
+      },
+      "force_qhx_corner_labels": [
+        "R2_T5",
+        "R2_T6",
+        "R3_T5",
+        "R3_T6"
+      ],
+      "force_qhx_corner_order": [
+        "spatial_stout_rho0.10_n5",
+        "identity"
+      ],
+      "limitations": [
+        "does not read raw correlation matrices, solve the GEVP, or fit the joint state-overlap matrix",
+        "does not fit energies/overlaps or construct one-sided confidence bounds",
+        "cannot authenticate the positive spectral representation or upstream interval coverage",
+        "does not derive thermal h, mixed x, model truncation, force intervals, or positive reference force",
+        "successful parsing is not physical evidence certification"
+      ],
+      "physical_score": null,
+      "selected_q_cell_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 8,
+        "unit": "selected_kernel_R_time_q_cell",
+        "valid": 8
+      },
+      "source_sha256": "25c00b8dd034acd70dacef4bbdb1990205c0644521c260de3a6bb2f393fec0ea",
+      "status": "Q_BOUND_DERIVED_NOT_CERTIFIED",
+      "text_flow": [
+        "one hash-matched calibration fit-support JSON captured as immutable bytes",
+        "strictly validate the 36 selected kernel-to-bare-operator/R/tmin/state-count variants and nested alpha rule",
+        "derive each kernel q from that bare operator's squared overlap ratios; keep GEVP-composite q separate",
+        "for each kernel/R/T=5,6 compute sum(ratio_upper*exp(-gap_lower*T))",
+        "take the maximum across all six time-window/state-count variants",
+        "return eight identity/stout force q cells plus four descriptive APE cells",
+        "leave force gate abstained until the fit receipt, h/x bounds, force draws, and reviews are independently verified"
+      ]
+    },
+    "spectral_q_reconciliation": {
+      "certified": false,
+      "corner_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 8,
+        "unit": "selected_spectral_q_force_corner",
+        "valid": 8
+      },
+      "kernel_order": [
+        "spatial_stout_rho0.10_n5",
+        "identity"
+      ],
+      "physical_score": null,
+      "reasons": [],
+      "status": "Q_FORCE_CORNERS_RECONCILED"
+    },
+    "status": "DRAFT_PENDING_TASK_VALIDATION"
+  },
+  "F_missing_route_negative_control": {
+    "certified": false,
+    "denominator": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 6,
+      "unit": "F force-summary route",
+      "valid": 5
+    },
+    "physical_score": null,
+    "reason": "one or more route snapshots did not provide the hash-matched summary bytes",
+    "status": "ABSTAIN_F_SUMMARY_SOURCE"
+  }
+}

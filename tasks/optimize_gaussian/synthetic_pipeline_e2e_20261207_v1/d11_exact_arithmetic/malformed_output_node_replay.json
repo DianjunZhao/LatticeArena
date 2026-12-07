@@ -1,0 +1,16 @@
+{
+  "certified": false,
+  "denominator": {
+    "abstained": 1,
+    "failed": 0,
+    "planned": 1,
+    "valid": 0
+  },
+  "physical_score": null,
+  "reasons": [
+    "dag.output_node must name a node in the complete DAG",
+    "executed exact-operator digest must match the ordered runtime DAG"
+  ],
+  "schema": "d11-runtime-arithmetic-verification-v1",
+  "status": "ABSTAIN_RUNTIME_CONTRACT"
+}

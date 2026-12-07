@@ -1,0 +1,43 @@
+{
+  "canonical_target_operator_sha256": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+  "certified": false,
+  "computed_dag_error_upper_bound_exact": "31/1000",
+  "dag_sha256": "b9896024fe8b8f027640ef6e114db73a2e6aae522f296fab888fa5ccf45e7e2a",
+  "denominator": {
+    "abstained": 0,
+    "failed": 0,
+    "planned": 1,
+    "valid": 1
+  },
+  "direction_encoding_contribution_exact": "1/25",
+  "direction_encoding_receipt_sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+  "dispatch_sha256": "4fac56c36c2805a3435719066456c9aedfb818325f70539df153a197901f1e90",
+  "encoded_rhs_norm_upper_exact": "101/100",
+  "executed_exact_operator_sha256": "b9896024fe8b8f027640ef6e114db73a2e6aae522f296fab888fa5ccf45e7e2a",
+  "implementation": "degree4_chebyshev",
+  "input_domain_scope": "all_rhs_in_certified_norm_shell",
+  "input_scaling_contribution_exact": "0/1",
+  "limitations": [
+    "receipt hashes and reviewer claims are not authenticated by this pure verifier",
+    "the declared dispatch and complete runtime DAG require independent source review",
+    "local roundoff and range receipts must prove their bounds over the whole declared RHS domain"
+  ],
+  "minimum_required_total_error_bound_exact": "811/10000",
+  "node_error_propagation": [
+    {
+      "component_abs_upper_bound_exact": "4/1",
+      "error_upper_bound_exact": "1/100",
+      "node": "apply"
+    },
+    {
+      "component_abs_upper_bound_exact": "8/1",
+      "error_upper_bound_exact": "31/1000",
+      "node": "combine"
+    }
+  ],
+  "operator_model_contribution_exact": "101/10000",
+  "physical_score": null,
+  "reported_total_error_upper_bound_exact": "811/10000",
+  "schema": "d11-runtime-arithmetic-verification-v1",
+  "status": "RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF"
+}

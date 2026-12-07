@@ -1,0 +1,501 @@
+{
+  "classification": "SYNTHETIC / NOT PRODUCTION",
+  "failure_handling": {
+    "denominator": {
+      "abstained": 1,
+      "failed": 0,
+      "planned": 6,
+      "unit": "F force-summary route",
+      "valid": 5
+    },
+    "expected_behavior": "fail closed; do not reduce the five surviving routes as a complete six-route summary",
+    "missing_route": "force_interval",
+    "physical_score": null,
+    "reader_status": "ABSTAIN_F_SUMMARY_SOURCE",
+    "scenario": "one of six immutable F summary route snapshots is unavailable"
+  },
+  "lane_C_finite_T_Creutz": {
+    "certified": false,
+    "estimand": "finite-T Creutz ratio, R=2, T=5, selected stout kernel",
+    "gate_reasons": [],
+    "interval_summary": {
+      "ambiguous_draws": 0,
+      "computed_halfwidth": 0.0,
+      "computed_hull_lower": 0.0645385211375713,
+      "computed_hull_upper": 0.0645385211375713,
+      "confirmation_design_sha256": "296547a1270719d4b0d2dcb74718ca39cd124e0208acf819d65c5ada2e093e69",
+      "coverage_box_diagnostics": {
+        "confirmation_design_sha256": "296547a1270719d4b0d2dcb74718ca39cd124e0208acf819d65c5ada2e093e69",
+        "coverage_authenticated": false,
+        "coverage_claim_sha256": "3458a0a60825cb9319f32f66919702cffb3c35a30ca4d082d07f917cc14a0e3c",
+        "coverage_method_id": "synthetic-known-constant-fixture",
+        "coverage_probability_lower_bound_exact": "39/40",
+        "coverage_proof_authenticated": false,
+        "coverage_proof_sha256": "86bb8046fa4786fac2b4b5ba7e28abf49818204d6e4d6e00b08b1bec7a0d14ca",
+        "coverage_review_binding": "CLAIM_HASH_MATCHED_REVIEW_RECEIPT_NOT_IDENTITY_AUTHENTICATED",
+        "coverage_review_receipt_sha256": "4ccbd885f1991852f530279f5c50778b24ed0506d6436650f9cffd40c3a9072e",
+        "creutz_interval_dimensionless": {
+          "lower": 0.06453852113757116,
+          "upper": 0.06453852113757118
+        },
+        "denominator": {
+          "abstained": 0,
+          "failed": 0,
+          "planned": 12,
+          "unit": "planned calibration configuration",
+          "valid": 12
+        },
+        "independence_attested": true,
+        "mean_box_exact": [
+          [
+            "3/10",
+            "3/10"
+          ],
+          [
+            "1/2",
+            "1/2"
+          ],
+          [
+            "2/5",
+            "2/5"
+          ],
+          [
+            "2/5",
+            "2/5"
+          ]
+        ],
+        "review_identity_authenticated": false,
+        "reviewer_id_claim": "synthetic-coverage-independent-reviewer",
+        "schema": "wilson-c-creutz-positive-mean-box-coverage-v1",
+        "source_owner_id_claim": "synthetic-coverage-owner"
+      },
+      "coverage_box_interval_dimensionless": {
+        "lower": 0.06453852113757116,
+        "upper": 0.06453852113757118
+      },
+      "coverage_claim_sha256": "3458a0a60825cb9319f32f66919702cffb3c35a30ca4d082d07f917cc14a0e3c",
+      "coverage_mbb_containment": "PASS_STRUCTURAL_CLAIM",
+      "coverage_proof_sha256": "86bb8046fa4786fac2b4b5ba7e28abf49818204d6e4d6e00b08b1bec7a0d14ca",
+      "coverage_receipt_sha256": "394a147654d052bc836d355843709ba471309566bd1c3440932b6c2290736e51",
+      "coverage_review_binding": "CLAIM_HASH_MATCHED_REVIEW_RECEIPT_NOT_IDENTITY_AUTHENTICATED",
+      "coverage_review_claim_sha256": "3458a0a60825cb9319f32f66919702cffb3c35a30ca4d082d07f917cc14a0e3c",
+      "coverage_review_receipt_sha256": "4ccbd885f1991852f530279f5c50778b24ed0506d6436650f9cffd40c3a9072e",
+      "definite_invalid_draws": 0,
+      "finite_precision_receipt": {
+        "analysis_arithmetic_error_upper": 1e-12,
+        "analyzer_sha256": "95f630265e198829313b693045f32d56a20bc59f322474a242c55fa024975cca",
+        "determinant_phase_upper_radian": 0.0,
+        "gram_defect_upper": 0.0,
+        "kernel_id": "spatial_stout_rho0.10_n5",
+        "loop_arithmetic_error_upper_by_corner": {
+          "W25": 1e-12,
+          "W26": 1e-12,
+          "W35": 1e-12,
+          "W36": 1e-12
+        },
+        "loop_map_sha256": "7c69562555caa79916e9eb340cac3041ab2f169c3cd89fe6cf611807087961ef",
+        "loop_measurements_sha256": "e32e3302f06d8b5e222f7f8ee8c12124b1e4a78f154fab4d79322aaa4350e03b",
+        "manifest_sha256": "a116aa1fdd8b74d0fe6d64240851db5c326d3b176c3b7de8dfd31fa9834e2ba8",
+        "mean_enclosure_schema": "c-lane-exact-dyadic-mean-enclosure-v1",
+        "mean_sign_policy": "definite-valid-only; any ambiguous draw abstains",
+        "polar_to_canonical_factor_error_upper": 1e-10,
+        "quantile_policy": "linear empirical quantile; invalid planned slots completed as minus-infinity for lower and plus-infinity for upper; exact-rational interpolation",
+        "reader_sha256": "6b3024d1deeb6749064c8ce254a84636631d2345be7965d4f3cf5a20084e1c92",
+        "review_receipt_sha256": "cbe5e0c1a9a9518448dd913df248be16b3e53bf814dbb7837caf3486a8497645",
+        "review_scope": "uniform_over_every_factor_configuration_orientation_and_corner; includes_canonical_kernel_factor_error_loop_arithmetic_and_bootstrap_analysis_arithmetic; covers_exact_dyadic_mean_enclosure_and_mean_sign_classification; includes_planned_draw_worst_completion_and_linear_quantile_rule",
+        "review_status": "independently_reviewed",
+        "schema": "wilson-c-canonical-factor-error-receipt-v2",
+        "target_semantics": "canonical_spatial_stout"
+      },
+      "finite_precision_receipt_sha256": "b74e9e0343e4337c8b195b93e047ca0cbfa688a18121dd99c8c91d607bbf1660",
+      "halfwidth": 1.681140975040574e-08,
+      "hull_lower": 0.06453850432616155,
+      "hull_upper": 0.06453853794898105,
+      "invalid_draws": 0,
+      "max_pointwise_chi_shift_upper": 1.6811409750405737e-08,
+      "minimum_canonical_mean_floor": 0.2999999981989918,
+      "planned_draws": 30000,
+      "resampling_protocol": {
+        "alpha_lane": 0.025,
+        "ambiguous_mean_policy": "fail closed",
+        "block_lengths": [
+          2,
+          5,
+          10
+        ],
+        "draws_per_length": 10000,
+        "interval_level": 0.975,
+        "invalid_fraction_max": 0.01,
+        "mean_enclosure": "exact stored-dyadic mean with outward binary64 endpoints",
+        "method": "paired circular moving-block bootstrap",
+        "precision_halfwidth_target": 0.02,
+        "quantile_completion": "linear empirical quantile over all planned draws; invalid lower slots=-inf, invalid upper slots=+inf; exact-rational interpolation rounded outward",
+        "seed_base": 20261125,
+        "seed_rule": "seed = seed_base + block_length"
+      },
+      "summary_sha256": "6895b70d1dd8f75db26bbae0c9caab494b6ace592a45cffc6b129b82b0f96ed0",
+      "units": "dimensionless"
+    },
+    "physical_score": null,
+    "reader_status": "ARRAY_REDUCED_NOT_CERTIFIED",
+    "source_denominator": {
+      "abstained": 0,
+      "configuration_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 12,
+        "unit": "paired saved gauge configuration",
+        "valid": 12
+      },
+      "draw_denominator": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 30000,
+        "unit": "paired circular-bootstrap draw",
+        "valid": 30000
+      },
+      "failed": 0,
+      "planned": 10,
+      "unit": "C calibration input file",
+      "valid": 10
+    },
+    "status": "DRAFT_PENDING_TASK_VALIDATION",
+    "text_flow": "fixed C contract -> manifest + loop map + 12 paired synthetic configurations -> immutable snapshot hash checks -> recompute loop means and paired circular-block interval -> reconcile saved interval and finite-precision receipt -> evidence gate remains draft/uncertified",
+    "units": "dimensionless"
+  },
+  "lane_F_absolute_ground_state_static_force": {
+    "bundle_denominator": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 1,
+      "unit": "shared force-summary bundle",
+      "valid": 1
+    },
+    "certified": false,
+    "estimand": "absolute ground-state discrete static force; identity/stout paired reference",
+    "estimator_bridge_source_denominator": {
+      "abstained": 0,
+      "failed": 0,
+      "per_nt_spectral_coverage": {
+        "alpha_sum_by_cell": {
+          "h:identity:R2_T5": "1/2240",
+          "h:identity:R2_T6": "1/2240",
+          "h:identity:R3_T5": "1/2240",
+          "h:identity:R3_T6": "1/2240",
+          "h:spatial_stout_rho0.10_n5:R2_T5": "1/2240",
+          "h:spatial_stout_rho0.10_n5:R2_T6": "1/2240",
+          "h:spatial_stout_rho0.10_n5:R3_T5": "1/2240",
+          "h:spatial_stout_rho0.10_n5:R3_T6": "1/2240",
+          "model:identity:R2": "1/2240",
+          "model:identity:R3": "1/2240",
+          "model:spatial_stout_rho0.10_n5:R2": "1/2240",
+          "model:spatial_stout_rho0.10_n5:R3": "1/2240",
+          "q:identity:R2_T5": "1/2240",
+          "q:identity:R2_T6": "1/2240",
+          "q:identity:R3_T5": "1/2240",
+          "q:identity:R3_T6": "1/2240",
+          "q:spatial_stout_rho0.10_n5:R2_T5": "1/2240",
+          "q:spatial_stout_rho0.10_n5:R2_T6": "1/2240",
+          "q:spatial_stout_rho0.10_n5:R3_T5": "1/2240",
+          "q:spatial_stout_rho0.10_n5:R3_T6": "1/2240",
+          "x:identity:R2_T5": "1/2240",
+          "x:identity:R2_T6": "1/2240",
+          "x:identity:R3_T5": "1/2240",
+          "x:identity:R3_T6": "1/2240",
+          "x:spatial_stout_rho0.10_n5:R2_T5": "1/2240",
+          "x:spatial_stout_rho0.10_n5:R2_T6": "1/2240",
+          "x:spatial_stout_rho0.10_n5:R3_T5": "1/2240",
+          "x:spatial_stout_rho0.10_n5:R3_T6": "1/2240"
+        },
+        "cell_alpha_limit": "1/2240",
+        "joint_coverage_certified": false,
+        "nt16": {
+          "abstained_configuration_ids": [],
+          "alpha_by_cell": {
+            "h:identity:R2_T5": "1/4480",
+            "h:identity:R2_T6": "1/4480",
+            "h:identity:R3_T5": "1/4480",
+            "h:identity:R3_T6": "1/4480",
+            "h:spatial_stout_rho0.10_n5:R2_T5": "1/4480",
+            "h:spatial_stout_rho0.10_n5:R2_T6": "1/4480",
+            "h:spatial_stout_rho0.10_n5:R3_T5": "1/4480",
+            "h:spatial_stout_rho0.10_n5:R3_T6": "1/4480",
+            "model:identity:R2": "1/4480",
+            "model:identity:R3": "1/4480",
+            "model:spatial_stout_rho0.10_n5:R2": "1/4480",
+            "model:spatial_stout_rho0.10_n5:R3": "1/4480",
+            "q:identity:R2_T5": "1/4480",
+            "q:identity:R2_T6": "1/4480",
+            "q:identity:R3_T5": "1/4480",
+            "q:identity:R3_T6": "1/4480",
+            "q:spatial_stout_rho0.10_n5:R2_T5": "1/4480",
+            "q:spatial_stout_rho0.10_n5:R2_T6": "1/4480",
+            "q:spatial_stout_rho0.10_n5:R3_T5": "1/4480",
+            "q:spatial_stout_rho0.10_n5:R3_T6": "1/4480",
+            "x:identity:R2_T5": "1/4480",
+            "x:identity:R2_T6": "1/4480",
+            "x:identity:R3_T5": "1/4480",
+            "x:identity:R3_T6": "1/4480",
+            "x:spatial_stout_rho0.10_n5:R2_T5": "1/4480",
+            "x:spatial_stout_rho0.10_n5:R2_T6": "1/4480",
+            "x:spatial_stout_rho0.10_n5:R3_T5": "1/4480",
+            "x:spatial_stout_rho0.10_n5:R3_T6": "1/4480"
+          },
+          "coverage_claim_replayed": false,
+          "coverage_method": "separate-per-nt-simultaneous-sets-combined-by-product-and-union-bound",
+          "coverage_proof_sha256": "914a50b7e852009e0019af5bfd873766168e9df85b7313f9d26abd1960daf7f4",
+          "coverage_receipt_sha256": "b451523ff50846ce3d79f9f753fea4e5719c720fedb4ceee1dd464d9bbf9c53f",
+          "denominator": {
+            "abstained": 0,
+            "failed": 0,
+            "planned": 8,
+            "unit": "planned configuration ID",
+            "valid": 8
+          },
+          "failed_configuration_ids": [],
+          "frozen_plan_sha256": "4f422888ef9e66536a4a8e7f87f86d670c5d6bd6660ced5cacb194d9c46dc2e4",
+          "nt": 16,
+          "planned_configuration_ids_sha256": "fece8d601cd4c9020e24f9e4a47feedefb2bceff5e9798d8056aea8700052eaa",
+          "spectral_claim_sha256": "3673784ff48eb054340c587f671ecd6fe064a943cd1ca2954ba06b3ae1504f2b",
+          "valid_configuration_ids_sha256": "fece8d601cd4c9020e24f9e4a47feedefb2bceff5e9798d8056aea8700052eaa"
+        },
+        "nt32": {
+          "abstained_configuration_ids": [],
+          "alpha_by_cell": {
+            "h:identity:R2_T5": "1/4480",
+            "h:identity:R2_T6": "1/4480",
+            "h:identity:R3_T5": "1/4480",
+            "h:identity:R3_T6": "1/4480",
+            "h:spatial_stout_rho0.10_n5:R2_T5": "1/4480",
+            "h:spatial_stout_rho0.10_n5:R2_T6": "1/4480",
+            "h:spatial_stout_rho0.10_n5:R3_T5": "1/4480",
+            "h:spatial_stout_rho0.10_n5:R3_T6": "1/4480",
+            "model:identity:R2": "1/4480",
+            "model:identity:R3": "1/4480",
+            "model:spatial_stout_rho0.10_n5:R2": "1/4480",
+            "model:spatial_stout_rho0.10_n5:R3": "1/4480",
+            "q:identity:R2_T5": "1/4480",
+            "q:identity:R2_T6": "1/4480",
+            "q:identity:R3_T5": "1/4480",
+            "q:identity:R3_T6": "1/4480",
+            "q:spatial_stout_rho0.10_n5:R2_T5": "1/4480",
+            "q:spatial_stout_rho0.10_n5:R2_T6": "1/4480",
+            "q:spatial_stout_rho0.10_n5:R3_T5": "1/4480",
+            "q:spatial_stout_rho0.10_n5:R3_T6": "1/4480",
+            "x:identity:R2_T5": "1/4480",
+            "x:identity:R2_T6": "1/4480",
+            "x:identity:R3_T5": "1/4480",
+            "x:identity:R3_T6": "1/4480",
+            "x:spatial_stout_rho0.10_n5:R2_T5": "1/4480",
+            "x:spatial_stout_rho0.10_n5:R2_T6": "1/4480",
+            "x:spatial_stout_rho0.10_n5:R3_T5": "1/4480",
+            "x:spatial_stout_rho0.10_n5:R3_T6": "1/4480"
+          },
+          "coverage_claim_replayed": false,
+          "coverage_method": "separate-per-nt-simultaneous-sets-combined-by-product-and-union-bound",
+          "coverage_proof_sha256": "e7cc27452473900f26804be513579438dd9d5006be98d890f29c93cf5bcc0921",
+          "coverage_receipt_sha256": "8f8d7bb0743d49335120fe78dc297103c712cef93a2eea7e93a22b57bc8692fd",
+          "denominator": {
+            "abstained": 0,
+            "failed": 0,
+            "planned": 8,
+            "unit": "planned configuration ID",
+            "valid": 8
+          },
+          "failed_configuration_ids": [],
+          "frozen_plan_sha256": "4f422888ef9e66536a4a8e7f87f86d670c5d6bd6660ced5cacb194d9c46dc2e4",
+          "nt": 32,
+          "planned_configuration_ids_sha256": "d5745be804be4e7778b0ecca42dfa3922f30f048eac1a76049fc4495fc9442a2",
+          "spectral_claim_sha256": "3673784ff48eb054340c587f671ecd6fe064a943cd1ca2954ba06b3ae1504f2b",
+          "valid_configuration_ids_sha256": "d5745be804be4e7778b0ecca42dfa3922f30f048eac1a76049fc4495fc9442a2"
+        },
+        "spectral_claim_sha256": "3673784ff48eb054340c587f671ecd6fe064a943cd1ca2954ba06b3ae1504f2b"
+      },
+      "planned": 13,
+      "unit": "estimator-bridge source file",
+      "valid": 13
+    },
+    "force_interval_draw_denominators": {
+      "force_interval_draws_L10": {
+        "abstained": 0,
+        "failed": 0,
+        "not_run": 0,
+        "planned": 10000,
+        "unit": "force interval draw L=10",
+        "valid": 10000
+      },
+      "force_interval_draws_L2": {
+        "abstained": 0,
+        "failed": 0,
+        "not_run": 0,
+        "planned": 10000,
+        "unit": "force interval draw L=2",
+        "valid": 10000
+      },
+      "force_interval_draws_L5": {
+        "abstained": 0,
+        "failed": 0,
+        "not_run": 0,
+        "planned": 10000,
+        "unit": "force interval draw L=5",
+        "valid": 10000
+      },
+      "force_systematic_cells": {
+        "abstained": 0,
+        "failed": 0,
+        "not_run": 0,
+        "planned": 28,
+        "unit": "simultaneous force systematic cell",
+        "valid": 28
+      },
+      "gevp_fit_variants": {
+        "abstained": 0,
+        "failed": 0,
+        "not_run": 0,
+        "planned": 36,
+        "unit": "3x3 GEVP fit variant",
+        "valid": 36
+      },
+      "matched_nt32_thermal_receipts": {
+        "abstained": 0,
+        "failed": 0,
+        "not_run": 0,
+        "planned": 1,
+        "unit": "matched Nt=32 thermal receipt",
+        "valid": 1
+      },
+      "positive_force_scale_draws_L10": {
+        "abstained": 0,
+        "failed": 0,
+        "not_run": 0,
+        "planned": 10000,
+        "unit": "positive force reference draw L=10",
+        "valid": 10000
+      },
+      "positive_force_scale_draws_L2": {
+        "abstained": 0,
+        "failed": 0,
+        "not_run": 0,
+        "planned": 10000,
+        "unit": "positive force reference draw L=2",
+        "valid": 10000
+      },
+      "positive_force_scale_draws_L5": {
+        "abstained": 0,
+        "failed": 0,
+        "not_run": 0,
+        "planned": 10000,
+        "unit": "positive force reference draw L=5",
+        "valid": 10000
+      }
+    },
+    "force_summary_reader_status": "F_SUMMARY_READ_NOT_CERTIFIED",
+    "force_summary_routes": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 6,
+      "unit": "F force-summary route",
+      "valid": 6
+    },
+    "gate_reasons": [],
+    "matched_matrix_denominators": {
+      "nt16": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 8,
+        "unit": "planned configuration ID",
+        "valid": 8
+      },
+      "nt32": {
+        "abstained": 0,
+        "failed": 0,
+        "planned": 8,
+        "unit": "planned configuration ID",
+        "valid": 8
+      }
+    },
+    "physical_score": null,
+    "reference_force_bridge": {
+      "certified": false,
+      "ground_force_lower_by_kernel": {
+        "identity": 0.9309999999999999,
+        "stout": 0.9309999999999999
+      },
+      "inequality": "log1p(q+h+x) <= q+h+x for nonnegative q/h/x, summed over four force corners",
+      "method": "paired_lcb_of_min_identity_stout_finite_T_force_minus_signed_bias_envelopes-v1",
+      "physical_score": null,
+      "positive_force_scale_lower": 0.9309999999999999,
+      "schema": "wilson-f-positive-reference-bridge-v1",
+      "statistical_min_lower": 0.95,
+      "status": "COMPUTED_FROM_DECLARED_BOUNDS_NOT_COVERAGE_CERTIFIED",
+      "systematic_bias_interval_by_kernel": {
+        "identity": [
+          -0.019000000000000003,
+          0.019000000000000003
+        ],
+        "stout": [
+          -0.019000000000000003,
+          0.019000000000000003
+        ]
+      }
+    },
+    "spectral_q_denominator": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 8,
+      "unit": "selected_kernel_R_time_q_cell",
+      "valid": 8
+    },
+    "spectral_qhx_corner_denominator": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 8,
+      "unit": "selected_spectral_q_force_corner",
+      "valid": 8
+    },
+    "status": "DRAFT_PENDING_TASK_VALIDATION",
+    "text_flow": "six route-bound force summaries + frozen plan + synthetic matched Nt=16/32 3x3 matrices -> derive spectral q lower constraints -> replay q/h/x and non-qhx budget declarations -> compute paired identity/stout positive-reference lower endpoint -> enforce force error budget and production gate -> keep uncertified",
+    "units": "a_s*a_t*F (dimensionless lattice force)"
+  },
+  "limitations": [
+    "The source files and IDs are synthetic fixtures; they do not establish chain ancestry, thermalization, dependence, or coverage.",
+    "C fixture claims of review and coverage are synthetic fields, not an external or authenticated review.",
+    "F fixture spectral matrices contain zeros; summary/bootstrap draw denominators are declared by the fixture and the strict reader does not regenerate production draws.",
+    "No GPU, QUDA, production dispatch, physical-score release, or sealed/validation/holdout input was used.",
+    "A passing structural reader or positive synthetic force endpoint does not close either production gate."
+  ],
+  "production_gate_closures": 0,
+  "seed_and_resampling": {
+    "C_block_lengths": [
+      2,
+      5,
+      10
+    ],
+    "C_bootstrap_seed_base": 20261125,
+    "C_seed_rule": "seed = seed_base + block_length",
+    "F_declared_draw_counts_are_fixture_receipt_values": true,
+    "F_matrix_ids": {
+      "Nt16": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7
+      ],
+      "Nt32": [
+        100,
+        101,
+        102,
+        103,
+        104,
+        105,
+        106,
+        107
+      ]
+    },
+    "F_raw_matrix_entries": "all-zero synthetic placeholders; no physical spectral fit"
+  }
+}

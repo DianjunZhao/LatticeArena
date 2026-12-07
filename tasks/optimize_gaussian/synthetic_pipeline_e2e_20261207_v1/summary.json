@@ -1,0 +1,171 @@
+{
+  "D04": {
+    "configuration_count": 240,
+    "physical_score": null,
+    "planned_fits": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 6,
+      "unit": "joint_fit_variant",
+      "valid": 6
+    },
+    "reference_mass_main_variant": 0.32000561595046123,
+    "status": "diagnostic_only"
+  },
+  "D06": {
+    "assigned_arm_run_denominator": {
+      "abstained": 0,
+      "failed": 1,
+      "planned": 720,
+      "unit": "assigned_solver_arm_run",
+      "valid": 719
+    },
+    "bounded_block_risk_status": "PASS_BOTH_EFFECT_THRESHOLDS",
+    "common_f0_union": {
+      "box_count": 2,
+      "box_cover_is_caller_assertion": true,
+      "contrast_lowers": {
+        "degree4_chebyshev": 0.5447508607879066,
+        "same_budget_slsqp": 0.39739359903039073
+      },
+      "trainable_lower": 0.10523578478942341
+    },
+    "empirical_risks": {
+      "degree4_chebyshev": 0.7219957366589692,
+      "same_budget_slsqp": 0.5644072825601697,
+      "trainable_w": 0.12311367583436776
+    },
+    "paired_block_denominator": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 240,
+      "unit": "paired_macroblock",
+      "valid": 240
+    },
+    "paired_cost_denominators": {
+      "fixed_degree4_Chebyshev": {
+        "abstained": 0,
+        "failed": 0,
+        "not_run": 0,
+        "planned": 240,
+        "unit": "paired_macroblock",
+        "valid": 240
+      },
+      "same_budget_SLSQP": {
+        "abstained": 0,
+        "failed": 1,
+        "not_run": 0,
+        "planned": 240,
+        "unit": "paired_macroblock",
+        "valid": 239
+      },
+      "trainable_W": {
+        "abstained": 0,
+        "failed": 0,
+        "not_run": 0,
+        "planned": 240,
+        "unit": "paired_macroblock",
+        "valid": 240
+      }
+    },
+    "paired_cost_ratios": {
+      "fixed_degree4_Chebyshev": 2.1176470588235374,
+      "same_budget_SLSQP": 1.4117647058823513
+    },
+    "paired_cost_status": "COST_LEDGER_COMPLETE",
+    "physical_score": null,
+    "reader_status": "ARRAY_REDUCED_NOT_CERTIFIED",
+    "source_denominator": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 1,
+      "unit": "snapshot_source_file",
+      "valid": 1
+    },
+    "three_arm_failure_counts": {
+      "degree4_chebyshev": 0,
+      "same_budget_slsqp": 1,
+      "trainable_w": 0
+    }
+  },
+  "D11": {
+    "binary_dispatch_layout_fp_node_proofs": "not available; synthetic receipt claims only",
+    "certified": false,
+    "computed_dag_error_upper_bound_exact": "31/1000",
+    "exact_arithmetic_status": "RATIONAL_DAG_REPLAYED_NOT_RUNTIME_PROOF",
+    "malformed_negative_status": "ABSTAIN_RUNTIME_CONTRACT"
+  },
+  "classification": "SYNTHETIC / NOT PRODUCTION",
+  "data_access": "existing fixed-seed synthetic D04/D11 fixtures plus generated D06 paired scores; no sealed or validation inputs",
+  "operator_mimic": {
+    "arms": [
+      {
+        "arm": "local_learned_sigmoid",
+        "gradient_calls": 66,
+        "heldout_loss_mean": 2.9554848446137005e-11,
+        "heldout_loss_sd": 7.200952901306772e-12,
+        "heldout_score_count": 64,
+        "inference_seconds": 0.004485707730054855,
+        "native_counter_reconciled": true,
+        "objective_calls": 66,
+        "parameter_count": 8,
+        "projected_gradient_inf_norm": 6.915636197035724e-07,
+        "solve_seconds": 0.10478033311665058,
+        "solver_nfev": 66,
+        "solver_njev": 66,
+        "status": "SLSQP_SUCCESS",
+        "total_optimizer_calls": 132,
+        "train_loss_mean": 2.8147307648932077e-11,
+        "training_score_count": 12
+      },
+      {
+        "arm": "same_budget_global_slsqp",
+        "gradient_calls": 0,
+        "heldout_loss_mean": 0.0007829118731743491,
+        "heldout_loss_sd": 0.00036759926791687453,
+        "heldout_score_count": 64,
+        "inference_seconds": 0.0035068755969405174,
+        "native_counter_reconciled": true,
+        "objective_calls": 61,
+        "parameter_count": 4,
+        "projected_gradient_inf_norm": 2.04372190637514e-06,
+        "solve_seconds": 0.032452791929244995,
+        "solver_nfev": 61,
+        "solver_njev": 12,
+        "status": "SLSQP_SUCCESS",
+        "total_optimizer_calls": 61,
+        "train_loss_mean": 0.0006909016954440342,
+        "training_score_count": 12
+      },
+      {
+        "arm": "fixed_degree4_chebyshev",
+        "gradient_calls": 0,
+        "heldout_loss_mean": 0.06305081116972741,
+        "heldout_loss_sd": 0.005495898113435616,
+        "heldout_score_count": 64,
+        "inference_seconds": 0.003039916977286339,
+        "native_counter_reconciled": null,
+        "objective_calls": 0,
+        "parameter_count": 0,
+        "projected_gradient_inf_norm": null,
+        "solve_seconds": 0.0,
+        "solver_nfev": null,
+        "solver_njev": null,
+        "status": "FIXED_NO_TRAINING",
+        "total_optimizer_calls": 0,
+        "train_loss_mean": 0.06278106014783881,
+        "training_score_count": 12
+      }
+    ],
+    "call_budget": 160,
+    "classification": "SYNTHETIC_SUPERVISED_OPERATOR_MIMIC_ONLY"
+  },
+  "production_gates_closed": 0,
+  "schema": "optimize-synthetic-e2e-pipeline-v1",
+  "seed": {
+    "D04_fixture": 20261126,
+    "D06_q_scores": 2026120702,
+    "operator_heldout": 20261204,
+    "operator_train": 20261203
+  }
+}
