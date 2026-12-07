@@ -14,6 +14,10 @@
 
 复核 `d_development_reference_archive_20261125_v1` 的 README 与 source manifest：它保存的是 100 个 D-development 构型的派生拟合报告、图、源码快照及 hash，不包含 raw correlator arrays 或 bootstrap fit arrays；报告明确将 single-state reference gate 判失败，two-state 结果仍是同一 D 链上的探索拟合。该归档不能提供 E/reference 与 anchor 所需的共同 PP/A4P 原始切片，也没有 E 链 lineage、updater/初态/coverage 收据。因此它可保留作开发诊断，但不得进入 anchor 或 score 分母。文字流：`D-development summary/source hashes -> no raw PP/A4P bytes -> no same-root E reference/anchor -> no chain-TV/coverage replay -> keep NOT_COMPUTED/NOT_READY`。下一步仍是拿到开放的 E producer package 或精确公开 raw-source 入口；不再从这些派生结果反推生产证书。
 
+### 2026-12-07 TIFR 公开目录交叉核对
+
+再核对 [TIFR quenched 页面](https://theory.tifr.res.in/~sgupta/ilgti/physics/0flav.php) 与其[可申请配置目录](https://theory.tifr.res.in/~sgupta/ilgti/physics/configs.php)：前者给纯规范热临界耦合表，列出的 $N_t=16$ 项是 $24^3$、$\beta=6.45$ 的 metadata；后者可见配置表仅列 $N_f=2,N_t=4$ 的 staggered ensembles，并声明配置可申请。两个页面都没有本任务 $\beta=6.0,16^3\times16$ quenched Wilson 输入、$\kappa=0.14$ valence PP/A4P 原数组、ordered IDs 或 E-chain receipts。没有联系数据持有人，也不据此推断未公开集合不存在。文字流：`TIFR public metadata/request list -> no matching Wilson S16T16 valence package -> no common PP/A4P bytes or chain receipt -> E/reference/anchor stay NOT_COMPUTED`。
+
 ### 2026-12-06 Astra 理论边界与最小 intake
 
 统计规则与目标桥接选项已冻结；不能由 agent 自行补造的是实际 E/reference、两条链的生成律和 target proof。接手者只需接收并审查一个获准开放包，并输出一张文本表：`source root | role | ordered IDs | byte/source hash | theorem/coverage | planned/valid/failed/unresolved/abstained | reviewer | first missing item`。
