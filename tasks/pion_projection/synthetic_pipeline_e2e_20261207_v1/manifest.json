@@ -1,0 +1,87 @@
+{
+  "anchor_bridge": {
+    "chain_receipts_authenticated": false,
+    "common_bias_upper_C": 2.5520296005662164,
+    "physical_score": null,
+    "status": "CONDITIONAL_BRIDGE_EXCEEDS_BUDGET",
+    "support_authenticated": false
+  },
+  "classification": "SYNTHETIC / NOT PRODUCTION",
+  "data_access": "existing synthetic test fixtures only; no sealed/validation/holdout data",
+  "denominators": {
+    "anchor_states": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 32,
+      "unit": "anchor_chain_state",
+      "valid": 32
+    },
+    "path_score_blocks": {
+      "abstained_blocks": 0,
+      "failed_blocks": 1,
+      "planned_blocks": 256,
+      "valid_blocks": 255
+    },
+    "reference_paired_blocks": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 256,
+      "unit": "paired score block ID",
+      "valid": 256
+    },
+    "reference_shapes": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 2,
+      "unit": "joint PP/A4P reference shape box",
+      "valid": 2
+    },
+    "tv_source": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 1,
+      "valid": 1
+    }
+  },
+  "generated_inputs": [
+    "README.md",
+    "anchor_source/anchor.npz",
+    "anchor_source/protocol.json",
+    "anchor_source/support.json",
+    "path_coverage_source/tv_bounds.json",
+    "pipeline_denominators.png",
+    "reader_results.json",
+    "reference_score_source/a4p_source",
+    "reference_score_source/coverage_receipt",
+    "reference_score_source/paired_risk_draws",
+    "reference_score_source/pp_source",
+    "reference_score_source/reference_family",
+    "reference_score_source/review_receipt",
+    "run_pipeline.py",
+    "summary.json"
+  ],
+  "path_coverage": {
+    "conditional_lcb": -0.9079464264292034,
+    "physical_score": null,
+    "status": "CONDITIONAL_MARKOV_PSEUDOGAP_BOUND_ONLY",
+    "tv_status": "VALID_SOURCE_BINDING"
+  },
+  "production_gates_closed": 0,
+  "reference_score": {
+    "certified": false,
+    "physical_score": null,
+    "score_status": "DIAGNOSTIC_ENVELOPE_COMPUTED",
+    "status": "STRUCTURALLY_BOUND_DIAGNOSTIC_ONLY"
+  },
+  "schema": "pion-synthetic-e2e-pipeline-v1",
+  "seed": 2026120701,
+  "source_hashes": {
+    "tasks/pion_projection/anchor_nonlinear_bridge.py": "deba419fc43bdb3ad8cfd5a79c95778aa9a83030aa80d216788009259faf261a",
+    "tasks/pion_projection/anchor_scalar_reader.py": "d374368754553720676bf3d3a10b6e099fa53cf74bad600d4c9a0601908cf68d",
+    "tasks/pion_projection/per_block_tv_source_reader.py": "0b8704d7c2e44dd164c6ce759e3ca12bcad22a38698764ba1ccaa20edfe692c4",
+    "tasks/pion_projection/robust_score_reader.py": "d0cc531d4dc3295d76ffd8b49bb9b2ab277e29402d70396efd802d14521f156e",
+    "tasks/pion_projection/synthetic_pipeline_e2e_20261207_v1/run_pipeline.py": "d715ed7d5cc966f42063016dc1ddc2d4f9abc71c0e84c1a687a965a6eece8b4b",
+    "tests/test_pion_anchor_nonlinear_bridge.py": "c9151f15a38490b37425fd4be525c163a84126336f5516f1b35ddf916591e7fa",
+    "tests/test_pion_robust_score_reader.py": "a3d943201defde7e36e12844b2dd27a6a8979f7dda52bc9cf5fb19ccf1d6d271"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "anchor_bridge": {
+    "chain_receipts_authenticated": false,
+    "common_bias_upper_C": 2.5520296005662164,
+    "physical_score": null,
+    "status": "CONDITIONAL_BRIDGE_EXCEEDS_BUDGET",
+    "support_authenticated": false
+  },
+  "classification": "SYNTHETIC / NOT PRODUCTION",
+  "data_access": "existing synthetic test fixtures only; no sealed/validation/holdout data",
+  "denominators": {
+    "anchor_states": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 32,
+      "unit": "anchor_chain_state",
+      "valid": 32
+    },
+    "path_score_blocks": {
+      "abstained_blocks": 0,
+      "failed_blocks": 1,
+      "planned_blocks": 256,
+      "valid_blocks": 255
+    },
+    "reference_paired_blocks": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 256,
+      "unit": "paired score block ID",
+      "valid": 256
+    },
+    "reference_shapes": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 2,
+      "unit": "joint PP/A4P reference shape box",
+      "valid": 2
+    },
+    "tv_source": {
+      "abstained": 0,
+      "failed": 0,
+      "planned": 1,
+      "valid": 1
+    }
+  },
+  "path_coverage": {
+    "conditional_lcb": -0.9079464264292034,
+    "physical_score": null,
+    "status": "CONDITIONAL_MARKOV_PSEUDOGAP_BOUND_ONLY",
+    "tv_status": "VALID_SOURCE_BINDING"
+  },
+  "production_gates_closed": 0,
+  "reference_score": {
+    "certified": false,
+    "physical_score": null,
+    "score_status": "DIAGNOSTIC_ENVELOPE_COMPUTED",
+    "status": "STRUCTURALLY_BOUND_DIAGNOSTIC_ONLY"
+  },
+  "schema": "pion-synthetic-e2e-pipeline-v1",
+  "seed": 2026120701
+}

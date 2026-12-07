@@ -1,0 +1,19 @@
+{
+  "README.md": "9701ca86644acd729a4f0679da4fc502f4440bcdc58aceefce0c4fb903016631",
+  "anchor_source/anchor.npz": "f8fba3ddc9b6edec5cd70a129c55f41915031b443fbf31c71b3686dbf7fede8d",
+  "anchor_source/manifest.json": "37667f627412c97f913de630720b60d129da2773499dbccb91e2f218c35e2909",
+  "anchor_source/protocol.json": "0bde5f894a771ecd7d5be3fc99214c0e080dd65c3795cb6cb36ae4de56f61031",
+  "anchor_source/support.json": "306c72e2f1fc12fba48a5c1f6a4a7027dfc24aad8c7f689f5758adb0ca443fe2",
+  "manifest.json": "f1ba05cc54e8a46dd8c08a0722f95e085c30feb0edea9a0d00cb2802952c890e",
+  "path_coverage_source/tv_bounds.json": "bd0aeb2458dadb2d5d97b5f35594000b0e87f3bcb30204e99e9d85d3498fbcd7",
+  "pipeline_denominators.png": "1a805aee9b9bbf81a2e2f82382a882bb9e4322292e4bf1974cc75bbbee503daf",
+  "reader_results.json": "0b13477dfb5432aa8546a7e5106eae128f5990171b199e580dd7b28fbff492cd",
+  "reference_score_source/a4p_source": "6d03ac1b1ab375001347455a6f9e55a443ea7bee00ece859d196a961bec0b6cd",
+  "reference_score_source/coverage_receipt": "93e7c82b1464bf6e3e81bf97b5a3a69ae97edcb4b3120ebd4d492f53f1426eb5",
+  "reference_score_source/paired_risk_draws": "65b5753dafc756dc7dbd2c9ad04191eeecc92fa758249edf635dee9560293b74",
+  "reference_score_source/pp_source": "1ba0f4132148a6c3c61ac434f57f27b4f5e4368a2d43b8f07f28f3a7a82e4374",
+  "reference_score_source/reference_family": "b68cdd1154a9c78be56919f8d0f236c09242961bfe10a205a50dfcf69dc6c0e5",
+  "reference_score_source/review_receipt": "219004f6a24ff02f0a7efae5442f04f43c820cee261286b2fade8778ffed043a",
+  "run_pipeline.py": "d715ed7d5cc966f42063016dc1ddc2d4f9abc71c0e84c1a687a965a6eece8b4b",
+  "summary.json": "c7dbf30a95e05ca6b9fbc7b308335d487bfebe1200c3124bc7312928ef9301bb"
+}

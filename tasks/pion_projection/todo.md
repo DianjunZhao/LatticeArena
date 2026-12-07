@@ -2259,9 +2259,9 @@ Astra 只读复核确认剩余边界已有可执行的理论合同：immutable r
 
 ### 2026-12-05 待执行的 E/anchor 解码和目标集合投影
 
-- [ ] Producer 在候选解盲前固定 RunSpec 和 E-root，并从受信发布记录提供预期 digest。一个 immutable package manifest 列出 E、reference、anchor、score、member table 和 RunSpec 的 source roles/digests；若权威发布物位于不同 root，则 package manifest 同时固定各 root digest 与角色映射，consumer 从同一捕获快照重放。Reviewer 从捕获字节重算 member table 的每个 slice digest。序列化须指定 dtype、shape、轴序、端序、复数实虚排列及取 slice 后的遍历序，保存 source 文件 digest 和解码后 slice digest。按计划的 role/state/observable 键左连并核对 multiplicity。拒绝步允许相邻 time-step 的场内容相同，保留两条 transition 记录。相同 payload digest 不能充当独立样本 ID。
-- [ ] 把完整路径事件、实际/平稳初始律、所用 kernel 和有序 blocks 作为同一 coverage claim 审阅。若 anchor、拟合权重或窗口选择由路径估计，事件包含这些变量及其再计算步骤。只给某个固定权重或成功子样本的路径 TV 界时，须另证该界仍覆盖实际选择。事件概率账列 theorem size 与 path-TV 加项，有限计划均值账列每项支持宽度乘边际 TV 再取平均。对同一联合事件仅计一次已证路径界。
-- [ ] 将 E 数据反演成有覆盖的可行集 S。对每个仍可行的谱/尾项分支保留已审阅约束、单位和外向端点。直接路线取各分支物理质量投影的**并集**作 A* 的外包，整集合须落在冻结域。fallback 则对同一成员 θ 联合计算 d(θ)=s(θ)−m*(θ)，用全覆盖分割计算 l ≤ inf d、u ≥ sup d，取 C_U=max(|l|,|u|)，以精确 0.029 验收。可行点的最大观测差只是 supremum 的下界。缺全域余项/覆盖或有未排除弱重叠分支时保留该分支并弃权于无法通过的门。记录覆盖方法、所有未剪枝分支、外包及停止精度，供独立重放。此清单未产生物理覆盖或改变现有 score 阈值。
+- [ ] **PRODUCTION_INPUT_REQUIRED** Producer 在候选解盲前固定 RunSpec 和 E-root，并从受信发布记录提供预期 digest。一个 immutable package manifest 列出 E、reference、anchor、score、member table 和 RunSpec 的 source roles/digests；若权威发布物位于不同 root，则 package manifest 同时固定各 root digest 与角色映射，consumer 从同一捕获快照重放。Reviewer 从捕获字节重算 member table 的每个 slice digest。序列化须指定 dtype、shape、轴序、端序、复数实虚排列及取 slice 后的遍历序，保存 source 文件 digest 和解码后 slice digest。按计划的 role/state/observable 键左连并核对 multiplicity。拒绝步允许相邻 time-step 的场内容相同，保留两条 transition 记录。相同 payload digest 不能充当独立样本 ID。
+- [ ] **PRODUCTION_INPUT_REQUIRED** 把完整路径事件、实际/平稳初始律、所用 kernel 和有序 blocks 作为同一 coverage claim 审阅。若 anchor、拟合权重或窗口选择由路径估计，事件包含这些变量及其再计算步骤。只给某个固定权重或成功子样本的路径 TV 界时，须另证该界仍覆盖实际选择。事件概率账列 theorem size 与 path-TV 加项，有限计划均值账列每项支持宽度乘边际 TV 再取平均。对同一联合事件仅计一次已证路径界。
+- [ ] **PRODUCTION_INPUT_REQUIRED** 将 E 数据反演成有覆盖的可行集 S。对每个仍可行的谱/尾项分支保留已审阅约束、单位和外向端点。直接路线取各分支物理质量投影的**并集**作 A* 的外包，整集合须落在冻结域。fallback 则对同一成员 θ 联合计算 d(θ)=s(θ)−m*(θ)，用全覆盖分割计算 l ≤ inf d、u ≥ sup d，取 C_U=max(|l|,|u|)，以精确 0.029 验收。可行点的最大观测差只是 supremum 的下界。缺全域余项/覆盖或有未排除弱重叠分支时保留该分支并弃权于无法通过的门。记录覆盖方法、所有未剪枝分支、外包及停止精度，供独立重放。此清单未产生物理覆盖或改变现有 score 阈值。
 
 **依赖图和验收记录（待 producer 填写）。** 从冻结的 E/reference、anchor 与 score 的计划键生成 lineage 表，每个 block 一行，列出父链、实际 transition 闭区间、共享初态/RNG、训练或拟合使用的其他 blocks、输出所依赖的随机量及 source digest。另列图的每条边和来源理由、所用着色、对无边两组节点联合独立的证明及其条件变量。transition 时间线描述的是生成顺序；Markov 链中时间不相邻的两组仍可相关。不同 seed 字符串、零样本相关或一张稀疏时间线均不能证明无边。运行时若按给定 reference 条件化，证明须覆盖该条件律。没有这类证明时可按上文对实际 updater 做 path-kernel/TV 证明，缺两类依据则依赖门弃权。
 
@@ -2698,3 +2698,20 @@ endpoint Markov LCB 还要减去非负的集中、anchor/数值与依赖误差�
 运行 8 个仍覆盖当前冻结入口的模块：bounded-block-risk contract、evidence adapter、dependency graph bound、Markov score、IUT、anchor scalar reader、source snapshot reader 与 IUT snapshot integration。首轮结果为 `129 passed, 1 skipped, 2 failed`；复核后两项均为过期测试断言：其一要求诊断 `target` 恰等于十进制端点，但 reducer 保存精确 `11/10,13/10` 并把 binary64 显示值向下外包；其二匹配旧的 TV 预算错误文案。保留 exact-rational score/IUT 与向下外包实现，只把测试改为检查精确有理端点及近似展示值，并匹配当前“initial-law path TV leaves no stationary score alpha”拒收原因。
 
 复跑相同命令结果 `131 passed, 1 skipped`。文字流：`exact target interval -> rational endpoint score -> downward float display enclosure -> Markov radius/TV ledger -> fail-closed snapshot/evidence readers -> regression pass; raw E/reference/anchor and real path coverage still absent`。这验证的是现有 CPU 数值与 reader 合同，不产生真实 chain coverage 或 anchor theorem。E/reference/anchor bytes、ordered IDs、initial-TV/path receipt、目标 bridge 与独立 review 仍未取得；Pion 继续 `NOT_READY/UNCERTIFIED`、`physical_score=null`、sealed inputs closed。
+
+### 2026-12-07 固定种子 source-reader / anchor-score / path-coverage 合成端到端演练
+
+执行 `tasks/pion_projection/synthetic_pipeline_e2e_20261207_v1/run_pipeline.py`，只复用仓库现有的 anchor nonlinear-bridge 与 reference-family score 测试 fixture，并生成独立固定种子的 per-block TV/source package（seed=`2026120701`）。产物保存输入字节、reader 输出、source/artifact SHA-256、manifest、summary、图和 `SYNTHETIC / NOT PRODUCTION` 数据流说明；未读取 sealed、validation 或 holdout 数据。
+
+结果：anchor source reader 32/32 state 有效；四特征 Markov box 与非线性 bridge 完整执行，但返回 `CONDITIONAL_BRIDGE_EXCEEDS_BUDGET`，`common_bias_upper_C=2.5520296005662164`，支持和 chain receipt 仍未认证。Reference reader 2/2 shape、256/256 paired score blocks 结构读取成功，状态仍是 `STRUCTURALLY_BOUND_DIAGNOSTIC_ONLY`，评分结果为 diagnostic envelope。Path reader 按有序 256 block IDs 绑定固定 TV JSON，source 1/1 有效；score reducer 保留 1 个失败 block：planned/valid/failed/abstained=`256/255/1/0`，conditional LCB `−0.9079464264292034`，因此此 fixture 没有形成正向释放。完整流：`anchor bytes -> scalar reader -> four-feature Markov box -> nonlinear target bridge`；`PP/A4P reference package -> robust score reader -> shape/block denominator`；`paired path + ordered IDs + TV bytes -> TV reader -> bounded block-risk LCB with failed block retained`。
+
+![Pion synthetic pipeline denominators](synthetic_pipeline_e2e_20261207_v1/pipeline_denominators.png)
+
+|验收项|本轮状态|依据/仍缺内容|
+|---|---|---|
+|Reader、anchor bridge、score reader 与失败分母的 CPU 合成流程|**SYNTHETIC_PIPELINE_ONLY**|上方新目录、固定 seed、source bytes、manifest、reader output 和诊断图；receipt issuer/coverage claims 均为 fixture claims|
+|同源不可变生产 E/reference/anchor bytes 与 member IDs|**PRODUCTION_INPUT_REQUIRED**|真实 E-root、受信发布 digest、解盲前 RunSpec 与 role/member join 尚无来源|
+|实际 chain、initial law、完整路径事件及 TV/coverage 证明|**PRODUCTION_INPUT_REQUIRED**|本轮 TV 与 anchor pseudo-gap 输入是 synthetic assumptions，未认证真实路径覆盖或依赖|
+|有覆盖的 A* 分支并集或 source-bound C/R 共偏差界与独立复核|**PRODUCTION_INPUT_REQUIRED**|synthetic nonlinear bridge 超过既定预算；真实谱可行集/target bytes、A* 或 C/R proof 与外审仍缺|
+
+三个未决生产 checkbox 保留；`physical_score=null`，Pion 仍为 `NOT_READY/UNCERTIFIED`。此演练补齐了 reader/reducer 的合成路径，但不等价于 production acceptance。该实现对应的定向 reader 回归已运行：`PYTHONPATH=. pytest -q tests/test_pion_anchor_nonlinear_bridge.py tests/test_pion_robust_score_reader.py tests/test_pion_per_block_tv_source_reader.py`，`25 passed`；本轮随后对 PR5 工作树执行 `git diff --check`，通过。复看图时发现 reducer 将 block 分母命名为 `planned_blocks/valid_blocks/...`，旧绘图映射只识别普通 `planned/valid/...` 字段，曾误画为 0/0；已增加两种 schema 名称的显式映射、按 valid/failed/abstained 正确堆叠，图现显示 256 planned、255 valid、1 failed，并刷新脚本 source hash 与 artifact hash。
