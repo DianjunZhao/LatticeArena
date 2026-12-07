@@ -2671,3 +2671,24 @@ DESY 的 [Shared Lattices 目录](https://www.desy.de/user/projects/Lattice/Shar
 | 独立复核与六个 endpoint LCB | 未认证 | reviewer 从捕获原始字节重放；保留 planned/valid/failed/unresolved/abstained |
 
 文字诊断：`immutable E bytes → reference/anchor member join → actual path + initial-TV coverage → A* (保留全部相容弱态) 或 signed C/R bridge → full target hull/domain gate → 六个 LCB → release 或 ABSTAIN`。本次只是合同文字复核，没有获得新的生产 byte、coverage theorem 或独立 review；没有新增测试。三个生产收件项仍未勾选，状态维持 `NOT_READY/UNCERTIFIED`、`physical_score=null`，sealed inputs closed。
+
+### 2026-12-07 固定目标中点的失败分母早停判据
+
+在固定 score map、`R=2.9`、计划 `N=4000`、失败块按 `−1` 计分的合同下，可用冻结目标域中点 `m_c=(0.1+3.0)/2=1.55` 作保守早停。对任一比较 `j`，有效块预测与 reference 均在 `[0.1,3.0]`，因此未裁剪的
+\[
+s_j(m)=\frac{(m-r_j)^2-(m-c_j)^2}{2.9^2}
+\]
+在 `m_c` 的最大值为 `1/4`。若该比较有 `f_j` 个**已按来源规则认证为失败**的计划块，则其有限计划经验均值至多
+\[
+\bar s_j(m_c)\le (1-f_j/N)\,\frac14 - f_j/N
+=\frac14-\frac54\frac{f_j}{N}.
+\]
+endpoint Markov LCB 还要减去非负的集中、anchor/数值与依赖误差项，所以不可能高于此上界。若有来源支持的 target hull 包含 `1.55`，而接受要求整段目标域上三个比较的 LCB 均严格大于 `.05`，那么任一比较 `f_j≥640` 已足以否决这次计划：在 `f_j=640` 时上界恰为 `.05`，严格门槛仍不能通过。示例界值如下：
+
+| 已认证失败 `f_j` | 中点经验均值上界 | 对 `>.05` 门的判断 |
+|---:|---:|---|
+| 639 | 0.0503125 | 此必要条件尚未否决，仍须算完整 LCB |
+| 640 | 0.0500000 | 不可能严格通过；可停止该 comparison 的后续评分 |
+| 641 | 0.0496875 | 不可能通过 |
+
+该 shortcut 只对满足上述冻结定义、`m_c` 属于获覆盖 target hull、计划分母完整且失败事件已认证的 comparison 有效；`unresolved`、缺失或无法判因的块不能改记为失败，应保留在分母并弃权。它不产生失败标签、coverage 或物理分数，也不影响 direct `A*` 保留弱重叠分支的合同。当前没有生产失败计数，`f_j=NOT_COMPUTED`；这是可供接收器先行应用的确定性上界，不新增合成报告或测试。文字流：`source-backed planned IDs -> classify failure / valid / unresolved -> if m_c in target hull and certified f_j>=640, stop that comparison -> otherwise replay all LCB/coverage gates`。
